@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.reader.image.tiles
 
 import androidx.compose.ui.unit.IntRect
+import app.katari.entry.interactions.manga.reader.image.source.PageImage
 
 /** One tile of the decoded image: [region] of it, in its own pixels, decoded at 1/[sampleSize] of its resolution. */
 internal data class PageTile(val region: IntRect, val sampleSize: Int)
@@ -17,10 +18,10 @@ internal fun sampleSizeFor(screenPixelsPerImagePixel: Float): Int {
 }
 
 /**
- * The density to decode an image shown at [screenPixelsPerImagePixel] from, out of the [shownDensity] it has: an
- * enhanced version's only while the image shows larger than its own pixels, as below that they already cover the screen.
+ * The version to decode an image shown at [screenPixelsPerImagePixel] from, given the [shown] one: a denser enhanced
+ * version only while the image shows larger than its own pixels, as below that they already cover the screen.
  */
-internal fun decodedDensity(shownDensity: Int, screenPixelsPerImagePixel: Float): Int =
-    if (screenPixelsPerImagePixel > 1f) shownDensity else 1
+internal fun decodedVersion(shown: PageImage.Still.Version, screenPixelsPerImagePixel: Float): PageImage.Still.Version =
+    if (screenPixelsPerImagePixel > 1f || shown.density == 1) shown else PageImage.Still.Version.File
 
 private const val MAX_SAMPLE_SIZE = 32

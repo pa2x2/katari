@@ -43,15 +43,15 @@ internal fun TiledPageImage(
 ) {
     val filters = LocalPageFilters.current
     var boxSize by remember { mutableStateOf(IntSize.Zero) }
-    val density by image.density.collectAsState()
-    val request = Triple(boxSize, filters, density).takeIf { boxSize.width > 0 && boxSize.height > 0 }
+    val version by image.version.collectAsState()
+    val request = Triple(boxSize, filters, version).takeIf { boxSize.width > 0 && boxSize.height > 0 }
     val fitted = rememberRenderedPage(image, layout, request, onFailed) { (size, requestedFilters) ->
         image.decodeRendered(layout, size, requestedFilters)
     }
     val zoomed = remember(image, layout) { ZoomedTiles(image, layout) }
     DisposableEffect(zoomed) { onDispose { zoomed.clear() } }
     val currentView by rememberUpdatedState(view)
-    LaunchedEffect(zoomed, boxSize, filters, density) { zoomed.follow({ currentView() }, boxSize, filters) }
+    LaunchedEffect(zoomed, boxSize, filters, version) { zoomed.follow({ currentView() }, boxSize, filters) }
     if (enhancer != null) {
         LaunchedEffect(image, layout, enhancer) {
             // The box is laid out at the page's fitted size and zoom only magnifies it, so zooming in never enhances

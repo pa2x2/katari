@@ -38,11 +38,11 @@ internal fun StripPageImage(
     prepared: suspend (PageFilters) -> RenderedPage? = { null },
 ) {
     val filters = LocalPageFilters.current
-    val density by image.density.collectAsState()
-    val request = Triple(width, filters, density).takeIf { width > 0 }
+    val version by image.version.collectAsState()
+    val request = Triple(width, filters, version).takeIf { width > 0 }
     val rendered = rememberRenderedPage(image, layout, request, onFailed) { (requestedWidth, requestedFilters, shown) ->
         // Pages are prepared ahead from their own pixels
-        (if (shown == 1) prepared(requestedFilters) else null)
+        (if (!shown.enhanced) prepared(requestedFilters) else null)
             ?: image.decodeAtWidth(layout, requestedWidth, requestedFilters)
     }
     if (enhancer != null) {

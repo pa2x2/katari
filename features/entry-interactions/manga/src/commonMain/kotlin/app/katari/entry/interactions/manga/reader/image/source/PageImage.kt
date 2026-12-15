@@ -37,10 +37,10 @@ internal sealed interface PageImage : AutoCloseable {
         /** The part of the page file shown, in its own pixels: all of it, or what is left once borders are cropped. */
         val bounds: IntRect get() = decoder.bounds
 
-        private val shownDensity = MutableStateFlow(1)
+        private val shownVersion = MutableStateFlow(Version.File)
 
-        /** Pixels the image can be drawn with per pixel of [size]: 1, or more once an enhanced version is shown. */
-        val density: StateFlow<Int> = shownDensity.asStateFlow()
+        /** The version drawing reads: the page file's own until an enhanced version is shown. */
+        val version: StateFlow<Version> = shownVersion.asStateFlow()
 
         private var enhanced: EnhancedPageSource? = null
 
@@ -62,15 +62,15 @@ internal sealed interface PageImage : AutoCloseable {
         val isClosed: Boolean get() = synchronized(lock) { closed }
 
         /**
-         * [region] of the image at [density] pixels per pixel of [size], divided by [sampleSize]; null once closed,
-         * when the image has no version at that density, or when the region can't be decoded. Only drawing asks for
-         * more than 1: everything else reads the page file's own pixels.
+         * [region] of the image's [version], divided by [sampleSize]; null once closed, when that version isn't shown
+         * any more, or when the region can't be decoded. Only drawing asks for an enhanced version: everything else
+         * reads the page file's own pixels.
          */
         suspend fun decode(
             region: IntRect,
             sampleSize: Int,
-            density: Int = 1,
-        ): PlatformBitmap? = decodeWhile(region, sampleSize, density) { !closed }
+            version: Version = Version.File,
+        ): PlatformBitmap? = decodeWhile(region, sampleSize, version) { !closed }
 
         /** The page file opened whole and as it is, for models to read; null when it can't be decoded. */
         fun openFile(): ImageRegionDecoder? = ImageRegionDecoder.open(bytes.inputStream())
@@ -86,7 +86,7 @@ internal sealed interface PageImage : AutoCloseable {
                 enhanced = source
                 true
             }
-            if (shown) shownDensity.value = source.scale else source.close()
+            if (shown) shownVersion.value = Version(source.scale, enhanced = true) else source.close()
         }
 
         /**
@@ -110,7 +110,7 @@ internal sealed interface PageImage : AutoCloseable {
         private suspend fun decodeWhile(
             region: IntRect,
             sampleSize: Int,
-            density: Int,
+            version: Version,
             open: () -> Boolean,
         ): PlatformBitmap? = withContext(Dispatchers.Default) {
             val source = synchronized(lock) {
@@ -119,9 +119,9 @@ internal sealed interface PageImage : AutoCloseable {
                 enhanced
             }
             try {
-                when (density) {
-                    1 -> synchronized(decoding) { decoder.decode(region, sampleSize) }
-                    source?.scale -> source.decode(region, sampleSize)
+                when {
+                    !version.enhanced -> synchronized(decoding) { decoder.decode(region, sampleSize) }
+                    source?.scale == version.density -> source.decode(region, sampleSize)
                     else -> null
                 }
             } finally {
@@ -135,6 +135,16 @@ internal sealed interface PageImage : AutoCloseable {
                 hashing.cancel()
                 decoder.close()
                 enhanced?.close()
+            }
+        }
+
+        /**
+         * A version of the image, with [density] pixels per pixel of [size]: the page file's own, or an [enhanced] one,
+         * which can have the same density when its model restores rather than enlarges.
+         */
+        data class Version(val density: Int, val enhanced: Boolean) {
+            companion object {
+                val File = Version(density = 1, enhanced = false)
             }
         }
 
@@ -154,7 +164,7 @@ internal sealed interface PageImage : AutoCloseable {
 
             /** [region] of the image divided by [sampleSize]; null once closed or when the region can't be decoded. */
             suspend fun decode(region: IntRect, sampleSize: Int): PlatformBitmap? =
-                decodeWhile(region, sampleSize, density = 1) { !released }
+                decodeWhile(region, sampleSize, Version.File) { !released }
 
             override fun close() = synchronized(lock) {
                 if (!released) {

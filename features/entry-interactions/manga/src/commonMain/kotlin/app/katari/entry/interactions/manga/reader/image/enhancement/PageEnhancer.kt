@@ -40,7 +40,7 @@ internal class PageEnhancer(
      * size. Returns once the enhanced page is drawn or enhancement can't run; cancelling stops it between tiles.
      */
     suspend fun enhance(image: PageImage.Still, fittedScale: Float) {
-        if (image.density.value > 1) return
+        if (image.version.value.enhanced) return
         while (true) {
             val attempt = holds.attempts.value
             val hold = enhanceOnce(image, fittedScale) ?: return
