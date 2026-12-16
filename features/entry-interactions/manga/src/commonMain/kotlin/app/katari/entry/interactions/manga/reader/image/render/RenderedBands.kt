@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.reader.image.render
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.PlatformBitmap
@@ -9,36 +10,35 @@ import app.katari.core.image.pixelHeight
 import app.katari.core.image.pixelWidth
 import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
-import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.image.tiles.APRON_TEXELS
 import app.katari.entry.interactions.manga.reader.image.tiles.DecodedTile
 import kotlin.math.ceil
 import kotlin.math.floor
 
 /**
- * Renders this decoded page, all of an image of [imageSize] shown in [layout], at [renderedSize] through [filters], in
- * bands of about [BAND_BYTES] each so each takes about as long to upload.
+ * Renders this decoded page, all of an image of [imageSize] shown in [layout], at [scale] pixels per displayed pixel
+ * through [filters], in bands of about [BAND_BYTES] each so each takes about as long to upload.
  */
 internal suspend fun PlatformBitmap.renderBands(
     imageSize: IntSize,
     layout: PageImageLayout,
-    renderedSize: IntSize,
+    scale: Size,
     filters: PageFilters,
-): List<RenderedRegion> {
-    val displayedSize = layout.displayedSize(imageSize)
+): RenderedPage {
     val renderer = PageRenderer(
         imageSize = imageSize,
         layout = layout,
-        scaleX = renderedSize.width.toFloat() / displayedSize.width,
-        scaleY = renderedSize.height.toFloat() / displayedSize.height,
+        scaleX = scale.width,
+        scaleY = scale.height,
         filters = filters,
         input = { region -> decodedTile(region, imageSize) },
     )
     val size = renderer.size
     val bandRows = (BAND_BYTES / (size.width.toLong() * BYTES_PER_PIXEL)).toInt().coerceIn(1, size.height)
-    return renderer.renderAll(
+    val bands = renderer.renderAll(
         (0..<size.height step bandRows).map { top -> IntRect(0, top, size.width, minOf(top + bandRows, size.height)) },
     )
+    return RenderedPage(size, bands)
 }
 
 // The decoded pixels of the image's [region] and the APRON_TEXELS around it a scaling filter reads, copied out so

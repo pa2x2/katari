@@ -17,4 +17,7 @@ enum class ImageScaling(private val filterSource: String?, val videoShader: Stri
      * [STANDARD], and where [runtimeShadersSupported] is false.
      */
     fun filter(): ImageScalingFilter? = filterSource?.let(::runtimeShaderProgram)?.let(::ImageScalingFilter)
+
+    /** Whether [filter] gives a filter rather than null. */
+    val filtered: Boolean get() = filterSource != null && runtimeShadersSupported
 }
