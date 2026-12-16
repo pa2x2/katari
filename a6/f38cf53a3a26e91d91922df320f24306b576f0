@@ -1,0 +1,31 @@
+features/video-engine/mpv/src/commonMain/kotlin/app/katari/video/engine/mpv/proxy/BodyRest.kt
+  s_c22de94f001a83::t_a7fa68c4e396c5 13,18,24
+features/video-engine/mpv/src/commonMain/kotlin/app/katari/video/engine/mpv/proxy/RelayBuffer.kt
+  s_c22de94f001a83::t_562c552d538c24 1-86
+features/video-engine/mpv/src/commonMain/kotlin/app/katari/video/engine/mpv/proxy/RelayLog.kt
+  s_c22de94f001a83::t_1e86728d14c177 31,50-54,56-59,61,64,66-68,73-77,81-83,85-86
+features/video-engine/mpv/src/commonMain/kotlin/app/katari/video/engine/mpv/proxy/StreamProxy.kt
+  s_c22de94f001a83::t_ba44de982f221a 41,342,348-378,384,387-389,394,404,576-581,626-628,633-634,641-642,646-648,702-707
+features/video-engine/mpv/src/commonMain/kotlin/app/katari/video/engine/mpv/quality/MpvBandwidthMeter.kt
+  s_c22de94f001a83::t_468c5e88a769a7 9-11
+features/video-engine/mpv/src/commonTest/kotlin/app/katari/video/engine/mpv/proxy/BodyRestTest.kt
+  s_c22de94f001a83::t_eebb5b52f40cfb 33,43
+features/video-engine/mpv/src/commonTest/kotlin/app/katari/video/engine/mpv/proxy/RelayBufferTest.kt
+  s_c22de94f001a83::t_2e9473bf6f1cd4 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a6f38cf53a3a26e91d91922df320f24306b576f0",
+  "prompts": {},
+  "sessions": {
+    "s_c22de94f001a83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5754c741-feaa-40a6-a3c2-61f89f6c6eca",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
