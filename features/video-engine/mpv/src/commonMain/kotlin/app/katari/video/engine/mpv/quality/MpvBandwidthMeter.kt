@@ -6,8 +6,9 @@ import kotlin.math.sqrt
  * The network throughput mpv's streams arrive at, measured by the stream proxy, as ExoPlayer's bandwidth meter
  * measures its own: the median of recent samples, each weighted by the square root of its size.
  *
- * Only time spent waiting on upstream reads counts. mpv stops reading once its cache is full, and the time the proxy
- * then waits to hand over data says nothing about the network. Overlapping reads count their shared time once.
+ * Only time spent waiting on upstream reads counts, so the proxy has it measure only reads that don't wait on mpv:
+ * once mpv's cache is full, data piles up in the socket while the proxy waits for mpv, and later reads return it at
+ * once, at memory speed. Overlapping reads count their shared time once.
  *
  * One meter serves every playback, so a stream starts from what the streams before it measured.
  */

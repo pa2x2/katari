@@ -10,18 +10,18 @@ import okhttp3.Response
  */
 
 /**
- * The request for the rest of this response's body once [copied] bytes of it were relayed, or null when the rest can't
+ * The request for the rest of this response's body once [received] bytes of it were read, or null when the rest can't
  * be asked for: without the body's length neither what remains nor whether an answer continues it is known, and an
  * encoded body's ranges count encoded bytes, which the host needn't encode the same way again. `If-Range` makes a host
  * whose file changed since answer with the whole new file, which [continues] refuses.
  */
-internal fun Response.restRequest(copied: Long): Request? {
+internal fun Response.restRequest(received: Long): Request? {
     val length = body.contentLength()
     if (length < 0 || isEncoded) return null
     val start = if (code == PARTIAL_CONTENT) contentRange()?.first ?: return null else 0L
     val validator = header("ETag")?.takeUnless { it.startsWith("W/") } ?: header("Last-Modified")
     return request.newBuilder()
-        .header("Range", "bytes=${start + copied}-${start + length - 1}")
+        .header("Range", "bytes=${start + received}-${start + length - 1}")
         .apply { validator?.let { header("If-Range", it) } }
         .build()
 }
