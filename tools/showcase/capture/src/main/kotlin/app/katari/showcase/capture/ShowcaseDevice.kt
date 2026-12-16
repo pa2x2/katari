@@ -142,12 +142,13 @@ internal object ShowcaseDevice {
      * Scrolls the screen down by dragging [fraction] of its height up from where [scrollTo] starts, holding still before
      * letting go. A list let go of while it moves glides on, however slowly it was dragged, and how far depends on the
      * timing of the last touch events, so a still taken partway down would shift between runs. The drag is the same
-     * whole pixels every run, read from the display rather than from a list that may still be settling.
+     * whole pixels every run, read from the display rather than from a list that may still be settling. [x] moves the
+     * drag off the middle, onto a panel beside what a drag there would do something else to, such as the player's video.
      */
-    fun dragUp(fraction: Float) = dragUpBy((device.displayHeight * fraction).roundToInt())
+    fun dragUp(fraction: Float, x: Int = device.displayWidth / 2) =
+        dragUpBy((device.displayHeight * fraction).roundToInt(), x.toFloat())
 
-    private fun dragUpBy(distancePx: Int) {
-        val x = (device.displayWidth / 2).toFloat()
+    private fun dragUpBy(distancePx: Int, x: Float = (device.displayWidth / 2).toFloat()) {
         val startY = (device.displayHeight * SCROLL_FROM).roundToInt().toFloat()
         val endY = startY - distancePx
         val downTime = SystemClock.uptimeMillis()

@@ -6,7 +6,8 @@
  * with --group; locally, the groups run one after another.
  *
  * Expects the content server's folder (content/fetch.ts) and the seed with the Mihon backup beside it (seed/generate.ts),
- * and for the phone the three APKs built:
+ * and for the phone the three APKs built, with the debug keystore they are signed with and the Android SDK's build tools
+ * for the scenes that upscale:
  *
  *   ./gradlew :app:assembleBenchmark :tools:showcase:extension:assembleShowcase :tools:showcase:capture:assembleShowcase
  *
@@ -21,6 +22,7 @@
  */
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -32,6 +34,7 @@ import { BrowserSession } from "./browser/browser-session.ts";
 import { DesktopSession } from "./desktop/desktop-session.ts";
 import { PhoneSession } from "./device/phone-session.ts";
 import {
+  ENHANCEMENT_SCENES,
   platformsOf,
   RECAP_SCENE,
   type Scene,
@@ -59,6 +62,11 @@ const { values } = parseArgs({
     "capture-apk": {
       type: "string",
       default: join(repository, "tools/showcase/capture/build/outputs/apk/showcase/capture-showcase.apk"),
+    },
+    // Where the Android build tools create it unless ANDROID_USER_HOME moves it.
+    "debug-keystore": {
+      type: "string",
+      default: join(process.env.ANDROID_USER_HOME ?? join(homedir(), ".android"), "debug.keystore"),
     },
     "desktop-app-dir": { type: "string", default: join(repository, "desktop/build/appimage/Katari.AppDir") },
     "desktop-agent": {
@@ -95,6 +103,8 @@ if (values["reuse-emulator"] && runs.length > 1) throw new Error("--reuse-emulat
 const platforms = new Set(runs.flatMap((run) => [...platformsOf(run.scenes)]));
 const inputs = [values.seed, values["mihon-backup"], values.served, values["extension-apk"]];
 if (platforms.has("phone")) inputs.push(values["app-apk"], values["capture-apk"]);
+const enhances = runs.some((run) => run.scenes.some((scene) => ENHANCEMENT_SCENES.includes(scene.name)));
+if (enhances) inputs.push(values["debug-keystore"]);
 const faketime = platforms.has("desktop") ? faketimeLibrary() : "";
 if (platforms.has("desktop")) requireCommand(values["gnome-keyring"], "GNOME Keyring (apt install gnome-keyring)");
 if (platforms.has("desktop")) inputs.push(values["desktop-app-dir"], values["desktop-agent"]);
@@ -166,12 +176,15 @@ async function capture(run: Run, keep: boolean): Promise<void> {
               captureApk: values["capture-apk"],
               seed: values.seed,
               mihonBackup: values["mihon-backup"],
+              served: values.served,
+              debugKeystore: values["debug-keystore"],
               out,
               reuse: values["reuse-emulator"],
               keep,
             },
             {
               translates: phoneScenes.some((scene) => TRANSLATION_SCENES.includes(scene)),
+              enhances: phoneScenes.some((scene) => ENHANCEMENT_SCENES.includes(scene)),
               yearRecapOpened: YEAR_RECAP_OPENED_SCENES,
               recap: RECAP_SCENE,
             },
