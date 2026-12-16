@@ -18,6 +18,9 @@ import org.jetbrains.skia.Surface
 
 actual val concurrentBitmapRenders: Int = Runtime.getRuntime().availableProcessors()
 
+actual fun drawBitmap(width: Int, height: Int, draw: DrawScope.() -> Unit): PlatformBitmap =
+    renderBitmap(width, height, effect = null, draw)
+
 actual fun renderBitmap(width: Int, height: Int, effect: RenderEffect?, draw: DrawScope.() -> Unit): PlatformBitmap {
     val info = ImageInfo(width, height, ColorType.RGBA_8888, ColorAlphaType.PREMUL)
     val bitmap = Bitmap()

@@ -8,11 +8,14 @@ import androidx.compose.ui.graphics.RenderEffect
  * leaves the layer's outermost pixels as they are.
  */
 fun sharpeningEffect(strength: Float): RenderEffect? {
-    if (strength <= 0f) return null
+    if (!sharpens(strength)) return null
     val program = runtimeShaderProgram(RCAS_SOURCE) ?: return null
     program.setFloat("strength", rcasStrength(strength))
     return program.effect("content")
 }
+
+/** Whether [sharpeningEffect] gives an effect for [strength] rather than null. */
+fun sharpens(strength: Float): Boolean = strength > 0f && runtimeShadersSupported
 
 /**
  * The same sharpening as [sharpeningEffect] as a video player's user shader, run on the picture at the size it is

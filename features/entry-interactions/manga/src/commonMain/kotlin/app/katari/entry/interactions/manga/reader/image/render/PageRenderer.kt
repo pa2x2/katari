@@ -1,11 +1,13 @@
 package app.katari.entry.interactions.manga.reader.image.render
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.draw.concurrentBitmapRenders
+import app.katari.core.image.draw.drawBitmap
 import app.katari.core.image.draw.renderBitmap
 import app.katari.core.image.draw.sharpeningEffect
 import app.katari.core.image.release
@@ -88,16 +90,22 @@ internal class PageRenderer(
         )
         val source = pieces.mapNotNull { it.sourceShowing(displayed) }.reduceOrNull(IntRect::union) ?: return null
         val decoded = input(source) ?: return null
-        // A scaling filter's uniforms are set per draw, so each rectangle, rendered on its own thread, takes its own
-        val scaling = filters.scaling.filter()
+        // A scaling filter's uniforms are set per draw, so each rectangle, rendered on its own thread, takes its own.
+        // Only pixels enlarged on screen are scaled by it.
+        val scaling = filters.scaling.takeIf { scaleX > decoded.image.width / decoded.covered.width }?.filter()
         val paint = pageImagePaint()
         try {
-            val rendered = renderBitmap(pixels.width, pixels.height, sharpening) {
+            val draw: DrawScope.() -> Unit = {
                 translate(-pixels.left.toFloat(), -pixels.top.toFloat()) {
                     scale(scaleX, scaleY, Offset.Zero) {
-                        drawTiles(pieces, mapOf(PageTile(source, sampleSize = 1) to decoded), paint, scaling, scaleX)
+                        drawTiles(pieces, mapOf(PageTile(source, sampleSize = 1) to decoded), paint, scaling)
                     }
                 }
+            }
+            val rendered = if (scaling == null && sharpening == null) {
+                drawBitmap(pixels.width, pixels.height, draw)
+            } else {
+                renderBitmap(pixels.width, pixels.height, sharpening, draw)
             }
             return RenderedRegion(rendered, shown, pixels.topLeft)
         } finally {

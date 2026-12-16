@@ -15,17 +15,15 @@ import app.katari.entry.interactions.manga.reader.image.layout.PageImagePiece
 import app.katari.entry.interactions.manga.reader.image.layout.inPiece
 
 /**
- * Draws decoded [tiles] of an image through its layout [pieces], in the displayed image's pixels, which
- * [screenPixelsPerUnit] screen pixels each show. Coarse tiles go first, so sharper ones cover them where both are
- * decoded, and each piece shows only its own part of a tile. [filter] scales up the tiles whose decoded pixels each
- * cover more than a screen pixel; the rest, and every tile while it is null, are scaled with [paint].
+ * Draws decoded [tiles] of an image through its layout [pieces], in the displayed image's pixels. Coarse tiles go
+ * first, so sharper ones cover them where both are decoded, and each piece shows only its own part of a tile. The tiles
+ * are scaled with [filter], or with [paint] while it is null.
  */
 internal fun DrawScope.drawTiles(
     pieces: List<PageImagePiece>,
     tiles: Map<PageTile, DecodedTile>,
     paint: Paint,
     filter: ImageScalingFilter?,
-    screenPixelsPerUnit: Float,
 ) {
     val ordered = tiles.entries.sortedByDescending { it.key.sampleSize }
     pieces.forEach { piece ->
@@ -37,7 +35,7 @@ internal fun DrawScope.drawTiles(
                         translate(offset.x.toFloat(), offset.y.toFloat()) {
                             // Each tile shows only its own region, so its border of neighbours never covers theirs
                             clipToWholePixels(tile.region.width.toFloat(), tile.region.height.toFloat()) {
-                                drawTile(decoded, tile.region, paint, filter, screenPixelsPerUnit)
+                                drawTile(decoded, tile.region, paint, filter)
                             }
                         }
                     }
@@ -53,12 +51,11 @@ private fun DrawScope.drawTile(
     region: IntRect,
     paint: Paint,
     filter: ImageScalingFilter?,
-    screenPixelsPerUnit: Float,
 ) {
     val covered = decoded.covered
     val origin = covered.topLeft - region.topLeft.toOffset()
     val texelsPerUnit = Size(decoded.image.width / covered.width, decoded.image.height / covered.height)
-    if (filter != null && screenPixelsPerUnit > texelsPerUnit.width) {
+    if (filter != null) {
         filter.draw(this, decoded.image, origin, texelsPerUnit, region.size.toSize())
     } else {
         translate(origin.x, origin.y) {
