@@ -3,6 +3,7 @@ package app.katari.gradle.ncnn
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
@@ -10,6 +11,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import java.io.File
 
+@CacheableTask
 abstract class BuildLinuxNcnnLibraryTask : BuildNcnnLibraryTask() {
 
     @get:InputFile
@@ -45,9 +47,11 @@ abstract class BuildLinuxNcnnLibraryTask : BuildNcnnLibraryTask() {
         }
         val target = "x86_64-linux-gnu.${glibcFloor.get()}"
         val toolchain = work.resolve("toolchain").apply { mkdirs() }
+        // zig emits debug info unless told not to, and with it clang 22 needs over 10 GB for glslang's
+        // SPIRV/doc.cpp. -g0 comes before the build's own flags, so a build that asks for -g still gets it.
         val wrappers = mapOf(
-            "cc" to "cc -target $target",
-            "c++" to "c++ -target $target",
+            "cc" to "cc -target $target -g0",
+            "c++" to "c++ -target $target -g0",
             "ar" to "ar",
             "ranlib" to "ranlib",
         ).mapValues { (name, command) ->

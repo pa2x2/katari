@@ -1,9 +1,9 @@
 package app.katari.text.recognition.runtime.selection
 
+import app.katari.model.image.ImageSize
 import app.katari.text.recognition.api.component.TextRecognitionComponentRole
 import app.katari.text.recognition.api.configuration.TextRecognitionConfiguration
 import app.katari.text.recognition.api.configuration.TextRecognitionPipelineResolution
-import app.katari.text.recognition.api.image.ImageSize
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipelineSelection
 import app.katari.text.recognition.runtime.EXAMPLE_PROVIDER

@@ -11,6 +11,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.enhancement.ui.preset.displayName
+import app.katari.enhancement.ui.preset.nameFrom
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.viewer.settings.ui.binding.viewerSettingsResetMessage
@@ -44,10 +46,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * What the watch screen shows over the video about its state: loading until the first frame with the server it opens,
  * the held speed boost, a zoom, episode and source switching (an episode change can be cancelled there), a failed
- * episode change, a move to another server, an automatic skip, a reset of the settings with its Undo, the engine's
- * notices, a playback error, a switch that failed, the subtitle timing and the first-run gesture guide, which waits for
- * a frame and steps aside for a problem screen. [heldPlaybackSpeed] is the speed playing while the viewer holds it,
- * otherwise null. [positionMs] is the playback position now.
+ * episode change, a move to another server, an automatic skip, a reset of the settings with its Undo, an upscaling
+ * that drops frames with its lighter one, the engine's notices, a playback error, a switch that failed, the subtitle
+ * timing and the first-run gesture guide, which waits for a frame and steps aside for a problem screen.
+ * [heldPlaybackSpeed] is the speed playing while the viewer holds it, otherwise null. [positionMs] is the playback
+ * position now.
  */
 @Composable
 internal fun BoxScope.VideoPlayerStatusOverlays(
@@ -195,7 +198,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                 serverNotice.playingServer,
             ),
             modifier = Modifier.align(Alignment.TopCenter),
-            actionLabel = stringResource(MR.strings.anime_playback_change),
+            actionLabel = stringResource(MR.strings.action_change),
             onAction = {
                 viewModel.dismissServerNotice()
                 actions.openSettings(VideoPlayerSettingsSection.Server)
@@ -255,6 +258,37 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         )
     }
 
+    val lighterUpscaling = ui.lighterUpscaling
+    if (lighterUpscaling != null) {
+        LaunchedEffect(lighterUpscaling) {
+            delay(LIGHTER_UPSCALING_NOTICE_MS)
+            ui.lighterUpscaling = null
+        }
+    }
+    if (
+        lighterUpscaling != null &&
+        resetUndo == null &&
+        skipped == null &&
+        serverNotice == null &&
+        current.switchFailure == null &&
+        engine.notice == null &&
+        engine.problem == null &&
+        !isInPictureInPictureMode &&
+        !ui.subtitleEditorVisible
+    ) {
+        val (dropping, lighter) = lighterUpscaling
+        VideoPlayerNoticePill(
+            label = stringResource(MR.strings.video_enhancement_drops_frames, dropping.displayName()),
+            modifier = Modifier.align(Alignment.TopCenter),
+            actionLabel = stringResource(MR.strings.video_enhancement_use_lighter, lighter.nameFrom(dropping)),
+            onAction = {
+                ui.lighterUpscaling = null
+                scope.launch { current.picture.preset.setEntryOverride(lighter.id.value) }
+            },
+            onDismiss = { ui.lighterUpscaling = null },
+        )
+    }
+
     val shownNotice = engine.notice
     if (shownNotice != null && !isInPictureInPictureMode && !ui.subtitleEditorVisible && engine.problem == null) {
         VideoPlayerEngineNotice(
@@ -309,7 +343,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                 viewModel.dismissSwitchFailure()
                 viewModel.retrySwitch()
             },
-            secondActionLabel = section?.let { stringResource(MR.strings.anime_playback_change) },
+            secondActionLabel = section?.let { stringResource(MR.strings.action_change) },
             onSecondAction = {
                 viewModel.dismissSwitchFailure()
                 section?.let(actions.openSettings)
@@ -329,6 +363,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                 episodeChange is VideoPlayerViewModel.EpisodeChange.Failed ||
                 serverNotice != null ||
                 skipped != null ||
+                lighterUpscaling != null ||
                 engine.notice != null ||
                 engine.problem != null ||
                 switchFailure != null,
@@ -357,6 +392,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
 }
 
 private const val SERVER_NOTICE_MS = 8_000L
+private const val LIGHTER_UPSCALING_NOTICE_MS = 8_000L
 private const val SWITCH_FAILURE_MS = 8_000L
 private const val RESET_NOTICE_MS = 8_000L
 

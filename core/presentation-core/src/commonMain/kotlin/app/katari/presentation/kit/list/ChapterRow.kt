@@ -17,6 +17,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -67,6 +68,9 @@ import androidx.compose.ui.semantics.selected as selectedState
  * row ends in a chip counting the [copies] that unfold under it, each a row one [depth] in, and the details of a copy
  * from another title than expected end with its [origin].
  *
+ * [workMarks] follow the details, one for each kind of background work done or under way on the chapter, such as its
+ * translation.
+ *
  * Chapter lists on screens run edge to edge, so the row takes the content inset there; inside a sheet it takes the
  * sheet's row inset. [depth] indents the nested entries of a table of contents. A row that isn't [enabled] is dimmed and
  * can't be tapped, such as the episodes in a player's list while another one opens.
@@ -101,6 +105,7 @@ fun ChapterRow(
     enabled: Boolean = true,
     origin: String? = null,
     copies: ChapterCopies? = null,
+    workMarks: List<ChapterWorkMark> = emptyList(),
 ) {
     val spacing = KatariTheme.spacing
     val inset = if (LocalRowDensity.current == RowDensity.Compact) LocalRowInset.current else spacing.contentInset
@@ -147,6 +152,7 @@ fun ChapterRow(
                     progress = progress,
                     scanlator = scanlator,
                     origin = origin,
+                    workMarks = workMarks,
                 )
                 if (progressFraction != null) {
                     LinearProgressIndicator(
@@ -252,6 +258,7 @@ internal fun ChapterDetails(
     progress: String?,
     scanlator: String?,
     origin: String? = null,
+    workMarks: List<ChapterWorkMark> = emptyList(),
 ) {
     val parts = listOfNotNull(
         date?.let { it to false },
@@ -260,7 +267,7 @@ internal fun ChapterDetails(
         scanlator?.let { it to false },
         origin?.let { it to false },
     )
-    if (parts.isEmpty() && kind == null) return
+    if (parts.isEmpty() && kind == null && workMarks.isEmpty()) return
     val dimmed = ContentTone.Disabled.color()
     val text = buildAnnotatedString {
         parts.forEachIndexed { index, (part, isHint) ->
@@ -273,12 +280,57 @@ internal fun ChapterDetails(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (kind != null) Badge(text = kind, tone = BadgeTone.Tertiary)
-        Text(
-            text = text,
-            role = TextRole.Supporting,
-            tone = if (read) ContentTone.Disabled else ContentTone.Inherit,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        if (text.isNotEmpty()) {
+            Text(
+                text = text,
+                // The marks after the details stay in view however long the details run.
+                modifier = Modifier.weight(1f, fill = false),
+                role = TextRole.Supporting,
+                tone = if (read) ContentTone.Disabled else ContentTone.Inherit,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        ChapterWorkMarks(workMarks)
+    }
+}
+
+/** Background work done or under way on a chapter, such as its translation, as [ChapterWorkMarks] shows it. */
+@Immutable
+data class ChapterWorkMark(
+    val icon: ImageVector,
+    val state: ChapterWorkMarkState,
+    val description: String,
+)
+
+enum class ChapterWorkMarkState {
+    Waiting,
+    Working,
+    Done,
+    Failed,
+}
+
+/**
+ * A small icon for each kind of work done or under way on a chapter, such as its translation, toned by its state: lit
+ * when done or working, grey while it waits and red after a failure. Place them after the text they follow, such as a
+ * chapter's details; [role] is that text's role, which they match in height. Each reads its [ChapterWorkMark.description]
+ * to screen readers.
+ */
+@Composable
+fun ChapterWorkMarks(
+    marks: List<ChapterWorkMark>,
+    role: TextRole = TextRole.Supporting,
+) {
+    marks.forEach { mark ->
+        Icon(
+            imageVector = mark.icon,
+            contentDescription = mark.description,
+            modifier = Modifier.size(role.lineHeight - KatariTheme.spacing.xxs),
+            tone = when (mark.state) {
+                ChapterWorkMarkState.Waiting -> ContentTone.Secondary
+                ChapterWorkMarkState.Working, ChapterWorkMarkState.Done -> ContentTone.Primary
+                ChapterWorkMarkState.Failed -> ContentTone.Error
+            },
         )
     }
 }

@@ -46,10 +46,6 @@ sealed interface TranslationEngineDeviceAvailability {
         }
     }
 
-    data class UnsupportedOs(
-        val minimumApi: Int,
-    ) : TranslationEngineDeviceAvailability
-
     data object ServiceMissing : TranslationEngineDeviceAvailability
 
     data class Unavailable(

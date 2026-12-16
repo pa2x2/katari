@@ -22,7 +22,7 @@ internal fun StatisticsTopTitlesCard(
     DashboardCard(
         title = stringResource(MR.strings.statistics_top_titles),
         // The snapshot only ranks the top five, so a full list is the signal that more titles may exist.
-        actionLabel = stringResource(MR.strings.statistics_see_all).takeIf { titles.size >= DASHBOARD_TITLE_COUNT },
+        actionLabel = stringResource(MR.strings.action_see_all).takeIf { titles.size >= DASHBOARD_TITLE_COUNT },
         onAction = onSeeAll,
     ) {
         titles.take(DASHBOARD_TITLE_COUNT).forEach { title ->

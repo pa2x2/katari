@@ -121,7 +121,8 @@ class ExtensionsViewModel(
             searchPredicate(it) && contentTypeFilter.matches(it, catalogueFeature) && storeFilter.matches(it)
         }
         buildMap {
-            val updates = _updates.filter(predicate).map(extensionMapper(downloads))
+            // Filters don't hide updates: the tab's badge and Update all count every one of them
+            val updates = _updates.filter(searchPredicate).map(extensionMapper(downloads))
             if (updates.isNotEmpty()) {
                 put(ExtensionUiModel.Header.Resource(MR.strings.ext_updates_pending), updates)
             }

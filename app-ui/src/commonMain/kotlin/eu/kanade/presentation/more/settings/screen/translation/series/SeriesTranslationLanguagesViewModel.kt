@@ -39,12 +39,12 @@ class SeriesTranslationLanguagesViewModel(
 
     /** Makes the series follow the default languages again. */
     fun clear(entryId: Long) {
-        viewModelScope.launch { repository.clearLanguages(entryId, System.currentTimeMillis()) }
+        viewModelScope.launch { repository.clearLanguages(entryId) }
     }
 
     fun clearAll() {
         viewModelScope.launch {
-            repository.clearLanguagesByProfile(activeProfile.activeProfileId, System.currentTimeMillis())
+            repository.clearLanguagesByProfile(activeProfile.activeProfileId)
         }
     }
 

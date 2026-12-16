@@ -14,7 +14,7 @@ fun automaticContentsSummary(contents: AutomaticBackupContents, profiles: List<B
     val included = entries.count { it.getter(contents.options) }
     val parts = when {
         !contents.options.canCreate() -> stringResource(MR.strings.backup_contents_nothing)
-        included == entries.size -> stringResource(MR.strings.backup_contents_everything)
+        included == entries.size -> stringResource(MR.strings.everything)
         else -> stringResource(MR.strings.backup_contents_parts, included, entries.size)
     }
     if (profiles.isEmpty()) return parts

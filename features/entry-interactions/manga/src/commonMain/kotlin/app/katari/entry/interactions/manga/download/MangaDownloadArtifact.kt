@@ -7,6 +7,8 @@ import tachiyomi.core.common.storage.nameWithoutExtension
 private val pageFileName = Regex("^\\d+(?:\\.|__001\\.)")
 
 internal fun StorageFile.isValidMangaChapterArtifact(): Boolean = when {
+    // Chapter folders never start with a dot, so these are results kept beside the downloads, such as enhanced pages
+    name?.startsWith('.') == true -> false
     isFile -> extension.equals("cbz", ignoreCase = true) && length() != 0L
     isDirectory -> listFiles().orEmpty().any { file ->
         file.isFile && pageFileName.containsMatchIn(file.name.orEmpty()) && file.length() != 0L

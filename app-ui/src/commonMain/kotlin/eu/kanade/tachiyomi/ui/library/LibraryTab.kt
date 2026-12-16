@@ -55,7 +55,7 @@ import eu.kanade.presentation.library.components.LibraryBottomActionMenu
 import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
 import eu.kanade.presentation.library.components.LibraryToolbar
-import eu.kanade.presentation.library.components.LibraryUpdateModeDialog
+import eu.kanade.presentation.library.components.LibraryUpdatesSheet
 import eu.kanade.presentation.library.components.librarySelectionActions
 import eu.kanade.presentation.library.settings.LibraryCoverLayoutSettings
 import eu.kanade.presentation.library.settings.LibrarySettingsDialog
@@ -185,7 +185,7 @@ data object LibraryTab : Tab {
                 scope.launch { val _ = updateStarter.start { updateQueue.startSelection(entryIds) } }
                 Unit
             }.takeIf { updateQueue.isOffered },
-            onUpdateModeClicked = viewModel::openUpdateModeDialog,
+            onUpdatesClicked = viewModel::openUpdatesDialog,
         )
 
         val displayMode by viewModel.getDisplayMode()
@@ -408,12 +408,16 @@ data object LibraryTab : Tab {
                     onDismissRequest = onDismissRequest,
                 )
             }
-            is LibraryViewModel.Dialog.UpdateMode -> {
-                LibraryUpdateModeDialog(
-                    entryCount = dialog.entryIds.size,
-                    currentMode = dialog.currentMode,
-                    onDismissRequest = onDismissRequest,
-                    onModeSelected = { mode -> viewModel.setUpdateMode(dialog.entryIds, mode) },
+            is LibraryViewModel.Dialog.Updates -> {
+                LibraryUpdatesSheet(
+                    entries = dialog.entries,
+                    updateMode = dialog.updateMode,
+                    newChapters = dialog.newChapters,
+                    downloadSetNote = dialog.downloadSetNote,
+                    chapterWork = viewModel::chapterWork,
+                    onUpdateModeSelected = viewModel::setUpdateMode,
+                    onNewChapterModeSelected = viewModel::setNewChapterMode,
+                    onDismissRequest = viewModel::closeUpdatesDialog,
                 )
             }
             is LibraryViewModel.Dialog.MoveProfile -> {

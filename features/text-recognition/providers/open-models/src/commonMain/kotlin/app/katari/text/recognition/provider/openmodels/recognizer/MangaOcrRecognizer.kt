@@ -2,13 +2,14 @@ package app.katari.text.recognition.provider.openmodels.recognizer
 
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
 import app.katari.model.builder.architectures.visionencoderdecoder.VisionEncoderDecoderBlobs
 import app.katari.model.builder.preparation.VisionEncoderDecoderPreparer
 import app.katari.model.engine.ncnn.NcnnCacheAllocator
 import app.katari.model.engine.ncnn.NcnnModel
 import app.katari.model.engine.nets.NcnnNets
-import app.katari.text.recognition.api.image.TextRecognitionBitmap
-import app.katari.text.recognition.api.image.readPixels
+import app.katari.model.image.ModelBitmap
+import app.katari.model.image.readPixels
 import app.katari.text.recognition.provider.openmodels.catalog.OpenModelsArtifacts
 import app.katari.text.recognition.provider.openmodels.catalog.OpenModelsTextRecognitionCatalog
 import app.katari.text.recognition.provider.openmodels.tensor.blue
@@ -18,7 +19,6 @@ import app.katari.text.recognition.provider.openmodels.tensor.red
 import app.katari.text.recognition.spi.component.RecognizedCropText
 import app.katari.text.recognition.spi.component.TextRecognitionComponentAvailability
 import app.katari.text.recognition.spi.component.TextRecognizer
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 import java.io.File
 
 /** Manga OCR vision-encoder/text-decoder, decoded with the beam search its model configuration prescribes. */
@@ -37,9 +37,9 @@ internal class MangaOcrRecognizer(
     override suspend fun inspectDevice(language: LanguageTag) = TextRecognitionComponentAvailability.Available
 
     override suspend fun recognize(
-        crop: TextRecognitionBitmap,
+        crop: ModelBitmap,
         language: LanguageTag,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
     ): RecognizedCropText? {
         val installed = models[OpenModelsArtifacts.mangaOcr]
         val vocabulary = vocabulary(installed.file(VisionEncoderDecoderPreparer.VOCABULARY))

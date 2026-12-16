@@ -1,6 +1,6 @@
 package app.katari.text.recognition.provider.openmodels.detector
 
-import app.katari.text.recognition.api.image.ImageRect
+import app.katari.model.image.ImageRect
 import app.katari.text.recognition.spi.component.DetectedTextRegion
 import app.katari.text.recognition.spi.component.DetectedTextRegionKind
 import kotlin.math.ceil

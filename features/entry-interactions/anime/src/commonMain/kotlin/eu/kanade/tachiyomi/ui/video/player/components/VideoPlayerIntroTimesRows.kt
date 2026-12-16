@@ -71,7 +71,7 @@ private fun <M> ServiceRow(
         return
     }
     val change: @Composable () -> Unit = {
-        VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_change)) { onChange(service) }
+        VideoPlayerRowButton(stringResource(MR.strings.action_change)) { onChange(service) }
     }
     val inUse = used.any { it.service == service }
     SettingsRow(
@@ -87,7 +87,7 @@ private fun <M> ServiceRow(
                 { VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_find)) { onChange(service) } }
             }
             is IntroTimesResult.NoSuchEpisode -> {
-                { VideoPlayerRowButton(stringResource(MR.strings.anime_intro_times_fix)) { onChange(service) } }
+                { VideoPlayerRowButton(stringResource(MR.strings.action_fix)) { onChange(service) } }
             }
             is IntroTimesResult.Failed -> {
                 { VideoPlayerRowButton(stringResource(MR.strings.action_retry)) { onRetry(service) } }
@@ -120,7 +120,7 @@ internal fun introTimesSummary(state: VideoPlayerIntroTimesState): String {
         .map { VideoPlayerChapterName.Marker(it.marker.kind).text() to it.service }
         .distinct()
         .map { (part, service) ->
-            stringResource(MR.strings.anime_intro_times_part_from, part, stringResource(service.label))
+            stringResource(MR.strings.provided_by, part, stringResource(service.label))
         }
     if (parts.isNotEmpty()) return parts.joinToString(" · ")
     val times = listOfNotNull(state.aniSkip, state.theIntroDb, state.introDb)
@@ -169,7 +169,7 @@ private fun <M> stateLines(
                 MR.strings.anime_intro_times_service_failing,
                 result.failure.service,
             )
-            else -> stringResource(MR.strings.anime_intro_times_unreachable_summary)
+            else -> stringResource(MR.strings.check_connection_and_retry)
         },
     )
 }

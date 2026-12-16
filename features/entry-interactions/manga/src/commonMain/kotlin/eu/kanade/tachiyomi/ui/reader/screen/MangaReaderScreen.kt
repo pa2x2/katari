@@ -19,6 +19,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
+import app.katari.entry.interactions.manga.reader.image.enhancement.HeldPagesMessage
+import app.katari.entry.interactions.manga.reader.image.enhancement.MissingModelsMessage
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.reader.eink.EInkRefreshHost
 import app.katari.entry.interactions.reader.eink.eInkRefreshRows
@@ -87,11 +89,14 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
         ReaderStartupState.Ready -> Unit
     }
     val settings = viewModel.settingsBindings.collectAsState().value ?: return
+    MissingModelsMessage(viewModel.pageEnhancement, messages)
+    HeldPagesMessage(viewModel.pageEnhancement, messages)
     val effectiveReadingMode by viewModel.effectiveReadingMode.collectAsState()
     val settingsScreenModel = remember(settings) {
         ReaderSettingsScreenModel(
             effectiveReadingMode = viewModel.effectiveReadingMode,
             settings = settings,
+            pageEnhancement = viewModel.pageEnhancement,
             onChangeReadingMode = viewModel::setMangaReadingMode,
             onChangeOrientation = viewModel::setMangaOrientationType,
         )
@@ -120,6 +125,7 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
         MangaReaderSettingsPanel(
             visible = state.dialog is ReaderViewModel.Dialog.Settings,
             initialSection = (state.dialog as? ReaderViewModel.Dialog.Settings)?.section,
+            showsImageEnhancement = (state.dialog as? ReaderViewModel.Dialog.Settings)?.showsImageEnhancement == true,
             title = state.manga?.displayTitle,
             onDismissRequest = viewModel::closeDialog,
             onOpenDefaultSettings = host.onOpenDefaultSettings,
@@ -178,7 +184,10 @@ private fun ReaderMessages(menuVisible: Boolean, menuBounds: ReaderMenuBounds) {
     )
 }
 
-/** The current page's number over the pages, for a viewer whose pages carry none of their own and never face. */
+/**
+ * The current page's number over the pages, for a viewer whose pages carry none of their own and never face, with the
+ * upscaling sparkle while the page upscales, which shows even with page numbers turned off.
+ */
 @Composable
 private fun PageNumber(
     controller: MangaReaderController,
@@ -186,8 +195,9 @@ private fun PageNumber(
     state: ReaderViewModel.State,
 ) {
     val showPageNumber by settings.showPageNumber.state.collectAsState()
+    val upscales by controller.viewModel.pageEnhancement.enhancingPage.collectAsState()
     val viewer by controller.viewer.collectAsState()
-    if (state.menuVisible || !showPageNumber.effectiveValue || viewer?.pagesCarryNumbers == true) return
+    if (state.menuVisible || viewer?.pagesCarryNumbers == true) return
     Box(modifier = Modifier.fillMaxSize()) {
         ReaderUnderPages(
             modifier = Modifier
@@ -195,7 +205,13 @@ private fun PageNumber(
                 .fillMaxWidth()
                 .navigationBarsPadding(),
         ) {
-            ReaderPageIndicator(state.currentPage, state.totalPages, Modifier.align(Alignment.Center))
+            ReaderPageIndicator(
+                state.currentPage,
+                state.totalPages,
+                Modifier.align(Alignment.Center),
+                upscales = upscales,
+                showsNumber = showPageNumber.effectiveValue,
+            )
         }
     }
 }
@@ -236,6 +252,8 @@ private fun AppBars(
     val showAutoScrollToggle = autoScrollFeatureEnabled.effectiveValue && viewer?.supportsAutoScroll() == true
 
     val textState by viewModel.textSession.state.collectAsState()
+    val upscalingPreset by settings.pictureEnhancement.preset.state.collectAsState()
+    val upscalingPage by viewModel.pageEnhancement.enhancingPage.collectAsState()
     val verticalNavigatorModes by settings.verticalNavigator.state.collectAsState()
     val verticalNavigator = verticalNavigatorModes.effectiveValue.contains(effectiveReadingMode)
     val verticalNavigatorOnLeft by settings.verticalNavigatorOnLeft.state.collectAsState()
@@ -295,6 +313,9 @@ private fun AppBars(
         textTranslationActive = textState.active,
         onClickTextTranslation = { controller.textInteraction.setActive(!textState.active) }
             .takeIf { host.textLayer != null },
+        upscalingActive = upscalingPreset.effectiveValue.isNotEmpty(),
+        upscalingPage = upscalingPage,
+        onClickUpscaling = viewModel::openImageEnhancementSettings,
         onClickSettings = { viewModel.openSettingsDialog() },
         menuBounds = menuBounds,
     )

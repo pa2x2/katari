@@ -1,0 +1,38 @@
+-- An entry without a row for an action follows the library's rule for it. The action is `download` or the id of a
+-- kind of chapter work.
+CREATE TABLE entry_new_chapter_modes(
+    entry_id INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK(mode IN ('always', 'never')),
+    PRIMARY KEY(entry_id, action),
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
+);
+
+getByEntryId:
+SELECT action, mode
+FROM entry_new_chapter_modes
+WHERE entry_id = :entryId;
+
+getByEntryAndAction:
+SELECT mode
+FROM entry_new_chapter_modes
+WHERE entry_id = :entryId AND action = :action;
+
+getLibraryByProfile:
+SELECT ENCM.entry_id, ENCM.action, ENCM.mode
+FROM entry_new_chapter_modes ENCM
+JOIN entries ENT ON ENT._id = ENCM.entry_id
+WHERE ENT.profile_id = :profileId AND ENT.favorite = 1;
+
+upsert:
+INSERT INTO entry_new_chapter_modes(entry_id, action, mode)
+VALUES (:entryId, :action, :mode)
+ON CONFLICT(entry_id, action) DO UPDATE SET mode = excluded.mode;
+
+delete:
+DELETE FROM entry_new_chapter_modes
+WHERE entry_id = :entryId AND action = :action;
+
+deleteByEntryId:
+DELETE FROM entry_new_chapter_modes
+WHERE entry_id = :entryId;

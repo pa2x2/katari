@@ -1,13 +1,15 @@
 package eu.kanade.tachiyomi.ui.video.player.engine
 
 import app.katari.video.engine.spi.player.VideoPlayerError
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import tachiyomi.domain.entry.model.PlayerEngineOverride
+import tachiyomi.i18n.*
 
 /*
- * How Auto picks the engine. Every stream starts on the built-in player unless the title says otherwise, or the source
- * gives the stream mpv options and mpv is available. Auto moves to mpv when the built-in player fails to parse or decode
- * the stream, or when it plays without something mpv could show.
+ * How Auto picks the engine. Every stream starts on the built-in player unless the title says otherwise, or mpv is
+ * available and the source gives the stream mpv options or the series enhances its picture. Auto moves to mpv when the built-in
+ * player fails to parse or decode the stream, or when it plays without something mpv could show or do.
  * A parsing or decoding error in mpv sends Auto back to the built-in player, unless that one failed already: neither
  * engine is ever tried twice for a stream, so the two can't take turns failing.
  */
@@ -16,12 +18,18 @@ internal fun startEngineRun(
     override: PlayerEngineOverride?,
     mpv: MpvAvailability,
     sourceAsksMpv: Boolean = false,
+    enhances: Boolean = false,
 ): VideoPlayerEngineRun {
     val engine = override?.engine?.takeIf { it != VideoPlayerEngine.Mpv || mpv == MpvAvailability.Available }
+    val autoReason = when {
+        sourceAsksMpv -> EngineSwitchReason.SourceAsks
+        enhances -> EngineSwitchReason.Enhancement
+        else -> null
+    }
     return when {
         engine != null -> VideoPlayerEngineRun(engine)
-        override == null && sourceAsksMpv && mpv == MpvAvailability.Available ->
-            VideoPlayerEngineRun(VideoPlayerEngine.Mpv, EngineSwitchReason.SourceAsks)
+        override == null && autoReason != null && mpv == MpvAvailability.Available ->
+            VideoPlayerEngineRun(VideoPlayerEngine.Mpv, autoReason)
         else -> VideoPlayerEngineRun(VideoPlayerEngine.BuiltIn)
     }
 }
@@ -135,6 +143,36 @@ internal fun mpvTrackPick(
     // An mpv override plays on the built-in player while its add-on can't be used; with the add-on it plays in mpv.
     override == PlayerEngineOverride.MPV && mpv.installable -> MpvTrackPick.NeedsAddon
     else -> MpvTrackPick.Unavailable
+}
+
+/** Why the series' upscaling, scaling filter and sharpening can't run in the player playing it now (D022, D024). */
+internal enum class EnhancementBlock(val reason: StringResource) {
+    NeedsAddon(MR.strings.anime_player_engine_mpv_missing),
+    BuiltInChosen(MR.strings.video_enhancement_built_in_cant_enhance),
+    MpvCantPlay(MR.strings.video_enhancement_mpv_cant_play),
+
+    /** The one engine there draws in software, where shaders don't run. */
+    NoGpu(MR.strings.video_enhancement_no_gpu),
+}
+
+/**
+ * What keeps the series' picture enhancement from running in the player playing now, where [pictureShaders] says
+ * whether that player runs shaders; null when it runs, or when picking it moves Auto to mpv.
+ */
+internal fun enhancementBlock(
+    pictureShaders: Boolean,
+    run: VideoPlayerEngineRun,
+    override: PlayerEngineOverride?,
+    mpv: MpvAvailability,
+): EnhancementBlock? = when {
+    pictureShaders -> null
+    mpv == MpvAvailability.Absent -> EnhancementBlock.NoGpu
+    override == PlayerEngineOverride.BUILT_IN -> EnhancementBlock.BuiltInChosen
+    else -> when (mpvTrackPick(run, override, mpv)) {
+        MpvTrackPick.Switches -> null
+        MpvTrackPick.NeedsAddon -> EnhancementBlock.NeedsAddon
+        MpvTrackPick.Unavailable -> EnhancementBlock.MpvCantPlay
+    }
 }
 
 // Auto moves only for the title's Auto choice, and never back to an engine that failed the stream.

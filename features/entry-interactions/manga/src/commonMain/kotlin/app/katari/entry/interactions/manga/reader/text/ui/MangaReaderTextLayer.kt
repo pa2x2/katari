@@ -22,7 +22,7 @@ import app.katari.entry.interactions.manga.reader.text.interaction.MangaReaderTe
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextBlocker
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextState
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslationIssue
-import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateDownloads
+import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateNewChapters
 import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTextControlsEdge
 import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTextControlsPlacement
 import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTextFloatingControls
@@ -55,7 +55,7 @@ internal fun MangaReaderTextLayer(
     menuVisible: Boolean,
     menuBounds: ReaderMenuBounds,
     translationCoordinator: TranslationSessionHostCoordinator,
-    translateDownloads: MangaReaderTranslateDownloads,
+    translateNewChapters: MangaReaderTranslateNewChapters,
     recognitionLanguages: List<LanguageTag>,
     areaResult: MangaReaderTextInteraction.AreaResult?,
     observeModels: (List<ModelArtifactDescriptor>) -> Flow<List<ModelArtifactState>>,
@@ -87,14 +87,17 @@ internal fun MangaReaderTextLayer(
     val snackbarHostState = remember { SnackbarHostState() }
     val choices by translationCoordinator.languages.choices.collectAsState()
     val target = remember(choices) { translationCoordinator.languages.effectiveTarget(choices) }
-    val translatesDownloads by translateDownloads.enabled.collectAsState()
-    val translateDownloadsOffer by translateDownloads.offer.collectAsState()
+    val translateNewChaptersChoice by translateNewChapters.choice.collectAsState()
+    val translateDownloadsOffer by translateNewChapters.offer.collectAsState()
     var controlsPlacement by rememberSaveable(stateSaver = MangaReaderTextControlsPlacementSaver) {
         mutableStateOf(MangaReaderTextControlsPlacement())
     }
     var controlsBounds by remember { mutableStateOf<Rect?>(null) }
     val controlsShown = state.active && !selectingArea
 
+    LaunchedEffect(translateNewChapters) {
+        translateNewChapters.downloadSetToAlways.collect { messages.show(MR.strings.entry_download_set_for_translate) }
+    }
     LaunchedEffect(areaResult) {
         if (areaResult == MangaReaderTextInteraction.AreaResult.NoText) {
             messages.show(MR.strings.reader_text_area_empty)
@@ -131,7 +134,7 @@ internal fun MangaReaderTextLayer(
                         stringResource(
                             MR.strings.reader_text_saved_languages,
                             stringResource(
-                                MR.strings.translation_language_pair,
+                                MR.strings.from_to,
                                 stored.route.sourceLanguage.displayName(),
                                 stored.route.targetLanguage.displayName(),
                             ),
@@ -139,7 +142,7 @@ internal fun MangaReaderTextLayer(
                     } ?: state.language?.let { language ->
                         target?.let {
                             stringResource(
-                                MR.strings.translation_language_pair,
+                                MR.strings.from_to,
                                 language.displayName(),
                                 it.language.displayName(),
                             )
@@ -227,7 +230,7 @@ internal fun MangaReaderTextLayer(
         MangaReaderTextLanguagesSheet(
             pageLanguage = mangaPageLanguageSummary(state),
             target = target?.let { translationEffectiveTargetSummary(it) },
-            translateDownloads = translatesDownloads,
+            translateNewChapters = translateNewChaptersChoice,
             onChoosePageLanguage = {
                 showingLanguages = false
                 choosingLanguage = true
@@ -236,15 +239,15 @@ internal fun MangaReaderTextLayer(
                 showingLanguages = false
                 translationCoordinator.handleExternalAction(TranslationSessionExternalAction.ChooseTargetLanguage) {}
             },
-            onTranslateDownloadsChange = translateDownloads::setEnabled,
+            onTranslateNewChaptersChange = translateNewChapters::setMode,
             onDismiss = { showingLanguages = false },
         )
     }
     translateDownloadsOffer?.let { offer ->
         MangaTranslateDownloadsOfferDialog(
             count = offer.chapters.size,
-            onTranslate = translateDownloads::acceptOffer,
-            onDismiss = translateDownloads::declineOffer,
+            onTranslate = translateNewChapters::acceptOffer,
+            onDismiss = translateNewChapters::declineOffer,
         )
     }
     if (choosingLanguage) {

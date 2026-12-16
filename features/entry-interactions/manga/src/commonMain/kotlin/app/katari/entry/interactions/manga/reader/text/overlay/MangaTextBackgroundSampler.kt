@@ -1,15 +1,15 @@
 package app.katari.entry.interactions.manga.reader.text.overlay
 
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.TextRecognitionImage
-import app.katari.text.recognition.api.image.readPixels
-import app.katari.text.recognition.api.image.release
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ModelImage
+import app.katari.model.image.readPixels
+import app.katari.model.image.release
 
 /**
  * The color text is printed on inside [area]: the most common color of a small copy of the area. Text strokes cover
  * far less of a speech bubble than its background, so the majority color is the paper or bubble fill.
  */
-internal suspend fun sampleTextBackground(image: TextRecognitionImage, area: ImageRect): Int {
+internal suspend fun sampleTextBackground(image: ModelImage, area: ImageRect): Int {
     var sampleSize = 1
     while (maxOf(area.width, area.height) / (sampleSize * 2) >= SAMPLE_EDGE) sampleSize *= 2
     val bitmap = image.decodeRegion(area, sampleSize)

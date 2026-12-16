@@ -26,7 +26,7 @@ internal val statisticsNamedSettings = listOf(
         if (minutes ==
             0
         ) {
-            stringResource(MR.strings.statistics_goal_off)
+            stringResource(MR.strings.off)
         } else {
             duration(minutes.minutes.inWholeMilliseconds)
         }

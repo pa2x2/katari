@@ -67,7 +67,7 @@ internal fun TranslationEngineCard(
                 }
             }
             Button(
-                label = stringResource(MR.strings.translation_engine_details),
+                label = stringResource(MR.strings.action_details),
                 onClick = onOpenDetails,
                 style = ButtonStyle.Text,
             )
@@ -80,8 +80,8 @@ private fun TranslationEngineAction.label(): String {
     return stringResource(
         when (this) {
             TranslationEngineAction.Install -> MR.strings.action_install
-            TranslationEngineAction.Configure -> MR.strings.translation_settings_configure_provider
-            TranslationEngineAction.Setup -> MR.strings.translation_engine_manage
+            TranslationEngineAction.Configure -> MR.strings.action_configure
+            TranslationEngineAction.Setup -> MR.strings.action_manage
         },
     )
 }

@@ -33,6 +33,12 @@ class AnimePlayerDevicePreferences(
      */
     val volumePercent: Preference<Int> = preferenceStore.getInt(Preference.appStateKey(VOLUME_PERCENT_KEY), 100)
 
+    /** The upscaling presets the player has said drop frames on this device; it says so once for each. */
+    val frameDropsShown: Preference<Set<String>> = preferenceStore.getStringSet(
+        Preference.appStateKey(FRAME_DROPS_SHOWN_KEY),
+        emptySet(),
+    )
+
     /**
      * How much later the player plays the sound than the picture on the sound output keyed [outputKey], in
      * milliseconds; negative for earlier. Each output keeps its own, as the delay mostly comes from where the sound
@@ -50,5 +56,6 @@ class AnimePlayerDevicePreferences(
         private const val BRIGHTNESS_LEVEL_KEY = "anime_player_brightness_level"
         private const val VOLUME_PERCENT_KEY = "anime_player_volume_percent"
         private const val AUDIO_TIMING_KEY_PREFIX = "anime_audio_timing_"
+        private const val FRAME_DROPS_SHOWN_KEY = "anime_player_frame_drops_shown"
     }
 }

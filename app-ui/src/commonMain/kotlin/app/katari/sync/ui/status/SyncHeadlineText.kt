@@ -66,13 +66,12 @@ fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
     is SyncHeadline.ChangesWaitForWifi -> unsentText(headline.unsent, platformPresentation.syncUnsentWaitingNote)
         ?: stringResource(platformPresentation.syncChangesWaitLabel)
     SyncHeadline.Syncing -> stringResource(MR.strings.sync_status_syncing)
-    is SyncHeadline.Unsent -> stringResource(
-        MR.strings.sync_status_with_note,
+    is SyncHeadline.Unsent -> listOf(
         pluralStringResource(MR.plurals.sync_unsent, headline.count.toInt(), headline.count.toInt()),
         headline.unreachableServer
             ?.let { stringResource(MR.strings.sync_unsent_unreachable, it) }
             ?: stringResource(MR.strings.sync_unsent_no_connection),
-    )
+    ).joinToString(" · ")
     SyncHeadline.Offline -> stringResource(MR.strings.sync_status_offline)
     is SyncHeadline.Unreachable -> stringResource(MR.strings.sync_status_unreachable, headline.server)
     is SyncHeadline.Unfinished -> unsentText(headline.unsent, MR.strings.sync_unsent_retrying)
@@ -86,7 +85,7 @@ fun syncHeadlineText(headline: SyncHeadline): String = when (headline) {
             ?.let { stringResource(MR.strings.sync_status_up_to_date_at, relativeTimeSpanString(it)) }
             ?: stringResource(MR.strings.sync_status_up_to_date)
         headline.files
-            ?.let { stringResource(MR.strings.sync_status_with_note, upToDate, filesNoteText(it)) }
+            ?.let { "$upToDate · ${filesNoteText(it)}" }
             ?: upToDate
     }
 }
@@ -107,11 +106,7 @@ private fun filesNoteText(note: SyncHeadline.FilesNote): String {
 @Composable
 private fun unsentText(count: Long, because: StringResource): String? {
     if (count <= 0) return null
-    return stringResource(
-        MR.strings.sync_status_with_note,
-        pluralStringResource(MR.plurals.sync_unsent, count.toInt(), count.toInt()),
-        stringResource(because),
-    )
+    return "${pluralStringResource(MR.plurals.sync_unsent, count.toInt(), count.toInt())} · ${stringResource(because)}"
 }
 
 @Composable

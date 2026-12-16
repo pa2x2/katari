@@ -16,7 +16,7 @@ import eu.kanade.tachiyomi.source.entry.VideoStreamType
  * playlist the host garbled, reaches mpv's own playlist reader, which takes its lines for a playlist of URLs and plays
  * whichever of them works. mpv starts on the highest variant within [bitrateCap], in bits per second.
  */
-internal fun streamFileOptions(stream: VideoStream, bitrateCap: Long): Map<String, String> {
+internal fun streamFileOptions(stream: VideoStream, bitrateCap: Int): Map<String, String> {
     val opening = when (stream.type) {
         VideoStreamType.HLS, VideoStreamType.DASH -> mapOf("demuxer" to "lavf")
         VideoStreamType.PROGRESSIVE, VideoStreamType.UNKNOWN -> emptyMap()

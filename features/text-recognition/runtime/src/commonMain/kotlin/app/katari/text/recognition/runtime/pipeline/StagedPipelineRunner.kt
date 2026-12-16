@@ -1,9 +1,10 @@
 package app.katari.text.recognition.runtime.pipeline
 
 import app.katari.language.api.tag.LanguageTag
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.TextRecognitionImage
-import app.katari.text.recognition.api.image.release
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ModelImage
+import app.katari.model.image.release
 import app.katari.text.recognition.api.result.RecognizedTextRegion
 import app.katari.text.recognition.api.result.TextRegionKind
 import app.katari.text.recognition.runtime.geometry.coverage
@@ -15,7 +16,6 @@ import app.katari.text.recognition.spi.component.DetectedTextRegion
 import app.katari.text.recognition.spi.component.DetectedTextRegionKind
 import app.katari.text.recognition.spi.component.TextDetector
 import app.katari.text.recognition.spi.component.TextRecognizer
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 
 /**
  * Detects text on the whole page, then reads the text of each speech bubble, and each text outside bubbles, with a
@@ -34,11 +34,11 @@ internal class StagedPipelineRunner(
      * the detector misses is still read from the area as a whole.
      */
     suspend fun run(
-        image: TextRecognitionImage,
+        image: ModelImage,
         area: ImageRect,
         outlinedByUser: Boolean,
         language: LanguageTag,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
     ): List<RecognizedTextRegion> {
         // Bubble outlines and text are different objects; text labelled as inside and outside a bubble is the same.
         val detections = mergeOverlapping(
@@ -88,10 +88,10 @@ internal class StagedPipelineRunner(
     }
 
     private suspend fun read(
-        image: TextRecognitionImage,
+        image: ModelImage,
         reading: Reading,
         language: LanguageTag,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
     ): RecognizedTextRegion? {
         val crop = reading.bounds.padded(CROP_PADDING, image.size.bounds)
         val bitmap = image.decodeRegion(crop, sampleSizeForMinimumEdge(crop, recognizer.inputEdge))

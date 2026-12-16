@@ -129,7 +129,7 @@ private fun seriesLanguagesSummary(item: SeriesTranslationLanguages): String {
     val target = item.targetLanguage
     return when {
         content != null && target != null ->
-            stringResource(MR.strings.translation_language_pair, content.displayName(), target.displayName())
+            stringResource(MR.strings.from_to, content.displayName(), target.displayName())
         target != null -> stringResource(MR.strings.translation_series_languages_target_only, target.displayName())
         content != null -> stringResource(MR.strings.translation_series_languages_content_only, content.displayName())
         else -> ""

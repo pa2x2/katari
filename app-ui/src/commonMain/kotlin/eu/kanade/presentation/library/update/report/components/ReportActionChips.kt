@@ -27,7 +27,7 @@ internal fun ActionChips(content: @Composable () -> Unit) {
 @Composable
 internal fun ResumeChip(onClick: () -> Unit) {
     AssistChip(
-        label = stringResource(MR.strings.library_update_report_resume),
+        label = stringResource(MR.strings.action_resume),
         onClick = onClick,
         icon = MaterialSymbols.Rounded.PlayArrow,
     )

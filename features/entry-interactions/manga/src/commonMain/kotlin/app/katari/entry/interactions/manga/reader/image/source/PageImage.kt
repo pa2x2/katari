@@ -5,11 +5,15 @@ import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.PlatformBitmap
 import app.katari.core.image.decode.ImageRegionDecoder
 import app.katari.core.image.decode.detectImageType
-import app.katari.text.recognition.api.image.ImageContentKey
+import app.katari.entry.interactions.manga.reader.image.enhancement.EnhancedPageSource
+import app.katari.model.image.ImageContentKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 /**
@@ -24,11 +28,25 @@ internal sealed interface PageImage : AutoCloseable {
      * they are cropped. Holds the native decoder until [close], until every [share] of it is closed and until every
      * decode under way returns.
      */
-    class Still internal constructor(private val decoder: ImageRegionDecoder, bytes: ByteArray) : PageImage {
+    class Still internal constructor(
+        private val decoder: ImageRegionDecoder,
+        private val bytes: ByteArray,
+    ) : PageImage {
         override val size = IntSize(decoder.width, decoder.height)
 
-        // Only text features need the file's identity, but the file may leave the page cache before they ask for it,
-        // so it is computed from the bytes the image opened with while the page draws, rather than before it opens
+        /** The part of the page file shown, in its own pixels: all of it, or what is left once borders are cropped. */
+        val bounds: IntRect get() = decoder.bounds
+
+        private val shownVersion = MutableStateFlow(Version.File)
+
+        /** The version drawing reads: the page file's own until an enhanced version is shown. */
+        val version: StateFlow<Version> = shownVersion.asStateFlow()
+
+        private var enhanced: EnhancedPageSource? = null
+
+        // Only text features and enhancement need the file's identity, but the file may leave the page cache before
+        // they ask for it, so it is computed from the bytes the image opened with while the page draws, rather than
+        // before it opens
         private val hashing = CoroutineScope(Dispatchers.Default)
         private val fileContent = hashing.async { ImageContentKey.sha256(bytes.inputStream()) }
 
@@ -43,11 +61,47 @@ internal sealed interface PageImage : AutoCloseable {
 
         val isClosed: Boolean get() = synchronized(lock) { closed }
 
-        /** [region] of the image divided by [sampleSize]; null once closed or when the region can't be decoded. */
+        /**
+         * [region] of the image's [version], divided by [sampleSize]; null once closed, when that version isn't shown
+         * any more, or when the region can't be decoded. Only drawing asks for an enhanced version: everything else
+         * reads the page file's own pixels.
+         */
         suspend fun decode(
             region: IntRect,
             sampleSize: Int,
-        ): PlatformBitmap? = decodeWhile(region, sampleSize) { !closed }
+            version: Version = Version.File,
+        ): PlatformBitmap? = decodeWhile(region, sampleSize, version) { !closed }
+
+        /** The page file opened whole and as it is, for models to read; null when it can't be decoded. */
+        suspend fun openFile(): ImageRegionDecoder? =
+            withContext(Dispatchers.Default) { ImageRegionDecoder.open(bytes.inputStream()) }
+
+        /** The page file's SHA-256, waited for while it is still being computed. */
+        suspend fun fileContent(): ImageContentKey = fileContent.await()
+
+        /** Draws the image from [source] from now on, unless it is closed already; [source] is the image's after this. */
+        fun showEnhanced(source: EnhancedPageSource) {
+            val shown = synchronized(lock) {
+                if (closed) return@synchronized false
+                enhanced?.close()
+                enhanced = source
+                true
+            }
+            if (shown) shownVersion.value = Version(source.scale, enhanced = true) else source.close()
+        }
+
+        // An enhanced version that can't be read any more, as when the cache removed its file, gives way to the page
+        // file's own pixels rather than leaving the page blank
+        private fun drop(source: EnhancedPageSource) {
+            val dropped = synchronized(lock) {
+                if (enhanced !== source) return@synchronized false
+                enhanced = null
+                true
+            }
+            if (!dropped) return
+            source.close()
+            shownVersion.value = Version.File
+        }
 
         /**
          * Lets text features read the image as the viewer shows it, through a decoder that stays open until the share
@@ -67,22 +121,45 @@ internal sealed interface PageImage : AutoCloseable {
             }
         }
 
-        private suspend fun decodeWhile(region: IntRect, sampleSize: Int, open: () -> Boolean): PlatformBitmap? =
-            withContext(Dispatchers.Default) {
-                val used = synchronized(lock) { open().also { if (it) users++ } }
-                if (!used) return@withContext null
-                try {
-                    synchronized(decoding) { decoder.decode(region, sampleSize) }
-                } finally {
-                    synchronized(lock) { release() }
-                }
+        private suspend fun decodeWhile(
+            region: IntRect,
+            sampleSize: Int,
+            version: Version,
+            open: () -> Boolean,
+        ): PlatformBitmap? = withContext(Dispatchers.Default) {
+            val source = synchronized(lock) {
+                if (!open()) return@withContext null
+                users++
+                enhanced
             }
+            try {
+                when {
+                    !version.enhanced -> synchronized(decoding) { decoder.decode(region, sampleSize) }
+                    source?.scale == version.density ->
+                        source.decode(region, sampleSize).also { if (it == null) drop(source) }
+                    else -> null
+                }
+            } finally {
+                synchronized(lock) { release() }
+            }
+        }
 
         private fun release() {
             users--
             if (users == 0) {
                 hashing.cancel()
                 decoder.close()
+                enhanced?.close()
+            }
+        }
+
+        /**
+         * A version of the image, with [density] pixels per pixel of [size]: the page file's own, or an [enhanced] one,
+         * which can have the same density when its model restores rather than enlarges.
+         */
+        data class Version(val density: Int, val enhanced: Boolean) {
+            companion object {
+                val File = Version(density = 1, enhanced = false)
             }
         }
 
@@ -95,14 +172,14 @@ internal sealed interface PageImage : AutoCloseable {
 
             val size: IntSize get() = this@Still.size
 
-            val bounds: IntRect get() = decoder.bounds
+            val bounds: IntRect get() = this@Still.bounds
 
             /** The page file's SHA-256, waited for while it is still being computed. */
-            suspend fun fileContent(): ImageContentKey = this@Still.fileContent.await()
+            suspend fun fileContent(): ImageContentKey = this@Still.fileContent()
 
             /** [region] of the image divided by [sampleSize]; null once closed or when the region can't be decoded. */
             suspend fun decode(region: IntRect, sampleSize: Int): PlatformBitmap? =
-                decodeWhile(region, sampleSize) { !released }
+                decodeWhile(region, sampleSize, Version.File) { !released }
 
             override fun close() = synchronized(lock) {
                 if (!released) {
@@ -126,8 +203,7 @@ internal sealed interface PageImage : AutoCloseable {
  */
 internal suspend fun openPageImage(bytes: ByteArray, cropBorders: Boolean, displayProfile: ByteArray?): PageImage? =
     withContext(Dispatchers.Default) {
-        val isAnimated = detectImageType(bytes.copyOf(minOf(bytes.size, TYPE_HEADER_BYTES)))?.isAnimated == true
-        if (isAnimated) {
+        if (isAnimatedPage(bytes)) {
             val decoder = ImageRegionDecoder.open(bytes.inputStream()) ?: return@withContext null
             val size = IntSize(decoder.width, decoder.height)
             decoder.close()
@@ -148,6 +224,10 @@ internal suspend fun openStillImage(
 ): PageImage.Still? = withContext(Dispatchers.Default) {
     ImageRegionDecoder.open(bytes.inputStream(), cropBorders, displayProfile)?.let { PageImage.Still(it, bytes) }
 }
+
+/** Whether the page file [bytes] is an animation, which opens as [PageImage.Animated] and is never enhanced. */
+internal fun isAnimatedPage(bytes: ByteArray): Boolean =
+    detectImageType(bytes.copyOf(minOf(bytes.size, TYPE_HEADER_BYTES)))?.isAnimated == true
 
 /** Enough of the file for the decoder to tell its format and whether it is animated. */
 internal const val TYPE_HEADER_BYTES = 64 * 1024

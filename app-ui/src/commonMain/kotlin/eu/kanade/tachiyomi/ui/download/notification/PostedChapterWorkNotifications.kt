@@ -1,0 +1,128 @@
+package eu.kanade.tachiyomi.ui.download.notification
+
+import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationChapter
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationPresenter
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
+import app.katari.notification.AppNotificationKind
+import app.katari.ui.notification.AppNotification
+import app.katari.ui.notification.NotificationAction
+import app.katari.ui.notification.NotificationCommand
+import app.katari.ui.notification.NotificationKey
+import app.katari.ui.notification.NotificationPoster
+import app.katari.ui.notification.NotificationProgress
+import app.katari.ui.notification.NotificationResponse
+import app.katari.ui.notification.NotificationUrgency
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
+import tachiyomi.i18n.MR
+import tachiyomi.i18n.action_cancel_all
+import tachiyomi.i18n.action_pause
+import tachiyomi.i18n.action_resume
+import tachiyomi.i18n.platform.stringResource
+
+/**
+ * Background chapter work's notifications, which open the download queue: the progress, with Pause and Cancel all for
+ * the kind it shows, naming the chapter being worked on or what the queue waits for; and one for each paused kind,
+ * with Resume and Cancel all. The chapter stays out where the user hides notification content.
+ */
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class PostedChapterWorkNotifications(
+    private val context: PlatformContext,
+    private val notifications: NotificationPoster,
+    private val securityPreferences: SecurityPreferences,
+    presentations: Set<ChapterWorkPresentation>,
+) : EntryChapterWorkNotificationPresenter {
+    private val presentations = presentations.sortedBy { it.order }
+
+    override fun showProgress(
+        kind: EntryChapterWorkKind,
+        chapter: EntryChapterWorkNotificationChapter?,
+        waiting: EntryChapterWorkWaiting?,
+    ) {
+        notifications.post(PROGRESS, progress(presentation(kind), chapter, waiting))
+    }
+
+    override fun withdrawProgress() {
+        notifications.withdraw(PROGRESS)
+    }
+
+    override fun showPaused(kind: EntryChapterWorkKind) {
+        val presentation = presentation(kind)
+        notifications.post(
+            paused(kind),
+            AppNotification(
+                kind = AppNotificationKind.DOWNLOAD_PROCESSING,
+                title = context.stringResource(presentation.pausedTitle),
+                onClick = NotificationResponse.Open(HomeDestination.Queues),
+                actions = listOf(
+                    NotificationAction(
+                        context.stringResource(MR.strings.action_resume),
+                        NotificationResponse.Apply(NotificationCommand.ResumeChapterWork(kind.id)),
+                    ),
+                    cancelAll(kind),
+                ),
+            ),
+        )
+    }
+
+    override fun withdrawPaused(kind: EntryChapterWorkKind) {
+        notifications.withdraw(paused(kind))
+    }
+
+    /**
+     * What shows while the work starts, until its first progress replaces it under the same key. The kind isn't known
+     * yet, so it is the first kind's.
+     */
+    fun starting() = progress(presentations.first(), chapter = null, waiting = null)
+
+    private fun progress(
+        presentation: ChapterWorkPresentation,
+        chapter: EntryChapterWorkNotificationChapter?,
+        waiting: EntryChapterWorkWaiting?,
+    ) = AppNotification(
+        kind = AppNotificationKind.DOWNLOAD_PROCESSING,
+        title = context.stringResource(presentation.progressTitle),
+        body = when {
+            waiting != null -> context.stringResource(presentation.waitingLabel(waiting))
+            chapter != null && !securityPreferences.hideNotificationContent.get() ->
+                "${chapter.entryTitle} · ${chapter.chapterName}"
+            else -> null
+        },
+        // While the run waits it is still under way, so it shows progress of an unknown amount rather than none.
+        progress = when {
+            waiting != null || chapter == null -> NotificationProgress(0, 0)
+            else -> NotificationProgress(chapter.progress.done, chapter.progress.total)
+        },
+        urgency = NotificationUrgency.Low,
+        onClick = NotificationResponse.Open(HomeDestination.Queues),
+        actions = listOf(
+            NotificationAction(
+                context.stringResource(MR.strings.action_pause),
+                NotificationResponse.Apply(NotificationCommand.PauseChapterWork(presentation.feature.kind.id)),
+            ),
+            cancelAll(presentation.feature.kind),
+        ),
+    )
+
+    private fun cancelAll(kind: EntryChapterWorkKind) = NotificationAction(
+        context.stringResource(MR.strings.action_cancel_all),
+        NotificationResponse.Apply(NotificationCommand.CancelChapterWork(kind.id)),
+    )
+
+    private fun presentation(kind: EntryChapterWorkKind) = presentations.first { it.feature.kind == kind }
+
+    companion object {
+        val PROGRESS = NotificationKey("chapter-work-progress")
+
+        private fun paused(kind: EntryChapterWorkKind) = NotificationKey("${kind.id}-paused")
+    }
+}

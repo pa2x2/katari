@@ -1,5 +1,20 @@
 # Sync Server Changelog
 
+## [1.4.0] - 2026-12-16
+
+### Added
+
+- Devices can keep the upscaling models people add on the server.
+- The account pages show how much storage upscaling models use, apart from covers, fonts and subtitles.
+
+### Changed
+
+- Android 3.13.0 and desktop 1.10.0 need this version, and older apps keep working with it.
+
+### Improved
+
+- The *Activity* page names upscaling models and each series' new chapter choices instead of listing them under *other*.
+
 ## [1.3.0] - 2026-12-11
 
 ### Added
@@ -99,7 +114,8 @@
 - All data lives in one volume at `/data`, and deleted records and unused files are cleaned up on their own.
 - `reset-password` gives a locked-out admin a new password from inside the container.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.3.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/sync-server-v1.4.0...HEAD
+[1.4.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.4.0
 [1.3.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.3.0
 [1.2.0]: https://github.com/pa2x2/katari/tree/sync-server-v1.2.0
 [1.1.2]: https://github.com/pa2x2/katari/tree/sync-server-v1.1.2

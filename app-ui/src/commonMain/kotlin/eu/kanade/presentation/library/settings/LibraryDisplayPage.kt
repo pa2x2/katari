@@ -47,9 +47,9 @@ internal fun LibraryDisplayPage(
     RowGroup {
         row { PreferenceToggleRow(stringResource(MR.strings.action_display_download_badge), preferences.downloadBadge) }
         row { PreferenceToggleRow(stringResource(MR.strings.action_display_unseen_badge), preferences.unreadBadge) }
-        row { PreferenceToggleRow(stringResource(MR.strings.action_display_local_badge), preferences.localBadge) }
+        row { PreferenceToggleRow(stringResource(MR.strings.local_source), preferences.localBadge) }
         row {
-            PreferenceToggleRow(stringResource(MR.strings.action_display_language_badge), preferences.languageBadge)
+            PreferenceToggleRow(stringResource(MR.strings.language), preferences.languageBadge)
         }
         row {
             PreferenceToggleRow(
@@ -57,7 +57,7 @@ internal fun LibraryDisplayPage(
                 preferences.entryTypeBadge,
             )
         }
-        row { PreferenceToggleRow(stringResource(MR.strings.action_display_merged_badge), preferences.mergedBadge) }
+        row { PreferenceToggleRow(stringResource(MR.strings.merged_entries), preferences.mergedBadge) }
     }
 
     RowGroupHeader(stringResource(MR.strings.library_cover_actions_header))

@@ -3,6 +3,7 @@ package app.katari.entry.interactions.runtime
 import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcessor
 import app.katari.entry.interactions.download.EntryDownloadOptionsProcessor
 import app.katari.entry.interactions.download.EntryDownloadProcessor
+import app.katari.entry.interactions.enhance.EntryEnhanceProcessor
 import app.katari.entry.interactions.library.EntryLibraryProgressProvider
 import app.katari.entry.interactions.media.EntryMediaCacheProvider
 import app.katari.entry.interactions.media.EntryViewerSettingsProvider
@@ -48,6 +49,7 @@ object EntryInteractionRuntimeBindings {
         mediaCacheProviders: Map<EntryType, EntryMediaCacheProvider>,
         statisticsProviders: Map<EntryType, EntryStatisticsProvider>,
         translateProcessors: Map<EntryType, EntryTranslateProcessor>,
+        enhanceProcessors: Map<EntryType, EntryEnhanceProcessor>,
     ): EntryInteractions = DefaultEntryInteractions(
         openProcessors = openProcessors,
         continueProcessors = continueProcessors,
@@ -71,6 +73,7 @@ object EntryInteractionRuntimeBindings {
         mediaCacheProviders = mediaCacheProviders,
         statisticsProviders = statisticsProviders,
         translateProcessors = translateProcessors,
+        enhanceProcessors = enhanceProcessors,
     )
 
     @Provides

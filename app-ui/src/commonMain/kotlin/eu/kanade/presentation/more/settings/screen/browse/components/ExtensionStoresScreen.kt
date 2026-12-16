@@ -39,7 +39,7 @@ fun ExtensionStoresScreen(
                 actions = {
                     IconButton(
                         icon = MaterialSymbols.Rounded.Refresh,
-                        contentDescription = stringResource(resource = MR.strings.action_webview_refresh),
+                        contentDescription = stringResource(resource = MR.strings.action_refresh),
                         onClick = onClickRefresh,
                     )
                 },

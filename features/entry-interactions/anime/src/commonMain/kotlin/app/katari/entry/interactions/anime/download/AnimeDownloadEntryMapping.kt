@@ -91,7 +91,7 @@ internal fun AnimeDownload.State.toEntryDownloadState(): EntryDownloadState {
 internal fun AnimeDownloadFailure.toEntryDownloadMessage(): EntryDownloadMessage {
     val resource = when (reason) {
         AnimeDownloadFailure.Reason.SOURCE_NOT_FOUND -> MR.strings.download_notifier_source_not_available
-        AnimeDownloadFailure.Reason.EPISODE_NOT_FOUND -> MR.strings.download_notifier_episode_not_found
+        AnimeDownloadFailure.Reason.EPISODE_NOT_FOUND -> MR.strings.episode_not_found
         AnimeDownloadFailure.Reason.PREFERENCES_NOT_SUPPORTED -> MR.strings.download_notifier_preferences_not_supported
         AnimeDownloadFailure.Reason.DUB_NOT_AVAILABLE -> MR.strings.download_notifier_dub_not_available
         AnimeDownloadFailure.Reason.STREAM_NOT_AVAILABLE -> MR.strings.download_notifier_stream_not_available

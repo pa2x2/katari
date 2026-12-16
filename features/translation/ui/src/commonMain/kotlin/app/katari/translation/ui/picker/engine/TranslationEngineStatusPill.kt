@@ -15,11 +15,11 @@ internal fun TranslationEngineStatusPill(
 ) {
     val label = stringResource(
         when (presentation.label) {
-            TranslationEngineStatusLabel.Checking -> MR.strings.translation_engine_status_checking
-            TranslationEngineStatusLabel.Ready -> MR.strings.translation_engine_status_ready
-            TranslationEngineStatusLabel.NotInstalled -> MR.strings.translation_engine_status_not_installed
+            TranslationEngineStatusLabel.Checking -> MR.strings.engine_status_checking
+            TranslationEngineStatusLabel.Ready -> MR.strings.engine_status_ready
+            TranslationEngineStatusLabel.NotInstalled -> MR.strings.engine_status_not_installed
             TranslationEngineStatusLabel.ConfigurationRequired ->
-                MR.strings.translation_engine_status_setup_required
+                MR.strings.engine_status_setup_required
             TranslationEngineStatusLabel.ProviderDisclosureRequired ->
                 MR.strings.translation_engine_status_consent_required
             TranslationEngineStatusLabel.ModelDownloadRequired ->
@@ -28,7 +28,7 @@ internal fun TranslationEngineStatusPill(
                 MR.strings.translation_engine_status_system_setup_required
             TranslationEngineStatusLabel.SetupInProgress ->
                 MR.strings.translation_engine_status_setting_up
-            TranslationEngineStatusLabel.Unavailable -> MR.strings.translation_engine_status_unavailable
+            TranslationEngineStatusLabel.Unavailable -> MR.strings.engine_status_unavailable
         },
     )
     StatusPill(

@@ -65,7 +65,7 @@ fun extensionsTab(
             refreshAppBarAction(
                 onClick = extensionsViewModel::findAvailableExtensions,
                 enabled = !state.isLoading && !state.isRefreshing,
-                title = stringResource(MR.strings.action_check_for_updates),
+                title = stringResource(MR.strings.check_for_updates),
             ),
             AppBar.OverflowAction(
                 title = stringResource(MR.strings.extensionStores),
@@ -200,7 +200,7 @@ private fun ExtensionUninstallConfirmation(
     ConfirmDialog(
         title = stringResource(MR.strings.ext_confirm_remove),
         text = stringResource(MR.strings.remove_private_extension_message, extensionName),
-        confirmLabel = stringResource(MR.strings.ext_remove),
+        confirmLabel = stringResource(MR.strings.action_remove),
         onConfirm = {
             onClickConfirm()
             onDismissRequest()

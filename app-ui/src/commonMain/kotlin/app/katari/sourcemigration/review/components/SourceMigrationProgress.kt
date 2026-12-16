@@ -46,7 +46,7 @@ internal fun SourceMigrationDiscoveryProgress(
                         role = TextRole.SectionTitle,
                     )
                     Text(
-                        text = stringResource(MR.strings.sourceMigrationReview_discoveryChecked, completed, total),
+                        text = stringResource(MR.strings.sourceMigration_discoveryProgress, completed, total),
                         role = TextRole.Supporting,
                     )
                 }

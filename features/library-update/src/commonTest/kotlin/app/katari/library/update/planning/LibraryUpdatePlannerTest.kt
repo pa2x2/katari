@@ -11,13 +11,13 @@ import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.service.EntryLibraryProgressResolution
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.model.LibraryItemSource
 import tachiyomi.domain.library.update.model.CategoryUpdateOverrides
 import tachiyomi.domain.library.update.model.CategoryUpdateRules
 import tachiyomi.domain.library.update.model.EntryUpdateDecisionReason
-import tachiyomi.domain.library.update.model.EntryUpdateMode
 import tachiyomi.domain.library.update.model.LibraryUpdateSkipRules
 import kotlin.time.Duration.Companion.hours
 
@@ -48,7 +48,7 @@ class LibraryUpdatePlannerTest {
                 ),
                 CategoryUpdateRules(OFF, autoUpdate = false),
             ),
-            entryModes = mapOf(4L to EntryUpdateMode.ALWAYS, 5L to EntryUpdateMode.NEVER),
+            entryModes = mapOf(4L to EntryRuleMode.ALWAYS, 5L to EntryRuleMode.NEVER),
         )
         val items = listOf(
             item(1, categories = listOf(STRICT, LENIENT), completed = true),
@@ -139,7 +139,7 @@ class LibraryUpdatePlannerTest {
 
     private fun settings(
         categoryRules: List<CategoryUpdateRules>,
-        entryModes: Map<Long, EntryUpdateMode> = emptyMap(),
+        entryModes: Map<Long, EntryRuleMode> = emptyMap(),
     ) = LibraryUpdateSettings(
         skipRules = LibraryUpdateSkipRules.None,
         intervalHours = 24,

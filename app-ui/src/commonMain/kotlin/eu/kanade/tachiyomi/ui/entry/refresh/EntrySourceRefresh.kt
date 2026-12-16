@@ -213,7 +213,7 @@ class EntrySourceRefresh(
                     ?: loaded.memberTitleById[failure.member.id]
                     ?: failure.member.displayTitle
                 showFailure(
-                    context.stringResource(MR.strings.merge_refresh_failure, name, failure.message),
+                    context.stringResource(MR.strings.name_value, name, failure.message),
                     failure.member.takeIf { failure.webView },
                 )
             }

@@ -130,7 +130,13 @@ internal fun MangaImmersivePage(
                 ZoomedBox(zoom, paper = null) { PageBitmap(previewImage, previewSize, PageImageLayout.Whole) }
             shown != null && zoom.isLaidOut -> ZoomedBox(zoom, paper = null) {
                 when (val image = shown.image) {
-                    is PageImage.Still -> TiledPageImage(image, shown.layout, view = { zoom.tileView() })
+                    is PageImage.Still -> TiledPageImage(
+                        image = image,
+                        layout = shown.layout,
+                        view = { zoom.tileView() },
+                        onFailed = contentState::fail,
+                        enhancer = shown.enhancer,
+                    )
                     is PageImage.Animated -> AnimatedPageImage(
                         image = image,
                         layout = shown.layout,

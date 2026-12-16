@@ -25,6 +25,8 @@ private val sections = setOf(
 internal fun MangaReaderSettingsPanel(
     visible: Boolean,
     initialSection: ReaderSettingsSection?,
+    /** Whether the Appearance tab scrolls to its image enhancement, as the reader bar's upscaling button asks. */
+    showsImageEnhancement: Boolean,
     title: String?,
     onDismissRequest: () -> Unit,
     onOpenDefaultSettings: () -> Unit,
@@ -67,7 +69,7 @@ internal fun MangaReaderSettingsPanel(
     ) { section, sharedRows ->
         when (section) {
             ReaderSettingsSection.Reading -> ReadingSettingsPage(screenModel, sharedRows)
-            ReaderSettingsSection.Appearance -> AppearanceSettingsPage(screenModel)
+            ReaderSettingsSection.Appearance -> AppearanceSettingsPage(screenModel, showsImageEnhancement)
             ReaderSettingsSection.Controls -> ControlsSettingsPage(screenModel)
             ReaderSettingsSection.Screen -> ScreenSettingsPage(
                 screenModel,

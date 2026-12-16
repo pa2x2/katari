@@ -12,7 +12,7 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.MoreScreen
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
-import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
+import eu.kanade.tachiyomi.ui.queues.QueuesScreen
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import tachiyomi.i18n.*
@@ -35,15 +35,15 @@ data object MoreTab : Tab {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = metroViewModel<MoreViewModel>()
-        val downloadQueueState by viewModel.downloadQueueState.collectAsState()
+        val queuesState by viewModel.queuesState.collectAsState()
         val hasNewRecap by viewModel.hasNewRecap.collectAsState()
         MoreScreen(
-            downloadQueueStateProvider = { downloadQueueState },
+            queuesStateProvider = { queuesState },
             downloadedOnly = viewModel.downloadedOnly,
             onDownloadedOnlyChange = { viewModel.downloadedOnly = it },
             incognitoMode = viewModel.incognitoMode,
             onIncognitoModeChange = { viewModel.incognitoMode = it },
-            onClickDownloadQueue = { navigator.push(DownloadQueueScreen()) },
+            onClickQueues = { navigator.push(QueuesScreen()) },
             onClickSync = { navigator.push(SettingsScreen(SettingsScreen.Destination.Sync)) },
             onClickCategories = { navigator.push(CategoryScreen()) },
             onClickStats = { navigator.push(StatsScreen()) },

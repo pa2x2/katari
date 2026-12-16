@@ -29,7 +29,7 @@ internal class TtsLanguageOverridePickerScreen : Screen() {
         val state by model.state.collectAsState()
 
         TtsVoicePickerScaffold(
-            title = stringResource(MR.strings.tts_settings_choose_language),
+            title = stringResource(MR.strings.action_choose_language),
             catalog = state.voiceCatalog,
             onBack = navigator::pop,
             onChooseEngine = { navigator.pop() },

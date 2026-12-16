@@ -5,9 +5,9 @@ import app.katari.entry.interactions.state.EntryUpdateEligibilityFeature
 import app.katari.entry.interactions.state.EntryUpdateEligibilityRequest
 import app.katari.entry.interactions.state.EntryUpdateSkipReason
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.update.model.EntryUpdateDecisionReason
-import tachiyomi.domain.library.update.model.EntryUpdateMode
 import tachiyomi.domain.library.update.model.LibraryUpdateSkipRules
 import kotlin.time.Duration.Companion.hours
 
@@ -38,7 +38,7 @@ class LibraryUpdatePlanner(
                         item.entry.id in request.entryIds || item.memberEntries.any { it.id in request.entryIds }
                     }
                     .map { item ->
-                        if (settings.entryModes[item.entry.id] == EntryUpdateMode.NEVER) {
+                        if (settings.entryModes[item.entry.id] == EntryRuleMode.NEVER) {
                             LibraryUpdateDecision.Leave(item, EntryUpdateDecisionReason.ENTRY_NEVER)
                         } else {
                             LibraryUpdateDecision.Check(item)
@@ -58,9 +58,9 @@ class LibraryUpdatePlanner(
         context: LibraryUpdatePlanningContext,
     ): LibraryUpdateDecision {
         when (settings.entryModes[item.entry.id]) {
-            EntryUpdateMode.NEVER -> return LibraryUpdateDecision.Leave(item, EntryUpdateDecisionReason.ENTRY_NEVER)
-            EntryUpdateMode.ALWAYS -> return LibraryUpdateDecision.Check(item)
-            EntryUpdateMode.FOLLOW_RULES, null -> Unit
+            EntryRuleMode.NEVER -> return LibraryUpdateDecision.Leave(item, EntryUpdateDecisionReason.ENTRY_NEVER)
+            EntryRuleMode.ALWAYS -> return LibraryUpdateDecision.Check(item)
+            EntryRuleMode.FOLLOW_RULES, null -> Unit
         }
 
         // The library lists uncategorized entries under the Default category; this keeps a missing row from crashing.

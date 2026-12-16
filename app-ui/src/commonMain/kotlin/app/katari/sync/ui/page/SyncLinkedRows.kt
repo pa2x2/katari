@@ -141,7 +141,7 @@ private fun statusCard(
     val account = when {
         accountName == null -> link.server.host
         headline?.namesServer() == true -> accountName
-        else -> stringResource(MR.strings.sync_account_on_server, accountName, link.server.host)
+        else -> "$accountName · ${link.server.host}"
     }
     return Preference.PreferenceItem.CustomPreference(title = "status") {
         TextPreferenceWidget(

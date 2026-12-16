@@ -1,5 +1,6 @@
 package app.katari.text.recognition.runtime.execution
 
+import app.katari.core.common.concurrency.WorkTurns
 import app.katari.text.recognition.api.request.TextRecognitionPriority
 import app.katari.text.recognition.api.result.RecognizedTextRegion
 import app.katari.text.recognition.runtime.cache.TextRecognitionCacheKey
@@ -8,17 +9,16 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
 /**
- * Serves results from the cache and otherwise runs recognition one request at a time.
- *
- * Model inference saturates the CPU and holds large buffers, so concurrent runs would only compete. Requests take turns
- * by [RecognitionTurns], and a request that waited behind an identical one is answered from the cache it filled.
+ * Serves results from the cache and otherwise runs recognition one request at a time, by [WorkTurns]: an
+ * [TextRecognitionPriority.Interactive] request goes before any waiting background one. A request that waited behind
+ * an identical one is answered from the cache it filled.
  */
 internal class CachedRecognitionExecutor(
     private val cache: TextRecognitionResultCache,
     private val ioDispatcher: CoroutineDispatcher,
     private val inferenceDispatcher: CoroutineDispatcher,
 ) {
-    private val turns = RecognitionTurns()
+    private val turns = WorkTurns()
 
     suspend fun execute(
         key: TextRecognitionCacheKey,
@@ -26,7 +26,7 @@ internal class CachedRecognitionExecutor(
         recognize: suspend () -> List<RecognizedTextRegion>,
     ): List<RecognizedTextRegion> {
         cached(key)?.let { return it }
-        return turns.withTurn(priority) {
+        return turns.withTurn({ priority == TextRecognitionPriority.Interactive }) {
             cached(key) ?: withContext(inferenceDispatcher) { recognize() }.also { regions ->
                 withContext(ioDispatcher) { cache.write(key, regions) }
             }

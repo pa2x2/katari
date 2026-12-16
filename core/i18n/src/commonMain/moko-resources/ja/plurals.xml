@@ -6,7 +6,7 @@
     <plurals name="notification_chapters_generic">
         <item quantity="other">%1$d 件の新しい章</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="other">残り %1$s 件</item>
     </plurals>
     <plurals name="restore_completed_message">
@@ -29,9 +29,6 @@
     </plurals>
     <plurals name="relative_time">
         <item quantity="other">%1$d 日前</item>
-    </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="other">次の未読の %d 章</item>
     </plurals>
     <plurals name="download_amount">
         <item quantity="other">次の %d 章</item>

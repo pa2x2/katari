@@ -42,15 +42,15 @@ import eu.kanade.presentation.entry.EntryChapterSettingsDialog
 import eu.kanade.presentation.entry.EntryDownloadElsewhere
 import eu.kanade.presentation.entry.EntryScreen
 import eu.kanade.presentation.entry.activity.EntryActivitySheet
+import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
+import eu.kanade.presentation.entry.chapterwork.ChapterWorkKindUi
+import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.DeleteChaptersDialog
 import eu.kanade.presentation.entry.components.EditDisplayNameDialog
 import eu.kanade.presentation.entry.components.EntryDownloadSettingsDialog
 import eu.kanade.presentation.entry.components.ScanlatorFilterDialog
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
 import eu.kanade.presentation.entry.toRequest
-import eu.kanade.presentation.entry.translation.EntryChapterTranslationUi
-import eu.kanade.presentation.entry.translation.EntryTranslateSetupSheet
-import eu.kanade.presentation.entry.translation.TranslatableChapter
 import eu.kanade.presentation.entry.updates.EntryUpdatesPopover
 import eu.kanade.presentation.entry.updates.daysUntilRelease
 import eu.kanade.presentation.entry.updates.entryReleaseEstimateText
@@ -59,6 +59,7 @@ import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
 import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverViewer
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryDialogs
 import eu.kanade.tachiyomi.ui.entry.merge.EntryMergeSheets
@@ -183,19 +184,26 @@ class EntryScreen(
         val bulkDownloadsAvailable = downloadCapabilities.second
         val bookmarksSupported = entryBookmarkFeature.isApplicable(successState.entry.type)
         val bookmarkedDownloadsSupported = downloadCapabilities.third
-        val translationEntries = remember(successState.chapters.map { it.entry.id }.distinct()) {
+        val chapterEntries = remember(successState.chapters.map { it.entry.id }.distinct()) {
             successState.chapters.map { it.entry }.distinctBy { it.id }
         }
-        val translationStatuses by remember(translationEntries) {
-            viewModel.translation.statuses(translationEntries)
-        }.collectAsStateWithLifecycle(emptyMap())
-        val translationUi = remember(translationStatuses) {
-            EntryChapterTranslationUi(translationStatuses) { items, action ->
-                val chapters = items.map { TranslatableChapter(it.entry, it.chapter, it.downloadState) }
-                viewModel.translation.run(chapters, action, translationStatuses)
+        val workStatuses by remember(chapterEntries) {
+            viewModel.chapterWork.statuses(chapterEntries)
+        }.collectAsStateWithLifecycle(ChapterWorkStatuses.None)
+        val chapterWorkUi = remember(workStatuses, chapterEntries, downloadsAvailable) {
+            val kinds = viewModel.chapterWork.kinds.filter { kind ->
+                downloadsAvailable && chapterEntries.any { kind.presentation.feature.isApplicable(it.type) }
             }
-        }.takeIf { downloadsAvailable && translationEntries.any { viewModel.translation.isApplicable(it.type) } }
-        val translationSetup by viewModel.translation.sheet.collectAsStateWithLifecycle()
+            EntryChapterWorkUi(
+                kinds.map { kind ->
+                    val statuses = workStatuses.of(kind.presentation.feature.kind)
+                    ChapterWorkKindUi(kind.presentation, statuses) { items, action ->
+                        val chapters = items.map { ChapterWorkItem(it.entry, it.chapter, it.downloadState) }
+                        kind.run(chapters, action, statuses)
+                    }
+                },
+            )
+        }
         val downloadOptions by viewModel.downloads.optionsSheet.collectAsStateWithLifecycle()
         val previewConfig by viewModel.preview.config.collectAsStateWithLifecycle()
         val previewState by viewModel.preview.previewState.collectAsStateWithLifecycle()
@@ -254,7 +262,11 @@ class EntryScreen(
                     nextUpdate = successState.entry.expectedNextUpdate,
                     entryType = successState.entry.type,
                 ),
+                newChapters = updatesState.newChapters,
+                downloadSetNote = updatesState.downloadSetNote,
+                chapterWork = updatesViewModel::chapterWork,
                 onModeSelected = updatesViewModel::setMode,
+                onNewChapterModeSelected = updatesViewModel::setNewChapterMode,
                 onResumeSource = updatesViewModel::resumeSource,
                 onReleaseEstimateClicked = {
                     showUpdatesSheet = false
@@ -352,7 +364,7 @@ class EntryScreen(
             }.takeIf { openApplicable },
             onDownloadChapter = viewModel.downloads::runChapterActions.takeIf { downloadsAvailable },
             downloadProgressProvider = viewModel.downloads::progress,
-            translation = translationUi,
+            chapterWork = chapterWorkUi,
             onAddToLibraryClicked = if (successState.mergedEntry != null) {
                 onOpenMergedEntry
             } else {
@@ -472,7 +484,7 @@ class EntryScreen(
             onOlderChaptersRetry = viewModel::retryOlderChapters,
         )
 
-        translationSetup?.let { EntryTranslateSetupSheet(it, viewModel.translation) }
+        viewModel.chapterWork.Overlays()
 
         if (showRelatedEntriesDialog) {
             RelatedEntriesDialog(

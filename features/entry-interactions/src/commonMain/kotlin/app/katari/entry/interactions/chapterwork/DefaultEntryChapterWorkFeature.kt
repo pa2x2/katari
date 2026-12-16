@@ -1,0 +1,229 @@
+package app.katari.entry.interactions.chapterwork
+
+import app.katari.entry.interactions.chapterwork.queue.EntryChapterWorkFailureCodec
+import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkConditions
+import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkController
+import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkRunner
+import app.katari.entry.interactions.download.EntryDownloadInteraction
+import eu.kanade.tachiyomi.source.entry.EntryType
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
+import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.QueuedChapterWork
+import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryChapterWorkQueueRepository
+import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
+import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.library.model.EntryRuleMode
+
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class DefaultEntryChapterWorkFeature(
+    val handler: EntryChapterWorkHandler,
+    private val applicableTypes: Set<EntryType>,
+    private val repository: EntryChapterWorkQueueRepository,
+    private val download: EntryDownloadInteraction,
+    private val entries: EntryRepository,
+    private val chapters: EntryChapterRepository,
+    private val runner: EntryChapterWorkRunner,
+    private val work: EntryChapterWorkController,
+    conditions: EntryChapterWorkConditions,
+    private val modes: EntryNewChapterModesRepository,
+    private val clock: () -> Long = System::currentTimeMillis,
+) : EntryChapterWorkFeature {
+    override val kind: EntryChapterWorkKind = handler.kind
+
+    override fun isApplicable(type: EntryType): Boolean = type in applicableTypes
+
+    /** What [entry] chose for this kind's work on its new chapters. */
+    suspend fun mode(entry: Entry): EntryRuleMode = modes.getByEntryId(entry.id)[kind.id] ?: EntryRuleMode.FOLLOW_RULES
+
+    /** Whether this kind works on the new chapters automatic download fetches for [entry]. */
+    suspend fun worksOnNewChapters(entry: Entry): Boolean = isApplicable(entry.type) && worksOn(mode(entry))
+
+    /** Whether this kind works on new chapters of an entry that chose [mode]. */
+    fun worksOn(mode: EntryRuleMode): Boolean = when (mode) {
+        EntryRuleMode.ALWAYS -> true
+        EntryRuleMode.NEVER -> false
+        EntryRuleMode.FOLLOW_RULES -> handler.preferences.newChapters.get()
+    }
+
+    override val waiting: Flow<EntryChapterWorkWaiting?> = conditions.waiting(kind)
+
+    override val paused: Flow<Boolean> = conditions.paused(kind)
+
+    override fun pause() {
+        // The runner sees the preference change and stops this kind's chapter; other kinds go on.
+        handler.preferences.queuePaused.set(true)
+    }
+
+    override fun resume() {
+        handler.preferences.queuePaused.set(false)
+        work.start()
+    }
+
+    private val items: Flow<List<QueuedChapterWork>> =
+        repository.subscribeAll().map { items -> items.filter { it.kind == kind.id } }
+
+    override val queue: Flow<List<EntryChapterWorkQueueItem>> =
+        combine(items, runner.active) { items, active ->
+            items.map { item -> EntryChapterWorkQueueItem(item.entryId, item.chapterId, item.status(active)) }
+        }
+
+    override fun observeStatuses(entry: Entry): Flow<Map<Long, EntryChapterWorkStatus>> {
+        if (!isApplicable(entry.type)) return flowOf(emptyMap())
+        // Only downloaded chapters can have a result, and it goes when they do.
+        val done = combine(
+            chapters.getChaptersByEntryId(entry.id),
+            handler.changes.onStart { emit(Unit) },
+            download.changes.onStart { emit(Unit) },
+        ) { entryChapters, _, _ -> entryChapters }
+            .mapLatest { entryChapters ->
+                handler.doneChapters(entry, entryChapters.filter { download.isDownloaded(entry, it) })
+            }
+        val queued = combine(items, runner.active) { items, active ->
+            items.filter { it.entryId == entry.id }.associate { it.chapterId to it.status(active) }
+        }
+        return combine(done, queued) { finished, pending ->
+            finished.associateWith { EntryChapterWorkStatus.Done } + pending
+        }.distinctUntilChanged()
+    }
+
+    /**
+     * Queues [chapters] to be worked on with [setup]. Chapters not downloaded yet wait for their download, which must
+     * already be queued; when [startNow] is set they go ahead of the rest of the queue.
+     */
+    suspend fun enqueue(entry: Entry, chapters: List<EntryChapter>, setup: String, startNow: Boolean) {
+        if (!isApplicable(entry.type) || chapters.isEmpty()) return
+        val (downloaded, waiting) = chapters.partition { download.isDownloaded(entry, it) }
+        mapOf(
+            QueuedChapterWork.State.WaitingForDownload to waiting,
+            QueuedChapterWork.State.Queued to downloaded,
+        )
+            .filterValues { it.isNotEmpty() }
+            .forEach { (state, group) ->
+                repository.enqueue(
+                    kind.id,
+                    entry.id,
+                    group.map { it.id },
+                    state,
+                    setup,
+                    first = startNow,
+                    queuedAt = clock(),
+                )
+            }
+        if (downloaded.isNotEmpty()) work.start()
+    }
+
+    override suspend fun enqueueWithCurrentSettings(entry: Entry, chapters: List<EntryChapter>) {
+        if (!isApplicable(entry.type) || chapters.isEmpty()) return
+        when (val setup = handler.currentSetup(entry)) {
+            is EntryChapterWorkSetup.Ready -> enqueue(entry, chapters, setup.setup, startNow = false)
+            EntryChapterWorkSetup.NeedsUser -> repository.enqueue(
+                kind.id,
+                entry.id,
+                chapters.map { it.id },
+                QueuedChapterWork.State.Failed,
+                setup = null,
+                first = false,
+                queuedAt = clock(),
+                failure = EntryChapterWorkFailureCodec.encode(EntryChapterWorkFailure.SetupRequired),
+            )
+            EntryChapterWorkSetup.Off -> Unit
+        }
+    }
+
+    override suspend fun startNow(chapterIds: List<Long>) {
+        repository.moveToFront(kind.id, chapterIds)
+        work.start()
+    }
+
+    override suspend fun retry(chapterIds: List<Long>) {
+        val failed = repository.getAll().filter {
+            it.kind == kind.id && it.chapterId in chapterIds && it.state == QueuedChapterWork.State.Failed
+        }
+        var ready = false
+        val setups = mutableMapOf<Long, EntryChapterWorkSetup>()
+        failed.forEach { item ->
+            val entry = entries.getEntryById(item.entryId)
+            val chapter = chapters.getChapterById(item.chapterId)
+            if (entry == null || chapter == null) {
+                repository.delete(kind.id, listOf(item.chapterId))
+                return@forEach
+            }
+            // The frozen setup stopped working, so the chapter is worked on with what the settings resolve to now.
+            val setup = if (item.needsSetup()) {
+                val current = setups.getOrPut(entry.id) { handler.currentSetup(entry) }
+                (current as? EntryChapterWorkSetup.Ready)?.setup ?: return@forEach
+            } else {
+                null
+            }
+            val downloaded = download.isDownloaded(entry, chapter)
+            val state = if (downloaded) {
+                QueuedChapterWork.State.Queued
+            } else {
+                QueuedChapterWork.State.WaitingForDownload
+            }
+            if (setup != null) {
+                repository.enqueue(
+                    kind.id,
+                    entry.id,
+                    listOf(chapter.id),
+                    state,
+                    setup,
+                    first = false,
+                    queuedAt = clock(),
+                )
+            } else {
+                repository.setState(kind.id, item.chapterId, state)
+            }
+            // A chapter whose download failed or went away is downloaded again before it is worked on.
+            if (!downloaded) download.download(entry, listOf(chapter))
+            ready = ready || downloaded
+        }
+        if (ready) work.start()
+    }
+
+    override suspend fun undoneDownloads(entry: Entry): List<EntryChapter> {
+        if (!isApplicable(entry.type)) return emptyList()
+        val downloaded = chapters.getChaptersByEntryIdAwait(entry.id).filter { download.isDownloaded(entry, it) }
+        val done = handler.doneChapters(entry, downloaded)
+        val queued = repository.getAll().filter { it.kind == kind.id }.mapTo(HashSet()) { it.chapterId }
+        return downloaded.filter { it.id !in done && it.id !in queued }
+    }
+
+    override suspend fun cancel(chapterIds: List<Long>) {
+        repository.delete(kind.id, chapterIds)
+        runner.stop(kind, chapterIds)
+    }
+
+    override suspend fun cancelAll() {
+        cancel(repository.getAll().filter { it.kind == kind.id }.map { it.chapterId })
+    }
+
+    override suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>) {
+        if (!isApplicable(entry.type)) return
+        handler.deleteResults(entry, chapters)
+    }
+
+    private fun QueuedChapterWork.needsSetup(): Boolean =
+        setup == null || EntryChapterWorkFailureCodec.decode(failure) == EntryChapterWorkFailure.SetupRequired
+
+    private fun QueuedChapterWork.status(active: EntryChapterWorkRunner.Active?) = when (state) {
+        QueuedChapterWork.State.WaitingForDownload -> EntryChapterWorkStatus.WaitingForDownload
+        QueuedChapterWork.State.Failed -> EntryChapterWorkStatus.Failed(
+            EntryChapterWorkFailureCodec.decode(failure),
+        )
+        QueuedChapterWork.State.Queued ->
+            active
+                ?.takeIf { it.kind == this@DefaultEntryChapterWorkFeature.kind && it.chapter.id == chapterId }
+                ?.let { EntryChapterWorkStatus.Working(it.progress) }
+                ?: EntryChapterWorkStatus.Queued
+    }
+}

@@ -15,7 +15,7 @@
         <item quantity="few">Poglavlja %1$s i još %2$d</item>
         <item quantity="other">Poglavlja %1$s i još %2$d</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="one">%1$s preostalo</item>
         <item quantity="few">%1$s preostala</item>
         <item quantity="other">%1$s preostalih</item>
@@ -49,11 +49,6 @@
         <item quantity="one">Jučer</item>
         <item quantity="few">Prije %1$d dana</item>
         <item quantity="other">Prije %1$d dana</item>
-    </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Sljedeće nepročitano poglavlje</item>
-        <item quantity="few">Sljedeća %d nepročitana poglavlja</item>
-        <item quantity="other">Sljedećih %d nepročitanih poglavlja</item>
     </plurals>
     <plurals name="download_amount">
         <item quantity="one">Sljedeće poglavlje</item>

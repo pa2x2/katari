@@ -83,7 +83,7 @@ private fun dataGroup(choices: ChoiceSet, actions: WhatSyncsActions): Preference
         }
     }
     return Preference.PreferenceGroup(
-        title = stringResource(MR.strings.sync_choices_data),
+        title = stringResource(MR.strings.label_data),
         preferenceItems = listOf(libraryRow) + groupRows,
     )
 }
@@ -91,7 +91,7 @@ private fun dataGroup(choices: ChoiceSet, actions: WhatSyncsActions): Preference
 /** Each area's row opens its list of settings, where it has one, and its switch turns the whole area on and off. */
 @Composable
 private fun settingsGroup(choices: ChoiceSet, actions: WhatSyncsActions) = Preference.PreferenceGroup(
-    title = stringResource(MR.strings.sync_choices_settings),
+    title = stringResource(MR.strings.label_settings),
     preferenceItems = SettingsArea.switchable.map { area ->
         val title = area.title()
         val synced = choices.syncs(area)
@@ -136,7 +136,7 @@ private fun profilesGroup(
                 profile.isDefault && onlyOneHere -> MR.strings.sync_profile_only_one
                 profile.isDefault -> MR.strings.sync_profile_default
                 profile.state == ProfileSyncState.ASKING -> MR.strings.sync_profile_asking
-                profile.state == ProfileSyncState.OFF && profile.isHere -> MR.strings.sync_profile_only_here
+                profile.state == ProfileSyncState.OFF && profile.isHere -> MR.strings.only_on_this_device
                 profile.state == ProfileSyncState.OFF -> MR.strings.sync_profile_not_here
                 else -> MR.strings.sync_choice_synced
             },
@@ -153,7 +153,7 @@ private fun profilesGroup(
         }
     }
     return Preference.PreferenceGroup(
-        title = stringResource(MR.strings.sync_choices_profiles),
+        title = stringResource(MR.strings.profiles_title),
         preferenceItems = profileRows + Preference.PreferenceItem.SwitchPreference(
             preference = askBeforeNewProfiles,
             title = stringResource(MR.strings.sync_ask_new_profiles),
@@ -181,7 +181,7 @@ private fun neverSyncedGroup(): Preference.PreferenceGroup {
         preferenceItems = listOf(
             row(
                 MaterialSymbols.Rounded.Download,
-                MR.strings.sync_choice_never_downloads,
+                MR.strings.downloads,
                 MR.strings.sync_choice_never_downloads_summary,
             ),
             row(

@@ -95,8 +95,6 @@ internal class DefaultTranslationHostActions(
                     )
                 is TranslationEngineDeviceAvailability.ConfigurationRequired ->
                     TranslationDeviceAvailability.SelectedEngineUnavailable(selected, availability.reason)
-                is TranslationEngineDeviceAvailability.UnsupportedOs ->
-                    TranslationDeviceAvailability.UnsupportedOs(availability.minimumApi)
                 TranslationEngineDeviceAvailability.ServiceMissing ->
                     TranslationDeviceAvailability.TranslationServiceMissing
                 is TranslationEngineDeviceAvailability.Unavailable ->
@@ -256,10 +254,6 @@ internal class DefaultTranslationHostActions(
                 TranslationEngineDeviceAvailability.NotInstalled -> TranslationEngineStatus.NotInstalled
                 is TranslationEngineDeviceAvailability.ConfigurationRequired ->
                     TranslationEngineStatus.ConfigurationRequired(availability.reason)
-                is TranslationEngineDeviceAvailability.UnsupportedOs ->
-                    TranslationEngineStatus.Unavailable(
-                        TranslationUnavailableReason.UnsupportedOs(availability.minimumApi),
-                    )
                 TranslationEngineDeviceAvailability.ServiceMissing ->
                     TranslationEngineStatus.Unavailable(TranslationUnavailableReason.ServiceMissing)
                 is TranslationEngineDeviceAvailability.Unavailable ->

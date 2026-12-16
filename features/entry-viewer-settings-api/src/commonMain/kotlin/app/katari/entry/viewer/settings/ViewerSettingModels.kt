@@ -128,6 +128,9 @@ interface ViewerSettingOverrideRepository {
 
     /** The overrides of each of [entryIds] that has any, by entry id. */
     suspend fun getByEntryIds(entryIds: Collection<Long>): Map<Long, List<ViewerSettingOverride>>
+
+    /** How many entries, in every profile, set [settingId] to [encodedValue]. */
+    suspend fun countWithValue(settingId: ViewerSettingId, encodedValue: String): Long
     suspend fun upsert(override: ViewerSettingOverride)
     suspend fun delete(entryId: Long, settingId: ViewerSettingId)
     suspend fun deleteByProviderForProfile(providerId: String, profileId: Long)

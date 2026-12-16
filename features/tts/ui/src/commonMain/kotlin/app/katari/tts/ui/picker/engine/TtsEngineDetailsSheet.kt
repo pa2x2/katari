@@ -25,7 +25,7 @@ internal fun TtsEngineDetailsSheet(
     DetailsSheet(
         title = engine.engineName,
         onDismissRequest = onDismissRequest,
-        subtitle = stringResource(MR.strings.tts_settings_engine_provided_by, engine.providerName),
+        subtitle = stringResource(MR.strings.engine_provided_by, engine.providerName),
         artwork = { TtsEngineArtwork(engine.artwork, size = ArtworkTileSize.Header) },
         status = {
             Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
@@ -37,15 +37,15 @@ internal fun TtsEngineDetailsSheet(
         },
         links = listOfNotNull(
             engine.documentationUrl?.let { url ->
-                DetailsLink(stringResource(MR.strings.tts_settings_engine_open_documentation), { onOpenUrl(url) })
+                DetailsLink(stringResource(MR.strings.engine_open_documentation), { onOpenUrl(url) })
             },
         ),
     ) {
-        DetailsSection(stringResource(MR.strings.tts_settings_engine_about), engine.details.description)
+        DetailsSection(stringResource(MR.strings.engine_about), engine.details.description)
         DetailsSection(
-            stringResource(MR.strings.tts_settings_engine_processing),
+            stringResource(MR.strings.engine_processing),
             engine.details.processingDescription,
         )
-        DetailsSection(stringResource(MR.strings.tts_settings_engine_privacy), engine.details.privacyDescription)
+        DetailsSection(stringResource(MR.strings.privacy), engine.details.privacyDescription)
     }
 }

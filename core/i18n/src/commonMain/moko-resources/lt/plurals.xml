@@ -48,7 +48,7 @@
         <item quantity="many">%1$s skyriai</item>
         <item quantity="other">%1$s skyriai</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="one">Liko vienas</item>
         <item quantity="few">Liko %1$s</item>
         <item quantity="many">Liko %1$s</item>
@@ -59,11 +59,5 @@
         <item quantity="few">Praleidžiami %d skyriai, arba jų nėra šaltinyje, arba jie buvo nepasirinkti</item>
         <item quantity="many">Praleidžiamia %d skyrių, arba jų nėra šaltinyje, arba jie buvo nepasirinkti</item>
         <item quantity="other">Praleidžiamia %d skyrių, arba jų nėra šaltinyje, arba jie buvo nepasirinkti</item>
-    </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Kitas neskaitytas skyrius</item>
-        <item quantity="few">Kiti %d neskaityti skyriai</item>
-        <item quantity="many">Kiti %d neskaitytų skyrių</item>
-        <item quantity="other">Kiti %d neskaitytų skyrių</item>
     </plurals>
 </resources>

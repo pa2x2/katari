@@ -158,7 +158,7 @@ private fun FeedSwitcherChip(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         onLongClick = onLongClick,
-        onLongClickLabel = stringResource(MR.strings.browse_feed_rename),
+        onLongClickLabel = stringResource(MR.strings.action_rename),
         leading = {
             LocalAppUiGraph.current.sourceRows.Icon(source = source, size = LogoSize.Icon, modifier = Modifier)
         },

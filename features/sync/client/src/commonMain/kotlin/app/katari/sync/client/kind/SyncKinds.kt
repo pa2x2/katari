@@ -11,6 +11,7 @@ import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.devicechoice.DeviceChoicesKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
+import app.katari.sync.client.kind.entrychoice.EntryNewChapterModeKind
 import app.katari.sync.client.kind.entrychoice.EntryUpdateModeKind
 import app.katari.sync.client.kind.entrychoice.ExcludedScanlatorKind
 import app.katari.sync.client.kind.entrychoice.IntroTimesPickKind
@@ -39,6 +40,7 @@ import app.katari.sync.client.kind.setting.SourceSettingKind
 import app.katari.sync.client.kind.statistics.StatisticsEpochKind
 import app.katari.sync.client.kind.statistics.YearRecapOpenedKind
 import app.katari.sync.client.kind.subtitletiming.SubtitleTimingKind
+import app.katari.sync.client.kind.upscaler.UpscalerModelKind
 import app.katari.sync.client.record.SyncedKind
 
 /** Every kind of record this app version syncs, each after the kinds its records refer to. */
@@ -61,6 +63,7 @@ object SyncKinds {
         CategoryMembershipKind,
         CategoryUpdateRulesKind,
         EntryUpdateModeKind,
+        EntryNewChapterModeKind,
         ExcludedScanlatorKind,
         ViewerSettingKind,
         DownloadPreferencesKind,
@@ -73,6 +76,7 @@ object SyncKinds {
         ExtensionRepositoryKind,
         InstalledExtensionKind,
         ImportedFontKind,
+        UpscalerModelKind,
         ProfileSettingKind,
         SharedSettingKind,
         ChosenProfileSettingKind,

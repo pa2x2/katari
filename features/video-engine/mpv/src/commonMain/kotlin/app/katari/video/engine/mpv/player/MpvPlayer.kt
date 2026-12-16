@@ -103,6 +103,7 @@ internal class MpvPlayer(
     private var durationMs: Long? = null
     private var videoWidth = 0
     private var videoHeight = 0
+    private var droppedFrames = 0L
     private var tracks = VideoTracks.Empty
     private var sentTrackChoices = emptyMap<MpvTrackKind, String>()
     private var adaptingQuality: Job? = null
@@ -165,6 +166,9 @@ internal class MpvPlayer(
     /** Confined to the mpv thread. */
     private var proxy: StreamProxy? = null
 
+    /** Confined to the mpv thread. */
+    private var pictureShadersOn = false
+
     private val holds = if (role is VideoPlayerRole.Watched) platform.holdPlayback(HoldsListener()) else NoPlaybackHolds
 
     // Last, because the mpv thread starts using the fields above as soon as the session opens.
@@ -181,6 +185,7 @@ internal class MpvPlayer(
         drawsSubtitles = true,
         placesPicture = true,
         stepsFrames = true,
+        pictureShaders = platform.pictureShaders,
     )
 
     init {
@@ -228,7 +233,7 @@ internal class MpvPlayer(
             client.setFlag("pause", pause)
             client.setOption("start", seconds(start))
             // The seek preview opens the lowest variant: none is within no bitrate at all
-            val bitrateCap = if (preview) 0L else initialBitrateCap(bandwidthMeter.bitrateEstimate)
+            val bitrateCap = if (preview) 0 else initialBitrateCap(bandwidthMeter.bitrateEstimate)
             val options = loadfileOptions(streamFileOptions(stream, bitrateCap))
             // -1 is loadfile's playlist index, which "replace" ignores but mpv needs before the options.
             if (options == null) {
@@ -372,6 +377,17 @@ internal class MpvPlayer(
         }
     }
 
+    override fun setPictureShaders(files: List<String>) {
+        session.post { client ->
+            val on = files.isNotEmpty()
+            if (hardwareDecoding && on != pictureShadersOn) {
+                platform.hardwareDecoders(on)?.let { client.setString("hwdec", it) }
+            }
+            pictureShadersOn = on
+            client.setString("glsl-shaders", files.joinToString(PATH_LIST_SEPARATOR))
+        }
+    }
+
     private fun playback(): VideoPlayerState.Playback = when {
         error != null || !prepared -> VideoPlayerState.Playback.Idle
         endReached -> VideoPlayerState.Playback.Ended
@@ -400,6 +416,7 @@ internal class MpvPlayer(
             cues = cues,
             drawsSelectedSubtitle = mpvDrawsSubtitle,
             fileChapters = fileChapters,
+            droppedFrames = droppedFrames,
             error = error,
         )
         if (pendingEvents.isEmpty()) return
@@ -736,6 +753,7 @@ internal class MpvPlayer(
                 is MpvValue.Int64 -> when (property) {
                     "dwidth" -> onMain { videoWidth = value.value.toInt() }
                     "dheight" -> onMain { videoHeight = value.value.toInt() }
+                    "frame-drop-count" -> onMain { droppedFrames = value.value }
                 }
                 is MpvValue.Flag -> when (property) {
                     "paused-for-cache" -> onMain { pausedForCache = value.value }
@@ -836,6 +854,9 @@ internal class MpvPlayer(
 
     private companion object {
         const val MPV_DEFAULT_CHOICE = "auto"
+
+        // mpv's separator in a list of paths on Linux and Android
+        const val PATH_LIST_SEPARATOR = ":"
         const val ADAPT_INTERVAL_MS = 2_000L
 
         // As often as the timeline needs while the position moves; while it stands, only the buffered part grows.

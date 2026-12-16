@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.child.EntryChildProgressLabel
+import app.katari.entry.interactions.child.resolve
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.content.Icon
@@ -66,9 +68,7 @@ fun <T> EntryReaderNavigationSheet(
                             onDismissRequest()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        progress = row.progressLabel?.let { label ->
-                            stringResource(label.resource, *label.args.toTypedArray())
-                        },
+                        progress = row.progressLabel?.resolve(currentPlatformContext()),
                         selected = selected,
                         depth = row.depth,
                         trailing = if (selected) {

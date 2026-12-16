@@ -1,9 +1,11 @@
 package app.katari.gradle.ncnn
 
 import org.gradle.api.provider.Property
+import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import java.io.File
 
+@CacheableTask
 abstract class BuildAndroidNcnnLibraryTask : BuildNcnnLibraryTask() {
 
     @get:Input

@@ -16,6 +16,7 @@ internal data class LibraryFilterPreferences(
     val filterBookmarked: TriState,
     val filterCompleted: TriState,
     val filterIntervalCustom: TriState,
+    val filterOwnNewChapterChoice: TriState,
 )
 
 internal fun observeLibraryFilterPreferences(
@@ -30,6 +31,7 @@ internal fun observeLibraryFilterPreferences(
         preferences.filterBookmarked.changes(),
         preferences.filterCompleted.changes(),
         preferences.filterIntervalCustom.changes(),
+        preferences.filterOwnNewChapterChoice.changes(),
     ) { values ->
         LibraryFilterPreferences(
             skipOutsideReleasePeriod = LibraryPreferences.SKIP_OUTSIDE_RELEASE_PERIOD in (values[0] as Set<*>),
@@ -40,6 +42,7 @@ internal fun observeLibraryFilterPreferences(
             filterBookmarked = values[5] as TriState,
             filterCompleted = values[6] as TriState,
             filterIntervalCustom = values[7] as TriState,
+            filterOwnNewChapterChoice = values[8] as TriState,
         )
     }.distinctUntilChanged()
 }

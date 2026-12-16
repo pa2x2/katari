@@ -8,7 +8,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoBuf
 import kotlinx.serialization.protobuf.ProtoNumber
-import tachiyomi.domain.library.update.model.EntryUpdateMode
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.i18n.*
 
 /**
@@ -76,7 +76,7 @@ internal class MihonMerges private constructor(
         entry.categories = member.categories
         member.displayName?.let { entry.displayName = it }
         // D037
-        if (member.updatesOff) entry.updateMode = EntryUpdateMode.NEVER.name.lowercase()
+        if (member.updatesOff) entry.updateMode = EntryRuleMode.NEVER.name.lowercase()
     }
 
     /**

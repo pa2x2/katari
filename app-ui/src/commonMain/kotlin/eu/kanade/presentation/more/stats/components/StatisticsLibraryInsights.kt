@@ -58,7 +58,7 @@ internal fun StatisticsLibraryInsightsCard(
                 ),
                 Figure(
                     value = numbers.format(insights.downloadedCount),
-                    label = stringResource(MR.strings.statistics_downloaded),
+                    label = stringResource(MR.strings.label_downloaded),
                 ),
                 Figure(value = insights.categoryCount.toString(), label = stringResource(MR.strings.categories)),
             ),
@@ -73,11 +73,11 @@ internal fun StatisticsLibraryInsightsCard(
             .sortedByDescending { it.value }
             .map { (status, count) -> StatsLabelCount(status.presentation().label, count) }
         if (statuses.isNotEmpty()) {
-            InsightHeading(stringResource(MR.strings.statistics_status))
+            InsightHeading(stringResource(MR.strings.status))
             LabelCountBars(statuses, titleCount, color)
         }
         if (insights.topSources.isNotEmpty()) {
-            InsightHeading(stringResource(MR.strings.statistics_sources))
+            InsightHeading(stringResource(MR.strings.label_sources))
             LabelCountBars(insights.topSources, titleCount, color)
             if (insights.otherSourceCount > 0) {
                 Text(

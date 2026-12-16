@@ -3,8 +3,8 @@ package app.katari.entry.interactions.manga.reader.text.surface
 import androidx.compose.ui.geometry.Rect
 import app.katari.entry.interactions.manga.reader.text.image.DisplayedPageImage
 import app.katari.entry.interactions.manga.reader.text.session.MangaPageTextOverlay
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.ImageSize
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ImageSize
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 
 /**

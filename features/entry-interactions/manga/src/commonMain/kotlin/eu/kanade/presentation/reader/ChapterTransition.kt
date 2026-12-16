@@ -19,6 +19,7 @@ import app.katari.presentation.kit.content.ReadingMetrics
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.service.calculateChapterGap
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -79,6 +80,7 @@ internal fun ChapterTransition(
         )
     }
     val destinationGroupTitle = transition.to?.let { to -> transition.from.enteredGroupTitle(to) }
+    val entryCompleted = transition.from.manga?.status == EntryStatus.COMPLETED
     val gapCount = when {
         // Numbering may restart in the next volume, so only chapters of one group are compared
         destinationGroupTitle != null -> 0
@@ -108,6 +110,7 @@ internal fun ChapterTransition(
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = loadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.TOP,
+            entryCompleted = entryCompleted,
         )
         EntryChildDirection.NEXT -> ReaderEntryChildTransitionUiModel(
             topLabel = stringResource(MR.strings.transition_finished),
@@ -119,6 +122,7 @@ internal fun ChapterTransition(
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = loadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.BOTTOM,
+            entryCompleted = entryCompleted,
         )
     }
     ReaderEntryChildTransition(

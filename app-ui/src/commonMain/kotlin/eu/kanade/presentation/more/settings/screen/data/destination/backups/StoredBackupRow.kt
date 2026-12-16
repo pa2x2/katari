@@ -22,7 +22,7 @@ fun StoredBackupRow(
     onDelete: () -> Unit,
 ) {
     val details = if (isFetching) {
-        stringResource(MR.strings.restore_downloading)
+        stringResource(MR.strings.download_state_downloading)
     } else {
         listOfNotNull(
             when (backup.kind) {

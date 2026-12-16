@@ -78,8 +78,7 @@ class DownloadIndicatorMenuItem(
 /**
  * The download state of a chapter or group of chapters as an icon button: tap to download, follow progress, cancel or
  * delete. A long press or a right-click opens its menu, with [notDownloadedMenuItems] or [menuItems] beside its own
- * actions, such as downloading on another device. [badge] is pinned to its bottom end corner, such as the chapter's
- * translation mark.
+ * actions, such as downloading on another device.
  *
  * A group of chapters gives [downloadedShareProvider], and its ring is a [SegmentedRing] in every state: one piece per
  * chapter, the downloaded ones lit, failed ones in the error colour, and the one downloading filling its own piece and
@@ -107,7 +106,6 @@ fun DownloadIndicator(
     onClick: (DownloadIndicatorAction) -> Unit,
     modifier: Modifier = Modifier,
     downloadedShareProvider: () -> DownloadedShare? = { null },
-    badge: (@Composable () -> Unit)? = null,
     menuItems: List<DownloadIndicatorMenuItem> = emptyList(),
     notDownloadedMenuItems: List<DownloadIndicatorMenuItem> = emptyList(),
 ) {
@@ -131,15 +129,6 @@ fun DownloadIndicator(
             notDownloadedMenuItems = notDownloadedMenuItems,
             onClick = onClick,
         )
-        if (badge != null) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(BadgeInset),
-            ) {
-                badge()
-            }
-        }
     }
 }
 
@@ -531,7 +520,6 @@ private fun Modifier.commonClickable(
 )
 
 private val IndicatorSize = 26.dp
-private val BadgeInset = 4.dp
 private val IndicatorStrokeWidth = 2.dp
 private val WavyIndicatorPadding = 1.dp
 private val IndicatorWavelength = 7.dp

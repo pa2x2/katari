@@ -30,7 +30,7 @@ class BodyRestTest {
     fun `the rest of a segment cut short is asked for from where it stopped in the file`() {
         val cut = response(segment, 206, 1000, "Content-Range" to "bytes 1000-1999/5000", "ETag" to "\"v1\"")
 
-        val rest = cut.restRequest(copied = 300)!!
+        val rest = cut.restRequest(received = 300)!!
 
         rest.header("Range") shouldBe "bytes=1300-1999"
         rest.header("If-Range") shouldBe "\"v1\""
@@ -40,7 +40,7 @@ class BodyRestTest {
     // file: either spliced in would hand mpv the file's start as the segment's rest.
     @Test
     fun `only the exact range asked for is taken as the rest`() {
-        val rest = response(segment, 206, 1000, "Content-Range" to "bytes 1000-1999/5000").restRequest(copied = 300)!!
+        val rest = response(segment, 206, 1000, "Content-Range" to "bytes 1000-1999/5000").restRequest(received = 300)!!
 
         response(rest, 206, 700, "Content-Range" to "bytes 1300-1999/5000").continues(rest) shouldBe true
         response(rest, 200, 5000).continues(rest) shouldBe false

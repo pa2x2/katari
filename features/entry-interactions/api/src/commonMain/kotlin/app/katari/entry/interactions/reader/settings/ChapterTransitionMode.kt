@@ -12,7 +12,7 @@ enum class ChapterTransitionMode(
     /**
      * Chapter card between every chapter, matching the historical default.
      */
-    ALWAYS(MR.strings.chapter_transition_always),
+    ALWAYS(MR.strings.always),
 
     /**
      * Chapter card only when the neighbor chapter is unloaded or a chapter gap exists.

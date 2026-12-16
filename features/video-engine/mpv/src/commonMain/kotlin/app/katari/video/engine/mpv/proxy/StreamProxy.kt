@@ -38,6 +38,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -338,31 +339,59 @@ internal class StreamProxy(
         )
         if (request.method == "HEAD") return length >= 0
         val body = RelayedBody(headers, response.request.url.pathSegments.last(), length)
-        if (!relayRest(response, body, url, output, mpvWaits)) return false
+        if (!readAhead(body, output) { buffer -> relayRest(response, body, url, buffer, mpvWaits) }) return false
         mediaServed(headers)
         return length >= 0
     }
 
     /**
-     * Relays [response]'s body as the rest of [body], and asks the host for what is still missing ([restRequest])
-     * whenever it stops sending partway, for as long as mpv waits for it: FFmpeg would skip the segment cut short.
-     * Returns whether all of [body] was relayed, false once the proxy closed. When the rest can't be had, the body is
-     * [lost].
+     * Runs [read], which reads [body] from the host into a [RelayBuffer], while another thread writes it to mpv, and
+     * returns what [read] returned once mpv got all it read. When [read] throws, mpv still gets what it read first.
+     *
+     * A body of up to [WHOLE_BODY_BYTES], such as a segment, is read whole as soon as mpv asks for it, as ExoPlayer
+     * loads a chunk, however slowly mpv takes it. A longer one, such as a progressive file, is read up to
+     * [READ_AHEAD_BYTES] ahead of mpv, so a seek, which drops it, wastes little.
+     */
+    private fun readAhead(body: RelayedBody, output: MpvConnectionOutput, read: (RelayBuffer) -> Boolean): Boolean {
+        output.lastBody = body
+        val buffer = RelayBuffer(if (body.expected in 1..WHOLE_BODY_BYTES) body.expected else READ_AHEAD_BYTES)
+        try {
+            executor.execute { buffer.drainTo(output, body) }
+        } catch (_: RejectedExecutionException) {
+            throw IOException("The stream proxy closed")
+        }
+        return try {
+            read(buffer)
+        } finally {
+            buffer.end()
+            buffer.awaitDrained()
+        }
+    }
+
+    /**
+     * Reads [response]'s body into [buffer] as the rest of [body], and asks the host for what is still missing
+     * ([restRequest]) whenever it stops sending partway, for as long as mpv waits for it: FFmpeg would skip the segment
+     * cut short. Returns whether all of [body] was read, false once the proxy closed. When the rest can't be had, the
+     * body is [lost].
+     *
+     * The bandwidth meter times the reads until [buffer] first waited for room: after that they return what piled up
+     * while mpv caught up.
      */
     private fun relayRest(
         response: Response,
         body: RelayedBody,
         url: String,
-        output: MpvConnectionOutput,
+        buffer: RelayBuffer,
         mpvWaits: () -> Boolean,
     ): Boolean {
-        val copiedBefore = body.copied
-        val cut = copy(response.body.byteStream(), body, output, bandwidthMeter) ?: run {
+        val before = body.received
+        val measured = { read: () -> Int -> if (buffer.waitedForRoom) read() else bandwidthMeter.measure(read) }
+        val cut = copy(response.body.byteStream(), body, measured, buffer::put) ?: run {
             if (relayLog.sourceEnded(body)) return true
             IOException("The host ended the body early")
         }
         if (closed) return false
-        val rest = response.restRequest(body.copied - copiedBefore) ?: lost(body, UpstreamFailure.Network(url, cut))
+        val rest = response.restRequest(body.received - before) ?: lost(body, UpstreamFailure.Network(url, cut))
         logcat(LogPriority.INFO) { "mpv stream proxy: asking for the rest of $body: $cut" }
         return upstreamCalls.answerMpv(
             rest,
@@ -372,7 +401,7 @@ internal class StreamProxy(
         ) { resumed ->
             resumed.use {
                 if (!it.continues(rest)) lost(body, UpstreamFailure.Network(url, cut))
-                relayRest(it, body, url, output, mpvWaits)
+                relayRest(it, body, url, buffer, mpvWaits)
             }
         } ?: throw IOException("mpv stopped waiting for the rest of $body")
     }
@@ -544,7 +573,12 @@ internal class StreamProxy(
                 )
                 if (request.method == "HEAD") return true
                 val body = RelayedBody(target.headers, target.name, opened.length)
-                copy(opened.stream, body, output, meter = null)?.let { failure ->
+                output.lastBody = body
+                val failed = copy(opened.stream, body, read = { it() }) { bytes, count ->
+                    output.write(bytes, 0, count)
+                    body.wrote(count)
+                }
+                failed?.let { failure ->
                     body.state = RelayedBody.State.UpstreamFailed
                     recordFailure(target.headers, UpstreamFailure.Local(uri, failure), body)
                     throw failure
@@ -589,31 +623,29 @@ internal class StreamProxy(
     }
 
     /**
-     * Copies [source] to [output] as part of [body] until it ends, with [meter] timing the reads of a network source.
-     * Returns what failed reading [source], or null once it ended. A failed write, mpv having gone, is thrown, as is
-     * the proxy closing.
+     * Copies [source] to [write] as part of [body] until it ends, each of its reads made through [read]. Returns what
+     * failed reading [source], or null once it ended. A failed write, mpv having gone, is thrown, as is the proxy
+     * closing.
      */
     private fun copy(
         source: InputStream,
         body: RelayedBody,
-        output: MpvConnectionOutput,
-        meter: MpvBandwidthMeter?,
+        read: (() -> Int) -> Int,
+        write: (ByteArray, Int) -> Unit,
     ): IOException? {
-        output.lastBody = body
         body.state = RelayedBody.State.Copying
         val buffer = ByteArray(BUFFER_SIZE)
         source.use {
             while (true) {
                 if (closed) throw IOException("The stream proxy closed")
-                val read = try {
-                    if (meter != null) meter.measure { source.read(buffer) } else source.read(buffer)
+                val count = try {
+                    read { source.read(buffer) }
                 } catch (e: IOException) {
                     return e
                 }
-                if (read < 0) return null
-                output.write(buffer, 0, read)
-                body.copied += read
-                body.copiedAtNanos = System.nanoTime()
+                if (count < 0) return null
+                body.received += count
+                write(buffer, count)
             }
         }
     }
@@ -667,6 +699,12 @@ internal class StreamProxy(
         const val LOOPBACK = "127.0.0.1"
         const val BACKLOG = 16
         const val BUFFER_SIZE = 64 * 1024
+
+        // 10 s of 4K at 25 Mbit/s, so a segment is read whole.
+        const val WHOLE_BODY_BYTES = 32L * 1024 * 1024
+
+        // Two of the bandwidth meter's samples, timed before the buffer first fills after each request.
+        const val READ_AHEAD_BYTES = 1024L * 1024
         const val SNIFF_BYTES = 16L
         const val OK = 200
         const val PARTIAL_CONTENT = 206

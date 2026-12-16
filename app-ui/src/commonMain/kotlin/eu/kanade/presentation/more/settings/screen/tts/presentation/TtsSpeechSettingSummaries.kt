@@ -11,7 +11,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun engineSummary(state: TtsSettingsState): String {
     if (!state.engineInspection.selectionResolved) {
-        return stringResource(MR.strings.tts_settings_engine_status_checking)
+        return stringResource(MR.strings.engine_status_checking)
     }
     if (state.selectedEngine == null) {
         return stringResource(MR.strings.tts_settings_choose_engine)
@@ -30,12 +30,8 @@ internal fun defaultVoiceSummary(state: TtsSettingsState): String {
             voice.language.displayName(),
             voice.processing.label(),
         )
-        is TtsDefaultVoiceSelection.Explicit -> stringResource(
-            MR.strings.tts_settings_voice_value,
-            voice.name,
-            voice.language.displayName(),
-            voice.processing.label(),
-        )
+        is TtsDefaultVoiceSelection.Explicit ->
+            listOf(voice.name, voice.language.displayName(), voice.processing.label()).joinToString(" · ")
     }
 }
 

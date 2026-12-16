@@ -20,7 +20,7 @@ internal fun BookDocumentExternalLinkDialog(
         confirmLabel = stringResource(MR.strings.book_document_external_link_open),
         onConfirm = onOpen,
         onDismissRequest = onDismiss,
-        dismissLabel = stringResource(MR.strings.book_document_external_link_cancel),
+        dismissLabel = stringResource(MR.strings.action_cancel),
     )
 }
 
@@ -43,7 +43,7 @@ internal fun BookRemoteResourceConsentDialog(
                 }
                 "• ${request.origin} — $type"
             },
-        confirmLabel = stringResource(MR.strings.book_remote_resources_allow),
+        confirmLabel = stringResource(MR.strings.action_allow),
         onConfirm = onAllow,
         onDismissRequest = onBlock,
         dismissLabel = stringResource(MR.strings.book_remote_resources_block),

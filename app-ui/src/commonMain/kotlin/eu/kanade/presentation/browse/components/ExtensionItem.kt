@@ -127,7 +127,7 @@ private fun ExtensionItemDetails(
                     InstallStep.Downloading -> MR.strings.ext_downloading
                     InstallStep.Installing -> MR.strings.ext_installing
                     InstallStep.AwaitingConfirmation -> MR.strings.ext_awaiting_confirmation
-                    InstallStep.Converting -> MR.strings.ext_converting
+                    InstallStep.Converting -> MR.strings.converting
                     else -> error("Must not show non-install process text")
                 }
                 add(stringResource(progress))

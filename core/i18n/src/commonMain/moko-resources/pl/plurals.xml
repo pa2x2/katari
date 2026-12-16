@@ -30,7 +30,7 @@
         <item quantity="many">%1$d nowych rozdziałów</item>
         <item quantity="other">%1$d nowych rozdziałów</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="one">Pozostał %1$s</item>
         <item quantity="few">Pozostało %1$s</item>
         <item quantity="many">Pozostało %1$s</item>
@@ -59,12 +59,6 @@
         <item quantity="few">%1$d dni temu</item>
         <item quantity="many">%1$d dni temu</item>
         <item quantity="other">%1$d dni temu</item>
-    </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Następny nieprzeczytany rozdział</item>
-        <item quantity="few">Następne %d nieprzeczytane rozdziały</item>
-        <item quantity="many">Następne %d nieprzeczytanych rozdziałów</item>
-        <item quantity="other">Następne %d nieprzeczytanych rozdziałów</item>
     </plurals>
     <plurals name="download_amount">
         <item quantity="one">Następny rozdział</item>

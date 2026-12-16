@@ -15,11 +15,11 @@ fun MigrationExitDialog(
     ConfirmDialog(
         title = stringResource(MR.strings.migrationListScreen_exitDialogTitle),
         text = null,
-        confirmLabel = stringResource(MR.strings.migrationListScreen_exitDialog_stopLabel),
+        confirmLabel = stringResource(MR.strings.action_stop),
         onConfirm = exitMigration,
         onDismissRequest = onDismissRequest,
         destructive = true,
         icon = MaterialSymbols.Rounded.StopCircle,
-        dismissLabel = stringResource(MR.strings.migrationListScreen_exitDialog_cancelLabel),
+        dismissLabel = stringResource(MR.strings.action_cancel),
     )
 }

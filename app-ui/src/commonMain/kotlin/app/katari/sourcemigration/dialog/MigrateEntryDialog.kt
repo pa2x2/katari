@@ -64,12 +64,12 @@ internal fun MigrateEntryDialog(
         onDismissRequest = onDismissRequest,
         title = stringResource(MR.strings.migration_dialog_what_to_include),
         confirm = DialogAction(
-            label = stringResource(MR.strings.migrate),
+            label = stringResource(MR.strings.action_migrate),
             onClick = { migrate(EntryMigrationMode.REPLACE) },
             enabled = state.reference != null,
         ),
         dismiss = DialogAction(
-            label = stringResource(MR.strings.copy),
+            label = stringResource(MR.strings.action_copy),
             onClick = { migrate(EntryMigrationMode.COPY) },
             enabled = state.reference != null,
         ),

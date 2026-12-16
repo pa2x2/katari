@@ -23,8 +23,11 @@ import eu.kanade.presentation.browse.components.GlobalSearchResultItem
 import eu.kanade.presentation.browse.components.GlobalSearchToolbar
 import eu.kanade.presentation.browse.components.NOTHING_FOUND_KEY
 import eu.kanade.presentation.browse.components.NothingFoundScreen
+import eu.kanade.presentation.browse.components.SEARCH_PROGRESS_KEY
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
 import eu.kanade.presentation.browse.components.nothingFoundHeader
+import eu.kanade.presentation.browse.components.searchProgressLine
+import eu.kanade.presentation.browse.components.searchingSources
 import eu.kanade.presentation.browse.components.sourceOrigin
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -59,8 +62,6 @@ fun GlobalSearchScreen(
         topBar = {
             GlobalSearchToolbar(
                 searchQuery = state.searchQuery,
-                progress = state.progress,
-                total = state.total,
                 navigateUp = navigateUp,
                 onChangeSearchQuery = onChangeSearchQuery,
                 onSearch = onSearch,
@@ -94,6 +95,8 @@ fun GlobalSearchScreen(
                 typeBadges = typeBadges,
                 items = state.filteredItems,
                 nothingFound = state.nothingFound,
+                answered = state.progress,
+                total = state.total,
                 onSearchAllSources = { onChangeSearchFilter(SourceFilter.All) }
                     .takeIf { state.sourceFilter == SourceFilter.PinnedOnly },
                 contentPadding = paddingValues,
@@ -122,6 +125,8 @@ private fun EntryTypeChip(type: EntryType, selected: Boolean, onClick: () -> Uni
 internal fun GlobalSearchContent(
     items: Map<EntryCatalogueSourceInfo, GlobalSearchItemResult>,
     nothingFound: Boolean,
+    answered: Int,
+    total: Int,
     onSearchAllSources: (() -> Unit)?,
     contentPadding: PaddingValues,
     getItem: @Composable (GlobalSearchItem) -> State<GlobalSearchItem>,
@@ -138,9 +143,14 @@ internal fun GlobalSearchContent(
         return
     }
     CardFlow(
-        firstItemKey = if (nothingFound) NOTHING_FOUND_KEY else shown.keys.firstOrNull()?.id,
+        firstItemKey = when {
+            searchingSources(answered, total) -> SEARCH_PROGRESS_KEY
+            nothingFound -> NOTHING_FOUND_KEY
+            else -> shown.keys.firstOrNull()?.id
+        },
         contentPadding = contentPadding + PaddingValues(top = KatariTheme.spacing.s),
     ) {
+        if (searchingSources(answered, total)) searchProgressLine(answered, total)
         if (nothingFound) nothingFoundHeader(onSearchAllSources)
         shown.forEach { (source, result) ->
             item(key = source.id) {

@@ -30,5 +30,6 @@ internal fun mangaReaderDisplayDefinitions(
             validate = { it >= 0 },
         ),
         eInkScreen = profileBoolean(StandardReaderSharedSettingIds.EInkScreen.value, eInkPreferences.screen),
+        pictureEnhancement = preferences.pictureEnhancement,
     )
 }

@@ -107,7 +107,7 @@ fun EntryTranslateSetupSheet(
 private fun PlanText(plan: EntryTranslatePlan) {
     val source = plan.contentLanguage ?: return
     val target = plan.targetLanguage ?: return
-    val languages = stringResource(MR.strings.translation_language_pair, source.displayName(), target.displayName())
+    val languages = stringResource(MR.strings.from_to, source.displayName(), target.displayName())
     Text(
         text = plan.engine?.let { stringResource(MR.strings.chapter_translation_setup_uses, languages, it.engineName) }
             ?: languages,

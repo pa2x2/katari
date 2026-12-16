@@ -50,11 +50,11 @@ internal class BookChildListProcessor(
                 val progress = progressByChapterId[chapter.id] ?: return@mapNotNull null
                 if (!progress.hasPartialBookProgress) return@mapNotNull null
                 val label = progress.locator.progression?.let { progression ->
-                    EntryChildProgressLabel(
+                    EntryChildProgressLabel.Resource(
                         resource = MR.strings.book_chapter_progress,
                         args = listOf((progression * 100).roundToInt().coerceIn(0, 100)),
                     )
-                } ?: EntryChildProgressLabel(MR.strings.label_started)
+                } ?: EntryChildProgressLabel.Resource(MR.strings.label_started)
                 chapter.id to label
             }.toMap()
         }

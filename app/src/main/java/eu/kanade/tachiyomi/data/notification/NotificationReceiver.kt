@@ -43,9 +43,12 @@ class NotificationReceiver : BroadcastReceiver() {
             ACTION_PAUSE_DOWNLOADS -> answer(intent, NotificationCommand.PauseDownloads)
             ACTION_RESUME_DOWNLOADS -> answer(intent, NotificationCommand.ResumeDownloads)
             ACTION_CANCEL_DOWNLOADS -> answer(intent, NotificationCommand.CancelDownloads)
-            ACTION_PAUSE_TRANSLATIONS -> answer(intent, NotificationCommand.PauseTranslations)
-            ACTION_RESUME_TRANSLATIONS -> answer(intent, NotificationCommand.ResumeTranslations)
-            ACTION_CANCEL_TRANSLATIONS -> answer(intent, NotificationCommand.CancelTranslations)
+            ACTION_PAUSE_CHAPTER_WORK ->
+                answer(intent, intent.getStringExtra(EXTRA_KIND)?.let(NotificationCommand::PauseChapterWork))
+            ACTION_RESUME_CHAPTER_WORK ->
+                answer(intent, intent.getStringExtra(EXTRA_KIND)?.let(NotificationCommand::ResumeChapterWork))
+            ACTION_CANCEL_CHAPTER_WORK ->
+                answer(intent, intent.getStringExtra(EXTRA_KIND)?.let(NotificationCommand::CancelChapterWork))
         }
     }
 
@@ -65,7 +68,7 @@ class NotificationReceiver : BroadcastReceiver() {
             )
             if (!opened) {
                 withContext(Dispatchers.Main) {
-                    context.toast(context.stringResource(MR.strings.chapter_error))
+                    context.toast(context.stringResource(MR.strings.error))
                 }
             }
         }
@@ -148,9 +151,9 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val ACTION_PAUSE_DOWNLOADS = "$ID.$NAME.PAUSE_DOWNLOADS"
         private const val ACTION_RESUME_DOWNLOADS = "$ID.$NAME.RESUME_DOWNLOADS"
         private const val ACTION_CANCEL_DOWNLOADS = "$ID.$NAME.CANCEL_DOWNLOADS"
-        private const val ACTION_PAUSE_TRANSLATIONS = "$ID.$NAME.PAUSE_TRANSLATIONS"
-        private const val ACTION_RESUME_TRANSLATIONS = "$ID.$NAME.RESUME_TRANSLATIONS"
-        private const val ACTION_CANCEL_TRANSLATIONS = "$ID.$NAME.CANCEL_TRANSLATIONS"
+        private const val ACTION_PAUSE_CHAPTER_WORK = "$ID.$NAME.PAUSE_CHAPTER_WORK"
+        private const val ACTION_RESUME_CHAPTER_WORK = "$ID.$NAME.RESUME_CHAPTER_WORK"
+        private const val ACTION_CANCEL_CHAPTER_WORK = "$ID.$NAME.CANCEL_CHAPTER_WORK"
 
         private const val EXTRA_VISIBLE_ENTRY_ID = "$ID.$NAME.EXTRA_VISIBLE_ENTRY_ID"
         private const val EXTRA_OWNER_ENTRY_ID = "$ID.$NAME.EXTRA_OWNER_ENTRY_ID"
@@ -158,6 +161,7 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val EXTRA_CHILD_ID = "$ID.$NAME.EXTRA_CHILD_ID"
         private const val EXTRA_CHILD_IDS = "$ID.$NAME.EXTRA_CHILD_IDS"
         private const val EXTRA_PROFILE_ID = "$ID.$NAME.EXTRA_PROFILE_ID"
+        private const val EXTRA_KIND = "$ID.$NAME.EXTRA_KIND"
         private const val EXTRA_ROUTED_ACTION = "$ID.$NAME.EXTRA_ROUTED_ACTION"
 
         /** The entry whose chapter or episode [intent] opens through the app; null for any other intent. */
@@ -231,9 +235,12 @@ class NotificationReceiver : BroadcastReceiver() {
                 NotificationCommand.PauseDownloads -> intent.setAction(ACTION_PAUSE_DOWNLOADS)
                 NotificationCommand.ResumeDownloads -> intent.setAction(ACTION_RESUME_DOWNLOADS)
                 NotificationCommand.CancelDownloads -> intent.setAction(ACTION_CANCEL_DOWNLOADS)
-                NotificationCommand.PauseTranslations -> intent.setAction(ACTION_PAUSE_TRANSLATIONS)
-                NotificationCommand.ResumeTranslations -> intent.setAction(ACTION_RESUME_TRANSLATIONS)
-                NotificationCommand.CancelTranslations -> intent.setAction(ACTION_CANCEL_TRANSLATIONS)
+                is NotificationCommand.PauseChapterWork ->
+                    intent.setAction(ACTION_PAUSE_CHAPTER_WORK).putExtra(EXTRA_KIND, command.kind)
+                is NotificationCommand.ResumeChapterWork ->
+                    intent.setAction(ACTION_RESUME_CHAPTER_WORK).putExtra(EXTRA_KIND, command.kind)
+                is NotificationCommand.CancelChapterWork ->
+                    intent.setAction(ACTION_CANCEL_CHAPTER_WORK).putExtra(EXTRA_KIND, command.kind)
             }
         }
 

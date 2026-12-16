@@ -25,7 +25,7 @@ internal fun TranslationEngineDetailsSheet(
     DetailsSheet(
         title = engine.engineName,
         onDismissRequest = onDismissRequest,
-        subtitle = stringResource(MR.strings.translation_engine_provided_by, engine.providerName),
+        subtitle = stringResource(MR.strings.engine_provided_by, engine.providerName),
         artwork = { TranslationEngineArtwork(engine.artwork, size = ArtworkTileSize.Header) },
         status = {
             Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
@@ -40,13 +40,13 @@ internal fun TranslationEngineDetailsSheet(
                 DetailsLink(stringResource(MR.strings.translation_engine_open_attribution), { onOpenUrl(url) })
             },
             engine.documentationUrl?.let { url ->
-                DetailsLink(stringResource(MR.strings.translation_engine_open_documentation), { onOpenUrl(url) })
+                DetailsLink(stringResource(MR.strings.engine_open_documentation), { onOpenUrl(url) })
             },
         ),
     ) {
-        DetailsSection(stringResource(MR.strings.translation_engine_about), engine.details.description)
+        DetailsSection(stringResource(MR.strings.engine_about), engine.details.description)
         DetailsSection(stringResource(MR.strings.translation_engine_processing), engine.details.processingLocation)
-        DetailsSection(stringResource(MR.strings.translation_engine_privacy), engine.details.privacyDescription)
+        DetailsSection(stringResource(MR.strings.privacy), engine.details.privacyDescription)
         engine.details.artworkAttribution?.let { attribution ->
             DetailsSection(stringResource(MR.strings.translation_engine_artwork_attribution), attribution)
         }

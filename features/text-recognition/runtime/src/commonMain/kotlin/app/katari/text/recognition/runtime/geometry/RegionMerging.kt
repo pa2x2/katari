@@ -1,6 +1,6 @@
 package app.katari.text.recognition.runtime.geometry
 
-import app.katari.text.recognition.api.image.ImageRect
+import app.katari.model.image.ImageRect
 
 /**
  * Collapses detections of the same object that overlapping tiles, or the detector itself, reported more than once.

@@ -3,6 +3,8 @@ package app.katari.sync.client.kind.replacement.carry
 import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesPayload
+import app.katari.sync.client.kind.entrychoice.EntryNewChapterModeKind
+import app.katari.sync.client.kind.entrychoice.EntryNewChapterModePayload
 import app.katari.sync.client.kind.entrychoice.EntryUpdateModeKind
 import app.katari.sync.client.kind.entrychoice.EntryUpdateModePayload
 import app.katari.sync.client.kind.entrychoice.ExcludedScanlatorKind
@@ -19,13 +21,14 @@ import app.katari.sync.client.kind.entrychoice.ViewerSettingKind
 import app.katari.sync.client.kind.entrychoice.ViewerSettingPayload
 import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.record.SyncedKind
+import tachiyomi.domain.entry.migration.MigrationNewChapterModes
 import tachiyomi.domain.entry.migration.MigrationTranslationChoices
 
 /**
  * The person's choices about an entry, carried over a replacement to the entry that replaced it. A migration carries
- * the ones local migration does: viewer settings, playback preferences and the translation choices
- * [MigrationTranslationChoices] names. The update mode, excluded scanlators, download preferences and intro picks
- * stay with the old entry, as they do when migrating here; a move, being the same entry, takes them all.
+ * the ones local migration does: viewer settings, playback preferences, the translation choices
+ * [MigrationTranslationChoices] names and the new-chapter choices [MigrationNewChapterModes] names. The update mode,
+ * excluded scanlators, download preferences and intro picks stay with the old entry, as they do when migrating here; a move, being the same entry, takes them all.
  */
 internal class CarriedEntryChoices(private val carry: ReplacementCarry) {
 
@@ -36,6 +39,13 @@ internal class CarriedEntryChoices(private val carry: ReplacementCarry) {
             }
             is PlaybackPreferencesPayload -> carried(PlaybackPreferencesKind) { to -> playbackPreferences(from, to) }
             is TranslationLanguagesPayload -> translationLanguages(from)
+            is EntryNewChapterModePayload -> carried(EntryNewChapterModeKind, from.action) { to ->
+                if (carry.isMove || to == null) {
+                    from.copy(entryKey = carry.to, mode = pick(from.mode, to?.mode))
+                } else {
+                    null
+                }
+            }
             is EntryUpdateModePayload -> if (carry.isMove) {
                 carried(EntryUpdateModeKind) { to -> from.copy(entryKey = carry.to, mode = pick(from.mode, to?.mode)) }
             }
@@ -68,18 +78,15 @@ internal class CarriedEntryChoices(private val carry: ReplacementCarry) {
                     entryKey = carry.to,
                     contentLanguage = pick(from.contentLanguage, to?.contentLanguage),
                     targetLanguage = pick(from.targetLanguage, to?.targetLanguage),
-                    translateDownloads = pick(from.translateDownloads, to?.translateDownloads),
                 )
             }
             val targetLanguage: Stamped<String?> = to?.targetLanguage ?: Stamped(null, Stamped.UNKNOWN_EDIT)
-            val translateDownloads = to?.translateDownloads ?: Stamped(false, Stamped.UNKNOWN_EDIT)
-            val migrated = MigrationTranslationChoices(from.targetLanguage.value, from.translateDownloads.value)
-                .appliedTo(MigrationTranslationChoices(targetLanguage.value, translateDownloads.value))
+            val migrated = MigrationTranslationChoices(from.targetLanguage.value)
+                .appliedTo(MigrationTranslationChoices(targetLanguage.value))
             TranslationLanguagesPayload(
                 entryKey = carry.to,
                 contentLanguage = to?.contentLanguage ?: Stamped(null, Stamped.UNKNOWN_EDIT),
                 targetLanguage = ruled(migrated.targetLanguage, from.targetLanguage, targetLanguage),
-                translateDownloads = ruled(migrated.translateDownloads, from.translateDownloads, translateDownloads),
             )
         }
     }

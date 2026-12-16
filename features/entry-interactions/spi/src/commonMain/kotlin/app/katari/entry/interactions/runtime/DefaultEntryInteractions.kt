@@ -13,6 +13,9 @@ import app.katari.entry.interactions.download.EntryDownloadInteraction
 import app.katari.entry.interactions.download.EntryDownloadInteractionDispatch
 import app.katari.entry.interactions.download.EntryDownloadOptionsProcessor
 import app.katari.entry.interactions.download.EntryDownloadProcessor
+import app.katari.entry.interactions.enhance.EntryEnhanceInteraction
+import app.katari.entry.interactions.enhance.EntryEnhanceInteractionDispatch
+import app.katari.entry.interactions.enhance.EntryEnhanceProcessor
 import app.katari.entry.interactions.library.EntryLibraryProgressInteraction
 import app.katari.entry.interactions.library.EntryLibraryProgressProvider
 import app.katari.entry.interactions.library.ProviderBackedEntryLibraryProgressInteraction
@@ -77,6 +80,7 @@ class DefaultEntryInteractions(
     mediaCacheProviders: Map<EntryType, EntryMediaCacheProvider> = emptyMap(),
     statisticsProviders: Map<EntryType, EntryStatisticsProvider> = emptyMap(),
     translateProcessors: Map<EntryType, EntryTranslateProcessor> = emptyMap(),
+    enhanceProcessors: Map<EntryType, EntryEnhanceProcessor> = emptyMap(),
 ) : EntryInteractions {
     override val open: EntryOpenInteraction = ProviderBackedEntryOpenInteraction(openProcessors)
     override val continueEntry: EntryContinueInteraction =
@@ -116,4 +120,5 @@ class DefaultEntryInteractions(
     override val statistics: EntryStatisticsInteraction =
         ProviderBackedEntryStatisticsInteraction(statisticsProviders)
     override val translate: EntryTranslateInteraction = EntryTranslateInteractionDispatch(translateProcessors)
+    override val enhance: EntryEnhanceInteraction = EntryEnhanceInteractionDispatch(enhanceProcessors)
 }

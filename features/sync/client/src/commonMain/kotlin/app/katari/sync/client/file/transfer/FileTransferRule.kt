@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 
 /**
- * When custom covers and fonts may move (D022): on Wi-Fi, or on any network once the person allows mobile data.
+ * When synced files, such as custom covers and fonts, may move (D022): on Wi-Fi, or on any network once the person allows mobile data.
  * Records don't wait for it; only the records naming a file that waits to be uploaded do.
  */
 @Inject

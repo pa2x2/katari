@@ -37,6 +37,8 @@ class OwnedFiles(private val store: LocalFileStore) {
         fun remove(owner: FileOwner) = store.remove(owner)
 
         fun fonts(profileId: Long): List<String> = store.fonts(profileId)
+
+        fun upscalers(): List<String> = store.upscalers()
     }
 
     fun watch(onChange: (FileOwner) -> Unit): AutoCloseable = store.watch(onChange)

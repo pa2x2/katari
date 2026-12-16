@@ -72,7 +72,7 @@ class SettingsTranslationScreen : SearchableSettings() {
                         title = stringResource(MR.strings.translation_settings_target),
                         subtitle = when (targetSelection) {
                             TranslationTargetLanguageSelection.Default ->
-                                stringResource(MR.strings.translation_settings_target_app_language)
+                                stringResource(MR.strings.pref_app_language)
                             is TranslationTargetLanguageSelection.Explicit ->
                                 targetSelection.language.displayName()
                         },

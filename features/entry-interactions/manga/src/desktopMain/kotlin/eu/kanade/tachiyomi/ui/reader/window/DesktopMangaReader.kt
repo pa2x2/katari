@@ -120,7 +120,7 @@ internal class DesktopMangaReader(
         ReportScreenTitle(
             state.manga?.displayTitle?.let { series ->
                 val chapter = state.currentChapter?.chapter?.name
-                if (chapter == null) series else stringResource(MR.strings.reader_window_title, series, chapter)
+                if (chapter == null) series else "$series · $chapter"
             },
         )
         val settings = viewModel.settingsBindings.collectAsState().value

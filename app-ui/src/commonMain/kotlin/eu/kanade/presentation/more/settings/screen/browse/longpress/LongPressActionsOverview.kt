@@ -120,7 +120,7 @@ internal fun LongPressActionsOverview(
 
     if (showSourcePicker) {
         SourcePickerSheet(
-            title = stringResource(MR.strings.pref_browse_long_press_action_select_source),
+            title = stringResource(MR.strings.select_source),
             sources = sources.filterNot { it.id in overrides },
             onSelect = {
                 showSourcePicker = false

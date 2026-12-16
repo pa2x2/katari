@@ -53,7 +53,7 @@ internal fun BookDocumentReaderSearchBar(
             matchCounter = if (query.isBlank()) {
                 null
             } else {
-                stringResource(MR.strings.book_reader_search_counter, search.currentIndex + 1, matchCount)
+                stringResource(MR.strings.position_of_count, search.currentIndex + 1, matchCount)
             },
             onStepMatch = { forward -> if (matchCount > 0) onStep(forward) },
             actions = {

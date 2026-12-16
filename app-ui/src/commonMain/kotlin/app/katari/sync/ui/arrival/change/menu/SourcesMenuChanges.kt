@@ -22,7 +22,7 @@ internal fun sourcesChanges(changes: List<KeyChange>): List<ChangePart> = change
 }
 
 private val sourcesMenu = listOf(
-    namedSetting(MR.strings.sync_arrived_source_languages, { SourcePreferences(it, Json).enabledLanguages }) {
+    namedSetting(MR.strings.source_languages, { SourcePreferences(it, Json).enabledLanguages }) {
             name,
             value,
             _,
@@ -33,7 +33,7 @@ private val sourcesMenu = listOf(
             LocaleHelper.getSourceDisplayName(language, context)
         })
     },
-    namedSetting(MR.strings.sync_arrived_hidden_sources, { SourcePreferences(it, Json).disabledSources }) {
+    namedSetting(MR.strings.hidden_sources, { SourcePreferences(it, Json).disabledSources }) {
             name,
             value,
             _,
@@ -49,7 +49,7 @@ private val sourcesMenu = listOf(
             readsAlone = true,
         )
     },
-    namedSetting(MR.strings.sync_arrived_pinned_sources, { SourcePreferences(it, Json).pinnedSources }) {
+    namedSetting(MR.strings.sources_pinned, { SourcePreferences(it, Json).pinnedSources }) {
             name,
             value,
             _,
@@ -80,7 +80,7 @@ private fun sourceNames(sources: Set<String>, lookups: ChangeLookups): Map<Strin
         val language = source.toLongOrNull()?.let(lookups::sourceLanguage)
         if (name in shared && language != null) {
             stringResource(
-                MR.strings.sync_arrived_source_language,
+                MR.strings.name_with_note,
                 name,
                 LocaleHelper.getSourceDisplayName(language, context),
             )

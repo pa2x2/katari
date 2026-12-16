@@ -7,6 +7,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
+import app.katari.entry.interactions.newchapters.EntryNewChapterAction
+import app.katari.entry.interactions.newchapters.EntryNewChapters
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.PauseCircle
 import app.katari.presentation.kit.list.ChoiceRow
@@ -20,16 +23,18 @@ import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
 import app.katari.presentation.kit.theme.KatariTheme
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.library.update.labelRes
 import eu.kanade.presentation.library.update.sourcePauseEndText
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.update.model.EntryUpdateDecisionReason
-import tachiyomi.domain.library.update.model.EntryUpdateMode
 import tachiyomi.domain.library.update.model.EntryUpdateOutcome
 import tachiyomi.domain.library.update.model.EntryUpdateStatus
 import tachiyomi.i18n.*
@@ -37,20 +42,24 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * How library updates treat one entry: its mode, why the latest update did what it did, which of its sources are paused,
- * and its release estimate; beside the entry's updates button at [anchor].
+ * How library updates treat one entry: its mode, why the latest update did what it did, which of its sources are
+ * paused, what happens to its new chapters, and its release estimate; beside the entry's updates button at [anchor].
  * Refreshing from the entry's own screen always checks it, so none of this affects that.
  */
 @Composable
 fun EntryUpdatesPopover(
     anchor: PopoverAnchor?,
     entry: Entry,
-    mode: EntryUpdateMode,
+    mode: EntryRuleMode,
     status: EntryUpdateStatus?,
     categories: Map<Long, Category>,
     pausedSources: List<EntryUpdatesViewModel.PausedSource>,
     releaseEstimate: String,
-    onModeSelected: (EntryUpdateMode) -> Unit,
+    newChapters: EntryNewChapters?,
+    downloadSetNote: StringResource?,
+    chapterWork: (EntryChapterWorkKind) -> ChapterWorkPresentation?,
+    onModeSelected: (EntryRuleMode) -> Unit,
+    onNewChapterModeSelected: (EntryNewChapterAction, EntryRuleMode) -> Unit,
     onResumeSource: (Long) -> Unit,
     onReleaseEstimateClicked: (() -> Unit)?,
     onDismissRequest: () -> Unit,
@@ -65,7 +74,7 @@ fun EntryUpdatesPopover(
                     .padding(vertical = KatariTheme.spacing.s),
                 verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
             ) {
-                if (mode == EntryUpdateMode.FOLLOW_RULES) {
+                if (mode == EntryRuleMode.FOLLOW_RULES) {
                     NoticeCard(text = decisionText(status, categories), tone = NoticeTone.Info)
                     // Always check overrides a paused source, so the pause only matters while the entry follows the rules.
                     pausedSources.forEach { source ->
@@ -73,7 +82,7 @@ fun EntryUpdatesPopover(
                             text = pausedSourceText(source),
                             tone = NoticeTone.Info,
                             icon = MaterialSymbols.Rounded.PauseCircle,
-                            actionLabel = stringResource(MR.strings.library_update_report_resume),
+                            actionLabel = stringResource(MR.strings.action_resume),
                             onAction = { onResumeSource(source.id) },
                         )
                     }
@@ -82,7 +91,7 @@ fun EntryUpdatesPopover(
                     NoticeCard(text = stringResource(MR.strings.entry_updates_fetch_once), tone = NoticeTone.Info)
                 }
                 RowGroup {
-                    EntryUpdateMode.entries.forEach { option ->
+                    EntryRuleMode.entries.forEach { option ->
                         row(key = option) {
                             ChoiceRow(
                                 title = stringResource(option.titleRes),
@@ -92,6 +101,16 @@ fun EntryUpdatesPopover(
                             )
                         }
                     }
+                }
+                if (newChapters != null) {
+                    EntryNewChaptersGroup(
+                        entry = entry,
+                        newChapters = newChapters,
+                        categories = categories,
+                        downloadSetNote = downloadSetNote,
+                        chapterWork = chapterWork,
+                        onModeSelected = onNewChapterModeSelected,
+                    )
                 }
                 if (onReleaseEstimateClicked != null) {
                     RowGroupGap()
@@ -119,18 +138,18 @@ private fun pausedSourceText(source: EntryUpdatesViewModel.PausedSource): String
     stringResource(MR.strings.entry_updates_source_paused_until, source.name, sourcePauseEndText(source.until))
 }
 
-private val EntryUpdateMode.titleRes
+private val EntryRuleMode.titleRes
     get() = when (this) {
-        EntryUpdateMode.FOLLOW_RULES -> MR.strings.entry_updates_mode_follow
-        EntryUpdateMode.ALWAYS -> MR.strings.entry_updates_mode_always
-        EntryUpdateMode.NEVER -> MR.strings.entry_updates_mode_never
+        EntryRuleMode.FOLLOW_RULES -> MR.strings.entry_updates_mode_follow
+        EntryRuleMode.ALWAYS -> MR.strings.entry_updates_mode_always
+        EntryRuleMode.NEVER -> MR.strings.entry_updates_mode_never
     }
 
-private val EntryUpdateMode.summaryRes
+private val EntryRuleMode.summaryRes
     get() = when (this) {
-        EntryUpdateMode.FOLLOW_RULES -> MR.strings.entry_updates_mode_follow_summary
-        EntryUpdateMode.ALWAYS -> MR.strings.entry_updates_mode_always_summary
-        EntryUpdateMode.NEVER -> MR.strings.entry_updates_mode_never_summary
+        EntryRuleMode.FOLLOW_RULES -> MR.strings.entry_updates_mode_follow_summary
+        EntryRuleMode.ALWAYS -> MR.strings.entry_updates_mode_always_summary
+        EntryRuleMode.NEVER -> MR.strings.entry_updates_mode_never_summary
     }
 
 /** Names the step that decided the latest update, including the category whose switch or rules it was. */
@@ -158,7 +177,7 @@ private fun decisionText(status: EntryUpdateStatus?, categories: Map<Long, Categ
             pluralStringResource(
                 MR.plurals.library_update_report_failed_in_a_row,
                 status.consecutiveFailures,
-                status.error ?: stringResource(MR.strings.library_update_report_unknown_error),
+                status.error ?: stringResource(MR.strings.unknown_error),
                 status.consecutiveFailures,
             ),
         )

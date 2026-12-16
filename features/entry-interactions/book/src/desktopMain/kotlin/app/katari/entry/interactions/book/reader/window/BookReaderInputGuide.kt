@@ -51,7 +51,7 @@ internal fun BookReaderInputGuide(preferences: BookDocumentReaderPreferences) {
                 title = stringResource(PlatformStrings.reader_guide_keys_turn),
                 details = listOf(
                     stringResource(PlatformStrings.reader_guide_keys_chapter),
-                    stringResource(PlatformStrings.reader_guide_keys_list),
+                    stringResource(PlatformStrings.guide_keys_list),
                 ),
             ),
         ),

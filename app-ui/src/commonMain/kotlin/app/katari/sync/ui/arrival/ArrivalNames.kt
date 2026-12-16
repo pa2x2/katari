@@ -11,7 +11,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /** The device the setting came from, by its name, or "another device" when the account doesn't list it any more. */
 @Composable
-internal fun ArrivedSetting.fromName(): String = from ?: stringResource(MR.strings.sync_arrived_another_device)
+internal fun ArrivedSetting.fromName(): String = from ?: stringResource(MR.strings.sync_unknown_device)
 
 /**
  * What the setting is called where the person changes it: its menu's title for a menu's setting, its row's title in

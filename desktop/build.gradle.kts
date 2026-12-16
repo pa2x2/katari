@@ -20,7 +20,7 @@ plugins {
 
 // The desktop app's own version, released and tagged `desktop-v<version>` apart from the Android app's. The release
 // workflow reads it from this line.
-version = "1.9.2"
+version = "1.10.0"
 
 val generateDesktopBuildInfo = tasks.register<GenerateDesktopBuildInfoTask>("generateDesktopBuildInfo") {
     packageName.set("app.katari.desktop.application")
@@ -103,6 +103,10 @@ dependencies {
     implementation(projects.features.models.builder)
     implementation(projects.features.models.engine)
     implementation(projects.features.models.artifactStore.runtime)
+    implementation(projects.features.enhancement.runtime)
+    implementation(projects.features.enhancement.providers.anime4k)
+    implementation(projects.features.enhancement.providers.onDevice)
+    implementation(projects.features.enhancement.providers.sdWebui)
     implementation(projects.features.textRecognition.runtime)
     implementation(projects.features.textRecognition.providers.openModels)
     implementation(projects.features.textRecognition.ui)

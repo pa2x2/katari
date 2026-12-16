@@ -48,7 +48,7 @@ internal fun profileListPreferences(
     }
     return listOfNotNull(
         Preference.PreferenceGroup(
-            title = stringResource(MR.strings.profiles_visible),
+            title = stringResource(MR.strings.profiles_title),
             preferenceItems = rows(visible),
         ),
         archived.takeIf { it.isNotEmpty() }?.let {

@@ -107,10 +107,6 @@ sealed interface TranslationEngineChoiceReason {
 }
 
 sealed interface TranslationUnavailableReason {
-    data class UnsupportedOs(
-        val minimumApi: Int,
-    ) : TranslationUnavailableReason
-
     data object ServiceMissing : TranslationUnavailableReason
 
     data object SystemSettingsUnavailable : TranslationUnavailableReason

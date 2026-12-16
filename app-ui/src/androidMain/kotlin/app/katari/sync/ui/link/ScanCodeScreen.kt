@@ -83,7 +83,7 @@ class ScanCodeScreen(private val typedAddress: String? = null) : Screen() {
         Scaffold(
             topBar = {
                 AppBar(
-                    title = stringResource(MR.strings.sync_scan_title),
+                    title = stringResource(MR.strings.sync_scan_code),
                     navigateUp = navigator::pop,
                 )
             },

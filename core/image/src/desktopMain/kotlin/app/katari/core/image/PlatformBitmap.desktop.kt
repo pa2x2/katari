@@ -2,6 +2,7 @@ package app.katari.core.image
 
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asComposeImageBitmap
+import androidx.compose.ui.unit.IntRect
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
@@ -32,11 +33,29 @@ actual fun PlatformBitmap.release() = skia.close()
 
 actual fun PlatformBitmap.asImageBitmap(): ImageBitmap = skia.asComposeImageBitmap()
 
-actual fun PlatformBitmap.copyRows(top: Int, bottom: Int): PlatformBitmap {
-    val info = skia.imageInfo.withWidthHeight(skia.width, bottom - top)
-    val pixels = checkNotNull(skia.readPixels(info, info.minRowBytes, 0, top)) { "Rows $top until $bottom unreadable" }
-    val rows = Bitmap()
-    check(rows.installPixels(info, pixels, info.minRowBytes)) { "Rows $top until $bottom could not be copied" }
-    rows.setImmutable()
-    return PlatformBitmap(rows)
+actual fun PlatformBitmap.copyRegion(region: IntRect): PlatformBitmap {
+    val info = skia.imageInfo.withWidthHeight(region.width, region.height)
+    val pixels = checkNotNull(skia.readPixels(info, info.minRowBytes, region.left, region.top)) { "$region unreadable" }
+    val copy = Bitmap()
+    check(copy.installPixels(info, pixels, info.minRowBytes)) { "$region could not be copied" }
+    copy.setImmutable()
+    return PlatformBitmap(copy)
+}
+
+actual fun stackedBitmap(parts: List<PlatformBitmap>): PlatformBitmap {
+    val first = parts.first().skia
+    require(parts.all { it.skia.width == first.width }) { "Stacked bitmaps differ in width" }
+    val info = first.imageInfo.withWidthHeight(first.width, parts.sumOf { it.skia.height })
+    val pixels = ByteArray(info.minRowBytes * info.height)
+    var offset = 0
+    parts.forEach { part ->
+        val partInfo = info.withWidthHeight(first.width, part.skia.height)
+        val rows = checkNotNull(part.skia.readPixels(partInfo, partInfo.minRowBytes, 0, 0)) { "Part unreadable" }
+        rows.copyInto(pixels, offset)
+        offset += rows.size
+    }
+    val stacked = Bitmap()
+    check(stacked.installPixels(info, pixels, info.minRowBytes)) { "Parts could not be stacked" }
+    stacked.setImmutable()
+    return PlatformBitmap(stacked)
 }

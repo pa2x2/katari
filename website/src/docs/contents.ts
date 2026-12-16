@@ -1,4 +1,5 @@
 import accountCircle from "../guide/icons/account_circle.svg";
+import autoAwesome from "../guide/icons/auto_awesome.svg";
 import callMerge from "../guide/icons/call_merge.svg";
 import chromeReaderMode from "../guide/icons/chrome_reader_mode.svg";
 import cloudSync from "../guide/icons/cloud_sync.svg";
@@ -8,6 +9,7 @@ import download from "../guide/icons/download.svg";
 import explore from "../guide/icons/explore.svg";
 import extension from "../guide/icons/extension.svg";
 import folder from "../guide/icons/folder.svg";
+import hd from "../guide/icons/hd.svg";
 import help from "../guide/icons/help.svg";
 import menuBook from "../guide/icons/menu_book.svg";
 import playCircle from "../guide/icons/play_circle.svg";
@@ -80,7 +82,7 @@ export const docs: Manual = {
           title: "Comic reader",
           summary: "Reading modes, turning pages, and fitting pages to the screen.",
           icon: chromeReaderMode,
-          related: ["docs/translation/", "docs/book-reader/", "docs/statistics/"],
+          related: ["docs/translation/", "docs/image-enhancement/", "docs/book-reader/"],
         },
         {
           slug: "book-reader",
@@ -94,7 +96,7 @@ export const docs: Manual = {
           title: "Watching video",
           summary: "The built-in player and mpv, servers, skipping intros, and watching offline.",
           icon: playCircle,
-          related: ["docs/troubleshooting/", "docs/extension-compatibility/", "docs/statistics/"],
+          related: ["docs/video-enhancement/", "docs/troubleshooting/", "docs/extension-compatibility/"],
         },
         {
           slug: "translation",
@@ -102,6 +104,20 @@ export const docs: Manual = {
           summary: "Translate comic pages and typed text, with an engine in the app or a server.",
           icon: translate,
           related: ["docs/comic-reader/", "docs/book-reader/", "docs/backups-and-storage/"],
+        },
+        {
+          slug: "image-enhancement",
+          title: "Image enhancement",
+          summary: "Upscale and sharpen comic pages, on your device or a computer of your own.",
+          icon: autoAwesome,
+          related: ["docs/comic-reader/", "docs/video-enhancement/", "docs/sync/"],
+        },
+        {
+          slug: "video-enhancement",
+          title: "Video enhancement",
+          summary: "Upscale and sharpen anime as it plays, with Anime4K or your own shaders.",
+          icon: hd,
+          related: ["docs/video/", "docs/image-enhancement/"],
         },
       ],
     },

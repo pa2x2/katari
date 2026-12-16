@@ -23,6 +23,8 @@ private fun mainSettingsScreens() = listOf(
     SettingsTranslationScreen(),
     SettingsTtsScreen(),
     SettingsTextRecognitionScreen(),
+    SettingsImageEnhancementScreen(),
+    SettingsVideoEnhancementScreen(),
     SettingsBrowseScreen(),
     DuplicateDetectionSettingsScreen(),
     SettingsDataScreen(),

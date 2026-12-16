@@ -18,7 +18,7 @@ class StoredBackupSet(val device: StoredBackup.Device?, val isUploaded: Boolean,
     fun title(): String = listOf(
         when {
             isUploaded -> stringResource(MR.strings.restore_set_uploaded)
-            device == null -> stringResource(MR.strings.restore_set_own)
+            device == null -> stringResource(MR.strings.this_device)
             device.isThisDevice -> stringResource(MR.strings.restore_set_this_device, device.name)
             device.isRemoved -> stringResource(MR.strings.restore_set_removed_device, device.name)
             else -> device.name

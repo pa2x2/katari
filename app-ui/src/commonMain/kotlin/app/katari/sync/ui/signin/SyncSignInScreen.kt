@@ -103,7 +103,7 @@ class SyncSignInScreen(
             },
             actions = listOf(
                 ScreenAction(
-                    label = stringResource(MR.strings.sync_action_sign_in),
+                    label = stringResource(MR.strings.action_sign_in),
                     onClick = submit,
                     enabled = canSubmit,
                     loading = joining,

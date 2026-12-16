@@ -68,7 +68,7 @@ internal fun TextRecognitionPlayground(
                 icon = MaterialSymbols.Rounded.Language,
             )
             Button(
-                label = stringResource(MR.strings.text_recognition_settings_choose_image),
+                label = stringResource(MR.strings.action_choose_image),
                 onClick = onChooseImage,
                 modifier = Modifier.weight(1f),
                 style = ButtonStyle.Outlined,
@@ -102,7 +102,7 @@ private fun PlaygroundPipeline(
                 pipeline,
                 pluralStringResource(MR.plurals.text_recognition_settings_regions, regions, regions),
                 stringResource(
-                    MR.strings.text_recognition_settings_duration,
+                    MR.strings.duration_seconds_tenths,
                     recognized.duration.toDouble(DurationUnit.SECONDS),
                 ),
             ).joinToString(" · ")
@@ -123,7 +123,7 @@ private fun PlaygroundOutcome(
     when (playground) {
         TextRecognitionPlaygroundState.Idle -> Unit
         is TextRecognitionPlaygroundState.Running -> {
-            Text(stringResource(MR.strings.text_recognition_settings_recognizing))
+            Text(stringResource(MR.strings.recognizing_text))
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
             TextRecognitionPlaygroundResult(image = playground.image, result = null)
         }

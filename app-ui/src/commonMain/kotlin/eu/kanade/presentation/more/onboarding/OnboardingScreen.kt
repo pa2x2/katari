@@ -73,7 +73,7 @@ fun OnboardingScreen(onComplete: () -> Unit) {
             if (isLastStep) {
                 MR.strings.onboarding_action_finish
             } else {
-                MR.strings.onboarding_action_next
+                MR.strings.action_next
             },
         ),
         onNextClick = goNext,

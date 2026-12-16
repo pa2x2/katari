@@ -12,7 +12,7 @@
     <plurals name="manga_num_chapters">
         <item quantity="other">%1$s ตอน</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="other">เหลืออีก %1$s รายการ</item>
     </plurals>
     <plurals name="restore_completed_message">
@@ -29,9 +29,6 @@
     </plurals>
     <plurals name="relative_time">
         <item quantity="other">%1$d วันที่ผ่านมา</item>
-    </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="other">%d ตอนที่ยังไม่ได้อ่านถัดไป</item>
     </plurals>
     <plurals name="download_amount">
         <item quantity="other">%d ตอนถัดไป</item>

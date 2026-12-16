@@ -89,7 +89,7 @@ class SettingsGeneralScreen : SearchableSettings() {
                     title = stringResource(MR.strings.pref_relative_format),
                     subtitle = stringResource(
                         MR.strings.pref_relative_format_summary,
-                        stringResource(MR.strings.relative_time_today),
+                        stringResource(MR.strings.today),
                         formattedNow,
                     ),
                 ),

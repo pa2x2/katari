@@ -17,7 +17,7 @@ internal fun ExtensionTrustDialog(
         onDismissRequest = onDismissRequest,
         title = stringResource(MR.strings.untrusted_extension),
         confirm = DialogAction(stringResource(MR.strings.ext_trust), onClickConfirm),
-        dismiss = DialogAction(stringResource(MR.strings.ext_uninstall), onClickDismiss),
+        dismiss = DialogAction(stringResource(MR.strings.action_uninstall), onClickDismiss),
     ) {
         Text(text = stringResource(MR.strings.untrusted_extension_message))
     }

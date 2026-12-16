@@ -1,8 +1,9 @@
 package app.katari.sync.client.setting.scope
 
 /**
- * `MangaReaderPreferences`. How pages read syncs. What depends on the screen or the device's keys stays unless the
- * person syncs it; its network and power, its storage, e-ink refreshes and one-off hints stay.
+ * `MangaReaderPreferences`, `EntryEnhancePreferences`, `UserUpscalerDescriptions` and `SdWebUiUpscalerList`. How pages read syncs. What
+ * depends on the screen or the device's keys stays unless the person syncs it; its network and power, its storage,
+ * e-ink refreshes and one-off hints stay.
  */
 internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
     person(
@@ -20,6 +21,9 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "chapter_transition",
         "crop_borders",
         "crop_borders_webtoon",
+        "image_scaling",
+        "image_sharpening",
+        "image_enhancement_preset",
         "navigate_pan",
         "landscape_zoom",
         "skip_read",
@@ -38,6 +42,8 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "reader_tapping_inverted_webtoon",
         "reader_navigation_overlay_on_start",
     )
+    // The name, file and scale of each upscaling model the person added, which series on other devices may pick
+    personPrefix("image_enhancement_user_model_")
 
     // The screen and the device's keys: orientation, system bars, cutout, two-page spreads, padding and sizes in
     // pixels, volume keys
@@ -74,6 +80,8 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "reader_page_text_process_ahead_charging_only",
     )
     device(DeviceBound.STORAGE, "create_folder_per_manga")
+    // The upscalers a Stable Diffusion WebUI server set up on this device listed, in its connection's own file
+    device(DeviceBound.INSTALLED, "sd-webui-upscalers")
     device(DeviceBound.APP, "reader_input_guide_shown", "reader_navigation_overlay_new_user")
 
     // Keys of earlier versions, read only by the migrations that converted them
@@ -103,4 +111,9 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
     device(DeviceBound.NETWORK, "reader_prepare_next_chapter")
     devicePrefix(DeviceBound.NETWORK, "reader_prepare_next_chapter:")
     device(DeviceBound.APP, "reader_prepare_next_chapter_migrated_surfaces")
+
+    // EntryEnhancePreferences, in the store all profiles share: what to enhance syncs, as Translate's does
+    person("enhance_new_chapters", "enhance_ahead_while_reading")
+    device(DeviceBound.NETWORK, "enhance_only_while_charging", "enhance_only_over_wifi")
+    device(DeviceBound.APP, "enhance_queue_paused")
 }

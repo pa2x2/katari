@@ -1,7 +1,6 @@
 package app.katari.translation.runtime.system
 
 import android.app.Application
-import android.os.Build
 import app.katari.translation.spi.contribution.TranslationEngineContribution
 
 internal fun createAndroidSystemTranslationContribution(
@@ -9,7 +8,6 @@ internal fun createAndroidSystemTranslationContribution(
 ): TranslationEngineContribution {
     val engine = AndroidSystemTranslationEngine(
         DefaultAndroidSystemTranslationPlatform(
-            sdkInt = Build.VERSION.SDK_INT,
             bridge = createAndroidTranslationManagerBridge(application),
         ),
     )

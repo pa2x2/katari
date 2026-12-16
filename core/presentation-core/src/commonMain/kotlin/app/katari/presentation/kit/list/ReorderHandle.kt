@@ -183,8 +183,6 @@ private fun reorderMoves(position: ReorderPosition): List<ReorderMove> {
     val down = stringResource(MR.strings.action_move_down)
     val top = stringResource(MR.strings.action_move_to_top)
     val bottom = stringResource(MR.strings.action_move_to_bottom)
-    val upKey = stringResource(MR.strings.key_up)
-    val downKey = stringResource(MR.strings.key_down)
     val homeKey = stringResource(MR.strings.key_home)
     val endKey = stringResource(MR.strings.key_end)
     return buildList {
@@ -193,7 +191,7 @@ private fun reorderMoves(position: ReorderPosition): List<ReorderMove> {
                 ReorderMove(
                     up,
                     MaterialSymbols.Rounded.KeyboardArrowUp,
-                    ShortcutKeys.Chord(Key.DirectionUp, upKey, alt = true),
+                    ShortcutKeys.Chord(Key.DirectionUp, "↑", alt = true),
                 ) {
                     position.onMove(position.index - 1)
                 },
@@ -204,7 +202,7 @@ private fun reorderMoves(position: ReorderPosition): List<ReorderMove> {
                 ReorderMove(
                     down,
                     MaterialSymbols.Rounded.KeyboardArrowDown,
-                    ShortcutKeys.Chord(Key.DirectionDown, downKey, alt = true),
+                    ShortcutKeys.Chord(Key.DirectionDown, "↓", alt = true),
                 ) {
                     position.onMove(position.index + 1)
                 },

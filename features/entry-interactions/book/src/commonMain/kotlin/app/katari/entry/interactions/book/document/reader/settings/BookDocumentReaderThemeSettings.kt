@@ -40,7 +40,7 @@ internal fun BookDocumentReaderThemeSettings(
     var colorsDialog by remember { mutableStateOf<ColorsDialog?>(null) }
     val unsaved = (setting.effectiveValue as? BookDocumentReaderTheme.Custom)?.takeUnless { it in saved }
     ViewerSettingTiles(
-        title = stringResource(MR.strings.book_document_reader_theme),
+        title = stringResource(MR.strings.pref_category_theme),
         binding = bindings.theme,
         values = BookDocumentReaderTheme.presets + saved + listOfNotNull(unsaved),
         label = { it.label(saved) },

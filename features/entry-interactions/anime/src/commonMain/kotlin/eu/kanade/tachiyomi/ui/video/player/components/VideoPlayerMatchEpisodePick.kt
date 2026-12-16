@@ -111,7 +111,7 @@ private fun <M : Any> RowListScope.loaded(
     }
     if (choice.seasons.size > 1) {
         item(key = SEASONS_ITEM) {
-            ChipsRow(title = stringResource(MR.strings.anime_intro_times_season)) {
+            ChipsRow(title = stringResource(MR.strings.season)) {
                 choice.seasons.forEach { listed ->
                     FilterChip(
                         label = listed.number.toString(),
@@ -188,7 +188,7 @@ private fun TypedEpisode(
                         typed()
                     },
                     modifier = Modifier.weight(1f),
-                    label = stringResource(MR.strings.anime_intro_times_season),
+                    label = stringResource(MR.strings.season),
                     keyboardOptions = numbers,
                 )
             }

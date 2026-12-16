@@ -71,7 +71,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A setting on a slider, its value in a pill | `SliderRow` | |
 | A value stepped one meaningful step at a time | `StepperRow` | `StepperKind` says what it adjusts (A− A+ for a text size, − + otherwise); `StepperInput` types a decimal value, such as a speed |
 | A labelled field opening a menu of options | `SelectRow` | |
-| A row whose body the caller lays out, such as a segmented choice or a pair of buttons | `ControlRow` | |
+| A row whose body the caller lays out, such as a segmented choice or a pair of buttons | `ControlRow` | `supportingText` under the body says what the choice does, with a tone for a warning |
 | Chips under a group header, such as quick filters in a sheet | `ChipsRow` | Without a title, chips lined up with the cards on their own, such as a view switch under a status line |
 | An explanation or note in a sheet or dialog | `InfoRow` | |
 | How much of one kind of data came over from elsewhere, such as a row of what another app's backup brings over | `CoverageRow` | A mark for all, part or none, an amount line and a bar; `details` opens under it, such as the lists of what came over and what didn't |
@@ -82,7 +82,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A choice of fonts, each title drawn in its font | `FontChoiceRow` | |
 | A choice of app themes, each drawn as a small screen | `ThemeChoiceRow` | |
 | Sets a sheet's content to compact rows | `ProvideRowDensity` | Sheets set it; rows never pick density themselves |
-| A chapter, episode or table-of-contents entry, on the entry screen or in a reader or player list | `ChapterRow`, `ChapterMarks` | `progressFraction` adds a watched or read bar; in a list of several titles' copies of one chapter, `copies` ends the row in a chip unfolding the others (each a row at `depth` 1) and `origin` names a copy's title |
+| A chapter, episode or table-of-contents entry, on the entry screen or in a reader or player list | `ChapterRow`, `ChapterMarks`, `ChapterWorkMarks` | `progressFraction` adds a watched or read bar; in a list of several titles' copies of one chapter, `copies` ends the row in a chip unfolding the others (each a row at `depth` 1) and `origin` names a copy's title; `workMarks` follow the details with an icon per kind of background work on the chapter, such as its translation, toned by its state; `ChapterWorkMarks` draws them after other text, such as an Updates row's chapter name |
 | A row led by an entry's cover, such as an update or history item | `CoverRow` | `coverSlot = CoverRowSlot.Wide` when the list mixes landscape and book covers; no `cover` continues the row above. Entries to choose between by their cover, such as a migration's candidates or a title's possible duplicates, go in a `RowList` through `coverChoiceItems`: these rows in a column of rows, cards with large covers where its groups wrap (`CoverChoiceDetail.Brief` many to a line with the cover above, `Full` two to a line with it beside) |
 | A place a search found, with the match highlighted | `SearchResultRow` | |
 | A row with actions on a swipe from either edge | `SwipeActionsRow` | |
@@ -124,7 +124,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | The app's button, including destructive confirms | `Button` | Style by its `style` enum and `destructive`; `labelFromContent` for a label the person typed or picked (a search query), kept to one line |
-| An icon button, with a tooltip and shortcut keys on hover | `IconButton`, `IconToggleButton` | `spin` turns the icon, the way its arrows point, while the work it stands for runs; with `arrows` drawn over a still icon, only they turn; `badge` pins a `ButtonBadge`: a count of what waits behind the button, such as filters on, or a dot for something new to look at, such as settings another device changed; `repeatWhileHeld` acts on press and repeats, faster and faster, while held, for a button that steps a value; `showsProgress` for a description that follows work under way: the tooltip shows each change, accessibility services read it as it was moments ago |
+| An icon button, with a tooltip and shortcut keys on hover | `IconButton`, `IconToggleButton` | `spin` turns the icon, the way its arrows point, while the work it stands for runs; with `arrows` drawn over a still icon, only they turn; `twinkle` glints an icon of separate stars in turn instead, such as the reader's upscaling sparkle while a page upscales; `badge` pins a `ButtonBadge`: a count of what waits behind the button, such as filters on, or a dot for something new to look at, such as settings another device changed; `repeatWhileHeld` acts on press and repeats, faster and faster, while held, for a button that steps a value; `showsProgress` for a description that follows work under way: the tooltip shows each change, accessibility services read it as it was moments ago |
 | A button inside a line of text, drawn at the text's size, such as the sync mark after a setting's title | `InlineIconButton` | The line keeps its height; the touch target reaches around the icon |
 | Lines between groups of icon buttons in one row, such as a formatting bar | `ButtonGroupDivider` | |
 | An item's actions, wrapping onto more lines where they don't fit, such as an entry's library and web view actions | `ActionButtonRow`, `ActionButton` | |
@@ -132,7 +132,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A borderless button around content other buttons can't hold, such as an icon with a label over video | `ContentButton` | Not for an icon and a label in a row: check `ActionButton` and `StackedActionButton` first |
 | A chapter's or group's download state as a button, a group's ring in one piece per chapter | `DownloadIndicator` | |
 | Resume an entry from its cover or row, with its progress around the edge | `ResumeButton` | |
-| A screen's refresh | `PullRefresh`, `RefreshButton`, `refreshAppBarAction` | Pull to refresh always comes with a button or app bar action |
+| A screen's refresh | `PullRefresh`, `RefreshButton`, `refreshAppBarAction` | Pull to refresh always comes with a button or app bar action. The pull shows Pon's head: surprised while pulled, looking hard in a spinning ring while refreshing |
 | The ways on from a page that explains something before the person starts, such as setting up a feature | `PageActions` | Under its row group cards and as wide as them: the main one filled, the others outlined below it |
 
 ## Choices and input
@@ -187,9 +187,9 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A sheet that explains one item, such as an engine or a library | `DetailsSheet`, `DetailsSection` | Drawn in the pane beside the list when given as a `ListWithDetails`' details |
 | A list to pick from with the details of one item, such as the translation engines and what one does with text | `ListWithDetails` | The details beside the list in a two-column sheet, showing the picked item's before any is asked for; elsewhere its `DetailsSheet` opens over the list when asked |
 | What a source says about one chapter or episode | `ChapterSheet` | |
-| A dialog | `Dialog`, `DialogActions` | |
+| A dialog | `Dialog`, `DialogActions` | `learnMore` for Learn more under the content, opening the website docs that say in full what the content says in short, such as what stopping sync keeps |
 | One or more options picked from a list in a dialog, such as a setting's values or the categories an entry goes in | `ChoiceDialog` | A filter field above 20 or more options; options too many for the window's height widen it into a panel where they run across, then down |
-| Confirm one action | `ConfirmDialog` | |
+| Confirm one action | `ConfirmDialog` | `learnMore` as on `Dialog` |
 | A dialog's scrolling content, marked where more lies past an edge | `DialogScrollEdges` | |
 | Block the screen while work the user waits for runs | `ProgressDialog` | |
 | A window over the whole screen for a viewer | `FullScreenDialog` | |
@@ -206,19 +206,18 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | A full-width strip saying what the app or a screen is doing, such as incognito mode or a library update | `StatusStrip` | A tone per mode, an optional wait indicator, progress bar and action; at the top it runs under the status bar (`StatusStripTone.isLight` picks the bar's icons) |
-| A line at the top of a list saying how the work behind it stands and opening its details, such as when the library last updated on Updates | `StatusLine` | Scrolls with the list. Its action (such as Cancel) and the arrow keep their place at the end while the lines wrap beside them; `progress` adds a bar under the lines |
+| A line at the top of a list saying how the work behind it stands and opening its details, such as when the library last updated on Updates | `StatusLine` | Scrolls with the list. Its action (such as Cancel) and the arrow keep their place at the end while the lines wrap beside them; `progress` adds a bar under the lines; `mascot` leads them with Pon's face for a state worth one, such as an update checking |
 | A list, picker or sheet section with nothing to show | `NoResults` | `EmptyScreen` when the whole screen is empty |
 | A problem inside content that keeps showing | `ProblemCard` | |
 | A short note beside the screen's floating action about what it does right now, such as where Resume's progress came from | `FloatingNote` | Read, not pressed; it steps aside while a snackbar shows above the action. `FloatingChip` for a chip that jumps through a list |
 | An offer floating over what is read or watched that stays until taken or dismissed, such as going where another device got to | `OfferNote` | Messages time out; its owner removes it once the offer stops applying |
 | A message with the controls that act on it, in an overlay pill or panel or among a list's rows, such as a reader's text tools saying what they wait for, a translation problem with its fix, a player's notice or a feed's failed load with Retry | `MessageRow` | Controls stay beside the message while it keeps a readable line, else go in a row under it at the end; as wide as what it holds. Never a `Row` of text and buttons of your own |
-| Messages and snackbars | `rememberScreenMessages`, `ScreenMessagesHost`, `ScreenMessagesOverlay`, `AppMessagesHost`, `SnackbarHost` | The overlay is for full-window screens without a `Scaffold` |
+| Messages and snackbars | `rememberScreenMessages`, `ScreenMessagesHost`, `ScreenMessagesOverlay`, `AppMessagesHost`, `SnackbarHost` | The overlay is for full-window screens without a `Scaffold`. A `MascotSnackbarVisuals` opens a snackbar with Pon's face for a result worth one, such as a finished library update |
 | A tooltip on long press or hover | `Tooltip`, `HoverTooltip`, `PointerTooltip` | `PointerTooltip` follows the pointer over content that names its own |
 | Wait without known progress | `LoadingIndicator` | The app's only indeterminate indicator |
 | Progress as a ring or bar | `CircularProgressIndicator`, `LinearProgressIndicator`, `CombinedCircularProgressIndicator` | |
 | Progress of long-running work such as downloads | `WavyProgressIndicator` | |
 | How many parts of a whole are done, as a ring in one piece per part, such as a group of chapters' downloads | `SegmentedRing` | Sized and placed like a Material Symbols circle icon's ring, so an icon drawn over it sits inside |
-| A small mark on a control for work it stands for, such as translation | `ProgressBadge` | |
 | A placeholder for text or a detail still loading | `Modifier.skeleton` | |
 
 ## Text, icons and badges
@@ -268,7 +267,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A tab tucked into a screen edge bringing hidden controls back | `EdgeTab` | |
 | The background where media is loading or failed | `MediaBackdrop` | |
 | A shade behind controls along an edge of media | `MediaScrim` | |
-| Text straight over pages or video | `OutlinedMediaText` | |
+| Text straight over pages or video | `OutlinedMediaText` | `icon` hangs before it at the size of its letters, so the text never shifts as it comes and goes, its stars glinting in turn with `twinkle` while the work it stands for runs, such as the upscaling sparkle beside a page number; an empty text leaves the icon alone |
 | Marks for something the person moves over media: its frame, the guides it lines up with and how to move it | `MediaPlacementMarks` | Such as subtitles in the subtitle editor; it takes no input |
 | A row of tool buttons over media whose labels drop out when it runs short of room | `MediaToolbar`, `MediaToolbarButton` | `Modifier.mediaToolbarSlot` puts a button at the end, orders its label's dropping or gives it only the leftover room |
 | A playback position bar over video | `MediaTimeline` | `markedSpans` tint the parts that can be skipped, such as an intro |

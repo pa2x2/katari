@@ -9,19 +9,24 @@ import androidx.lifecycle.viewModelScope
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.power.PowerSource
+import app.katari.enhancement.api.EnhancementCatalog
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.model.MangaDownload
+import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
+import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEnhancement
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
+import app.katari.entry.interactions.manga.reader.stored.MangaReaderStoredResults
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
 import app.katari.entry.interactions.manga.reader.text.session.declaredContentLanguage
 import app.katari.entry.interactions.manga.reader.text.speech.MangaTranslationSpeechController
-import app.katari.entry.interactions.manga.reader.text.stored.MangaReaderStoredTranslations
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
-import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateDownloads
+import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateNewChapters
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTextTranslationController
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTranslationLanguageStore
 import app.katari.entry.interactions.manga.state.mangaProgressState
@@ -32,6 +37,7 @@ import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
 import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
 import app.katari.entry.interactions.media.session.ReadingClock
+import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresentation
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresenter
@@ -84,6 +90,7 @@ import eu.kanade.tachiyomi.ui.reader.navigation.MangaReaderJumpHistory
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupState
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupStep
 import eu.kanade.tachiyomi.ui.reader.startup.toReaderStartupFailure
+import eu.kanade.tachiyomi.ui.reader.viewer.current
 import eu.kanade.tachiyomi.util.lang.byteSize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -121,6 +128,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFileNames
+import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
@@ -179,14 +187,20 @@ internal class ReaderViewModel(
     val downloadManager: DownloadManager,
     private val downloadCache: DownloadCache,
     private val pageSessionLoader: ReaderPageSessionLoader,
-    chapterTranslationStore: MangaChapterTranslationStore,
+    private val chapterTranslationStore: MangaChapterTranslationStore,
+    chapterEnhancementStore: MangaChapterEnhancementStore,
     private val translationHostActions: TranslationHostActions,
     private val textRecognitionHostActions: TextRecognitionHostActions,
     translationFeature: TranslationFeature,
     translationLanguagesFeature: EntryTranslationLanguagesFeature,
     translateFeature: EntryTranslateFeature,
+    newChaptersFeature: EntryNewChaptersFeature,
     ttsFeature: TtsFeature,
     textRecognitionFeature: TextRecognitionFeature,
+    enhancementCatalog: EnhancementCatalog,
+    imageEnhancementFeature: ImageEnhancementFeature,
+    userUpscalers: UserUpscalers,
+    storageFiles: StorageFileResolver,
     modelArtifactStore: ModelArtifactStore,
     networkConnectivity: NetworkConnectivity,
     powerSource: PowerSource,
@@ -219,6 +233,26 @@ internal class ReaderViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, ReadingMode.fromPreference(state.value.effectiveReadingMode))
 
     val offersPageSaving: Boolean get() = pageImageExport.offersSaving
+
+    private val keptEnhancements = MangaReaderStoredResults(
+        downloadManager = downloadManager,
+        sourceManager = sourceManager,
+        series = { series.value },
+        read = chapterEnhancementStore::read,
+        changes = chapterEnhancementStore.changes,
+        scope = viewModelScope,
+    )
+
+    val pageEnhancement = ReaderPageEnhancement(
+        catalog = enhancementCatalog,
+        feature = imageEnhancementFeature,
+        userUpscalers = userUpscalers,
+        files = storageFiles,
+        store = modelArtifactStore,
+        settings = settingsBindings,
+        kept = keptEnhancements::of,
+        scope = viewModelScope,
+    )
     val offersPageSharing: Boolean get() = pageImageExport.offersSharing
     val offersPageCopying: Boolean get() = pageImageExport.offersCopying
 
@@ -250,19 +284,21 @@ internal class ReaderViewModel(
         onFailure = { eventChannel.trySend(Event.TranslationSpeechFailed(it)) },
     )
 
-    /** Whether the series' downloads are translated in the background, as the languages sheet sets it. */
-    val translateDownloads = MangaReaderTranslateDownloads(
+    /** Whether the series' new chapters are translated in the background, as the languages sheet sets it. */
+    val translateNewChapters = MangaReaderTranslateNewChapters(
         scope = viewModelScope,
         series = series,
-        languages = translationLanguagesFeature,
+        newChapters = newChaptersFeature,
         translate = translateFeature,
     )
 
-    private val storedTranslations = MangaReaderStoredTranslations(
-        store = chapterTranslationStore,
+    private val storedTranslations = MangaReaderStoredResults(
         downloadManager = downloadManager,
         sourceManager = sourceManager,
         series = { series.value },
+        read = chapterTranslationStore::read,
+        changes = chapterTranslationStore.changes,
+        scope = viewModelScope,
     )
 
     /** Recognizes page text while the reader's translate mode is on. */
@@ -746,6 +782,7 @@ internal class ReaderViewModel(
      * [page]'s chapter is different from the currently active.
      */
     fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null) {
+        pageEnhancement.onShown(page, facing)
         // InsertPage doesn't change page progress
         if (page is InsertPage) {
             return
@@ -1194,7 +1231,7 @@ internal class ReaderViewModel(
     fun deleteStoredTranslation() {
         val chapter = getCurrentChapter() ?: return
         viewModelScope.launchIO {
-            storedTranslations.delete(chapter)
+            storedTranslations.delete(chapter, chapterTranslationStore::delete)
             withUIContext { textSession.reloadStoredPages() }
         }
     }
@@ -1250,6 +1287,13 @@ internal class ReaderViewModel(
     /** Opens the settings at [section], such as Reading for the reading mode button, or where they were last. */
     fun openSettingsDialog(section: ReaderSettingsSection? = null) {
         mutableState.update { it.copy(dialog = Dialog.Settings(section)) }
+    }
+
+    /** Opens the settings at the Appearance tab's image enhancement, as the reader bar's upscaling button does. */
+    fun openImageEnhancementSettings() {
+        mutableState.update {
+            it.copy(dialog = Dialog.Settings(ReaderSettingsSection.Appearance, showsImageEnhancement = true))
+        }
     }
 
     fun closeDialog() {
@@ -1431,7 +1475,12 @@ internal class ReaderViewModel(
 
     sealed interface Dialog {
         data object Loading : Dialog
-        data class Settings(val section: ReaderSettingsSection?) : Dialog
+
+        /** The settings at [section]; with [showsImageEnhancement], scrolled to the image enhancement there. */
+        data class Settings(
+            val section: ReaderSettingsSection?,
+            val showsImageEnhancement: Boolean = false,
+        ) : Dialog
 
         /** [page]'s actions, as a menu at [menuAt], a point of the window, or as a sheet when it is null. */
         data class PageActions(val page: ReaderPage, val menuAt: Offset? = null) : Dialog

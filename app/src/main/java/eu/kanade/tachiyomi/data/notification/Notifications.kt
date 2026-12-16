@@ -103,7 +103,7 @@ object Notifications {
             AppNotificationKind.LIBRARY_ERRORS,
             AppNotificationKind.DOWNLOAD_PROGRESS,
             AppNotificationKind.DOWNLOAD_ERRORS,
-            AppNotificationKind.TRANSLATION_PROGRESS,
+            AppNotificationKind.DOWNLOAD_PROCESSING,
             AppNotificationKind.BACKUP_RESTORE_PROGRESS,
             AppNotificationKind.SOURCE_MIGRATION_PROGRESS,
             AppNotificationKind.SYNC_PROGRESS,
@@ -134,7 +134,7 @@ object Notifications {
             AppNotificationKind.LIBRARY_ERRORS,
             AppNotificationKind.DOWNLOAD_PROGRESS,
             AppNotificationKind.DOWNLOAD_ERRORS,
-            AppNotificationKind.TRANSLATION_PROGRESS,
+            AppNotificationKind.DOWNLOAD_PROCESSING,
             AppNotificationKind.BACKUP_RESTORE_PROGRESS,
             AppNotificationKind.BACKUP_RESTORE_COMPLETE,
             AppNotificationKind.SOURCE_MIGRATION_PROGRESS,
@@ -161,7 +161,7 @@ object Notifications {
                     if (visibleProfiles.size > 1) {
                         context.stringResource(MR.strings.channel_library_updates_profile, profile.name)
                     } else {
-                        context.stringResource(MR.strings.channel_library_updates)
+                        context.stringResource(MR.strings.library_updates)
                     },
                 )
                 setGroup(kind.group.id)

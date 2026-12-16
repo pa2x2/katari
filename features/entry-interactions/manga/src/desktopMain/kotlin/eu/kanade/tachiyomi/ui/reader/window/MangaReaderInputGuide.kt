@@ -37,7 +37,7 @@ internal fun MangaReaderInputGuide(preferences: MangaReaderPreferences) {
                 icon = platformPresentation.pointerIcon,
                 title = stringResource(PlatformStrings.reader_guide_click),
                 details = listOf(
-                    stringResource(PlatformStrings.reader_guide_double_click),
+                    stringResource(PlatformStrings.pref_double_tap_zoom),
                     stringResource(PlatformStrings.reader_guide_right_click),
                 ),
             ),
@@ -46,7 +46,7 @@ internal fun MangaReaderInputGuide(preferences: MangaReaderPreferences) {
                 title = stringResource(PlatformStrings.reader_guide_scroll),
                 details = listOf(
                     stringResource(PlatformStrings.reader_guide_scroll_zoomed),
-                    stringResource(PlatformStrings.reader_guide_scroll_zoom),
+                    stringResource(PlatformStrings.guide_scroll_zoom),
                 ),
             ),
             InputGuideHint(
@@ -54,7 +54,7 @@ internal fun MangaReaderInputGuide(preferences: MangaReaderPreferences) {
                 title = stringResource(PlatformStrings.reader_guide_keys_turn),
                 details = listOf(
                     stringResource(PlatformStrings.reader_guide_keys_chapter),
-                    stringResource(PlatformStrings.reader_guide_keys_list),
+                    stringResource(PlatformStrings.guide_keys_list),
                 ),
             ),
         ),

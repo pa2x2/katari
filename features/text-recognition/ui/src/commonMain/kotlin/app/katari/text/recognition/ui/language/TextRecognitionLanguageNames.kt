@@ -13,7 +13,7 @@ fun Collection<LanguageTag>.displayNames(): String = joinToString { it.displayNa
 fun List<LanguageTag>.shortDisplayNames(): String {
     val shown = take(NAMED_LANGUAGES).joinToString { it.displayName() }
     val more = size - NAMED_LANGUAGES
-    return if (more > 0) stringResource(MR.strings.text_recognition_languages_more, shown, more) else shown
+    return if (more > 0) "$shown +$more" else shown
 }
 
 private const val NAMED_LANGUAGES = 3

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.settings
 
+import app.katari.core.image.draw.ImageScaling
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.viewer.settings.ViewerSettingCodecs
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
@@ -282,6 +283,14 @@ class AnimePlayerPreferences(
         validate = PlaybackSpeed::isValid,
     )
 
+    /** The upscaling, scaling filter and sharpening videos start with, which a series can change in the player. */
+    val pictureEnhancement = PictureEnhancementSettings(
+        PROVIDER_ID,
+        presetPreference = preferenceStore.getString("video_enhancement_preset", ""),
+        scalingPreference = preferenceStore.getEnum("video_scaling", ImageScaling.STANDARD),
+        sharpeningPreference = preferenceStore.getInt("video_sharpening", 0),
+    )
+
     override val settings: List<ViewerSettingDefinition<*>> = listOf(
         autoEnterPictureInPictureSetting,
         seekPreviewSetting,
@@ -296,5 +305,5 @@ class AnimePlayerPreferences(
         backgroundPlaybackSetting,
         preferredQualityHeightSetting,
         defaultPlaybackSpeedPercentSetting,
-    )
+    ) + pictureEnhancement.all
 }

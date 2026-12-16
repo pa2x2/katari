@@ -1,0 +1,74 @@
+package app.katari.entry.interactions.translate
+
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkHandler
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkProgress
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkSetup
+import app.katari.entry.interactions.translate.queue.EntryTranslateSetupCodec
+import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.translation.api.engine.KnownTranslationEngine
+import eu.kanade.tachiyomi.source.entry.EntryType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
+
+/** Translation as a kind of background chapter work: chapters are translated with their series' languages. */
+internal class EntryTranslateWorkHandler(
+    private val translate: EntryTranslateInteraction,
+    private val languages: EntryTranslationLanguagesFeature,
+    override val preferences: EntryTranslatePreferences,
+    private val engines: () -> List<KnownTranslationEngine>,
+) : EntryChapterWorkHandler {
+    override val kind: EntryChapterWorkKind = EntryTranslateFeature.KIND
+
+    override val types: Set<EntryType>
+        get() = translate.types
+
+    override val changes: Flow<Unit>
+        get() = translate.changes
+
+    suspend fun prepare(entry: Entry): EntryTranslatePreparation =
+        translate.prepare(entry, languages.observe(entry).first())
+
+    override suspend fun currentSetup(entry: Entry): EntryChapterWorkSetup = when (val preparation = prepare(entry)) {
+        is EntryTranslatePreparation.Ready -> EntryChapterWorkSetup.Ready(
+            EntryTranslateSetupCodec.encode(preparation.setup),
+        )
+        is EntryTranslatePreparation.Blocked -> EntryChapterWorkSetup.NeedsUser
+    }
+
+    override fun turnedOff(entry: Entry): Flow<Boolean> = flowOf(false)
+
+    override fun usesNetwork(setup: String): Boolean {
+        val engine = EntryTranslateSetupCodec.decode(setup)?.engine ?: return false
+        return engines().any { it.id == engine && it.usesNetwork }
+    }
+
+    override suspend fun doneChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> =
+        translate.translatedChapters(entry, chapters)
+
+    override suspend fun process(
+        entry: Entry,
+        chapter: EntryChapter,
+        setup: String,
+        onProgress: (EntryChapterWorkProgress) -> Unit,
+    ): EntryChapterWorkResult {
+        val decoded = EntryTranslateSetupCodec.decode(setup)
+        if (decoded == null) {
+            // Retrying prepares the chapter again with the current settings.
+            logcat(LogPriority.WARN) { "Queued setup of chapter ${chapter.id} cannot be read: $setup" }
+            return EntryChapterWorkResult.Failed(EntryChapterWorkFailure.SetupRequired)
+        }
+        return translate.translate(entry, chapter, decoded, onProgress)
+    }
+
+    override suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>) {
+        translate.deleteTranslation(entry, chapters)
+    }
+}

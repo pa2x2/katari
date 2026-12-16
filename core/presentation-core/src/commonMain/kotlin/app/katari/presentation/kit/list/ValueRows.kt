@@ -121,11 +121,15 @@ fun InfoRow(
 /**
  * A row whose body is laid out by the caller across the row's width, such as a segmented choice, a pair of buttons or a
  * playground, under an optional [title]. It keeps the inset of the rows beside it, inside a row group card or not.
+ * [supportingText] says what the current choice does under the body, such as whether a series' new chapters download;
+ * [supportingTone] marks it, such as a warning that the choice can't take effect.
  */
 @Composable
 fun ControlRow(
     modifier: Modifier = Modifier,
     title: String? = null,
+    supportingText: String? = null,
+    supportingTone: ContentTone = ContentTone.Secondary,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -136,6 +140,7 @@ fun ControlRow(
     ) {
         if (title != null) Text(title, role = LocalRowDensity.current.titleRole)
         content()
+        if (supportingText != null) Text(supportingText, role = TextRole.Supporting, tone = supportingTone)
     }
 }
 

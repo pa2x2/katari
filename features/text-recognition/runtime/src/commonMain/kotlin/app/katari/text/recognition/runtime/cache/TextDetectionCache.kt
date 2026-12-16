@@ -1,9 +1,9 @@
 package app.katari.text.recognition.runtime.cache
 
 import app.katari.model.artifacts.api.descriptor.ModelArtifactId
+import app.katari.model.image.ImageContentKey
+import app.katari.model.image.ImageSize
 import app.katari.text.recognition.api.component.TextRecognitionComponentId
-import app.katari.text.recognition.api.image.ImageContentKey
-import app.katari.text.recognition.api.image.ImageSize
 import app.katari.text.recognition.spi.component.DetectedTextRegion
 
 /**

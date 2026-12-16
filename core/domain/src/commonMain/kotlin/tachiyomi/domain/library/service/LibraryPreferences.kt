@@ -119,6 +119,12 @@ class LibraryPreferences(
         TriState.DISABLED,
     )
 
+    /** Entries that chose for themselves whether their new chapters download or are worked on. */
+    val filterOwnNewChapterChoice: Preference<TriState> = preferenceStore.getEnum(
+        "pref_filter_library_own_new_chapter_choice",
+        TriState.DISABLED,
+    )
+
     // endregion
 
     // region Group

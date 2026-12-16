@@ -65,6 +65,7 @@ import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumen
 import app.katari.entry.interactions.book.document.reader.theme.bookDocumentReaderPalette
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterGroupTitles
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentEntryCompleted
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.rememberBookDocumentUprightGlyphs
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
@@ -326,6 +327,7 @@ internal fun BookDocumentReaderScreen(
         LocalBookDocumentAuthoredStyling provides authoredStyling,
         LocalBookDocumentChapterTransitionMode provides chapterTransitionModeSetting.effectiveValue,
         LocalBookDocumentChapterGroupTitles provides state.chapterGroupTitles,
+        LocalBookDocumentEntryCompleted provides state.entryCompleted,
         LocalBookDocumentSearchMarks provides search.marks,
         LocalBookDocumentVerticalText provides uprightGlyphs.takeIf { verticalText },
     ) {
@@ -461,7 +463,7 @@ internal fun BookDocumentReaderScreen(
                                     )
                                     ReaderChromeBottomBarAction(
                                         icon = MaterialSymbols.Rounded.Settings,
-                                        contentDescription = stringResource(MR.strings.action_settings),
+                                        contentDescription = stringResource(MR.strings.label_settings),
                                         onClick = { openSettings(null) },
                                     )
                                 }
@@ -477,9 +479,9 @@ internal fun BookDocumentReaderScreen(
                         ProgressOfferNote(
                             deviceName = progressOffer.deviceName,
                             place = stringResource(
-                                MR.strings.sync_handoff_position_percent,
+                                MR.strings.list_pair,
                                 progressOffer.chapter.name,
-                                progressOffer.percent,
+                                stringResource(MR.strings.percent, progressOffer.percent),
                             ),
                             onGoThere = onGoToProgressOffer,
                             onDismiss = onDismissProgressOffer,

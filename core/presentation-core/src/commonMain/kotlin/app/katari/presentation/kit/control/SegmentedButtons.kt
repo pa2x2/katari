@@ -14,8 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.presentation.kit.layout.RowListMaxWidth
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -23,8 +21,8 @@ import app.katari.presentation.kit.theme.KatariTheme
  * A row of mutually exclusive options, drawn as one connected group of equally wide toggle buttons like
  * [ConnectedToggleRow]. [icon] draws an icon before each label in place of the selection check, such as the arrows of
  * a sort direction. [description] is read out instead of a label that is abbreviated to fit, such as "Descending" for
- * "Desc". Past four options a segment is too narrow for the check beside its label, so the selected one is marked by
- * its fill alone, such as a daily goal's six durations.
+ * "Desc". The selected option's check gives way to its label when the segment is too narrow for both, and past four
+ * options it is left out, so the selected one is marked by its fill alone, such as a daily goal's six durations.
  */
 @Composable
 fun <T> SegmentedButtons(
@@ -45,7 +43,8 @@ fun <T> SegmentedButtons(
         options.forEachIndexed { index, option ->
             val isSelected = option == selected
             val spoken = description?.invoke(option)
-            val optionIcon = icon?.invoke(option) ?: MaterialSymbols.Rounded.Check.takeIf { isSelected && showCheck }
+            val optionIcon = icon?.invoke(option)
+            val marksChecked = optionIcon == null && showCheck
             ConnectedToggle(
                 checked = isSelected,
                 onCheckedChange = { onSelect(option) },
@@ -54,7 +53,8 @@ fun <T> SegmentedButtons(
                 label = label(option),
                 icon = optionIcon,
                 enabled = enabled,
-                contentPadding = if (optionIcon == null) labelInset else null,
+                contentPadding = if (optionIcon == null && !(marksChecked && isSelected)) labelInset else null,
+                marksChecked = marksChecked,
                 modifier = Modifier
                     .weight(1f)
                     .then(if (spoken != null) Modifier.semantics { contentDescription = spoken } else Modifier),
@@ -116,9 +116,10 @@ fun <T> MultiSegmentedButtons(
                 index = index,
                 count = options.size,
                 label = label(option),
-                icon = MaterialSymbols.Rounded.Check.takeIf { checked },
+                icon = null,
                 enabled = enabled,
                 modifier = Modifier.weight(1f),
+                marksChecked = true,
             )
         }
     }

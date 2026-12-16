@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonColors
@@ -16,7 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.offset
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.presentation.kit.content.Icon
@@ -61,7 +64,8 @@ fun <T> ConnectedToggleRow(
                     index = index,
                     count = options.size,
                     label = label(option),
-                    icon = MaterialSymbols.Rounded.Check.takeIf { checked },
+                    icon = null,
+                    marksChecked = true,
                 )
             }
         }
@@ -93,7 +97,8 @@ fun <T> ConnectedToggleGroup(
                 index = index,
                 count = options.size,
                 label = label(option),
-                icon = MaterialSymbols.Rounded.Check.takeIf { checked },
+                icon = null,
+                marksChecked = true,
             )
         }
     }
@@ -101,7 +106,9 @@ fun <T> ConnectedToggleGroup(
 
 /**
  * One option of a connected group: [index] of [count] picks which corners it rounds. Without a [label] the option is its
- * [icon] alone, and the caller describes it to assistive tools.
+ * [icon] alone, and the caller describes it to assistive tools. [marksChecked] puts a check before the label while the
+ * option is checked; the fill already shows that, so the check gives way when the option has no room for it beside the
+ * label, such as three choices in a popover.
  */
 @Composable
 internal fun ConnectedToggle(
@@ -114,7 +121,9 @@ internal fun ConnectedToggle(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     contentPadding: PaddingValues? = null,
+    marksChecked: Boolean = false,
 ) {
+    val check = marksChecked && checked && label != null
     ToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
@@ -128,13 +137,38 @@ internal fun ConnectedToggle(
         contentPadding = contentPadding
             ?: ToggleButtonDefaults.contentPaddingFor(
                 ToggleButtonDefaults.size,
-                hasStartIcon = icon != null && label != null,
+                hasStartIcon = (icon != null || check) && label != null,
             ),
     ) {
-        if (label != null) {
+        if (label != null && check) {
+            CheckedLabel(label)
+        } else if (label != null) {
             Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else if (icon != null) {
             Icon(icon, contentDescription = null, Modifier.size(KatariTheme.sizes.iconSmall))
+        }
+    }
+}
+
+@Composable
+private fun CheckedLabel(label: String) {
+    val spacing = ButtonDefaults.iconSpacingFor(ToggleButtonDefaults.size.height)
+    Layout(
+        content = {
+            Icon(MaterialSymbols.Rounded.Check, contentDescription = null, Modifier.size(KatariTheme.sizes.iconSmall))
+            Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        },
+    ) { (checkMeasurable, textMeasurable), constraints ->
+        val loose = constraints.copy(minWidth = 0)
+        val check = checkMeasurable.measure(loose)
+        val checkWidth = check.width + spacing.roundToPx()
+        val fits = checkWidth + textMeasurable.maxIntrinsicWidth(constraints.maxHeight) <= constraints.maxWidth
+        val text = textMeasurable.measure(if (fits) loose.offset(horizontal = -checkWidth) else loose)
+        val width = if (fits) checkWidth + text.width else text.width
+        val height = maxOf(text.height, if (fits) check.height else 0)
+        layout(width, height) {
+            if (fits) check.placeRelative(0, (height - check.height) / 2)
+            text.placeRelative(width - text.width, (height - text.height) / 2)
         }
     }
 }

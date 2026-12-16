@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.manga.translation.artifact
 
 import app.katari.language.api.tag.LanguageTag
-import app.katari.text.recognition.api.image.ImageContentKey
-import app.katari.text.recognition.api.image.ImageSize
+import app.katari.model.image.ImageContentKey
+import app.katari.model.image.ImageSize
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.result.RecognizedTextRegion
 import app.katari.translation.api.request.ResolvedTranslationRoute

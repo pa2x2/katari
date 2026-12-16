@@ -183,11 +183,7 @@ private fun TtsVoicePickerContent(
                     val selection = TtsDefaultVoiceSelection.Explicit(voice.id)
                     TtsVoiceRow(
                         title = voice.name,
-                        subtitle = stringResource(
-                            MR.strings.tts_settings_voice_summary,
-                            entry.language.name,
-                            voice.processing.label(),
-                        ),
+                        subtitle = "${entry.language.name} · ${voice.processing.label()}",
                         selected = selected == selection,
                         playing = previewingVoice == voice.id,
                         onSelect = { onSelect(selection, voice) },

@@ -7,8 +7,8 @@ import tachiyomi.i18n.*
 val CoverSize.labelRes: StringResource
     get() = when (this) {
         CoverSize.ExtraSmall -> MR.strings.pref_library_cover_size_extra_small
-        CoverSize.Small -> MR.strings.pref_library_cover_size_small
-        CoverSize.Medium -> MR.strings.pref_library_cover_size_medium
-        CoverSize.Large -> MR.strings.pref_library_cover_size_large
-        CoverSize.ExtraLarge -> MR.strings.pref_library_cover_size_extra_large
+        CoverSize.Small -> MR.strings.size_small
+        CoverSize.Medium -> MR.strings.size_medium
+        CoverSize.Large -> MR.strings.size_large
+        CoverSize.ExtraLarge -> MR.strings.size_extra_large
     }

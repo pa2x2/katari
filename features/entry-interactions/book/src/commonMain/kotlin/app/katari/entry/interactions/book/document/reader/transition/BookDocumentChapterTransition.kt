@@ -34,6 +34,9 @@ internal val LocalBookDocumentChapterTransitionMode = staticCompositionLocalOf {
 /** Titles of the reader's chapter groups, provided around the reader surface like the transition mode. */
 internal val LocalBookDocumentChapterGroupTitles = staticCompositionLocalOf { emptyMap<ChapterGroupId, String>() }
 
+/** Whether the entry being read is completed, provided around the reader surface like the transition mode. */
+internal val LocalBookDocumentEntryCompleted = staticCompositionLocalOf { false }
+
 /**
  * True when hidden mode renders a compact boundary instead of the card: a populated, contiguous,
  * non-failed boundary shows the compact progress indicator while its destination prepares and pure
@@ -88,6 +91,7 @@ internal fun BookDocumentChapterTransition(
     val destinationGroupTitle = transition.to?.let { to ->
         transition.from.enteredGroupTitle(to, LocalBookDocumentChapterGroupTitles.current)
     }
+    val entryCompleted = LocalBookDocumentEntryCompleted.current
     val current = transition.from.toTransitionItem()
     val destination = transition.to?.toTransitionItem()
     val sharedLoadState = when (loadState) {
@@ -108,6 +112,7 @@ internal fun BookDocumentChapterTransition(
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = sharedLoadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.TOP,
+            entryCompleted = entryCompleted,
         )
         EntryChildDirection.NEXT -> ReaderEntryChildTransitionUiModel(
             topLabel = stringResource(MR.strings.transition_finished),
@@ -119,6 +124,7 @@ internal fun BookDocumentChapterTransition(
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = sharedLoadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.BOTTOM,
+            entryCompleted = entryCompleted,
         )
     }
     ReaderEntryChildTransition(

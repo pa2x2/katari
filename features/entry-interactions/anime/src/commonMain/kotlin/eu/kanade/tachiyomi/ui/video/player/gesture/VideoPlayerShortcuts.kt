@@ -199,7 +199,7 @@ internal object VideoPlayerShortcuts {
     val ZoomIn: KeyboardShortcut
         @Composable get() = shortcut(
             "player.zoomIn",
-            stringResource(MR.strings.anime_shortcut_zoom_in),
+            stringResource(MR.strings.action_zoom_in),
             ShortcutKeys.Chord(Key.Equals, "=", ctrl = true),
             ShortcutKeys.Chord(Key.Equals, "+", ctrl = true, shift = true),
             ShortcutKeys.Chord(Key.NumPadAdd, "+", ctrl = true),
@@ -208,7 +208,7 @@ internal object VideoPlayerShortcuts {
     val ZoomOut: KeyboardShortcut
         @Composable get() = shortcut(
             "player.zoomOut",
-            stringResource(MR.strings.anime_shortcut_zoom_out),
+            stringResource(MR.strings.action_zoom_out),
             ShortcutKeys.Chord(Key.Minus, "−", ctrl = true),
             ShortcutKeys.Chord(Key.NumPadSubtract, "−", ctrl = true),
         )

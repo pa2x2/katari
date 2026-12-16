@@ -25,7 +25,7 @@ internal fun RemoveDeviceDialog(
 ) {
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(MR.strings.sync_remove_device_title, name),
+        title = stringResource(MR.strings.remove_named_title, name),
         confirm = DialogAction(stringResource(MR.strings.action_remove), onRemove, destructive = true),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
     ) {

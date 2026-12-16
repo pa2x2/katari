@@ -160,7 +160,7 @@ fun EntryCoverDialog(
                         current = pagerState.currentPage,
                         description = stringResource(
                             when (page) {
-                                EntryCoverPage.Cover -> MR.strings.cover_viewer_page_cover
+                                EntryCoverPage.Cover -> MR.strings.manga_cover
                                 EntryCoverPage.Art -> MR.strings.cover_viewer_page_art
                             },
                         ),

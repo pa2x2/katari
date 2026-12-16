@@ -10,9 +10,9 @@ import tachiyomi.i18n.*
 /** LNReader's Browse settings: its discover lists and search load, which Katari has none of. */
 internal fun LnReaderSettings.convertBrowseSettings(settings: LnReaderBrowseSettings) {
     leaveBehindHeld(
-        settings.showAniList to LnReaderSettingLabels.SHOW_ANILIST,
-        settings.showMyAnimeList to LnReaderSettingLabels.SHOW_MY_ANIME_LIST,
-        settings.globalSearchConcurrency to LnReaderSettingLabels.CONCURRENT_SEARCHES,
+        settings.showAniList to "showAniList",
+        settings.showMyAnimeList to "showMyAnimeList",
+        settings.globalSearchConcurrency to "globalSearchConcurrency",
     )
 }
 
@@ -30,12 +30,14 @@ internal fun LnReaderSettings.convertSourceSettings(
         val pinned = pluginIds.map(sourceKey).filter { it in sourceKeys }.mapTo(linkedSetOf()) { it.toString() }
         if (pinned.isNotEmpty()) write(SourcePreferences.PINNED_SOURCES_KEY, StringSetPreferenceValue(pinned))
     }
-    takeText("LANGUAGES_FILTER")?.let {
-        leaveBehind(LnReaderSettingLabels.LANGUAGES, MR.strings.backup_conversion_lnreader_languages_kept)
+    takeText(LANGUAGES_FILTER)?.let {
+        leaveBehind(LANGUAGES_FILTER, MR.strings.backup_conversion_lnreader_languages_kept)
     }
-    takeText("USER_AGENT")?.let {
-        leaveBehind(LnReaderSettingLabels.USER_AGENT, MR.strings.backup_conversion_lnreader_user_agent_kept)
+    takeText(USER_AGENT)?.let {
+        leaveBehind(USER_AGENT, MR.strings.backup_conversion_lnreader_user_agent_kept)
     }
 }
 
 private const val PINNED_PLUGINS = "PINNED_PLUGINS"
+private const val LANGUAGES_FILTER = "LANGUAGES_FILTER"
+private const val USER_AGENT = "USER_AGENT"

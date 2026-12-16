@@ -54,6 +54,6 @@ fun chaptersElsewhere(
 ): DownloadElsewhereRequest.Chapters {
     val what = chapters.singleOrNull()?.name
         ?: pluralStringResource(presentation.childCountPlural, chapters.size, chapters.size)
-    val subject = entryTitle?.let { stringResource(MR.strings.sync_download_elsewhere_what, what, it) } ?: what
+    val subject = entryTitle?.let { "$what · $it" } ?: what
     return DownloadElsewhereRequest.Chapters(chapters, sourceId, subject)
 }

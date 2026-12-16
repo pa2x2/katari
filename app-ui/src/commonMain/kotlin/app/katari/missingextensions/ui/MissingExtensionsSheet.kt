@@ -205,7 +205,7 @@ private fun UntrustedRow(
     SettingsRow(
         title = extension.name,
         subtitle = installed.store
-            ?.let { stringResource(MR.strings.missing_extensions_details, titles, it.name, installed.versionName) }
+            ?.let { "$titles · ${it.name} · ${installed.versionName}" }
             ?: titles,
         leading = { ExtensionItemIcon(installed, InstallStep.Idle) },
         trailing = {
@@ -228,12 +228,11 @@ private fun InstallableRow(
 ) {
     val listing = row.extension.listing ?: return
     val step = row.step
-    val subtitle = installStepText(row.installed, step) ?: stringResource(
-        MR.strings.missing_extensions_details,
+    val subtitle = installStepText(row.installed, step) ?: listOf(
         titlesText(row.extension, state),
         listing.store.name,
         listing.versionName,
-    )
+    ).joinToString(" · ")
     CheckRow(
         title = row.extension.name,
         checked = row.ticked || row.installed,
@@ -262,11 +261,7 @@ private fun UnavailableRow(
     val opensStores = extension.cantInstall == CantInstall.NOT_LISTED
     SettingsRow(
         title = extension.name,
-        subtitle = stringResource(
-            MR.strings.missing_extensions_reason,
-            titlesText(extension, state),
-            stringResource(reason),
-        ),
+        subtitle = "${titlesText(extension, state)} · ${stringResource(reason)}",
         icon = MaterialSymbols.Rounded.Extension.takeIf { listing == null },
         leading = listing?.let { { ExtensionItemIcon(it, InstallStep.Idle) } },
         opensPage = opensStores,

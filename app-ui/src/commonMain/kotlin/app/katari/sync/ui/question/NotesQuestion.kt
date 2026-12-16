@@ -45,11 +45,7 @@ internal fun NotesVersionsDialog(
             question.versions.forEach { version ->
                 SettingsRow(
                     title = version.notes,
-                    subtitle = stringResource(
-                        MR.strings.sync_question_notes_version,
-                        version.made.on.label(),
-                        relativeTimeSpanString(version.made.atMillis),
-                    ),
+                    subtitle = "${version.made.on.label()} · ${relativeTimeSpanString(version.made.atMillis)}",
                 )
                 RowActions(
                     listOf(RowAction(stringResource(MR.strings.sync_action_keep_these), { onKeep(version.notes) })),

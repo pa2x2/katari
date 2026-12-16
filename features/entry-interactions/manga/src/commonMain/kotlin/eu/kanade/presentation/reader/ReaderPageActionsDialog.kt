@@ -36,7 +36,7 @@ fun ReaderPageActionsDialog(
 
     Sheet(onDismissRequest = onDismissRequest) {
         Column {
-            SheetHeader(title = stringResource(MR.strings.reader_page_actions_title))
+            SheetHeader(title = stringResource(MR.strings.page))
             Row(
                 // Inset like the cards of other sheets.
                 modifier = Modifier.padding(

@@ -273,11 +273,10 @@ internal class DownloadManager(
 
             val (mangaDir, chapterDirs) = provider.findChapterDirs(chapters, entry, source)
             chapterDirs.forEach { chapterDir ->
-                // A translation belongs to its download; left behind, it would also keep the entry folder.
-                listOf(
-                    provider.getChapterTranslationFileName(chapterDir),
-                    provider.getChapterTranslationTemporaryFileName(chapterDir),
-                ).forEach { mangaDir?.findFile(it)?.delete() }
+                // Results belong to their download; left behind, they would also keep the entry folder.
+                val name = checkNotNull(chapterDir.name) { "Chapter download has no name" }
+                (provider.getChapterResultNames(name) + provider.getChapterUnfinishedResultNames(name))
+                    .forEach { mangaDir?.findFile(it)?.delete() }
                 chapterDir.delete()
             }
             cache.removeChapters(chapters, entry)
@@ -405,7 +404,7 @@ internal class DownloadManager(
 
     /**
      * Moves [chapter]'s download stored under the name [former] gives it, the chapter as it was before its name,
-     * scanlator or URL changed, to the name it has now, with its translation. When it is also downloaded under the new
+     * scanlator or URL changed, to the name it has now, with its results. When it is also downloaded under the new
      * name, as when it was downloaded again after the change, that download stays and the former one is deleted.
      */
     suspend fun moveRenamedChapter(manga: Entry, former: EntryChapter, chapter: EntryChapter) {
@@ -418,10 +417,13 @@ internal class DownloadManager(
             val formerDirName = checkNotNull(formerDownload.chapterDirName) { "Chapter download has no name" }
             val currentNames = provider.getValidChapterDirNames(chapter.name, chapter.scanlator, chapter.url)
             if (formerDownload.name in currentNames) return@withIOContext
-            val formerTranslation = mangaDir.findFile(provider.getChapterTranslationFileName(formerDownload))
+            val formerName = checkNotNull(formerDownload.name) { "Chapter download has no name" }
+            // Results still being written are made again for the chapter's new name
+            provider.getChapterUnfinishedResultNames(formerName).forEach { mangaDir.findFile(it)?.delete() }
+            val formerResults = provider.getChapterResultNames(formerName).map(mangaDir::findFile)
 
             if (currentNames.any { mangaDir.findFile(it) != null }) {
-                formerTranslation?.delete()
+                formerResults.forEach { it?.delete() }
                 if (formerDownload.delete()) cache.removeChapterDirs(setOf(formerDirName), manga)
                 return@withIOContext
             }
@@ -433,7 +435,9 @@ internal class DownloadManager(
                 logcat(LogPriority.ERROR) { "Failed to move renamed chapter download: ${formerDownload.name}" }
                 return@withIOContext
             }
-            formerTranslation?.renameTo(provider.getChapterTranslationFileName(name))
+            formerResults.zip(provider.getChapterResultNames(name)).forEach { (result, newName) ->
+                result?.renameTo(newName)
+            }
             cache.removeChapterDirs(setOf(formerDirName), manga)
             cache.addChapter(dirName, mangaDir, manga)
         }

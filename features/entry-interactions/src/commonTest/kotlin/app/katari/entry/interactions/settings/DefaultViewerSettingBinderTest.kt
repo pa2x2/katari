@@ -62,6 +62,10 @@ private class FakeOverrideRepository : ViewerSettingOverrideRepository {
         return overrides.value.values.filter { it.entryId in entryIds }.groupBy(ViewerSettingOverride::entryId)
     }
 
+    override suspend fun countWithValue(settingId: ViewerSettingId, encodedValue: String): Long {
+        return overrides.value.values.count { it.settingId == settingId && it.encodedValue == encodedValue }.toLong()
+    }
+
     override suspend fun upsert(override: ViewerSettingOverride) {
         overrides.value = overrides.value + ((override.entryId to override.settingId) to override)
     }

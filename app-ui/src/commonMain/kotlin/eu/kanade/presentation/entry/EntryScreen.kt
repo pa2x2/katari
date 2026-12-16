@@ -40,9 +40,13 @@ import androidx.compose.ui.util.fastMap
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.katari.core.platform.currentPlatformContext
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.child.EntryChildProgressLabel
+import app.katari.entry.interactions.child.resolve
 import app.katari.entry.interactions.download.EntryDownloadState
-import app.katari.entry.interactions.translate.EntryTranslateStatus
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedScrollColumn
 import app.katari.presentation.kit.layout.RowList
@@ -53,6 +57,7 @@ import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.refresh.PullRefresh
+import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.ItemSelection
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.selection.SelectionActions
@@ -61,6 +66,9 @@ import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.sync.ui.entry.EntrySync
 import app.katari.sync.ui.question.EntryQuestionBanner
 import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
+import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
+import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.ChapterGroupHeader
 import eu.kanade.presentation.entry.components.EntryActionRow
@@ -84,8 +92,6 @@ import eu.kanade.presentation.entry.components.entryChapterPreview
 import eu.kanade.presentation.entry.components.entryChapterTitle
 import eu.kanade.presentation.entry.components.olderChaptersItem
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
-import eu.kanade.presentation.entry.translation.ChapterTranslateAction
-import eu.kanade.presentation.entry.translation.EntryChapterTranslationUi
 import eu.kanade.presentation.entry.updates.EntryUpdatesLabel
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
@@ -118,7 +124,7 @@ fun EntryScreen(
     onChapterClicked: ((EntryChapter) -> Unit)?,
     onDownloadChapter: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
-    translation: EntryChapterTranslationUi?,
+    chapterWork: EntryChapterWorkUi,
     onAddToLibraryClicked: () -> Unit,
     onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
@@ -218,7 +224,7 @@ fun EntryScreen(
             onChapterClicked = onChapterClicked,
             onDownloadChapter = onDownloadChapter,
             downloadProgressProvider = downloadProgressProvider,
-            translation = translation,
+            chapterWork = chapterWork,
             onAddToLibraryClicked = onAddToLibraryClicked,
             onMergeWithClicked = onMergeWithClicked,
             onWebViewClicked = onWebViewClicked,
@@ -284,7 +290,7 @@ fun EntryScreen(
             onChapterClicked = onChapterClicked,
             onDownloadChapter = onDownloadChapter,
             downloadProgressProvider = downloadProgressProvider,
-            translation = translation,
+            chapterWork = chapterWork,
             onAddToLibraryClicked = onAddToLibraryClicked,
             onMergeWithClicked = onMergeWithClicked,
             onWebViewClicked = onWebViewClicked,
@@ -353,7 +359,7 @@ private fun EntryScreenSmallImpl(
     onChapterClicked: ((EntryChapter) -> Unit)?,
     onDownloadChapter: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
-    translation: EntryChapterTranslationUi?,
+    chapterWork: EntryChapterWorkUi,
     onAddToLibraryClicked: () -> Unit,
     onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
@@ -447,7 +453,7 @@ private fun EntryScreenSmallImpl(
         onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
         onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
         onDownloadChapter = onDownloadChapter,
-        translation = translation,
+        chapterWork = chapterWork,
         onMultiDeleteClicked = onMultiDeleteClicked,
         onClearSelection = { onAllChapterSelected(false) },
     )
@@ -684,7 +690,7 @@ private fun EntryScreenSmallImpl(
                             onChapterClicked = onChapterClicked,
                             onDownloadChapter = onDownloadChapter,
                             downloadProgressProvider = downloadProgressProvider,
-                            translation = translation,
+                            chapterWork = chapterWork,
                             onChapterSelected = onChapterSelected,
                             onChapterSwipe = onChapterSwipe,
                             onMemberHeaderClicked = onMemberHeaderClicked,
@@ -722,7 +728,7 @@ fun EntryScreenLargeImpl(
     onChapterClicked: ((EntryChapter) -> Unit)?,
     onDownloadChapter: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
-    translation: EntryChapterTranslationUi?,
+    chapterWork: EntryChapterWorkUi,
     onAddToLibraryClicked: () -> Unit,
     onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
@@ -818,7 +824,7 @@ fun EntryScreenLargeImpl(
         onMultiMarkAsReadClicked = onMultiMarkAsReadClicked,
         onMarkPreviousAsReadClicked = onMarkPreviousAsReadClicked,
         onDownloadChapter = onDownloadChapter,
-        translation = translation,
+        chapterWork = chapterWork,
         onMultiDeleteClicked = onMultiDeleteClicked,
         onClearSelection = { onAllChapterSelected(false) },
     )
@@ -1029,7 +1035,7 @@ fun EntryScreenLargeImpl(
                                     onChapterClicked = onChapterClicked,
                                     onDownloadChapter = onDownloadChapter,
                                     downloadProgressProvider = downloadProgressProvider,
-                                    translation = translation,
+                                    chapterWork = chapterWork,
                                     onChapterSelected = onChapterSelected,
                                     onChapterSwipe = onChapterSwipe,
                                     onMemberHeaderClicked = onMemberHeaderClicked,
@@ -1078,7 +1084,7 @@ private fun sharedChapterSelectionActions(
     onMultiMarkAsReadClicked: ((List<EntryChapter>, markAsRead: Boolean) -> Unit)?,
     onMarkPreviousAsReadClicked: ((EntryChapter) -> Unit)?,
     onDownloadChapter: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
-    translation: EntryChapterTranslationUi?,
+    chapterWork: EntryChapterWorkUi,
     onMultiDeleteClicked: (List<EntryChapter>) -> Unit,
     onClearSelection: () -> Unit,
 ): SelectionActions {
@@ -1121,18 +1127,24 @@ private fun sharedChapterSelectionActions(
         }.takeIf {
             selected.fastAny { it.downloadState == EntryDownloadState.DOWNLOADED }
         },
-        onTranslateClicked = translation?.let { ui ->
-            { ui.onAction(selected.toList(), ChapterTranslateAction.TRANSLATE) }
-        }?.takeIf {
-            selected.fastAny { item ->
-                val status = translation.statuses[item.id]
-                status == null || status is EntryTranslateStatus.Failed
+        workActions = chapterWork.kinds.mapNotNull { kind ->
+            ItemAction(
+                label = stringResource(kind.presentation.actionLabel(ChapterWorkAction.START)),
+                icon = kind.presentation.icon,
+                onClick = { kind.onAction(selected.toList(), ChapterWorkAction.START) },
+            ).takeIf {
+                selected.fastAny { item ->
+                    val status = kind.statuses[item.id]
+                    status == null || status is EntryChapterWorkStatus.Failed
+                }
             }
         },
-        onDeleteTranslationClicked = translation?.let { ui ->
-            { ui.onAction(selected.toList(), ChapterTranslateAction.DELETE_TRANSLATION) }
-        }?.takeIf {
-            selected.fastAny { translation.statuses[it.id] == EntryTranslateStatus.Translated }
+        workOverflow = chapterWork.kinds.mapNotNull { kind ->
+            ItemAction(
+                label = stringResource(kind.presentation.actionLabel(ChapterWorkAction.DELETE_RESULTS)),
+                icon = MaterialSymbols.Rounded.Delete,
+                onClick = { kind.onAction(selected.toList(), ChapterWorkAction.DELETE_RESULTS) },
+            ).takeIf { selected.fastAny { kind.statuses[it.id] == EntryChapterWorkStatus.Done } }
         },
         downloadElsewhere = if (onDownloadChapter != null && selected.isNotEmpty()) {
             entryChaptersElsewhere(selected)
@@ -1157,7 +1169,7 @@ private fun LazyListScope.sharedChapterItems(
     onChapterClicked: ((EntryChapter) -> Unit)?,
     onDownloadChapter: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
-    translation: EntryChapterTranslationUi?,
+    chapterWork: EntryChapterWorkUi,
     onChapterSelected: (EntryChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     onMemberHeaderClicked: (Long) -> Unit,
@@ -1257,7 +1269,7 @@ private fun LazyListScope.sharedChapterItems(
                     title = entryChapterTitle(entry, item.chapter),
                     date = entryChapterDate(item.chapter),
                     readProgress = childProgressLabels[item.chapter.id]
-                        ?.let { stringResource(it.resource, *it.args.toTypedArray()) },
+                        ?.resolve(currentPlatformContext()),
                     duration = readChapterDurations[item.chapter.id]
                         ?.takeIf { item.chapter.read }
                         ?.let(formatDuration),
@@ -1306,8 +1318,13 @@ private fun LazyListScope.sharedChapterItems(
                     onChapterSwipe = {
                         onChapterSwipe(item, it)
                     },
-                    translateStatusProvider = { translation?.statuses?.get(item.id) },
-                    onTranslateClick = translation?.let { ui -> { action -> ui.onAction(listOf(item), action) } },
+                    workProvider = {
+                        chapterWork.kinds.map { kind ->
+                            ChapterRowWork(kind.presentation, kind.statuses[item.id]) { action ->
+                                kind.onAction(listOf(item), action)
+                            }
+                        }
+                    },
                     downloadElsewhere = if (onDownloadChapter != null) entryChaptersElsewhere(listOf(item)) else null,
                     origin = versionRow?.sourceName,
                     copies = versionRow?.takeIf { it.otherCount > 0 }?.let { row ->

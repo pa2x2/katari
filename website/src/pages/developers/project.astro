@@ -44,7 +44,7 @@ android {
 
     defaultConfig {
         applicationId = "org.example.katari.examplecomics"
-        minSdk = 29
+        minSdk = 31
         targetSdk = 36
         versionCode = 1
         versionName = "${sdk.family}.0"
@@ -113,7 +113,7 @@ adb install build/outputs/apk/debug/example-comics-debug.apk
         <code>kotlin.stdlib.default.dependency=false</code> leaves Kotlin's standard library out of the APK as well. Katari always
         loads <code>kotlin.*</code> from its own copy, so a bundled one would only take space.
       </li>
-      <li>Katari runs on Android 10 and newer, which is API level 29, and on Linux, where it converts the same APK.</li>
+      <li>Katari runs on Android 12 and newer, which is API level 31, and on Linux, where it converts the same APK.</li>
     </ul>
     <Callout label="Bundled copies break loading" tone="warning">
       <p>

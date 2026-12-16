@@ -126,7 +126,7 @@ internal class DefaultEntryLibraryUpdateNotificationFeature(
             updates = updates,
             description = vocabulary.describeLibraryUpdate(children),
             titles = EntryLibraryUpdateNotificationText.StringText(
-                MR.strings.notification_update_in_titles,
+                MR.strings.in_entry,
                 listOf(titleNames.joinToString(", ")),
             ).takeUnless { titleNames == listOf(visibleEntry.displayTitle) },
             typeLabel = presentation.displayNameLabel.takeIf { labelType },

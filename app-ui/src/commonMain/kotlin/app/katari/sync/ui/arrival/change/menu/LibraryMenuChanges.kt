@@ -22,14 +22,17 @@ internal fun librarySortChanges(changes: List<KeyChange>): List<ChangePart> = ch
 @Composable
 private fun sortText(sort: LibrarySort): String = if (sort.type == LibrarySort.Type.Random) {
     stringResource(
-        MR.strings.sync_arrived_random_sort,
+        MR.strings.list_pair,
         stringResource(sort.type.label),
-        stringResource(MR.strings.library_reshuffle),
-        stringResource(sort.reshuffle.label),
+        stringResource(
+            MR.strings.name_value,
+            stringResource(MR.strings.library_reshuffle),
+            stringResource(sort.reshuffle.label),
+        ),
     )
 } else {
     stringResource(
-        MR.strings.sync_arrived_sort,
+        MR.strings.list_pair,
         stringResource(sort.type.label),
         stringResource(if (sort.isAscending) MR.strings.action_asc else MR.strings.action_desc),
     )
@@ -45,6 +48,7 @@ internal fun libraryFilterChanges(changes: List<KeyChange>): List<ChangePart> {
         MR.strings.action_filter_bookmarked to LibraryPreferences::filterBookmarked,
         MR.strings.completed to LibraryPreferences::filterCompleted,
         MR.strings.action_filter_interval_custom to LibraryPreferences::filterIntervalCustom,
+        MR.strings.action_filter_own_new_chapter_choice to LibraryPreferences::filterOwnNewChapterChoice,
     )
     val changed = changes.flatMap { change ->
         filters.mapNotNull { (label, filter) ->

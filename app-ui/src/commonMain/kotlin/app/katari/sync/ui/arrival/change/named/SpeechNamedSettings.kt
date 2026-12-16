@@ -14,7 +14,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 internal fun speechNamedSettings(tts: TtsHostActions, profileStore: ProfileStore): List<NamedSetting> = listOf(
     valueSetting(MR.strings.sync_setting_speech_rate, profileStore.floatPreference(tts.speechRate)) {
-        stringResource(MR.strings.sync_arrived_rate, it.toString())
+        "$it×"
     },
     valueSetting(MR.strings.tts_settings_pitch, profileStore.floatPreference(tts.pitch)) { pitch ->
         pitchOptions(TtsParameterRange(Float.MIN_VALUE, Float.MAX_VALUE, tts.pitch.defaultValue())).nearest(pitch).label

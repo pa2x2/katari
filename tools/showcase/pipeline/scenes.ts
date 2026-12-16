@@ -46,6 +46,8 @@ export const SCENE_GROUPS: Record<string, SceneGroup> = {
   },
   "browse-and-backup": { scenes: phone("browse.BrowseScenes", "settings.BackupScenes", "settings.BringOverScenes") },
   readers: { scenes: phone("reader.BookScenes", "reader.ComicScenes", "reader.PlayerScenes") },
+  // Its setup picks upscaling for the whole profile, which the readers' stills show as off.
+  enhancement: { scenes: phone("enhancement.ImageEnhancementScenes", "enhancement.VideoEnhancementScenes") },
   desktop: { scenes: desktop("reader.BookScenes", "reader.ComicScenes", "reader.PlayerScenes", "settings.BringOverScenes") },
   // The phone signs in with its seeded library, the desktop joins and takes it in, and the phone's reader then hears
   // of the desktop reading on. The phone also backs up to the server, which the server's web page then lists.
@@ -77,6 +79,12 @@ export function platformsOf(scenes: Scene[]): Set<Platform> {
 export const TRANSLATION_SCENES = names(SCENE_GROUPS.translation!.scenes);
 
 /**
+ * The phone scenes that upscale pages and videos, which setup then installs the mpv add-on and downloads the upscaling
+ * models for.
+ */
+export const ENHANCEMENT_SCENES = names(SCENE_GROUPS.enhancement!.scenes);
+
+/**
  * The phone scenes that find the Personal profile's year recap opened. Until it is, More carries a mark for it, which
  * the library's stills show beside the recap the statistics dashboard offers, and the rest of the showcase leaves out.
  */
@@ -84,6 +92,7 @@ export const YEAR_RECAP_OPENED_SCENES = names([
   ...SCENE_GROUPS.translation!.scenes,
   ...SCENE_GROUPS["browse-and-backup"]!.scenes,
   ...SCENE_GROUPS.readers!.scenes,
+  ...SCENE_GROUPS.enhancement!.scenes,
   ...SCENE_GROUPS.sync!.scenes,
 ]);
 

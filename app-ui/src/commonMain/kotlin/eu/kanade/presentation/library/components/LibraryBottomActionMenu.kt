@@ -62,7 +62,7 @@ fun librarySelectionActions(
     onMigrateClicked: (() -> Unit)?,
     onMoveToProfileClicked: (() -> Unit)?,
     onCheckForUpdatesClicked: (() -> Unit)?,
-    onUpdateModeClicked: () -> Unit,
+    onUpdatesClicked: () -> Unit,
     markAsReadLabel: StringResource = MR.strings.action_mark_as_read,
     markAsUnreadLabel: StringResource = MR.strings.action_mark_as_unread,
     downloadPresentation: EntryTypePresentation = null.entryTypePresentation(),
@@ -130,7 +130,7 @@ fun librarySelectionActions(
         if (onCheckForUpdatesClicked != null) {
             add(
                 ItemAction(
-                    label = stringResource(MR.strings.action_check_for_updates),
+                    label = stringResource(MR.strings.check_for_updates),
                     icon = MaterialSymbols.Rounded.Refresh,
                     onClick = onCheckForUpdatesClicked,
                 ),
@@ -138,9 +138,9 @@ fun librarySelectionActions(
         }
         add(
             ItemAction(
-                label = stringResource(MR.strings.action_update_mode),
+                label = stringResource(MR.strings.action_updates_choices),
                 icon = MaterialSymbols.Rounded.Update,
-                onClick = onUpdateModeClicked,
+                onClick = onUpdatesClicked,
             ),
         )
     }
@@ -157,7 +157,7 @@ fun librarySelectionActions(
         if (onMigrateClicked != null) {
             add(
                 ItemAction(
-                    label = stringResource(MR.strings.migrate),
+                    label = stringResource(MR.strings.action_migrate),
                     icon = MaterialSymbols.Rounded.SwapHoriz,
                     onClick = onMigrateClicked,
                 ),

@@ -10,11 +10,11 @@ internal fun FilterChangeLabel.displayText(): String = when (kind) {
     FilterChangeKind.Included, FilterChangeKind.Excluded -> value
     FilterChangeKind.Ascending, FilterChangeKind.Descending -> value
     FilterChangeKind.SelectedCount -> stringResource(
-        MR.strings.filter_change_value,
+        MR.strings.name_value,
         name.orEmpty(),
         stringResource(MR.strings.browse_filter_selected_count, value.toInt()),
     )
-    FilterChangeKind.Value -> if (name == null) value else stringResource(MR.strings.filter_change_value, name, value)
+    FilterChangeKind.Value -> if (name == null) value else stringResource(MR.strings.name_value, name, value)
 }
 
 /** Accessible description that states the change, including direction and exclusion. */

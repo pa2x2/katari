@@ -76,7 +76,7 @@ internal fun TranslationPlaygroundCard(
         TranslationEngineSelectorRow(
             engineName = when {
                 !state.engineSelectionResolved ->
-                    stringResource(MR.strings.translation_engine_status_checking)
+                    stringResource(MR.strings.engine_status_checking)
                 state.engine == null ->
                     stringResource(MR.strings.translation_choose_engine)
                 else -> translationEngineLabel(state.engine, engines.map { it.engine })
@@ -97,7 +97,7 @@ internal fun TranslationPlaygroundCard(
             onSelectEngine = controller::selectEngine,
             onExternalAction = onExternalAction,
             modifier = Modifier.fillMaxWidth(),
-            inputPlaceholder = stringResource(MR.strings.translation_settings_test_input),
+            inputPlaceholder = stringResource(MR.strings.translator_input_label),
         )
         if (
             languageSupport is TranslationLanguageSupportState.Available &&

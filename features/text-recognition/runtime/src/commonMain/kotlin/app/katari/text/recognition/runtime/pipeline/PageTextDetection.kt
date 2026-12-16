@@ -1,8 +1,9 @@
 package app.katari.text.recognition.runtime.pipeline
 
 import app.katari.language.api.tag.LanguageTag
-import app.katari.text.recognition.api.image.TextRecognitionImage
-import app.katari.text.recognition.api.image.release
+import app.katari.model.artifacts.api.state.InstalledModelArtifacts
+import app.katari.model.image.ModelImage
+import app.katari.model.image.release
 import app.katari.text.recognition.runtime.cache.TextDetectionCache
 import app.katari.text.recognition.runtime.cache.TextDetectionCacheKey
 import app.katari.text.recognition.runtime.geometry.planTiles
@@ -10,7 +11,6 @@ import app.katari.text.recognition.runtime.geometry.sampleSizeForMinimumEdge
 import app.katari.text.recognition.runtime.geometry.toSource
 import app.katari.text.recognition.spi.component.DetectedTextRegion
 import app.katari.text.recognition.spi.component.TextDetector
-import app.katari.text.recognition.spi.model.TextRecognitionModels
 
 /**
  * Runs a detector over the whole page, tile by tile, and returns its detections in source pixels, unmerged.
@@ -22,10 +22,10 @@ internal class PageTextDetection(
     private val cache: TextDetectionCache,
 ) {
     suspend fun detect(
-        image: TextRecognitionImage,
+        image: ModelImage,
         detector: TextDetector,
         language: LanguageTag,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
     ): List<DetectedTextRegion> {
         val key = TextDetectionCacheKey(
             image = image.key,
@@ -39,9 +39,9 @@ internal class PageTextDetection(
     }
 
     private suspend fun detectTiles(
-        image: TextRecognitionImage,
+        image: ModelImage,
         detector: TextDetector,
-        models: TextRecognitionModels,
+        models: InstalledModelArtifacts,
     ): List<DetectedTextRegion> {
         return planTiles(image.size.bounds, minimumLength = detector.inputEdge).flatMap { tile ->
             val sampleSize = sampleSizeForMinimumEdge(tile, detector.inputEdge)

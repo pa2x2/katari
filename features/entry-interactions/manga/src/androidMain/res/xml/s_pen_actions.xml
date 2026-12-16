@@ -4,7 +4,7 @@
     version="1.2">
     <action
         id="tachiyomi_next_page"
-        label="@string/spen_next_page"
+        label="@string/action_next_page"
         priority="1"
         repeatable="true"
         repeatable_interval="short"
@@ -15,7 +15,7 @@
     </action>
     <action
         id="tachiyomi_previous_page"
-        label="@string/spen_previous_page"
+        label="@string/action_previous_page"
         priority="2"
         repeatable="true"
         repeatable_interval="short"
@@ -26,7 +26,7 @@
     </action>
     <action
         id="tachiyomi_back"
-        label="@string/action_webview_back"
+        label="@string/action_back"
         priority="3"
         repeatable="true"
         repeatable_interval="short"

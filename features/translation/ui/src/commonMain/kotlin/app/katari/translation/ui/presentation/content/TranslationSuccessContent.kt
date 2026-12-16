@@ -55,7 +55,7 @@ internal fun SuccessContent(
 ) {
     val showOverflowAction = showExpand && !expanded
     val languagePair = stringResource(
-        MR.strings.translation_language_pair,
+        MR.strings.from_to,
         result.sourceLanguage.displayName(),
         result.targetLanguage.displayName(),
     )
@@ -156,7 +156,7 @@ internal fun SuccessContent(
                 if (showCopy) {
                     IconButton(
                         icon = MaterialSymbols.Rounded.ContentCopy,
-                        contentDescription = stringResource(MR.strings.copy),
+                        contentDescription = stringResource(MR.strings.action_copy),
                         onClick = { onCopy(result.translatedText) },
                     )
                 }

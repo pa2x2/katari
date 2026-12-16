@@ -103,7 +103,7 @@ class HomeNavigationEditorScreen : Screen(), HandlesOwnBackPress {
                 onDismissRequest = { showDiscardConfirmation = false },
                 destructive = true,
                 icon = MaterialSymbols.Rounded.EditOff,
-                dismissLabel = stringResource(MR.strings.home_navigation_keep_editing),
+                dismissLabel = stringResource(MR.strings.action_keep_editing),
             )
         }
     }

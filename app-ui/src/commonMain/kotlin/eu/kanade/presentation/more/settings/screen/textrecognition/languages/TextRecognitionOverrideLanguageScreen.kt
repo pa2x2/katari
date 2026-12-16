@@ -27,7 +27,7 @@ internal class TextRecognitionOverrideLanguageScreen(
         val overridden = state.draft.overrides.keys.map { it.value.substringBefore('-') }.toSet()
 
         TextRecognitionLanguagePickerContent(
-            title = stringResource(MR.strings.text_recognition_settings_choose_language),
+            title = stringResource(MR.strings.action_choose_language),
             languages = state.languages
                 .filter { languageTags == null || it.value in languageTags }
                 .filterNot { it.value.substringBefore('-') in overridden },

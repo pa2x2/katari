@@ -99,7 +99,7 @@ fun EntryToolbar(
                     if (onClickDownload != null) {
                         add(
                             AppBar.Action(
-                                title = stringResource(MR.strings.manga_download),
+                                title = stringResource(MR.strings.action_download),
                                 icon = MaterialSymbols.Rounded.Download,
                                 onClick = { downloadExpanded = !downloadExpanded },
                                 menu = {

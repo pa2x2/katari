@@ -1,0 +1,54 @@
+CREATE TABLE entry_chapter_work_queue(
+    kind TEXT NOT NULL,
+    chapter_id INTEGER NOT NULL,
+    entry_id INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    state TEXT NOT NULL CHECK(state IN ('waiting_for_download', 'queued', 'failed')),
+    failure TEXT,
+    setup TEXT,
+    queued_at INTEGER NOT NULL,
+    PRIMARY KEY(kind, chapter_id),
+    FOREIGN KEY(chapter_id) REFERENCES chapters(_id) ON DELETE CASCADE,
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
+);
+
+CREATE INDEX entry_chapter_work_queue_entry_index ON entry_chapter_work_queue(entry_id);
+
+CREATE INDEX entry_chapter_work_queue_chapter_index ON entry_chapter_work_queue(chapter_id);
+
+getByProfile:
+SELECT ECW.*
+FROM entry_chapter_work_queue ECW
+JOIN entries ENT ON ENT._id = ECW.entry_id
+WHERE ENT.profile_id = :profileId
+ORDER BY ECW.position, ECW.kind, ECW.chapter_id;
+
+getPositionRange:
+SELECT min(ECW.position) AS first, max(ECW.position) AS last
+FROM entry_chapter_work_queue ECW
+JOIN entries ENT ON ENT._id = ECW.entry_id
+WHERE ENT.profile_id = :profileId;
+
+upsert:
+INSERT INTO entry_chapter_work_queue(kind, chapter_id, entry_id, position, state, failure, setup, queued_at)
+VALUES (:kind, :chapterId, :entryId, :position, :state, :failure, :setup, :queuedAt)
+ON CONFLICT(kind, chapter_id) DO UPDATE SET
+    position = excluded.position,
+    state = excluded.state,
+    failure = excluded.failure,
+    setup = excluded.setup,
+    queued_at = excluded.queued_at;
+
+setState:
+UPDATE entry_chapter_work_queue
+SET state = :state, failure = :failure
+WHERE kind = :kind AND chapter_id = :chapterId;
+
+setPosition:
+UPDATE entry_chapter_work_queue
+SET position = :position
+WHERE kind = :kind AND chapter_id = :chapterId;
+
+delete:
+DELETE FROM entry_chapter_work_queue
+WHERE kind = :kind AND chapter_id IN :chapterIds;

@@ -7,7 +7,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /** The device as a caption names it, such as "This device" before when it wrote the notes. */
 @Composable
 internal fun MadeOn.label(): String = when (this) {
-    MadeOn.ThisDevice -> stringResource(MR.strings.sync_this_device)
+    MadeOn.ThisDevice -> stringResource(MR.strings.this_device)
     is MadeOn.Other -> name ?: stringResource(MR.strings.sync_unknown_device)
 }
 

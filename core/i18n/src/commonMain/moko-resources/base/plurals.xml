@@ -8,6 +8,14 @@
         <item quantity="one">%d chapter of this series is downloaded but not translated.</item>
         <item quantity="other">%d chapters of this series are downloaded but not translated.</item>
     </plurals>
+    <plurals name="image_enhancement_remove_model_series">
+        <item quantity="one">%d series uses it. Its pages show as they are until you pick other upscaling.</item>
+        <item quantity="other">%d series use it. Their pages show as they are until you pick other upscaling.</item>
+    </plurals>
+    <plurals name="video_enhancement_remove_shader_series">
+        <item quantity="one">%d series uses it. Its videos play without upscaling until you pick other upscaling.</item>
+        <item quantity="other">%d series use it. Their videos play without upscaling until you pick other upscaling.</item>
+    </plurals>
     <plurals name="profiles_count">
         <item quantity="one">%d profile</item>
         <item quantity="other">%d profiles</item>
@@ -59,6 +67,10 @@
     <plurals name="chapter_translation_queued">
         <item quantity="one">%d chapter queued for translation</item>
         <item quantity="other">%d chapters queued for translation</item>
+    </plurals>
+    <plurals name="chapter_enhancement_queued">
+        <item quantity="one">%d chapter queued for enhancement</item>
+        <item quantity="other">%d chapters queued for enhancement</item>
     </plurals>
     <plurals name="text_recognition_settings_languages_choices">
         <item quantity="one">%d language uses your choice</item>
@@ -179,6 +191,14 @@
         <item quantity="other">%d voices</item>
     </plurals>
 
+    <plurals name="own_choice_always">
+        <item quantity="one">%d always</item>
+        <item quantity="other">%d always</item>
+    </plurals>
+    <plurals name="own_choice_never">
+        <item quantity="one">%d never</item>
+        <item quantity="other">%d never</item>
+    </plurals>
     <plurals name="next_unread_chapters">
         <item quantity="one">Next unseen item</item>
         <item quantity="other">Next %d unseen items</item>
@@ -189,7 +209,7 @@
         <item quantity="other">Done in %1$s with %2$s errors</item>
     </plurals>
 
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="one">%1$s remaining</item>
         <item quantity="other">%1$s remaining</item>
     </plurals>
@@ -259,20 +279,8 @@
         <item quantity="other">%1$s items</item>
     </plurals>
 
-    <plurals name="anime_num_scheduled_episodes">
-        <item quantity="one">%1$s scheduled</item>
-        <item quantity="other">%1$s scheduled</item>
-    </plurals>
 
-    <plurals name="anime_num_upcoming_episodes">
-        <item quantity="one">%1$s upcoming</item>
-        <item quantity="other">%1$s upcoming</item>
-    </plurals>
 
-    <plurals name="anime_num_seasons">
-        <item quantity="one">%1$s season</item>
-        <item quantity="other">%1$s seasons</item>
-    </plurals>
 
     <plurals name="download_amount">
         <item quantity="one">Next chapter</item>
@@ -398,6 +406,11 @@
         <item quantity="one">%d new chapter</item>
         <item quantity="other">%d new chapters</item>
     </plurals>
+    <!-- How many of the sources a search asked have answered, such as "12 of 30 sources answered" -->
+    <plurals name="search_sources_answered">
+        <item quantity="one">%1$d of %2$d source answered</item>
+        <item quantity="other">%1$d of %2$d sources answered</item>
+    </plurals>
     <plurals name="library_updates_failed">
         <item quantity="one">%d failed</item>
         <item quantity="other">%d failed</item>
@@ -470,9 +483,13 @@
         <item quantity="one">%d switched off in settings</item>
         <item quantity="other">%d switched off in settings</item>
     </plurals>
-    <plurals name="library_update_mode_title">
-        <item quantity="one">Update mode for %d entry</item>
-        <item quantity="other">Update mode for %d entries</item>
+    <plurals name="library_updates_title">
+        <item quantity="one">Updates for %d entry</item>
+        <item quantity="other">Updates for %d entries</item>
+    </plurals>
+    <plurals name="library_updates_choices_note">
+        <item quantity="one">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
+        <item quantity="other">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
     </plurals>
     <plurals name="updates_hidden">
         <item quantity="one">%d hidden</item>
@@ -505,16 +522,16 @@
     </plurals>
 
     <plurals name="sync_files_too_large">
-        <item quantity="one">%d cover, font or subtitle is too large for the server</item>
-        <item quantity="other">%d covers, fonts and subtitles are too large for the server</item>
+        <item quantity="one">%d cover, font, subtitle or model is too large for the server</item>
+        <item quantity="other">%d covers, fonts, subtitles and models are too large for the server</item>
     </plurals>
     <plurals name="sync_files_to_move">
-        <item quantity="one">%d cover, font or subtitle still to move</item>
-        <item quantity="other">%d covers, fonts and subtitles still to move</item>
+        <item quantity="one">%d cover, font, subtitle or model still to move</item>
+        <item quantity="other">%d covers, fonts, subtitles and models still to move</item>
     </plurals>
     <plurals name="sync_files_missing">
-        <item quantity="one">%d cover, font or subtitle isn\'t on the server</item>
-        <item quantity="other">%d covers, fonts and subtitles aren\'t on the server</item>
+        <item quantity="one">%d cover, font, subtitle or model isn\'t on the server</item>
+        <item quantity="other">%d covers, fonts, subtitles and models aren\'t on the server</item>
     </plurals>
     <plurals name="sync_choice_synced_except">
         <item quantity="one">Synced · %d setting stays on this device</item>
@@ -568,8 +585,8 @@
         <item quantity="other">%d synced changes couldn’t be applied on this device. They’re set aside and tried again once Katari is updated; everything else syncs as usual.</item>
     </plurals>
     <plurals name="sync_held_ahead">
-        <item quantity="one">%d synced change is dated ahead of this device\'s clock, so a device\'s clock is off. It\'s applied once the clocks agree; setting the time automatically on every device fixes it.</item>
-        <item quantity="other">%d synced changes are dated ahead of this device\'s clock, so a device\'s clock is off. They\'re applied once the clocks agree; setting the time automatically on every device fixes it.</item>
+        <item quantity="one">%d synced change is dated ahead of this device\'s clock. It\'s applied once the clocks agree; set every device\'s time automatically to fix it.</item>
+        <item quantity="other">%d synced changes are dated ahead of this device\'s clock. They\'re applied once the clocks agree; set every device\'s time automatically to fix it.</item>
     </plurals>
     <plurals name="sync_status_held_ahead">
         <item quantity="one">%d synced change waits: a device\'s clock is off</item>

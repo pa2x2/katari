@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import app.katari.entry.interactions.manga.reader.image.filter.LocalPageFilters
+import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
+import app.katari.entry.interactions.manga.reader.image.render.RenderedPage
+import app.katari.entry.interactions.manga.reader.image.render.decodeAtWidth
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
-import app.katari.entry.interactions.manga.reader.image.strips.PageStrips
-import app.katari.entry.interactions.manga.reader.image.strips.decodeStrips
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderViewerItem
 import eu.kanade.tachiyomi.ui.reader.viewer.key
@@ -59,10 +61,16 @@ internal class StripPagePreparation {
     }
 
     /**
-     * The strips prepared for [page] if they were decoded as it shows, opened with [cropBorders] in [layout] and
-     * [width] screen pixels wide, or null when there are none and the caller decodes them itself.
+     * The strips prepared for [page] if they were decoded as it shows, opened with [cropBorders] in [layout], [width]
+     * screen pixels wide through [filters], or null when there are none and the caller decodes them itself.
      */
-    suspend fun take(page: ReaderPage, cropBorders: Boolean, layout: PageImageLayout, width: Int): PageStrips? {
+    suspend fun take(
+        page: ReaderPage,
+        cropBorders: Boolean,
+        layout: PageImageLayout,
+        width: Int,
+        filters: PageFilters,
+    ): RenderedPage? {
         val preparing = prepared.remove(page) ?: return null
         val strips = try {
             preparing.await()
@@ -73,8 +81,8 @@ internal class StripPagePreparation {
             currentCoroutineContext().ensureActive()
             return null
         } ?: return null
-        if (strips.cropBorders == cropBorders && strips.layout == layout && strips.width == width) return strips.strips
-        strips.strips.release()
+        if (strips.request == PreparedRequest(cropBorders, layout, width, filters)) return strips.page
+        strips.page.release()
         return null
     }
 
@@ -85,28 +93,32 @@ internal class StripPagePreparation {
     }
 }
 
-/** [strips] decoded for a page opened with [cropBorders] in [layout], [width] screen pixels wide. */
-internal class PreparedStrips(
+/** [page] rendered as [request] asked. */
+internal class PreparedStrips(val request: PreparedRequest, val page: RenderedPage)
+
+/** A page opened with [cropBorders] in [layout], [width] screen pixels wide through [filters]. */
+internal data class PreparedRequest(
     val cropBorders: Boolean,
     val layout: PageImageLayout,
     val width: Int,
-    val strips: PageStrips,
+    val filters: PageFilters,
 )
 
 // A decode cancelled partway frees what it decoded itself
 private fun Deferred<PreparedStrips?>.discard() {
-    if (isCompleted && !isCancelled) getCompleted()?.strips?.release() else cancel()
+    if (isCompleted && !isCancelled) getCompleted()?.page?.release() else cancel()
 }
 
 /**
- * Keeps [StripViewer.preparation] decoding the pages ahead of those on screen, for pages [width] screen pixels wide,
- * starting over when the settings that open pages change.
+ * Keeps [StripViewer.preparation] decoding the pages ahead of those on screen, for pages [width] screen pixels wide
+ * through the [LocalPageFilters], starting over when the settings that open pages change.
  */
 @Composable
 internal fun StripViewer.PrepareUpcomingPages(width: Int) {
     val settingsKey = imageSettingsKey()
-    DisposableEffect(settingsKey, width) { onDispose { preparation.clear() } }
-    LaunchedEffect(settingsKey, width) {
+    val filters = LocalPageFilters.current
+    DisposableEffect(settingsKey, width, filters) { onDispose { preparation.clear() } }
+    LaunchedEffect(settingsKey, width, filters) {
         if (width <= 0) return@LaunchedEffect
         val scope = this
         val direction = StripDirection()
@@ -114,7 +126,7 @@ internal fun StripViewer.PrepareUpcomingPages(width: Int) {
             if (shown == null) return@collect
             val backward = direction.follow(shown)
             val upcoming = shown.upcomingPages(backward)
-            preparation.update(scope, upcoming.ahead, upcoming.kept) { prepareStrips(it, width) }
+            preparation.update(scope, upcoming.ahead, upcoming.kept) { prepareStrips(it, width, filters) }
         }
     }
 }
@@ -168,15 +180,20 @@ private fun ShownSlots.upcomingPages(backward: Boolean): UpcomingPages {
     return UpcomingPages(aheadPages, (first..last).mapNotNullTo(aheadPages.toMutableSet(), ::pageAt))
 }
 
-/** Opens [page] as the strip opens the pages it composes, and decodes its strips [width] screen pixels wide. */
-private suspend fun StripViewer.prepareStrips(page: ReaderPage, width: Int): PreparedStrips? {
+/**
+ * Opens [page] as the strip opens the pages it composes, and decodes its strips [width] screen pixels wide through
+ * [filters].
+ */
+private suspend fun StripViewer.prepareStrips(page: ReaderPage, width: Int, filters: PageFilters): PreparedStrips? {
     val request = pageRequest()
     return try {
         val image = openOffScreenPage(page, request.cropBorders) ?: return null
         try {
             if (image !is PageImage.Still) return null
             val layout = request.layout(page, image.size)
-            image.decodeStrips(layout, width)?.let { PreparedStrips(request.cropBorders, layout, width, it) }
+            image.decodeAtWidth(layout, width, filters)?.let {
+                PreparedStrips(PreparedRequest(request.cropBorders, layout, width, filters), it)
+            }
         } finally {
             image.close()
         }

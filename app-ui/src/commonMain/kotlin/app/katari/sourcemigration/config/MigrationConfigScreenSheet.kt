@@ -159,7 +159,7 @@ fun MigrationConfigScreenSheet(
                 }
             }
             Button(
-                label = stringResource(MR.strings.migrationConfigScreen_continueButtonText),
+                label = stringResource(MR.strings.action_continue),
                 onClick = {
                     val cleanedExtraSearchQuery = extraSearchQuery.trim().ifBlank { null }
                     onStartMigration(

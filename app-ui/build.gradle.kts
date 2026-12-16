@@ -57,6 +57,7 @@ kotlin {
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.icons.simpleIcons)
                 implementation(projects.features.models.artifactStore.ui)
+                implementation(projects.features.models.engine)
                 // A source's settings screen shows the preference tree the source settings host reads.
                 implementation(projects.sources.sourceCompat)
                 implementation(projects.features.sync.client)
@@ -64,6 +65,8 @@ kotlin {
                 // servers' keys use.
                 implementation(projects.features.translation.providers.serverConnection)
                 implementation(projects.features.backup.googleDrive)
+                implementation(projects.features.enhancement.api)
+                implementation(projects.features.enhancement.ui)
                 implementation(projects.features.textRecognition.ui)
                 implementation(projects.features.subtitleSearch.ui)
                 implementation(projects.features.translation.ui)

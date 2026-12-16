@@ -35,10 +35,10 @@ internal fun BookProcessorChooserDialog(
             onDismissRequest = onClose,
             title = stringResource(MR.strings.book_reader_choose_title),
             confirm = DialogAction(
-                label = stringResource(MR.strings.book_reader_confirm),
+                label = stringResource(MR.strings.action_continue),
                 onClick = { onChoose(state, selectedId, rememberChoice) },
             ),
-            dismiss = DialogAction(label = stringResource(MR.strings.book_reader_close), onClick = onClose),
+            dismiss = DialogAction(label = stringResource(MR.strings.action_close), onClick = onClose),
         ) {
             Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 state.choices.forEach { choice ->

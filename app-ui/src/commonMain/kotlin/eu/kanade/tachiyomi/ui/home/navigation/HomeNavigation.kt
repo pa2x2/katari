@@ -106,7 +106,7 @@ private fun DockScope.HomeNavigationOverflowBarItem(
     FloatingDockItem(
         selected = selectedOverflowTab != null,
         onClick = { onOverflowClick?.invoke() ?: onExpandedChange(true) },
-        label = selectedOverflowTab?.let { homeNavigationTitle(it) } ?: stringResource(MR.strings.home_navigation_menu),
+        label = selectedOverflowTab?.let { homeNavigationTitle(it) } ?: stringResource(MR.strings.action_menu),
         icon = {
             if (rememberAnyHomeTabBadged(tabs)) {
                 BadgedBox(badge = { NotificationBadge() }) { HomeNavigationMenuIcon(selectedOverflowTab) }
@@ -212,7 +212,7 @@ private fun DockScope.HomeNavigationBarItem(
             Box {
                 HomeNavigationIcon(tab, selected = selected)
                 if (isStartup) {
-                    val startupDescription = stringResource(MR.strings.home_navigation_startup)
+                    val startupDescription = stringResource(MR.strings.startup)
                     Badge(
                         icon = MaterialSymbols.RoundedFilled.Home,
                         modifier = Modifier
@@ -247,7 +247,7 @@ private fun HomeNavigationMenuIcon(selectedOverflowTab: HomeScreenTabs?) {
         if (activeTab == null) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.Menu,
-                contentDescription = stringResource(MR.strings.home_navigation_menu),
+                contentDescription = stringResource(MR.strings.action_menu),
             )
         } else {
             Row(
@@ -262,7 +262,7 @@ private fun HomeNavigationMenuIcon(selectedOverflowTab: HomeScreenTabs?) {
                 )
                 Icon(
                     imageVector = MaterialSymbols.Rounded.Menu,
-                    contentDescription = stringResource(MR.strings.home_navigation_menu),
+                    contentDescription = stringResource(MR.strings.action_menu),
                     modifier = Modifier.size(KatariTheme.sizes.iconSmall),
                 )
             }

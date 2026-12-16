@@ -2,10 +2,13 @@ package eu.kanade.tachiyomi.ui.reader.viewer
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.manga.reader.image.filter.LocalPageFilters
+import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.presentation.kit.content.PageBackground
@@ -34,8 +37,8 @@ internal fun ReadingMode.viewer(
 }
 
 /**
- * [viewer]'s pages on the background and in the colours the reader's settings pick. While [tapZonesHeld], something
- * covers the pages and the tap zones wait to show until it is gone.
+ * [viewer]'s pages on the background, in the colours, scaling and sharpening the reader's settings pick. While
+ * [tapZonesHeld], something covers the pages and the tap zones wait to show until it is gone.
  */
 @Composable
 internal fun ReaderPages(
@@ -47,20 +50,25 @@ internal fun ReaderPages(
     val theme by settings.readerTheme.state.collectAsState()
     val grayscale by settings.grayscale.state.collectAsState()
     val inverted by settings.invertedColors.state.collectAsState()
+    val scaling by settings.pictureEnhancement.scaling.state.collectAsState()
+    val sharpening by settings.pictureEnhancement.sharpening.state.collectAsState()
+    val filters = PageFilters(scaling.effectiveValue, sharpening.effectiveValue / MAX_SHARPENING)
     PageCanvas(
         background = pageBackground(theme.effectiveValue),
         grayscale = grayscale.effectiveValue,
         inverted = inverted.effectiveValue,
         modifier = modifier.fillMaxSize(),
     ) {
-        // A viewer replacing one of the same class (left to right after right to left, say) must not inherit its
-        // composition: effects keyed on the window, such as the one telling the paged viewer it has two panes,
-        // would not run again for it
-        key(viewer) {
-            when (viewer) {
-                is PagedViewer -> viewer.Content(tapZonesHeld = tapZonesHeld)
-                is StripViewer -> viewer.Content(tapZonesHeld = tapZonesHeld)
-                else -> error("No content for ${viewer::class.simpleName}")
+        CompositionLocalProvider(LocalPageFilters provides filters) {
+            // A viewer replacing one of the same class (left to right after right to left, say) must not inherit its
+            // composition: effects keyed on the window, such as the one telling the paged viewer it has two panes,
+            // would not run again for it
+            key(viewer) {
+                when (viewer) {
+                    is PagedViewer -> viewer.Content(tapZonesHeld = tapZonesHeld)
+                    is StripViewer -> viewer.Content(tapZonesHeld = tapZonesHeld)
+                    else -> error("No content for ${viewer::class.simpleName}")
+                }
             }
         }
     }
@@ -84,3 +92,6 @@ internal fun pageBackground(readerTheme: Int): PageBackground = when (readerThem
 }
 
 private const val AUTOMATIC_THEME = 3
+
+// The sharpening setting's strongest, which runs the sharpening at its full strength
+private const val MAX_SHARPENING = 100f

@@ -11,7 +11,7 @@ internal fun MpvAddonRestartDialog(onRestart: () -> Unit, onDismiss: () -> Unit)
     ConfirmDialog(
         title = stringResource(MR.strings.mpv_addon_restart_title),
         text = stringResource(MR.strings.mpv_addon_restart_text),
-        confirmLabel = stringResource(MR.strings.mpv_addon_restart),
+        confirmLabel = stringResource(MR.strings.action_restart),
         onConfirm = onRestart,
         onDismissRequest = onDismiss,
         dismissLabel = stringResource(MR.strings.action_not_now),

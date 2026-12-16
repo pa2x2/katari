@@ -2,11 +2,12 @@
  * The phone's part of a scene group: a freshly wiped emulator set up for the scenes (or, for --reuse-emulator, the one
  * a run kept), the scenes run on it as instrumentation, and what they leave pulled into the run's folder.
  *
- * Setup runs at the real time, because the text recognition models download over HTTPS: it restores the seed backup
- * (seed/generate.ts) into the benchmark build and, for the translation scenes, readies on-page translation. Then the
- * clock moves to the showcase moment and the scenes run.
+ * Setup runs at the real time, because the text recognition and upscaling models download over HTTPS: it restores the
+ * seed backup (seed/generate.ts) into the benchmark build and, for the translation scenes, readies on-page translation,
+ * and for the enhancement scenes, upscaling. Then the clock moves to the showcase moment and the scenes run.
  */
-import { writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { CONTENT_SERVER_PORT } from "../../content/content-server.ts";
@@ -18,10 +19,12 @@ import { timed } from "../timed.ts";
 import { encodeForWeb } from "../web-clip.ts";
 import { attachedSerials, Device } from "./adb.ts";
 import { editDatabase } from "./app-database.ts";
+import { COMPARE_PICTURE_NAME, writeComparePicture } from "./compare-picture.ts";
 import { pinShowcaseClock, useRealClock } from "./device-clock.ts";
 import { awaitIdle } from "./device-idle.ts";
 import { bootShowcaseEmulator, SHOWCASE_SERIAL, shutDown } from "./emulator.ts";
 import { CAPTURE_DIRECTORY, FAILURE_DIRECTORY, READY_SIGNAL, runInstrumentation } from "./instrumentation.ts";
+import { installMpvAddon } from "./mpv-addon.ts";
 import { installOfflineTranslator, startOfflineTranslator } from "./offline-translator.ts";
 import { writePreferences } from "./shared-preferences.ts";
 import { checkStatusBar, freezeStatusBar, restoreStatusBar } from "./status-bar.ts";
@@ -45,6 +48,10 @@ export interface PhoneOptions {
   seed: string;
   /** The Mihon backup the bring-over scenes open (seed/mihon-backup.ts). */
   mihonBackup: string;
+  /** The content server's folder (content/fetch.ts). */
+  served: string;
+  /** The keystore the app is signed with, which signs the mpv add-on for it. */
+  debugKeystore: string;
   /** Where the scenes' stills and clips go. */
   out: string;
   /** Uses the emulator a run with keep left, already set up, rather than a fresh one. */
@@ -56,6 +63,11 @@ export interface PhoneOptions {
 export interface PhoneScenes {
   /** Whether a scene translates with Offline Translator, which setup then installs and readies on-page translation for. */
   translates: boolean;
+  /**
+   * Whether a scene upscales, which setup then installs the mpv add-on for, puts the picture to compare among the
+   * device's pictures, and downloads the upscaling models for.
+   */
+  enhances: boolean;
   /** The phone scenes that find the Personal profile's year recap opened; see scenes.ts. */
   yearRecapOpened: string[];
   /** The scene that records the recap clip and leaves the image the recap shares. */
@@ -185,7 +197,10 @@ export class PhoneSession {
     await shutDown(this.device).catch((error) => console.error(`the emulator did not shut down: ${error}`));
   }
 
-  /** Installs the apps and restores the seed, and readies on-page translation when a scene translates. */
+  /**
+   * Installs the apps and restores the seed, and readies on-page translation when a scene translates and upscaling when
+   * one upscales.
+   */
   private async prepare(): Promise<void> {
     const device = this.device;
     useRealClock(device);
@@ -202,6 +217,7 @@ export class PhoneSession {
         await installOfflineTranslator(device);
         startOfflineTranslator(device);
       }
+      if (this.scenes.enhances) await installMpvAddon(device, this.options.appApk, this.options.debugKeystore);
     });
 
     // The apps just installed keep the system busy for minutes, which slows the screens the seed restore taps through.
@@ -214,6 +230,10 @@ export class PhoneSession {
       await timed("readying on-page translation", () =>
         runInstrumentation(device, APP_ID, "translation.TranslationSetup"),
       );
+    }
+    if (this.scenes.enhances) {
+      await this.pushComparePicture();
+      await timed("readying upscaling", () => runInstrumentation(device, APP_ID, "enhancement.EnhancementSetup"));
     }
     writePreferences(device, APP_ID, APP_PREFERENCES, {
       // Translation setup reads in incognito, which shows a banner over every screen.
@@ -238,9 +258,20 @@ export class PhoneSession {
     await freezeStatusBar(device);
   }
 
+  private async pushComparePicture(): Promise<void> {
+    const directory = mkdtempSync(join(tmpdir(), "katari-picture-"));
+    try {
+      const picture = join(directory, COMPARE_PICTURE_NAME);
+      await writeComparePicture(this.options.served, picture);
+      await this.pushShared(picture, COMPARE_PICTURE_NAME);
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  }
+
   /**
-   * Puts a backup where the app's restore screen can open it: in shared storage as [name], indexed by the media provider
-   * and owned by the app, which may then read it without a storage permission.
+   * Puts a file where the app's screens can open it, such as a backup for its restore screen: in shared storage as
+   * [name], indexed by the media provider and owned by the app, which may then read it without a storage permission.
    */
   private async pushShared(file: string, name: string): Promise<string> {
     const device = this.device;

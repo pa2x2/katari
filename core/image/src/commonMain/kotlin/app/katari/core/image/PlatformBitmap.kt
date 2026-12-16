@@ -1,6 +1,7 @@
 package app.katari.core.image
 
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.IntRect
 
 /**
  * Decoded 8-bit RGBA pixels with premultiplied alpha, in the platform's own bitmap type: what the image decoder writes
@@ -27,8 +28,8 @@ expect fun PlatformBitmap.release()
 /** The same pixels as Compose draws them, without a copy; valid until the bitmap is released. */
 expect fun PlatformBitmap.asImageBitmap(): ImageBitmap
 
-/**
- * Rows [top] until [bottom] as a bitmap of their own that this one can be released without; it is not changed again,
- * so a platform that uploads bitmaps to the GPU may start doing so at once.
- */
-expect fun PlatformBitmap.copyRows(top: Int, bottom: Int): PlatformBitmap
+/** The pixels within [region] as a bitmap of their own that this one can be released without. */
+expect fun PlatformBitmap.copyRegion(region: IntRect): PlatformBitmap
+
+/** One bitmap holding [parts] top to bottom, which must share their width; the parts stay the caller's. */
+expect fun stackedBitmap(parts: List<PlatformBitmap>): PlatformBitmap

@@ -8,10 +8,10 @@ import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTran
 import app.katari.entry.interactions.manga.translation.artifact.MangaTranslatedPage
 import app.katari.entry.interactions.manga.translation.artifact.MangaTranslatedRegion
 import app.katari.language.api.tag.LanguageTag
+import app.katari.model.image.ImageContentKey
+import app.katari.model.image.ImageRect
+import app.katari.model.image.ImageSize
 import app.katari.text.recognition.api.component.TextRecognitionComponentId
-import app.katari.text.recognition.api.image.ImageContentKey
-import app.katari.text.recognition.api.image.ImageRect
-import app.katari.text.recognition.api.image.ImageSize
 import app.katari.text.recognition.api.pipeline.TextRecognitionPipeline
 import app.katari.text.recognition.api.result.RecognizedTextRegion
 import app.katari.text.recognition.api.result.TextOrientation

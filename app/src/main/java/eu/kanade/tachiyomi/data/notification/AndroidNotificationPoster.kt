@@ -282,7 +282,7 @@ class AndroidNotificationPoster(
             -> MaterialSymbolsR.drawable.rounded_refresh
             AppNotificationKind.LIBRARY_ERRORS -> MaterialSymbolsR.drawable.rounded_filled_warning
             AppNotificationKind.DOWNLOAD_PROGRESS,
-            AppNotificationKind.TRANSLATION_PROGRESS,
+            AppNotificationKind.DOWNLOAD_PROCESSING,
             -> android.R.drawable.stat_sys_download
             AppNotificationKind.DOWNLOAD_ERRORS -> android.R.drawable.stat_sys_warning
             AppNotificationKind.EXTENSION_UPDATES -> MaterialSymbolsR.drawable.rounded_filled_extension

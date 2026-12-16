@@ -22,7 +22,7 @@ fun LibraryUpdateProgress.label(context: PlatformContext): String {
         )
     return listOfNotNull(
         if (total > 0) {
-            context.stringResource(MR.strings.library_update_progress, scopeLabel, completed, total)
+            "$scopeLabel · $completed / $total"
         } else {
             scopeLabel
         },

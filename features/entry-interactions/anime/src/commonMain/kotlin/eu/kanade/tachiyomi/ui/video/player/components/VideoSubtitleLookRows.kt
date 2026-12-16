@@ -57,7 +57,7 @@ internal fun VideoSubtitleLookRows(appearance: VideoSubtitleAppearance, onChange
         onSelect = { onChange(appearance.copy(textColor = it)) },
     )
     ColorChoiceRow(
-        title = stringResource(MR.strings.anime_playback_subtitle_background_color),
+        title = stringResource(MR.strings.background_color),
         colors = SUBTITLE_BACKGROUND_COLOR_PRESETS,
         selected = appearance.backgroundColor,
         onSelect = { onChange(appearance.copy(backgroundColor = it)) },

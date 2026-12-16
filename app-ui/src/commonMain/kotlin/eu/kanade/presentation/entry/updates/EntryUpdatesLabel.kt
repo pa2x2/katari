@@ -2,7 +2,7 @@ package eu.kanade.presentation.entry.updates
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
-import tachiyomi.domain.library.update.model.EntryUpdateMode
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.update.model.EntryUpdateOutcome
 import tachiyomi.domain.library.update.model.EntryUpdateStatus
 import tachiyomi.i18n.*
@@ -23,7 +23,7 @@ data class EntryUpdatesLabel(val text: String, val emphasis: Emphasis) {
 @Composable
 @ReadOnlyComposable
 fun entryUpdatesLabel(
-    mode: EntryUpdateMode,
+    mode: EntryRuleMode,
     status: EntryUpdateStatus?,
     nextUpdateDays: Int?,
     isUserInterval: Boolean,
@@ -31,14 +31,14 @@ fun entryUpdatesLabel(
     return when {
         status?.isFailingRepeatedly == true ->
             EntryUpdatesLabel(stringResource(MR.strings.entry_updates_label_failing), EntryUpdatesLabel.Emphasis.Error)
-        mode == EntryUpdateMode.NEVER ->
+        mode == EntryRuleMode.NEVER ->
             EntryUpdatesLabel(
                 stringResource(MR.strings.entry_updates_label_paused),
                 EntryUpdatesLabel.Emphasis.Highlighted,
             )
-        mode == EntryUpdateMode.ALWAYS ->
+        mode == EntryRuleMode.ALWAYS ->
             EntryUpdatesLabel(
-                stringResource(MR.strings.entry_updates_label_always),
+                stringResource(MR.strings.always),
                 EntryUpdatesLabel.Emphasis.Highlighted,
             )
         status?.outcome == EntryUpdateOutcome.SKIPPED ->

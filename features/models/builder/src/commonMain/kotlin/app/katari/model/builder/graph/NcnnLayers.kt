@@ -83,6 +83,33 @@ internal fun NcnnGraph.activation(x: String, name: String?): String = when (name
     else -> throw IllegalArgumentException("activation $name")
 }
 
+internal fun NcnnGraph.leakyRelu(x: String, slope: Float): String = layer("ReLU", listOf(x), params { this[0] = slope })
+
+/** [slopes] holds one slope per channel, or a single one for every channel. */
+internal fun NcnnGraph.prelu(x: String, slopes: Tensor): String =
+    layer("PReLU", listOf(x), params { this[0] = slopes.size }, listOf(NcnnWeight(slopes, false)))
+
+/** Joins [inputs] along their outermost dimension, the channels of an image. */
+internal fun NcnnGraph.concat(inputs: List<String>): String = layer("Concat", inputs, params { this[0] = 0 })
+
+internal fun NcnnGraph.nearestUpscale(x: String, factor: Int): String = layer(
+    "Interp",
+    listOf(x),
+    params {
+        this[0] = 1
+        this[1] = factor.toFloat()
+        this[2] = factor.toFloat()
+    },
+)
+
+/** torch's `pixel_shuffle`: each run of [factor]² channels becomes one channel [factor] times as wide and high. */
+internal fun NcnnGraph.pixelShuffle(x: String, factor: Int): String =
+    layer("PixelShuffle", listOf(x), params { this[0] = factor })
+
+/** torch's `pixel_unshuffle`, the reverse of [pixelShuffle]. */
+internal fun NcnnGraph.pixelUnshuffle(x: String, factor: Int): String =
+    layer("Reorg", listOf(x), params { this[0] = factor })
+
 internal fun NcnnGraph.scalar(x: String, operation: BinaryOperation, value: Float): String = layer(
     "BinaryOp",
     listOf(x),

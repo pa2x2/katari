@@ -19,7 +19,7 @@ internal expect fun linkCodeEntryScreen(address: String? = null): Screen
 
 /** The way in with a code, named for how this platform takes it. */
 internal val linkCodeEntryLabel: StringResource
-    get() = if (linkCodeScanning) MR.strings.sync_action_scan_code else MR.strings.sync_action_enter_code
+    get() = if (linkCodeScanning) MR.strings.sync_scan_code else MR.strings.sync_enter_code
 
 internal val linkCodeEntryIcon: ImageVector
     get() = if (linkCodeScanning) MaterialSymbols.Rounded.QrCodeScanner else MaterialSymbols.Rounded.Keyboard

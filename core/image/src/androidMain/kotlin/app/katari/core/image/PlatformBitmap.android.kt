@@ -1,7 +1,9 @@
 package app.katari.core.image
 
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.graphics.asImageBitmap as asComposeImageBitmap
 
 actual typealias PlatformBitmap = Bitmap
@@ -21,12 +23,23 @@ actual fun PlatformBitmap.release() = recycle()
 
 actual fun PlatformBitmap.asImageBitmap(): ImageBitmap = asComposeImageBitmap()
 
-actual fun PlatformBitmap.copyRows(top: Int, bottom: Int): PlatformBitmap {
-    // createBitmap may return this bitmap itself and returns a mutable one despite its docs; only a copy is immutable
-    val rows = Bitmap.createBitmap(this, 0, top, width, bottom - top)
-    val copy = checkNotNull(rows.copy(config ?: Bitmap.Config.ARGB_8888, false))
-    if (rows !== this) rows.recycle()
-    // Starts uploading it to the GPU on the render thread, before it is first drawn
-    copy.prepareToDraw()
-    return copy
+actual fun PlatformBitmap.copyRegion(region: IntRect): PlatformBitmap {
+    // createBitmap may return this bitmap itself, which the caller releases on its own
+    val pixels = Bitmap.createBitmap(this, region.left, region.top, region.width, region.height)
+    if (pixels !== this) return pixels
+    return checkNotNull(copy(config ?: Bitmap.Config.ARGB_8888, false))
+}
+
+actual fun stackedBitmap(parts: List<PlatformBitmap>): PlatformBitmap {
+    val first = parts.first()
+    require(parts.all { it.width == first.width }) { "Stacked bitmaps differ in width" }
+    val stacked = Bitmap.createBitmap(first.width, parts.sumOf { it.height }, first.config ?: Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(stacked)
+    var top = 0
+    parts.forEach { part ->
+        canvas.drawBitmap(part, 0f, top.toFloat(), null)
+        top += part.height
+    }
+    stacked.prepareToDraw()
+    return stacked
 }

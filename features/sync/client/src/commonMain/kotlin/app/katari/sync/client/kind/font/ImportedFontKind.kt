@@ -5,6 +5,7 @@ import app.katari.sync.client.apply.LocalWrites
 import app.katari.sync.client.apply.idOr
 import app.katari.sync.client.capture.CaptureTrigger
 import app.katari.sync.client.file.local.FileOwner
+import app.katari.sync.client.file.local.isPlainFileName
 import app.katari.sync.client.file.local.want
 import app.katari.sync.client.file.local.wanted
 import app.katari.sync.client.identity.RecordKeys
@@ -76,10 +77,8 @@ object ImportedFontKind : SyncedKind<ImportedFontPayload>(
         return ApplyOutcome.Applied(null)
     }
 
-    private fun isFontFileName(name: String): Boolean = name.isNotBlank() &&
-        name.none { it == '/' || it == '\\' || it.code < 0x20 } &&
-        name != "." && name != ".." &&
-        name.substringAfterLast('.', "").lowercase() in FONT_EXTENSIONS
+    private fun isFontFileName(name: String): Boolean =
+        isPlainFileName(name) && name.substringAfterLast('.', "").lowercase() in FONT_EXTENSIONS
 
     private val FONT_EXTENSIONS = setOf("ttf", "otf")
 }

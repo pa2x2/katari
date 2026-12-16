@@ -16,7 +16,6 @@ import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.DoneAll
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.RemoveDone
-import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.presentation.kit.navigation.SelectionActionBar
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.SelectionActions
@@ -46,6 +45,8 @@ fun EntryBottomActionMenu(
 /**
  * The actions on selected chapters or episodes, for their bar and for their rows' right-click menus. Asking another
  * device to download them ([downloadElsewhere]) sits behind More, and [onDownloadElsewhereOpened] ends the selection.
+ * [workActions] start each kind of background work on them, after Download; [workOverflow], such as deleting a kind's
+ * results, sits behind More.
  */
 @Composable
 fun chapterSelectionActions(
@@ -61,8 +62,8 @@ fun chapterSelectionActions(
     onMarkPreviousAsReadClicked: (() -> Unit)? = null,
     onDownloadClicked: (() -> Unit)? = null,
     onDeleteClicked: (() -> Unit)? = null,
-    onTranslateClicked: (() -> Unit)? = null,
-    onDeleteTranslationClicked: (() -> Unit)? = null,
+    workActions: List<ItemAction> = emptyList(),
+    workOverflow: List<ItemAction> = emptyList(),
     downloadElsewhere: DownloadElsewhereRequest? = null,
     onDownloadElsewhereOpened: () -> Unit = {},
 ): SelectionActions {
@@ -85,9 +86,7 @@ fun chapterSelectionActions(
         onDownloadClicked?.let {
             ItemAction(stringResource(MR.strings.action_download), MaterialSymbols.Rounded.Download, it)
         },
-        onTranslateClicked?.let {
-            ItemAction(stringResource(MR.strings.action_translate), MaterialSymbols.Rounded.Translate, it)
-        },
+    ) + workActions + listOfNotNull(
         onDeleteClicked?.let {
             ItemAction(stringResource(MR.strings.action_delete), MaterialSymbols.Rounded.Delete, it)
         },
@@ -106,9 +105,6 @@ fun chapterSelectionActions(
                 )
             }
         },
-        onDeleteTranslationClicked?.let {
-            ItemAction(stringResource(MR.strings.action_delete_translation), MaterialSymbols.Rounded.Delete, it)
-        },
-    )
+    ) + workOverflow
     return SelectionActions(actions = actions, overflow = listOf(overflow))
 }

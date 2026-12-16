@@ -95,7 +95,7 @@ private fun settingsSyncRow(mark: SettingSyncMark, state: SettingSyncState, mode
             )
             is SettingSyncState.Menu -> SwitchPreferenceWidget(
                 title = mark.title,
-                subtitle = stringResource(MR.strings.sync_choice_setting_detail, state.menu.title(), state.summary()),
+                subtitle = detail(state.menu.title(), state.summary()),
                 checked = state.on,
                 onCheckedChanged = { model.syncMenu(state.menu, it) },
             )

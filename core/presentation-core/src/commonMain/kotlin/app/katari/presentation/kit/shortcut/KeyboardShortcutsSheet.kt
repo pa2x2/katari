@@ -51,7 +51,7 @@ internal fun KeyboardShortcutsSheet(shortcuts: List<KeyboardShortcut>, onDismiss
 
 @Composable
 private fun ShortcutGroup.title(): String = when (this) {
-    ShortcutGroup.Navigation -> stringResource(MR.strings.keyboard_shortcuts_navigation)
+    ShortcutGroup.Navigation -> stringResource(MR.strings.navigation)
     ShortcutGroup.CurrentScreen -> stringResource(MR.strings.keyboard_shortcuts_current_screen)
     ShortcutGroup.Window -> stringResource(MR.strings.keyboard_shortcuts_window)
 }

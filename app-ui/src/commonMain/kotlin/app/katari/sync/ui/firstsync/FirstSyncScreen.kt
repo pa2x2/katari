@@ -157,7 +157,7 @@ private fun ProfileRow(
             titles
         } else {
             val pairs = if (paired) MR.strings.sync_first_sync_paired else MR.strings.sync_first_sync_add_new
-            stringResource(MR.strings.sync_first_sync_profile_line, stringResource(pairs), titles)
+            "${stringResource(pairs)} · $titles"
         },
         leading = profile?.let { { ProfileAvatar(colorSeed = it.colorSeed, size = AvatarSize.Row) } },
         below = if (joins.size > 1) {
@@ -169,7 +169,7 @@ private fun ProfileRow(
                             FirstSyncViewModel.Join.PAIRED ->
                                 stringResource(MR.strings.sync_first_sync_same_as, accountProfile?.name.orEmpty())
                             FirstSyncViewModel.Join.NEW -> stringResource(MR.strings.sync_first_sync_add_new)
-                            FirstSyncViewModel.Join.ONLY_HERE -> stringResource(MR.strings.sync_profile_only_here)
+                            FirstSyncViewModel.Join.ONLY_HERE -> stringResource(MR.strings.only_on_this_device)
                         }
                     },
                     onSelect = { onJoinChange(joins[it]) },

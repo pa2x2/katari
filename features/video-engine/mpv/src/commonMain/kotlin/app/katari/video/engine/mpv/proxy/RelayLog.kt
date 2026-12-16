@@ -28,7 +28,7 @@ internal class RelayLog(private val player: String, private val connectionBreaks
             }
             return true
         }
-        if (body.copied >= body.expected) return true
+        if (body.received >= body.expected) return true
         logcat(LogPriority.WARN) { "$PREFIX ($player): the host ended a body early: $body" }
         return false
     }
@@ -47,24 +47,43 @@ internal class RelayLog(private val player: String, private val connectionBreaks
     }
 }
 
-/** A body relayed to mpv, [expected] bytes long or -1 when the host didn't say, of which [copied] were written. */
+/**
+ * A body relayed to mpv, [expected] bytes long or -1 when the host didn't say, of which [received] were read from the
+ * host and [copied] written to mpv. The proxy reads ahead of mpv ([RelayBuffer]), so mpv can still be getting what
+ * was read.
+ */
 internal class RelayedBody(val headers: HeaderSet, private val name: String, val expected: Long) {
+    @Volatile
+    var received = 0L
+
+    @Volatile
     var copied = 0L
+        private set
 
     /** When mpv last got bytes of it: mpv gives up on a read that waits [MPV_NETWORK_TIMEOUT_SECONDS] from then. */
+    @Volatile
     var copiedAtNanos = System.nanoTime()
+        private set
+
+    @Volatile
     var state = State.Copying
 
     enum class State { Copying, Ended, UpstreamFailed }
 
+    fun wrote(bytes: Int) {
+        copied += bytes
+        copiedAtNanos = System.nanoTime()
+    }
+
     override fun toString(): String {
         val length = if (expected >= 0) "of $expected " else ""
         val progress = when (state) {
-            State.Copying -> "while writing"
-            State.Ended -> "after writing"
-            State.UpstreamFailed -> "after the host failed at"
+            State.Copying -> "while writing $copied"
+            State.Ended -> "after reading $received"
+            State.UpstreamFailed -> "after the host failed at $received"
         }
-        return "${headers.logName} $name, $progress $copied ${length}bytes"
+        val unwritten = if (state != State.Copying && copied < received) ", $copied of them written" else ""
+        return "${headers.logName} $name, $progress ${length}bytes$unwritten"
     }
 }
 

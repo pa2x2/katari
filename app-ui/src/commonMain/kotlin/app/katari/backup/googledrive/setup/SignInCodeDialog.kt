@@ -54,7 +54,7 @@ internal fun SignInCodeDialog(code: SignInCode, onDismissRequest: () -> Unit) {
     Dialog(
         onDismissRequest = onDismissRequest,
         title = codeLabel,
-        confirm = DialogAction(stringResource(MR.strings.google_drive_open_page, page), {
+        confirm = DialogAction(stringResource(MR.strings.action_open_named, page), {
             uriHandler.openUri(code.pageUrl)
         }),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),

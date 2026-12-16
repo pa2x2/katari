@@ -13,11 +13,12 @@ import tachiyomi.data.entry.DownloadPreferencesRepositoryImpl
 import tachiyomi.data.entry.EntryChapterGroupRepositoryImpl
 import tachiyomi.data.entry.EntryChapterListWalkRepositoryImpl
 import tachiyomi.data.entry.EntryChapterRepositoryImpl
+import tachiyomi.data.entry.EntryChapterWorkQueueRepositoryImpl
 import tachiyomi.data.entry.EntryCoverHashesRepositoryImpl
+import tachiyomi.data.entry.EntryNewChapterModesRepositoryImpl
 import tachiyomi.data.entry.EntryProgressRepositoryImpl
 import tachiyomi.data.entry.EntryRepositoryImpl
 import tachiyomi.data.entry.EntryTranslationLanguagesRepositoryImpl
-import tachiyomi.data.entry.EntryTranslationQueueRepositoryImpl
 import tachiyomi.data.entry.IntroTimesMatchRepositoryImpl
 import tachiyomi.data.entry.MediaMatchRepositoryImpl
 import tachiyomi.data.entry.MergedMemberExpansionRepositoryImpl
@@ -44,11 +45,12 @@ import tachiyomi.domain.entry.repository.DownloadPreferencesRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryChapterListWalkRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryChapterWorkQueueRepository
 import tachiyomi.domain.entry.repository.EntryCoverHashesRepository
+import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.EntryTranslationLanguagesRepository
-import tachiyomi.domain.entry.repository.EntryTranslationQueueRepository
 import tachiyomi.domain.entry.repository.IntroTimesMatchRepository
 import tachiyomi.domain.entry.repository.MediaMatchRepository
 import tachiyomi.domain.entry.repository.MergedMemberExpansionRepository
@@ -106,7 +108,10 @@ interface RepositoryBindings {
     val EntryTranslationLanguagesRepositoryImpl.entryTranslationLanguagesRepository: EntryTranslationLanguagesRepository
 
     @Binds
-    val EntryTranslationQueueRepositoryImpl.entryTranslationQueueRepository: EntryTranslationQueueRepository
+    val EntryNewChapterModesRepositoryImpl.entryNewChapterModesRepository: EntryNewChapterModesRepository
+
+    @Binds
+    val EntryChapterWorkQueueRepositoryImpl.entryChapterWorkQueueRepository: EntryChapterWorkQueueRepository
 
     @Binds
     val ViewerSettingOverrideRepositoryImpl.viewerSettingOverrideRepository: ViewerSettingOverrideRepository

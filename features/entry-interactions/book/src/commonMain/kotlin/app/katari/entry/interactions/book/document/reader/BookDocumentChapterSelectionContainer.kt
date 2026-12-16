@@ -68,12 +68,12 @@ internal fun BookDocumentChapterSelectionContainer(
     val copyLabel = stringResource(MR.strings.action_copy)
     val listenLabel = stringResource(
         if (projection?.identity == interaction.activeSpeechSelectionIdentity) {
-            MR.strings.book_reader_selection_stop_listening
+            MR.strings.action_stop
         } else {
             MR.strings.book_reader_selection_listen
         },
     )
-    val translateLabel = stringResource(MR.strings.book_reader_selection_translate)
+    val translateLabel = stringResource(MR.strings.action_translate)
     val hideTextLabel = stringResource(MR.strings.book_reader_hide_text)
 
     LaunchedEffect(

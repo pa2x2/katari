@@ -65,8 +65,8 @@ private class ChapterFilter(
 @Composable
 private fun sortText(flags: Long): String = stringResource(
     when (flags and Entry.CHAPTER_SORTING_MASK) {
-        Entry.CHAPTER_SORTING_NUMBER -> MR.strings.sort_by_number
-        Entry.CHAPTER_SORTING_UPLOAD_DATE -> MR.strings.sort_by_upload_date
+        Entry.CHAPTER_SORTING_NUMBER -> MR.strings.action_order_by_chapter_number
+        Entry.CHAPTER_SORTING_UPLOAD_DATE -> MR.strings.action_order_by_upload_date
         Entry.CHAPTER_SORTING_ALPHABET -> MR.strings.action_sort_alpha
         else -> MR.strings.sort_by_source
     },

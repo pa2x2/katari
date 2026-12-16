@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.ui.video.player.brightness.VideoPlayerBrightness
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngines
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerInput
 import eu.kanade.tachiyomi.ui.video.player.mediacontrols.VideoPlayerMediaControls
+import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.pip.VideoPlayerPictureInPicture
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackController
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
@@ -39,6 +40,7 @@ internal class VideoPlayerScreenHost(
     /** The window's full screen, for the controls' full-screen button; null where windows have none, as on Android. */
     val fullScreen: WindowFullScreen?,
     val brightness: VideoPlayerBrightness,
+    val pictureEnhancement: VideoPictureEnhancement,
     /**
      * Whether the settings panel offers a slider for the [brightness]'s extra dim: on desktop, where it is otherwise
      * set only by Shift with the wheel or the arrows, which nothing on the screen shows; Android's swipe is found as

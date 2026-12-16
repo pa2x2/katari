@@ -27,10 +27,14 @@ data class EntryChildListRequest(
         shown.isNotEmpty() || allChapters.none { it.entryId == memberId }
 }
 
-data class EntryChildProgressLabel(
-    val resource: StringResource,
-    val args: List<Any> = emptyList(),
-)
+sealed interface EntryChildProgressLabel {
+    data class Text(val value: String) : EntryChildProgressLabel
+
+    data class Resource(
+        val resource: StringResource,
+        val args: List<Any> = emptyList(),
+    ) : EntryChildProgressLabel
+}
 
 data class EntryChildProgressRequest(
     val entry: Entry,

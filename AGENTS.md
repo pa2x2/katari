@@ -23,6 +23,13 @@
 - Shared code never names a phrase or picture that fits one platform only. A string that says how the app is pointed at and pressed (tap, swipe, click, right-click), names Wi-Fi or mobile data, or names the device or what the system offers there goes in that platform's string files (`core/i18n/src/androidMain/moko-resources`, `core/i18n/src/desktopMain/moko-resources`), which only that platform's code sees, as `PlatformStrings` and `PlatformPlurals`. Icons that picture a device or a pointer live in `:core:icons:platform-symbols`, which only `:core:platform-presentation` depends on.
 - Shared code reads what differs between the platforms from `platformPresentation` (`core/platform-presentation`): add a field to `PlatformPresentation` and fill it in both platforms' files. Only a phrase that is true on every platform belongs in the shared string files.
 
+## Strings
+- Before adding a string, look in the base `strings.xml` files (`core/i18n/src/*/moko-resources/base`) for one that already says the same thing in the same role, and use it. Same English is not enough: an adjective that agrees with a different noun, or a word used once as a noun and once as a verb, gets its own string, because other languages say them differently. When one key serves several places, give it a name that fits all of them, not the screen it came from.
+- A string holds wording, not layout. Join parts with a separator (` · `, ` — `, ` › `, `/`, `×`) and show counts in code, as the screens around it do. The patterns a language writes its own way already exist, so reuse them rather than copying one: `name_value` ("%1$s: %2$s"), `list_pair` ("%1$s, %2$s"), `from_to` ("%1$s → %2$s"), `name_with_note` ("%1$s (%2$s)") and `percent` ("%1$d%%").
+- Removing a string from `base` removes it from every locale's file in the same commit.
+- Changing what an English string means removes its translations from every locale in the same commit; a translation of the old meaning is worse than English. Fixing a typo or punctuation keeps them.
+- A string that explains says what happens and what the person can do in at most 25 words and two sentences. Background goes in the website's docs, reached through `action_learn_more`.
+
 ## UI
 - Before writing or changing UI (any composable, including a fix inside one) or adding to `presentation-core`, load the `ui-kit` skill, and the `adaptive-layout` skill for screens, lists, grids, panes and window sizes.
 

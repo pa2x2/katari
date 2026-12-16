@@ -1,6 +1,5 @@
 package app.katari.translation.runtime.system
 
-import android.os.Build
 import app.katari.language.api.tag.LanguageTag
 import app.katari.translation.api.language.TranslationLanguagePair
 import app.katari.translation.api.language.TranslationLanguageSupport
@@ -13,21 +12,14 @@ import kotlinx.coroutines.selects.select
 import java.util.Locale
 
 internal class DefaultAndroidSystemTranslationPlatform(
-    private val sdkInt: Int,
     private val bridge: AndroidTranslationManagerBridge?,
 ) : AndroidSystemTranslationPlatform {
     override suspend fun inspectDevice(): AndroidSystemDeviceInspection {
-        if (sdkInt < Build.VERSION_CODES.S) return AndroidSystemDeviceInspection.UnsupportedOs
         if (bridge == null) return AndroidSystemDeviceInspection.ServiceMissing
         return AndroidSystemDeviceInspection.Available
     }
 
     override suspend fun inspectLanguageSupport(): TranslationLanguageSupportInspection {
-        if (sdkInt < Build.VERSION_CODES.S) {
-            return TranslationLanguageSupportInspection.Unavailable(
-                "Android System Translation requires Android 12 or newer",
-            )
-        }
         val manager = bridge ?: return TranslationLanguageSupportInspection.Unavailable(
             "Android translation service is unavailable",
         )
@@ -62,7 +54,6 @@ internal class DefaultAndroidSystemTranslationPlatform(
     }
 
     override suspend fun inspect(pair: AndroidSystemTranslationPair): AndroidSystemTranslationInspection {
-        if (sdkInt < Build.VERSION_CODES.S) return AndroidSystemTranslationInspection.UnsupportedOs
         val manager = bridge ?: return AndroidSystemTranslationInspection.ServiceMissing
         return try {
             manager.inspect(pair)
@@ -79,11 +70,6 @@ internal class DefaultAndroidSystemTranslationPlatform(
         pair: AndroidSystemTranslationPair,
         text: String,
     ): AndroidSystemPlatformExecution {
-        if (sdkInt < Build.VERSION_CODES.S) {
-            return AndroidSystemPlatformExecution.CapabilityChanged(
-                AndroidSystemTranslationInspection.UnsupportedOs,
-            )
-        }
         val manager = bridge ?: return AndroidSystemPlatformExecution.CapabilityChanged(
             AndroidSystemTranslationInspection.ServiceMissing,
         )
@@ -165,7 +151,6 @@ internal class DefaultAndroidSystemTranslationPlatform(
     }
 
     override suspend fun openSettings(): AndroidSystemPlatformSetup {
-        if (sdkInt < Build.VERSION_CODES.S) return AndroidSystemPlatformSetup.SettingsUnavailable
         val manager = bridge ?: return AndroidSystemPlatformSetup.ServiceMissing
         return try {
             manager.openSettings()

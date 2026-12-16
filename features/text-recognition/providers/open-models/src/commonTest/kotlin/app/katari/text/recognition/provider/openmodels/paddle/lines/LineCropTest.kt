@@ -1,6 +1,6 @@
 package app.katari.text.recognition.provider.openmodels.paddle.lines
 
-import app.katari.text.recognition.api.image.ArgbPixels
+import app.katari.model.image.ArgbPixels
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 

@@ -60,8 +60,8 @@ android {
     defaultConfig {
         applicationId = "app.katari"
 
-        versionCode = 123
-        versionName = "3.12.1"
+        versionCode = 124
+        versionName = "3.13.0"
 
         buildConfigField("String", "MPV_ADDON_RELEASES_URL", "\"\"")
     }
@@ -298,6 +298,10 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.features.models.engine.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.runtime.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.models.artifactStore.ui.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.enhancement.runtime.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.enhancement.providers.anime4k.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.enhancement.providers.onDevice.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.enhancement.providers.sdWebui.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.runtime.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.providers.openModels.path)))
     // ML Kit needs Google Play services, so FOSS builds only list it.

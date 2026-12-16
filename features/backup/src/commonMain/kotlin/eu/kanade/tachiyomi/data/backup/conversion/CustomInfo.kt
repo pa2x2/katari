@@ -32,7 +32,7 @@ internal class CustomInfo private constructor(
             MR.strings.backup_conversion_custom_description.takeIf { description != null },
             MR.strings.backup_conversion_custom_genres.takeIf { genre != null },
             MR.strings.backup_conversion_custom_status.takeIf { status != null },
-            MR.strings.backup_conversion_custom_cover.takeIf { cover != null },
+            MR.strings.custom_cover.takeIf { cover != null },
         )
 
     companion object {

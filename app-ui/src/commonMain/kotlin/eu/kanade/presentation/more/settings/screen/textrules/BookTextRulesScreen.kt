@@ -121,7 +121,7 @@ class BookTextRulesScreen : Screen() {
         when (val current = dialog) {
             null -> Unit
             BookTextRuleDialog.PickSource -> SourcePickerSheet(
-                title = stringResource(MR.strings.book_text_rule_select_source),
+                title = stringResource(MR.strings.select_source),
                 sources = bookSources,
                 onSelect = { source ->
                     dialog = BookTextRuleDialog.Create(BookTextRuleScope.Source(source.id, source.visualName))

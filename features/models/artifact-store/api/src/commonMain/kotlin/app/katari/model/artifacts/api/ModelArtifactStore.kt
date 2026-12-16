@@ -7,6 +7,9 @@ import app.katari.model.artifacts.api.state.InstalledModelArtifact
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.artifacts.api.state.StoredModelArtifact
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * Application-wide owner of downloadable model artifacts.
@@ -35,3 +38,13 @@ interface ModelArtifactStore {
     /** Every artifact revision that currently occupies storage, for storage management surfaces. */
     fun observeStored(): Flow<List<StoredModelArtifact>>
 }
+
+/** The states of [models] together, which change when any one of theirs does. */
+fun ModelArtifactStore.observe(
+    models: List<ModelArtifactDescriptor>,
+): Flow<Map<ModelArtifactDescriptor, ModelArtifactState>> =
+    if (models.isEmpty()) {
+        flowOf(emptyMap())
+    } else {
+        combine(models.map { model -> observe(model).map { model to it } }) { it.toMap() }
+    }

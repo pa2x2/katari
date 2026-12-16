@@ -48,7 +48,7 @@ fun EntryActionRow(
     ActionButtonRow(modifier = modifier.padding(top = KatariTheme.spacing.s)) {
         if (mergedEntryTitle != null) {
             ActionButton(
-                label = stringResource(MR.strings.entry_in_merged_entry, mergedEntryTitle),
+                label = stringResource(MR.strings.in_entry, mergedEntryTitle),
                 icon = EntryActionIcons.merge,
                 tone = ContentTone.Primary,
                 onClick = onAddToLibraryClicked,

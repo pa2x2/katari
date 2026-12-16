@@ -1,8 +1,11 @@
 package app.katari.presentation.kit.refresh
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.pullToRefresh
@@ -19,8 +22,14 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.mascot.Pon
+import app.katari.presentation.kit.mascot.PonFace
+import app.katari.presentation.kit.progress.CircularProgressIndicator
 
 /**
+ * The pull brings down Pon's head on a disc: surprised while pulled, looking hard in a spinning ring while the refresh
+ * runs.
+ *
  * The pull is a touch gesture only. Every screen that offers it also shows a [RefreshButton] or [refreshAppBarAction]
  * running the same refresh, which is how a mouse or keyboard reaches it and what owns F5.
  *
@@ -63,17 +72,26 @@ fun PullRefresh(
     ) {
         content()
 
-        PullToRefreshDefaults.Indicator(
+        PullToRefreshDefaults.IndicatorBox(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(indicatorPadding),
+                .padding(indicatorPadding)
+                .size(INDICATOR_SIZE),
             isRefreshing = refreshing,
             state = state,
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        ) {
+            Crossfade(targetState = refreshing) { refreshing ->
+                Pon(if (refreshing) PonFace.LookingHard else PonFace.Surprised, PON_WIDTH)
+            }
+            if (refreshing) CircularProgressIndicator(Modifier.fillMaxSize())
+        }
     }
 }
+
+// Larger than Material's 40 dp disc, so Pon's head fits inside the refresh's ring with room to turn
+private val INDICATOR_SIZE = 56.dp
+private val PON_WIDTH = 36.dp
 
 /**
  * Material's pull settles only in `onPreFling`, and Compose never flings after a mouse wheel or touchpad scroll, so a

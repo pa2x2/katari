@@ -17,6 +17,7 @@ kotlin {
         api(projects.core.common)
         api(projects.features.language.api)
         api(projects.features.models.artifactStore.api)
+        api(projects.features.models.image)
         api(libs.kotlinx.coroutines.core)
     }
 

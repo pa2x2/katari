@@ -20,11 +20,15 @@ internal class TensorReference(
 internal fun readStateDictPickle(data: ByteArray): Map<String, TensorReference> {
     val machine = PickleMachine(ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN))
     val result = machine.run() as? PickleDict ?: throw UnsupportedModelException("checkpoint is not a state dict")
-    return result.entries.entries.associate { (name, value) ->
+    val stateDict = wrapperKeys.firstNotNullOfOrNull { result.entries[it] as? PickleDict } ?: result
+    return stateDict.entries.entries.associate { (name, value) ->
         if (name !is String || value !is TensorReference) throw UnsupportedModelException("state dict entry $name")
         name to value
     }
 }
+
+/** Training checkpoints, BasicSR's among them, keep the state dict under one of these keys, the first found wins. */
+private val wrapperKeys = listOf("model_state_dict", "state_dict", "params_ema", "params-ema", "params", "model", "net")
 
 private class Global(val module: String, val name: String)
 

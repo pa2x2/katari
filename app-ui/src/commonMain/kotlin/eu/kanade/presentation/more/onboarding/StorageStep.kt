@@ -34,7 +34,7 @@ internal class StorageStep(
     @Composable
     override fun heading() = GuidePageHeading(
         icon = MaterialSymbols.Rounded.Folder,
-        heading = stringResource(MR.strings.onboarding_storage_heading),
+        heading = stringResource(MR.strings.pref_storage),
         subtitle = stringResource(MR.strings.onboarding_storage_subtitle),
     )
 

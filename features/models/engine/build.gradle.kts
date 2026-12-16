@@ -15,6 +15,14 @@ kotlin {
     desktop()
 
     sourceSets {
+        commonMain {
+            dependencies {
+                implementation(projects.core.common)
+                implementation(projects.core.metro)
+                implementation(projects.core.platform)
+                implementation(libs.kotlinx.coroutines.core)
+            }
+        }
         getByName("desktopMain") {
             dependencies {
                 implementation(libs.jna)

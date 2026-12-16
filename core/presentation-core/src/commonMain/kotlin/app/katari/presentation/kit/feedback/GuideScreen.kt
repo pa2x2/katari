@@ -120,7 +120,7 @@ private fun GuideProgress(page: Int, pageCount: Int) {
             progress = { (page + 1f) / pageCount },
         )
         Text(
-            text = stringResource(MR.strings.guide_page_of, page + 1, pageCount),
+            text = stringResource(MR.strings.position_of_count, page + 1, pageCount),
             role = TextRole.Supporting,
         )
     }

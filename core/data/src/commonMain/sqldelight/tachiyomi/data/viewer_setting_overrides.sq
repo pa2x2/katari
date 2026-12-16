@@ -29,6 +29,13 @@ FROM viewer_setting_overrides
 WHERE entry_id IN :entryIds
 ORDER BY entry_id, provider_id, setting_key;
 
+countWithValue:
+SELECT count(*)
+FROM viewer_setting_overrides
+WHERE provider_id = :providerId
+AND setting_key = :settingKey
+AND encoded_value = :encodedValue;
+
 upsert:
 INSERT INTO viewer_setting_overrides(
     entry_id,

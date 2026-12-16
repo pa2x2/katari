@@ -37,6 +37,6 @@ private fun BookDocumentReaderProgressStyle.label(): String = stringResource(
         BookDocumentReaderProgressStyle.BOTTOM_HAIRLINE ->
             MR.strings.book_document_reader_progress_bottom_hairline
         BookDocumentReaderProgressStyle.PERCENTAGE ->
-            MR.strings.book_document_reader_progress_percentage
+            MR.strings.percentage
     },
 )

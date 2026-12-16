@@ -15,7 +15,6 @@ import android.view.translation.TranslationResponse
 import android.view.translation.TranslationResponseValue
 import android.view.translation.TranslationSpec
 import android.view.translation.Translator
-import androidx.annotation.RequiresApi
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -79,12 +78,10 @@ internal fun createAndroidTranslationManagerBridge(
     application: Application,
     workerDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ): AndroidTranslationManagerBridge? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
     val manager = application.getSystemService(TranslationManager::class.java) ?: return null
     return FrameworkAndroidTranslationManagerBridge(application, manager, workerDispatcher)
 }
 
-@RequiresApi(Build.VERSION_CODES.S)
 private class FrameworkAndroidTranslationManagerBridge(
     private val application: Application,
     private val manager: TranslationManager,
@@ -197,7 +194,6 @@ private class FrameworkAndroidTranslationManagerBridge(
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.S)
 private class FrameworkAndroidTranslationManagerTranslator(
     private val translator: Translator,
 ) : AndroidTranslationManagerTranslator {
@@ -249,7 +245,6 @@ private class FrameworkAndroidTranslationManagerTranslator(
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.S)
 private class FrameworkAndroidTranslationCancellation(
     val signal: CancellationSignal,
 ) : AndroidTranslationCancellation {

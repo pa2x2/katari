@@ -1,11 +1,13 @@
 package app.katari.entry.interactions.manga.reader.settings
 
+import app.katari.core.image.draw.ImageScaling
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.interactions.settings.PictureEnhancementSettings
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.coerceIn
@@ -70,6 +72,13 @@ internal class MangaReaderPreferences(
     val drawUnderCutout: Preference<Boolean> = preferenceStore.getBoolean("cutout_short", true)
 
     val keepScreenOn: Preference<Boolean> = preferenceStore.getBoolean("pref_keep_screen_on_key", false)
+
+    val pictureEnhancement = PictureEnhancementSettings(
+        MangaReaderSettings.PROVIDER_ID,
+        presetPreference = preferenceStore.getString("image_enhancement_preset", ""),
+        scalingPreference = preferenceStore.getEnum("image_scaling", ImageScaling.STANDARD),
+        sharpeningPreference = preferenceStore.getInt("image_sharpening", 0),
+    )
 
     val defaultReadingMode: Preference<Int> = preferenceStore.getInt(
         "pref_default_reading_mode_key",

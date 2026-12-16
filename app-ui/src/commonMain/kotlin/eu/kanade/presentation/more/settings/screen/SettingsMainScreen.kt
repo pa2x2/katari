@@ -19,12 +19,14 @@ import androidx.compose.ui.platform.LocalFocusManager
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ChromeReaderMode
 import app.katari.icons.materialsymbols.rounded.AccountCircle
+import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.icons.materialsymbols.rounded.Code
 import app.katari.icons.materialsymbols.rounded.CollectionsBookmark
 import app.katari.icons.materialsymbols.rounded.DocumentScanner
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Explore
+import app.katari.icons.materialsymbols.rounded.Hd
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.Notifications
 import app.katari.icons.materialsymbols.rounded.Palette
@@ -262,25 +264,37 @@ private fun itemGroups() = listOf(
                 icon = MaterialSymbols.Rounded.DocumentScanner,
                 screen = SettingsTextRecognitionScreen(),
             ),
+            Item(
+                titleRes = MR.strings.image_enhancement_title,
+                subtitleRes = MR.strings.image_enhancement_settings_summary,
+                icon = MaterialSymbols.Rounded.AutoAwesome,
+                screen = SettingsImageEnhancementScreen(),
+            ),
+            Item(
+                titleRes = MR.strings.video_enhancement_title,
+                subtitleRes = MR.strings.video_enhancement_settings_summary,
+                icon = MaterialSymbols.Rounded.Hd,
+                screen = SettingsVideoEnhancementScreen(),
+            ),
         ),
     ),
     ItemGroup(
         MR.strings.settings_group_library_sources,
         listOf(
             Item(
-                titleRes = MR.strings.pref_category_library,
+                titleRes = MR.strings.label_library,
                 subtitleRes = MR.strings.pref_library_summary_unified,
                 icon = MaterialSymbols.Rounded.CollectionsBookmark,
                 screen = SettingsLibraryScreen(),
             ),
             Item(
-                titleRes = MR.strings.pref_category_library_updates,
+                titleRes = MR.strings.library_updates,
                 subtitleRes = MR.strings.pref_library_updates_summary,
                 icon = MaterialSymbols.Rounded.Update,
                 screen = SettingsLibraryUpdatesScreen(),
             ),
             Item(
-                titleRes = MR.strings.pref_category_downloads,
+                titleRes = MR.strings.downloads,
                 subtitleRes = MR.strings.pref_downloads_summary,
                 icon = MaterialSymbols.Rounded.Download,
                 screen = SettingsDownloadScreen(),
@@ -312,7 +326,7 @@ private fun itemGroups() = listOf(
             ),
             Item(
                 titleRes = MR.strings.profiles_title,
-                subtitleRes = MR.strings.profiles_summary,
+                subtitleRes = MR.strings.profiles_manage,
                 icon = MaterialSymbols.Rounded.AccountCircle,
                 screen = SettingsProfilesScreen(),
             ),

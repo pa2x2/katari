@@ -60,7 +60,7 @@ fun rememberSettingsDraftLeaveGuard(
                 },
             ),
             dismiss = DialogAction(
-                label = stringResource(MR.strings.settings_draft_keep_editing),
+                label = stringResource(MR.strings.action_keep_editing),
                 onClick = { confirming = false },
             ),
         ) {

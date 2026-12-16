@@ -9,9 +9,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.data.DatabaseHandler
+import tachiyomi.data.library.toColumn
+import tachiyomi.data.library.toEntryRuleMode
+import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.update.model.CategoryUpdateOverrides
 import tachiyomi.domain.library.update.model.CategoryUpdateRules
-import tachiyomi.domain.library.update.model.EntryUpdateMode
 import tachiyomi.domain.library.update.model.LibraryUpdateSkipRules
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
 
@@ -23,42 +25,42 @@ class LibraryUpdateRulesRepositoryImpl(
     private val profileProvider: ActiveProfileProvider,
 ) : LibraryUpdateRulesRepository {
 
-    override fun subscribeEntryMode(entryId: Long): Flow<EntryUpdateMode> {
+    override fun subscribeEntryMode(entryId: Long): Flow<EntryRuleMode> {
         return handler.subscribeToOneOrNull { entry_update_modesQueries.getByEntryId(entryId) }
-            .map { it.toEntryUpdateMode() }
+            .map { it.toEntryRuleMode() }
     }
 
-    override suspend fun getEntryModes(): Map<Long, EntryUpdateMode> {
+    override suspend fun getEntryModes(): Map<Long, EntryRuleMode> {
         return getEntryModes(profileProvider.activeProfileId)
     }
 
-    override suspend fun getEntryModes(profileId: Long): Map<Long, EntryUpdateMode> {
+    override suspend fun getEntryModes(profileId: Long): Map<Long, EntryRuleMode> {
         return handler.awaitList {
             entry_update_modesQueries.getByProfile(profileId) { entryId, mode ->
-                entryId to mode.toEntryUpdateMode()
+                entryId to mode.toEntryRuleMode()
             }
         }
             .toMap()
     }
 
-    override fun subscribeEntryModes(): Flow<Map<Long, EntryUpdateMode>> {
+    override fun subscribeEntryModes(): Flow<Map<Long, EntryRuleMode>> {
         return profileProvider.activeProfileIdFlow.flatMapLatest { profileId ->
             handler.subscribeToList {
                 entry_update_modesQueries.getByProfile(profileId) { entryId, mode ->
-                    entryId to mode.toEntryUpdateMode()
+                    entryId to mode.toEntryRuleMode()
                 }
             }
         }
             .map { it.toMap() }
     }
 
-    override suspend fun setEntryMode(entryIds: Collection<Long>, mode: EntryUpdateMode) {
+    override suspend fun setEntryMode(entryIds: Collection<Long>, mode: EntryRuleMode) {
         handler.await(inTransaction = true) {
             entryIds.forEach { entryId ->
                 when (mode) {
-                    EntryUpdateMode.FOLLOW_RULES -> entry_update_modesQueries.delete(entryId)
-                    EntryUpdateMode.ALWAYS, EntryUpdateMode.NEVER ->
-                        entry_update_modesQueries.upsert(entryId, mode.name.lowercase())
+                    EntryRuleMode.FOLLOW_RULES -> entry_update_modesQueries.delete(entryId)
+                    EntryRuleMode.ALWAYS, EntryRuleMode.NEVER ->
+                        entry_update_modesQueries.upsert(entryId, mode.toColumn())
                 }
             }
         }
@@ -132,11 +134,4 @@ class LibraryUpdateRulesRepositoryImpl(
             null
         },
     )
-}
-
-private fun String?.toEntryUpdateMode(): EntryUpdateMode {
-    return when (this) {
-        null -> EntryUpdateMode.FOLLOW_RULES
-        else -> EntryUpdateMode.valueOf(uppercase())
-    }
 }

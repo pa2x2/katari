@@ -97,7 +97,7 @@ internal class MangaChildListProcessor(
                 if (chapter.read) return@mapNotNull null
                 val progress = progressByChapterId[chapter.id] ?: return@mapNotNull null
                 if (!progress.hasPartialMangaProgress) return@mapNotNull null
-                chapter.id to EntryChildProgressLabel(
+                chapter.id to EntryChildProgressLabel.Resource(
                     resource = MR.strings.chapter_progress,
                     args = listOf(progress.pageIndex + 1),
                 )

@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -61,6 +62,7 @@ import eu.kanade.tachiyomi.ui.video.player.tracks.applyAdaptiveQuality
 import eu.kanade.tachiyomi.ui.video.player.tracks.applyAudioTrack
 import eu.kanade.tachiyomi.ui.video.player.tracks.applySubtitleSelection
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.model.EntryChapter
@@ -340,6 +342,19 @@ internal fun VideoPlayerWatchScreen(
         }
     }
 
+    LaunchedEffect(currentPlayer, current.picture) {
+        host.pictureEnhancement.run(current.picture, currentPlayer)
+    }
+    LaunchedEffect(currentPlayer, current.picture) {
+        host.pictureEnhancement.offerLighter(current.picture, currentPlayer) { ui.lighterUpscaling = it }
+    }
+    // Enhancement picked while the built-in player plays moves Auto to mpv, as Auto chosen for a series with it does
+    LaunchedEffect(currentPlayer, current.picture, current.playback.engineOverride) {
+        current.picture.observeEnhances().filter {
+            it
+        }.collect { engine.onEnhancement(currentPlayer.currentPositionMs) }
+    }
+
     viewModel.introTimes.Effect(current.chapterId, introTimesServices) { ui.playbackSnapshot.durationMs }
 
     LaunchedEffect(current.playback.currentAdaptiveQuality, currentPlayer) {
@@ -511,7 +526,7 @@ internal fun VideoPlayerWatchScreen(
             host.input.Picture(
                 player = currentPlayer,
                 target = inputTarget,
-                modifier = pictureArea.background(SurfaceContainer.Media),
+                modifier = pictureArea.background(SurfaceContainer.Media).onSizeChanged { ui.pictureAreaSize = it },
             )
 
             VideoPlayerSubtitles(
@@ -621,7 +636,7 @@ internal fun VideoPlayerWatchScreen(
             ProgressOfferNote(
                 deviceName = offer.deviceName,
                 place = stringResource(
-                    MR.strings.sync_handoff_position_time,
+                    MR.strings.list_pair,
                     offer.episodeName,
                     formatPlaybackTimestamp(offer.positionMs),
                 ),

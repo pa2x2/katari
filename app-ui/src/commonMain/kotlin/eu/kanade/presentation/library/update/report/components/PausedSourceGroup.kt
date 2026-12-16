@@ -121,7 +121,7 @@ private fun checkResult(item: LibraryUpdateReport.Item): String? {
             item.status.newChapters,
         )
         EntryUpdateOutcome.NO_CHANGES -> stringResource(MR.strings.library_update_report_no_changes)
-        EntryUpdateOutcome.FAILED -> item.status.error ?: stringResource(MR.strings.library_update_report_unknown_error)
+        EntryUpdateOutcome.FAILED -> item.status.error ?: stringResource(MR.strings.unknown_error)
         EntryUpdateOutcome.SKIPPED, EntryUpdateOutcome.NOT_CHECKED -> null
     }
 }

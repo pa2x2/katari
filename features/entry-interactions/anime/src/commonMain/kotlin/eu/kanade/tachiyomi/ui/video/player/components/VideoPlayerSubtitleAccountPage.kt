@@ -47,7 +47,7 @@ internal fun videoPlayerSubtitleAccountPage(
                     SettingsRow(
                         title = stringResource(MR.strings.subtitle_search_signed_in_as, signedIn.username),
                         trailing = {
-                            VideoPlayerRowButton(stringResource(MR.strings.subtitle_search_sign_out), signIn::signOut)
+                            VideoPlayerRowButton(stringResource(MR.strings.action_sign_out), signIn::signOut)
                         },
                     )
                 }
@@ -60,7 +60,7 @@ internal fun videoPlayerSubtitleAccountPage(
         item(key = SIGN_IN_ITEM) {
             ControlRow {
                 Button(
-                    label = stringResource(MR.strings.subtitle_search_sign_in),
+                    label = stringResource(MR.strings.action_sign_in),
                     onClick = { signIn.signIn(username.text.toString().trim(), password.text.toString()) },
                     enabled = !signIn.working && signInFilled(username, password),
                     loading = signIn.working,

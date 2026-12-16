@@ -149,7 +149,7 @@ internal fun OverflowDestination(
                     if (tab == startupTab) {
                         Icon(
                             MaterialSymbols.RoundedFilled.Home,
-                            contentDescription = stringResource(MR.strings.home_navigation_startup),
+                            contentDescription = stringResource(MR.strings.startup),
                             modifier = Modifier.size(KatariTheme.sizes.iconSmall),
                         )
                     }

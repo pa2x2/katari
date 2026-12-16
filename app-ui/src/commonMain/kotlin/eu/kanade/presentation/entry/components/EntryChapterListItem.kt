@@ -3,7 +3,6 @@ package eu.kanade.presentation.entry.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.download.EntryDownloadState
-import app.katari.entry.interactions.translate.EntryTranslateStatus
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.BookmarkAdd
 import app.katari.icons.materialsymbols.rounded.BookmarkRemove
@@ -21,8 +20,9 @@ import app.katari.presentation.kit.selection.selectableItem
 import app.katari.presentation.kit.surface.pulsingHighlight
 import app.katari.sync.ui.download.DownloadElsewhereRequest
 import eu.kanade.presentation.entry.EntryTypePresentation
+import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
+import eu.kanade.presentation.entry.chapterwork.chapterWorkMarks
 import eu.kanade.presentation.entry.entryTypePresentation
-import eu.kanade.presentation.entry.translation.ChapterTranslateAction
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -56,8 +56,7 @@ fun EntryChapterListItem(
     onDownloadClick: ((ChapterDownloadAction) -> Unit)?,
     onChapterSwipe: (LibraryPreferences.ChapterSwipeAction) -> Unit,
     highlightTrigger: Int? = null,
-    translateStatusProvider: () -> EntryTranslateStatus? = { null },
-    onTranslateClick: ((ChapterTranslateAction) -> Unit)? = null,
+    workProvider: () -> List<ChapterRowWork> = { emptyList() },
     downloadElsewhere: DownloadElsewhereRequest? = null,
     origin: String? = null,
     copies: ChapterCopies? = null,
@@ -80,6 +79,7 @@ fun EntryChapterListItem(
         onSwipe = { onChapterSwipe(chapterSwipeEndAction) },
     )
 
+    val work = workProvider()
     SwipeActionsRow(start = start, end = end) {
         ChapterRow(
             title = title,
@@ -114,14 +114,14 @@ fun EntryChapterListItem(
             origin = origin,
             copies = copies,
             onLongClick = onLongClick,
+            workMarks = chapterWorkMarks(work),
             trailing = {
                 EntryChapterDownloadIndicator(
                     enabled = downloadIndicatorEnabled,
                     downloadStateProvider = downloadStateProvider,
                     downloadProgressProvider = downloadProgressProvider,
                     onClick = onDownloadClick,
-                    translateStatusProvider = translateStatusProvider,
-                    onTranslateClick = onTranslateClick,
+                    work = work,
                     downloadElsewhere = downloadElsewhere,
                 )
             },

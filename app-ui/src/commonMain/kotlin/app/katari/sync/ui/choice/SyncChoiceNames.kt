@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ChromeReaderMode
 import app.katari.icons.materialsymbols.automirroredrounded.Label
+import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.icons.materialsymbols.rounded.CollectionsBookmark
 import app.katari.icons.materialsymbols.rounded.Devices
 import app.katari.icons.materialsymbols.rounded.Explore
@@ -33,13 +34,14 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun DataGroup.title(): String = stringResource(
     when (this) {
         DataGroup.HISTORY -> MR.strings.sync_choice_history
-        DataGroup.STATISTICS -> MR.strings.sync_choice_statistics
+        DataGroup.STATISTICS -> MR.strings.label_stats
         DataGroup.TITLE_CHOICES -> MR.strings.sync_choice_title_choices
         DataGroup.EXTENSION_REPOSITORIES -> MR.strings.sync_choice_repositories
-        DataGroup.INSTALLED_EXTENSIONS -> MR.strings.sync_choice_installed_extensions
+        DataGroup.INSTALLED_EXTENSIONS -> MR.strings.installed_extensions
         DataGroup.FONTS -> MR.strings.sync_choice_fonts
         DataGroup.COVERS -> MR.strings.sync_choice_covers
-        DataGroup.CATEGORIES -> MR.strings.sync_choice_categories
+        DataGroup.UPSCALERS -> MR.strings.sync_choice_upscalers
+        DataGroup.CATEGORIES -> MR.strings.categories
     },
 )
 
@@ -50,6 +52,7 @@ internal fun DataGroup.summary(): String? = when (this) {
     DataGroup.TITLE_CHOICES -> MR.strings.sync_choice_title_choices_summary
     DataGroup.INSTALLED_EXTENSIONS -> MR.strings.sync_choice_installed_extensions_summary
     DataGroup.FONTS -> MR.strings.sync_choice_fonts_summary
+    DataGroup.UPSCALERS -> MR.strings.sync_choice_upscalers_summary
     DataGroup.CATEGORIES -> MR.strings.sync_choice_categories_summary
     DataGroup.EXTENSION_REPOSITORIES, DataGroup.COVERS -> null
 }?.let { stringResource(it) }
@@ -63,6 +66,7 @@ internal val DataGroup.icon: ImageVector
         DataGroup.INSTALLED_EXTENSIONS -> MaterialSymbols.Rounded.Devices
         DataGroup.FONTS -> MaterialSymbols.Rounded.TextFields
         DataGroup.COVERS -> MaterialSymbols.Rounded.Image
+        DataGroup.UPSCALERS -> MaterialSymbols.Rounded.AutoAwesome
         DataGroup.CATEGORIES -> MaterialSymbols.AutoMirroredRounded.Label
     }
 
@@ -70,16 +74,16 @@ internal val DataGroup.icon: ImageVector
 internal val SettingsArea.titleRes: StringResource
     get() = when (this) {
         SettingsArea.APPEARANCE -> MR.strings.pref_category_appearance
-        SettingsArea.LIBRARY -> MR.strings.pref_category_library
-        SettingsArea.LIBRARY_UPDATES -> MR.strings.pref_category_library_updates
+        SettingsArea.LIBRARY -> MR.strings.label_library
+        SettingsArea.LIBRARY_UPDATES -> MR.strings.library_updates
         SettingsArea.READERS -> MR.strings.pref_category_readers
         SettingsArea.PLAYERS -> MR.strings.pref_category_players
         SettingsArea.TRANSLATION -> MR.strings.translation_title
         SettingsArea.TEXT_TO_SPEECH -> MR.strings.tts_title
         SettingsArea.BROWSE -> MR.strings.browse
         SettingsArea.SECURITY -> MR.strings.pref_category_security
-        SettingsArea.EXTENSION_SETTINGS -> MR.strings.sync_choice_extension_settings
-        SettingsArea.STATISTICS -> MR.strings.sync_choice_statistics
+        SettingsArea.EXTENSION_SETTINGS -> MR.strings.extension_settings
+        SettingsArea.STATISTICS -> MR.strings.label_stats
     }
 
 @Composable

@@ -34,7 +34,7 @@ private val lookParts = listOf(
         percentText(subtitleTextSizePercent(it))
     },
     colorSetting(MR.strings.anime_playback_subtitle_text_color) { AnimePlayerPreferences(it).defaultSubtitleTextColor },
-    colorSetting(MR.strings.anime_playback_subtitle_background_color) {
+    colorSetting(MR.strings.background_color) {
         AnimePlayerPreferences(it).defaultSubtitleBackgroundColor
     },
     valueSetting(

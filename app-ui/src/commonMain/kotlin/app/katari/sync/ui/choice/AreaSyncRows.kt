@@ -80,17 +80,15 @@ internal fun areaSyncPreferences(
         areaRow,
         Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_choice_area_off_note))
             .takeUnless { synced },
-        group(stringResource(MR.strings.sync_choice_group_synced), syncedRows + menuRows),
+        group(stringResource(MR.strings.sync_what_syncs_title), syncedRows + menuRows),
         group(stringResource(MR.strings.sync_choice_group_device_default), chosenRows),
-        group(stringResource(MR.strings.sync_choice_group_device_only), deviceRows),
+        group(stringResource(MR.strings.only_on_this_device), deviceRows),
     )
 }
 
 /** A row's line from its parts, such as where it is and whether it syncs. */
-@Composable
-internal fun detail(vararg parts: String?): String? = parts.filterNotNull().reduceOrNull { detail, part ->
-    stringResource(MR.strings.sync_choice_setting_detail, detail, part)
-}
+internal fun detail(vararg parts: String?): String? =
+    parts.filterNotNull().takeIf { it.isNotEmpty() }?.joinToString(" · ")
 
 private fun settingRow(
     setting: AreaSetting,

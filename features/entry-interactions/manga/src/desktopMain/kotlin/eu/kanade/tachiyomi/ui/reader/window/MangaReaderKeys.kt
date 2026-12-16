@@ -38,15 +38,15 @@ private fun shortcut(command: ReaderKeyCommand): KeyboardShortcut {
     val label = when (command) {
         ReaderKeyCommand.PageRight -> stringResource(MR.strings.reader_shortcut_page_right)
         ReaderKeyCommand.PageLeft -> stringResource(MR.strings.reader_shortcut_page_left)
-        ReaderKeyCommand.NextPage -> stringResource(MR.strings.reader_shortcut_next_page)
-        ReaderKeyCommand.PreviousPage -> stringResource(MR.strings.reader_shortcut_previous_page)
+        ReaderKeyCommand.NextPage -> stringResource(MR.strings.action_next_page)
+        ReaderKeyCommand.PreviousPage -> stringResource(MR.strings.action_previous_page)
         ReaderKeyCommand.FirstPage -> stringResource(MR.strings.reader_shortcut_first_page)
         ReaderKeyCommand.LastPage -> stringResource(MR.strings.reader_shortcut_last_page)
         ReaderKeyCommand.NextChapter -> stringResource(MR.strings.action_next_chapter)
         ReaderKeyCommand.PreviousChapter -> stringResource(MR.strings.action_previous_chapter)
         ReaderKeyCommand.ToggleMenu -> stringResource(MR.strings.reader_shortcut_menu)
-        ReaderKeyCommand.ZoomIn -> stringResource(MR.strings.reader_shortcut_zoom_in)
-        ReaderKeyCommand.ZoomOut -> stringResource(MR.strings.reader_shortcut_zoom_out)
+        ReaderKeyCommand.ZoomIn -> stringResource(MR.strings.action_zoom_in)
+        ReaderKeyCommand.ZoomOut -> stringResource(MR.strings.action_zoom_out)
         ReaderKeyCommand.ZoomFit -> stringResource(MR.strings.reader_shortcut_zoom_fit)
     }
     val keys = command.chords.map { chord ->

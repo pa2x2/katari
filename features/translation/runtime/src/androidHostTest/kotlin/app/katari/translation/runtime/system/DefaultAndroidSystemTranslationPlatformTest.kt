@@ -17,7 +17,7 @@ class DefaultAndroidSystemTranslationPlatformTest {
             capabilities = listOf(capability("en", "pl")),
             translator = FakeTranslator(AndroidTranslationManagerResult.Success("Cześć")),
         )
-        val platform = DefaultAndroidSystemTranslationPlatform(31, bridge)
+        val platform = DefaultAndroidSystemTranslationPlatform(bridge)
 
         platform.inspect(pair("en-US", "pl-PL")) shouldBe
             AndroidSystemTranslationInspection.Capability(AndroidSystemCapabilityState.OnDevice)
@@ -28,7 +28,7 @@ class DefaultAndroidSystemTranslationPlatformTest {
         bridge.closedRegistrations shouldBe 1
         bridge.translator?.destroyed shouldBe true
 
-        DefaultAndroidSystemTranslationPlatform(31, FakeBridge(listOf(capability("pt-BR", "en"))))
+        DefaultAndroidSystemTranslationPlatform(FakeBridge(listOf(capability("pt-BR", "en"))))
             .inspect(pair("pt-PT", "en")) shouldBe AndroidSystemTranslationInspection.UnsupportedPair
     }
 
@@ -39,7 +39,7 @@ class DefaultAndroidSystemTranslationPlatformTest {
             capabilities = listOf(capability("en", "pl")),
             translator = translator,
         )
-        val platform = DefaultAndroidSystemTranslationPlatform(31, bridge)
+        val platform = DefaultAndroidSystemTranslationPlatform(bridge)
 
         val execution = async {
             platform.translate(pair("en", "pl"), "Hello")

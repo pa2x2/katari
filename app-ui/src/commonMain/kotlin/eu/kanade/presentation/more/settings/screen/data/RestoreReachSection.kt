@@ -3,6 +3,8 @@ package eu.kanade.presentation.more.settings.screen.data
 import androidx.compose.runtime.Composable
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.list.ChoiceRow
+import app.katari.sync.ui.guide.SyncGuide
+import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -39,6 +41,7 @@ internal fun RestoreReachSection(createdAt: Long, rollBack: Boolean, onRollBackC
 /** The second ask before an account rollback, saying what every device loses. */
 @Composable
 internal fun RollBackConfirmDialog(createdAt: Long, onConfirm: () -> Unit, onDismissRequest: () -> Unit) {
+    val openGuide = rememberOpenSyncGuide()
     ConfirmDialog(
         title = stringResource(MR.strings.sync_rollback_confirm_title),
         text = stringResource(MR.strings.sync_rollback_confirm_text, rememberBackupTimeText(createdAt)),
@@ -46,5 +49,6 @@ internal fun RollBackConfirmDialog(createdAt: Long, onConfirm: () -> Unit, onDis
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,
         destructive = true,
+        learnMore = { openGuide("${SyncGuide.SYNC}#restore") },
     )
 }

@@ -25,7 +25,7 @@ internal fun SourceMigrationItemStatusPill(state: SourceMigrationItemState) {
         -> stringResource(MR.strings.sourceMigrationReview_failed)
         SourceMigrationItemState.EXECUTION_QUEUED,
         SourceMigrationItemState.EXECUTING,
-        -> stringResource(MR.strings.sourceMigrationReview_migrating)
+        -> stringResource(MR.strings.sourceMigration_migrating)
         SourceMigrationItemState.APPLIED -> stringResource(MR.strings.sourceMigrationReview_migrated)
         SourceMigrationItemState.APPLIED_INCOMPLETE -> stringResource(MR.strings.sourceMigrationReview_incomplete)
     }

@@ -355,11 +355,7 @@ class RestoreBackupScreen(
         val count = it.titleCount.toInt()
         // Sources only entries outside the library come from have nothing to count
         if (count == 0) return@map it.name
-        stringResource(
-            MR.strings.missing_extensions_restore_line,
-            it.name,
-            pluralStringResource(MR.plurals.missing_extensions_titles, count, count),
-        )
+        "${it.name} · ${pluralStringResource(MR.plurals.missing_extensions_titles, count, count)}"
     }.joinToString(separator = "\n")
 
     @Composable

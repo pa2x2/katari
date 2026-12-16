@@ -286,7 +286,7 @@ private fun LazyListScope.fileItems(
             WorkingLine(stringResource(MR.strings.backup_conversion_reading), state.progress, entries = false)
         }
         state.conversion == Conversion.Running -> item(key = "working") {
-            WorkingLine(stringResource(MR.strings.backup_conversion_converting), state.progress, entries = true)
+            WorkingLine(stringResource(MR.strings.converting), state.progress, entries = true)
         }
         finding == Finding.Katari -> item(key = "katari") {
             NoticeCard(stringResource(MR.strings.backup_conversion_is_katari), NoticeTone.Info)
@@ -361,7 +361,7 @@ private fun AppRow(state: BringOverViewModel.State, onChangeApp: () -> Unit) {
         },
         trailing = {
             Button(
-                label = stringResource(MR.strings.backup_conversion_change),
+                label = stringResource(MR.strings.action_change),
                 onClick = onChangeApp,
                 style = ButtonStyle.Text,
             )
@@ -383,7 +383,7 @@ private fun WorkingLine(step: String, progress: BackupReadProgress?, entries: Bo
             Text(
                 text = if (entries) {
                     val soFar = pluralStringResource(MR.plurals.backup_conversion_entries_so_far, count, count)
-                    stringResource(MR.strings.backup_conversion_converting_amount, amount, soFar)
+                    "$amount · $soFar"
                 } else {
                     amount
                 },

@@ -35,7 +35,7 @@ internal fun TextRecognitionEngineDetailsSheet(
             }
         },
     ) {
-        DetailsSection(stringResource(MR.strings.text_recognition_engine_processing), provider.processingLocation)
+        DetailsSection(stringResource(MR.strings.engine_processing), provider.processingLocation)
         components.forEach { component -> ComponentDetails(component) }
     }
 }

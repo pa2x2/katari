@@ -12,12 +12,12 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun TtsEngineStatusPill(status: TtsEngineStatusPresentation) {
     val label = stringResource(
         when (status.label) {
-            TtsEngineStatusLabel.Checking -> MR.strings.tts_settings_engine_status_checking
-            TtsEngineStatusLabel.Ready -> MR.strings.tts_settings_engine_status_ready
-            TtsEngineStatusLabel.NotInstalled -> MR.strings.tts_settings_engine_status_not_installed
-            TtsEngineStatusLabel.SetupRequired -> MR.strings.tts_settings_engine_status_setup_required
+            TtsEngineStatusLabel.Checking -> MR.strings.engine_status_checking
+            TtsEngineStatusLabel.Ready -> MR.strings.engine_status_ready
+            TtsEngineStatusLabel.NotInstalled -> MR.strings.engine_status_not_installed
+            TtsEngineStatusLabel.SetupRequired -> MR.strings.engine_status_setup_required
             TtsEngineStatusLabel.VoiceDataRequired -> MR.strings.tts_settings_engine_status_voice_data_required
-            TtsEngineStatusLabel.Unavailable -> MR.strings.tts_settings_engine_status_unavailable
+            TtsEngineStatusLabel.Unavailable -> MR.strings.engine_status_unavailable
         },
     )
     StatusPill(

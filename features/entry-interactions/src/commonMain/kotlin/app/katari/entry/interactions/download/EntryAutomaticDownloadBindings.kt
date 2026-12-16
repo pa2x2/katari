@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
 
 /**
  * Downloading what a refresh or a library update finds, kept apart from [EntryDownloadBindings] so that a platform
@@ -24,11 +25,9 @@ object EntryAutomaticDownloadBindings {
     internal fun automaticDownloadPolicy(
         entryChapterRepository: EntryChapterRepository,
         downloadPreferences: DownloadPreferences,
-        getCategories: GetCategories,
     ): EntryAutomaticDownloadPolicy = EntryAutomaticDownloadPolicy(
         entryChapterRepository = entryChapterRepository,
         downloadPreferences = downloadPreferences,
-        getCategories = getCategories,
     )
 
     @Provides
@@ -37,10 +36,14 @@ object EntryAutomaticDownloadBindings {
         downloadProcessors: Map<EntryType, EntryDownloadProcessor>,
         interactions: EntryInteractions,
         sharedPolicy: EntryAutomaticDownloadPolicy,
+        modes: EntryNewChapterModesRepository,
+        getCategories: GetCategories,
     ): EntryAutomaticDownloadCoordinator = DefaultEntryAutomaticDownloadFeature(
         applicableTypes = downloadProcessors.keys,
         interaction = interactions.download,
         sharedPolicy = sharedPolicy,
+        modes = modes,
+        getCategories = getCategories,
     )
 
     @Provides

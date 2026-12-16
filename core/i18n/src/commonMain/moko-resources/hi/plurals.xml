@@ -16,7 +16,7 @@
         <item quantity="one">एक्सटेंशन अपडेट उपलब्ध है</item>
         <item quantity="other">%d एक्सटेंशन अपडेट उपलब्ध हैं</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="one">%1$s बचा हुआ</item>
         <item quantity="other">%1$s बचे हुए</item>
     </plurals>
@@ -39,10 +39,6 @@
     <plurals name="relative_time">
         <item quantity="one">कल</item>
         <item quantity="other">%1$d दिन पहले</item>
-    </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">अगला अपठित अध्याय</item>
-        <item quantity="other">अगले %d अपठित अध्याय</item>
     </plurals>
     <plurals name="day">
         <item quantity="one">1 दिन</item>

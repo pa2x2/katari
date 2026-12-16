@@ -5,6 +5,7 @@ import app.katari.entry.interactions.child.EntryChildProgressInteraction
 import app.katari.entry.interactions.child.EntryMissingChildGapInteraction
 import app.katari.entry.interactions.child.EntryScanlatorFilterInteraction
 import app.katari.entry.interactions.download.EntryDownloadInteraction
+import app.katari.entry.interactions.enhance.EntryEnhanceInteraction
 import app.katari.entry.interactions.library.EntryLibraryProgressInteraction
 import app.katari.entry.interactions.media.EntryImmersiveInteraction
 import app.katari.entry.interactions.media.EntryMediaCacheInteraction
@@ -41,4 +42,5 @@ interface EntryInteractions {
     val mediaCache: EntryMediaCacheInteraction
     val statistics: EntryStatisticsInteraction
     val translate: EntryTranslateInteraction
+    val enhance: EntryEnhanceInteraction
 }

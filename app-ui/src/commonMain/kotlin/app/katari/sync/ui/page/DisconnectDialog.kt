@@ -11,6 +11,8 @@ import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.client.status.SyncStatus
+import app.katari.sync.ui.guide.SyncGuide
+import app.katari.sync.ui.guide.rememberOpenSyncGuide
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -39,6 +41,7 @@ internal fun DisconnectDialog(
     }
     // Sync now does nothing while syncing is stopped, such as until this device signs in again, or held back
     val canSend = unsent > 0 && link?.stopped == null && held == null
+    val openGuide = rememberOpenSyncGuide()
     Dialog(
         onDismissRequest = onDismissRequest,
         title = stringResource(MR.strings.sync_disconnect_title),
@@ -49,6 +52,7 @@ internal fun DisconnectDialog(
             onClick = onSyncNow,
             enabled = status?.canSyncNow == true,
         ).takeIf { canSend },
+        learnMore = { openGuide("${SyncGuide.SYNC}#remove") },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
             if (unsent > 0) {

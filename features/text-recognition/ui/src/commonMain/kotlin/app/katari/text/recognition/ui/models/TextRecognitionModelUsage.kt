@@ -6,18 +6,18 @@ import app.katari.text.recognition.api.configuration.TextRecognitionConfiguratio
 import app.katari.text.recognition.api.configuration.TextRecognitionPipelineResolution
 import app.katari.text.recognition.api.host.TextRecognitionHostActions
 
-/** What stored models are for: the languages a configuration reads with each, and which models the catalog knows. */
-data class TextRecognitionModelUsage(
+/** The languages a configuration reads with each model. */
+data class TextRecognitionModelLanguages(
     /** Languages the configuration reads with each model, in catalog order. */
     val languages: Map<ModelArtifactId, List<LanguageTag>>,
-    /** Every model some pipeline of this build can need, whether or not the configuration uses it. */
-    val known: Set<ModelArtifactId>,
     /** How many languages the configuration can read at all. */
     val readableLanguages: Int,
 )
 
-/** How [configuration] uses the models this build's text recognition catalog can ask for. */
-fun TextRecognitionHostActions.modelUsage(configuration: TextRecognitionConfiguration): TextRecognitionModelUsage {
+/** The languages [configuration] reads with each model this build's text recognition catalog can ask for. */
+fun TextRecognitionHostActions.modelLanguages(
+    configuration: TextRecognitionConfiguration,
+): TextRecognitionModelLanguages {
     val languages = linkedMapOf<ModelArtifactId, MutableList<LanguageTag>>()
     var readable = 0
     supportedLanguages.forEach { language ->
@@ -28,10 +28,12 @@ fun TextRecognitionHostActions.modelUsage(configuration: TextRecognitionConfigur
             languages.getOrPut(model.id, ::mutableListOf) += language
         }
     }
-    val known = supportedLanguages
-        .flatMap { language ->
-            (presets(language).map { it.pipeline } + pipelines(language)).flatMap { models(it, language) }
-        }
-        .mapTo(mutableSetOf()) { it.id }
-    return TextRecognitionModelUsage(languages = languages, known = known, readableLanguages = readable)
+    return TextRecognitionModelLanguages(languages = languages, readableLanguages = readable)
 }
+
+/** Every model some pipeline of this build can need, whether or not a configuration uses it. */
+fun TextRecognitionHostActions.knownModels(): Set<ModelArtifactId> = supportedLanguages
+    .flatMap { language ->
+        (presets(language).map { it.pipeline } + pipelines(language)).flatMap { models(it, language) }
+    }
+    .mapTo(mutableSetOf()) { it.id }

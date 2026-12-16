@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
 
 /**
  * Lays the page out at its fitted size and moves it as [zoom] says without laying it out again, so a pinch redraws
- * the tiles it has at a new scale until sharper ones are decoded. Turned as a leaf, the page is laid on [paper].
+ * the tiles it has at a new scale until sharper ones are rendered. Turned as a leaf, the page is laid on [paper].
  */
 @Composable
 internal fun ZoomedBox(zoom: PagerPageZoom, paper: Brush?, content: @Composable () -> Unit) {
@@ -29,8 +29,9 @@ internal fun ZoomedBox(zoom: PagerPageZoom, paper: Brush?, content: @Composable 
                     val magnification = zoom.scale / zoom.fittedScale
                     scaleX = magnification
                     scaleY = magnification
-                    translationX = zoom.offset.x
-                    translationY = zoom.offset.y
+                    // On whole pixels, which the page's rendering covers one to one
+                    translationX = zoom.offset.x.roundToInt().toFloat()
+                    translationY = zoom.offset.y.roundToInt().toFloat()
                 }
             }
         }

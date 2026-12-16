@@ -16,7 +16,7 @@
         <item quantity="one">Tilläggsuppdatering tillgänglig</item>
         <item quantity="other">%d tilläggsuppdateringar tillgängliga</item>
     </plurals>
-    <plurals name="download_queue_summary">
+    <plurals name="queues_remaining">
         <item quantity="one">%1$s återstående</item>
         <item quantity="other">%1$s återstående</item>
     </plurals>
@@ -39,10 +39,6 @@
     <plurals name="relative_time">
         <item quantity="one">Igår</item>
         <item quantity="other">För %1$d dagar sedan</item>
-    </plurals>
-    <plurals name="next_unread_chapters">
-        <item quantity="one">Nästa olästa kapitel</item>
-        <item quantity="other">Nästa %d olästa kapitel</item>
     </plurals>
     <plurals name="missing_chapters">
         <item quantity="one">Saknar %1$s kapitel</item>

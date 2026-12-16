@@ -26,7 +26,7 @@ internal class KatariDefaultCategory(private val name: String, private val renam
             val name = context.stringResource(MR.strings.label_default)
             return KatariDefaultCategory(
                 name = name,
-                renamed = context.stringResource(MR.strings.backup_conversion_category_renamed_name, name, app),
+                renamed = context.stringResource(MR.strings.name_with_note, name, app),
             )
         }
     }

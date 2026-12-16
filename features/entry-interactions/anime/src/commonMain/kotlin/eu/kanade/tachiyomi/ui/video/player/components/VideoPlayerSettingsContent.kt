@@ -55,8 +55,8 @@ internal val VideoSourceChoice.settingsSection: VideoPlayerSettingsSection
 
 /** The player's tabs, in the order of the slots every viewer's settings share. */
 internal enum class VideoPlayerSettingsTab(val title: StringResource) {
-    Playback(MR.strings.viewer_settings_playback),
-    Picture(MR.strings.viewer_settings_picture),
+    Playback(MR.strings.pref_anime_playback),
+    Picture(MR.strings.anime_playback_picture),
     SubtitlesAudio(MR.strings.viewer_settings_subtitles_audio),
     Source(MR.strings.viewer_settings_source),
 }
@@ -98,6 +98,8 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     onSelectPicture: (PictureFraming) -> Unit,
     /** The brightness whose extra dim a slider sets; null where the panel leaves it to a swipe, as on Android. */
     extraDim: VideoPlayerBrightness?,
+    /** The series' upscaling, scaling filter and sharpening, under the picture's own settings. */
+    pictureEnhancement: @Composable () -> Unit,
     onSelectAdaptiveQuality: (VideoAdaptiveQualityPreference) -> Unit,
     onSelectSubtitle: (VideoPlayerSubtitleSelection) -> Unit,
     onSelectAudioTrack: (String) -> Unit,
@@ -309,6 +311,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
             VideoPlayerSettingsTab.Picture -> {
                 VideoPlayerPictureRow(framing = playback.pictureFraming, onSelect = onSelectPicture)
                 if (extraDim != null) VideoPlayerExtraDimRow(brightness = extraDim)
+                pictureEnhancement()
             }
             VideoPlayerSettingsTab.SubtitlesAudio -> {
                 // An episode without subtitles of its own still offers the search, beside Off.
@@ -369,7 +372,7 @@ private fun DraftedSubtitleRow(
     val previewSubtitles = playback.preview.subtitles.orEmpty()
     val options = externalSubtitleOptions(previewSubtitles)
     when {
-        loading -> LoadingPlaybackOptionRow(titleRes = MR.strings.anime_playback_subtitles)
+        loading -> LoadingPlaybackOptionRow(titleRes = MR.strings.pref_anime_subtitles)
         options.any { it.selection != VideoPlayerSubtitleSelection.None } -> SubtitlePlaybackOptionRow(
             options = options,
             selectedKey = subtitleSelectionKey(

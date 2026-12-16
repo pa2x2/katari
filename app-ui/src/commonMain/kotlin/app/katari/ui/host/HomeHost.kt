@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import app.katari.model.compute.ui.ModelGpuCrashMessage
 import app.katari.sync.ui.arrival.ArrivedSettingsScreen
 import app.katari.sync.ui.arrival.SettingArrivalNotices
 import app.katari.sync.ui.notice.SyncStopMessages
@@ -88,6 +89,7 @@ fun HomeHost(
                 }
                 HomeNavigatorContent(navigator = navigator, banners = banners, overlay = overlay)
                 SyncStopMessages(onOpen = { openSyncFromRoot(navigator) })
+                ModelGpuCrashMessage()
                 SettingArrivalNotices(onOpenAll = { navigator.push(SettingsScreen(ArrivedSettingsScreen())) })
                 navigatorContent(navigator)
                 if (offersOnboarding) OnboardingOnFirstStart()

@@ -34,7 +34,7 @@ internal fun MangaReaderTextFeatures(
         menuVisible = menuVisible,
         menuBounds = menuBounds,
         translationCoordinator = viewModel.textTranslation.hostCoordinator,
-        translateDownloads = viewModel.translateDownloads,
+        translateNewChapters = viewModel.translateNewChapters,
         recognitionLanguages = viewModel.textRecognitionLanguages,
         areaResult = areaResult,
         observeModels = viewModel.textSession::observeModels,

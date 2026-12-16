@@ -45,7 +45,7 @@ fun automaticBackupsState(interval: Int, states: List<BackupDestinationState>): 
         val (state, summary) = attention
         val text = if (automatic.size > 1) {
             stringResource(
-                MR.strings.automatic_backups_destination_state,
+                MR.strings.name_value,
                 stringResource(state.destination.name),
                 summary.text,
             )

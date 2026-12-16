@@ -36,12 +36,12 @@ internal fun BookDocumentPositionDialog(
         onDismissRequest = onDismiss,
         title = stringResource(MR.strings.book_navigation_go_to),
         confirm = DialogAction(
-            label = stringResource(MR.strings.book_navigation_go),
+            label = stringResource(MR.strings.action_go),
             onClick = go,
             enabled = value != null,
         ),
         dismiss = DialogAction(
-            label = stringResource(MR.strings.book_document_external_link_cancel),
+            label = stringResource(MR.strings.action_cancel),
             onClick = onDismiss,
         ),
     ) {
@@ -51,9 +51,9 @@ internal fun BookDocumentPositionDialog(
                 onValueChange = { input = it },
                 label = stringResource(
                     if (snapshot.paged) {
-                        MR.strings.book_navigation_page
+                        MR.strings.page
                     } else {
-                        MR.strings.book_navigation_percentage
+                        MR.strings.percentage
                     },
                 ),
                 supportingText = stringResource(MR.strings.book_navigation_range, min, max),

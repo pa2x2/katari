@@ -201,7 +201,7 @@ private fun EntryPreviewTile(
                             contentDescription = null,
                         )
                         Text(
-                            text = stringResource(MR.strings.chapter_error),
+                            text = stringResource(MR.strings.error),
                             role = TextRole.Supporting,
                         )
                     }

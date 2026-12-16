@@ -4,10 +4,10 @@ import android.content.pm.ServiceInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import app.katari.android.di.appGraph
+import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkForeground
 import app.katari.entry.interactions.download.EntryDownloadForeground
 import app.katari.entry.interactions.runtime.EntryInteractionActivityTheme
 import app.katari.entry.interactions.runtime.EntryInteractionCompositionRoot
-import app.katari.entry.interactions.translate.work.EntryTranslateForeground
 import app.katari.ui.host.AppUiRoot
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -15,8 +15,8 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.data.notification.AndroidNotificationPoster
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegateImpl
+import eu.kanade.tachiyomi.ui.download.notification.PostedChapterWorkNotifications
 import eu.kanade.tachiyomi.ui.download.notification.PostedEntryDownloadNotifications
-import eu.kanade.tachiyomi.ui.download.notification.PostedEntryTranslateNotifications
 import eu.kanade.tachiyomi.util.view.TestTagsAsResourceIds
 
 /**
@@ -52,12 +52,12 @@ object AndroidEntryHostBindings {
     }
 
     @Provides
-    fun translateForeground(
+    fun chapterWorkForeground(
         poster: AndroidNotificationPoster,
-        notifications: PostedEntryTranslateNotifications,
-    ): EntryTranslateForeground = EntryTranslateForeground {
+        notifications: PostedChapterWorkNotifications,
+    ): EntryChapterWorkForeground = EntryChapterWorkForeground {
         poster.foreground(
-            PostedEntryTranslateNotifications.PROGRESS,
+            PostedChapterWorkNotifications.PROGRESS,
             notifications.starting(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.runtime
 
+import app.katari.entry.interactions.enhance.EntryEnhanceProcessor
 import app.katari.entry.interactions.media.EntryMediaCacheProvider
 import app.katari.entry.interactions.navigation.EntryOpenProcessor
 import app.katari.entry.interactions.translate.EntryTranslateProcessor
@@ -43,4 +44,7 @@ interface DesktopEntryTypeBindings {
 
     @Multibinds(allowEmpty = true)
     fun translateProcessors(): Map<EntryType, EntryTranslateProcessor>
+
+    @Multibinds(allowEmpty = true)
+    fun enhanceProcessors(): Map<EntryType, EntryEnhanceProcessor>
 }

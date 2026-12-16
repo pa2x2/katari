@@ -34,7 +34,7 @@ internal fun ExtensionReplaceDialog(
                 listing.versionName,
             )
         },
-        confirmLabel = stringResource(MR.strings.ext_replace),
+        confirmLabel = stringResource(MR.strings.action_replace),
         onConfirm = onConfirm,
         onDismissRequest = onDismissRequest,
     )

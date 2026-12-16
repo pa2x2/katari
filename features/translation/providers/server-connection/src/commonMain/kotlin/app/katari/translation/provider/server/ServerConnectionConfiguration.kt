@@ -1,5 +1,8 @@
 package app.katari.translation.provider.server
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import logcat.LogPriority
 import okhttp3.HttpUrl
 import tachiyomi.core.common.preference.Preference
@@ -16,6 +19,8 @@ interface ServerConnectionSettings {
 
     /** Whether the saved endpoint passed a connection test when it was saved. */
     val isInitiallyVerified: Boolean
+
+    /** Whether the user accepted the provider's disclosure for the saved endpoint; saving another one clears it. */
     var disclosureAccepted: Boolean
 }
 
@@ -65,6 +70,9 @@ class ServerConnectionConfiguration internal constructor(
             state.disclosureAccepted = value
         }
 
+    /** Emits when collected and again each time a setup saves the connection, on any screen. */
+    fun changes(): Flow<Unit> = state.changes()
+
     fun save(
         endpoint: HttpUrl,
         apiKey: String?,
@@ -73,6 +81,8 @@ class ServerConnectionConfiguration internal constructor(
         require(ServerEndpointPolicy.validate(endpoint.toString()) == endpoint) {
             "Server endpoint must satisfy the provider security policy"
         }
+        // Consent was given for the server the disclosure named, so another one asks again
+        if (endpoint != this.endpoint) state.disclosureAccepted = false
         secrets.write(apiKey.orEmpty())
         state.saveEndpoint(
             endpoint = endpoint.toString(),
@@ -92,6 +102,8 @@ internal interface ServerConnectionStateStore {
     val endpoint: String?
     val verifiedEndpoint: String?
     var disclosureAccepted: Boolean
+
+    fun changes(): Flow<Unit>
 
     fun saveEndpoint(
         endpoint: String,
@@ -115,6 +127,8 @@ private class PreferenceConnectionState(store: PreferenceStore) : ServerConnecti
         set(value) {
             savedDisclosureAccepted.set(value)
         }
+
+    override fun changes(): Flow<Unit> = merge(savedEndpoint.changes(), savedVerifiedEndpoint.changes()).map { }
 
     override fun saveEndpoint(
         endpoint: String,

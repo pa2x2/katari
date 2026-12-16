@@ -74,7 +74,7 @@ internal fun VideoPlayerAddonProblemOverlay(
                 title = gettingTitle,
                 explanation = if (progress != null && total > 0) {
                     stringResource(
-                        MR.strings.anime_problem_addon_progress,
+                        MR.strings.amount_of_total,
                         shortFileSize((progress * total).toLong()),
                         shortFileSize(total),
                     )
