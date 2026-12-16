@@ -1,0 +1,21 @@
+tools/showcase/desktop-capture/src/main/kotlin/app/katari/showcase/desktop/driver/Desktop.kt
+  s_698f20ab00744a::t_0e0bca3d288915 62-81,283-288,291,310-312
+tools/showcase/desktop-capture/src/main/kotlin/app/katari/showcase/desktop/reader/PlayerScenes.kt
+  s_698f20ab00744a::t_3104fd726c6424 20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5939ff10bf66cb5aaff0c96a147ccf3cced29d97",
+  "prompts": {},
+  "sessions": {
+    "s_698f20ab00744a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c1a64ac-8b1b-4341-a174-7d10fca99ddf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
