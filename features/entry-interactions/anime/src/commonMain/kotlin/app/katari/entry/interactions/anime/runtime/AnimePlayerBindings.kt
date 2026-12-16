@@ -44,6 +44,7 @@ import eu.kanade.tachiyomi.ui.video.player.AnimePlayerBasePreferences
 import eu.kanade.tachiyomi.ui.video.player.ResolveVideoStream
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.VideoStreamResolver
+import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.settings.VideoSubtitleDefaultLookPage
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.PreferenceStore
@@ -137,6 +138,7 @@ object AnimePlayerBindings {
         downloadRuntime: EntryDownloadRuntimeFeature,
         libraryPreferences: LibraryPreferences,
         playerPreferences: AnimePlayerPreferences,
+        pictureEnhancement: VideoPictureEnhancement,
         mediaMatchEpisodes: MediaMatchEpisodeReader,
         aniSkipLookup: AniSkipLookup,
         mediaMatches: MediaMatchLookup,
@@ -170,6 +172,7 @@ object AnimePlayerBindings {
             downloadRuntime = downloadRuntime,
             libraryPreferences = libraryPreferences,
             playerPreferences = playerPreferences,
+            pictureEnhancement = pictureEnhancement,
             mediaMatchEpisodes = mediaMatchEpisodes,
             aniSkipLookup = aniSkipLookup,
             mediaMatches = mediaMatches,

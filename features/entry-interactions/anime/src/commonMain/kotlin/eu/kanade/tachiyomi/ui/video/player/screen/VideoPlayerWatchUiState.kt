@@ -6,12 +6,14 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntSize
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerBarReach
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureFeedbackState
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSideGestureType
 import eu.kanade.tachiyomi.ui.video.player.gesture.nextVideoPlayerSeekFeedbackState
+import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import eu.kanade.tachiyomi.ui.video.player.timing.TimingKeyStep
@@ -33,6 +35,9 @@ internal class VideoPlayerWatchUiState(
     /** A frame reached the screen. The startup overlay also goes when the player fails before one does. */
     var frameShown by mutableStateOf(false)
     var settingsVisible by mutableStateOf(false)
+
+    /** The size in pixels of the area the picture is shown in, for the scale the settings say it's upscaled by. */
+    var pictureAreaSize by mutableStateOf(IntSize.Zero)
     var episodesDrawerVisible by mutableStateOf(false)
     var subtitleEditorVisible by mutableStateOf(false)
 
@@ -44,6 +49,9 @@ internal class VideoPlayerWatchUiState(
 
     /** Puts back the settings ⋮ › Reset just reset, offered over the video a moment; null when there is none. */
     var settingsResetUndo by mutableStateOf<(suspend () -> Unit)?>(null)
+
+    /** The series' upscaling that keeps dropping frames, offered over the video a moment with its lighter one. */
+    var lighterUpscaling by mutableStateOf<VideoPictureEnhancement.LighterUpscaling?>(null)
 
     /** How many times a key has stepped the speed, each showing the speed a moment. */
     var speedKeySteps by mutableIntStateOf(0)

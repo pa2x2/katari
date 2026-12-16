@@ -1,12 +1,11 @@
 package app.katari.sync.ui.arrival.change.named
 
+import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.entry.interactions.media.EntryViewerSettingsFeature
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
 import app.katari.platform.presentation.platformPresentation
 import app.katari.profiles.core.ProfileStore
 import app.katari.sync.ui.arrival.change.listChange
@@ -22,11 +21,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun readerNamedSettings(
     viewerSettings: EntryViewerSettingsFeature,
     profileStore: ProfileStore,
-    imageEnhancement: ImageEnhancementFeature,
+    enhancement: EnhancementCatalog,
 ): List<NamedSetting> {
     val surfaces = viewerSettings.destinations.map { it.settings }
     return surfaces.filterIsInstance<MangaReaderSettings>().firstOrNull()?.let {
-        mangaReader(it, profileStore, imageEnhancement)
+        mangaReader(it, profileStore, enhancement)
     }.orEmpty() +
         surfaces.filterIsInstance<BookDocumentReaderSettings>().firstOrNull()?.let {
             bookReader(it, profileStore)
@@ -49,7 +48,7 @@ internal fun readerSettingsNotOffered(
 private fun mangaReader(
     manga: MangaReaderSettings,
     profileStore: ProfileStore,
-    imageEnhancement: ImageEnhancementFeature,
+    enhancement: EnhancementCatalog,
 ): List<NamedSetting> {
     val colorFilter = manga.colorFilter
     return listOfNotNull(
@@ -83,20 +82,10 @@ private fun mangaReader(
             MR.strings.pref_inverted_colors,
             profileStore.booleanPreference(colorFilter.invertedColors.profilePreference),
         ),
-        valueSetting(
-            MR.strings.pref_image_upscaling,
-            profileStore.stringPreference(manga.display.imageEnhancementPreset.profilePreference),
-        ) { id ->
-            // A preset of a provider this build lacks is named by its id, as nothing here knows its name
-            if (id.isEmpty()) {
-                stringResource(MR.strings.off)
-            } else {
-                imageEnhancement.presets.value.firstOrNull { it.id.value == id }?.displayName
-                    ?: runCatching { ImageEnhancementPresetId(id) }.getOrNull()
-                        ?.let(imageEnhancement::serverUpscaler)?.name
-                    ?: id
-            }
-        },
+        upscalingSetting(
+            profileStore.stringPreference(manga.display.pictureEnhancement.preset.profilePreference),
+            enhancement,
+        ),
         // A platform that can't long press offers no such setting, so it has no name for it either
         platformPresentation.pageActionsOnLongPressLabel?.let { label ->
             switchSetting(label, profileStore.booleanPreference(manga.reading.readWithLongTap.profilePreference))

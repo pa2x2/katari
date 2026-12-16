@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerWindowTitle
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngines
 import eu.kanade.tachiyomi.ui.video.player.gesture.PointerVideoPlayerInput
 import eu.kanade.tachiyomi.ui.video.player.mediacontrols.DesktopMediaControls
+import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
 import eu.kanade.tachiyomi.ui.video.player.pip.WindowPictureInPicture
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackController
 import eu.kanade.tachiyomi.ui.video.player.playback.holdExitUntilDone
@@ -73,6 +74,7 @@ internal class DesktopVideoPlayer(
     private val screenIdleInhibitor: ScreenIdleInhibitor,
     private val pictureInPictureWindow: AnimePlayerPictureInPictureWindow,
     private val systemMediaControls: AnimePlayerMediaControls,
+    private val pictureEnhancement: VideoPictureEnhancement,
 ) : AnimePlayer {
     @Composable
     override fun Content(
@@ -177,6 +179,7 @@ internal class DesktopVideoPlayer(
                 volumeControl = volume,
                 fullScreen = fullScreen,
                 brightness = brightness,
+                pictureEnhancement = pictureEnhancement,
                 extraDimInSettings = true,
                 orientation = null,
                 locksControls = false,

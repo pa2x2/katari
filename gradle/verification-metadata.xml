@@ -48,9 +48,9 @@
             <sha256 value="6faf053dced02ad6fbbef74715047250673b6224a7c3e1d85f865a5f32a6c14f" origin="quickjs-kt-1.0.18-fork.1-SHA256SUMS.txt"/>
          </artifact>
       </component>
-      <component group="app.katari.libmpv" name="libmpv-android" version="2026-11-20-1">
-         <artifact name="libmpv-android-2026-11-20-1.aar">
-            <sha256 value="c6cf986e3d221462c24fb52b633256b744bc06a841e286a45b5a93143b91ae5c" origin="libmpv-android-2026-11-20-1-SHA256SUMS.txt"/>
+      <component group="app.katari.libmpv" name="libmpv-android" version="2026-12-16-1">
+         <artifact name="libmpv-android-2026-12-16-1.aar">
+            <sha256 value="be6eb03fa1b5a26c9fb542f1fad88686d446644bc9bc33b2ec91ed1eb3e768a9" origin="libmpv-android-2026-12-16-1-SHA256SUMS.txt"/>
          </artifact>
       </component>
       <component group="app.katari.libarchive" name="libarchive-linux-x86-64" version="3.8.11-3">
@@ -58,9 +58,9 @@
             <sha256 value="14aeb62ccbf437a18d0276a8229a2dcc95d1b42177149984028e024fc6aa17d2" origin="build-jar.sh"/>
          </artifact>
       </component>
-      <component group="app.katari.libmpv" name="libmpv-linux-x86-64" version="2026-11-20-1">
-         <artifact name="libmpv-linux-x86-64-2026-11-20-1.jar">
-            <sha256 value="666e4152d0f8cf934411716a20eedf5f9c21cd6ee413c9689b437391f024c248" origin="build-jar.sh"/>
+      <component group="app.katari.libmpv" name="libmpv-linux-x86-64" version="2026-12-16-1">
+         <artifact name="libmpv-linux-x86-64-2026-12-16-1.jar">
+            <sha256 value="fe89a8461bdf53749241229453ecf84429a322f2e325a881e268c6641251cd6a" origin="build-jar.sh"/>
          </artifact>
       </component>
    </components>

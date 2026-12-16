@@ -1501,6 +1501,10 @@
     <string name="image_enhancement_settings_summary">Upscaling, scaling filter, sharpening, and downloaded models</string>
     <string name="image_enhancement_reader_pages">Pages in the reader</string>
     <string name="image_enhancement_reader_pages_info">Every series starts with these. A series can change them in the reader\'s Appearance tab.</string>
+    <string name="video_enhancement_title">Video enhancement</string>
+    <string name="video_enhancement_settings_summary">Upscaling, scaling filter, sharpening, and your shaders</string>
+    <string name="video_enhancement_player_videos">Videos in the player</string>
+    <string name="video_enhancement_player_videos_info">Every series starts with these. A series can change them in the player\'s Picture tab.</string>
     <!-- A series' upscaling names a model this device doesn't have, such as one imported on another device -->
     <string name="image_enhancement_model_missing">Uses a model that isn\'t on this device</string>
     <!-- %1$s is the name the person gave a model they added on another device -->
@@ -1522,10 +1526,29 @@
     <string name="image_compare_after">After</string>
     <string name="image_enhancement_models_used">Used for upscaling</string>
     <string name="image_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances pages.</string>
+    <string name="video_enhancement_models_delete_message">Upscaling will ask to download it again (%s) before it enhances videos.</string>
+    <!-- Why a shader the user added on a computer can't be picked on this device -->
+    <string name="video_enhancement_compute_not_here">Uses compute shaders, which the player on this device can\'t run.</string>
+    <string name="video_enhancement_shader_unusable_title">Can\'t use this shader</string>
+    <!-- Each reason below takes the name of the file the user picked -->
+    <string name="video_enhancement_shader_without_hook">%1$s has no //!HOOK line, so the player has nothing to run.</string>
+    <string name="video_enhancement_shader_settings">%1$s has settings of its own (//!PARAM), which the player can\'t read.</string>
+    <string name="video_enhancement_textures_not_here">Reads more textures at once than the player on this device can.</string>
+    <string name="video_enhancement_shader_textures">%1$s reads %2$d textures in one pass, and the player can read at most %3$d.</string>
+    <string name="video_enhancement_drops_frames">%1$s drops frames here.</string>
+    <string name="video_enhancement_use_lighter">Use %1$s</string>
+    <string name="video_enhancement_remove_shader_default">Every series starts with it. Their videos play without upscaling until you pick other upscaling.</string>
+    <string name="video_enhancement_built_in_cant_enhance">The built-in player can\'t upscale or sharpen. Pick mpv under Source › Player.</string>
+    <string name="video_enhancement_mpv_cant_play">mpv can\'t play this video here, so it plays without upscaling or sharpening.</string>
+    <string name="video_enhancement_no_gpu">The player draws without the graphics chip here, so it can\'t upscale or sharpen.</string>
+    <!-- The video's height and the height it's shown at, such as 720p and 1080p -->
+    <string name="video_enhancement_shown_at">%1$s shown at %2$s</string>
+    <!-- Takes the scale the upscaling is made for and the scale the video is shown at, such as ×2 and ×1.5 -->
+    <string name="video_enhancement_below_made_for_scale">Made for %1$s or more. This video is shown at %2$s.</string>
     <!-- Heads the upscaling models the user added from files -->
-    <string name="image_enhancement_your_models">Your models</string>
-    <string name="image_enhancement_add_model">Add a model</string>
-    <string name="image_enhancement_add_model_summary">A PyTorch or safetensors file, or an ncnn model\'s .param and .bin files</string>
+    <string name="enhancement_your_upscalers">Your upscalers</string>
+    <string name="enhancement_add_model">Add a model</string>
+    <string name="enhancement_add_model_summary">A PyTorch or safetensors file, an ncnn model\'s .param and .bin files, or an mpv .glsl shader</string>
     <!-- Heads the servers of the user's own that upscale pages, such as a computer running Stable Diffusion WebUI -->
     <string name="image_enhancement_servers">Servers</string>
     <!-- Each takes the name of the program on the user's server that upscales pages, such as Stable Diffusion WebUI -->
@@ -1533,7 +1556,7 @@
     <string name="image_enhancement_server_not_set_up">%1$s isn\'t set up on this device.</string>
     <string name="image_enhancement_server_unreachable">Can\'t reach %1$s, so images show as they are.</string>
     <!-- Takes the name of the file a model was added from -->
-    <string name="image_enhancement_model_added_from">Added from %1$s</string>
+    <string name="enhancement_added_from">Added from %1$s</string>
     <string name="image_enhancement_choose_weights_title">Choose its .bin file</string>
     <!-- Takes the name of the .param file the user picked -->
     <string name="image_enhancement_choose_weights_text">An ncnn model comes in two files. Choose the .bin file that goes with %1$s.</string>
@@ -1547,6 +1570,34 @@
     <string name="image_enhancement_model_not_colour">%1$s works on grey images only. Only models for colour images can be added.</string>
     <string name="image_enhancement_model_not_saved">%1$s couldn\'t be saved. Check that there is free storage space.</string>
     <string name="image_enhancement_remove_model_default">Every series starts with it. Their pages show as they are until you pick other upscaling.</string>
+    <!-- Anime4K, an open-source set of shaders that upscale anime as it plays -->
+    <string name="anime4k_name" translatable="false">Anime4K</string>
+    <string name="anime4k_description">Restores lines and upscales anime. Made for drawn anime; repaints 3D CG.</string>
+    <!-- Heads Anime4K's modes, each named by Anime4K's own letters and made for a kind of source -->
+    <string name="anime4k_mode">Mode</string>
+    <string name="anime4k_mode_a" translatable="false">A</string>
+    <string name="anime4k_mode_b" translatable="false">B</string>
+    <string name="anime4k_mode_c" translatable="false">C</string>
+    <string name="anime4k_mode_aa" translatable="false">A+A</string>
+    <string name="anime4k_mode_bb" translatable="false">B+B</string>
+    <string name="anime4k_mode_ca" translatable="false">C+A</string>
+    <string name="anime4k_mode_a_description">Most 1080p anime, and older 720p and SD anime: heavy blur, smeared compression</string>
+    <string name="anime4k_mode_b_description">Most 720p anime, and 1080p shrunk to 720p: little blur, some ringing</string>
+    <string name="anime4k_mode_c_description">Clean pictures with no damage, such as a film shrunk to 480p</string>
+    <!-- The doubled modes take the description of their first letter's mode as a reference -->
+    <string name="anime4k_mode_aa_description">Like A with sharper lines. Made for ×2 or more</string>
+    <string name="anime4k_mode_bb_description">Like B, sharper. Made for ×2 or more</string>
+    <string name="anime4k_mode_ca_description">Like C, a little sharper. Made for ×2 or more</string>
+    <!-- Heads the sizes of Anime4K's networks: a larger one is sharper and asks more of the graphics chip -->
+    <string name="anime4k_strength">Strength</string>
+    <string name="anime4k_strength_small">Small</string>
+    <string name="anime4k_strength_medium">Medium</string>
+    <string name="anime4k_strength_large">Large</string>
+    <string name="anime4k_strength_very_large">Very large</string>
+    <string name="anime4k_strength_ultra_large">Ultra large</string>
+    <string name="anime4k_strength_small_description">Lightest work for the graphics chip</string>
+    <string name="anime4k_strength_medium_description">About twice Small\'s work</string>
+    <string name="anime4k_strength_ultra_large_description">Sharpest, the most work</string>
     <string name="pref_custom_brightness">Custom brightness</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>
@@ -2448,6 +2499,7 @@
     <string name="anime_player_engine_reason_subtitles">Auto is using mpv: the built-in player can\'t show this video\'s subtitles.</string>
     <string name="anime_player_engine_reason_styled">Auto is using mpv to show styled subtitles as they were made.</string>
     <string name="anime_player_engine_reason_source">Auto is using mpv: this source asks for it.</string>
+    <string name="anime_player_engine_reason_enhancement">Auto is using mpv: the built-in player can\'t upscale or sharpen.</string>
     <string name="anime_player_engine_hint_video">The mpv add-on can show this video\'s picture</string>
     <string name="anime_player_engine_hint_audio">The mpv add-on can play this video\'s audio</string>
     <string name="anime_player_engine_hint_subtitles">The mpv add-on can show this video\'s subtitles</string>

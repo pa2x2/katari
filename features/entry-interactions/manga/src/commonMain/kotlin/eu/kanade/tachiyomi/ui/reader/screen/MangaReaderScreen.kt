@@ -252,7 +252,7 @@ private fun AppBars(
     val showAutoScrollToggle = autoScrollFeatureEnabled.effectiveValue && viewer?.supportsAutoScroll() == true
 
     val textState by viewModel.textSession.state.collectAsState()
-    val upscalingPreset by settings.imageEnhancementPreset.state.collectAsState()
+    val upscalingPreset by settings.pictureEnhancement.preset.state.collectAsState()
     val upscalingPage by viewModel.pageEnhancement.enhancingPage.collectAsState()
     val verticalNavigatorModes by settings.verticalNavigator.state.collectAsState()
     val verticalNavigator = verticalNavigatorModes.effectiveValue.contains(effectiveReadingMode)

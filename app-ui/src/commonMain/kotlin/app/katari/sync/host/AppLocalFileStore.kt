@@ -1,9 +1,9 @@
 package app.katari.sync.host
 
+import app.katari.enhancement.api.user.UserUpscalerFiles
 import app.katari.entry.interactions.player.AddedSubtitleFiles
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFont
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderFontLibrary
-import app.katari.image.enhancement.api.user.UserUpscalerFiles
 import app.katari.sync.client.file.local.FileOwner
 import app.katari.sync.client.file.local.LocalFileStore
 import dev.zacsweers.metro.AppScope

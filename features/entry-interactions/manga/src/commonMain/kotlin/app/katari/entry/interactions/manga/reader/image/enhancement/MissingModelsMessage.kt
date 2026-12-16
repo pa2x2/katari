@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
+import app.katari.enhancement.ui.preset.EnhancementPresetStatus
 import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
 import app.katari.presentation.kit.feedback.MessageAction
@@ -19,7 +19,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun MissingModelsMessage(enhancement: ReaderPageEnhancement, messages: ScreenMessages) {
     val missing by enhancement.missingModels.collectAsState(null)
-    var approving by remember { mutableStateOf<ImageEnhancementPresetStatus.Models?>(null) }
+    var approving by remember { mutableStateOf<EnhancementPresetStatus.Models?>(null) }
     missing?.let { models ->
         val message = stringResource(
             MR.strings.image_enhancement_needs_download,

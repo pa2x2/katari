@@ -26,6 +26,7 @@ import app.katari.icons.materialsymbols.rounded.CollectionsBookmark
 import app.katari.icons.materialsymbols.rounded.DocumentScanner
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Explore
+import app.katari.icons.materialsymbols.rounded.Hd
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.Notifications
 import app.katari.icons.materialsymbols.rounded.Palette
@@ -268,6 +269,12 @@ private fun itemGroups() = listOf(
                 subtitleRes = MR.strings.image_enhancement_settings_summary,
                 icon = MaterialSymbols.Rounded.AutoAwesome,
                 screen = SettingsImageEnhancementScreen(),
+            ),
+            Item(
+                titleRes = MR.strings.video_enhancement_title,
+                subtitleRes = MR.strings.video_enhancement_settings_summary,
+                icon = MaterialSymbols.Rounded.Hd,
+                screen = SettingsVideoEnhancementScreen(),
             ),
         ),
     ),

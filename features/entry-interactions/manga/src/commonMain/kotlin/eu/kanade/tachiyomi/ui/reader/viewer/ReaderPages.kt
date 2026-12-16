@@ -50,8 +50,8 @@ internal fun ReaderPages(
     val theme by settings.readerTheme.state.collectAsState()
     val grayscale by settings.grayscale.state.collectAsState()
     val inverted by settings.invertedColors.state.collectAsState()
-    val scaling by settings.imageScaling.state.collectAsState()
-    val sharpening by settings.imageSharpening.state.collectAsState()
+    val scaling by settings.pictureEnhancement.scaling.state.collectAsState()
+    val sharpening by settings.pictureEnhancement.sharpening.state.collectAsState()
     val filters = PageFilters(scaling.effectiveValue, sharpening.effectiveValue / MAX_SHARPENING)
     PageCanvas(
         background = pageBackground(theme.effectiveValue),

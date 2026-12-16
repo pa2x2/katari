@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerEngineChoice
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerMarkerSkipRow
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerOnlineSubtitlesActions
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerPictureEnhancementRows
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettings
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsContent
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsSection
@@ -30,6 +31,7 @@ import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerMediaMatchPage
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerOnlineSubtitlesPage
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerSubtitleAccountPage
 import eu.kanade.tachiyomi.ui.video.player.engine.MpvAvailability
+import eu.kanade.tachiyomi.ui.video.player.engine.enhancementBlock
 import eu.kanade.tachiyomi.ui.video.player.engine.mpvTrackPick
 import eu.kanade.tachiyomi.ui.video.player.engine.pickedTrackSignal
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesState
@@ -38,8 +40,11 @@ import eu.kanade.tachiyomi.ui.video.player.introtimes.open
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
 import eu.kanade.tachiyomi.ui.video.player.markers.chapterAt
 import eu.kanade.tachiyomi.ui.video.player.markers.skippable
+import eu.kanade.tachiyomi.ui.video.player.picture.videoShownSize
 import eu.kanade.tachiyomi.ui.video.player.subtitleSelectionKey
 import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -55,8 +60,8 @@ private sealed interface VideoPlayerOpenedPage {
 }
 
 /**
- * The player settings: speed, picture, quality, subtitles, audio, source, the episode's chapters, and the title's skip
- * mode and player engine. Picking a chapter seeks to it through [onSeek] and closes the settings to show it playing.
+ * The player settings: speed, picture, the series' upscaling, quality, subtitles, audio, source, the episode's chapters,
+ * and the title's skip mode and player engine. Picking a chapter seeks to it through [onSeek] and closes the settings to show it playing.
  * Applying a source or resetting saves the progress first, and a reset leaves an Undo for the notice over the video; the subtitle settings close the settings, pause the video
  * and open the subtitle editor, while adjusting the subtitle or audio timing closes them for the timing bar over the video
  * as it plays. A track only mpv plays moves Auto to mpv when picked. When [introTimes] are looked up online, a row under the
@@ -87,7 +92,12 @@ internal fun VideoPlayerSettingsLayer(
     val subtitleTiming by viewModel.subtitleTiming.state.collectAsState()
     val audioTiming by host.audioTiming.state.collectAsState()
     // The title's own values the settings mark, and Reset drops with the rest
-    val overridable = remember(markerSkipSetting) { listOfNotNull(markerSkipSetting) }
+    val overridable = remember(markerSkipSetting, current.picture) {
+        listOfNotNull(markerSkipSetting) + current.picture.all
+    }
+    val videoSize by remember(currentPlayer) {
+        currentPlayer.state.map { it.videoSize }.distinctUntilChanged()
+    }.collectAsState(null)
     val showsMarkerSkip = markerSkipSetting != null && (introTimes != null || markers.any { it.skippable })
     VideoPlayerSettings(
         visible = ui.settingsVisible && !isInPictureInPictureMode && !ui.subtitleEditorVisible,
@@ -198,6 +208,24 @@ internal fun VideoPlayerSettingsLayer(
             },
             onSelectPicture = viewModel::setPictureFraming,
             extraDim = host.brightness.takeIf { host.extraDimInSettings },
+            pictureEnhancement = {
+                VideoPlayerPictureEnhancementRows(
+                    enhancement = host.pictureEnhancement,
+                    settings = current.picture,
+                    blocked = enhancementBlock(
+                        pictureShaders = currentPlayer.capabilities.pictureShaders,
+                        run = engine.run,
+                        override = current.playback.engineOverride,
+                        mpv = engine.mpv,
+                    ),
+                    shown = videoShownSize(
+                        size = videoSize,
+                        width = ui.pictureAreaSize.width,
+                        height = ui.pictureAreaSize.height,
+                        framing = current.playback.pictureFraming,
+                    ),
+                )
+            },
             onSelectAdaptiveQuality = viewModel::selectAdaptiveQuality,
             onSelectSubtitle = { selection ->
                 viewModel.selectSubtitle(selection)

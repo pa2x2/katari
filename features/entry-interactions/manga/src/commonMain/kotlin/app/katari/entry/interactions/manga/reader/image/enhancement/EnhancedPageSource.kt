@@ -2,8 +2,8 @@ package app.katari.entry.interactions.manga.reader.image.enhancement
 
 import androidx.compose.ui.unit.IntRect
 import app.katari.core.image.PlatformBitmap
-import app.katari.image.enhancement.api.result.EnhancedImage
-import app.katari.image.enhancement.ui.image.EnhancedImageSource
+import app.katari.enhancement.api.result.EnhancedImage
+import app.katari.enhancement.ui.image.EnhancedImageSource
 
 /**
  * An enhanced page drawn in place of the shown one, its bands decoded as the page draws them. [bounds] is the part of

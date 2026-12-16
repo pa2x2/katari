@@ -58,4 +58,10 @@ internal enum class EngineSwitchReason(val line: StringResource, val hint: Strin
 
     /** The source gives the stream mpv options, which the built-in player can't apply. */
     SourceAsks(MR.strings.anime_player_engine_reason_source, MR.strings.anime_player_engine_hint_source),
+
+    /**
+     * The series upscales or sharpens its picture, which only mpv does; without the add-on its choices show why instead
+     * of a hint.
+     */
+    Enhancement(MR.strings.anime_player_engine_reason_enhancement),
 }

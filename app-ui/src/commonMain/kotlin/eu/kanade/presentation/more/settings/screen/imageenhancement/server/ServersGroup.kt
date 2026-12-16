@@ -1,8 +1,8 @@
 package eu.kanade.presentation.more.settings.screen.imageenhancement.server
 
 import androidx.compose.runtime.Composable
-import app.katari.image.enhancement.api.server.ImageEnhancementServer
-import app.katari.image.enhancement.api.server.ImageEnhancementServerConnection
+import app.katari.enhancement.api.server.ImageEnhancementServer
+import app.katari.enhancement.api.server.ImageEnhancementServerConnection
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource

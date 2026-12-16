@@ -26,6 +26,11 @@ data class VideoPlayerState(
     val drawsSelectedSubtitle: Boolean = false,
     /** Empty until the file is loaded, for a file without any, and for a player that doesn't read them. */
     val fileChapters: List<FileChapter> = emptyList(),
+    /**
+     * Frames the player skipped drawing to keep up with the sound since the stream loaded, as when its picture shaders
+     * take longer than a frame lasts; 0 for a player that doesn't count them.
+     */
+    val droppedFrames: Long = 0L,
     val error: VideoPlayerError? = null,
 ) {
     /**

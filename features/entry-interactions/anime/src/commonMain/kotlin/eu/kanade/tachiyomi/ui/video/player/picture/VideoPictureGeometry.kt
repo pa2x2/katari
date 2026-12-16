@@ -18,6 +18,9 @@ internal class VideoPictureGeometry(val width: Float, val height: Float, aspectR
     /** The scale at which the picture covers the player. */
     val fillScale: Float = max(width / fitWidth, height / fitHeight)
 
+    /** The height in pixels the picture is shown at under [framing]. */
+    fun shownHeight(framing: PictureFraming): Float = fitHeight * place(framing).scale
+
     fun place(framing: PictureFraming): VideoPicturePlacement = when (framing) {
         PictureFraming.Fit -> VideoPicturePlacement(1f, 0f, 0f)
         PictureFraming.Fill -> VideoPicturePlacement(fillScale, 0f, 0f)

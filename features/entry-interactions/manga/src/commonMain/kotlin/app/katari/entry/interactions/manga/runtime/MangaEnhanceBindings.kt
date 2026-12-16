@@ -1,6 +1,8 @@
 package app.katari.entry.interactions.manga.runtime
 
 import app.katari.core.archive.ArchiveOpener
+import app.katari.enhancement.api.EnhancementCatalog
+import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.entry.interactions.enhance.EntryEnhanceProcessor
 import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
@@ -9,7 +11,6 @@ import app.katari.entry.interactions.manga.translation.pages.MangaDownloadedChap
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.viewer.settings.ViewerSettingBinder
-import app.katari.image.enhancement.api.ImageEnhancementFeature
 import app.katari.model.artifacts.api.ModelArtifactStore
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -38,6 +39,7 @@ object MangaEnhanceBindings {
         sourceManager: SourceManager,
         store: () -> MangaChapterEnhancementStore,
         downloadProvider: () -> DownloadProvider,
+        catalog: () -> EnhancementCatalog,
         feature: () -> ImageEnhancementFeature,
         models: () -> ModelArtifactStore,
         settings: () -> MangaReaderSettings,
@@ -46,11 +48,14 @@ object MangaEnhanceBindings {
         sourceManager = sourceManager,
         store = store,
         pages = { MangaDownloadedChapterPages(archives, downloadProvider()) },
+        catalog = catalog,
         feature = feature,
         models = models,
         // The entry's overrides load before its binding starts, so the first value is already the series' own
         seriesPreset = { entry ->
-            flow { emitAll(binder().initializeEntry(entry.id).bind(settings().display.imageEnhancementPreset).state) }
+            flow {
+                emitAll(binder().initializeEntry(entry.id).bind(settings().display.pictureEnhancement.preset).state)
+            }
                 .map { it.effectiveValue }
         },
     )

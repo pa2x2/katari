@@ -13,6 +13,9 @@ internal interface MpvSystem {
     /** The best of the system's renderers that starts for the mpv instance [handle], or null when none does. */
     fun createFrames(mpv: LibMpv, handle: Pointer): MemoryFrames?
 
+    /** Whether mpv renders on the GPU here, where shaders run, rather than in software. */
+    val rendersOnGpu: Boolean
+
     /** A watch that calls [onOutputLost] when the sound's output device goes away, on a thread of its own. */
     fun audioOutputWatch(onOutputLost: () -> Unit): AudioOutputWatch
 }

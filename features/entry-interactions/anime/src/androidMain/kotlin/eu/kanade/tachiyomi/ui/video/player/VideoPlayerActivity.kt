@@ -183,6 +183,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             volumeControl = null,
             fullScreen = null,
             brightness = brightness,
+            pictureEnhancement = dependencies.pictureEnhancement,
             extraDimInSettings = false,
             orientation = ActivityOrientationRequests(this),
             locksControls = true,

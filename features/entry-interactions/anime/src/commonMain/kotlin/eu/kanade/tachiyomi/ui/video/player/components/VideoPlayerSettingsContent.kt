@@ -98,6 +98,8 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     onSelectPicture: (PictureFraming) -> Unit,
     /** The brightness whose extra dim a slider sets; null where the panel leaves it to a swipe, as on Android. */
     extraDim: VideoPlayerBrightness?,
+    /** The series' upscaling, scaling filter and sharpening, under the picture's own settings. */
+    pictureEnhancement: @Composable () -> Unit,
     onSelectAdaptiveQuality: (VideoAdaptiveQualityPreference) -> Unit,
     onSelectSubtitle: (VideoPlayerSubtitleSelection) -> Unit,
     onSelectAudioTrack: (String) -> Unit,
@@ -309,6 +311,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
             VideoPlayerSettingsTab.Picture -> {
                 VideoPlayerPictureRow(framing = playback.pictureFraming, onSelect = onSelectPicture)
                 if (extraDim != null) VideoPlayerExtraDimRow(brightness = extraDim)
+                pictureEnhancement()
             }
             VideoPlayerSettingsTab.SubtitlesAudio -> {
                 // An episode without subtitles of its own still offers the search, beside Off.

@@ -65,8 +65,8 @@ kotlin {
                 // servers' keys use.
                 implementation(projects.features.translation.providers.serverConnection)
                 implementation(projects.features.backup.googleDrive)
-                implementation(projects.features.imageEnhancement.api)
-                implementation(projects.features.imageEnhancement.ui)
+                implementation(projects.features.enhancement.api)
+                implementation(projects.features.enhancement.ui)
                 implementation(projects.features.textRecognition.ui)
                 implementation(projects.features.subtitleSearch.ui)
                 implementation(projects.features.translation.ui)

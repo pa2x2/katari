@@ -312,7 +312,7 @@ internal class StripViewer(
             bindings.dualPageInvertWebtoon.state.collectAsState().value.effectiveValue,
             bindings.dualPageRotateToFitWebtoon.state.collectAsState().value.effectiveValue,
             bindings.dualPageRotateToFitInvertWebtoon.state.collectAsState().value.effectiveValue,
-            bindings.imageEnhancementPreset.state.collectAsState().value.effectiveValue,
+            bindings.pictureEnhancement.preset.state.collectAsState().value.effectiveValue,
         )
     }
 }

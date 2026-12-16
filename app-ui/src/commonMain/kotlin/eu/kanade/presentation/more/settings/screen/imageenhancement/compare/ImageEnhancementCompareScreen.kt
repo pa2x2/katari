@@ -11,16 +11,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import app.katari.core.image.draw.ImageScaling
 import app.katari.core.image.draw.runtimeShadersSupported
-import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.enhancement.api.preset.ImageSteps
+import app.katari.enhancement.api.provider.runs
+import app.katari.enhancement.ui.compare.ImageCompare
+import app.katari.enhancement.ui.preset.displayName
+import app.katari.enhancement.ui.status.EnhancementStatusRow
+import app.katari.enhancement.ui.status.ImageEnhancementDisclosureDialog
+import app.katari.enhancement.ui.user.UserUpscalerPickerDialogs
+import app.katari.enhancement.ui.user.rememberUserUpscalerPicker
 import app.katari.entry.interactions.reader.settings.titleRes
+import app.katari.entry.interactions.settings.PictureEnhancementSettings
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Image
-import app.katari.image.enhancement.api.provider.runs
-import app.katari.image.enhancement.ui.compare.ImageCompare
-import app.katari.image.enhancement.ui.status.ImageEnhancementDisclosureDialog
-import app.katari.image.enhancement.ui.status.ImageEnhancementStatusRow
-import app.katari.image.enhancement.ui.user.UserUpscalerPickerDialogs
-import app.katari.image.enhancement.ui.user.rememberUserUpscalerPicker
 import app.katari.model.compute.ui.ModelComputeViewModel
 import app.katari.model.compute.ui.modelComputeSummary
 import app.katari.model.engine.compute.ModelComputeStatus
@@ -135,7 +137,7 @@ private fun LazyListScope.comparisonChoices(
         val status by model.status.collectAsState()
         val hold by model.holds.hold.collectAsState()
         val scope = rememberCoroutineScope()
-        ImageEnhancementStatusRow(
+        EnhancementStatusRow(
             status = status,
             enhancing = if (comparison.outcome == ImageComparison.Outcome.Enhancing) {
                 stringResource(MR.strings.image_enhancement_enhancing_picture)
@@ -144,7 +146,7 @@ private fun LazyListScope.comparisonChoices(
             },
             onDownload = model::download,
             onAddModel = onAddModel,
-            onSetUp = { scope.launch { model.feature.openServerSetup(it) } },
+            onSetUp = { scope.launch { model.catalog.openServerSetup(it) } },
             hold = hold,
             onResolve = model.holds::resolve,
         )
@@ -157,14 +159,14 @@ private fun LazyListScope.comparisonChoices(
 
 @Composable
 private fun UpscalingChoice(model: ImageEnhancementCompareViewModel, comparison: ImageComparison) {
-    val feature = model.feature
-    val all by feature.presets.collectAsState()
-    val presets = remember(all) { all.filter { feature.runs(it) } }
+    val catalog = model.catalog
+    val all by catalog.presets.collectAsState()
+    val presets = remember(all) { all.filter { it.work is ImageSteps && catalog.runs(it) } }
     val selected by model.preset.collectAsState()
     val compute by metroViewModel<ModelComputeViewModel>().status.collectAsState()
     val onServer = remember(all, selected) {
         all.firstOrNull { it.id.value == selected }
-            ?.let { preset -> feature.providers.firstOrNull { it.id == preset.provider } }
+            ?.let { preset -> catalog.providers.firstOrNull { it.id == preset.provider } }
             ?.usesNetwork == true
     }
     ChipsRow(
@@ -179,7 +181,7 @@ private fun UpscalingChoice(model: ImageEnhancementCompareViewModel, comparison:
         )
         presets.forEach { preset ->
             FilterChip(
-                label = preset.displayName,
+                label = preset.displayName(),
                 selected = selected == preset.id.value,
                 onClick = { model.preset.set(preset.id.value) },
             )
@@ -225,8 +227,8 @@ private fun SharpeningChoice(model: ImageEnhancementCompareViewModel) {
             SliderRow(
                 title = stringResource(MR.strings.pref_image_sharpening),
                 value = sharpening,
-                valueRange = MangaReaderSettings.IMAGE_SHARPENING_STEPS,
-                steps = MangaReaderSettings.IMAGE_SHARPENING_STEPS.count() - 2,
+                valueRange = PictureEnhancementSettings.SHARPENING_STEPS,
+                steps = PictureEnhancementSettings.SHARPENING_STEPS.count() - 2,
                 valueText = if (sharpening == 0) {
                     stringResource(MR.strings.off)
                 } else {

@@ -1,14 +1,15 @@
 package app.katari.entry.interactions.manga.reader.image.enhancement
 
+import app.katari.enhancement.api.EnhancementCatalog
+import app.katari.enhancement.api.ImageEnhancementFeature
+import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.result.KeptEnhancedImages
+import app.katari.enhancement.api.user.UserUpscalers
+import app.katari.enhancement.ui.preset.EnhancementPresetStatus
+import app.katari.enhancement.ui.preset.observePresetStatus
+import app.katari.enhancement.ui.status.ImageEnhancementHolds
 import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
-import app.katari.image.enhancement.api.ImageEnhancementFeature
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
-import app.katari.image.enhancement.api.result.KeptEnhancedImages
-import app.katari.image.enhancement.api.user.UserUpscalers
-import app.katari.image.enhancement.ui.preset.ImageEnhancementPresetStatus
-import app.katari.image.enhancement.ui.preset.observePresetStatus
-import app.katari.image.enhancement.ui.status.ImageEnhancementHolds
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -43,6 +44,7 @@ import java.util.concurrent.ConcurrentHashMap
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class ReaderPageEnhancement(
+    val catalog: EnhancementCatalog,
     val feature: ImageEnhancementFeature,
     val userUpscalers: UserUpscalers,
     val files: StorageFileResolver,
@@ -53,7 +55,7 @@ internal class ReaderPageEnhancement(
 ) {
     private val enhancing = MutableStateFlow(emptyList<ReaderPage>())
     private val shown = MutableStateFlow(emptyList<ReaderPage>())
-    val holds = ImageEnhancementHolds(feature)
+    val holds = ImageEnhancementHolds(catalog)
 
     /**
      * The pages being enhanced now, from when they wait for their turn until their enhanced version is handed to the
@@ -68,21 +70,21 @@ internal class ReaderPageEnhancement(
     }.stateIn(scope, SharingStarted.Eagerly, false)
 
     private val seriesStatus = settings.filterNotNull().flatMapLatest { bindings ->
-        val preset = bindings.imageEnhancementPreset
+        val preset = bindings.pictureEnhancement.preset
         preset.state.map { it.effectiveValue }.distinctUntilChanged()
-            .flatMapLatest { feature.observePresetStatus(store, userUpscalers, it) }
+            .flatMapLatest { catalog.observePresetStatus(store, userUpscalers, it) }
             .map { SeriesStatus(preset.entryId, it) }
     }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
 
-    val status: StateFlow<ImageEnhancementPresetStatus> = seriesStatus.map { it.status }
-        .stateIn(scope, SharingStarted.Eagerly, ImageEnhancementPresetStatus.Off)
+    val status: StateFlow<EnhancementPresetStatus> = seriesStatus.map { it.status }
+        .stateIn(scope, SharingStarted.Eagerly, EnhancementPresetStatus.Off)
 
     /** A series opened with models its upscaling still has to download, the first time it opens while the app runs. */
-    val missingModels: Flow<ImageEnhancementPresetStatus.Models> = settings.filterNotNull().flatMapLatest {
+    val missingModels: Flow<EnhancementPresetStatus.Models> = settings.filterNotNull().flatMapLatest {
         seriesStatus.take(1)
     }
         .filter { (series, status) ->
-            status is ImageEnhancementPresetStatus.Models && status.toDownload.isNotEmpty() &&
+            status is EnhancementPresetStatus.Models && status.toDownload.isNotEmpty() &&
                 (series == null || announcedSeries.add(series))
         }
         .map { it.status }
@@ -95,10 +97,10 @@ internal class ReaderPageEnhancement(
 
     /** What enhances [page] as it opens under the current settings, or null while upscaling is off. */
     fun enhancer(page: ReaderPage): PageEnhancer? =
-        settings.value?.imageEnhancementPreset?.current?.takeIf(String::isNotEmpty)?.let {
+        settings.value?.pictureEnhancement?.preset?.current?.takeIf(String::isNotEmpty)?.let {
             PageEnhancer(
                 feature = feature,
-                preset = ImageEnhancementPresetId(it),
+                preset = EnhancementPresetId(it),
                 displayProfile = DisplayProfile.bytes,
                 page = page,
                 enhancing = enhancing,
@@ -115,7 +117,7 @@ internal class ReaderPageEnhancement(
         scope.launch { status.drop(1).collect { holds.clear() } }
     }
 
-    private data class SeriesStatus(val series: Long?, val status: ImageEnhancementPresetStatus)
+    private data class SeriesStatus(val series: Long?, val status: EnhancementPresetStatus)
 
     private companion object {
         // Series told about since the app started, so reopening one doesn't tell again until the next launch

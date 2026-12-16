@@ -56,6 +56,7 @@ private val OBSERVED_PROPERTIES = listOf(
     "eof-reached" to MpvFormat.Flag,
     "dwidth" to MpvFormat.Int64,
     "dheight" to MpvFormat.Int64,
+    "frame-drop-count" to MpvFormat.Int64,
     "track-list" to MpvFormat.String,
     "chapter-list" to MpvFormat.String,
     "sub-text" to MpvFormat.String,

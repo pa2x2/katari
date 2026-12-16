@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.manga.enhancement.artifact
 
+import app.katari.enhancement.api.preset.EnhancementPresetId
+import app.katari.enhancement.api.result.KeptEnhancedImages
 import app.katari.entry.interactions.manga.download.DownloadProvider
-import app.katari.image.enhancement.api.preset.ImageEnhancementPresetId
-import app.katari.image.enhancement.api.result.KeptEnhancedImages
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.util.lang.Hash.md5
 import kotlinx.coroutines.flow.Flow
@@ -36,7 +36,7 @@ internal class MangaChapterEnhancementStore(
         chapters: List<EntryChapter>,
         entry: Entry,
         source: UnifiedSource,
-        preset: ImageEnhancementPresetId,
+        preset: EnhancementPresetId,
     ): Set<Long> = withIOContext {
         val entryDir = provider.findEntryDir(entry.downloadFolderTitle, source) ?: return@withIOContext emptySet()
         val files = entryDir.listFiles().orEmpty().mapNotNull { file -> file.name?.let { it to file } }.toMap()
@@ -77,7 +77,7 @@ internal class MangaChapterEnhancementStore(
      *
      * @throws IOException when there are none or the folder cannot be renamed.
      */
-    suspend fun finish(chapter: EntryChapter, entry: Entry, source: UnifiedSource, preset: ImageEnhancementPresetId) {
+    suspend fun finish(chapter: EntryChapter, entry: Entry, source: UnifiedSource, preset: EnhancementPresetId) {
         withIOContext {
             val (entryDir, artifact) = locate(chapter, entry, source)
                 ?: throw IOException("Chapter ${chapter.id} is not downloaded")
@@ -118,7 +118,7 @@ internal class MangaChapterEnhancementStore(
     }
 
     // Kept images are named by their hex digests, which never start with a dot
-    private fun presetMark(preset: ImageEnhancementPresetId): String = ".preset-" + md5(preset.value)
+    private fun presetMark(preset: EnhancementPresetId): String = ".preset-" + md5(preset.value)
 
     private fun StorageFile.name(): String = checkNotNull(name) { "Chapter download has no name" }
 }
