@@ -1,0 +1,31 @@
+website/src/docs/contents.ts
+  s_a8ac3b180b60fe::t_6ffb0ba35f6bcf 2,12,85,99,108-121
+website/src/guide/icons/auto_awesome.svg
+  s_a8ac3b180b60fe::t_55bf5f8ee52f15 1-6
+website/src/guide/icons/hd.svg
+  s_a8ac3b180b60fe::t_165d9eb49ebe28 1-6
+website/src/pages/docs/comic-reader.astro
+  s_a8ac3b180b60fe::t_919feede256410 149-150
+website/src/pages/docs/sync.astro
+  s_a8ac3b180b60fe::t_960650615a7913 24
+website/src/pages/docs/video-enhancement.astro
+  s_a8ac3b180b60fe::t_0000eba8094516 1-118
+website/src/pages/docs/video.astro
+  s_a8ac3b180b60fe::t_9a7d4f711a1123 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f5c733f98b238a4db70dbc3c94275cb5ff2055af",
+  "prompts": {},
+  "sessions": {
+    "s_a8ac3b180b60fe": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "84d183ed-8325-428a-a3e2-89b5114240ed",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
