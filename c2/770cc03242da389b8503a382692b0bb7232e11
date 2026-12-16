@@ -1,0 +1,19 @@
+features/sync/server/CHANGELOG.md
+  s_849c1add2d8683::t_60e6f2d18bec70 3-17,117-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c2770cc03242da389b8503a382692b0bb7232e11",
+  "prompts": {},
+  "sessions": {
+    "s_849c1add2d8683": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0109e21c-a9bd-4962-8f51-15e5f1591a64",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
