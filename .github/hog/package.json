@@ -2,6 +2,6 @@
   "name": "katari-hog",
   "private": true,
   "dependencies": {
-    "hog": "1.2.2"
+    "hog": "1.3.2"
   }
 }
