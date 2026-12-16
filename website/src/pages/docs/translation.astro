@@ -28,7 +28,7 @@ import Task from "../../guide/Task.astro";
         <tr><th>Engine</th> <th>Runs</th> <th>What it needs</th></tr>
       </thead>
       <tbody>
-        <tr><td><PlatformLabel platform="Android" lead /><strong>Android System Translation</strong></td> <td data-label="Runs">On the phone</td> <td data-label="Needs">Android 12 or newer</td></tr>
+        <tr><td><PlatformLabel platform="Android" lead /><strong>Android System Translation</strong></td> <td data-label="Runs">On the phone</td> <td data-label="Needs">Nothing more</td></tr>
         <tr><td><PlatformLabel platform="Android" lead /><strong>Offline Translator</strong></td> <td data-label="Runs">On the phone</td> <td data-label="Needs">The Offline Translator app, set up as below</td></tr>
         <tr><td><strong>DeepL-compatible server</strong></td> <td data-label="Runs">Over the network</td> <td data-label="Needs">For DeepL, an API key, with <strong>DeepL API Free</strong> or <strong>DeepL API Pro</strong> picked as the server; for a server of your own, its URL</td></tr>
         <tr><td><strong>LibreTranslate Server</strong></td> <td data-label="Runs">Over the network</td> <td data-label="Needs">A server URL, and an API key if the server asks</td></tr>
@@ -104,8 +104,13 @@ import Task from "../../guide/Task.astro";
   <Task id="series" title="Keep a series' languages" shot={{ image: seriesLanguages, alt: "A series' page language and target language, over its translated page", caption: "Languages for this series" }}>
     <p>
       Select the language chip in the translation bar to open <strong>Languages for this series</strong>. <strong>Page language</strong> and
-      <strong>Translate to</strong> stay with the series. After you change the page language, Katari reads its pages again. <strong>Translate downloads</strong>
-      translates the series' chapters in the background once they're downloaded. In a merged entry, each member keeps its own languages.
+      <strong>Translate to</strong> stay with the series. After you change the page language, Katari reads its pages again. In a merged entry, each member keeps its own languages.
+    </p>
+    <p>
+      <strong>Translate new chapters</strong> is
+      <strong>Library</strong>, <strong>Always</strong> or <strong>Never</strong>: Library follows <strong>Translate new items</strong> in Settings,
+      Always translates the series' new chapters and the ones you download, and Never translates none in the background. Always also sets
+      the series' <strong>Download new chapters</strong> to Always, so there is something to translate.
     </p>
     <p>
       <Path>Settings › Translation › Series languages</Path> lists every series with its own languages, where you can return one or all of
@@ -132,6 +137,10 @@ import Task from "../../guide/Task.astro";
         engines that work over the network; <strong>Only while charging</strong> is off.
       </li>
     </ul>
+    <p>
+      A series can override these for itself in the updates button on its page, under <strong>When it gets new chapters</strong>, or
+      for several at once with <Path>More › Updates…</Path> in the library.
+    </p>
   </Task>
 
   <Task id="translator" title="Translate typed text" shot={{ image: translator, alt: "The Translator turning a line of Japanese into English", caption: "The Translator" }}>

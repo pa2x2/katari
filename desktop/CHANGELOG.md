@@ -1,5 +1,50 @@
 # Desktop Changelog
 
+## [1.10.0] - 2026-12-16
+
+### Added
+
+- **Image enhancement:** *Upscaling* enlarges comic pages with models that run on your device.
+- **Image enhancement:** *Add a model* adds your own upscaler from a PyTorch, safetensors or ncnn file.
+- **Image enhancement:** *Enhance* in a chapter's download menu upscales downloaded chapters in the background.
+- **Image enhancement:** *Auto-enhance* upscales new chapters as they arrive and the chapters ahead of the one you read.
+- **Comic reader:** Pages upscale as they open, the page on screen first, with a sparkle by its number while it works.
+- **Comic reader:** On Android 13 and later, *Scaling filter* offers *FSR 1* for sharper enlarged pages.
+- **Comic reader:** On Android 13 and later, *Sharpening* sharpens pages from 10% to 100%, in long strip and paged modes alike.
+- **Video enhancement:** *Anime4K* upscales anime as it plays in mpv, with a *Mode* and *Strength* to pick in the player's *Picture* tab.
+- **Video enhancement:** *Add a model* adds your own mpv .glsl shader to the upscalers.
+- **Entry page:** *Updates* has *Download new chapters* and *Translate new chapters*, each set to *Library*, *Always* or *Never* for the series.
+- **Browse:** *Filter sources* has a *Find a source* field that matches a source's name or language.
+- **Sync:** Upscaling models you add sync to your other devices.
+
+### Changed
+
+- **Comic reader:** *Translate new chapters*, with *Library*, *Always* and *Never*, replaces *Translate downloads* in the text languages sheet.
+- **Entry page:** A chapter's translation mark sits in the line under its title instead of on its download button.
+- **Translation:** Translation servers on your local network can use plain HTTP.
+
+### Improved
+
+- **Global search:** A line above the results counts the sources that have answered, in place of the thin bar under the search field.
+- **Comic & Book readers:** The *Book* page turn carries the page's margins with it, such as the space under the status bar.
+- **Comic & Book readers:** Page numbers move with their page as it turns.
+- **Translation:** A text recognition model download that loses its connection waits for the connection to return and carries on instead of failing.
+- **Video player:** Text and controls on the see-through panels have a soft outline, so they stay readable over bright pictures.
+
+### Removed
+
+- **Settings:** *App language* no longer offers Amharic, Burmese, Cebuano, Danish, Georgian, Javanese, Kannada, Khmer, Kurdish (Kurmanji), Malayalam, Marathi, Norwegian Nynorsk, Sakha, Southern Kurdish, Telugu and Uzbek, which were less than a tenth translated.
+
+### Fixed
+
+- **Profiles:** Opening another profile applies that profile's theme and its light or dark choice at once.
+- **Comic reader:** A chapter that finishes translating in the background while it is open shows its translation without reopening it.
+- **Translation:** Saving a different address for a translation server asks for your consent again before any text goes to it.
+- **Translation:** Arabic text recognised on a page comes out in reading order.
+- **Video player:** Streams played in mpv no longer jump to a quality the connection can't keep up with once they have buffered ahead.
+- **Statistics:** *When you read* names the hour you usually read around, even when your busiest hours span two parts of the day.
+- **Browse:** *Updates pending* on *Extensions* lists every extension update, even when a store or content type filter is on.
+
 ## [1.9.2] - 2026-12-12
 
 ### Changed
@@ -851,7 +896,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.9.2...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.10.0...HEAD
+[1.10.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.10.0
 [1.9.2]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.2
 [1.9.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.1
 [1.9.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.0

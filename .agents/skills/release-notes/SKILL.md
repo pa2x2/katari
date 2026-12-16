@@ -102,8 +102,8 @@ changelog, and hands each app's and the server's changelog to its own skill.
      context.
 
    Areas: Library, Updates, History, Browse, Global search, Migration, Entry page, Merged entries, Downloads,
-   Comic reader, Book reader, Video player, Viewer settings, Translation, Text-to-speech, Sync, Backups, Profiles,
-   Statistics, Setup, Settings, Appearance, Notifications, App.
+   Comic reader, Book reader, Video player, Viewer settings, Image enhancement, Video enhancement, Translation,
+   Text-to-speech, Sync, Backups, Profiles, Statistics, Setup, Settings, Appearance, Notifications, App.
 
 7. Preserve released entries and avoid repeating documented outcomes. Keep `[Unreleased]`
    first and numbered releases in descending version order. When preparing a release,
