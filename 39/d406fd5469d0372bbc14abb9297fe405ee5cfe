@@ -1,0 +1,19 @@
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripGestures.kt
+  s_cfa3e0e7d36782::t_d35f5a5320a640 18-19,39-46,51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "39d406fd5469d0372bbc14abb9297fe405ee5cfe",
+  "prompts": {},
+  "sessions": {
+    "s_cfa3e0e7d36782": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "108a5798-f601-415f-9bbc-b0d245792718",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
