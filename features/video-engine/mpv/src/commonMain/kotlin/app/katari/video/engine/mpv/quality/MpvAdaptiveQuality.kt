@@ -13,9 +13,14 @@ import app.katari.video.engine.mpv.tracks.MpvTrackKind
  * switches mpv's video track, which costs a seek.
  */
 
-/** The `hls-bitrate` a stream opens with: the highest variant the estimate affords, so mpv starts on it. */
-internal fun initialBitrateCap(bitrateEstimate: Long?): Long =
-    ((bitrateEstimate ?: DEFAULT_BITRATE_ESTIMATE) * BANDWIDTH_FRACTION).toLong()
+/**
+ * The `hls-bitrate` a stream opens with: the highest variant the estimate affords, so mpv starts on it.
+ *
+ * mpv's option is an int and rejects anything above Int.MAX_VALUE, which is its own `max`. An estimate past that,
+ * as from a host on the same machine, saturates to it (Double.toInt does), so mpv opens the highest variant.
+ */
+internal fun initialBitrateCap(bitrateEstimate: Long?): Int =
+    ((bitrateEstimate ?: DEFAULT_BITRATE_ESTIMATE) * BANDWIDTH_FRACTION).toInt()
 
 /**
  * The variant of [bitrates] (ascending, in bits per second) to play next, given the [current] one. Without a current

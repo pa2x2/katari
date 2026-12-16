@@ -228,7 +228,7 @@ internal class MpvPlayer(
             client.setFlag("pause", pause)
             client.setOption("start", seconds(start))
             // The seek preview opens the lowest variant: none is within no bitrate at all
-            val bitrateCap = if (preview) 0L else initialBitrateCap(bandwidthMeter.bitrateEstimate)
+            val bitrateCap = if (preview) 0 else initialBitrateCap(bandwidthMeter.bitrateEstimate)
             val options = loadfileOptions(streamFileOptions(stream, bitrateCap))
             // -1 is loadfile's playlist index, which "replace" ignores but mpv needs before the options.
             if (options == null) {

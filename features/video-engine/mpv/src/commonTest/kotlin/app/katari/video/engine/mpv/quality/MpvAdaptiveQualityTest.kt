@@ -28,4 +28,10 @@ class MpvAdaptiveQualityTest {
         adaptiveVideoTrack(tracks, slow, bufferedAheadMs = 30_000) shouldBe 2
         adaptiveVideoTrack(tracks, slow, bufferedAheadMs = 5_000) shouldBe 1
     }
+
+    @Test
+    fun `an estimate past mpv's int range opens at mpv's max, not a cap mpv rejects`() {
+        // 25 Gbit/s, as a host on the same machine measures
+        initialBitrateCap(25_209_941_396L) shouldBe 2_147_483_647
+    }
 }
