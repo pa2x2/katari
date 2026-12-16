@@ -1,0 +1,37 @@
+core/image/src/androidMain/kotlin/app/katari/core/image/draw/BitmapRendering.android.kt
+  s_698f20ab00744a::t_facaf3649ee6ab 21-34
+core/image/src/commonMain/kotlin/app/katari/core/image/draw/BitmapRendering.kt
+  s_698f20ab00744a::t_c69a75aad99d7b 14-20
+core/image/src/commonMain/kotlin/app/katari/core/image/draw/ImageScaling.kt
+  s_698f20ab00744a::t_35e84e1b556e07 20-22
+core/image/src/commonMain/kotlin/app/katari/core/image/draw/Sharpening.kt
+  s_698f20ab00744a::t_2589a865f77ad8 11,17-19
+core/image/src/desktopMain/kotlin/app/katari/core/image/draw/BitmapRendering.desktop.kt
+  s_698f20ab00744a::t_da1024d56c4bc1 21-23
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/filter/PageFilters.kt
+  s_698f20ab00744a::t_f7b693fa0c6f0f 5,12-17
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/render/PageRenderer.kt
+  s_698f20ab00744a::t_504c8a78c380bf 4,10,93-95,98,101,105-109
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/render/RenderedBands.kt
+  s_698f20ab00744a::t_5093e891220b29 4,19-20,25,27,31-32,38,41
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/render/RenderedPage.kt
+  s_698f20ab00744a::t_3792f38af775cc 3,6-7,30,82,92,101,108-125
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/tiles/DecodedTileDrawing.kt
+  s_698f20ab00744a::t_1866417d3255b7 18-20,38,58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "434aae80eee75a42007425f76a8ad73eb973a1e2",
+  "prompts": {},
+  "sessions": {
+    "s_698f20ab00744a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c1a64ac-8b1b-4341-a174-7d10fca99ddf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
