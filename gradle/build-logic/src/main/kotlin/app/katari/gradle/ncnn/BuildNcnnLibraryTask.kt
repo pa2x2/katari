@@ -7,7 +7,6 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
-import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
@@ -21,7 +20,6 @@ import java.io.File
 import java.io.FileOutputStream
 import javax.inject.Inject
 
-@CacheableTask
 abstract class BuildNcnnLibraryTask : DefaultTask() {
 
     @get:InputDirectory
