@@ -56,10 +56,9 @@ data class PlayerShaders(
         get() = files.filterIsInstance<PlayerShaderFile.Downloaded>().map { it.model }.distinct()
 
     companion object {
-        // mpv's vo_gpu, which the players draw with, reads each texture of a pass through a vertex attribute of its own
-        // beside the position's, and OpenGL and OpenGL ES promise 16 of them. A pass reading more fails to link, and
-        // mpv shows no picture.
-        const val MOST_PASS_TEXTURES = 15
+        // OpenGL ES 3.0 promises a fragment shader 16 texture units. A pass of mpv's vo_gpu reading more fails to link,
+        // and mpv shows no picture.
+        const val MOST_PASS_TEXTURES = 16
     }
 }
 
