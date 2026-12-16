@@ -18,6 +18,20 @@ import app.katari.core.image.PlatformBitmap
 
 actual val concurrentBitmapRenders: Int = 1
 
+actual fun drawBitmap(width: Int, height: Int, draw: DrawScope.() -> Unit): PlatformBitmap {
+    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    try {
+        val size = Size(width.toFloat(), height.toFloat())
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(android.graphics.Canvas(bitmap)), size, draw)
+    } catch (e: Throwable) {
+        bitmap.recycle()
+        throw e
+    }
+    // Starts uploading it to the GPU on the render thread, before it is first drawn
+    bitmap.prepareToDraw()
+    return bitmap
+}
+
 // Drawn by the app's render thread on the GPU into a buffer the bitmap then wraps, so its pixels are never copied
 // through the CPU
 actual fun renderBitmap(width: Int, height: Int, effect: RenderEffect?, draw: DrawScope.() -> Unit): PlatformBitmap {

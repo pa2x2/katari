@@ -15,8 +15,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The long strip's zoom gestures, seen ahead of the strip's own scrolling. Two fingers zoom about their middle and move
- * the strip with them, taking those touches from the scrolling. One finger on a strip zoomed in also pans it across,
- * keeps panning after letting go, and leaves the up and down part to the scrolling.
+ * the strip with them, taking those touches from the scrolling until the last finger lifts. One finger on a strip
+ * zoomed in also pans it across, keeps panning after letting go, and leaves the up and down part to the scrolling.
  *
  * [scrollBy] scrolls the strip by strip pixels; [onZoomStart] is told when two fingers start zooming.
  */
@@ -36,18 +36,19 @@ internal fun Modifier.stripZoomGestures(
             val event = awaitPointerEvent(PointerEventPass.Initial)
             val pressed = event.changes.filter { it.pressed }
             if (pressed.isEmpty()) break
-            if (pressed.size > 1) {
-                if (!pinched) {
-                    pinched = true
-                    onZoomStart()
-                }
-                val centroid = event.calculateCentroid()
-                zoom.zoomBy(event.calculateZoom(), centroid, scrollBy)
+            if (pressed.size > 1 && !pinched) {
+                pinched = true
+                onZoomStart()
+            }
+            // A finger left down after the others lift stays this gesture's: the strip's scrolling would pick it up
+            // as a drag from where the gesture began and scroll by all the fingers moved during the pinch
+            if (pinched) {
+                zoom.zoomBy(event.calculateZoom(), event.calculateCentroid(), scrollBy)
                 val pan = event.calculatePan()
                 zoom.panBy(pan.x)
                 scrollBy(-pan.y / zoom.scale)
                 event.changes.forEach { it.consume() }
-            } else if (!pinched && zoom.isZoomedIn) {
+            } else if (zoom.isZoomedIn) {
                 val change = pressed.first()
                 if (change.isConsumed) continue
                 zoom.panBy(change.positionChange().x)

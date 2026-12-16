@@ -1,7 +1,10 @@
 package app.katari.entry.interactions.manga.reader.image.render
 
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
+import app.katari.core.image.PlatformBitmap
+import app.katari.core.image.pixelWidth
 import app.katari.core.image.release
 import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
@@ -24,7 +27,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
- * A still page decoded whole and rendered at its size on screen, [size], as bands of rows each a bitmap of its own. A
+ * A still page decoded whole and rendered, [size] pixels large, as bands of rows each a bitmap of its own. A
  * page shown whole is decoded once rather than in tiles: a region decoder reads every row above a region again for
  * most formats, which makes tiles of a tall page cost many times the page. Bands keep each upload to the GPU small, so
  * scrolling into a page does not stall on one huge texture.
@@ -76,7 +79,7 @@ internal suspend fun PageImage.Still.decodeRendered(
         // A native decode runs to its end whether its caller still waits or not, so the page rendered for a caller that
         // has left is freed here rather than dropped
         val page = withContext(NonCancellable) {
-            decodeWhole(layout, renderedSize(shownSize), version, sampleSize, filters)
+            decodeWhole(layout, shownSize, version, sampleSize, filters)
         }
         if (!currentCoroutineContext().isActive) page?.release()
         currentCoroutineContext().ensureActive()
@@ -86,7 +89,7 @@ internal suspend fun PageImage.Still.decodeRendered(
 
 private suspend fun PageImage.Still.decodeWhole(
     layout: PageImageLayout,
-    renderedSize: IntSize,
+    shownSize: IntSize,
     version: PageImage.Still.Version,
     sampleSize: Int,
     filters: PageFilters,
@@ -95,11 +98,29 @@ private suspend fun PageImage.Still.decodeWhole(
     // The whole page is freed here too rather than on the caller's thread, the main one for a page being composed
     return withContext(Dispatchers.Default) {
         try {
-            RenderedPage(renderedSize, page.renderBands(size, layout, renderedSize, filters))
+            page.renderBands(size, layout, renderScale(page, layout, shownSize, filters), filters)
         } finally {
             page.release()
         }
     }
+}
+
+// Pixels per displayed pixel of [page], the decoded image, rendered through [filters] to be shown at [shownSize].
+// Filters that leave it as it looks drawn scaled render it at its decoded size, which drawing stretches: a copy on the
+// CPU costs far less than a render on the GPU, which waits its turn on the app's render thread.
+private fun PageImage.Still.renderScale(
+    page: PlatformBitmap,
+    layout: PageImageLayout,
+    shownSize: IntSize,
+    filters: PageFilters,
+): Size {
+    val displayedSize = layout.displayedSize(size)
+    val decodedPerUnit = page.pixelWidth.toFloat() / size.width
+    if (!filters.change(enlarged = shownSize.width > displayedSize.width * decodedPerUnit)) {
+        return Size(decodedPerUnit, decodedPerUnit)
+    }
+    val rendered = renderedSize(shownSize)
+    return Size(rendered.width.toFloat() / displayedSize.width, rendered.height.toFloat() / displayedSize.height)
 }
 
 // The page's size on screen unless that takes more than MAX_PAGE_BYTES: an image far smaller than the screen is then

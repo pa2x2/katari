@@ -59,6 +59,26 @@ internal object Desktop {
     /** Clicks the node [selector] finds once it is enabled, as a person waits for a button to become clickable. */
     fun click(selector: Selector, timeoutMs: Long = TIMEOUT_MS) = click(steadyBounds(selector.enabled(), timeoutMs))
 
+    /**
+     * Clicks the node [selector] finds among controls that hide while left alone, such as the player's: before each look
+     * the pointer moves across [window], which shows them again as a person's mouse does. Resting on the control it
+     * clicks, the pointer then keeps them up.
+     */
+    fun clickHidingControl(window: Window, selector: Selector, timeoutMs: Long = TIMEOUT_MS) {
+        val enabled = selector.enabled()
+        val bounds = onAwt { Rectangle(window.locationOnScreen, window.size) }
+        var side = 1
+        val moveAcross = {
+            side = -side
+            robot.mouseMove(bounds.x + bounds.width / 2 + side * POINTER_SWING_PX, bounds.y + bounds.height / 3)
+            robot.waitForIdle()
+        }
+        val _ = awaitValue(enabled.toString(), timeoutMs, beforeEachLook = moveAcross) {
+            allNodes().firstOrNull(enabled::matches)
+        }
+        click(steady { find(enabled).bounds })
+    }
+
     /** Clicks the point at the given fractions of [window]'s width and height. */
     fun clickAt(window: Window, x: Float, y: Float, button: Int = InputEvent.BUTTON1_DOWN_MASK) {
         val bounds = onAwt { Rectangle(window.locationOnScreen, window.size) }
@@ -260,9 +280,15 @@ internal object Desktop {
         return value
     }
 
-    private fun <T : Any> awaitValue(what: String, timeoutMs: Long = TIMEOUT_MS, read: () -> T?): T {
+    private fun <T : Any> awaitValue(
+        what: String,
+        timeoutMs: Long = TIMEOUT_MS,
+        beforeEachLook: () -> Unit = {},
+        read: () -> T?,
+    ): T {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (true) {
+            beforeEachLook()
             onAwt(read)?.let { return it }
             if (System.currentTimeMillis() > deadline) throw SceneFailure("Nothing on screen matches $what")
             Thread.sleep(POLL_MS)
@@ -281,6 +307,9 @@ internal object Desktop {
     private const val SETTLE_MS = 1_500L
     private const val POINTER_SETTLE_MS = 50
     private const val CLICK_HOLD_MS = 40
+
+    // Far past the few dp a resting pointer may drift without it counting as a move.
+    private const val POINTER_SWING_PX = 40
     private const val KEY_HOLD_MS = 40
     private const val STEADY_INTERVAL_MS = 100L
     private const val STEADY_SAMPLES = 2

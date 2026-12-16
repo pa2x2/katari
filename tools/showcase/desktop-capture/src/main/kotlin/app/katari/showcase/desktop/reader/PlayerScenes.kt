@@ -17,8 +17,9 @@ internal class PlayerScenes : DesktopScene {
         chooseProfile("Personal")
         openSourceEntry("Blender Studio", "Caminandes")
         Desktop.click(Selector.text("Gran Dillama"))
-        // The player starts playing once the episode has buffered.
-        Desktop.click(Selector.description("Pause"), STREAM_START_TIMEOUT_MS)
+        // The player starts playing once the episode has buffered, and its controls hide a few seconds later, which
+        // can be before the click on the episode returns.
+        Desktop.clickHidingControl(Desktop.mainWindow(), Selector.description("Pause"), STREAM_START_TIMEOUT_MS)
         Desktop.find(Selector.description("Play"))
         // Neither a pause nor a click on the timeline lands on the same frame twice; set as an assistive tool sets it,
         // the timeline seeks to exactly this share of the episode, where mpv shows the frame at that moment.
