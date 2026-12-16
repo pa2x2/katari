@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.13.1] - 2026-12-16
+
+### Performance
+
+- **Comic reader:** Pages appear sooner with *Scaling filter* on *Standard* and *Sharpening* off.
+
+### Fixed
+
+- **Comic reader:** Lifting one finger of a pinch before the other no longer scrolls the long strip away from where it was.
+
 ## [3.13.0] - 2026-12-16
 
 > Before updating: Syncing needs sync server 1.4.0, so update your server first, or this device stops syncing until you do.
@@ -1779,7 +1789,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.13.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.13.1...HEAD
+[3.13.1]: https://github.com/pa2x2/katari/releases/tag/v3.13.1
 [3.13.0]: https://github.com/pa2x2/katari/releases/tag/v3.13.0
 [3.12.1]: https://github.com/pa2x2/katari/releases/tag/v3.12.1
 [3.12.0]: https://github.com/pa2x2/katari/releases/tag/v3.12.0
