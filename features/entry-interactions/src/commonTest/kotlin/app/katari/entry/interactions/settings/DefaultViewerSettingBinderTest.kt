@@ -33,13 +33,28 @@ class DefaultViewerSettingBinderTest {
         val repository = FakeOverrideRepository()
         repository.upsert(ViewerSettingOverride(7, definition.id, "not-an-int", 5))
 
-        DefaultViewerSettingBinder(repository, backgroundScope).resolve(definition, entryId = 7).run {
+        DefaultViewerSettingBinder(repository, backgroundScope, shownAs = { it }).resolve(definition, entryId = 7).run {
             effectiveValue shouldBe 2
             source shouldBe ViewerSettingSource.PROCESSOR_DEFAULT
             invalidProfileValue shouldBe true
             invalidEntryOverride shouldBe true
         }
         repository.get(7, definition.id)?.encodedValue shouldBe "not-an-int"
+    }
+
+    @Test
+    fun `a merge member reads and changes the values of the title it shows as`() = runTest {
+        val repository = FakeOverrideRepository()
+        repository.upsert(ViewerSettingOverride(7, definition.id, "3", 5))
+        val binder = DefaultViewerSettingBinder(repository, backgroundScope, shownAs = { if (it == 8L) 7L else it })
+
+        val binding = binder.initializeEntry(8).bind(definition)
+        binding.state.value.effectiveValue shouldBe 3
+        binder.resolve(definition, entryId = 8).effectiveValue shouldBe 3
+
+        binding.setEntryOverride(1)
+        repository.get(7, definition.id)?.encodedValue shouldBe "1"
+        repository.get(8, definition.id) shouldBe null
     }
 }
 

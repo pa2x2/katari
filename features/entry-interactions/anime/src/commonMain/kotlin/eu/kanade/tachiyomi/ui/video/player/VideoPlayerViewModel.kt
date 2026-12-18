@@ -1488,8 +1488,8 @@ internal class VideoPlayerViewModel(
         }
         // Loaded before the player starts, which plays a series that upscales in mpv
         val picture = (mutableState.value as? State.Ready)?.picture
-            ?.takeIf { it.preset.entryId == result.ownerEntry.id }
-            ?: pictureEnhancement.settings(result.ownerEntry.id)
+            ?.takeIf { it.preset.entryId == result.visibleEntry.id }
+            ?: pictureEnhancement.settings(result.visibleEntry.id)
         return State.Ready(
             visibleEntryId = result.visibleEntry.id,
             ownerEntryId = result.ownerEntry.id,

@@ -2,7 +2,10 @@ package app.katari.entry.interactions.merge
 
 import kotlinx.coroutines.flow.Flow
 
-/** Purpose-specific visible-Entry resolution for navigation and notification destinations. */
+/**
+ * Purpose-specific visible-Entry resolution for navigation and notification destinations, and for the title a series'
+ * viewer settings are kept for.
+ */
 interface EntryMergeNavigationFeature {
     suspend fun resolveNavigation(subject: EntryMergeSubject): EntryMergeNavigationProjection
 
