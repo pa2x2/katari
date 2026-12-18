@@ -683,19 +683,26 @@ class CatalogViewModel(
 
     // region Presets
 
-    fun showSavePresetDialog() {
-        if (!feedsEnabled || !state.value.canSaveFilterDraft) return
+    /** Asks for a name to save the filter sheet's draft under, as a preset or, with [addsFeed], a feed of it. */
+    fun showSavePresetDialog(addsFeed: Boolean = false) {
+        val current = state.value
+        if (!feedsEnabled || !current.canSaveFilterDraft) return
         setDialog(
             Dialog.SavePreset(
                 mode = Dialog.SavePreset.Mode.Create,
                 name = "",
-                chronological = state.value.listing != Listing.Popular,
+                chronological =
+                current.toSavedPresetState(current.defaultFilters).listingMode != FeedListingMode.Popular,
+                addsFeed = addsFeed,
             ),
         )
     }
 
-    /** Asks for a name to save the search on screen under, whatever the filter sheet's draft holds. */
-    fun showSaveSearchDialog() {
+    /**
+     * Asks for a name to save the search on screen under, whatever the filter sheet's draft holds, as a preset or,
+     * with [addsFeed], a feed of it.
+     */
+    fun showSaveSearchDialog(addsFeed: Boolean = false) {
         val current = state.value
         if (!feedsEnabled || !current.searchCanBeSaved) return
         setDialog(
@@ -703,6 +710,7 @@ class CatalogViewModel(
                 mode = Dialog.SavePreset.Mode.CreateFromSearch,
                 name = current.listing.query?.trim().orEmpty(),
                 chronological = true,
+                addsFeed = addsFeed,
             ),
         )
     }
@@ -817,7 +825,7 @@ class CatalogViewModel(
             Dialog.SavePreset.Mode.Create,
             Dialog.SavePreset.Mode.UpdateFromCurrentState,
             -> saveDraftPreset(dialog, trimmed, chronological)
-            Dialog.SavePreset.Mode.CreateFromSearch -> saveSearchPreset(trimmed, chronological)
+            Dialog.SavePreset.Mode.CreateFromSearch -> saveSearchPreset(dialog, trimmed, chronological)
             Dialog.SavePreset.Mode.EditMetadata -> {
                 val preset = presetHelper.customPreset(dialog.presetId) ?: return
                 viewModelScope.launchIO {
@@ -833,7 +841,10 @@ class CatalogViewModel(
         }
     }
 
-    /** Saves the filter sheet's draft as a new preset or into the one it came from, then returns to the sheet. */
+    /**
+     * Saves the filter sheet's draft as a new preset or into the one it came from, then returns to the sheet, or adds a
+     * feed of the new preset where the dialog [Dialog.SavePreset.addsFeed].
+     */
     private fun saveDraftPreset(dialog: Dialog.SavePreset, name: String, chronological: Boolean) {
         if (catalogSource == null || !state.value.canSaveFilterDraft) return
         val presetState = state.value.toSavedPresetState(state.value.defaultFilters)
@@ -857,14 +868,15 @@ class CatalogViewModel(
                 it.copy(
                     draftPresetId = preset.id,
                     repairNeedsSave = false,
-                    dialog = Dialog.Filter,
+                    dialog = if (dialog.addsFeed) null else Dialog.Filter,
                     filterState = FilterUiState.Ready,
                 )
             }
+            if (dialog.addsFeed) addFeed(preset)
         }
     }
 
-    private fun saveSearchPreset(name: String, chronological: Boolean) {
+    private fun saveSearchPreset(dialog: Dialog.SavePreset, name: String, chronological: Boolean) {
         val current = state.value
         if (catalogSource == null || !current.searchCanBeSaved) return
         val search = current.appliedPresetState
@@ -879,13 +891,20 @@ class CatalogViewModel(
         )
         // The filter sheet names the new preset only while its draft is the search that was saved
         val draftIsSearch = !current.hasUnappliedFilterChanges
-        viewModelScope.launchIO { presetHelper.savePreset(preset) }
+        viewModelScope.launchIO {
+            presetHelper.savePreset(preset)
+            if (dialog.addsFeed) addFeed(preset)
+        }
         state.update {
             it.copy(
                 dialog = null,
                 draftPresetId = if (draftIsSearch) preset.id else it.draftPresetId,
             )
         }
+    }
+
+    private suspend fun addFeed(preset: SourceFeedPreset) {
+        _events.send(Event.FeedAdded(browseFeedService.addFeed(sourceId, preset.id)))
     }
 
     // endregion
@@ -935,6 +954,8 @@ class CatalogViewModel(
 
         /** A title its merged entry's source supplies can't leave the Library without that merged entry. */
         data class LockedInMerge(val memberTitle: String, val mergedEntryTitle: String) : Event
+
+        data class FeedAdded(val feedId: String) : Event
     }
 
     sealed interface Dialog {
@@ -945,6 +966,8 @@ class CatalogViewModel(
             val presetId: String? = null,
             val name: String = "",
             val chronological: Boolean,
+            /** Whether saving adds a feed of the new preset too. */
+            val addsFeed: Boolean = false,
         ) : Dialog {
             enum class Mode {
                 Create,

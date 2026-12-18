@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.UUID
 
 private val presetMutationLock = Mutex()
 
@@ -105,13 +106,30 @@ class BrowseFeedService(
         }
     }
 
-    suspend fun createFeed(feed: SourceFeed) {
-        preferences.savedFeeds.set(
-            preferences.savedFeeds.get()
-                .filterNot { it.id == feed.id }
-                .plus(feed),
+    /** Adds a feed of [presetId], or turns on the one there is, and shows it; returns the feed's id. */
+    suspend fun addFeed(
+        sourceId: Long,
+        presetId: String,
+        contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse,
+    ): String {
+        val feeds = preferences.savedFeeds.get()
+        val existing = feeds.firstOrNull {
+            it.contentMode == contentMode && it.sourceId == sourceId && it.presetId == presetId
+        }
+        if (existing != null) {
+            updateFeed(existing.copy(enabled = true))
+            return existing.id
+        }
+        val feed = SourceFeed(
+            id = UUID.randomUUID().toString(),
+            contentMode = contentMode,
+            sourceId = sourceId,
+            presetId = presetId,
+            enabled = true,
         )
-        if (feed.enabled) selectFeed(feed.id)
+        preferences.savedFeeds.set(feeds + feed)
+        selectFeed(feed.id)
+        return feed.id
     }
 
     suspend fun updateFeed(feed: SourceFeed) {

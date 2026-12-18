@@ -46,7 +46,6 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.service.SourceManager
-import java.util.UUID
 
 @AssistedInject
 class FeedsViewModel(
@@ -112,8 +111,6 @@ class FeedsViewModel(
                     nextState.copy(selectedFeedId = if (switchesUnderUse) shown else picked)
                 }
                 followPickedElsewhere(observedState.selectedFeedId)
-
-                removeFeedsWithoutPreset()
             }
         }
     }
@@ -147,26 +144,8 @@ class FeedsViewModel(
 
     fun createFeed(sourceId: Long, presetId: String) {
         val browseFeedService = profileBrowseFeedService()
-        val existing = state.value.feeds.firstOrNull {
-            it.sourceId == sourceId && it.presetId == presetId
-        }
         closeDialog()
-        viewModelScope.launchIO {
-            if (existing != null) {
-                browseFeedService.updateFeed(existing.copy(enabled = true))
-                return@launchIO
-            }
-
-            browseFeedService.createFeed(
-                SourceFeed(
-                    id = UUID.randomUUID().toString(),
-                    contentMode = contentMode,
-                    sourceId = sourceId,
-                    presetId = presetId,
-                    enabled = true,
-                ),
-            )
-        }
+        viewModelScope.launchIO { val _ = browseFeedService.addFeed(sourceId, presetId, contentMode) }
     }
 
     fun toggleFeed(feedId: String, enabled: Boolean) {
@@ -264,15 +243,6 @@ class FeedsViewModel(
         if (turnedOff.languageOff) toggleLanguage.await(turnedOff.source.lang)
     }
 
-    // A feed whose source is off or not installed is kept for when it's back; one whose preset is gone can't come back
-    private suspend fun removeFeedsWithoutPreset() {
-        val currentState = state.value
-        val browseFeedService = browseFeedService.forProfile(currentState.profileId ?: return)
-        currentState.feeds
-            .filter(currentState::hasLostPreset)
-            .forEach { val _ = browseFeedService.removeFeed(it.id) }
-    }
-
     // Named as recorded when entries of the source were last seen, as the library names a missing source
     private fun missingSources(state: State): ImmutableList<Source> {
         if (!state.sourcesLoaded) return persistentListOf()
@@ -314,12 +284,13 @@ class FeedsViewModel(
         /** Whether each source Add feed has shown has filters, as last read; a source not read yet is missing. */
         val sourceHasFilters: PersistentMap<Long, Boolean> = persistentMapOf(),
     ) {
-        /** Whether the feed can be shown: its source is on and its preset is there, or sources haven't loaded yet. */
+        /**
+         * Whether the feed can be shown: its source is on and its preset is there, or sources haven't loaded yet. A feed
+         * is kept while either is missing: a preset deleted here takes its feeds with it, and one that's missing may
+         * still be on its way, as the feeds and presets change apart, also when another device's arrive.
+         */
         fun isFeedValid(feed: SourceFeed): Boolean =
             !sourcesLoaded || (sourceFor(feed.sourceId) != null && presetFor(feed) != null)
-
-        /** Whether the feed's preset is gone, such as a deleted search, so the feed can't be shown again. */
-        fun hasLostPreset(feed: SourceFeed): Boolean = sourcesLoaded && presetFor(feed) == null
 
         /** What keeps the feed's source from showing it; null while the source is on or before sources load. */
         fun unavailableSource(feed: SourceFeed): UnavailableFeedSource? {

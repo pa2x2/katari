@@ -100,7 +100,7 @@ data object FeedsTab : Tab {
     private val reselectEvent = Channel<Unit>()
 
     // Kept until the screen has its feeds to pick from
-    private val feedRequests = Channel<String>(Channel.CONFLATED)
+    private val feedRequests = Channel<FeedRequest>(Channel.CONFLATED)
 
     /**
      * The feed the screen shows, or showed last before a screen opened over it, which the sidebar marks while Feeds is
@@ -111,7 +111,12 @@ data object FeedsTab : Tab {
 
     /** Has the screen show [feedId] once it's open, as picking it in the sidebar does. */
     internal fun requestFeed(feedId: String) {
-        feedRequests.trySend(feedId)
+        feedRequests.trySend(FeedRequest(feedId, added = false))
+    }
+
+    /** Has the screen show [feedId] once it's open, saying it was just added. */
+    internal fun showAddedFeed(feedId: String) {
+        feedRequests.trySend(FeedRequest(feedId, added = true))
     }
 
     override val options: TabOptions
@@ -143,7 +148,7 @@ data object FeedsTab : Tab {
 @Composable
 private fun Screen.FeedsScreen(
     reselectEvents: Flow<Unit>,
-    feedRequests: Flow<String>,
+    feedRequests: Flow<FeedRequest>,
     onShownFeedChange: (String?) -> Unit,
     contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse,
 ) {
@@ -167,10 +172,15 @@ private fun Screen.FeedsScreen(
         reselectEvents.collect { if (hasFeedList) feedListOpen = true }
     }
     LaunchedEffect(shownFeedId) { onShownFeedChange(shownFeedId) }
-    LaunchedEffect(state.sourcesLoaded) {
-        if (state.sourcesLoaded) feedRequests.collect(viewModel::selectFeed)
-    }
     val snackbarHostState = remember { SnackbarHostState() }
+    val feedAddedMessage = stringResource(MR.strings.browse_feed_added_message)
+    LaunchedEffect(state.sourcesLoaded) {
+        if (!state.sourcesLoaded) return@LaunchedEffect
+        feedRequests.collect { request ->
+            viewModel.selectFeed(request.feedId)
+            if (request.added) launch { snackbarHostState.showSnackbar(feedAddedMessage) }
+        }
+    }
     val chromeVisible = feedViewMode == FeedViewMode.Regular
     val syncAction = rememberBarSyncAction(HomeScreenTabs.Feeds, navigator)
     val actions = buildList {
@@ -240,6 +250,8 @@ private fun Screen.FeedsScreen(
         }
     }
 }
+
+private data class FeedRequest(val feedId: String, val added: Boolean)
 
 /** The refresh of the timeline the screen shows, which its app bar offers; null while no timeline is shown. */
 private data class FeedTimelineRefresh(val refreshing: Boolean, val refresh: () -> Unit)
@@ -563,7 +575,7 @@ private fun Screen.FeedsTabContent(
                 onSourceOpened = viewModel::checkSourceFilters,
                 onCreateFilteredFeed = { source ->
                     viewModel.closeDialog()
-                    navigator.push(CatalogScreen(source.id, listingQuery = null, openFilters = true))
+                    navigator.push(CatalogScreen(source.id, listingQuery = null, addsFeed = true))
                 },
                 onDismissRequest = viewModel::closeDialog,
             )

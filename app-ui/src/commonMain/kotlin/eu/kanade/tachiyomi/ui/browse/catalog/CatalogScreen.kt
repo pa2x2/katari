@@ -54,6 +54,7 @@ import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.FilterChanges
@@ -76,8 +77,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 data class CatalogScreen(
     val sourceId: Long,
     private val listingQuery: String?,
-    /** Opens the filter sheet right away, for building a preset to add as a feed. */
-    private val openFilters: Boolean = false,
+    /**
+     * Opened from Add feed for a filtered feed: the filter sheet opens right away, its button adds the feed, and the
+     * screen returns to Feeds showing it.
+     */
+    private val addsFeed: Boolean = false,
 ) : Screen(), AssistContentScreen, EntryGenreSearchOrigin {
 
     private var assistUrl: String? = null
@@ -98,7 +102,7 @@ data class CatalogScreen(
                 migrationEntryType = null,
                 initialFilterSnapshot = emptyList(),
                 initialPresetId = null,
-                openFilterSheetOnStart = openFilters,
+                openFilterSheetOnStart = addsFeed,
                 feedProfileId = null,
             )
         }
@@ -130,7 +134,18 @@ data class CatalogScreen(
         val sourcePreferencesDestination = remember { graph.sourcePreferencesDestination }
 
         val catalogList = viewModel.catalogPagerFlowFlow.collectAsLazyPagingItems()
-        CatalogScreenEventsEffect(viewModel, snackbarHostState)
+        CatalogScreenEventsEffect(
+            viewModel = viewModel,
+            snackbarHostState = snackbarHostState,
+            onFeedAdded = if (addsFeed) {
+                { feedId ->
+                    FeedsTab.showAddedFeed(feedId)
+                    navigator.pop()
+                }
+            } else {
+                null
+            },
+        )
         var presetPendingDeletion by rememberSaveable { mutableStateOf<String?>(null) }
         var filterFocusPath by remember { mutableStateOf<List<Int>?>(null) }
         var immersiveMode by rememberSaveable(sourceId) { mutableStateOf(false) }
@@ -232,9 +247,11 @@ data class CatalogScreen(
                                 navigator.push(BrowseLongPressActionsScreen(sourceId))
                             },
                             onSearch = viewModel::search,
-                            onSaveSearch = viewModel::showSaveSearchDialog.takeIf {
-                                feedsEnabled &&
-                                    state.searchCanBeSaved
+                            onSaveSearch = { viewModel.showSaveSearchDialog() }.takeIf {
+                                feedsEnabled && state.searchCanBeSaved
+                            },
+                            onAddSearchAsFeed = { viewModel.showSaveSearchDialog(addsFeed = true) }.takeIf {
+                                feedsEnabled && state.searchCanBeSaved
                             },
                             onEnterImmersive = if (immersiveAvailable) {
                                 { immersiveMode = true }
@@ -363,7 +380,7 @@ data class CatalogScreen(
                             onEdit = viewModel::showEditPresetDialog,
                             onDelete = { presetPendingDeletion = it },
                             canDelete = viewModel::canDeletePreset,
-                            onSaveAsNew = viewModel::showSavePresetDialog,
+                            onSaveAsNew = { viewModel.showSavePresetDialog() },
                             onUpdateCurrent = draftCustomPreset?.let { viewModel::showUpdateCurrentPresetDialog },
                         )
                     } else {
@@ -376,7 +393,15 @@ data class CatalogScreen(
                     draftQuery = state.draftSearchQuery,
                     queryIgnoresFilters = !viewModel.textSearchUsesFilters,
                     onEditPagedItem = viewModel::editPagedFilterItem,
-                    onFilter = viewModel::applyDraftFilters,
+                    onFilter = if (addsFeed) {
+                        {
+                            viewModel.showSavePresetDialog(addsFeed = true)
+                            false
+                        }
+                    } else {
+                        viewModel::applyDraftFilters
+                    },
+                    applyLabel = stringResource(if (addsFeed) MR.strings.browse_feed_add else MR.strings.action_apply),
                     repairIssues = state.repairIssues,
                     repairNeedsSave = state.repairNeedsSave,
                     onResolveIssue = viewModel::resolvePresetIssue,
@@ -392,14 +417,18 @@ data class CatalogScreen(
             }
             is CatalogViewModel.Dialog.SavePreset -> if (feedsEnabled) {
                 BrowseFeedNameDialog(
-                    title = when (dialog.mode) {
-                        CatalogViewModel.Dialog.SavePreset.Mode.Create,
-                        CatalogViewModel.Dialog.SavePreset.Mode.CreateFromSearch,
-                        -> MR.strings.browse_feed_save_preset
-                        CatalogViewModel.Dialog.SavePreset.Mode.EditMetadata -> MR.strings.action_edit
-                        CatalogViewModel.Dialog.SavePreset.Mode.UpdateFromCurrentState ->
-                            MR.strings.browse_feed_update_preset
+                    title = when {
+                        dialog.addsFeed -> MR.strings.browse_feed_add
+                        else -> when (dialog.mode) {
+                            CatalogViewModel.Dialog.SavePreset.Mode.Create,
+                            CatalogViewModel.Dialog.SavePreset.Mode.CreateFromSearch,
+                            -> MR.strings.browse_feed_save_preset
+                            CatalogViewModel.Dialog.SavePreset.Mode.EditMetadata -> MR.strings.action_edit
+                            CatalogViewModel.Dialog.SavePreset.Mode.UpdateFromCurrentState ->
+                                MR.strings.browse_feed_update_preset
+                        }
                     },
+                    confirmLabel = if (dialog.addsFeed) MR.strings.action_add else MR.strings.action_save,
                     initialValue = dialog.name,
                     initialChronological = dialog.chronological,
                     duplicateName = { name ->

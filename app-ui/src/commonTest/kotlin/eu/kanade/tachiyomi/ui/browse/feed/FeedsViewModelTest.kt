@@ -85,7 +85,7 @@ class FeedsViewModelTest {
     }
 
     @Test
-    fun `feeds of a turned-off or missing source are kept and only a lost preset is removed`() {
+    fun `feeds of a turned-off or missing source are left out of the feed list and say why`() {
         val enabled = source(id = 1L, name = "Enabled")
         val turnedOff = source(id = 2L, name = "Turned off")
         val state = FeedsViewModel.State(
@@ -95,15 +95,13 @@ class FeedsViewModelTest {
             feeds = persistentListOf(
                 SourceFeed(id = "off", sourceId = 2L, presetId = BUILTIN_POPULAR_PRESET_ID),
                 SourceFeed(id = "missing", sourceId = 3L, presetId = BUILTIN_LATEST_PRESET_ID),
-                SourceFeed(id = "deleted-search", sourceId = 1L, presetId = "gone"),
                 SourceFeed(id = "shown", sourceId = 1L, presetId = BUILTIN_POPULAR_PRESET_ID),
             ),
             sourcesLoaded = true,
         )
 
-        state.feeds.filter(state::hasLostPreset).map(SourceFeed::id) shouldBe listOf("deleted-search")
         state.enabledFeeds.map(SourceFeed::id) shouldBe listOf("shown")
-        state.feeds.map { state.unavailableSource(it)?.source?.id } shouldBe listOf(2L, 3L, null, null)
+        state.feeds.map { state.unavailableSource(it)?.source?.id } shouldBe listOf(2L, 3L, null)
     }
 }
 

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.BookmarkAdd
 import app.katari.icons.materialsymbols.rounded.Fullscreen
+import app.katari.icons.materialsymbols.rounded.Newsmode
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.platform.presentation.platformPresentation
@@ -26,6 +27,7 @@ internal fun CatalogToolbar(
     onLongPressActionsClick: () -> Unit,
     onSearch: (String) -> Unit,
     onSaveSearch: (() -> Unit)?,
+    onAddSearchAsFeed: (() -> Unit)?,
     onEnterImmersive: (() -> Unit)?,
     onRefresh: () -> Unit,
     refreshEnabled: Boolean,
@@ -57,6 +59,15 @@ internal fun CatalogToolbar(
                                 title = stringResource(MR.strings.browse_feed_save_search_as_preset),
                                 onClick = it,
                                 icon = MaterialSymbols.Rounded.BookmarkAdd,
+                            ),
+                        )
+                    }
+                    onAddSearchAsFeed?.let {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.browse_feed_add_search),
+                                onClick = it,
+                                icon = MaterialSymbols.Rounded.Newsmode,
                             ),
                         )
                     }
