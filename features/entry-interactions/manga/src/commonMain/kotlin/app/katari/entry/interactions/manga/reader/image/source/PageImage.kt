@@ -3,6 +3,7 @@ package app.katari.entry.interactions.manga.reader.image.source
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.PlatformBitmap
+import app.katari.core.image.animation.AnimatedImagePlayback
 import app.katari.core.image.decode.ImageRegionDecoder
 import app.katari.core.image.decode.detectImageType
 import app.katari.entry.interactions.manga.reader.image.enhancement.EnhancedPageSource
@@ -204,10 +205,7 @@ internal sealed interface PageImage : AutoCloseable {
 internal suspend fun openPageImage(bytes: ByteArray, cropBorders: Boolean, displayProfile: ByteArray?): PageImage? =
     withContext(Dispatchers.Default) {
         if (isAnimatedPage(bytes)) {
-            val decoder = ImageRegionDecoder.open(bytes.inputStream()) ?: return@withContext null
-            val size = IntSize(decoder.width, decoder.height)
-            decoder.close()
-            PageImage.Animated(bytes, size)
+            AnimatedImagePlayback(bytes).size()?.let { PageImage.Animated(bytes, it) }
         } else {
             openStillImage(bytes, cropBorders, displayProfile)
         }
