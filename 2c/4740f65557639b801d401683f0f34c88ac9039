@@ -1,0 +1,35 @@
+app-ui/src/commonMain/kotlin/eu/kanade/domain/source/interactor/GetEnabledCatalogSources.kt
+  s_8004e46f727673::t_8a653ebece8833 29-44,56,75-80,82-88
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_8004e46f727673::t_53acd100457ae9 573,576-577
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsViewModel.kt
+  s_8004e46f727673::t_eb630f778044d4 16-18,43,58-59,89,99-100,116,129,261-265,267-269,272,276-290,304-306,317-329,340-343,345,347,349,351,363,371,374,386
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/UnavailableFeedSource.kt
+  s_8004e46f727673::t_72410242e688d0 1-18
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/manage/ManageFeedsSheet.kt
+  s_8004e46f727673::t_ab388dcd3c4496 18-20,23,44,49,53,62-65,71-72,108-109,111,133-134,159-164,171-172,185-189,204-213,220-228
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8004e46f727673::t_b80a25b8ed104d 233,2747-2749
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/SettingsRow.kt
+  s_8004e46f727673::t_1eacb1556c09b8 131,136,325-326
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerProblem.kt
+  s_8004e46f727673::t_71e4db58bf305b 62
+app-ui/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsViewModelTest.kt
+  s_8004e46f727673::t_ebe64dd6059e0f 3-4,9,86-107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2c4740f65557639b801d401683f0f34c88ac9039",
+  "prompts": {},
+  "sessions": {
+    "s_8004e46f727673": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44a4f5a4-c9f7-4bfd-8b39-6f7120586177",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
