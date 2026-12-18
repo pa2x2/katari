@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -81,6 +82,9 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.lang.withIOContext
@@ -90,6 +94,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 data object FeedsTab : Tab {
 
+    private val reselectEvent = Channel<Unit>()
+
     override val options: TabOptions
         @Composable
         get() = TabOptions(
@@ -97,9 +103,13 @@ data object FeedsTab : Tab {
             title = stringResource(MR.strings.feeds),
         )
 
+    override suspend fun onReselect(navigator: Navigator) {
+        reselectEvent.send(Unit)
+    }
+
     @Composable
     override fun Content() {
-        FeedsScreen()
+        FeedsScreen(reselectEvents = reselectEvent.receiveAsFlow())
 
         val contentReadiness = LocalHomeContentReadiness.current
         LaunchedEffect(Unit) {
@@ -109,7 +119,10 @@ data object FeedsTab : Tab {
 }
 
 @Composable
-private fun Screen.FeedsScreen(contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse) {
+private fun Screen.FeedsScreen(
+    reselectEvents: Flow<Unit>,
+    contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse,
+) {
     val navigator = LocalNavigator.currentOrThrow
     val graph = LocalAppUiGraph.current
     val profileManager = remember { graph.profileManager }
@@ -122,6 +135,11 @@ private fun Screen.FeedsScreen(contentMode: SourceFeedContentMode = SourceFeedCo
     // opened from the immersive feed returns to it.
     var feedViewMode by rememberSaveable { mutableStateOf(FeedViewMode.Regular) }
     var timelineRefresh by remember { mutableStateOf<FeedTimelineRefresh?>(null) }
+    var feedListOpen by remember { mutableStateOf(false) }
+    val hasActiveFeed by rememberUpdatedState(viewModel.activeFeed() != null)
+    LaunchedEffect(reselectEvents) {
+        reselectEvents.collect { if (hasActiveFeed) feedListOpen = true }
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     val chromeVisible = feedViewMode == FeedViewMode.Regular
     val syncAction = rememberBarSyncAction(HomeScreenTabs.Feeds, navigator)
@@ -186,6 +204,8 @@ private fun Screen.FeedsScreen(contentMode: SourceFeedContentMode = SourceFeedCo
                 feedViewMode = feedViewMode,
                 onFeedViewModeChange = { feedViewMode = it },
                 onTimelineRefreshChange = { timelineRefresh = it },
+                feedListOpen = feedListOpen,
+                onFeedListOpenChange = { feedListOpen = it },
             )
         }
     }
@@ -211,6 +231,8 @@ private fun Screen.FeedsTabContent(
     feedViewMode: FeedViewMode,
     onFeedViewModeChange: (FeedViewMode) -> Unit,
     onTimelineRefreshChange: (FeedTimelineRefresh?) -> Unit,
+    feedListOpen: Boolean,
+    onFeedListOpenChange: (Boolean) -> Unit,
 ) {
     if (!state.sourcesLoaded) {
         LoadingScreen()
@@ -269,7 +291,6 @@ private fun Screen.FeedsTabContent(
         val layoutPreferences = remember(activeProfileId) { graph.profileSourcePreferences.forProfile(activeProfileId) }
         val layout by collectSourceLayout(layoutPreferences, activeFeed.sourceId)
         val sizing = rememberSourceCoverSizing(layoutPreferences, activeFeed.sourceId, layout)
-        var showFeedPicker by remember(activeFeed.id) { mutableStateOf(false) }
         val feedPickerAnchor = rememberPopoverAnchor()
         var jumpToNewestRequest by remember(activeFeed.id) { mutableIntStateOf(0) }
 
@@ -341,7 +362,7 @@ private fun Screen.FeedsTabContent(
                                 snackbarHostState = snackbarHostState,
                                 activeSource = activeSource,
                                 feedLabel = rememberFeedLabel(activeFeed, activeSource, activePreset),
-                                onShowFeedPicker = { showFeedPicker = true },
+                                onShowFeedPicker = { onFeedListOpenChange(true) },
                                 feedPickerAnchor = feedPickerAnchor,
                                 onExitImmersive = { onFeedViewModeChange(FeedViewMode.Regular) },
                                 onEntryClick = { navigator.push(EntryScreen(it.id, fromSource = true)) },
@@ -358,6 +379,8 @@ private fun Screen.FeedsTabContent(
                                 FeedNavigationBar(
                                     feeds = enabledFeeds,
                                     selectedFeed = activeFeed,
+                                    feedListOpen = feedListOpen,
+                                    onFeedListOpenChange = onFeedListOpenChange,
                                     displayMode = layout.displayMode,
                                     displaySettings = {
                                         SourceCoverLayoutSettings(
@@ -455,7 +478,7 @@ private fun Screen.FeedsTabContent(
                     }
                 }
 
-                if (showFeedPicker && feedViewMode == FeedViewMode.Immersive) {
+                if (feedListOpen && feedViewMode == FeedViewMode.Immersive) {
                     FeedPickerPopover(
                         anchor = feedPickerAnchor,
                         feeds = enabledFeeds,
@@ -465,26 +488,26 @@ private fun Screen.FeedsTabContent(
                         canJumpToNewest = timelineState.itemRefs.isNotEmpty() &&
                             timelineModel.savedAnchorSnapshot().resolvedItem() != timelineState.itemRefs.firstOrNull(),
                         onSelect = { feedId ->
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             viewModel.selectFeed(feedId)
                         },
                         onRefresh = {
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             timelineModel.refresh()
                         },
                         onJumpToNewest = {
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             jumpToNewestRequest++
                         },
                         onAddFeed = {
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             viewModel.showCreateDialog()
                         },
                         onManageFeeds = {
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             viewModel.showManageDialog()
                         },
-                        onDismissRequest = { showFeedPicker = false },
+                        onDismissRequest = { onFeedListOpenChange(false) },
                     )
                 }
 

@@ -1,10 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.feed.switcher
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.coverlayout.CoverLayoutButton
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -24,6 +20,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun FeedNavigationBar(
     feeds: List<SourceFeed>,
     selectedFeed: SourceFeed,
+    feedListOpen: Boolean,
+    onFeedListOpenChange: (Boolean) -> Unit,
     displayMode: LibraryDisplayMode,
     displaySettings: @Composable () -> Unit,
     sourceFor: (Long) -> Source?,
@@ -36,27 +34,25 @@ internal fun FeedNavigationBar(
     onManageFeeds: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var menuExpanded by remember { mutableStateOf(false) }
-
     FloatingToolbar(modifier = modifier) {
         FeedSwitcher(
             feeds = feeds,
             selectedFeed = selectedFeed,
             sourceFor = sourceFor,
             presetFor = presetFor,
-            expanded = menuExpanded,
-            onExpandedChange = { menuExpanded = it },
+            expanded = feedListOpen,
+            onExpandedChange = onFeedListOpenChange,
             onFeedSelect = {
-                menuExpanded = false
+                onFeedListOpenChange(false)
                 onFeedSelect(it)
             },
             onRenameFeed = onRenameFeed,
             onAddFeed = {
-                menuExpanded = false
+                onFeedListOpenChange(false)
                 onAddFeed()
             },
             onManageFeeds = {
-                menuExpanded = false
+                onFeedListOpenChange(false)
                 onManageFeeds()
             },
             modifier = Modifier.weight(1f),
