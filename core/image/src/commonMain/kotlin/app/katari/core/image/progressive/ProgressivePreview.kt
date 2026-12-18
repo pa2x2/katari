@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.ImageBitmap
 import app.katari.core.image.PlatformBitmap
+import app.katari.core.image.animation.AnimationVisibility
 import app.katari.core.image.asImageBitmap
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -20,16 +21,19 @@ import kotlinx.coroutines.flow.first
  */
 class ProgressivePreview(val image: ImageBitmap?, val keepsAnimation: Boolean)
 
-/** What [state] has decoded so far, with a finished animation played through its frames. */
+/** What [state] has decoded so far, with a finished animation played through its frames while [visibility] plays. */
 @Composable
-fun rememberProgressivePreview(state: ProgressiveImageState?): ProgressivePreview {
-    val bitmap = rememberProgressiveEntryPreviewBitmap(state)
+fun rememberProgressivePreview(state: ProgressiveImageState?, visibility: AnimationVisibility): ProgressivePreview {
+    val bitmap = rememberProgressiveEntryPreviewBitmap(state, visibility)
     val keepsAnimation = state?.animation?.let { it.isComplete && it.isReplayable } == true
     return ProgressivePreview(image = bitmap?.asImageBitmap(), keepsAnimation = keepsAnimation)
 }
 
 @Composable
-private fun rememberProgressiveEntryPreviewBitmap(state: ProgressiveImageState?): PlatformBitmap? {
+private fun rememberProgressiveEntryPreviewBitmap(
+    state: ProgressiveImageState?,
+    visibility: AnimationVisibility,
+): PlatformBitmap? {
     val animation = state?.animation
     val still = (state?.visual as? ProgressiveImageVisual.Still)?.bitmap
     val latestFrame = (state?.visual as? ProgressiveImageVisual.AnimationFrame)?.bitmap
@@ -45,7 +49,8 @@ private fun rememberProgressiveEntryPreviewBitmap(state: ProgressiveImageState?)
         while (true) {
             val current = latestAnimation ?: return@LaunchedEffect
             val frame = current.frames.getOrNull(framePosition) ?: return@LaunchedEffect
-            delay(frame.frame.durationMillis.coerceAtLeast(MINIMUM_FRAME_DURATION_MILLIS))
+            delay(frame.frame.shownMillis)
+            visibility.awaitPlaying()
 
             var available = latestAnimation ?: return@LaunchedEffect
             if (framePosition >= available.frames.lastIndex && !available.isComplete) {
@@ -72,5 +77,3 @@ private fun rememberProgressiveEntryPreviewBitmap(state: ProgressiveImageState?)
 
     return animation?.frames?.getOrNull(framePosition)?.bitmap ?: latestFrame ?: still
 }
-
-private const val MINIMUM_FRAME_DURATION_MILLIS = 10L

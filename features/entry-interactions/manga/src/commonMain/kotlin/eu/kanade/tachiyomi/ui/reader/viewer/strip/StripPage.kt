@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import app.katari.core.image.animation.animationVisibility
+import app.katari.core.image.animation.rememberAnimationVisibility
 import app.katari.core.image.progressive.rememberProgressivePreview
 import app.katari.entry.interactions.manga.reader.image.animation.AnimatedPageImage
 import app.katari.entry.interactions.manga.reader.image.layout.PageBitmap
@@ -62,7 +64,8 @@ internal fun StripPage(
     val content = contentState.content
 
     val progressive by page.progressiveImageState.collectAsState(null)
-    val preview = rememberProgressivePreview(progressive)
+    val animationVisibility = rememberAnimationVisibility()
+    val preview = rememberProgressivePreview(progressive, animationVisibility)
     val shown = content as? PageContent.Shown
     LaunchedEffect(shown) { if (shown != null) page.releaseProgressivePreviewAfterFinalImageReady() }
     val previewImage = preview.image?.takeIf { shown == null || preview.keepsAnimation }
@@ -90,7 +93,7 @@ internal fun StripPage(
     }
 
     val density = LocalDensity.current
-    Box(modifier.height(with(density) { height.toDp() })) {
+    Box(modifier.height(with(density) { height.toDp() }).animationVisibility(animationVisibility)) {
         when {
             previewImage != null && previewSize != null && previewLayout != null ->
                 PageBitmap(previewImage, previewSize, previewLayout, Modifier.fillMaxSize())
@@ -122,6 +125,7 @@ internal fun StripPage(
                     image = image,
                     layout = shown.layout,
                     displayProfile = DisplayProfile.bytes,
+                    visibility = animationVisibility,
                     onFailed = contentState::fail,
                     modifier = Modifier.fillMaxSize(),
                 )

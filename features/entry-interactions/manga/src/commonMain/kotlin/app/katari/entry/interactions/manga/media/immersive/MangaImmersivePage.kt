@@ -19,6 +19,8 @@ import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
+import app.katari.core.image.animation.animationVisibility
+import app.katari.core.image.animation.rememberAnimationVisibility
 import app.katari.core.image.progressive.rememberProgressivePreview
 import app.katari.entry.interactions.manga.reader.image.animation.AnimatedPageImage
 import app.katari.entry.interactions.manga.reader.image.layout.PageBitmap
@@ -70,7 +72,8 @@ internal fun MangaImmersivePage(
     val content = contentState.content
 
     val progressive by page.progressiveImageState.collectAsState(null)
-    val preview = rememberProgressivePreview(progressive)
+    val animationVisibility = rememberAnimationVisibility()
+    val preview = rememberProgressivePreview(progressive, animationVisibility)
     val shown = content as? PageContent.Shown
     LaunchedEffect(shown) { if (shown != null) page.releaseProgressivePreviewAfterFinalImageReady() }
     val previewImage = preview.image?.takeIf { shown == null || preview.keepsAnimation }
@@ -97,6 +100,7 @@ internal fun MangaImmersivePage(
     Box(
         modifier = modifier
             .onSizeChanged { slotSize = it }
+            .animationVisibility(animationVisibility)
             .pointerInput(zoom) {
                 awaitPointerEventScope {
                     while (true) {
@@ -141,6 +145,7 @@ internal fun MangaImmersivePage(
                         image = image,
                         layout = shown.layout,
                         displayProfile = DisplayProfile.bytes,
+                        visibility = animationVisibility,
                         onFailed = contentState::fail,
                     )
                 }

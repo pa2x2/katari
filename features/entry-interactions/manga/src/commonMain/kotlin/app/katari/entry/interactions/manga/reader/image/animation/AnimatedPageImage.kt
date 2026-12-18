@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import app.katari.core.image.animation.AnimatedImagePlayback
+import app.katari.core.image.animation.AnimationVisibility
 import app.katari.core.image.asImageBitmap
 import app.katari.core.image.progressive.ProgressiveImageDecodeOptions
 import app.katari.entry.interactions.manga.reader.image.layout.PageBitmap
@@ -17,14 +18,15 @@ import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
 
 /**
- * Plays an animated page [image] in [layout], stretched over the composable's size, from its first frame on. Calls
- * [onFailed] when the image holds no frame the decoder can show.
+ * Plays an animated page [image] in [layout], stretched over the composable's size, from its first frame on while
+ * [visibility] plays. Calls [onFailed] when the image holds no frame the decoder can show.
  */
 @Composable
 internal fun AnimatedPageImage(
     image: PageImage.Animated,
     layout: PageImageLayout,
     displayProfile: ByteArray?,
+    visibility: AnimationVisibility,
     onFailed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -35,7 +37,7 @@ internal fun AnimatedPageImage(
             bytes = image.bytes,
             options = ProgressiveImageDecodeOptions(displayProfile = displayProfile),
         )
-        val played = playback.play { frame = it.asImageBitmap() }
+        val played = playback.play(visibility) { frame = it.asImageBitmap() }
         if (!played) currentOnFailed()
     }
     frame?.let { PageBitmap(it, image.size, layout, modifier) }

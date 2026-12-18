@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
+import app.katari.core.image.animation.animationVisibility
+import app.katari.core.image.animation.rememberAnimationVisibility
 import app.katari.core.image.progressive.ProgressiveImageState
 import app.katari.core.image.progressive.rememberProgressivePreview
 import app.katari.entry.interactions.media.EntryPreviewPage
@@ -121,14 +123,16 @@ private fun EntryPreviewTile(
         previewPage.page.progressiveImageState ?: flowOf<ProgressiveImageState?>(null)
     }
     val progressiveImage by progressiveImageFlow.collectAsState(initial = null)
-    val progressivePreview = rememberProgressivePreview(progressiveImage)
+    val animationVisibility = rememberAnimationVisibility()
+    val progressivePreview = rememberProgressivePreview(progressiveImage, animationVisibility)
     val progressiveBitmap = progressivePreview.image
     val keepProgressiveAnimation = progressivePreview.keepsAnimation
 
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(PREVIEW_PAGE_RATIO),
+            .aspectRatio(PREVIEW_PAGE_RATIO)
+            .animationVisibility(animationVisibility),
         style = CardStyle.Outlined,
         onClick = if (onPageClick != null && previewPage.page.isOpenable(chapterId)) {
             {
