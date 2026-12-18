@@ -23,6 +23,8 @@ internal class FeedPositionElsewhere(
      */
     private val reach: suspend (FeedItemKey, Int?) -> FeedItemRef?,
     private val moveTo: (FeedItemRef) -> Unit,
+    /** The place another device moved to wasn't reached. */
+    private val notFound: () -> Unit,
 ) {
     // The items this device saved as the position lately: a saved position read back after a newer one was saved is
     // still its own.
@@ -68,9 +70,14 @@ internal class FeedPositionElsewhere(
     fun readerMoved(): Boolean {
         val moved = movedAt
         if (moved != null && !use.usedSince(moved)) return false
+        readerChose()
+        return true
+    }
+
+    /** The reader picked where the feed is, as by undoing a move another device made; their next moves are theirs. */
+    fun readerChose() {
         movedAt = null
         following?.cancel()
-        return true
     }
 
     /** This device saves [item] as the position. */
@@ -86,7 +93,7 @@ internal class FeedPositionElsewhere(
         following?.cancel()
         following = scope.launch {
             if (waitForIdle) use.awaitIdle()
-            val item = reach(key, index) ?: return@launch
+            val item = reach(key, index) ?: return@launch notFound()
             movedAt = use.now()
             moveTo(item)
         }

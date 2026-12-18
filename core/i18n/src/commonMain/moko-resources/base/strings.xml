@@ -2697,6 +2697,8 @@
     <string name="browse_feed_gap_load">Load more</string>
     <string name="browse_feed_seen_before">Seen before</string>
     <string name="browse_feed_catching_up">Going to where you were on another device…</string>
+    <string name="browse_feed_moved_elsewhere">Moved to where you were on another device</string>
+    <string name="browse_feed_place_elsewhere_not_found">Couldn\'t find where you were on another device</string>
     <string name="browse_feed_preset_exists">A preset with this name already exists</string>
     <string name="browse_filter_presets">Filter presets</string>
     <string name="browse_filter_available">Available</string>

@@ -469,14 +469,7 @@ private fun Screen.FeedsTabContent(
                     )
                 }
                 DisposableEffect(timelineModel) { onDispose { onShownFeedActionsChange(null) } }
-                val noNewItemsMessage = stringResource(MR.strings.browse_feed_no_new_items)
-                LaunchedEffect(timelineModel) {
-                    timelineModel.events.collect { event ->
-                        when (event) {
-                            FeedViewModel.Event.NoNewItems -> snackbarHostState.showSnackbar(noNewItemsMessage)
-                        }
-                    }
-                }
+                FeedTimelineMessages(timelineModel, snackbarHostState)
                 val immersiveModel = metroViewModel<EntryImmersiveViewModel>(
                     key = "feed-immersive-$activeProfileId-${activeFeed.id}",
                 )

@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -69,14 +68,16 @@ class FeedViewModel<T : Any>(
     @Volatile
     private var lastPersistedTimeline: SourceFeedTimeline? = null
 
-    // Positions are written one at a time, the latest first when the reader scrolls faster than they are written.
-    private val positionWrites = MutableStateFlow<SourceFeedAnchor?>(null)
+    // Positions are written one at a time, the latest first when the reader scrolls faster than they are written. A
+    // channel, not a state: going back to the place saved last, after another device moved the feed, is written again.
+    private val positionWrites = Channel<SourceFeedAnchor>(Channel.CONFLATED)
 
     private val positionElsewhere = FeedPositionElsewhere(
         scope = viewModelScope + workerDispatcher,
         use = use,
         reach = { key, index -> loadLock.withLock { loadUntilReached(key, index) } },
-        moveTo = ::moveTo,
+        moveTo = ::moveToPlaceElsewhere,
+        notFound = { _events.trySend(Event.PlaceElsewhereNotFound) },
     )
 
     private val itemStore = ObservedItemStore(
@@ -113,7 +114,7 @@ class FeedViewModel<T : Any>(
                 browseFeedService.feedState(feedId).collect(::onStoredState)
             }
             launch {
-                positionWrites.filterNotNull().collect { anchor ->
+                positionWrites.receiveAsFlow().collect { anchor ->
                     val item = anchor.resolvedItem()
                     val index = state.value.itemRefs.indexOf(item).takeIf { it >= 0 }
                     browseFeedService.savePosition(feedId, item, index, anchor.scrollOffset)
@@ -447,7 +448,7 @@ class FeedViewModel<T : Any>(
 
     private fun savePosition(anchor: SourceFeedAnchor) {
         positionElsewhere.saving(anchor.resolvedItem())
-        positionWrites.value = anchor
+        positionWrites.trySend(anchor)
     }
 
     /**
@@ -462,12 +463,30 @@ class FeedViewModel<T : Any>(
         positionElsewhere.stored(stored)
     }
 
-    private fun moveTo(item: FeedItemRef) {
-        currentSavedAnchor = SourceFeedAnchor.fromItem(item, scrollOffset = 0)
+    private fun moveToPlaceElsewhere(item: FeedItemRef) {
+        // What the feed showed here, even while it opened, unless that was the place itself
+        val previous = currentSavedAnchor.takeIf {
+            val previousItem = it.resolvedItem()
+            previousItem != null && previousItem != item && previousItem in state.value.itemRefs
+        }
+        moveTo(SourceFeedAnchor.fromItem(item, scrollOffset = 0))
+        _events.trySend(Event.MovedToPlaceElsewhere(previous))
+    }
+
+    /** Takes the reader back to [anchor], where they were before another device moved the feed, and keeps it. */
+    fun returnTo(anchor: SourceFeedAnchor) {
+        positionElsewhere.readerChose()
+        moveTo(anchor)
+        savePosition(anchor)
+    }
+
+    private fun moveTo(anchor: SourceFeedAnchor) {
+        val item = anchor.resolvedItem() ?: return
+        currentSavedAnchor = anchor
         state.update {
             it.copy(
-                savedAnchor = currentSavedAnchor,
-                positionRequest = PositionRequest(item, (it.positionRequest?.id ?: 0) + 1),
+                savedAnchor = anchor,
+                positionRequest = PositionRequest(item, anchor.scrollOffset, (it.positionRequest?.id ?: 0) + 1),
             )
         }
     }
@@ -555,11 +574,20 @@ class FeedViewModel<T : Any>(
     sealed interface Event {
         /** A refresh the person asked for brought no items the feed didn't already show. */
         data object NoNewItems : Event
+
+        /**
+         * The feed went to where the reader was on another device; [previous] is what it showed here before, null when
+         * that was the same place.
+         */
+        data class MovedToPlaceElsewhere(val previous: SourceFeedAnchor?) : Event
+
+        /** Where the reader was on another device isn't in the feed, as far as it was loaded to look. */
+        data object PlaceElsewhereNotFound : Event
     }
 
-    /** A move to [item]; [id] tells two moves to the same item apart. */
+    /** A move to [item], [scrollOffset] as the feed's anchors keep it; [id] tells two moves to the same item apart. */
     @Immutable
-    data class PositionRequest(val item: FeedItemRef, val id: Int)
+    data class PositionRequest(val item: FeedItemRef, val scrollOffset: Int, val id: Int)
 
     /** The gap below [after] is loading; [pagesLoaded] of at most [CATCH_UP_PAGE_LIMIT] pages are in. */
     @Immutable

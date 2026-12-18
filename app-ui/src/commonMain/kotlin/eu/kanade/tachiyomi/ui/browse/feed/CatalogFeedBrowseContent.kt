@@ -124,8 +124,8 @@ fun CatalogFeedBrowseContent(
         val index = rows.indexOfFirst { it is FeedRow.Item && it.ref == request.item }
         if (index < 0) return@LaunchedEffect
         when (displayMode) {
-            LibraryDisplayMode.List -> listState.scrollToItem(index)
-            else -> gridState.scrollToItem(index)
+            LibraryDisplayMode.List -> listState.scrollToItem(index, request.scrollOffset)
+            else -> gridState.scrollToItem(index, request.scrollOffset)
         }
         viewModel.positionShown(request)
     }
