@@ -21,6 +21,9 @@ interface FeedStateRepository {
 
     suspend fun select(profileId: Long, feedId: String, at: Long)
 
+    /** Marks [key] as [SourceFeedState.positionMissed], if the feed's position is still there. */
+    suspend fun markPositionMissed(profileId: Long, feedId: String, key: FeedItemKey)
+
     /** Forgets where the person was in the feed, which now lists something else; when it was picked stays. */
     suspend fun clearPlace(profileId: Long, feedId: String)
 

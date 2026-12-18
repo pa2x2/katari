@@ -175,4 +175,54 @@ class FeedPositionElsewhereTest {
                 viewModels.clear()
             }
         }
+
+    @Test
+    fun `a position the feed doesn't list is looked for until it is, once, and a failed page isn't that`() =
+        feedTest { viewModels ->
+            val feedStates = FakeFeedStateRepository()
+            val browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson), feedStates)
+            feedStates.moveElsewhere(TEST_PROFILE_ID, TEST_FEED_ID, FeedItemRef(999L, EntryType.MANGA), index = 2)
+            var offline = true
+            val pagingSource = RecordingPagingSource(
+                pages = (0L..15L).associate { key ->
+                    (if (key == 0L) null else key) to
+                        pageResult((key * 3 + 1..key * 3 + 3).map(::manga), nextKey = key + 1)
+                },
+                beforeLoad = { key -> if (offline && key != null) throw RateLimitedException() },
+            )
+            fun open() = viewModels.fakeFeedViewModel(
+                feedId = TEST_FEED_ID,
+                browseFeedService = browseFeedService,
+                workerDispatcher = Dispatchers.Main,
+                itemsById = (1L..48L).associateWith(::manga),
+                pagingSourceFactory = { pagingSource },
+            )
+
+            try {
+                // Each open stays at the top of the feed, as there is nowhere to move to
+                open().run {
+                    advanceUntilIdle()
+                    state.value.positionRequest shouldBe null
+                }
+                browseFeedService.feedStateSnapshot(TEST_FEED_ID).positionMissed shouldBe false
+                viewModels.clear()
+
+                offline = false
+                open().run {
+                    advanceUntilIdle()
+                    state.value.positionRequest shouldBe null
+                }
+                browseFeedService.feedStateSnapshot(TEST_FEED_ID).positionMissed shouldBe true
+                viewModels.clear()
+
+                pagingSource.loadKeys.clear()
+                open().run {
+                    advanceUntilIdle()
+                    state.value.positionRequest shouldBe null
+                }
+                pagingSource.loadKeys.filterNotNull() shouldBe emptyList()
+            } finally {
+                viewModels.clear()
+            }
+        }
 }

@@ -12,7 +12,7 @@ data class FeedStateItem(val key: FeedItemKey, val ref: FeedItemRef?)
 
 /**
  * Where the person is in one feed, as sync carries it between their devices: the item at the top of the screen, the
- * "seen before" line, and when the feed was last picked. [scrollOffset] is this device's own.
+ * "seen before" line, and when the feed was last picked. [scrollOffset] and [positionMissed] are this device's own.
  */
 data class SourceFeedState(
     val position: FeedStateItem? = null,
@@ -27,6 +27,8 @@ data class SourceFeedState(
     val seenThrough: FeedStateItem? = null,
     /** Epoch milliseconds the feed was last picked, on any device; null if it never was. */
     val selectedAt: Long? = null,
+    /** This device loaded the feed as deep as [position] could be and didn't find it, so it doesn't look again. */
+    val positionMissed: Boolean = false,
 ) {
     /** The line this device can draw; null while its item isn't loaded here. */
     val newItems: SourceFeedNewItems?

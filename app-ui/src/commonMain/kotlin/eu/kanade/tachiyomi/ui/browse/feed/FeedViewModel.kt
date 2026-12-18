@@ -78,6 +78,7 @@ class FeedViewModel<T : Any>(
         reach = { key, index -> loadLock.withLock { loadUntilReached(key, index) } },
         moveTo = ::moveToPlaceElsewhere,
         notFound = { _events.trySend(Event.PlaceElsewhereNotFound) },
+        missed = { browseFeedService.markPositionMissed(feedId, it) },
     )
 
     private val itemStore = ObservedItemStore(
@@ -495,42 +496,43 @@ class FeedViewModel<T : Any>(
      * The item [key] once the timeline holds it: as it is, after a refresh of a chronological feed, which catches up
      * with the items already here, after filling the gaps such a refresh leaves, or after more of the feed's pages.
      * Those go on [REACH_PAGES_PAST] pages past [index], how many items the device that moved there had above it,
-     * before the item counts as gone from the listing. Null if none did, or a page failed to load.
+     * before the item counts as gone from the listing.
      */
-    private suspend fun loadUntilReached(key: FeedItemKey, index: Int?): FeedItemRef? {
+    private suspend fun loadUntilReached(key: FeedItemKey, index: Int?): FeedReach {
         suspend fun reached(): FeedItemRef? {
             val position = browseFeedService.feedStateSnapshot(feedId).position?.takeIf { it.key == key }
             return position?.ref?.takeIf { it in state.value.itemRefs }
         }
 
-        reached()?.let { return it }
+        reached()?.let { return FeedReach.Reached(it) }
         state.update { it.copy(catchingUp = true) }
         try {
             val wasEmpty = state.value.itemRefs.isEmpty()
             if (chronological || wasEmpty) {
                 refreshInternal(reportsNothingNew = false)
+                if (state.value.error != null) return FeedReach.Failed
                 // New items arrive above the ones already here, which stay below the place
-                reached()?.let { return if (wasEmpty) withPageBelow(it) else it }
+                reached()?.let { return FeedReach.Reached(if (wasEmpty) withPageBelow(it) else it) }
             }
             // A refresh that found more new items than it loads leaves a gap above the older ones, and the other device
             // may have gone up into it. A gap ends where it meets items already here, so filling it stops by itself.
             while (true) {
                 val gap = state.value.gaps.firstOrNull() ?: break
                 loadGapInternal(gap, pagesLoaded = 0, pagingSource = null)
-                reached()?.let { return it }
-                if (state.value.gapError != null || state.value.gaps.firstOrNull() == gap) return null
+                reached()?.let { return FeedReach.Reached(it) }
+                if (state.value.gapError != null || state.value.gaps.firstOrNull() == gap) return FeedReach.Failed
             }
             var pagesPast = 0
             while (pagesPast < REACH_PAGES_PAST && state.value.nextPageKey != null) {
                 val loadedBefore = state.value.itemRefs.size
                 appendInternal()
-                reached()?.let { return withPageBelow(it) }
-                if (state.value.appendError != null) return null
+                reached()?.let { return FeedReach.Reached(withPageBelow(it)) }
+                if (state.value.appendError != null) return FeedReach.Failed
                 val loaded = state.value.itemRefs.size
                 // A page that brings nothing new counts too, so a listing that repeats itself can't keep it loading.
                 if (loaded == loadedBefore || loaded > (index ?: 0)) pagesPast++
             }
-            return null
+            return FeedReach.Gone
         } finally {
             state.update { it.copy(catchingUp = false) }
         }

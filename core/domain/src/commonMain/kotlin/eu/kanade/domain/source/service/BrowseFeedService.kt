@@ -1,5 +1,6 @@
 package eu.kanade.domain.source.service
 
+import eu.kanade.domain.source.feed.FeedItemKey
 import eu.kanade.domain.source.feed.FeedStateRepository
 import eu.kanade.domain.source.feed.SourceFeedState
 import eu.kanade.domain.source.model.FeedItemRef
@@ -240,6 +241,10 @@ class BrowseFeedService(
      */
     suspend fun savePosition(feedId: String, item: FeedItemRef?, index: Int?, scrollOffset: Int) {
         feedStates.savePosition(profileId(), feedId, item, index, scrollOffset)
+    }
+
+    suspend fun markPositionMissed(feedId: String, key: FeedItemKey) {
+        feedStates.markPositionMissed(profileId(), feedId, key)
     }
 
     private fun sourceOf(feedId: String): Long? = preferences.savedFeeds.get().firstOrNull { it.id == feedId }?.sourceId
