@@ -1,0 +1,39 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/BrowseFeedDialogs.kt
+  s_8004e46f727673::t_8344eb7eea8ef9 27,43
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogScreen.kt
+  s_8004e46f727673::t_90d1f22485321e 57,80-84,105,137-148,250-254,383,396-404,420-429,431
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogScreenEvents.kt
+  s_8004e46f727673::t_ad4fa7e8cf51e0 5-6,15-18,23,28-29,48-55
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogToolbar.kt
+  s_8004e46f727673::t_edac4d837c5fbf 7,30,65-73
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogViewModel.kt
+  s_8004e46f727673::t_ab90f2efca0b2f 686-689,694-696,701-705,713,828,844-847,871,875,879,894-897,906-909,957-958,969-970
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_8004e46f727673::t_9acbb449c47ad2 103,114-119,151,175-176,178-182,254-255,578
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsViewModel.kt
+  s_8004e46f727673::t_4b23dcf6f9ec6d 148,287-291
+app-ui/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsViewModelTest.kt
+  s_8004e46f727673::t_f155d693842573 88,104
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/service/BrowseFeedService.kt
+  s_8004e46f727673::t_76a11411e21b63 17,109-128,130-132
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8004e46f727673::t_33588d7c571415 2669-2670,2674
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/browse/SourceFilterDialog.kt
+  s_8004e46f727673::t_64b91187cd4883 46-47,66,68,230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "adceb5e7e2302036ae53ffc3a614a29e63d7fdc1",
+  "prompts": {},
+  "sessions": {
+    "s_8004e46f727673": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44a4f5a4-c9f7-4bfd-8b39-6f7120586177",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
