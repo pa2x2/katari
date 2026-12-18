@@ -7,6 +7,7 @@ import app.katari.core.image.animation.AnimatedImagePlayback
 import app.katari.core.image.decode.ImageRegionDecoder
 import app.katari.core.image.decode.detectImageType
 import app.katari.entry.interactions.manga.reader.image.enhancement.EnhancedPageSource
+import app.katari.entry.interactions.manga.reader.image.memory.releaseInBackground
 import app.katari.model.image.ImageContentKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -145,12 +146,17 @@ internal sealed interface PageImage : AutoCloseable {
             }
         }
 
+        // The decoder keeps native buffers from its decodes, large once it decoded the whole page, so it is freed away
+        // from the thread that closes the image last, mostly the main one
         private fun release() {
             users--
             if (users == 0) {
                 hashing.cancel()
-                decoder.close()
-                enhanced?.close()
+                val shownEnhanced = enhanced
+                releaseInBackground {
+                    decoder.close()
+                    shownEnhanced?.close()
+                }
             }
         }
 

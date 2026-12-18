@@ -21,6 +21,8 @@ actual fun PlatformBitmap.argbPixels(): IntArray =
 
 actual fun PlatformBitmap.release() = recycle()
 
+actual fun PlatformBitmap.startUpload() = prepareToDraw()
+
 actual fun PlatformBitmap.asImageBitmap(): ImageBitmap = asComposeImageBitmap()
 
 actual fun PlatformBitmap.copyRegion(region: IntRect): PlatformBitmap {

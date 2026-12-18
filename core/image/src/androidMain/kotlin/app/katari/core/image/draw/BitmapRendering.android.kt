@@ -23,13 +23,13 @@ actual fun drawBitmap(width: Int, height: Int, draw: DrawScope.() -> Unit): Plat
     try {
         val size = Size(width.toFloat(), height.toFloat())
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(android.graphics.Canvas(bitmap)), size, draw)
-    } catch (e: Throwable) {
+        // The render thread uploads every mutable bitmap a frame records and keeps it on the GPU, on screen or not, so
+        // a page drawn as many such bitmaps outgrows the GPU cache and is uploaded again frame after frame. An
+        // immutable one is uploaded only once drawn on screen, and the cache may drop it again.
+        return checkNotNull(bitmap.copy(Bitmap.Config.ARGB_8888, false)) { "Drawn pixels uncopyable" }
+    } finally {
         bitmap.recycle()
-        throw e
     }
-    // Starts uploading it to the GPU on the render thread, before it is first drawn
-    bitmap.prepareToDraw()
-    return bitmap
 }
 
 // Drawn by the app's render thread on the GPU into a buffer the bitmap then wraps, so its pixels are never copied

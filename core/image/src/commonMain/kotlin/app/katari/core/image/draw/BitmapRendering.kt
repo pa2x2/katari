@@ -13,7 +13,7 @@ expect fun renderBitmap(width: Int, height: Int, effect: RenderEffect?, draw: Dr
 
 /**
  * Draws [draw] into a new bitmap of [width] by [height] pixels on the calling thread, on the CPU. One unit of the draw
- * scope is a pixel of the bitmap. The bitmap is not drawn into again. For a draw that needs no shader, where waiting for
+ * scope is a pixel of the bitmap, which can't be drawn into afterwards. For a draw that needs no shader, where waiting for
  * [renderBitmap] would cost more than drawing.
  */
 expect fun drawBitmap(width: Int, height: Int, draw: DrawScope.() -> Unit): PlatformBitmap

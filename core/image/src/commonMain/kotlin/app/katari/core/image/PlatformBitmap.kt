@@ -25,6 +25,9 @@ expect fun PlatformBitmap.argbPixels(): IntArray
 /** Frees the pixels at once rather than when the bitmap is collected; the bitmap is not used afterwards. */
 expect fun PlatformBitmap.release()
 
+/** Starts uploading the pixels to the GPU, ahead of the frame that first draws them. */
+expect fun PlatformBitmap.startUpload()
+
 /** The same pixels as Compose draws them, without a copy; valid until the bitmap is released. */
 expect fun PlatformBitmap.asImageBitmap(): ImageBitmap
 

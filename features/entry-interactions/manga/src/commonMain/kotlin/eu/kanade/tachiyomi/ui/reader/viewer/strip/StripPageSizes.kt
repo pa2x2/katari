@@ -3,9 +3,9 @@ package eu.kanade.tachiyomi.ui.reader.viewer.strip
 import androidx.compose.ui.unit.IntSize
 
 /**
- * The sizes the long strip last showed its pages at, by slot key, so a page that left the composition and comes back
- * takes its height at once instead of a placeholder's while its image opens again. A size holds only under the image
- * settings it was shown with, since those can change it, as cropping borders does.
+ * The sizes the long strip shows its pages at, by slot key, known once a page opens ahead or shows, so a page composed
+ * after that takes its height at once instead of a placeholder's while its image opens. A size holds only under the
+ * image settings it was opened with, since those can change it, as cropping borders does.
  */
 internal class StripPageSizes {
     private val sizes = mutableMapOf<String, ShownSize>()

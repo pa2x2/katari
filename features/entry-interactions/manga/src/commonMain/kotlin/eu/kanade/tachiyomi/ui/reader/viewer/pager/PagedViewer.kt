@@ -35,6 +35,7 @@ import eu.kanade.tachiyomi.ui.reader.viewer.tap.ReaderTapZones
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.system.logcat
+import kotlin.math.abs
 
 /** The page that became current and whether reading moved forward to it. */
 internal data class PagerSelection(val page: ReaderPage, val forward: Boolean)
@@ -371,6 +372,12 @@ internal class PagedViewer(
 
     /** What opening [page]'s image needs now: the settings, and the layout rules that report on the pages around it. */
     internal fun onPageShown(page: ReaderPage) = controller.onPageShown(page)
+
+    /** How many slots [page] is from the one turned to, which its decode's turn goes by. */
+    internal fun decodeUrgency(page: ReaderPage): Int {
+        val index = items.indexOfFirst { it is ReaderViewerItem.Page && (it.page == page || it.facing == page) }
+        return if (index == -1) Int.MAX_VALUE else abs(index - currentIndex)
+    }
 
     internal fun pageRequest(): PageRequest = PageRequest(
         cropBorders = settings.cropBorders,

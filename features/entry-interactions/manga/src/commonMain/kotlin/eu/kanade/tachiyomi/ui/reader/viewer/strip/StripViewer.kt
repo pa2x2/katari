@@ -12,6 +12,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
+import app.katari.entry.interactions.manga.reader.image.strips.decodeUrgency
 import app.katari.entry.interactions.manga.reader.text.surface.MangaPageTextSurface
 import app.katari.entry.interactions.manga.reader.text.surface.ViewerTextSurfaces
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
@@ -287,6 +288,10 @@ internal class StripViewer(
     internal fun onTextTap(x: Float, y: Float): Boolean = controller.textInteraction.onTap(x, y)
 
     internal fun onPageShown(page: ReaderPage) = controller.onPageShown(page)
+
+    /** How many slots [page] is from those on screen, which its decode's turn goes by. */
+    internal fun decodeUrgency(page: ReaderPage): Int =
+        listState.decodeUrgency(items.indexOfFirst { (it as? ReaderViewerItem.Page)?.page == page })
 
     internal fun pageRequest(): PageRequest = PageRequest(
         cropBorders = settings.cropBorders,

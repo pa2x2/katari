@@ -33,8 +33,8 @@ internal class ReaderPageContentState {
 
 /**
  * Loads [page] while composed, again when [settingsKey] changes, as when a setting that shapes the image does; the
- * request is read from [request] each time the image is ready. [onShown] hears each time the image is shown, for the
- * reader's session report. [preloadCount] is as [loadReaderPage] takes it.
+ * request is read from [request] each time the image is ready, and [open] opens the image for it. [onShown] hears each
+ * time the image is shown, for the reader's session report. [preloadCount] is as [loadReaderPage] takes it.
  */
 @Composable
 internal fun rememberReaderPageContent(
@@ -43,6 +43,7 @@ internal fun rememberReaderPageContent(
     request: () -> PageRequest,
     onShown: (ReaderPage) -> Unit = {},
     preloadCount: Int? = null,
+    open: suspend (ReaderPage, PageRequest) -> PageContent = ::openShown,
 ): ReaderPageContentState {
     val state = remember(page) { ReaderPageContentState() }
     LaunchedEffect(state, settingsKey) {
@@ -53,6 +54,7 @@ internal fun rememberReaderPageContent(
                 state.show(content)
                 if (content is PageContent.Shown) onShown(page)
             },
+            open = open,
             preloadCount = preloadCount,
         )
     }

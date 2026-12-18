@@ -128,9 +128,14 @@ internal fun PagerPage(
                     when (val image = shown.image) {
                         // The tile canvas has no size of its own, so it takes the fitted size from the box
                         is PageImage.Still -> Box(propagateMinConstraints = true) {
-                            TiledPageImage(image, shown.layout, view = {
-                                zoom.tileView()
-                            }, onFailed = contentState::fail, enhancer = shown.enhancer)
+                            TiledPageImage(
+                                image = image,
+                                layout = shown.layout,
+                                view = { zoom.tileView() },
+                                onFailed = contentState::fail,
+                                enhancer = shown.enhancer,
+                                decodeUrgency = { viewer.decodeUrgency(page) },
+                            )
                             PageTextLayer(
                                 surface = textSurface,
                                 image = image,

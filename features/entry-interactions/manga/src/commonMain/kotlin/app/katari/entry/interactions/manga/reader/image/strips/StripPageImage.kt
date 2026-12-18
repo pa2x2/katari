@@ -21,8 +21,9 @@ import app.katari.entry.interactions.manga.reader.image.source.PageImage
 /**
  * Draws a still page [image] in [layout], stretched over the composable's size, rendered through the [LocalPageFilters]
  * once for [width], the page's width on screen in pixels, and again once an enhanced version of the image is shown, or
- * taken from [prepared] when it has one rendered for those already. [onFailed] is told when the image can't be decoded. [enhancer] enhances the image, null while enhancement is
- * off. The caller sizes the composable to the displayed page's aspect ratio.
+ * taken from [prepared] when it has one rendered for those already. [onFailed] is told when the image can't be decoded.
+ * [enhancer] enhances the image, null while enhancement is off. [decodeUrgency] ranks the page's decode against other
+ * pages', lowest first. The caller sizes the composable to the displayed page's aspect ratio.
  *
  * The width comes from the caller rather than from measuring: a page composed ahead of the screen is not measured
  * again until it scrolls in, so a decode waiting for its size would start only once the page is already in view.
@@ -34,6 +35,7 @@ internal fun StripPageImage(
     width: Int,
     onFailed: () -> Unit,
     enhancer: PageEnhancer?,
+    decodeUrgency: () -> Int,
     modifier: Modifier = Modifier,
     prepared: suspend (PageFilters) -> RenderedPage? = { null },
 ) {
@@ -43,7 +45,7 @@ internal fun StripPageImage(
     val rendered = rememberRenderedPage(image, layout, request, onFailed) { (requestedWidth, requestedFilters, shown) ->
         // Pages are prepared ahead from their own pixels
         (if (!shown.enhanced) prepared(requestedFilters) else null)
-            ?: image.decodeAtWidth(layout, requestedWidth, requestedFilters)
+            ?: image.decodeAtWidth(layout, requestedWidth, requestedFilters, decodeUrgency)
     }
     if (enhancer != null) {
         LaunchedEffect(image, layout, width, enhancer) {
