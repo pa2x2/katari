@@ -2,7 +2,9 @@ package eu.kanade.tachiyomi.ui.reader.viewer.page
 
 import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.manga.reader.image.background.PageBackground
+import app.katari.entry.interactions.manga.reader.image.background.PageEdges
 import app.katari.entry.interactions.manga.reader.image.background.chooseBackground
+import app.katari.entry.interactions.manga.reader.image.background.edges
 import app.katari.entry.interactions.manga.reader.image.enhancement.PageEnhancer
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
 import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
@@ -26,14 +28,15 @@ internal sealed interface PageContent {
     data class Loading(val progress: Float?) : PageContent
 
     /**
-     * [background] is what surrounds the page when the background follows the page, else null; [cropBorders] is
-     * whether [image] was opened without its borders; [enhancer] enhances a still [image] once a viewer lays it out,
-     * null while enhancement is off.
+     * [background] is what surrounds the page when the background follows the page, else null; [edges] are the colours
+     * along its sides when the viewer asked for them, else null; [cropBorders] is whether [image] was opened without
+     * its borders; [enhancer] enhances a still [image] once a viewer lays it out, null while enhancement is off.
      */
     data class Shown(
         val image: PageImage,
         val layout: PageImageLayout,
         val background: PageBackground?,
+        val edges: PageEdges?,
         val cropBorders: Boolean,
         val enhancer: PageEnhancer?,
     ) : PageContent
@@ -47,6 +50,8 @@ internal class PageRequest(
     val automaticBackground: Boolean,
     /** Whether the background shows beside the page rather than above and below it. */
     val backgroundBesidePage: Boolean,
+    /** Whether opening reads the colours along the page's sides, which tell whether it turns whole as a leaf. */
+    val readsEdges: Boolean,
     /** Decides the page's layout from its image size, and tells the viewer what that means for the pages around it. */
     val layout: (ReaderPage, imageSize: IntSize) -> PageImageLayout,
     /**
@@ -64,7 +69,7 @@ internal class PageRequest(
      * nothing does.
      */
     fun opening(page: ReaderPage): PageOpening? {
-        if (!cropBorders && !automaticBackground) return null
+        if (!cropBorders && !automaticBackground && !readsEdges) return null
         return PageOpening(cropBorders) { decoder ->
             val fileSize = IntSize(decoder.width, decoder.height)
             decodeForFirstRender(decoder, fittedScale(page, fileSize)) { decodeUrgency(page) }
@@ -116,10 +121,12 @@ internal suspend fun openShown(page: ReaderPage, request: PageRequest): PageCont
         } else {
             null
         }
+        val edges = if (request.readsEdges && image is PageImage.Still) image.edges(layout) else null
         PageContent.Shown(
             image,
             layout,
             background,
+            edges,
             request.cropBorders,
             request.enhancer(page).takeIf {
                 image is PageImage.Still

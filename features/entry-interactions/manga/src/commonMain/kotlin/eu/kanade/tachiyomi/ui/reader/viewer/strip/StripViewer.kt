@@ -302,6 +302,8 @@ internal class StripViewer(
         // The strip reads what continues each page beside it itself, over the pages around it too (StripBackdrops)
         automaticBackground = false,
         backgroundBesidePage = false,
+        // Strip pages never turn as leaves
+        readsEdges = false,
         layout = { _, imageSize -> stripPageLayout(imageSize, settings.bindings) },
         fittedScale = { _, imageSize -> fittedScale(imageSize) },
         decodeUrgency = ::decodeUrgency,
