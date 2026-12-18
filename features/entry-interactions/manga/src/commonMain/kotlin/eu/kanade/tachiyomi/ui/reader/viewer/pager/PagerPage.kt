@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -24,12 +25,15 @@ import app.katari.core.image.animation.rememberAnimationVisibility
 import app.katari.core.image.progressive.rememberProgressivePreview
 import app.katari.entry.interactions.manga.reader.image.animation.AnimatedPageImage
 import app.katari.entry.interactions.manga.reader.image.background.brush
+import app.katari.entry.interactions.manga.reader.image.background.seamlessOn
 import app.katari.entry.interactions.manga.reader.image.layout.PageBitmap
 import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.image.tiles.TiledPageImage
 import app.katari.entry.interactions.manga.reader.text.surface.PageTextLayer
+import app.katari.presentation.kit.content.pagePaper
+import app.katari.presentation.kit.pager.PageLeafSides
 import app.katari.presentation.kit.progress.CombinedCircularProgressIndicator
 import app.katari.presentation.kit.theme.rememberMotionScope
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
@@ -106,6 +110,7 @@ internal fun PagerPage(
 
     // The page's own paper, which its leaf is laid on too while it turns
     val background = shown?.background?.brush()
+    val seamless = shown?.edges?.seamlessOn(shown.background, pagePaper.toArgb()) ?: PageLeafSides.None
     Box(
         modifier = modifier.then(if (background != null) Modifier.background(background) else Modifier),
         contentAlignment = narrowedAgainst ?: Alignment.Center,
@@ -127,8 +132,8 @@ internal fun PagerPage(
         ) {
             when {
                 previewImage != null && previewSize != null && previewLayout != null && zoom.isLaidOut ->
-                    ZoomedBox(zoom, background) { PageBitmap(previewImage, previewSize, previewLayout) }
-                shown != null && zoom.isLaidOut -> ZoomedBox(zoom, background) {
+                    ZoomedBox(zoom, background, seamless) { PageBitmap(previewImage, previewSize, previewLayout) }
+                shown != null && zoom.isLaidOut -> ZoomedBox(zoom, background, seamless) {
                     when (val image = shown.image) {
                         // The tile canvas has no size of its own, so it takes the fitted size from the box
                         is PageImage.Still -> Box(propagateMinConstraints = true) {

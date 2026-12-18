@@ -9,15 +9,22 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntRect
 import app.katari.entry.interactions.manga.reader.image.tiles.PageImageView
+import app.katari.presentation.kit.pager.PageLeafSides
 import app.katari.presentation.kit.pager.pageLeaf
 import kotlin.math.roundToInt
 
 /**
  * Lays the page out at its fitted size and moves it as [zoom] says without laying it out again, so a pinch redraws
- * the tiles it has at a new scale until sharper ones are rendered. Turned as a leaf, the page is laid on [paper].
+ * the tiles it has at a new scale until sharper ones are rendered. Turned as a leaf, the page is laid on [paper], and
+ * turns with its background where it is [seamless] along every side the background shows beside.
  */
 @Composable
-internal fun ZoomedBox(zoom: PagerPageZoom, paper: Brush?, content: @Composable () -> Unit) {
+internal fun ZoomedBox(
+    zoom: PagerPageZoom,
+    paper: Brush?,
+    seamless: PageLeafSides,
+    content: @Composable () -> Unit,
+) {
     Box(
         Modifier.layout { measurable, constraints ->
             val width = (zoom.pageSize.width * zoom.fittedScale).roundToInt()
@@ -36,7 +43,7 @@ internal fun ZoomedBox(zoom: PagerPageZoom, paper: Brush?, content: @Composable 
             }
         }
             // Inside the zoom: a page turning as a book's leaf turns its picture as zoomed, not the background
-            .pageLeaf(paper),
+            .pageLeaf(paper, seamless),
         // The page fills the fitted size; a Box would otherwise let content without a size of its own collapse
         propagateMinConstraints = true,
     ) {

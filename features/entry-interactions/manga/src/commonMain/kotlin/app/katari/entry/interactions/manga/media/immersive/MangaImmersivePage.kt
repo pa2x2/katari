@@ -32,6 +32,7 @@ import app.katari.entry.interactions.manga.reader.image.tiles.TiledPageImage
 import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadOverlay
 import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadState
 import app.katari.entry.viewer.chrome.ui.loading.nextTitleSkip
+import app.katari.presentation.kit.pager.PageLeafSides
 import app.katari.presentation.kit.pointer.touchpadScroll
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.gesture.detectReaderTaps
@@ -129,8 +130,10 @@ internal fun MangaImmersivePage(
     ) {
         when {
             previewImage != null && previewSize != null && zoom.isLaidOut ->
-                ZoomedBox(zoom, paper = null) { PageBitmap(previewImage, previewSize, PageImageLayout.Whole) }
-            shown != null && zoom.isLaidOut -> ZoomedBox(zoom, paper = null) {
+                ZoomedBox(zoom, paper = null, seamless = PageLeafSides.None) {
+                    PageBitmap(previewImage, previewSize, PageImageLayout.Whole)
+                }
+            shown != null && zoom.isLaidOut -> ZoomedBox(zoom, paper = null, seamless = PageLeafSides.None) {
                 when (val image = shown.image) {
                     is PageImage.Still -> TiledPageImage(
                         image = image,

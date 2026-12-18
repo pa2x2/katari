@@ -385,6 +385,7 @@ internal class PagedViewer(
         automaticBackground = settings.automaticBackground,
         // A landscape pager's background has no gradient
         backgroundBesidePage = pagerSize.width > pagerSize.height,
+        readsEdges = turnsLeaves(settings.pageTurn),
         layout = ::layoutAndReport,
         fittedScale = ::fittedScale,
         decodeUrgency = ::decodeUrgency,
@@ -440,6 +441,7 @@ internal class PagedViewer(
         return listOf(
             bindings.cropBorders.state.collectAsState().value.effectiveValue,
             bindings.readerTheme.state.collectAsState().value.effectiveValue,
+            turnsLeaves(bindings.pageTurn.state.collectAsState().value.effectiveValue),
             bindings.dualPageSplitPaged.state.collectAsState().value.effectiveValue,
             bindings.dualPageInvertPaged.state.collectAsState().value.effectiveValue,
             bindings.dualPageRotateToFit.state.collectAsState().value.effectiveValue,

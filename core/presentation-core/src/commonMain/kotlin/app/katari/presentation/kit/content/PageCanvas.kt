@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import app.katari.presentation.kit.control.ChoicePage
@@ -83,6 +85,15 @@ fun PageCanvas(
  * behind what its page draws.
  */
 internal val LocalPagePaper = staticCompositionLocalOf { Color.Unspecified }
+
+/**
+ * The colour of the paper pages are read on, as a page draws it under its [PageCanvas]'s colour settings: what a
+ * page's own colours are compared with to tell whether they run on into the background.
+ */
+val pagePaper: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalPagePaper.current.takeOrElse { KatariTheme.colors.background }
 
 /**
  * The paper pages are read on, which [content] lays them on: a [app.katari.presentation.kit.pager.BookPager] in it
