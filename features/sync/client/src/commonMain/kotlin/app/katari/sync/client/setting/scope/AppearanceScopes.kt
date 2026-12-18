@@ -18,7 +18,7 @@ internal val AppearanceScopes = PreferenceScopeTable(SettingsArea.APPEARANCE) {
     // CustomPreferences: the home screen's tabs here, and what Browse shows and does in its own area
     person("home_screen_startup_tab", "home_screen_tabs", "home_screen_tab_order", "home_screen_primary_tabs")
     area(SettingsArea.BROWSE) {
-        person("enable_feeds", "browse_long_press_action", "browse_long_press_action_overrides")
+        person("browse_long_press_action", "browse_long_press_action_overrides")
     }
     // The tab arrangement being edited, until it is saved.
     device(DeviceBound.APP, "home_screen_navigation_draft")

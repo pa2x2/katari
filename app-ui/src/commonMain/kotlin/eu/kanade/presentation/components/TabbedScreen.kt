@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedContent
@@ -49,62 +48,46 @@ fun TabbedScreen(
 ) {
     val scope = rememberCoroutineScope()
     val tab = tabs[state.currentPage]
-    val chromeVisible = tab.chromeVisible()
 
     Scaffold(
-        // A tab that hides the screen's bars, such as the immersive feed, lays out the whole window itself
-        frame = if (chromeVisible) frame else ScreenFrame.Window,
+        frame = frame,
         topBar = {
-            if (chromeVisible) {
-                val actions: @Composable RowScope.() -> Unit = {
-                    AppBarActions(screenActions + tab.actions)
-                    ActiveProfileButton()
-                }
-                if (search != null) {
-                    SearchAppBar(
-                        title = stringResource(titleRes),
-                        searchQuery = search.query,
-                        onChangeSearchQuery = search.onQueryChange,
-                        placeholderText = search.placeholder,
-                        navigateUp = navigateUp,
-                        onSearch = search.onSearch,
-                        actions = actions,
-                    )
-                } else {
-                    AppBar(title = stringResource(titleRes), navigateUp = navigateUp, actions = actions)
-                }
+            val actions: @Composable RowScope.() -> Unit = {
+                AppBarActions(screenActions + tab.actions)
+                ActiveProfileButton()
+            }
+            if (search != null) {
+                SearchAppBar(
+                    title = stringResource(titleRes),
+                    searchQuery = search.query,
+                    onChangeSearchQuery = search.onQueryChange,
+                    placeholderText = search.placeholder,
+                    navigateUp = navigateUp,
+                    onSearch = search.onSearch,
+                    actions = actions,
+                )
+            } else {
+                AppBar(title = stringResource(titleRes), navigateUp = navigateUp, actions = actions)
             }
         },
         snackbarHostState = snackbarHostState,
     ) { contentPadding ->
-        FramedContent(
-            modifier = Modifier.padding(top = if (chromeVisible) contentPadding.calculateTopPadding() else 0.dp),
-        ) {
+        FramedContent(modifier = Modifier.padding(top = contentPadding.calculateTopPadding())) {
             Column {
-                if (chromeVisible) {
-                    TabRow(modifier = Modifier.zIndex(1f)) {
-                        tabs.forEachIndexed { index, tab ->
-                            val selected = state.currentPage == index
-                            val onClick: () -> Unit = { scope.launch { state.animateScrollToPage(index) } }
-                            val label = tab.tabLabel
-                            if (label != null) {
-                                Tab(selected = selected, onClick = onClick, label = label)
-                            } else {
-                                Tab(
-                                    title = stringResource(tab.titleRes),
-                                    selected = selected,
-                                    onClick = onClick,
-                                    count = tab.badgeNumber,
-                                )
-                            }
-                        }
+                TabRow(modifier = Modifier.zIndex(1f)) {
+                    tabs.forEachIndexed { index, tab ->
+                        Tab(
+                            title = stringResource(tab.titleRes),
+                            selected = state.currentPage == index,
+                            onClick = { scope.launch { state.animateScrollToPage(index) } },
+                            count = tab.badgeNumber,
+                        )
                     }
                 }
 
                 HorizontalPager(
                     modifier = Modifier.fillMaxSize(),
                     state = state,
-                    userScrollEnabled = chromeVisible,
                     verticalAlignment = Alignment.Top,
                 ) { page ->
                     // The pager composes neighbouring pages ahead of showing them
@@ -123,9 +106,6 @@ fun TabbedScreen(
 data class TabContent(
     val titleRes: StringResource,
     val badgeNumber: Int? = null,
-    val tabLabel: (@Composable () -> Unit)? = null,
-    /** Whether the screen's app bar and tabs show; while they don't, the tab has the whole window. */
-    val chromeVisible: @Composable () -> Boolean = { true },
     val actions: List<AppBar.AppBarAction> = listOf(),
     val content: @Composable (contentPadding: PaddingValues, snackbarHostState: SnackbarHostState) -> Unit,
 )

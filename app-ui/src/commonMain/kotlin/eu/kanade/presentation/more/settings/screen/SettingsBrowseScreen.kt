@@ -154,11 +154,6 @@ class SettingsBrowseScreen : SearchableSettings() {
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_behavior),
             preferenceItems = listOf(
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = customPreferences.enableFeeds,
-                    title = stringResource(MR.strings.pref_enable_feeds),
-                    subtitle = stringResource(MR.strings.pref_enable_feeds_summary),
-                ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(platformPresentation.browseLongPressPriorityLabel),
                     subtitle = browseLongPressPrioritySummary(storedPriority),

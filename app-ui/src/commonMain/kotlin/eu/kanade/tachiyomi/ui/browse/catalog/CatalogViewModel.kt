@@ -12,6 +12,7 @@ import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
 import app.katari.core.common.CustomPreferences
+import app.katari.core.common.HomeScreenTabs
 import app.katari.core.common.browseLongPressActionPriorityForSource
 import app.katari.core.common.sanitizeBrowseLongPressActionPriority
 import app.katari.entry.interactions.catalogue.EntryCatalogueBrowseRequest
@@ -159,7 +160,11 @@ class CatalogViewModel(
     private val typeBadges by libraryPreferences.entryTypeBadge.asState(viewModelScope)
     val showsTypeBadge: Boolean
         get() = catalogShowsTypeBadge(sourceManager.get(sourceId)?.supportedEntryTypes(), typeBadges)
-    var feedsEnabled by customPreferences.enableFeeds.asState(viewModelScope)
+    private val homeScreenTabs by customPreferences.homeScreenTabs.asState(viewModelScope)
+
+    /** Whether Feeds is in the navigation; a source's searches are saved as feed presets only then. */
+    val feedsEnabled: Boolean
+        get() = HomeScreenTabs.Feeds.name in homeScreenTabs
     private val defaultBrowseLongPressActionPriority by
         customPreferences.browseLongPressActionPriority.asState(viewModelScope)
     private val browseLongPressActionOverrides by

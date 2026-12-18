@@ -1,15 +1,12 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -22,17 +19,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.katari.core.common.HomeScreenTabs
 import app.katari.coverlayout.SourceCoverLayoutSettings
 import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberSourceCoverSizing
@@ -41,32 +38,35 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.platform.presentation.platformPresentation
-import app.katari.presentation.kit.content.LogoSize
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.layout.FramedContent
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.navigation.AppBar
+import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.FloatingToolbarBox
 import app.katari.presentation.kit.navigation.FullWindowContent
+import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
-import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.profiles.ui.switcher.ActiveProfileButton
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.domain.source.model.SourceFeedContentMode
 import eu.kanade.domain.source.model.toListing
 import eu.kanade.presentation.browse.components.CatalogEntryActionsMenu
-import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
+import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.catalog.BrowseLongPressOutcome
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreenEventsEffect
@@ -79,16 +79,37 @@ import eu.kanade.tachiyomi.ui.browse.feed.switcher.FeedPickerPopover
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
+import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.source.model.CatalogListItem
-import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
+data object FeedsTab : Tab {
+
+    override val options: TabOptions
+        @Composable
+        get() = TabOptions(
+            index = 6u,
+            title = stringResource(MR.strings.feeds),
+        )
+
+    @Composable
+    override fun Content() {
+        FeedsScreen()
+
+        val contentReadiness = LocalHomeContentReadiness.current
+        LaunchedEffect(Unit) {
+            contentReadiness.onContentReady()
+        }
+    }
+}
+
 @Composable
-fun Screen.feedsTab(contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse): TabContent {
+private fun Screen.FeedsScreen(contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse) {
     val navigator = LocalNavigator.currentOrThrow
     val graph = LocalAppUiGraph.current
     val profileManager = remember { graph.profileManager }
@@ -96,102 +117,86 @@ fun Screen.feedsTab(contentMode: SourceFeedContentMode = SourceFeedContentMode.B
     val activeProfileId = activeProfile?.id ?: profileManager.activeProfileId
     val viewModel = assistedMetroViewModel<FeedsViewModel, FeedsViewModel.Factory> { create(contentMode) }
     val state by viewModel.state.collectAsState()
-    val singleEnabledFeed = state.enabledFeeds.singleOrNull()
-    val singleEnabledFeedSource = singleEnabledFeed?.let { viewModel.sourceFor(it.sourceId) }
-    val singleEnabledFeedPreset = singleEnabledFeed?.let(viewModel::presetFor)
     val activeFeedSource = viewModel.activeFeed()?.let { viewModel.sourceFor(it.sourceId) }
     // Saved with the screen: on desktop the player opens over it as a screen of its own, and coming back from an episode
     // opened from the immersive feed returns to it.
     var feedViewMode by rememberSaveable { mutableStateOf(FeedViewMode.Regular) }
     var timelineRefresh by remember { mutableStateOf<FeedTimelineRefresh?>(null) }
-
-    return TabContent(
-        titleRes = MR.strings.feeds,
-        chromeVisible = { feedViewMode == FeedViewMode.Regular },
-        tabLabel = if (
-            singleEnabledFeed != null && singleEnabledFeedSource != null && singleEnabledFeedPreset != null
-        ) {
-            {
-                SingleFeedTabLabel(
-                    label = rememberFeedLabel(singleEnabledFeed, singleEnabledFeedSource, singleEnabledFeedPreset),
-                    source = singleEnabledFeedSource,
-                )
-            }
-        } else {
-            null
-        },
-        actions = buildList {
-            add(
-                AppBar.Action(
-                    title = stringResource(MR.strings.browse_feed_add),
-                    icon = MaterialSymbols.Rounded.Add,
-                    onClick = viewModel::showCreateDialog,
-                ),
-            )
-            timelineRefresh?.let { add(refreshAppBarAction(onClick = it.refresh, enabled = !it.refreshing)) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val chromeVisible = feedViewMode == FeedViewMode.Regular
+    val syncAction = rememberBarSyncAction(HomeScreenTabs.Feeds, navigator)
+    val actions = buildList {
+        syncAction?.let(::add)
+        add(
+            AppBar.Action(
+                title = stringResource(MR.strings.browse_feed_add),
+                icon = MaterialSymbols.Rounded.Add,
+                onClick = viewModel::showCreateDialog,
+            ),
+        )
+        timelineRefresh?.let { add(refreshAppBarAction(onClick = it.refresh, enabled = !it.refreshing)) }
+        add(
+            AppBar.OverflowAction(
+                title = stringResource(MR.strings.browse_manage_feeds),
+                onClick = viewModel::showManageDialog,
+                icon = MaterialSymbols.Rounded.Tune,
+            ),
+        )
+        if (activeFeedSource != null) {
             add(
                 AppBar.OverflowAction(
-                    title = stringResource(MR.strings.browse_manage_feeds),
-                    onClick = viewModel::showManageDialog,
-                    icon = MaterialSymbols.Rounded.Tune,
+                    title = stringResource(
+                        platformPresentation.longPressActionsForSourceLabel,
+                        activeFeedSource.name,
+                    ),
+                    onClick = { navigator.push(BrowseLongPressActionsScreen(activeFeedSource.id)) },
+                    icon = platformPresentation.pointerIcon,
                 ),
             )
-            if (activeFeedSource != null) {
-                add(
-                    AppBar.OverflowAction(
-                        title = stringResource(
-                            platformPresentation.longPressActionsForSourceLabel,
-                            activeFeedSource.name,
-                        ),
-                        onClick = { navigator.push(BrowseLongPressActionsScreen(activeFeedSource.id)) },
-                        icon = platformPresentation.pointerIcon,
-                    ),
+        }
+    }
+
+    Scaffold(
+        // The immersive feed lays out the whole window itself
+        frame = if (chromeVisible) ScreenFrame.Covers else ScreenFrame.Window,
+        topBar = {
+            if (chromeVisible) {
+                AppBar(
+                    title = stringResource(MR.strings.feeds),
+                    actions = {
+                        AppBarActions(actions)
+                        ActiveProfileButton()
+                    },
                 )
             }
         },
-        content = { contentPadding, snackbarHostState ->
+        snackbarHostState = snackbarHostState,
+    ) { contentPadding ->
+        FramedContent(
+            modifier = Modifier.padding(top = if (chromeVisible) contentPadding.calculateTopPadding() else 0.dp),
+        ) {
             FeedsTabContent(
                 activeProfileId = activeProfileId,
                 state = state,
                 viewModel = viewModel,
                 navigator = navigator,
-                contentPadding = contentPadding,
+                contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                 snackbarHostState = snackbarHostState,
                 contentMode = contentMode,
                 feedViewMode = feedViewMode,
                 onFeedViewModeChange = { feedViewMode = it },
                 onTimelineRefreshChange = { timelineRefresh = it },
             )
-        },
-    )
+        }
+    }
 }
 
-/** The refresh of the timeline the tab shows, which the tab's app bar offers; null while no timeline is shown. */
+/** The refresh of the timeline the screen shows, which its app bar offers; null while no timeline is shown. */
 private data class FeedTimelineRefresh(val refreshing: Boolean, val refresh: () -> Unit)
 
 internal enum class FeedViewMode {
     Regular,
     Immersive,
-}
-
-@Composable
-private fun SingleFeedTabLabel(
-    label: FeedLabel,
-    source: Source,
-) {
-    Row(
-        modifier = Modifier.wrapContentWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-    ) {
-        LocalAppUiGraph.current.sourceRows.Icon(source = source, size = LogoSize.Inline, modifier = Modifier)
-        // A tab has no room for the subtitle; the feed bar below shows the full label.
-        Text(
-            text = label.title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
 }
 
 @Composable

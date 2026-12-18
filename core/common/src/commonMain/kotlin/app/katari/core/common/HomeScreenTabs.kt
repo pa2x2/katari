@@ -5,6 +5,7 @@ enum class HomeScreenTabs {
     Updates,
     History,
     Browse,
+    Feeds,
     More,
     Profiles,
     Translator,
@@ -16,6 +17,7 @@ val homeScreenTabOrder = listOf(
     HomeScreenTabs.Updates,
     HomeScreenTabs.History,
     HomeScreenTabs.Browse,
+    HomeScreenTabs.Feeds,
     HomeScreenTabs.More,
     HomeScreenTabs.Profiles,
     HomeScreenTabs.Translator,
@@ -68,7 +70,7 @@ fun resolveVisibleHomeScreenTabs(
 
 fun defaultHomeScreenTabs(): Set<String> {
     return homeScreenContentTabOrder
-        .filterNot { it == HomeScreenTabs.Translator }
+        .filterNot { it == HomeScreenTabs.Feeds || it == HomeScreenTabs.Translator }
         .mapTo(linkedSetOf()) { it.name }
 }
 
