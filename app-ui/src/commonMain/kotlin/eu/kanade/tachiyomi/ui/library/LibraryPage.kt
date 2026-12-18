@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryGroupingDimension
 import tachiyomi.domain.library.model.LibraryItemKey
+import tachiyomi.domain.library.model.LibrarySort
 
 @Immutable
 data class LibraryPage(
@@ -16,6 +17,19 @@ data class LibraryPage(
     val sourceId: Long? = null,
     val entryType: EntryType? = null,
     val itemIds: List<LibraryItemKey> = emptyList(),
+    /** Null until the page is sorted. */
+    val order: LibraryPageOrder? = null,
+)
+
+/**
+ * The order a page's entries are in: its sort, and the drawn seed when that sort is [LibrarySort.Type.Random]. Another
+ * value means the order was replaced, not that entries joined, left or moved within it.
+ */
+@Immutable
+data class LibraryPageOrder(
+    val type: LibrarySort.Type,
+    val direction: LibrarySort.Direction,
+    val randomSeed: Int?,
 )
 
 @Immutable

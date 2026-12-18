@@ -78,6 +78,7 @@ fun LibraryPager(
                     isContinueReadingAvailable = isContinueReadingAvailable,
                     displaySettings = displaySettings,
                     scrollToTopTarget = pageScrollToTopTarget,
+                    order = libraryPage.order,
                 )
             }
             LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> {
@@ -93,6 +94,7 @@ fun LibraryPager(
                     isContinueReadingAvailable = isContinueReadingAvailable,
                     displaySettings = displaySettings,
                     scrollToTopTarget = pageScrollToTopTarget,
+                    order = libraryPage.order,
                 )
             }
             LibraryDisplayMode.ComfortableGrid -> {
@@ -107,6 +109,7 @@ fun LibraryPager(
                     isContinueReadingAvailable = isContinueReadingAvailable,
                     displaySettings = displaySettings,
                     scrollToTopTarget = pageScrollToTopTarget,
+                    order = libraryPage.order,
                 )
             }
             LibraryDisplayMode.ComfortableList -> LibraryComfortableGrid(
@@ -120,6 +123,7 @@ fun LibraryPager(
                 isContinueReadingAvailable = isContinueReadingAvailable,
                 displaySettings = displaySettings,
                 scrollToTopTarget = pageScrollToTopTarget,
+                order = libraryPage.order,
             )
         }
     }
