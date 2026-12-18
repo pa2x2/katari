@@ -31,9 +31,10 @@ import app.katari.presentation.kit.theme.TextRole
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
+import eu.kanade.domain.source.model.SourceFeedSummary
 import eu.kanade.tachiyomi.ui.browse.feed.FeedLabel
 import eu.kanade.tachiyomi.ui.browse.feed.FeedLabelText
-import eu.kanade.tachiyomi.ui.browse.feed.FeedRefreshedAt
+import eu.kanade.tachiyomi.ui.browse.feed.feedSummaryMark
 import eu.kanade.tachiyomi.ui.browse.feed.rememberFeedLabel
 import kotlinx.collections.immutable.ImmutableMap
 import tachiyomi.domain.source.model.Source
@@ -50,7 +51,7 @@ internal fun FeedSwitcher(
     selectedFeed: SourceFeed,
     sourceFor: (Long) -> Source?,
     presetFor: (SourceFeed) -> SourceFeedPreset?,
-    refreshedAt: ImmutableMap<String, Long>,
+    summaries: ImmutableMap<String, SourceFeedSummary>,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     onFeedSelect: (String) -> Unit,
@@ -120,7 +121,7 @@ internal fun FeedSwitcher(
                             modifier = Modifier,
                         )
                     },
-                    trailing = refreshedAt[feed.id]?.let { { FeedRefreshedAt(it) } },
+                    trailing = feedSummaryMark(summaries[feed.id]),
                     selected = feed.id == selectedFeed.id,
                 )
             }

@@ -108,7 +108,7 @@ class ChronologicalFeedViewModelTest {
                 pagingSource.loadKeys.size shouldBe FeedViewModel.CATCH_UP_PAGE_LIMIT
                 viewModel.state.value.itemRefs shouldBe firstBatch + oldRef
                 viewModel.state.value.gaps shouldBe listOf(SourceFeedGap(firstBatch.last(), nextPageKey = 10L))
-                viewModel.state.value.newItemsAvailableCount shouldBe 10
+                viewModel.state.value.newItemCount shouldBe 10
                 browseFeedService.timelineSnapshot(FEED_ID).gaps shouldBe viewModel.state.value.gaps
 
                 viewModel.loadGap(viewModel.state.value.gaps.single())

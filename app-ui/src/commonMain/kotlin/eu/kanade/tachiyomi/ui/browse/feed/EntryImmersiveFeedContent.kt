@@ -211,8 +211,6 @@ internal fun EntryImmersiveFeedContent(
                     viewport = {
                         FeedViewport(
                             canScrollBackward = pagerState.canScrollBackward,
-                            isScrollInProgress = pagerState.isScrollInProgress,
-                            lastScrolledBackward = pagerState.lastScrolledBackward,
                             totalItemsCount = pagerState.pageCount,
                         )
                     },

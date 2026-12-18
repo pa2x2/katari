@@ -444,7 +444,7 @@ private fun Screen.FeedsTabContent(
                                     },
                                     sourceFor = state::sourceFor,
                                     presetFor = state::presetFor,
-                                    refreshedAt = state.refreshedAt,
+                                    summaries = state.summaries,
                                     immersiveAvailable = immersiveAvailable,
                                     onFeedViewModeChange = onFeedViewModeChange,
                                     onFeedSelect = viewModel::selectFeed,
@@ -537,7 +537,7 @@ private fun Screen.FeedsTabContent(
                         selectedFeedId = activeFeed.id,
                         sourceFor = state::sourceFor,
                         presetFor = state::presetFor,
-                        refreshedAt = state.refreshedAt,
+                        summaries = state.summaries,
                         canJumpToNewest = timelineState.itemRefs.isNotEmpty() &&
                             timelineModel.savedAnchorSnapshot().resolvedItem() != timelineState.itemRefs.firstOrNull(),
                         onSelect = { feedId ->

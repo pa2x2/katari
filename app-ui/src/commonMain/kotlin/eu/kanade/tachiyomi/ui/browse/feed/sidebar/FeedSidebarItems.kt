@@ -12,6 +12,7 @@ import app.katari.presentation.kit.navigation.SidebarSubItem
 import app.katari.ui.di.LocalAppUiGraph
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
+import eu.kanade.tachiyomi.ui.browse.feed.feedSummaryMark
 import eu.kanade.tachiyomi.ui.browse.feed.rememberFeedLabel
 
 /**
@@ -45,6 +46,7 @@ internal fun SidebarScope.FeedSidebarItems(
                     },
                     label = rememberFeedLabel(feed, source, preset).line,
                     icon = { sourceRows.Icon(source = source, size = LogoSize.Inline, modifier = Modifier) },
+                    trailing = feedSummaryMark(state.summaries[feed.id], showsTime = false),
                 )
             }
         }

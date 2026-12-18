@@ -409,14 +409,10 @@ fun CatalogFeedBrowseContent(
                 when (displayMode) {
                     LibraryDisplayMode.List -> FeedViewport(
                         canScrollBackward = listState.canScrollBackward,
-                        isScrollInProgress = listState.isScrollInProgress,
-                        lastScrolledBackward = listState.lastScrolledBackward,
                         totalItemsCount = listState.layoutInfo.totalItemsCount,
                     )
                     else -> FeedViewport(
                         canScrollBackward = gridState.canScrollBackward,
-                        isScrollInProgress = gridState.isScrollInProgress,
-                        lastScrolledBackward = gridState.lastScrolledBackward,
                         totalItemsCount = gridState.layoutInfo.totalItemsCount,
                     )
                 }

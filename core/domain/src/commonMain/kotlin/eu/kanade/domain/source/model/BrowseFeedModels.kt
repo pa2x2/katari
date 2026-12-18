@@ -143,6 +143,12 @@ data class SourceFeedTimeline(
             ?: legacyMangaIds.map { FeedItemRef(it, EntryType.MANGA) }
     }
 
+    /** How many loaded items sit above the "seen before" line, until the reader reaches the newest of them. */
+    fun newItemCount(): Int {
+        val line = newItems?.takeUnless { it.viewed } ?: return 0
+        return resolvedItems().indexOf(line.firstSeen).coerceAtLeast(0)
+    }
+
     companion object {
         fun fromItems(
             items: List<FeedItemRef>,
@@ -162,6 +168,12 @@ data class SourceFeedTimeline(
         }
     }
 }
+
+/** What a list of feeds says about one: when this device last loaded its newest items, and how many are new. */
+data class SourceFeedSummary(
+    val refreshedAt: Long?,
+    val newItemCount: Int,
+)
 
 /** Listing pages not loaded yet between [after] and the next loaded item; loading resumes at [nextPageKey]. */
 @Serializable

@@ -34,6 +34,7 @@ class FeedSidebarViewModel(
         activeProfileIdFlow = activeProfileProvider.activeProfileIdFlow,
         enabledSources = { getEnabledCatalogSources.subscribe(it) },
         browseState = { browseFeedService.forProfile(it).state() },
+        summaries = { profileId, feedIds -> browseFeedService.forProfile(profileId).summaries(feedIds) },
         sourcesLoaded = sourceManager.isInitialized,
     )
         .flowOn(Dispatchers.IO)

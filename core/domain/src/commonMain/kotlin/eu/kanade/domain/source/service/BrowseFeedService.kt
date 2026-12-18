@@ -8,12 +8,12 @@ import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedContentMode
 import eu.kanade.domain.source.model.SourceFeedNewItems
 import eu.kanade.domain.source.model.SourceFeedPreset
+import eu.kanade.domain.source.model.SourceFeedSummary
 import eu.kanade.domain.source.model.SourceFeedTimeline
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.UUID
@@ -191,12 +191,17 @@ class BrowseFeedService(
         return preferences.feedTimeline(feedId).changes()
     }
 
-    /** When this device last loaded the newest items of each of [feedIds] that it has loaded. */
-    fun refreshTimes(feedIds: List<String>): Flow<Map<String, Long>> {
+    fun summaries(feedIds: List<String>): Flow<Map<String, SourceFeedSummary>> {
         if (feedIds.isEmpty()) return flowOf(emptyMap())
-        return combine(feedIds.map { id -> timeline(id).map { id to it.refreshedAt } }) { times ->
-            times.mapNotNull { (id, at) -> at?.let { id to it } }.toMap()
-        }.distinctUntilChanged()
+        val summaries = feedIds.map { id ->
+            combine(timeline(id), feedState(id)) { timeline, state ->
+                id to SourceFeedSummary(
+                    refreshedAt = timeline.refreshedAt,
+                    newItemCount = timeline.copy(newItems = state.newItems).newItemCount(),
+                )
+            }
+        }
+        return combine(summaries) { it.toMap() }.distinctUntilChanged()
     }
 
     fun timelineSnapshot(feedId: String): SourceFeedTimeline {

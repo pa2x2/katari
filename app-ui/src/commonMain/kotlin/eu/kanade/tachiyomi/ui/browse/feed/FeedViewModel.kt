@@ -146,7 +146,7 @@ class FeedViewModel<T : Any>(
     }
 
     fun loadGap(gap: SourceFeedGap) {
-        launchLoad { loadGapInternal(gap, pagesLoaded = 0, pagingSource = null, addsAboveReader = false) }
+        launchLoad { loadGapInternal(gap, pagesLoaded = 0, pagingSource = null) }
     }
 
     fun saveAnchor(itemRef: FeedItemRef?, scrollOffset: Int) {
@@ -166,12 +166,6 @@ class FeedViewModel<T : Any>(
 
     fun savedAnchorSnapshot(): SourceFeedAnchor {
         return currentSavedAnchor
-    }
-
-    fun consumeNewItemsIndicator() {
-        state.update {
-            if (it.newItemsAvailableCount == 0) it else it.copy(newItemsAvailableCount = 0)
-        }
     }
 
     /** The reader has scrolled up to the newest item; the next refresh that brings items starts a new batch. */
@@ -221,16 +215,12 @@ class FeedViewModel<T : Any>(
         val refreshedAt = System.currentTimeMillis()
         val result = editTimeline({ it.withRefreshPage(pageRefs, page.nextKey).refreshedAt(refreshedAt) }) {
                 refreshed,
-                added,
+                _,
             ->
-            refreshed.copy(
-                isRefreshing = false,
-                hasLoaded = true,
-                newItemsAvailableCount = refreshed.newItemsAvailableCount + added.addedCount,
-            )
+            refreshed.copy(isRefreshing = false, hasLoaded = true)
         }
 
-        result.gap?.let { loadGapInternal(it, pagesLoaded = 1, pagingSource = pagingSource, addsAboveReader = true) }
+        result.gap?.let { loadGapInternal(it, pagesLoaded = 1, pagingSource = pagingSource) }
         if (previousTop != null && lineCarried && result.addedCount > 0) {
             editTimeline({ TimelineUpdate(it.withLineSettledAt(previousTop), addedCount = 0, gap = null) })
         }
@@ -239,14 +229,12 @@ class FeedViewModel<T : Any>(
 
     /**
      * Loads [gap] page by page until it closes or [CATCH_UP_PAGE_LIMIT] pages, counting [pagesLoaded] already loaded
-     * for it, have been read. What is left stays a gap the reader can load later. A refresh catching up
-     * [addsAboveReader]: its items count towards the new-items chip, unlike those of a gap the reader asked to load.
+     * for it, have been read. What is left stays a gap the reader can load later.
      */
     private suspend fun loadGapInternal(
         gap: SourceFeedGap,
         pagesLoaded: Int,
         pagingSource: PagingSource<Long, T>?,
-        addsAboveReader: Boolean,
     ) {
         var current = gap
         var loaded = pagesLoaded
@@ -273,11 +261,7 @@ class FeedViewModel<T : Any>(
                 val loading = current
                 val pagesSoFar = loaded
                 val result = editTimeline({ it.withGapPage(loading, pageRefs, page.nextKey) }) { loadedState, added ->
-                    loadedState.copy(
-                        gapLoad = added.gap?.let { GapLoad(it.after, pagesSoFar) },
-                        newItemsAvailableCount = loadedState.newItemsAvailableCount +
-                            if (addsAboveReader) added.addedCount else 0,
-                    )
+                    loadedState.copy(gapLoad = added.gap?.let { GapLoad(it.after, pagesSoFar) })
                 }
                 current = result.gap ?: return
             }
@@ -290,7 +274,7 @@ class FeedViewModel<T : Any>(
     }
 
     private suspend fun refreshCurrentPageInternal(reportsNothingNew: Boolean) {
-        state.update { it.copy(isRefreshing = true, newItemsAvailableCount = 0, error = null) }
+        state.update { it.copy(isRefreshing = true, error = null) }
 
         val page = try {
             loadPage(newPagingSource(), null)
@@ -513,7 +497,7 @@ class FeedViewModel<T : Any>(
             // may have gone up into it. A gap ends where it meets items already here, so filling it stops by itself.
             while (true) {
                 val gap = state.value.gaps.firstOrNull() ?: break
-                loadGapInternal(gap, pagesLoaded = 0, pagingSource = null, addsAboveReader = true)
+                loadGapInternal(gap, pagesLoaded = 0, pagingSource = null)
                 reached()?.let { return it }
                 if (state.value.gapError != null || state.value.gaps.firstOrNull() == gap) return null
             }
@@ -552,8 +536,6 @@ class FeedViewModel<T : Any>(
         val gapLoad: GapLoad? = null,
         val gapError: GapError? = null,
         val appendError: Throwable? = null,
-        /** Items a refresh added above where the reader was, for the chip that jumps to them. */
-        val newItemsAvailableCount: Int = 0,
         val hasLoaded: Boolean = false,
         /** Why the last refresh failed before it loaded anything. */
         val error: Throwable? = null,
@@ -564,7 +546,11 @@ class FeedViewModel<T : Any>(
         /** Pages are loading toward a position another device moved to, which this device hasn't loaded yet. */
         val catchingUp: Boolean = false,
         val refreshedAt: Long? = null,
-    )
+    ) {
+        /** New items waiting above the "seen before" line, for the chip that jumps to them. */
+        val newItemCount: Int
+            get() = timeline().newItemCount()
+    }
 
     sealed interface Event {
         /** A refresh the person asked for brought no items the feed didn't already show. */
