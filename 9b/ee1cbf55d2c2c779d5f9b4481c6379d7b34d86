@@ -1,0 +1,65 @@
+.agents/skills/ui-kit/components.md
+  s_8004e46f727673::t_1204bfe85b8fb7 273
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/CatalogEntryActionsMenu.kt
+  s_8004e46f727673::t_8ac3e9aa946d70 4,13-15,23-24,26,39-45
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogImmersiveContent.kt
+  s_8004e46f727673::t_2e86e17a575c9f 41,99
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogImmersiveLibraryMenu.kt
+  s_8004e46f727673::t_909a4d7cf5ccf1 1-29
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogScreen.kt
+  s_8004e46f727673::t_71cd6f72f9d705 220-221,457-458
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogViewModel.kt
+  s_8004e46f727673::t_d25c8f74fd04c3 577-590
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/EntryImmersiveFeedContent.kt
+  s_8004e46f727673::t_eadc1659fb5f8a 64,72,76-77,79,96,99,129-130,146,156-157,159-182
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedBoundaryRows.kt
+  s_8004e46f727673::t_3cf165ecd1c35d 4,6,14,46-64,78-82,84-91,93-153,158-187
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedCatalogActionDialogs.kt
+  s_8004e46f727673::t_0f294099910dcb 41-42
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_8004e46f727673::t_2ef0d4900389b3 78,504-505
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveActions.kt
+  s_8004e46f727673::t_70aca0e5bf2b3a 3,48-49,100-107
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveComingUp.kt
+  s_8004e46f727673::t_e4f3bd74c53c9b 6-7,35-36,39-44,64-68,98-105,107
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveContent.kt
+  s_8004e46f727673::t_f41e23546c02ea 7-8,41-43,53,56,87-88,95,140,185,228,231,292,311-312,314,316-321,333-360,383,393,405-414,430,460-463
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveControls.kt
+  s_8004e46f727673::t_f8409106cdfcbc 27-31,35
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveSidePanel.kt
+  s_8004e46f727673::t_5588903786b638 4,73-82
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8004e46f727673::t_be14bd6057b69e 2697,2700
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/MediaTimeline.kt
+  s_8004e46f727673::t_b6b369e5fb06ad 3,5-7,23,54-55,78,96-105,136,322-323
+features/entry-interactions/anime/src/androidMain/kotlin/app/katari/entry/interactions/anime/media/immersive/TouchAnimeClipPlatform.kt
+  s_8004e46f727673::t_2d77b1d9484dda 30-31,85-86,88,90,94,98,101
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/media/immersive/AnimeClipInputTarget.kt
+  s_8004e46f727673::t_c4653825ab8027 25
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/media/immersive/AnimeImmersivePlayerSurface.kt
+  s_8004e46f727673::t_f788c525bdd3f0 174-176,183,230,232-233,244,249,258,262-263,269-271,275,277-278,298
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerTimeline.kt
+  s_8004e46f727673::t_436bcf071430e2 103-105,112,122-125,127-157
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersivePage.kt
+  s_8004e46f727673::t_902d8fd0505415 54,118
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersiveStrip.kt
+  s_8004e46f727673::t_df808d425f6035 39,51
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/media/EntryImmersiveModels.kt
+  s_8004e46f727673::t_a82d6becd6a4f3 17-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9bee1cbf55d2c2c779d5f9b4481c6379d7b34d86",
+  "prompts": {},
+  "sessions": {
+    "s_8004e46f727673": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44a4f5a4-c9f7-4bfd-8b39-6f7120586177",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
