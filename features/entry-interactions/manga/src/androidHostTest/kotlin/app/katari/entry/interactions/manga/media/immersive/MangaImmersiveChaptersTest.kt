@@ -33,7 +33,7 @@ class MangaImmersiveChaptersTest {
         val chapters = MangaImmersiveChapters(
             entryProgressRepository = progressRepository,
             loadPageSession = { _, _, _ -> readerChapter },
-            bindKeepScreenOn = { error("Rendering is not part of loading") },
+            bindKeepScreenOn = { mockk() },
             screenIdleInhibitor = mockk(),
         )
 

@@ -18,30 +18,33 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 
+/** [shownAs] is the title an entry shows as, whose values its series' settings are kept for. */
 internal class DefaultViewerSettingBinder(
     private val overrideRepository: ViewerSettingOverrideRepository,
     private val scope: CoroutineScope,
+    private val shownAs: suspend (entryId: Long) -> Long,
     private val now: () -> Long = System::currentTimeMillis,
 ) : ViewerSettingBinder {
-    override fun <T> bind(
-        definition: ViewerSettingDefinition<T>,
-        entryId: Long?,
-    ): ViewerSettingBinding<T> = DefaultViewerSettingBinding(
-        definition = definition,
-        entryId = entryId,
-        initialOverride = null,
-        overrideRepository = overrideRepository,
-        scope = scope,
-        now = now,
-    )
+    override fun <T> bind(definition: ViewerSettingDefinition<T>): ViewerSettingBinding<T> =
+        DefaultViewerSettingBinding(
+            definition = definition,
+            entryId = null,
+            initialOverride = null,
+            overrideRepository = overrideRepository,
+            scope = scope,
+            now = now,
+        )
 
-    override suspend fun initializeEntry(entryId: Long): ViewerSettingEntryBinder = DefaultViewerSettingEntryBinder(
-        entryId = entryId,
-        initialOverrides = overrideRepository.getByEntryId(entryId).associateBy(ViewerSettingOverride::settingId),
-        overrideRepository = overrideRepository,
-        scope = scope,
-        now = now,
-    )
+    override suspend fun initializeEntry(entryId: Long): ViewerSettingEntryBinder {
+        val series = shownAs(entryId)
+        return DefaultViewerSettingEntryBinder(
+            entryId = series,
+            initialOverrides = overrideRepository.getByEntryId(series).associateBy(ViewerSettingOverride::settingId),
+            overrideRepository = overrideRepository,
+            scope = scope,
+            now = now,
+        )
+    }
 
     override suspend fun <T> resolve(
         definition: ViewerSettingDefinition<T>,
@@ -62,7 +65,7 @@ internal class DefaultViewerSettingBinder(
         return when {
             definition.scope != ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE -> null
             entryId == null -> null
-            else -> overrideRepository.get(entryId, definition.id)
+            else -> overrideRepository.get(shownAs(entryId), definition.id)
         }
     }
 }

@@ -230,7 +230,7 @@ internal fun VideoPlayerWatchScreen(
         }
     }
 
-    val markerSkipSetting = rememberMarkerSkipSetting(host, current.ownerEntryId)
+    val markerSkipSetting = rememberMarkerSkipSetting(host, current.visibleEntryId)
     val markerSkipMode = markerSkipSetting?.let { it.state.collectAsState().value.effectiveValue }
     val markerSkip = rememberVideoPlayerMarkerSkip(current.chapterId)
     val findsIntroTimesOnline = host.settings.findIntroTimesOnline.state.collectAsState().value.effectiveValue

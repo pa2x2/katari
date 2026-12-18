@@ -81,11 +81,16 @@ interface ViewerSettingBinding<T> {
     suspend fun clearEntryOverride()
 }
 
+/**
+ * A series' own values are kept for the title it shows as, so a merge's members share the merge's main title's values
+ * whichever of them a viewer or background work asks with.
+ */
 interface ViewerSettingBinder {
-    fun <T> bind(definition: ViewerSettingDefinition<T>, entryId: Long? = null): ViewerSettingBinding<T>
+    /** [definition] with the profile's value only. */
+    fun <T> bind(definition: ViewerSettingDefinition<T>): ViewerSettingBinding<T>
 
     /**
-     * Loads the current overrides for [entryId] before creating its live bindings.
+     * Loads the current overrides of the series [entryId] belongs to before creating its live bindings.
      *
      * Runtime consumers should initialize the entry before presenting its content so every binding's
      * first state comes from one consistent persisted snapshot.
@@ -96,6 +101,7 @@ interface ViewerSettingBinder {
 }
 
 interface ViewerSettingEntryBinder {
+    /** The title the series' values are kept for: the merge's main title for a merge member. */
     val entryId: Long
 
     fun <T> bind(definition: ViewerSettingDefinition<T>): ViewerSettingBinding<T>
