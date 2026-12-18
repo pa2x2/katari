@@ -48,7 +48,7 @@ internal class BookDownloadLinkedImagesTest : ProseChapterDownloadFixture() {
             },
         )
 
-        val offline = DownloadedBookContentSession(downloaded, materializationStore)
+        val offline = DownloadedBookContentSession(downloaded, materializationStore, sourceLanguages = emptyList())
         val prepared = assertIs<BookPreparationResult.Success>(HtmlProseChapterPreparer().prepare(offline))
         val publication = assertIs<PreparedBookDocumentPublication>(prepared.publication)
         val images = publication.documents.single().blocks.mapNotNull { block ->
