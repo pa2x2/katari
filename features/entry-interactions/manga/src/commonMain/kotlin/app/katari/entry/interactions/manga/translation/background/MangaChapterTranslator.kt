@@ -95,7 +95,7 @@ internal class MangaChapterTranslator(
         val bytes = page.read()
         // The native decoder can throw on a page it can't read, rather than turn it down
         val image = try {
-            openStillImage(bytes, cropBorders = false, displayProfile = null)
+            openStillImage(bytes, displayProfile = null, opening = null)
                 ?.use { MangaDisplayedPageImage.share(it, cropBorders = false) }
         } catch (e: CancellationException) {
             throw e

@@ -11,7 +11,7 @@ import tachiyomi.decoder.PixelTarget
  * A Skia bitmap the decoder writes straight into through its pixel address. Kept apart from [PlatformBitmap] so code
  * that only draws bitmaps doesn't need the decoder on its classpath.
  */
-internal class SkiaPixelTarget private constructor(private val skia: Bitmap) : PixelTarget {
+internal class SkiaPixelTarget(private val skia: Bitmap) : PixelTarget {
     override val width: Int get() = skia.width
 
     override val height: Int get() = skia.height

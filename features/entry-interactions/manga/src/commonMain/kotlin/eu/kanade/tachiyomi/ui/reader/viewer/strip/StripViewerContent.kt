@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -150,6 +151,7 @@ internal fun StripViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
         zoom.setViewport(width.toFloat(), inset.toFloat())
         val insetDp = with(density) { inset.toDp() }
         val pageWidth = width - 2 * with(density) { insetDp.roundToPx() }
+        SideEffect { viewer.pageWidth = pageWidth }
         val placeholderHeight = constraints.maxHeight
         PrepareUpcomingPages(pageWidth)
 

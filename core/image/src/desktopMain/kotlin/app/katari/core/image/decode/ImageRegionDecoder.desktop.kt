@@ -12,8 +12,6 @@ actual class ImageRegionDecoder private constructor(private val decoder: ImageDe
 
     actual val height: Int get() = decoder.height
 
-    actual val bounds: IntRect = decoder.bounds.let { IntRect(it.left, it.top, it.right, it.bottom) }
-
     actual fun decode(region: IntRect, sampleSize: Int): PlatformBitmap? = decoder.decode(
         ImageRegion(region.left, region.top, region.right, region.bottom),
         sampleSize,
@@ -23,7 +21,7 @@ actual class ImageRegionDecoder private constructor(private val decoder: ImageDe
     actual override fun close() = decoder.recycle()
 
     actual companion object {
-        actual fun open(stream: InputStream, cropBorders: Boolean, displayProfile: ByteArray?): ImageRegionDecoder? =
-            ImageDecoder.newInstance(stream, cropBorders, displayProfile)?.let(::ImageRegionDecoder)
+        actual fun open(stream: InputStream, displayProfile: ByteArray?): ImageRegionDecoder? =
+            ImageDecoder.newInstance(stream, displayProfile = displayProfile)?.let(::ImageRegionDecoder)
     }
 }

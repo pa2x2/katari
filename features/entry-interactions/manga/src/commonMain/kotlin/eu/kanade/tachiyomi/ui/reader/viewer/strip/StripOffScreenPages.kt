@@ -5,20 +5,21 @@ import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.image.source.openPageImage
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
+import eu.kanade.tachiyomi.ui.reader.viewer.page.PageRequest
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withIOContext
 
 /**
- * Opens the image of [page], which the strip may not have composed, as the strip shows it with [cropBorders] once its
- * chapter's loader has it, or returns null when it fails to load or can't be read. The caller closes the image.
+ * Opens the image of [page], which the strip may not have composed, as [request] asks once its chapter's loader has
+ * it, or returns null when it fails to load or can't be read. The caller closes the image.
  */
-internal suspend fun openOffScreenPage(page: ReaderPage, cropBorders: Boolean): PageImage? {
+internal suspend fun openOffScreenPage(page: ReaderPage, request: PageRequest): PageImage? {
     if (!page.loadOffScreen()) return null
     val stream = page.stream ?: return null
     val bytes = withIOContext { stream().use { it.readBytes() } }
-    return openPageImage(bytes, cropBorders, DisplayProfile.bytes)
+    return openPageImage(bytes, DisplayProfile.bytes, request.opening(page))
 }
 
 /**
