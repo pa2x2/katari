@@ -115,7 +115,7 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
             .fillMaxSize()
             .onGloballyPositioned {
                 placements.root = it
-                landscape = it.size.width > it.size.height
+                pagerSize = it.size
             }
             .hidesTapZones(tapZones)
             .pagerWheel(viewer) { pageAt(it) }

@@ -12,6 +12,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
+import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.image.strips.decodeUrgency
 import app.katari.entry.interactions.manga.reader.text.surface.MangaPageTextSurface
 import app.katari.entry.interactions.manga.reader.text.surface.ViewerTextSurfaces
@@ -75,6 +76,9 @@ internal class StripViewer(
 
     /** The strip's height on screen in pixels, which Content reports. */
     internal var viewportHeight = 0
+
+    /** The width pages show at in pixels, which Content reports; zero until it is laid out. */
+    internal var pageWidth = 0
 
     private var laidOut = false
     private var currentItem: ReaderViewerItem? = null
@@ -299,8 +303,13 @@ internal class StripViewer(
         automaticBackground = false,
         backgroundBesidePage = false,
         layout = { _, imageSize -> stripPageLayout(imageSize, settings.bindings) },
+        fittedScale = { _, imageSize -> fittedScale(imageSize) },
+        decodeUrgency = ::decodeUrgency,
         enhancer = viewModel.pageEnhancement::enhancer,
     )
+
+    private fun fittedScale(imageSize: IntSize): Float? =
+        pageWidth.takeIf { it > 0 }?.let { it.toFloat() / previewLayout(imageSize).displayedSize(imageSize).width }
 
     internal fun previewLayout(imageSize: IntSize): PageImageLayout = stripPageLayout(imageSize, settings.bindings)
 

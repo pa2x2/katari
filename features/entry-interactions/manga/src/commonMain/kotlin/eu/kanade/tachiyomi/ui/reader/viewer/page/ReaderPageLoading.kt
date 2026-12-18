@@ -6,7 +6,9 @@ import app.katari.entry.interactions.manga.reader.image.background.chooseBackgro
 import app.katari.entry.interactions.manga.reader.image.enhancement.PageEnhancer
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
 import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
+import app.katari.entry.interactions.manga.reader.image.render.decodeForFirstRender
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
+import app.katari.entry.interactions.manga.reader.image.source.PageOpening
 import app.katari.entry.interactions.manga.reader.image.source.openPageImage
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
@@ -47,9 +49,28 @@ internal class PageRequest(
     val backgroundBesidePage: Boolean,
     /** Decides the page's layout from its image size, and tells the viewer what that means for the pages around it. */
     val layout: (ReaderPage, imageSize: IntSize) -> PageImageLayout,
+    /**
+     * Screen pixels per image pixel the page shows at before it is zoomed, for an image of the size given, without
+     * telling the viewer anything; null while the viewer isn't laid out.
+     */
+    val fittedScale: (ReaderPage, imageSize: IntSize) -> Float?,
+    /** Ranks the page's decodes against other pages', lowest first. */
+    val decodeUrgency: (ReaderPage) -> Int,
     /** What enhances a page once shown; null while enhancement is off. */
     val enhancer: (ReaderPage) -> PageEnhancer?,
-)
+) {
+    /**
+     * What opening [page] reads from its pixels, decoded once at the resolution its first render needs; null when
+     * nothing does.
+     */
+    fun opening(page: ReaderPage): PageOpening? {
+        if (!cropBorders && !automaticBackground) return null
+        return PageOpening(cropBorders) { decoder ->
+            val fileSize = IntSize(decoder.width, decoder.height)
+            decodeForFirstRender(decoder, fittedScale(page, fileSize)) { decodeUrgency(page) }
+        }
+    }
+}
 
 /**
  * Loads [page] through its chapter's loader and reports what to show through [onContent] until cancelled. The
@@ -87,7 +108,7 @@ internal suspend fun openShown(page: ReaderPage, request: PageRequest): PageCont
     var image: PageImage? = null
     return try {
         val bytes = withIOContext { stream().use { it.readBytes() } }
-        image = openPageImage(bytes, request.cropBorders, DisplayProfile.bytes)
+        image = openPageImage(bytes, DisplayProfile.bytes, request.opening(page))
             ?: return PageContent.Failed(null)
         val layout = request.layout(page, image.size)
         val background = if (request.automaticBackground && image is PageImage.Still) {

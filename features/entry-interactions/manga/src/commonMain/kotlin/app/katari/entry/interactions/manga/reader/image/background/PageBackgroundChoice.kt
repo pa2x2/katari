@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.manga.reader.image.background
 
-import androidx.compose.ui.unit.IntRect
 import kotlin.math.abs
 
 /** What a viewer paints around a page that doesn't fill the screen, when the background follows the page. */
@@ -13,39 +12,11 @@ internal sealed interface PageBackground {
 }
 
 /**
- * A page's pixels as ARGB without premultiplied alpha, read one at a time. Only the pixels in
- * [PageBackgroundProbes.areas] are read; a point beyond an edge reads the nearest pixel on the page, as the rules'
- * offset columns reach past the edges of some narrow pages.
+ * A page's pixels as ARGB without premultiplied alpha, read one at a time. A point beyond an edge reads the nearest
+ * pixel on the page, as the rules' offset columns reach past the edges of some narrow pages.
  */
 internal class PagePixels(val width: Int, val height: Int, private val read: (x: Int, y: Int) -> Int) {
     operator fun get(x: Int, y: Int): Int = read(x.coerceIn(0, width - 1), y.coerceIn(0, height - 1))
-}
-
-/**
- * Where [choosePageBackground] reads a page [width] by [height]: columns a little inside each side edge and the
- * middle of the top and bottom rows.
- */
-internal class PageBackgroundProbes(width: Int, height: Int) {
-    val top = 5
-    val bot = height - 5
-    val left = (width * 0.0275).toInt()
-    val right = width - left
-    val midX = width / 2
-    val midY = height / 2
-    val offsetX = (width * 0.01).toInt()
-    val leftOffsetX = left - offsetX
-    val rightOffsetX = right + offsetX
-
-    /**
-     * The areas holding every pixel the choice reads, within the page, so a page decodes only these rather than
-     * whole: each side's band reaches one offset beyond its offset column, which the column scan compares against.
-     */
-    val areas: List<IntRect> = listOf(
-        IntRect(leftOffsetX - offsetX, 0, left + 1, height),
-        IntRect(right, 0, rightOffsetX + offsetX + 1, height),
-        IntRect(midX, top, midX + 1, top + 1),
-        IntRect(midX, bot, midX + 1, bot + 1),
-    ).map { it.intersect(IntRect(0, 0, width, height)) }.filterNot { it.isEmpty }
 }
 
 /**
@@ -58,16 +29,15 @@ internal fun choosePageBackground(image: PagePixels, besidePage: Boolean): PageB
         return PageBackground.Solid(WHITE)
     }
 
-    val probes = PageBackgroundProbes(image.width, image.height)
-    val top = probes.top
-    val bot = probes.bot
-    val left = probes.left
-    val right = probes.right
-    val midX = probes.midX
-    val midY = probes.midY
-    val offsetX = probes.offsetX
-    val leftOffsetX = probes.leftOffsetX
-    val rightOffsetX = probes.rightOffsetX
+    val top = 5
+    val bot = image.height - 5
+    val left = (image.width * 0.0275).toInt()
+    val right = image.width - left
+    val midX = image.width / 2
+    val midY = image.height / 2
+    val offsetX = (image.width * 0.01).toInt()
+    val leftOffsetX = left - offsetX
+    val rightOffsetX = right + offsetX
 
     val topLeftPixel = image[left, top]
     val topRightPixel = image[right, top]

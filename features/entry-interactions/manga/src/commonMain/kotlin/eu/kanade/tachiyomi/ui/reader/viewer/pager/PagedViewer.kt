@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
+import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.text.surface.MangaPageTextSurface
 import app.katari.entry.interactions.manga.reader.text.surface.ViewerTextSurfaces
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
@@ -78,8 +79,8 @@ internal class PagedViewer(
     /** Whether the window shows two panes, which Content reports. */
     private var usesTwoPanes = false
 
-    /** Whether the pager is wider than tall, which Content reports; the automatic background has no gradient then. */
-    internal var landscape = false
+    /** The pager's size, which Content reports; zero until it is laid out. */
+    internal var pagerSize = IntSize.Zero
 
     /** The scope of Content's composition, which page turns animate in, at once where motion is reduced. */
     internal var composeScope: CoroutineScope? = null
@@ -382,10 +383,21 @@ internal class PagedViewer(
     internal fun pageRequest(): PageRequest = PageRequest(
         cropBorders = settings.cropBorders,
         automaticBackground = settings.automaticBackground,
-        backgroundBesidePage = landscape,
+        // A landscape pager's background has no gradient
+        backgroundBesidePage = pagerSize.width > pagerSize.height,
         layout = ::layoutAndReport,
+        fittedScale = ::fittedScale,
+        decodeUrgency = ::decodeUrgency,
         enhancer = viewModel.pageEnhancement::enhancer,
     )
+
+    // A page beside another takes half the pager
+    private fun fittedScale(page: ReaderPage, imageSize: IntSize): Float? {
+        if (pagerSize.width <= 0 || pagerSize.height <= 0) return null
+        val facing = items.any { it is ReaderViewerItem.Page && it.facing != null && it.shows(page) }
+        val slotSize = if (facing) IntSize(pagerSize.width / 2, pagerSize.height) else pagerSize
+        return settings.scaleType.fittedScale(slotSize, previewLayout(page, imageSize).displayedSize(imageSize))
+    }
 
     private fun layoutAndReport(page: ReaderPage, imageSize: IntSize): PageImageLayout {
         val result = pagerPageLayout(page, imageSize, direction, settings.spreadSettings(showsSpreads))
