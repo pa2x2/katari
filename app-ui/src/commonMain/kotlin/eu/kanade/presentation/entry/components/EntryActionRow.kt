@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Explore
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Update
 import app.katari.icons.materialsymbols.roundedfilled.Warning
@@ -37,6 +38,7 @@ fun EntryActionRow(
     onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
+    onRelatedEntriesClicked: (() -> Unit)?,
     onDuplicatesClicked: (() -> Unit)?,
     onUpdatesClicked: (() -> Unit)?,
     updatesAnchor: PopoverAnchor,
@@ -92,6 +94,14 @@ fun EntryActionRow(
                 tone = QuietTone,
                 onClick = onWebViewClicked,
                 onLongClick = onWebViewLongClicked,
+            )
+        }
+        if (onRelatedEntriesClicked != null) {
+            ActionButton(
+                label = stringResource(MR.strings.related_entries),
+                icon = MaterialSymbols.Rounded.Explore,
+                tone = QuietTone,
+                onClick = onRelatedEntriesClicked,
             )
         }
         if (activity != null) EntryActivityButton(summary = activity, onClick = onActivityClicked)
