@@ -1,0 +1,45 @@
+app-ui/src/androidMain/kotlin/eu/kanade/presentation/util/RelativeTimeSpan.android.kt
+  s_8004e46f727673::t_3803f8aa805ca5 5-11
+app-ui/src/commonMain/kotlin/app/katari/appupdate/ui/CheckForUpdatesRow.kt
+  s_8004e46f727673::t_5bcf661f4e364b 39
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/util/RelativeTimeSpan.kt
+  s_8004e46f727673::t_c47b172ff7fd13 13,21,27-28,30
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedRefreshedAt.kt
+  s_8004e46f727673::t_f32957436d9527 1-18
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedViewModel.kt
+  s_8004e46f727673::t_c20e35c6021206 29-30,35,57-59,129-132,140,200-201,203,221-225,237,292,304-307,309,508,566,569-573,607,616,619-620
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_8004e46f727673::t_fba32a766eb105 381-388,447,540
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsViewModel.kt
+  s_8004e46f727673::t_3ef576057c2ec6 29,34,46,93,107,286-287,342,348-352,356-357,359,376
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedNavigationBar.kt
+  s_8004e46f727673::t_6b4944acd64063 13,34,50
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedPickerPopover.kt
+  s_8004e46f727673::t_1c903bea60334d 31,33,49,101-103
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedSwitcher.kt
+  s_8004e46f727673::t_c9b778b22a20b9 36,38,53,123-124
+app-ui/src/desktopMain/kotlin/eu/kanade/presentation/util/RelativeTimeSpan.desktop.kt
+  s_8004e46f727673::t_c6f9eb63560e94 23,28
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/model/BrowseFeedModels.kt
+  s_8004e46f727673::t_3a1943fc22fafe 138-139,152,160
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/service/BrowseFeedService.kt
+  s_8004e46f727673::t_62b0b34bdc282e 14,16,194-201
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8004e46f727673::t_a7e2a612f939f6 2670
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3f86e95df0f4f41ba5a4f26e81c4873152e35659",
+  "prompts": {},
+  "sessions": {
+    "s_8004e46f727673": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44a4f5a4-c9f7-4bfd-8b39-6f7120586177",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
