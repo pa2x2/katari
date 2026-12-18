@@ -59,8 +59,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Reorders, enables, renames and removes feeds. A removal can be undone from the message it shows, which stays when the
- * sheet closes. A feed whose source
- * is unavailable says why in place of its switch, with [onTurnOn] where its source is turned off.
+ * sheet closes. A feed whose source is unavailable says why in place of its switch, with [onTurnOn] where its source is
+ * turned off, and Install where it isn't installed ([notInstalledSourceFix]).
  */
 @Composable
 internal fun ManageFeedsSheet(
@@ -167,6 +167,7 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
     position: ReorderPosition,
 ) {
     val label = rememberFeedLabel(feed, source, preset)
+    val notInstalledFix = (unavailable as? UnavailableFeedSource.NotInstalled)?.let { notInstalledSourceFix(source.id) }
     // A right-click on the row opens what its ⋮ menu holds
     ContextMenuBox(menu = { close -> ManageFeedMenuItems(close, onRename, onRemove, position) }) {
         SettingsRow(
@@ -175,8 +176,11 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
             subtitle = label.subtitle,
             // The reason a feed is unavailable keeps a line of its own where the subtitle leaves it no room
             subtitleMaxLines = if (unavailable == null) 1 else 2,
-            subtitleState = unavailable?.let {
-                TonedSpan(unavailableText(it), tone = ContentTone.Warning, keepWhole = true)
+            subtitleState = when (unavailable) {
+                null -> null
+                is UnavailableFeedSource.TurnedOff ->
+                    TonedSpan(turnedOffText(unavailable), tone = ContentTone.Warning, keepWhole = true)
+                is UnavailableFeedSource.NotInstalled -> notInstalledFix?.state
             },
             leading = {
                 Row(
@@ -200,7 +204,14 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
                         style = ButtonStyle.Text,
                         size = ButtonSize.Small,
                     )
-                    is UnavailableFeedSource.NotInstalled -> Unit
+                    is UnavailableFeedSource.NotInstalled -> notInstalledFix?.install?.let { install ->
+                        Button(
+                            label = stringResource(MR.strings.action_install),
+                            onClick = install,
+                            style = ButtonStyle.Text,
+                            size = ButtonSize.Small,
+                        )
+                    }
                 }
                 OverflowMenu { close -> ManageFeedMenuItems(close, onRename, onRemove, position) }
             },
@@ -209,12 +220,8 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
 }
 
 @Composable
-private fun unavailableText(unavailable: UnavailableFeedSource): String = stringResource(
-    when (unavailable) {
-        is UnavailableFeedSource.TurnedOff ->
-            if (unavailable.turnedOff.sourceOff) MR.strings.source_turned_off else MR.strings.source_language_turned_off
-        is UnavailableFeedSource.NotInstalled -> MR.strings.source_missing
-    },
+private fun turnedOffText(unavailable: UnavailableFeedSource.TurnedOff): String = stringResource(
+    if (unavailable.turnedOff.sourceOff) MR.strings.source_turned_off else MR.strings.source_language_turned_off,
 )
 
 @Composable
