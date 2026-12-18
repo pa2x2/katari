@@ -1,0 +1,23 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/manage/ManageFeedsSheet.kt
+  s_8004e46f727673::t_7c8d13b3e575a4 62-63,170,179-183,207-214,223-224
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/manage/NotInstalledSourceFix.kt
+  s_8004e46f727673::t_b5ce20c687e871 1-46
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/missingsource/MissingSourceViewModel.kt
+  s_8004e46f727673::t_1a5e308bed9bd1 22,24,30-33,53-54,58-71,89,94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4968a8565bfe18b5e81471280456f328926f6113",
+  "prompts": {},
+  "sessions": {
+    "s_8004e46f727673": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44a4f5a4-c9f7-4bfd-8b39-6f7120586177",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
