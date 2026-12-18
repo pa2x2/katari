@@ -15,11 +15,15 @@ import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The feed switcher and the view and display buttons, floating over the bottom of the feed's grid. */
+/**
+ * The feed switcher and the view and display buttons, floating over the bottom of the feed's grid. Without
+ * [showsSwitcher], where the sidebar lists the feeds, it holds only the buttons.
+ */
 @Composable
 internal fun FeedNavigationBar(
     feeds: List<SourceFeed>,
     selectedFeed: SourceFeed,
+    showsSwitcher: Boolean,
     feedListOpen: Boolean,
     onFeedListOpenChange: (Boolean) -> Unit,
     displayMode: LibraryDisplayMode,
@@ -35,28 +39,30 @@ internal fun FeedNavigationBar(
     modifier: Modifier = Modifier,
 ) {
     FloatingToolbar(modifier = modifier) {
-        FeedSwitcher(
-            feeds = feeds,
-            selectedFeed = selectedFeed,
-            sourceFor = sourceFor,
-            presetFor = presetFor,
-            expanded = feedListOpen,
-            onExpandedChange = onFeedListOpenChange,
-            onFeedSelect = {
-                onFeedListOpenChange(false)
-                onFeedSelect(it)
-            },
-            onRenameFeed = onRenameFeed,
-            onAddFeed = {
-                onFeedListOpenChange(false)
-                onAddFeed()
-            },
-            onManageFeeds = {
-                onFeedListOpenChange(false)
-                onManageFeeds()
-            },
-            modifier = Modifier.weight(1f),
-        )
+        if (showsSwitcher) {
+            FeedSwitcher(
+                feeds = feeds,
+                selectedFeed = selectedFeed,
+                sourceFor = sourceFor,
+                presetFor = presetFor,
+                expanded = feedListOpen,
+                onExpandedChange = onFeedListOpenChange,
+                onFeedSelect = {
+                    onFeedListOpenChange(false)
+                    onFeedSelect(it)
+                },
+                onRenameFeed = onRenameFeed,
+                onAddFeed = {
+                    onFeedListOpenChange(false)
+                    onAddFeed()
+                },
+                onManageFeeds = {
+                    onFeedListOpenChange(false)
+                    onManageFeeds()
+                },
+                modifier = Modifier.weight(1f),
+            )
+        }
         IconButton(
             icon = MaterialSymbols.Rounded.Fullscreen,
             contentDescription = stringResource(MR.strings.browse_enter_immersive),

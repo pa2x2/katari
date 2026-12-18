@@ -19,11 +19,14 @@ import tachiyomi.domain.source.model.Source
 /**
  * How a feed is named wherever it is shown. [title] is the user's name for the feed or its preset name, and
  * [subtitle] says where it comes from, with the source language so per-language copies of a source can be told apart.
+ * [line] names it on one line where there's no room for both, such as in the sidebar: the user's name, or the preset
+ * with its source.
  */
 @Immutable
 internal data class FeedLabel(
     val title: String,
     val subtitle: String,
+    val line: String,
 )
 
 internal fun feedLabel(
@@ -34,10 +37,18 @@ internal fun feedLabel(
 ): FeedLabel {
     val origin = listOf(sourceName, languageName).filter { it.isNotBlank() }
     return if (customTitle.isNullOrBlank()) {
-        FeedLabel(title = presetName, subtitle = origin.joinToString(LABEL_SEPARATOR))
+        FeedLabel(
+            title = presetName,
+            subtitle = origin.joinToString(LABEL_SEPARATOR),
+            line = listOf(presetName, sourceName).joinToString(LABEL_SEPARATOR),
+        )
     } else {
         // The preset goes last so that a truncated subtitle loses it before the language.
-        FeedLabel(title = customTitle, subtitle = (origin + presetName).joinToString(LABEL_SEPARATOR))
+        FeedLabel(
+            title = customTitle,
+            subtitle = (origin + presetName).joinToString(LABEL_SEPARATOR),
+            line = customTitle,
+        )
     }
 }
 

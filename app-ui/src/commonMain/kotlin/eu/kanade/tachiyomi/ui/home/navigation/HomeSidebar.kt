@@ -45,6 +45,7 @@ import app.katari.ui.resources.ic_katari
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.ui.browse.feed.sidebar.FeedSidebarItems
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.queues.QueuesScreen
 import eu.kanade.tachiyomi.ui.queues.QueuesState
@@ -58,9 +59,9 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The home destinations as a [Sidebar] beside every screen of a wide window: the enabled home tabs, then the pages a
- * phone keeps in More under its name (a page enabled as a tab is listed with the tabs instead), and the active
- * profile at the foot with sync's headline, opening the menu that holds the rest of More ([HomeSidebarMenu]).
+ * The home destinations as a [Sidebar] beside every screen of a wide window: the enabled home tabs, with the feeds
+ * under Feeds, then the pages a phone keeps in More under its name (a page enabled as a tab is listed with the tabs
+ * instead), and the active profile at the foot with sync's headline, opening the menu that holds the rest of More ([HomeSidebarMenu]).
  */
 @Composable
 internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
@@ -77,14 +78,25 @@ internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
         tabs.fastForEach { tab ->
             key(tab) {
                 val badge = rememberHomeTabBadge(tab)
-                SidebarItem(
-                    selected = tab == markedTab,
-                    onClick = { state.open(tab, navigator) },
-                    label = homeNavigationTitle(tab),
-                    icon = { HomeNavigationIcon(tab, selected = tab == markedTab, showBadge = false) },
-                    modifier = Modifier.testTag(tab.testTag),
-                    trailing = badge?.let { { HomeTabBadgeContent(it) } },
-                )
+                val destination: @Composable (Boolean) -> Unit = { selected ->
+                    SidebarItem(
+                        selected = selected,
+                        onClick = { state.open(tab, navigator) },
+                        label = homeNavigationTitle(tab),
+                        icon = { HomeNavigationIcon(tab, selected = selected, showBadge = false) },
+                        modifier = Modifier.testTag(tab.testTag),
+                        trailing = badge?.let { { HomeTabBadgeContent(it) } },
+                    )
+                }
+                if (tab == HomeScreenTabs.Feeds) {
+                    FeedSidebarItems(
+                        open = tab == markedTab,
+                        onOpen = { state.open(tab, navigator) },
+                        destination = destination,
+                    )
+                } else {
+                    destination(tab == markedTab)
+                }
             }
         }
         if (pages.isNotEmpty()) SidebarSectionLabel(stringResource(MR.strings.label_more))

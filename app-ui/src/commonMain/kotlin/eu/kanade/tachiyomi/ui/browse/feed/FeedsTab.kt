@@ -53,6 +53,7 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
+import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.profiles.ui.switcher.ActiveProfileButton
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.core.screen.Screen
@@ -84,6 +85,8 @@ import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.Constants
@@ -95,6 +98,21 @@ import tachiyomi.presentation.core.i18n.stringResource
 data object FeedsTab : Tab {
 
     private val reselectEvent = Channel<Unit>()
+
+    // Kept until the screen has its feeds to pick from
+    private val feedRequests = Channel<String>(Channel.CONFLATED)
+
+    /**
+     * The feed the screen shows, or showed last before a screen opened over it, which the sidebar marks while Feeds is
+     * open; null while it has none to show.
+     */
+    internal val shownFeedId: StateFlow<String?>
+        field = MutableStateFlow<String?>(null)
+
+    /** Has the screen show [feedId] once it's open, as picking it in the sidebar does. */
+    internal fun requestFeed(feedId: String) {
+        feedRequests.trySend(feedId)
+    }
 
     override val options: TabOptions
         @Composable
@@ -109,7 +127,11 @@ data object FeedsTab : Tab {
 
     @Composable
     override fun Content() {
-        FeedsScreen(reselectEvents = reselectEvent.receiveAsFlow())
+        FeedsScreen(
+            reselectEvents = reselectEvent.receiveAsFlow(),
+            feedRequests = feedRequests.receiveAsFlow(),
+            onShownFeedChange = { shownFeedId.value = it },
+        )
 
         val contentReadiness = LocalHomeContentReadiness.current
         LaunchedEffect(Unit) {
@@ -121,6 +143,8 @@ data object FeedsTab : Tab {
 @Composable
 private fun Screen.FeedsScreen(
     reselectEvents: Flow<Unit>,
+    feedRequests: Flow<String>,
+    onShownFeedChange: (String?) -> Unit,
     contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse,
 ) {
     val navigator = LocalNavigator.currentOrThrow
@@ -130,15 +154,21 @@ private fun Screen.FeedsScreen(
     val activeProfileId = activeProfile?.id ?: profileManager.activeProfileId
     val viewModel = assistedMetroViewModel<FeedsViewModel, FeedsViewModel.Factory> { create(contentMode) }
     val state by viewModel.state.collectAsState()
-    val activeFeedSource = viewModel.activeFeed()?.let { viewModel.sourceFor(it.sourceId) }
+    val activeFeedSource = viewModel.activeFeed()?.let { state.sourceFor(it.sourceId) }
     // Saved with the screen: on desktop the player opens over it as a screen of its own, and coming back from an episode
     // opened from the immersive feed returns to it.
     var feedViewMode by rememberSaveable { mutableStateOf(FeedViewMode.Regular) }
     var timelineRefresh by remember { mutableStateOf<FeedTimelineRefresh?>(null) }
     var feedListOpen by remember { mutableStateOf(false) }
-    val hasActiveFeed by rememberUpdatedState(viewModel.activeFeed() != null)
+    val shownFeedId = viewModel.activeFeed()?.id
+    // The sidebar lists the feeds where there is one, so the screen has no list of its own to open
+    val hasFeedList by rememberUpdatedState(shownFeedId != null && !currentWindowLayout().usesSidebar)
     LaunchedEffect(reselectEvents) {
-        reselectEvents.collect { if (hasActiveFeed) feedListOpen = true }
+        reselectEvents.collect { if (hasFeedList) feedListOpen = true }
+    }
+    LaunchedEffect(shownFeedId) { onShownFeedChange(shownFeedId) }
+    LaunchedEffect(state.sourcesLoaded) {
+        if (state.sourcesLoaded) feedRequests.collect(viewModel::selectFeed)
     }
     val snackbarHostState = remember { SnackbarHostState() }
     val chromeVisible = feedViewMode == FeedViewMode.Regular
@@ -240,8 +270,8 @@ private fun Screen.FeedsTabContent(
     }
 
     val activeFeed = viewModel.activeFeed()
-    val activeSource = activeFeed?.let { viewModel.sourceFor(it.sourceId) }
-    val activePreset = activeFeed?.let(viewModel::presetFor)
+    val activeSource = activeFeed?.let { state.sourceFor(it.sourceId) }
+    val activePreset = activeFeed?.let(state::presetFor)
     var renamingFeedId by rememberSaveable { mutableStateOf<String?>(null) }
     val graph = LocalAppUiGraph.current
     val sourceManager = remember { graph.sourceManager }
@@ -379,6 +409,7 @@ private fun Screen.FeedsTabContent(
                                 FeedNavigationBar(
                                     feeds = enabledFeeds,
                                     selectedFeed = activeFeed,
+                                    showsSwitcher = !currentWindowLayout().usesSidebar,
                                     feedListOpen = feedListOpen,
                                     onFeedListOpenChange = onFeedListOpenChange,
                                     displayMode = layout.displayMode,
@@ -391,8 +422,8 @@ private fun Screen.FeedsTabContent(
                                             sizing = sizing,
                                         )
                                     },
-                                    sourceFor = viewModel::sourceFor,
-                                    presetFor = viewModel::presetFor,
+                                    sourceFor = state::sourceFor,
+                                    presetFor = state::presetFor,
                                     immersiveAvailable = immersiveAvailable,
                                     onFeedViewModeChange = onFeedViewModeChange,
                                     onFeedSelect = viewModel::selectFeed,
@@ -483,8 +514,8 @@ private fun Screen.FeedsTabContent(
                         anchor = feedPickerAnchor,
                         feeds = enabledFeeds,
                         selectedFeedId = activeFeed.id,
-                        sourceFor = viewModel::sourceFor,
-                        presetFor = viewModel::presetFor,
+                        sourceFor = state::sourceFor,
+                        presetFor = state::presetFor,
                         canJumpToNewest = timelineState.itemRefs.isNotEmpty() &&
                             timelineModel.savedAnchorSnapshot().resolvedItem() != timelineState.itemRefs.firstOrNull(),
                         onSelect = { feedId ->
@@ -540,8 +571,8 @@ private fun Screen.FeedsTabContent(
         FeedsViewModel.Dialog.ManageFeeds -> {
             ManageFeedsSheet(
                 feeds = state.validFeeds,
-                sourceFor = viewModel::sourceFor,
-                presetFor = viewModel::presetFor,
+                sourceFor = state::sourceFor,
+                presetFor = state::presetFor,
                 onReorder = viewModel::reorderFeed,
                 onToggle = viewModel::toggleFeed,
                 onRename = { renamingFeedId = it.id },
@@ -555,7 +586,7 @@ private fun Screen.FeedsTabContent(
     }
 
     val renamingFeed = renamingFeedId?.let { feedId -> state.feeds.firstOrNull { it.id == feedId } }
-    val renamingPreset = renamingFeed?.let(viewModel::presetFor)
+    val renamingPreset = renamingFeed?.let(state::presetFor)
     if (renamingFeed != null && renamingPreset != null) {
         RenameFeedDialog(
             currentTitle = renamingFeed.title,

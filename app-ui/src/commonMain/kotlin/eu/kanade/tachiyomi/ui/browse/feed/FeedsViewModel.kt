@@ -222,25 +222,6 @@ class FeedsViewModel(
             ?: enabledFeeds.firstOrNull()
     }
 
-    fun presetFor(feed: SourceFeed): SourceFeedPreset? {
-        val source = state.value.sources.firstOrNull { it.id == feed.sourceId } ?: return null
-        return when (feed.presetId) {
-            BUILTIN_POPULAR_PRESET_ID -> popularFeedPreset(source.id)
-            BUILTIN_LATEST_PRESET_ID ->
-                source
-                    .takeIf { it.catalogue?.supportsLatest == true }
-                    ?.let { latestFeedPreset(it.id) }
-
-            else -> state.value.presets.firstOrNull {
-                it.id == feed.presetId && it.sourceId == source.id
-            }
-        }
-    }
-
-    fun sourceFor(sourceId: Long): Source? {
-        return state.value.sources.firstOrNull { it.id == sourceId }
-    }
-
     // A feed never picked in this tab shows the first, without picking it: that would override what the person picked
     // on a device whose pick hasn't arrived yet.
     private fun resolveSelectedFeedId(requestedId: String?, state: State): String? {
@@ -317,6 +298,21 @@ class FeedsViewModel(
 
         val enabledFeeds: ImmutableList<SourceFeed>
             get() = validFeeds.filter { it.enabled }.toImmutableList()
+
+        fun sourceFor(sourceId: Long): Source? = sources.firstOrNull { it.id == sourceId }
+
+        fun presetFor(feed: SourceFeed): SourceFeedPreset? {
+            val source = sourceFor(feed.sourceId) ?: return null
+            return when (feed.presetId) {
+                BUILTIN_POPULAR_PRESET_ID -> popularFeedPreset(source.id)
+                BUILTIN_LATEST_PRESET_ID ->
+                    source
+                        .takeIf { it.catalogue?.supportsLatest == true }
+                        ?.let { latestFeedPreset(it.id) }
+
+                else -> presets.firstOrNull { it.id == feed.presetId && it.sourceId == source.id }
+            }
+        }
     }
 }
 

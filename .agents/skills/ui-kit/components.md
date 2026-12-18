@@ -34,7 +34,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Job | Component | Notes |
 |---|---|---|
 | The home destinations | `FloatingDockHost`, `FloatingDock`, `FloatingDockItem` | One dock for the app; screens don't add their own |
-| The home destinations down the start edge of an Expanded or wider window, labelled, with sections and a foot | `Sidebar`, `SidebarItem`, `SidebarSectionLabel`, `SidebarFootButton` | Laid by `FloatingDockHost` at `DockPlacement.Sidebar`, such as the home's tabs, More's pages and the profile's menu at its foot |
+| The home destinations down the start edge of an Expanded or wider window, labelled, with places under a destination, sections and a foot | `Sidebar`, `SidebarItem`, `SidebarSubItem`, `SidebarSectionLabel`, `SidebarFootButton` | Laid by `FloatingDockHost` at `DockPlacement.Sidebar`, such as the home's tabs, the feeds under Feeds, More's pages and the profile's menu at its foot |
 | The dock's room for each screen a navigator swaps beside it, so a screen leaving in a transition keeps its layout | `DockedScreen` | Wraps each screen inside a `FloatingDockHost`, such as the root navigator's screens beside the home side dock |
 | Content that fills the whole window instead of sitting beside the dock: an immersive feed, a story, a reader, the web view, a full-screen guide | `FullWindowContent` | Every dock around its screen hides while it shows, and it keeps no room for them; build any edge-to-edge view in it |
 | A screen that keeps its layout but takes the window for a while, such as setup | `HideDocks` | |
