@@ -242,13 +242,17 @@ fun CatalogFeedBrowseContent(
 
     val sourceItemOrientation = source?.itemOrientation ?: EntryItemOrientation.VERTICAL
     val columns = coverGridCells(sizing.size, wideCovers = sourceItemOrientation == EntryItemOrientation.HORIZONTAL)
-    val showFooter = state.isAppending || state.appendError != null
+    val showFooter = state.isAppending || state.appendError != null || state.nextPageKey == null
     val footer: @Composable () -> Unit = {
         val appendError = state.appendError
-        if (state.isAppending || appendError == null) {
-            BrowseSourceLoadingItem()
-        } else {
-            FeedAppendErrorRow(message = feedErrorMessage(appendError), onRetry = viewModel::loadMore)
+        when {
+            state.isAppending -> BrowseSourceLoadingItem()
+            appendError != null -> FeedAppendErrorRow(
+                message = feedErrorMessage(appendError),
+                onRetry = viewModel::loadMore,
+                onWebViewClick = onWebViewClick,
+            )
+            else -> FeedEndLine()
         }
     }
     // In lists the boundary rows line up with the edges of the entry cards around them; in grids the content padding

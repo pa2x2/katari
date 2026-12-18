@@ -102,6 +102,7 @@ internal fun FeedEndPage(
     feedName: String,
     errorMessage: (Throwable) -> String,
     onRetry: () -> Unit,
+    onWebViewClick: (() -> Unit)?,
     onMoveToTop: () -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
@@ -120,6 +121,13 @@ internal fun FeedEndPage(
                     )
                 },
                 controls = {
+                    onWebViewClick?.let {
+                        Button(
+                            label = stringResource(MR.strings.action_open_in_web_view),
+                            onClick = it,
+                            style = ButtonStyle.Text,
+                        )
+                    }
                     Button(
                         label = stringResource(MR.strings.action_retry),
                         onClick = onRetry,
@@ -195,17 +203,34 @@ internal fun FeedSeenDivider(modifier: Modifier = Modifier) {
     )
 }
 
-/** Shown at the end of the feed when loading older items failed, in place of the loading indicator. */
+/**
+ * Shown at the end of the feed when loading older items failed, in place of the loading indicator. [onWebViewClick]
+ * opens the source's site, where a check that blocks the app, such as Cloudflare's, can be passed.
+ */
 @Composable
 internal fun FeedAppendErrorRow(
     message: String,
     onRetry: () -> Unit,
+    onWebViewClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     MessageRow(
         message = { Text(text = message, role = TextRole.Supporting, tone = ContentTone.Secondary) },
         modifier = modifier.fillMaxWidth(),
     ) {
+        onWebViewClick?.let {
+            Button(label = stringResource(MR.strings.action_open_in_web_view), onClick = it, style = ButtonStyle.Text)
+        }
         Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Text)
     }
+}
+
+/** The line under a feed's last item once it has nothing older to load. */
+@Composable
+internal fun FeedEndLine(modifier: Modifier = Modifier) {
+    MarkerLine(
+        text = stringResource(MR.strings.browse_feed_end),
+        modifier = modifier.padding(vertical = KatariTheme.spacing.m),
+        tone = ContentTone.Secondary,
+    )
 }

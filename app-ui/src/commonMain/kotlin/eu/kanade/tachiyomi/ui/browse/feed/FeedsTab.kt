@@ -490,6 +490,21 @@ private fun Screen.FeedsTabContent(
                     key = "feed-immersive-$activeProfileId-${activeFeed.id}",
                 )
                 val catalogSource = actionModel.catalogSource
+                val homeUrl = actionModel.homeUrl
+                val openWebView = if (webViewDestination.isAvailable && catalogSource != null && homeUrl != null) {
+                    {
+                        navigator.push(
+                            webViewDestination.screen(
+                                url = homeUrl,
+                                title = catalogSource.name,
+                                sourceId = catalogSource.id,
+                                headers = emptyMap(),
+                            ),
+                        )
+                    }
+                } else {
+                    null
+                }
 
                 if (actionState.repairNeedsSave) {
                     FeedPresetRepairNotice(onRepair = actionModel::openFilterSheet)
@@ -518,6 +533,7 @@ private fun Screen.FeedsTabContent(
                                 onEntryClick = { navigator.push(EntryScreen(it.id, fromSource = true)) },
                                 onLibraryAction = actionModel::chooseLibraryAction,
                                 libraryMenu = { CatalogImmersiveLibraryMenu(actionModel, it) },
+                                onWebViewClick = openWebView,
                                 onPagingBlockedChange = {},
                                 jumpToNewestRequest = jumpToNewestRequest,
                                 modifier = Modifier.fillMaxSize(),
@@ -570,20 +586,7 @@ private fun Screen.FeedsTabContent(
                                     showsTypeBadge = actionModel.showsTypeBadge,
                                     snackbarHostState = snackbarHostState,
                                     contentPadding = toolbarPadding,
-                                    onWebViewClick = {
-                                        val source = catalogSource
-                                        val homeUrl = actionModel.homeUrl
-                                        if (source != null && homeUrl != null) {
-                                            navigator.push(
-                                                webViewDestination.screen(
-                                                    url = homeUrl,
-                                                    title = source.name,
-                                                    sourceId = source.id,
-                                                    headers = emptyMap(),
-                                                ),
-                                            )
-                                        }
-                                    }.takeIf { webViewDestination.isAvailable },
+                                    onWebViewClick = openWebView,
                                     onHelpClick = { uriHandler.openUri(Constants.URL_HELP_TROUBLESHOOTING) },
                                     onLocalSourceHelpClick = {
                                         uriHandler.openUri("${Constants.URL_DOCS}local-source/")
