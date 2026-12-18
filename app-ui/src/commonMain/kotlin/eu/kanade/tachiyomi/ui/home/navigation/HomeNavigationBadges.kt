@@ -36,7 +36,12 @@ internal fun rememberHomeTabBadge(tab: HomeScreenTabs): HomeTabBadge? = when (ta
     HomeScreenTabs.Browse -> rememberBrowseBadge()
     HomeScreenTabs.More -> rememberSyncAttentionBadge() ?: rememberYearRecapBadge()
     HomeScreenTabs.Statistics -> rememberYearRecapBadge()
-    HomeScreenTabs.Library, HomeScreenTabs.History, HomeScreenTabs.Profiles, HomeScreenTabs.Translator -> null
+    HomeScreenTabs.Library,
+    HomeScreenTabs.History,
+    HomeScreenTabs.Feeds,
+    HomeScreenTabs.Profiles,
+    HomeScreenTabs.Translator,
+    -> null
 }
 
 /** Whether any of [tabs] is marked, so the menu holding them can say so while it's closed. */

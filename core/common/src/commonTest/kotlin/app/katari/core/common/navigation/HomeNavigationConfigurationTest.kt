@@ -30,6 +30,7 @@ class HomeNavigationConfigurationTest {
         configuration.overflowTabs shouldBe listOf(
             HomeScreenTabs.History,
             HomeScreenTabs.Updates,
+            HomeScreenTabs.Feeds,
             HomeScreenTabs.Translator,
             HomeScreenTabs.Statistics,
         )

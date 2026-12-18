@@ -230,6 +230,7 @@
     <!-- missing undo feature after Compose rewrite #7454 -->
     <string name="action_undo">Undo</string>
     <string name="action_close">Close</string>
+    <string name="action_turn_on">Turn on</string>
     <string name="action_details">Details</string>
     <string name="action_restore">Restore</string>
     <string name="action_webview_forward">Forward</string>
@@ -2159,8 +2160,6 @@
     <string name="home_navigation_more_required">More cannot be hidden.</string>
     <string name="home_navigation_startup_required">Choose another startup destination before hiding this one.</string>
     <string name="pref_extensions_auto_update">Enable extensions auto-update</string>
-    <string name="pref_enable_feeds">Enable feeds</string>
-    <string name="pref_enable_feeds_summary">Show the Feeds tab and feed preset actions in Browse</string>
     <string name="pref_auto_scroll">Auto-scroll</string>
     <string name="pref_enable_auto_scroll">Enable auto-scroll</string>
     <string name="pref_auto_scroll_speed">Default auto-scroll speed</string>
@@ -2462,7 +2461,6 @@
     <string name="anime_problem_not_offered_explanation">The source doesn\'t offer this choice for this episode.</string>
     <string name="anime_problem_not_found_episode_list">It may have been removed from the source. Refresh the episode list and try again.</string>
     <string name="anime_problem_episode_list">Episode list</string>
-    <string name="anime_problem_source_missing">Source not installed</string>
     <string name="anime_problem_source_missing_explanation">Install or update the extension this entry comes from.</string>
     <string name="anime_problem_stopped">Playback stopped</string>
     <string name="anime_problem_stopped_explanation">Retry to start it again.</string>
@@ -2666,13 +2664,22 @@
     <string name="feeds">Feeds</string>
     <string name="browse_feeds_empty">No feeds yet</string>
     <string name="browse_feeds_empty_summary">A feed follows one source\'s Popular, Latest or a saved filter, and remembers where you stopped.</string>
+    <string name="browse_feeds_all_off">All your feeds are off</string>
+    <string name="browse_feeds_all_off_summary">Turn one on in Manage feeds.</string>
     <string name="browse_manage_feeds">Manage feeds</string>
     <string name="browse_feed_add">Add feed</string>
+    <string name="browse_feed_added_message">Feed added</string>
+    <string name="browse_feed_turned_on_message">Feed turned on</string>
+    <string name="browse_feed_no_new_items">No new items</string>
+    <string name="browse_feed_add_search">Add as feed…</string>
     <string name="browse_feed_search_sources">Search sources</string>
     <string name="browse_feed_added">Added</string>
     <string name="browse_feed_filtered">Filtered feed…</string>
-    <string name="browse_feed_filtered_summary">Opens %1$s with filters; saving a preset adds it here</string>
+    <string name="browse_feed_filtered_summary">Pick filters in %1$s and add them as a feed</string>
     <string name="browse_feed_rename_title">Rename feed</string>
+    <string name="browse_feed_edit_filters">Edit filters</string>
+    <string name="browse_feed_save_filters_title">Save filters?</string>
+    <string name="browse_feed_save_filters_summary">The feed starts over with the new filters.</string>
     <string name="browse_feed_rename_hint">Leave empty to use the preset name (%1$s)</string>
     <string name="browse_feed_removed">Feed removed</string>
     <string name="browse_manga_feed_open_in_reader">Open in reader</string>
@@ -2690,9 +2697,13 @@
     <string name="browse_feed_gap_summary">Stopped after %1$d pages. Some items between here and the ones below are missing.</string>
     <string name="browse_feed_gap_progress">Page %1$d of %2$d</string>
     <string name="browse_feed_gap_failed">Couldn\'t load newer items</string>
+    <string name="browse_feed_load_more_failed">Couldn\'t load more items</string>
     <string name="browse_feed_gap_load">Load more</string>
     <string name="browse_feed_seen_before">Seen before</string>
+    <string name="browse_feed_end">You\'ve reached the end of this feed</string>
     <string name="browse_feed_catching_up">Going to where you were on another device…</string>
+    <string name="browse_feed_moved_elsewhere">Moved to where you were on another device</string>
+    <string name="browse_feed_place_elsewhere_not_found">Couldn\'t find where you were on another device</string>
     <string name="browse_feed_preset_exists">A preset with this name already exists</string>
     <string name="browse_filter_presets">Filter presets</string>
     <string name="browse_filter_available">Available</string>
@@ -2746,6 +2757,9 @@
     <string name="clipboard_copy_error">Failed to copy to clipboard</string>
     <string name="open_link_error">Couldn\'t open %1$s</string>
     <string name="source_not_installed">Source not installed: %1$s</string>
+    <string name="source_missing">Source not installed</string>
+    <string name="source_turned_off">Source turned off</string>
+    <string name="source_language_turned_off">Language turned off</string>
     <string name="snack_add_to_library">Add to library?</string>
     <string name="description_placeholder">No description</string>
 

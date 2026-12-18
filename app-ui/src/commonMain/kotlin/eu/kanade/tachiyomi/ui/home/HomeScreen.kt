@@ -30,6 +30,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.TabNavigator
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
+import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
 import eu.kanade.tachiyomi.ui.entry.search.EntrySearchOrigin
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.home.navigation.HomeNavigationBar
@@ -263,6 +264,7 @@ object HomeScreen : Screen(), EntrySearchOrigin {
             HomeScreenTabs.Updates -> UpdatesTab
             HomeScreenTabs.History -> HistoryTab
             HomeScreenTabs.Browse -> BrowseTab
+            HomeScreenTabs.Feeds -> FeedsTab
             HomeScreenTabs.More -> MoreTab
             HomeScreenTabs.Profiles -> error("Profiles is a navigation item, not a content tab")
             HomeScreenTabs.Translator -> TranslatorTab
@@ -276,6 +278,7 @@ object HomeScreen : Screen(), EntrySearchOrigin {
             is UpdatesTab -> HomeScreenTabs.Updates
             is HistoryTab -> HomeScreenTabs.History
             is BrowseTab -> HomeScreenTabs.Browse
+            is FeedsTab -> HomeScreenTabs.Feeds
             is MoreTab -> HomeScreenTabs.More
             is TranslatorTab -> HomeScreenTabs.Translator
             else -> HomeScreenTabs.More

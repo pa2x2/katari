@@ -25,6 +25,10 @@ CREATE TABLE feed_states(
     seen_through_type TEXT,
     -- Epoch milliseconds the feed was last picked; the feed of a content mode picked last is the one shown
     selected_at INTEGER,
+    -- A position another device moved to that this device loaded the feed for and didn't find, so it isn't looked for
+    -- again while the position stays there. This device's own: it never syncs.
+    missed_position_url TEXT,
+    missed_position_type TEXT,
     PRIMARY KEY(profile_id, feed_id),
     FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
 );
@@ -118,6 +122,12 @@ SET position_url = NULL, position_type = NULL, position_index = NULL, position_o
 WHERE profile_id = :profileId AND feed_id = :feedId
 AND (position_url IS NOT NULL OR new_from_url IS NOT NULL OR seen_through_url IS NOT NULL);
 
+-- Only while the position is still the one looked for, so a newer one from another device is looked for again.
+markPositionMissed:
+UPDATE feed_states
+SET missed_position_url = position_url, missed_position_type = position_type
+WHERE profile_id = :profileId AND feed_id = :feedId AND position_url = :url AND position_type = :type;
+
 delete:
 DELETE FROM feed_states
 WHERE profile_id = :profileId AND feed_id = :feedId;
@@ -125,6 +135,6 @@ WHERE profile_id = :profileId AND feed_id = :feedId;
 restore:
 INSERT OR REPLACE INTO feed_states(
     profile_id, feed_id, position_url, position_type, position_index, position_offset, new_from_url, new_from_type,
-    new_viewed, seen_through_url, seen_through_type, selected_at
+    new_viewed, seen_through_url, seen_through_type, selected_at, missed_position_url, missed_position_type
 )
 VALUES ?;

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.immersive
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -44,6 +45,8 @@ internal class ImmersiveEntryActions(
     val chapterName: String?,
     val onOpenChapter: (() -> Unit)?,
     val onLibraryAction: () -> Unit,
+    /** A menu [onLibraryAction] may open, composed beside the library button so it opens there. */
+    val libraryMenu: @Composable () -> Unit,
     val onDetails: () -> Unit,
 )
 
@@ -94,11 +97,14 @@ internal fun ImmersiveViewActionButtons(actions: ImmersiveViewActions) {
 /** The title's actions as icon buttons, for the bar over the media. */
 @Composable
 internal fun ImmersiveEntryActionButtons(actions: ImmersiveEntryActions) {
-    ImmersiveActionButton(
-        label = libraryActionLabel(actions.entry),
-        icon = EntryActionIcons.library(actions.entry.favorite),
-        onClick = actions.onLibraryAction,
-    )
+    Box {
+        ImmersiveActionButton(
+            label = libraryActionLabel(actions.entry),
+            icon = EntryActionIcons.library(actions.entry.favorite),
+            onClick = actions.onLibraryAction,
+        )
+        actions.libraryMenu()
+    }
     ImmersiveActionButton(
         label = stringResource(MR.strings.action_details),
         icon = MaterialSymbols.Rounded.Info,

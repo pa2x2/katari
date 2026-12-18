@@ -38,6 +38,7 @@ internal fun CatalogImmersiveContent(
     onExitImmersive: () -> Unit,
     onEntryClick: (Entry) -> Unit,
     onLibraryAction: (Entry) -> Unit,
+    libraryMenu: @Composable (Entry) -> Unit,
     positionState: EntryImmersivePositionState,
     modifier: Modifier = Modifier,
 ) {
@@ -95,6 +96,7 @@ internal fun CatalogImmersiveContent(
         onExitImmersive = onExitImmersive,
         onEntryClick = onEntryClick,
         onLibraryAction = onLibraryAction,
+        libraryMenu = libraryMenu,
         onPagingBlockedChange = {},
         positionState = positionState,
         refreshing = catalogList.loadState.refresh is LoadState.Loading,

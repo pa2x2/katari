@@ -44,16 +44,23 @@ class ScreenMessages internal constructor(
 
     internal fun isShownBy(owner: Any): Boolean = shownBy === owner
 
+    // The message up in [host] until it goes, which [handOver] passes on
+    private var showing: ShownMessage? = null
+
     /** Shows [message], with [action] beside it; a message shown outside any screen, as a toast, goes without it. */
     fun show(message: String, long: Boolean = false, action: MessageAction? = null) {
         when {
             host != null && scope != null && shown -> scope.launch {
                 host.currentSnackbarData?.dismiss()
+                val shownMessage = ShownMessage(message, long, action)
+                showing = shownMessage
                 val result = host.showSnackbar(
                     message,
                     actionLabel = action?.label,
                     duration = if (long) SnackbarDuration.Long else SnackbarDuration.Short,
                 )
+                // Left set when the owner leaves mid-message, so that [handOver] still finds it
+                if (showing === shownMessage) showing = null
                 if (result == SnackbarResult.ActionPerformed) action?.onClick()
             }
             outer != null -> outer.show(message, long, action)
@@ -62,6 +69,13 @@ class ScreenMessages internal constructor(
     }
 
     fun show(message: StringResource, long: Boolean = false) = show(platform.string(message), long)
+
+    /** Shows the message still up, if any, on the screen around, as when the sheet that showed it closes. */
+    internal fun handOver() {
+        val message = showing ?: return
+        showing = null
+        outer?.show(message.message, message.long, message.action)
+    }
 
     /** Lets [owner] show this host's snackbars unless another owner already does. */
     internal fun claim(owner: Any) {
@@ -72,6 +86,8 @@ class ScreenMessages internal constructor(
         if (shownBy === owner) shownBy = null
     }
 }
+
+private class ShownMessage(val message: String, val long: Boolean, val action: MessageAction?)
 
 /** The messages of the screen or sheet the caller is on. */
 @Composable

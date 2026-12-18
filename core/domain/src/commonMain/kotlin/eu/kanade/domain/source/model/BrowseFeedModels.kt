@@ -98,6 +98,8 @@ data class SourceFeed(
     val enabled: Boolean = true,
     /** A name the user gave the feed; the preset name is shown when it is null. */
     val title: String? = null,
+    /** Whether the feed leaves out entries already in the library; null follows Browse's setting. */
+    val hideInLibraryItems: Boolean? = null,
 )
 
 /** Built-in presets are never saved; their names are resolved from their ids where they are shown. */
@@ -135,10 +137,18 @@ data class SourceFeedTimeline(
     val nextPageKey: Long? = null,
     val gaps: List<SourceFeedGap> = emptyList(),
     val newItems: SourceFeedNewItems? = null,
+    /** Epoch milliseconds this device last loaded the feed's first page; null if it never has. */
+    val refreshedAt: Long? = null,
 ) {
     fun resolvedItems(): List<FeedItemRef> {
         return items.takeIf { it.isNotEmpty() }
             ?: legacyMangaIds.map { FeedItemRef(it, EntryType.MANGA) }
+    }
+
+    /** How many loaded items sit above the "seen before" line, until the reader reaches the newest of them. */
+    fun newItemCount(): Int {
+        val line = newItems?.takeUnless { it.viewed } ?: return 0
+        return resolvedItems().indexOf(line.firstSeen).coerceAtLeast(0)
     }
 
     companion object {
@@ -147,6 +157,7 @@ data class SourceFeedTimeline(
             nextPageKey: Long?,
             gaps: List<SourceFeedGap> = emptyList(),
             newItems: SourceFeedNewItems? = null,
+            refreshedAt: Long? = null,
         ): SourceFeedTimeline {
             return SourceFeedTimeline(
                 items = items,
@@ -154,10 +165,17 @@ data class SourceFeedTimeline(
                 nextPageKey = nextPageKey,
                 gaps = gaps,
                 newItems = newItems,
+                refreshedAt = refreshedAt,
             )
         }
     }
 }
+
+/** What a list of feeds says about one: when this device last loaded its newest items, and how many are new. */
+data class SourceFeedSummary(
+    val refreshedAt: Long?,
+    val newItemCount: Int,
+)
 
 /** Listing pages not loaded yet between [after] and the next loaded item; loading resumes at [nextPageKey]. */
 @Serializable

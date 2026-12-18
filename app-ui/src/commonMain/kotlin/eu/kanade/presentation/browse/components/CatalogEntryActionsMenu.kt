@@ -1,6 +1,7 @@
 package eu.kanade.presentation.browse.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import eu.kanade.presentation.entry.components.EntryActionIcons
@@ -9,8 +10,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * What a long press on a catalogue entry offers, as a menu at the entry: the library action, merging it with a library
- * entry (null [onMergeWith] for a title already in a merge), and opening it. The caller composes it inside the entry's
- * cell only while it is open, so it anchors there.
+ * entry (null [onMergeWith] for a title already in a merge), and opening it (null [onOpen] where the title is already
+ * open, such as in the immersive view). The caller composes it inside the entry's cell only while it is open, so it
+ * anchors there.
  */
 @Composable
 fun CatalogEntryActionsMenu(
@@ -18,9 +20,10 @@ fun CatalogEntryActionsMenu(
     onDismissRequest: () -> Unit,
     onLibraryAction: () -> Unit,
     onMergeWith: (() -> Unit)?,
-    onOpen: () -> Unit,
+    onOpen: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
-    DropdownMenu(expanded = true, onDismissRequest = onDismissRequest) {
+    DropdownMenu(expanded = true, onDismissRequest = onDismissRequest, modifier = modifier) {
         DropdownMenuItem(
             label = stringResource(if (favorite) MR.strings.remove_from_library else MR.strings.add_to_library),
             onClick = onLibraryAction,
@@ -33,10 +36,12 @@ fun CatalogEntryActionsMenu(
                 icon = EntryActionIcons.merge,
             )
         }
-        DropdownMenuItem(
-            label = stringResource(MR.strings.action_open),
-            onClick = onOpen,
-            icon = EntryActionIcons.openFullEntry,
-        )
+        if (onOpen != null) {
+            DropdownMenuItem(
+                label = stringResource(MR.strings.action_open),
+                onClick = onOpen,
+                icon = EntryActionIcons.openFullEntry,
+            )
+        }
     }
 }

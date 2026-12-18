@@ -52,7 +52,10 @@ import app.katari.presentation.kit.theme.KatariSpacing
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 
-/** What a [Sidebar] holds: its [SidebarItem]s, [SidebarSectionLabel]s and the [SidebarFootButton] at its foot. */
+/**
+ * What a [Sidebar] holds: its [SidebarItem]s with the [SidebarSubItem]s under them, [SidebarSectionLabel]s and the
+ * [SidebarFootButton] at its foot.
+ */
 sealed interface SidebarScope {
     /**
      * Ends the selection the screen beside the sidebar makes way for ([HideDocksForSelection]), as picking a page does.
@@ -151,11 +154,64 @@ fun SidebarScope.SidebarItem(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    SidebarRow(
+        selected = selected,
+        onClick = onClick,
+        label = label,
+        icon = icon,
+        height = sidebarItemHeight(),
+        indent = KatariTheme.spacing.m,
+        iconGap = KatariTheme.spacing.m,
+        modifier = modifier,
+        trailing = trailing,
+    )
+}
+
+/**
+ * A place inside the [SidebarItem] above it, listed under it and set in from it, such as a feed under Feeds: its
+ * [icon], such as a source's logo at its inline size, and [label], on a tonal panel while [selected], when the
+ * destination above it isn't. [trailing] marks it at the end, such as a count of new items. Picking it ends a selection
+ * first.
+ */
+@Composable
+fun SidebarScope.SidebarSubItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    icon: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    SidebarRow(
+        selected = selected,
+        onClick = onClick,
+        label = label,
+        icon = icon,
+        height = sidebarSubItemHeight(),
+        indent = KatariTheme.spacing.m + KatariTheme.spacing.s,
+        iconGap = KatariTheme.spacing.s,
+        modifier = modifier,
+        trailing = trailing,
+    )
+}
+
+@Composable
+private fun SidebarScope.SidebarRow(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    icon: @Composable () -> Unit,
+    height: Dp,
+    indent: Dp,
+    iconGap: Dp,
+    modifier: Modifier,
+    trailing: (@Composable () -> Unit)?,
+) {
     val colors = KatariTheme.colors
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = sidebarItemHeight())
+            .heightIn(min = height)
             .clip(KatariTheme.shapes.medium)
             .background(if (selected) colors.secondaryContainer else Color.Transparent)
             .selectable(
@@ -166,8 +222,8 @@ fun SidebarScope.SidebarItem(
                 },
                 role = Role.Tab,
             )
-            .padding(horizontal = KatariTheme.spacing.m),
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+            .padding(start = indent, end = KatariTheme.spacing.m),
+        horizontalArrangement = Arrangement.spacedBy(iconGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(
@@ -276,9 +332,14 @@ fun SidebarScope.SidebarFootButton(
 private fun sidebarItemHeight(): Dp =
     if (LocalWindowHasMouse.current) SidebarPointerItemHeight else KatariTheme.sizes.touchTarget
 
+@Composable
+private fun sidebarSubItemHeight(): Dp =
+    if (LocalWindowHasMouse.current) SidebarPointerSubItemHeight else KatariTheme.sizes.touchTarget
+
 private val SidebarContentWidth = 216.dp
 private val SidebarLogoSize = 28.dp
 private val SidebarPointerItemHeight = 40.dp
+private val SidebarPointerSubItemHeight = 32.dp
 private val SidebarStatusIconSize = 14.dp
 private val SidebarEdgeFade = KatariSpacing.xxl
 

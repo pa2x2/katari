@@ -20,12 +20,12 @@ import kotlin.time.Duration.Companion.milliseconds
 
 // What Android's DateUtils.getRelativeTimeSpanString writes at minute resolution, from the ICU it is built on: days
 // count calendar days, so the evening before is "yesterday", and a week or more away is the date with the year.
-internal actual fun relativeTimeSpan(epochMillis: Long, now: Long): String {
+internal actual fun relativeTimeSpan(epochMillis: Long, now: Long, abbreviated: Boolean): String {
     val locale = Locale.getDefault(Locale.Category.FORMAT)
     val formatter = RelativeDateTimeFormatter.getInstance(
         ULocale.forLocale(locale),
         null,
-        Style.LONG,
+        if (abbreviated) Style.SHORT else Style.LONG,
         DisplayContext.CAPITALIZATION_FOR_BEGINNING_OF_SENTENCE,
     )
     val span = (epochMillis - now).milliseconds

@@ -72,6 +72,10 @@ class FeedStateRepositoryImpl(
         handler.await { feed_statesQueries.select(profileId, feedId, at) }
     }
 
+    override suspend fun markPositionMissed(profileId: Long, feedId: String, key: FeedItemKey) {
+        handler.await { feed_statesQueries.markPositionMissed(profileId, feedId, key.url, key.type.stored()) }
+    }
+
     override suspend fun clearPlace(profileId: Long, feedId: String) {
         handler.await { feed_statesQueries.clearPlace(profileId, feedId) }
     }
@@ -89,6 +93,12 @@ class FeedStateRepositoryImpl(
                     newViewed = it.new_viewed,
                     seenThrough = item(it.seen_through_url, it.seen_through_type, null),
                     selectedAt = it.selected_at,
+                    positionMissed = missed(
+                        it.position_url,
+                        it.position_type,
+                        it.missed_position_url,
+                        it.missed_position_type,
+                    ),
                 )
             }
         }
@@ -110,6 +120,8 @@ class FeedStateRepositoryImpl(
                     seen_through_url = state.seenThrough?.key?.url,
                     seen_through_type = state.seenThrough?.key?.type?.stored(),
                     selected_at = state.selectedAt,
+                    missed_position_url = state.position?.key?.url?.takeIf { state.positionMissed },
+                    missed_position_type = state.position?.key?.type?.stored()?.takeIf { state.positionMissed },
                 ),
             )
         }
@@ -128,6 +140,8 @@ class FeedStateRepositoryImpl(
         String?,
         String?,
         Long?,
+        String?,
+        String?,
         Long?,
         Long?,
         Long?,
@@ -144,6 +158,8 @@ class FeedStateRepositoryImpl(
             seenThroughUrl,
             seenThroughType,
             selectedAt,
+            missedPositionUrl,
+            missedPositionType,
             positionEntryId,
             newFromEntryId,
             seenThroughEntryId,
@@ -156,7 +172,12 @@ class FeedStateRepositoryImpl(
             newViewed = newViewed,
             seenThrough = item(seenThroughUrl, seenThroughType, seenThroughEntryId),
             selectedAt = selectedAt,
+            positionMissed = missed(positionUrl, positionType, missedPositionUrl, missedPositionType),
         )
+    }
+
+    private fun missed(positionUrl: String?, positionType: String?, missedUrl: String?, missedType: String?): Boolean {
+        return positionUrl != null && positionUrl == missedUrl && positionType == missedType
     }
 
     private fun item(url: String?, type: String?, entryId: Long?): FeedStateItem? {

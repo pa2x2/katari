@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -36,6 +38,9 @@ import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadOverlay
 import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadState
 import app.katari.entry.viewer.chrome.ui.loading.nextTitleSkip
 import app.katari.entry.viewer.chrome.ui.pointer.LocalMediaControlHover
+import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.pager.VerticalPager
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.sheet.PopoverAnchor
@@ -45,8 +50,10 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.window.ReportScreenTitle
 import app.katari.presentation.kit.window.WindowFullScreen
+import app.katari.presentation.kit.window.stableNavigationBars
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
+import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -77,13 +84,15 @@ internal fun EntryImmersiveContent(
     onLibraryAction: (Entry) -> Unit,
     onPagingBlockedChange: (Boolean) -> Unit,
     positionState: EntryImmersivePositionState,
+    /** A menu [onLibraryAction] may open at the library button, composed there while it shows. */
+    libraryMenu: @Composable (Entry) -> Unit = {},
     refreshing: Boolean,
     onRefresh: () -> Unit,
     pageRequest: Int = 0,
     onPageSettled: (Int) -> Unit = {},
     onNearEnd: (Int) -> Unit = {},
     /** Content for a page that holds no entry, or null for entry pages. */
-    nonEntryPage: (Int) -> (@Composable () -> Unit)? = { null },
+    nonEntryPage: (page: Int, pagerState: PagerState) -> (@Composable () -> Unit)? = { _, _ -> null },
     overlayContent: @Composable BoxScope.(PagerState) -> Unit = {},
 ) {
     val context = currentPlatformContext()
@@ -127,14 +136,8 @@ internal fun EntryImmersiveContent(
     }
 
     val refreshEnabled = !pagingBlocked && !refreshing
-    val refreshFromTop: () -> Unit = {
-        scope.launch {
-            pagerState.scrollToPage(0)
-            onRefresh()
-        }
-    }
     // The refresh button hides with the controls, so F5 is declared here as well to keep working while they are hidden.
-    KeyboardShortcutHandler(ScreenShortcuts.Refresh, enabled = refreshEnabled, onTrigger = refreshFromTop)
+    KeyboardShortcutHandler(ScreenShortcuts.Refresh, enabled = refreshEnabled, onTrigger = onRefresh)
 
     LaunchedEffect(pageRequest) {
         if (pageRequest > 0 && currentItemCount > 0) pagerState.animateScrollToPage(0)
@@ -179,7 +182,7 @@ internal fun EntryImmersiveContent(
                         userScrollEnabled = !pagingBlocked,
                         beyondViewportPageCount = preloadAhead,
                     ) { page ->
-                        nonEntryPage(page)?.let { content ->
+                        nonEntryPage(page, pagerState)?.let { content ->
                             content()
                             return@VerticalPager
                         }
@@ -222,9 +225,10 @@ internal fun EntryImmersiveContent(
                             onExitImmersive = onExitImmersive,
                             onEntryClick = onEntryClick,
                             onLibraryAction = onLibraryAction,
+                            libraryMenu = libraryMenu,
                             showBackToTop = pagerState.currentPage > 0,
                             onBackToTop = { scope.launch { pagerState.animateScrollToPage(0) } },
-                            onRefresh = refreshFromTop,
+                            onRefresh = onRefresh,
                             refreshEnabled = refreshEnabled,
                             onOpenChapter = if (entry != null && itemState is EntryImmersiveViewModel.ItemState.Ready) {
                                 val openTarget = immersiveFeature.openTarget(itemState.handle)
@@ -285,6 +289,7 @@ private fun EntryImmersivePage(
     onExitImmersive: () -> Unit,
     onEntryClick: (Entry) -> Unit,
     onLibraryAction: (Entry) -> Unit,
+    libraryMenu: @Composable (Entry) -> Unit,
     showBackToTop: Boolean,
     onBackToTop: () -> Unit,
     onRefresh: () -> Unit,
@@ -303,9 +308,17 @@ private fun EntryImmersivePage(
     var mediaShown by remember(itemState) { mutableStateOf(false) }
     LaunchedEffect(mediaWidth) { if (mediaWidth != null) mediaShown = true }
     val chapterName = (itemState as? EntryImmersiveViewModel.ItemState.Ready)?.chapter?.name
+    val noChapters = (itemState as? EntryImmersiveViewModel.ItemState.Unavailable)?.reason ==
+        EntryImmersiveUnavailableReason.NoReadingChild
     val nextTitleSkip = nextTitleSkip(onNextTitle)
+    val errorMessage = rememberSourceErrorMessage()
     val density = LocalDensity.current
-    val controlsBottomInset = with(density) { bottomOverlayHeightPx.toDp() }
+    // Where the title and actions sit beside the media, the media's own controls keep clear of the navigation bar
+    // instead: a drag along the window's bottom edge is the system's gesture
+    val controlsBottomInset = maxOf(
+        with(density) { bottomOverlayHeightPx.toDp() },
+        WindowInsets.stableNavigationBars.asPaddingValues().calculateBottomPadding(),
+    )
 
     Box(
         modifier = Modifier
@@ -317,7 +330,34 @@ private fun EntryImmersivePage(
             .background(SurfaceContainer.Media),
     ) {
         if (entry != null && !mediaShown) {
-            EntryImmersiveComingUp(entry = entry, chapterName = chapterName, modifier = Modifier.fillMaxSize())
+            EntryImmersiveComingUp(
+                entry = entry,
+                chapterName = if (noChapters) {
+                    stringResource(entry.type.entryTypePresentation().noChildrenYetLabel)
+                } else {
+                    chapterName
+                },
+                modifier = Modifier.fillMaxSize(),
+                actions = if (noChapters) {
+                    {
+                        Button(
+                            label = stringResource(MR.strings.action_details),
+                            onClick = { onEntryClick(entry) },
+                            style = ButtonStyle.Text,
+                            modifier = Modifier.mediaControl(),
+                        )
+                        onNextTitle?.let {
+                            Button(
+                                label = stringResource(MR.strings.browse_immersive_next),
+                                onClick = it,
+                                modifier = Modifier.mediaControl(),
+                            )
+                        }
+                    }
+                } else {
+                    null
+                },
+            )
         }
 
         when (itemState) {
@@ -332,7 +372,6 @@ private fun EntryImmersivePage(
                         active = isActive,
                         controlsVisible = controls.visible,
                         controlsBottomInset = controlsBottomInset,
-                        onToggleControls = controls::onMediaTap,
                         onPagingBlockedChange = onPagingBlockedChange,
                         place = place,
                         onMediaWidthChange = { mediaWidth = it },
@@ -341,7 +380,7 @@ private fun EntryImmersivePage(
                     )
                     is EntryImmersiveRendererResult.Failed -> ReaderMediaLoadOverlay(
                         state = ReaderMediaLoadState.Failed(
-                            renderer.error.message ?: stringResource(MR.strings.unknown_error),
+                            errorMessage(renderer.error),
                         ),
                         onRetry = onRetry,
                         skip = nextTitleSkip,
@@ -351,7 +390,7 @@ private fun EntryImmersivePage(
             }
             is EntryImmersiveViewModel.ItemState.Error -> ReaderMediaLoadOverlay(
                 state = ReaderMediaLoadState.Failed(
-                    itemState.throwable.message ?: stringResource(MR.strings.unknown_error),
+                    errorMessage(itemState.throwable),
                 ),
                 onRetry = onRetry,
                 skip = nextTitleSkip,
@@ -363,17 +402,20 @@ private fun EntryImmersivePage(
                 skip = nextTitleSkip,
                 modifier = Modifier.fillMaxSize(),
             )
-            is EntryImmersiveViewModel.ItemState.Unavailable -> ReaderMediaLoadOverlay(
-                state = ReaderMediaLoadState.Failed(immersiveUnavailableMessage(itemState.reason)),
-                onRetry = onRetry,
-                skip = nextTitleSkip,
-                modifier = Modifier.fillMaxSize(),
-            )
+            is EntryImmersiveViewModel.ItemState.Unavailable -> when (itemState.reason) {
+                EntryImmersiveUnavailableReason.SourceUnavailable -> ReaderMediaLoadOverlay(
+                    state = ReaderMediaLoadState.Failed(stringResource(MR.strings.browse_video_feed_source_not_found)),
+                    onRetry = onRetry,
+                    skip = nextTitleSkip,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                // The title's cover above says so, with its way on
+                EntryImmersiveUnavailableReason.NoReadingChild -> Unit
+            }
             is EntryImmersiveViewModel.ItemState.Loading, null -> if (isActive) {
                 ReaderMediaLoadOverlay(
                     state = ReaderMediaLoadState.Loading(),
                     showBackground = entry == null,
-                    onBackgroundClick = controls::onMediaTap,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -385,6 +427,7 @@ private fun EntryImmersivePage(
                 chapterName = chapterName,
                 onOpenChapter = onOpenChapter?.let { open -> { open(place.current()) } },
                 onLibraryAction = { onLibraryAction(entry) },
+                libraryMenu = { libraryMenu(entry) },
                 onDetails = { onEntryClick(entry) },
             )
             ImmersiveEntryKeys(actions = entryActions, enabled = isActive)
@@ -414,12 +457,10 @@ private fun EntryImmersivePage(
 }
 
 @Composable
-private fun immersiveUnavailableMessage(reason: EntryImmersiveUnavailableReason): String {
-    return when (reason) {
-        EntryImmersiveUnavailableReason.SourceUnavailable ->
-            stringResource(MR.strings.browse_video_feed_source_not_found)
-        EntryImmersiveUnavailableReason.NoReadingChild -> stringResource(MR.strings.no_chapters_error)
-    }
+private fun rememberSourceErrorMessage(): (Throwable) -> String {
+    val context = currentPlatformContext()
+    val errorMessages = LocalAppUiGraph.current.sourceErrorMessages
+    return remember(context, errorMessages) { { error -> errorMessages.message(context, error) } }
 }
 
 private const val LOAD_MORE_PAGE_THRESHOLD = 3

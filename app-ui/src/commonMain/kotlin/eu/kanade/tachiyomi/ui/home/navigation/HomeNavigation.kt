@@ -26,6 +26,7 @@ import app.katari.core.common.HomeScreenTabs
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Menu
+import app.katari.icons.materialsymbols.rounded.Newsmode
 import app.katari.icons.materialsymbols.rounded.QueryStats
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.icons.materialsymbols.roundedfilled.Home
@@ -187,6 +188,7 @@ fun homeNavigationTitle(tab: HomeScreenTabs): String {
         HomeScreenTabs.Updates -> stringResource(MR.strings.label_recent_updates)
         HomeScreenTabs.History -> stringResource(MR.strings.history)
         HomeScreenTabs.Browse -> stringResource(MR.strings.browse)
+        HomeScreenTabs.Feeds -> stringResource(MR.strings.feeds)
         HomeScreenTabs.More -> stringResource(MR.strings.label_more)
         HomeScreenTabs.Profiles ->
             LocalProfileSwitcher.current?.activeProfile?.name
@@ -288,6 +290,12 @@ private fun HomeNavigationBaseIcon(
             Icon(
                 imageVector = MaterialSymbols.Rounded.AccountCircle,
                 contentDescription = stringResource(MR.strings.profiles_switch_summary),
+                modifier = modifier,
+            )
+        } else if (tab == HomeScreenTabs.Feeds) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.Newsmode,
+                contentDescription = homeNavigationTitle(tab),
                 modifier = modifier,
             )
         } else if (tab == HomeScreenTabs.Translator) {

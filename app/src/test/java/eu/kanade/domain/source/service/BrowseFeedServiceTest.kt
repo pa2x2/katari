@@ -9,6 +9,8 @@ import eu.kanade.domain.source.model.SourceFeedTimeline
 import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Test
@@ -60,8 +62,19 @@ class BrowseFeedServiceTest {
         service.timelineSnapshot(updatedFeed.id) shouldBe updatedTimeline
         service.feedStateSnapshot(updatedFeed.id).position?.ref shouldBe updatedPosition
 
+        // The feed shown with the changed preset loads as soon as the preset changes, so its timeline must be gone by then
+        var timelineWhenChanged: SourceFeedTimeline? = null
+        val watcher = launch(UnconfinedTestDispatcher(testScheduler)) {
+            preferences.savedFeedPresets.changes().collect { presets ->
+                if (presets.any { it.query == "apothecary" }) {
+                    timelineWhenChanged = service.timelineSnapshot(updatedFeed.id)
+                }
+            }
+        }
         service.savePreset(preset.copy(name = "Renamed", query = "apothecary"))
+        watcher.cancel()
 
+        timelineWhenChanged shouldBe SourceFeedTimeline()
         service.timelineSnapshot(updatedFeed.id) shouldBe SourceFeedTimeline()
         service.feedStateSnapshot(updatedFeed.id).position shouldBe null
         // Which feed is picked has nothing to do with what it lists

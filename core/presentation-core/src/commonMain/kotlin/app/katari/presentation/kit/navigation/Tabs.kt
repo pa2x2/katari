@@ -15,7 +15,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
 import app.katari.presentation.kit.surface.Surface
@@ -163,22 +161,6 @@ fun Tab(
         Text(title, role = TextRole.Label, tone = tone, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (count != null) {
             Text(count.toString(), role = TextRole.Caption, tone = tone, maxLines = 1)
-        }
-    }
-}
-
-/** A tab with its own label, such as a feed's source icon beside its name. */
-@Composable
-fun Tab(
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    label: @Composable () -> Unit,
-) {
-    TabPill(selected = selected, onClick = onClick, modifier = modifier) {
-        val content = if (selected) LocalContentColor.current else KatariTheme.colors.onSurfaceVariant
-        CompositionLocalProvider(LocalContentColor provides content) {
-            ProvideTextRole(TextRole.Label, label)
         }
     }
 }

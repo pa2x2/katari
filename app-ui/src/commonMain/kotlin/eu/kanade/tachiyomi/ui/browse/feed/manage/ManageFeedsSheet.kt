@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,12 +14,15 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.icons.materialsymbols.rounded.Edit
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonSize
+import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LogoSize
+import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.control.Switch
-import app.katari.presentation.kit.feedback.SnackbarDuration
-import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
+import app.katari.presentation.kit.feedback.MessageAction
+import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderMenuItems
@@ -37,13 +39,16 @@ import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.choice.MenuSyncHeader
 import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.domain.source.interactor.TurnedOffSource
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.service.BrowseFeedService
+import eu.kanade.tachiyomi.ui.browse.feed.UnavailableFeedSource
 import eu.kanade.tachiyomi.ui.browse.feed.rememberFeedLabel
 import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableCollectionItemScope
@@ -52,22 +57,27 @@ import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Reorders, enables, renames and removes feeds. A removal can be undone from the snackbar it shows. */
+/**
+ * Reorders, enables, renames and removes feeds. A removal can be undone from the message it shows, which stays when the
+ * sheet closes. A feed whose source is unavailable says why in place of its switch, with [onTurnOn] where its source is
+ * turned off, and Install where it isn't installed ([notInstalledSourceFix]).
+ */
 @Composable
 internal fun ManageFeedsSheet(
     feeds: List<SourceFeed>,
     sourceFor: (Long) -> Source?,
     presetFor: (SourceFeed) -> SourceFeedPreset?,
+    unavailableSource: (SourceFeed) -> UnavailableFeedSource?,
+    onTurnOn: (TurnedOffSource) -> Unit,
     onReorder: (fromFeedId: String, toFeedId: String) -> Unit,
     onToggle: (feedId: String, enabled: Boolean) -> Unit,
     onRename: (SourceFeed) -> Unit,
     onRemove: suspend (feedId: String) -> BrowseFeedService.RemovedFeed?,
-    onRestore: suspend (BrowseFeedService.RemovedFeed) -> Unit,
+    onRestore: (BrowseFeedService.RemovedFeed) -> Unit,
     onAddFeed: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
     val removedMessage = stringResource(MR.strings.browse_feed_removed)
     val undoLabel = stringResource(MR.strings.action_undo)
     val listState = rememberLazyListState()
@@ -78,28 +88,21 @@ internal fun ManageFeedsSheet(
         onReorder(from.key as String, to.key as String)
     }
 
-    val removeFeed: (String) -> Unit = { feedId ->
-        scope.launch {
-            onRemove(feedId)?.let { removed ->
-                snackbarHostState.currentSnackbarData?.dismiss()
-                val result = snackbarHostState.showSnackbar(
-                    message = removedMessage,
-                    actionLabel = undoLabel,
-                    duration = SnackbarDuration.Short,
-                )
-                if (result == SnackbarResult.ActionPerformed) onRestore(removed)
+    val shownFeeds = feeds.mapNotNull { feed ->
+        val unavailable = unavailableSource(feed)
+        val source = sourceFor(feed.sourceId) ?: unavailable?.source ?: return@mapNotNull null
+        val preset = presetFor(feed) ?: return@mapNotNull null
+        ShownFeed(feed, source, preset, unavailable)
+    }
+
+    Sheet(onDismissRequest = onDismissRequest) {
+        val messages = rememberScreenMessages()
+        val removeFeed: (String) -> Unit = { feedId ->
+            scope.launch {
+                val removed = onRemove(feedId) ?: return@launch
+                messages.show(removedMessage, action = MessageAction(undoLabel) { onRestore(removed) })
             }
         }
-    }
-
-    // Feeds whose source or preset is gone are left out until they come back.
-    val shownFeeds = feeds.mapNotNull { feed ->
-        val source = sourceFor(feed.sourceId) ?: return@mapNotNull null
-        val preset = presetFor(feed) ?: return@mapNotNull null
-        ShownFeed(feed, source, preset)
-    }
-
-    Sheet(onDismissRequest = onDismissRequest, snackbarHostState = snackbarHostState) {
         Column {
             SheetHeader(title = stringResource(MR.strings.browse_manage_feeds))
             MenuSyncHeader(MenuSettings.SAVED_FEEDS)
@@ -118,6 +121,8 @@ internal fun ManageFeedsSheet(
                             feed = shown.feed,
                             source = shown.source,
                             preset = shown.preset,
+                            unavailable = shown.unavailable,
+                            onTurnOn = onTurnOn,
                             onToggle = { onToggle(shown.feed.id, it) },
                             onRename = { onRename(shown.feed) },
                             onRemove = { removeFeed(shown.feed.id) },
@@ -142,26 +147,41 @@ internal fun ManageFeedsSheet(
     }
 }
 
-private class ShownFeed(val feed: SourceFeed, val source: Source, val preset: SourceFeedPreset)
+private class ShownFeed(
+    val feed: SourceFeed,
+    val source: Source,
+    val preset: SourceFeedPreset,
+    val unavailable: UnavailableFeedSource?,
+)
 
 @Composable
 private fun ReorderableCollectionItemScope.ManageFeedRow(
     feed: SourceFeed,
     source: Source,
     preset: SourceFeedPreset,
+    unavailable: UnavailableFeedSource?,
+    onTurnOn: (TurnedOffSource) -> Unit,
     onToggle: (Boolean) -> Unit,
     onRename: () -> Unit,
     onRemove: () -> Unit,
     position: ReorderPosition,
 ) {
     val label = rememberFeedLabel(feed, source, preset)
+    val notInstalledFix = (unavailable as? UnavailableFeedSource.NotInstalled)?.let { notInstalledSourceFix(source.id) }
     // A right-click on the row opens what its ⋮ menu holds
     ContextMenuBox(menu = { close -> ManageFeedMenuItems(close, onRename, onRemove, position) }) {
         SettingsRow(
             title = label.title,
             modifier = Modifier.dragsWithMouse(this),
             subtitle = label.subtitle,
-            subtitleMaxLines = 1,
+            // The reason a feed is unavailable keeps a line of its own where the subtitle leaves it no room
+            subtitleMaxLines = if (unavailable == null) 1 else 2,
+            subtitleState = when (unavailable) {
+                null -> null
+                is UnavailableFeedSource.TurnedOff ->
+                    TonedSpan(turnedOffText(unavailable), tone = ContentTone.Warning, keepWhole = true)
+                is UnavailableFeedSource.NotInstalled -> notInstalledFix?.state
+            },
             leading = {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
@@ -176,12 +196,33 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
                 }
             },
             trailing = {
-                Switch(checked = feed.enabled, onCheckedChange = onToggle)
+                when (unavailable) {
+                    null -> Switch(checked = feed.enabled, onCheckedChange = onToggle)
+                    is UnavailableFeedSource.TurnedOff -> Button(
+                        label = stringResource(MR.strings.action_turn_on),
+                        onClick = { onTurnOn(unavailable.turnedOff) },
+                        style = ButtonStyle.Text,
+                        size = ButtonSize.Small,
+                    )
+                    is UnavailableFeedSource.NotInstalled -> notInstalledFix?.install?.let { install ->
+                        Button(
+                            label = stringResource(MR.strings.action_install),
+                            onClick = install,
+                            style = ButtonStyle.Text,
+                            size = ButtonSize.Small,
+                        )
+                    }
+                }
                 OverflowMenu { close -> ManageFeedMenuItems(close, onRename, onRemove, position) }
             },
         )
     }
 }
+
+@Composable
+private fun turnedOffText(unavailable: UnavailableFeedSource.TurnedOff): String = stringResource(
+    if (unavailable.turnedOff.sourceOff) MR.strings.source_turned_off else MR.strings.source_language_turned_off,
+)
 
 @Composable
 private fun ManageFeedMenuItems(
@@ -199,7 +240,7 @@ private fun ManageFeedMenuItems(
         },
     )
     DropdownMenuItem(
-        label = stringResource(MR.strings.action_delete),
+        label = stringResource(MR.strings.action_remove),
         icon = MaterialSymbols.Rounded.Delete,
         onClick = {
             close()

@@ -122,7 +122,17 @@ fun AppBarActions(actions: List<AppBar.AppBarAction>) {
                 if (foldedActions.isNotEmpty() && overflowActions.isNotEmpty()) DropdownMenuDivider()
                 overflowActions.forEachIndexed { index, action ->
                     if (index > 0 && overflowActions[index - 1].group != action.group) DropdownMenuDivider()
-                    DropdownMenuItem(label = action.title, onClick = action.onClick, icon = action.icon)
+                    val checked = action.checked
+                    if (checked == null) {
+                        DropdownMenuItem(label = action.title, onClick = action.onClick, icon = action.icon)
+                    } else {
+                        CheckMenuItem(
+                            label = action.title,
+                            checked = checked,
+                            onCheckedChange = { action.onClick() },
+                            icon = action.icon,
+                        )
+                    }
                 }
             }
             foldedActions.forEach { it.menu?.invoke() }
@@ -204,6 +214,8 @@ sealed interface AppBar {
     /**
      * An action in the app bar's overflow menu. Consecutive actions with the same [group] sit together, and a break
      * separates them from the next group, so related actions read as one set however many of them a screen shows.
+     * [checked] makes it a check item that turns something on and off, such as a setting of what the screen shows;
+     * null for a plain action.
      */
     data class OverflowAction(
         val title: String,
@@ -211,5 +223,6 @@ sealed interface AppBar {
         val icon: ImageVector,
         val group: Int = 0,
         val shortcut: KeyboardShortcut? = null,
+        val checked: Boolean? = null,
     ) : AppBarAction
 }

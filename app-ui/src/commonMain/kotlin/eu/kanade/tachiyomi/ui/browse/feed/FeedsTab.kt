@@ -1,15 +1,12 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -20,54 +17,65 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.katari.core.common.HomeScreenTabs
 import app.katari.coverlayout.SourceCoverLayoutSettings
 import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberSourceCoverSizing
 import app.katari.entry.interactions.media.EntryImmersiveSourceAvailability
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.icons.materialsymbols.rounded.Add
+import app.katari.icons.materialsymbols.rounded.Edit
+import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.icons.materialsymbols.rounded.Tune
+import app.katari.icons.materialsymbols.rounded.VisibilityOff
 import app.katari.platform.presentation.platformPresentation
-import app.katari.presentation.kit.content.LogoSize
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.layout.FramedContent
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.navigation.AppBar
+import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.FloatingToolbarBox
 import app.katari.presentation.kit.navigation.FullWindowContent
+import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
-import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.window.currentWindowLayout
+import app.katari.profiles.ui.switcher.ActiveProfileButton
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.domain.source.model.SourceFeedContentMode
+import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.toListing
 import eu.kanade.presentation.browse.components.CatalogEntryActionsMenu
-import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
+import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.catalog.BrowseLongPressOutcome
+import eu.kanade.tachiyomi.ui.browse.catalog.CatalogImmersiveLibraryMenu
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreenEventsEffect
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
@@ -79,6 +87,13 @@ import eu.kanade.tachiyomi.ui.browse.feed.switcher.FeedPickerPopover
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
+import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.lang.withIOContext
@@ -86,9 +101,65 @@ import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
+
+data object FeedsTab : Tab {
+
+    private val reselectEvent = Channel<Unit>()
+
+    // Kept until the screen has its feeds to pick from
+    private val feedRequests = Channel<FeedRequest>(Channel.CONFLATED)
+
+    /**
+     * The feed the screen shows, or showed last before a screen opened over it, which the sidebar marks while Feeds is
+     * open; null while it has none to show.
+     */
+    internal val shownFeedId: StateFlow<String?>
+        field = MutableStateFlow<String?>(null)
+
+    /** Has the screen show [feedId] once it's open, as picking it in the sidebar does. */
+    internal fun requestFeed(feedId: String) {
+        feedRequests.trySend(FeedRequest(feedId, added = false))
+    }
+
+    /** Has the screen show [feedId] once it's open, saying it was just added. */
+    internal fun showAddedFeed(feedId: String) {
+        feedRequests.trySend(FeedRequest(feedId, added = true))
+    }
+
+    override val options: TabOptions
+        @Composable
+        get() = TabOptions(
+            index = 6u,
+            title = stringResource(MR.strings.feeds),
+        )
+
+    override suspend fun onReselect(navigator: Navigator) {
+        reselectEvent.send(Unit)
+    }
+
+    @Composable
+    override fun Content() {
+        FeedsScreen(
+            reselectEvents = reselectEvent.receiveAsFlow(),
+            feedRequests = feedRequests.receiveAsFlow(),
+            onShownFeedChange = { shownFeedId.value = it },
+        )
+
+        val contentReadiness = LocalHomeContentReadiness.current
+        LaunchedEffect(Unit) {
+            contentReadiness.onContentReady()
+        }
+    }
+}
 
 @Composable
-fun Screen.feedsTab(contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse): TabContent {
+private fun Screen.FeedsScreen(
+    reselectEvents: Flow<Unit>,
+    feedRequests: Flow<FeedRequest>,
+    onShownFeedChange: (String?) -> Unit,
+    contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse,
+) {
     val navigator = LocalNavigator.currentOrThrow
     val graph = LocalAppUiGraph.current
     val profileManager = remember { graph.profileManager }
@@ -96,102 +167,175 @@ fun Screen.feedsTab(contentMode: SourceFeedContentMode = SourceFeedContentMode.B
     val activeProfileId = activeProfile?.id ?: profileManager.activeProfileId
     val viewModel = assistedMetroViewModel<FeedsViewModel, FeedsViewModel.Factory> { create(contentMode) }
     val state by viewModel.state.collectAsState()
-    val singleEnabledFeed = state.enabledFeeds.singleOrNull()
-    val singleEnabledFeedSource = singleEnabledFeed?.let { viewModel.sourceFor(it.sourceId) }
-    val singleEnabledFeedPreset = singleEnabledFeed?.let(viewModel::presetFor)
-    val activeFeedSource = viewModel.activeFeed()?.let { viewModel.sourceFor(it.sourceId) }
     // Saved with the screen: on desktop the player opens over it as a screen of its own, and coming back from an episode
     // opened from the immersive feed returns to it.
     var feedViewMode by rememberSaveable { mutableStateOf(FeedViewMode.Regular) }
-    var timelineRefresh by remember { mutableStateOf<FeedTimelineRefresh?>(null) }
-
-    return TabContent(
-        titleRes = MR.strings.feeds,
-        chromeVisible = { feedViewMode == FeedViewMode.Regular },
-        tabLabel = if (
-            singleEnabledFeed != null && singleEnabledFeedSource != null && singleEnabledFeedPreset != null
-        ) {
-            {
-                SingleFeedTabLabel(
-                    label = rememberFeedLabel(singleEnabledFeed, singleEnabledFeedSource, singleEnabledFeedPreset),
-                    source = singleEnabledFeedSource,
-                )
-            }
-        } else {
-            null
-        },
-        actions = buildList {
-            add(
-                AppBar.Action(
-                    title = stringResource(MR.strings.browse_feed_add),
-                    icon = MaterialSymbols.Rounded.Add,
-                    onClick = viewModel::showCreateDialog,
-                ),
-            )
-            timelineRefresh?.let { add(refreshAppBarAction(onClick = it.refresh, enabled = !it.refreshing)) }
+    var shownFeedActions by remember { mutableStateOf<ShownFeedActions?>(null) }
+    var renamingFeedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var feedListOpen by remember { mutableStateOf(false) }
+    val activeFeed = viewModel.activeFeed()
+    val shownFeedId = activeFeed?.id
+    val browseHidesLibraryItems by remember(activeProfileId) {
+        graph.profileSourcePreferences.forProfile(activeProfileId).hideInLibraryItems
+    }.collectAsState()
+    val hidesLibraryItems = activeFeed?.hideInLibraryItems ?: browseHidesLibraryItems
+    // The sidebar lists the feeds where there is one, so the screen has no list of its own to open
+    val hasFeedList by rememberUpdatedState(shownFeedId != null && !currentWindowLayout().usesSidebar)
+    LaunchedEffect(reselectEvents) {
+        reselectEvents.collect { if (hasFeedList) feedListOpen = true }
+    }
+    LaunchedEffect(shownFeedId) { onShownFeedChange(shownFeedId) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val feedAddedMessage = stringResource(MR.strings.browse_feed_added_message)
+    LaunchedEffect(state.sourcesLoaded) {
+        if (!state.sourcesLoaded) return@LaunchedEffect
+        feedRequests.collect { request ->
+            viewModel.selectFeed(request.feedId)
+            if (request.added) launch { snackbarHostState.showSnackbar(feedAddedMessage) }
+        }
+    }
+    val chromeVisible = feedViewMode == FeedViewMode.Regular
+    val syncAction = rememberBarSyncAction(HomeScreenTabs.Feeds, navigator)
+    val actions = buildList {
+        syncAction?.let(::add)
+        add(
+            AppBar.Action(
+                title = stringResource(MR.strings.browse_feed_add),
+                icon = MaterialSymbols.Rounded.Add,
+                onClick = viewModel::showCreateDialog,
+            ),
+        )
+        val shown = shownFeedActions
+        if (shown != null && activeFeed != null) {
+            add(refreshAppBarAction(onClick = shown.refresh, enabled = !shown.refreshing))
             add(
                 AppBar.OverflowAction(
-                    title = stringResource(MR.strings.browse_manage_feeds),
-                    onClick = viewModel::showManageDialog,
-                    icon = MaterialSymbols.Rounded.Tune,
+                    title = stringResource(MR.strings.browse_feed_rename_title),
+                    onClick = { renamingFeedId = activeFeed.id },
+                    icon = MaterialSymbols.Rounded.Edit,
                 ),
             )
-            if (activeFeedSource != null) {
+            shown.editFilters?.let { editFilters ->
                 add(
                     AppBar.OverflowAction(
-                        title = stringResource(
-                            platformPresentation.longPressActionsForSourceLabel,
-                            activeFeedSource.name,
-                        ),
-                        onClick = { navigator.push(BrowseLongPressActionsScreen(activeFeedSource.id)) },
-                        icon = platformPresentation.pointerIcon,
+                        title = stringResource(MR.strings.browse_feed_edit_filters),
+                        onClick = editFilters,
+                        icon = MaterialSymbols.Rounded.FilterList,
                     ),
                 )
             }
+            add(
+                AppBar.OverflowAction(
+                    title = stringResource(MR.strings.action_open_named, shown.source.name),
+                    onClick = {
+                        navigator.push(
+                            CatalogScreen(
+                                shown.source.id,
+                                listingQuery = shown.preset.toListing().requestQuery,
+                                preset = shown.preset,
+                            ),
+                        )
+                    },
+                    icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+                ),
+            )
+            add(
+                AppBar.OverflowAction(
+                    title = stringResource(MR.strings.pref_hide_in_library_items),
+                    onClick = { viewModel.setHidesLibraryItems(activeFeed.id, !hidesLibraryItems) },
+                    icon = MaterialSymbols.Rounded.VisibilityOff,
+                    checked = hidesLibraryItems,
+                ),
+            )
+        }
+        add(
+            AppBar.OverflowAction(
+                title = stringResource(MR.strings.browse_manage_feeds),
+                onClick = viewModel::showManageDialog,
+                icon = MaterialSymbols.Rounded.Tune,
+                group = 1,
+            ),
+        )
+        if (shown != null) {
+            add(
+                AppBar.OverflowAction(
+                    title = stringResource(platformPresentation.longPressActionsForSourceLabel, shown.source.name),
+                    onClick = { navigator.push(BrowseLongPressActionsScreen(shown.source.id)) },
+                    icon = platformPresentation.pointerIcon,
+                    group = 1,
+                ),
+            )
+        }
+    }
+
+    Scaffold(
+        // The immersive feed lays out the whole window itself
+        frame = if (chromeVisible) ScreenFrame.Covers else ScreenFrame.Window,
+        topBar = {
+            if (chromeVisible) {
+                AppBar(
+                    title = stringResource(MR.strings.feeds),
+                    actions = {
+                        AppBarActions(actions)
+                        ActiveProfileButton()
+                    },
+                )
+            }
         },
-        content = { contentPadding, snackbarHostState ->
+        snackbarHostState = snackbarHostState,
+    ) { contentPadding ->
+        FramedContent(
+            modifier = Modifier.padding(top = if (chromeVisible) contentPadding.calculateTopPadding() else 0.dp),
+        ) {
             FeedsTabContent(
                 activeProfileId = activeProfileId,
                 state = state,
                 viewModel = viewModel,
                 navigator = navigator,
-                contentPadding = contentPadding,
+                contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                 snackbarHostState = snackbarHostState,
                 contentMode = contentMode,
                 feedViewMode = feedViewMode,
                 onFeedViewModeChange = { feedViewMode = it },
-                onTimelineRefreshChange = { timelineRefresh = it },
+                hidesLibraryItems = hidesLibraryItems,
+                onShownFeedActionsChange = { shownFeedActions = it },
+                onRenameFeed = { renamingFeedId = it },
+                feedListOpen = feedListOpen,
+                onFeedListOpenChange = { feedListOpen = it },
             )
-        },
-    )
+        }
+    }
+
+    val renamingFeed = renamingFeedId?.let { feedId -> state.feeds.firstOrNull { it.id == feedId } }
+    val renamingPreset = renamingFeed?.let(state::presetFor)
+    if (renamingFeed != null && renamingPreset != null) {
+        RenameFeedDialog(
+            currentTitle = renamingFeed.title,
+            presetName = renamingPreset.displayName(),
+            onDismissRequest = { renamingFeedId = null },
+            onConfirm = { title ->
+                renamingFeedId = null
+                viewModel.renameFeed(renamingFeed.id, title)
+            },
+        )
+    }
 }
 
-/** The refresh of the timeline the tab shows, which the tab's app bar offers; null while no timeline is shown. */
-private data class FeedTimelineRefresh(val refreshing: Boolean, val refresh: () -> Unit)
+private data class FeedRequest(val feedId: String, val added: Boolean)
+
+/** What the app bar does with the feed the screen shows; null while it shows none. */
+private data class ShownFeedActions(
+    val source: Source,
+    val preset: SourceFeedPreset,
+    val refreshing: Boolean,
+    val refresh: () -> Unit,
+    /** Opens the feed's filters; null while its preset is a built-in listing or its filters haven't loaded. */
+    val editFilters: (() -> Unit)?,
+)
 
 internal enum class FeedViewMode {
     Regular,
     Immersive,
-}
-
-@Composable
-private fun SingleFeedTabLabel(
-    label: FeedLabel,
-    source: Source,
-) {
-    Row(
-        modifier = Modifier.wrapContentWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-    ) {
-        LocalAppUiGraph.current.sourceRows.Icon(source = source, size = LogoSize.Inline, modifier = Modifier)
-        // A tab has no room for the subtitle; the feed bar below shows the full label.
-        Text(
-            text = label.title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
 }
 
 @Composable
@@ -205,7 +349,11 @@ private fun Screen.FeedsTabContent(
     contentMode: SourceFeedContentMode,
     feedViewMode: FeedViewMode,
     onFeedViewModeChange: (FeedViewMode) -> Unit,
-    onTimelineRefreshChange: (FeedTimelineRefresh?) -> Unit,
+    hidesLibraryItems: Boolean,
+    onShownFeedActionsChange: (ShownFeedActions?) -> Unit,
+    onRenameFeed: (String) -> Unit,
+    feedListOpen: Boolean,
+    onFeedListOpenChange: (Boolean) -> Unit,
 ) {
     if (!state.sourcesLoaded) {
         LoadingScreen()
@@ -213,10 +361,10 @@ private fun Screen.FeedsTabContent(
     }
 
     val activeFeed = viewModel.activeFeed()
-    val activeSource = activeFeed?.let { viewModel.sourceFor(it.sourceId) }
-    val activePreset = activeFeed?.let(viewModel::presetFor)
-    var renamingFeedId by rememberSaveable { mutableStateOf<String?>(null) }
+    val activeSource = activeFeed?.let { state.sourceFor(it.sourceId) }
+    val activePreset = activeFeed?.let(state::presetFor)
     val graph = LocalAppUiGraph.current
+    val timelineStore = viewModel { ShownFeedTimelineStore() }
     val sourceManager = remember { graph.sourceManager }
     val webViewDestination = remember { graph.webViewDestination }
     val immersiveFeature = remember { graph.entryImmersiveFeature }
@@ -225,6 +373,7 @@ private fun Screen.FeedsTabContent(
     ) is EntryImmersiveSourceAvailability.Available
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    val feedTurnedOnMessage = stringResource(MR.strings.browse_feed_turned_on_message)
     val uriHandler = LocalUriHandler.current
     LaunchedEffect(activeFeed?.id, immersiveAvailable) {
         if (!immersiveAvailable && feedViewMode == FeedViewMode.Immersive) {
@@ -247,16 +396,30 @@ private fun Screen.FeedsTabContent(
     }
 
     if (state.enabledFeeds.isEmpty()) {
+        val allOff = state.feeds.isNotEmpty()
         EmptyScreen(
-            message = stringResource(MR.strings.browse_feeds_empty) + "\n" +
-                stringResource(MR.strings.browse_feeds_empty_summary),
+            message = if (allOff) {
+                stringResource(MR.strings.browse_feeds_all_off) + "\n" +
+                    stringResource(MR.strings.browse_feeds_all_off_summary)
+            } else {
+                stringResource(MR.strings.browse_feeds_empty) + "\n" +
+                    stringResource(MR.strings.browse_feeds_empty_summary)
+            },
             modifier = Modifier.padding(contentPadding),
             actions = listOf(
-                EmptyScreenAction(
-                    stringRes = MR.strings.browse_feed_add,
-                    icon = MaterialSymbols.Rounded.Add,
-                    onClick = viewModel::showCreateDialog,
-                ),
+                if (allOff) {
+                    EmptyScreenAction(
+                        stringRes = MR.strings.browse_manage_feeds,
+                        icon = MaterialSymbols.Rounded.Tune,
+                        onClick = viewModel::showManageDialog,
+                    )
+                } else {
+                    EmptyScreenAction(
+                        stringRes = MR.strings.browse_feed_add,
+                        icon = MaterialSymbols.Rounded.Add,
+                        onClick = viewModel::showCreateDialog,
+                    )
+                },
             ),
         )
     } else if (activeFeed != null && activeSource != null && activePreset != null) {
@@ -264,14 +427,13 @@ private fun Screen.FeedsTabContent(
         val layoutPreferences = remember(activeProfileId) { graph.profileSourcePreferences.forProfile(activeProfileId) }
         val layout by collectSourceLayout(layoutPreferences, activeFeed.sourceId)
         val sizing = rememberSourceCoverSizing(layoutPreferences, activeFeed.sourceId, layout)
-        var showFeedPicker by remember(activeFeed.id) { mutableStateOf(false) }
         val feedPickerAnchor = rememberPopoverAnchor()
         var jumpToNewestRequest by remember(activeFeed.id) { mutableIntStateOf(0) }
 
         Column(
             modifier = Modifier.pointerInput(Unit) {},
         ) {
-            key(activeProfileId, activeFeed.id, activePreset) {
+            key(activeProfileId, activeFeed.id, activePreset, hidesLibraryItems) {
                 val actionModel = assistedMetroViewModel<CatalogViewModel, CatalogViewModel.Factory>(
                     key = "feed-actions-$activeProfileId-${activeFeed.id}-${activePreset.hashCode()}",
                 ) {
@@ -287,15 +449,18 @@ private fun Screen.FeedsTabContent(
                 }
                 val actionState by actionModel.state.collectAsState()
                 CatalogScreenEventsEffect(actionModel, snackbarHostState)
+                val timelineKey = "$activeProfileId-${activeFeed.id}-${activePreset.hashCode()}-$hidesLibraryItems"
                 val timelineModel =
-                    viewModel(key = "feed-timeline-$activeProfileId-${activeFeed.id}-${activePreset.hashCode()}") {
+                    viewModel(
+                        viewModelStoreOwner = timelineStore.forTimeline(timelineKey),
+                        key = timelineKey,
+                    ) {
                         FeedViewModel(
                             feedId = activeFeed.id,
                             initialFilterSnapshot = activePreset.filters,
                             chronological = activePreset.chronological,
                             browseFeedService = graph.browseFeedService.forProfile(activeProfileId),
-                            hideInLibraryItems = graph.profileSourcePreferences
-                                .forProfile(activeProfileId).hideInLibraryItems.get(),
+                            hideInLibraryItems = hidesLibraryItems,
                             source = graph.catalogFeedItemSourceFactory.create(
                                 sourceId = activeSource.id,
                                 listingQuery = activePreset.toListing().requestQuery,
@@ -306,20 +471,46 @@ private fun Screen.FeedsTabContent(
                     }
                 val timelineState by timelineModel.state.collectAsState()
                 val timelineRefreshing = timelineState.isRefreshing
-                LaunchedEffect(timelineModel, timelineRefreshing) {
-                    onTimelineRefreshChange(FeedTimelineRefresh(timelineRefreshing, timelineModel::refresh))
+                val filtersEditable = activePreset in state.presets && actionModel.draftCustomPreset() != null &&
+                    actionState.filtersOffered == true
+                LaunchedEffect(timelineModel, timelineRefreshing, filtersEditable) {
+                    onShownFeedActionsChange(
+                        ShownFeedActions(
+                            source = activeSource,
+                            preset = activePreset,
+                            refreshing = timelineRefreshing,
+                            refresh = timelineModel::refresh,
+                            editFilters = actionModel::openFilterSheet.takeIf { filtersEditable },
+                        ),
+                    )
                 }
-                DisposableEffect(timelineModel) { onDispose { onTimelineRefreshChange(null) } }
+                DisposableEffect(timelineModel) { onDispose { onShownFeedActionsChange(null) } }
+                FeedTimelineMessages(timelineModel, snackbarHostState)
                 val immersiveModel = metroViewModel<EntryImmersiveViewModel>(
                     key = "feed-immersive-$activeProfileId-${activeFeed.id}",
                 )
                 val catalogSource = actionModel.catalogSource
+                val homeUrl = actionModel.homeUrl
+                val openWebView = if (webViewDestination.isAvailable && catalogSource != null && homeUrl != null) {
+                    {
+                        navigator.push(
+                            webViewDestination.screen(
+                                url = homeUrl,
+                                title = catalogSource.name,
+                                sourceId = catalogSource.id,
+                                headers = emptyMap(),
+                            ),
+                        )
+                    }
+                } else {
+                    null
+                }
 
                 if (actionState.repairNeedsSave) {
                     FeedPresetRepairNotice(onRepair = actionModel::openFilterSheet)
                 }
                 if (actionState.dialog == CatalogViewModel.Dialog.Filter) {
-                    FeedPresetRepairSheet(actionModel, actionState)
+                    FeedFilterSheet(actionModel, actionState)
                 }
                 Box(
                     modifier = Modifier
@@ -336,11 +527,13 @@ private fun Screen.FeedsTabContent(
                                 snackbarHostState = snackbarHostState,
                                 activeSource = activeSource,
                                 feedLabel = rememberFeedLabel(activeFeed, activeSource, activePreset),
-                                onShowFeedPicker = { showFeedPicker = true },
+                                onShowFeedPicker = { onFeedListOpenChange(true) },
                                 feedPickerAnchor = feedPickerAnchor,
                                 onExitImmersive = { onFeedViewModeChange(FeedViewMode.Regular) },
                                 onEntryClick = { navigator.push(EntryScreen(it.id, fromSource = true)) },
-                                onLibraryAction = actionModel::confirmBrowseLibraryAction,
+                                onLibraryAction = actionModel::chooseLibraryAction,
+                                libraryMenu = { CatalogImmersiveLibraryMenu(actionModel, it) },
+                                onWebViewClick = openWebView,
                                 onPagingBlockedChange = {},
                                 jumpToNewestRequest = jumpToNewestRequest,
                                 modifier = Modifier.fillMaxSize(),
@@ -353,6 +546,9 @@ private fun Screen.FeedsTabContent(
                                 FeedNavigationBar(
                                     feeds = enabledFeeds,
                                     selectedFeed = activeFeed,
+                                    showsSwitcher = !currentWindowLayout().usesSidebar,
+                                    feedListOpen = feedListOpen,
+                                    onFeedListOpenChange = onFeedListOpenChange,
                                     displayMode = layout.displayMode,
                                     displaySettings = {
                                         SourceCoverLayoutSettings(
@@ -363,12 +559,13 @@ private fun Screen.FeedsTabContent(
                                             sizing = sizing,
                                         )
                                     },
-                                    sourceFor = viewModel::sourceFor,
-                                    presetFor = viewModel::presetFor,
+                                    sourceFor = state::sourceFor,
+                                    presetFor = state::presetFor,
+                                    summaries = state.summaries,
                                     immersiveAvailable = immersiveAvailable,
                                     onFeedViewModeChange = onFeedViewModeChange,
                                     onFeedSelect = viewModel::selectFeed,
-                                    onRenameFeed = { renamingFeedId = activeFeed.id },
+                                    onRenameFeed = { onRenameFeed(activeFeed.id) },
                                     onAddFeed = viewModel::showCreateDialog,
                                     onManageFeeds = viewModel::showManageDialog,
                                 )
@@ -389,20 +586,7 @@ private fun Screen.FeedsTabContent(
                                     showsTypeBadge = actionModel.showsTypeBadge,
                                     snackbarHostState = snackbarHostState,
                                     contentPadding = toolbarPadding,
-                                    onWebViewClick = {
-                                        val source = catalogSource
-                                        val homeUrl = actionModel.homeUrl
-                                        if (source != null && homeUrl != null) {
-                                            navigator.push(
-                                                webViewDestination.screen(
-                                                    url = homeUrl,
-                                                    title = source.name,
-                                                    sourceId = source.id,
-                                                    headers = emptyMap(),
-                                                ),
-                                            )
-                                        }
-                                    }.takeIf { webViewDestination.isAvailable },
+                                    onWebViewClick = openWebView,
                                     onHelpClick = { uriHandler.openUri(Constants.URL_HELP_TROUBLESHOOTING) },
                                     onLocalSourceHelpClick = {
                                         uriHandler.openUri("${Constants.URL_DOCS}local-source/")
@@ -450,36 +634,37 @@ private fun Screen.FeedsTabContent(
                     }
                 }
 
-                if (showFeedPicker && feedViewMode == FeedViewMode.Immersive) {
+                if (feedListOpen && feedViewMode == FeedViewMode.Immersive) {
                     FeedPickerPopover(
                         anchor = feedPickerAnchor,
                         feeds = enabledFeeds,
                         selectedFeedId = activeFeed.id,
-                        sourceFor = viewModel::sourceFor,
-                        presetFor = viewModel::presetFor,
+                        sourceFor = state::sourceFor,
+                        presetFor = state::presetFor,
+                        summaries = state.summaries,
                         canJumpToNewest = timelineState.itemRefs.isNotEmpty() &&
                             timelineModel.savedAnchorSnapshot().resolvedItem() != timelineState.itemRefs.firstOrNull(),
                         onSelect = { feedId ->
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             viewModel.selectFeed(feedId)
                         },
                         onRefresh = {
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             timelineModel.refresh()
                         },
                         onJumpToNewest = {
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             jumpToNewestRequest++
                         },
                         onAddFeed = {
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             viewModel.showCreateDialog()
                         },
                         onManageFeeds = {
-                            showFeedPicker = false
+                            onFeedListOpenChange(false)
                             viewModel.showManageDialog()
                         },
-                        onDismissRequest = { showFeedPicker = false },
+                        onDismissRequest = { onFeedListOpenChange(false) },
                     )
                 }
 
@@ -499,24 +684,32 @@ private fun Screen.FeedsTabContent(
                 sources = state.listedSources,
                 feeds = state.validFeeds,
                 presetsFor = viewModel::presetsFor,
-                onSelectPreset = { source, preset -> viewModel.createFeed(source.id, preset.id) },
+                onSelectPreset = { source, preset ->
+                    val turnsOn = state.validFeeds.any {
+                        it.sourceId == source.id && it.presetId == preset.id && !it.enabled
+                    }
+                    viewModel.createFeed(source.id, preset.id)
+                    if (turnsOn) scope.launch { snackbarHostState.showSnackbar(feedTurnedOnMessage) }
+                },
                 hasFilters = { state.sourceHasFilters[it.id] == true },
                 onSourceOpened = viewModel::checkSourceFilters,
                 onCreateFilteredFeed = { source ->
                     viewModel.closeDialog()
-                    navigator.push(CatalogScreen(source.id, listingQuery = null, openFilters = true))
+                    navigator.push(CatalogScreen(source.id, listingQuery = null, addsFeed = true))
                 },
                 onDismissRequest = viewModel::closeDialog,
             )
         }
         FeedsViewModel.Dialog.ManageFeeds -> {
             ManageFeedsSheet(
-                feeds = state.validFeeds,
-                sourceFor = viewModel::sourceFor,
-                presetFor = viewModel::presetFor,
+                feeds = state.feeds,
+                sourceFor = state::sourceFor,
+                presetFor = state::presetFor,
+                unavailableSource = state::unavailableSource,
+                onTurnOn = viewModel::turnOn,
                 onReorder = viewModel::reorderFeed,
                 onToggle = viewModel::toggleFeed,
-                onRename = { renamingFeedId = it.id },
+                onRename = { onRenameFeed(it.id) },
                 onRemove = viewModel::removeFeed,
                 onRestore = viewModel::restoreFeed,
                 onAddFeed = viewModel::showCreateDialog,
@@ -524,19 +717,5 @@ private fun Screen.FeedsTabContent(
             )
         }
         null -> Unit
-    }
-
-    val renamingFeed = renamingFeedId?.let { feedId -> state.feeds.firstOrNull { it.id == feedId } }
-    val renamingPreset = renamingFeed?.let(viewModel::presetFor)
-    if (renamingFeed != null && renamingPreset != null) {
-        RenameFeedDialog(
-            currentTitle = renamingFeed.title,
-            presetName = renamingPreset.displayName(),
-            onDismissRequest = { renamingFeedId = null },
-            onConfirm = { title ->
-                renamingFeedId = null
-                viewModel.renameFeed(renamingFeed.id, title)
-            },
-        )
     }
 }

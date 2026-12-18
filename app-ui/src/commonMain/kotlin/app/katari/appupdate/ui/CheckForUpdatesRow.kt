@@ -36,5 +36,5 @@ fun checkedTime(epochMillis: Long): String {
     val now = System.currentTimeMillis()
     // The relative time would say "0 minutes ago" right after a check.
     if (now - epochMillis < 1.minutes.inWholeMilliseconds) return stringResource(MR.strings.app_update_just_now)
-    return relativeTimeSpan(epochMillis, now)
+    return relativeTimeSpan(epochMillis, now, abbreviated = false)
 }
