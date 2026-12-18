@@ -1,0 +1,43 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedNewItemsIndicator.kt
+  s_8004e46f727673::t_5bdd97a73a674a 19-21,47,58
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedSummaryMark.kt
+  s_8004e46f727673::t_bd9af461e74cc7 4-7,11,13-14,16-42
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedViewModel.kt
+  s_8004e46f727673::t_55ecd71e875e97 149,218,220,223,232,264,277,500,549-553
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_8004e46f727673::t_a89d8ec9e997c0 447,540
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsViewModel.kt
+  s_8004e46f727673::t_73eb888fdaa594 24,94,108,287,342-344,351,354,359,361,378
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/sidebar/FeedSidebarItems.kt
+  s_8004e46f727673::t_ef732898e15875 15,49
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/sidebar/FeedSidebarViewModel.kt
+  s_8004e46f727673::t_fd41643db60006 37
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedNavigationBar.kt
+  s_8004e46f727673::t_b34864bba23051 12,35,51
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedPickerPopover.kt
+  s_8004e46f727673::t_4e0de49a0499bb 31-32,50,103
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedSwitcher.kt
+  s_8004e46f727673::t_a77dfbd114e1de 34,37,54,124
+app-ui/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/browse/feed/ChronologicalFeedViewModelTest.kt
+  s_8004e46f727673::t_e2512729c9980b 111
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/model/BrowseFeedModels.kt
+  s_8004e46f727673::t_817690cf16d58d 146-151,172-177
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/service/BrowseFeedService.kt
+  s_8004e46f727673::t_a922e35a0a77d9 11,194,196-204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7b5514566d34f3b81e7acf2782ac30348a6cca20",
+  "prompts": {},
+  "sessions": {
+    "s_8004e46f727673": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44a4f5a4-c9f7-4bfd-8b39-6f7120586177",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
