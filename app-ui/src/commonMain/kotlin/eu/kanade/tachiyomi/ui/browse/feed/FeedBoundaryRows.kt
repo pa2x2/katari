@@ -1,8 +1,9 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -10,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.DoneAll
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.UnfoldMore
 import app.katari.presentation.kit.button.Button
@@ -41,22 +43,25 @@ internal fun FeedGapRow(
     onLoad: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = KatariTheme.spacing.xs),
-        container = SurfaceContainer.High,
-    ) {
-        Row(
-            modifier = Modifier.padding(
-                start = KatariTheme.spacing.l,
-                end = KatariTheme.spacing.m,
-                top = KatariTheme.spacing.m,
-                bottom = KatariTheme.spacing.m,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    FeedBoundaryCard(
+        title = when (status) {
+            is FeedGapStatus.Loading -> stringResource(MR.strings.browse_feed_loading_newer_items)
+            is FeedGapStatus.Failed -> stringResource(MR.strings.browse_feed_gap_failed)
+            FeedGapStatus.Idle -> stringResource(MR.strings.browse_feed_gap_title)
+        },
+        summary = when (status) {
+            is FeedGapStatus.Loading -> stringResource(
+                MR.strings.browse_feed_gap_progress,
+                status.pagesLoaded,
+                FeedViewModel.CATCH_UP_PAGE_LIMIT,
+            )
+            is FeedGapStatus.Failed -> status.message
+            FeedGapStatus.Idle -> stringResource(
+                MR.strings.browse_feed_gap_summary,
+                FeedViewModel.CATCH_UP_PAGE_LIMIT,
+            )
+        },
+        leading = {
             when (status) {
                 is FeedGapStatus.Loading -> LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.icon))
                 is FeedGapStatus.Failed -> Icon(
@@ -70,49 +75,113 @@ internal fun FeedGapRow(
                     tone = ContentTone.Secondary,
                 )
             }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
-            ) {
-                Text(
-                    text = when (status) {
-                        is FeedGapStatus.Loading -> stringResource(MR.strings.browse_feed_loading_newer_items)
-                        is FeedGapStatus.Failed -> stringResource(MR.strings.browse_feed_gap_failed)
-                        FeedGapStatus.Idle -> stringResource(MR.strings.browse_feed_gap_title)
-                    },
-                    role = TextRole.ItemTitle,
-                )
-                Text(
-                    text = when (status) {
-                        is FeedGapStatus.Loading -> stringResource(
-                            MR.strings.browse_feed_gap_progress,
-                            status.pagesLoaded,
-                            FeedViewModel.CATCH_UP_PAGE_LIMIT,
-                        )
-                        is FeedGapStatus.Failed -> status.message
-                        FeedGapStatus.Idle -> stringResource(
-                            MR.strings.browse_feed_gap_summary,
-                            FeedViewModel.CATCH_UP_PAGE_LIMIT,
-                        )
-                    },
-                    role = TextRole.Supporting,
-                    tone = ContentTone.Secondary,
-                )
+        },
+        controls = when (status) {
+            is FeedGapStatus.Loading -> null
+            is FeedGapStatus.Failed -> {
+                { Button(label = stringResource(MR.strings.action_retry), onClick = onLoad, style = ButtonStyle.Tonal) }
             }
-            when (status) {
-                is FeedGapStatus.Loading -> Unit
-                is FeedGapStatus.Failed -> Button(
-                    label = stringResource(MR.strings.action_retry),
-                    onClick = onLoad,
-                    style = ButtonStyle.Tonal,
-                )
-                FeedGapStatus.Idle -> Button(
-                    label = stringResource(MR.strings.browse_feed_gap_load),
-                    onClick = onLoad,
-                    style = ButtonStyle.Tonal,
-                )
+            FeedGapStatus.Idle -> {
+                {
+                    Button(
+                        label = stringResource(MR.strings.browse_feed_gap_load),
+                        onClick = onLoad,
+                        style = ButtonStyle.Tonal,
+                    )
+                }
             }
+        },
+        modifier = modifier,
+    )
+}
+
+/** What the immersive view shows past a feed's last item: older items loading, why they failed, or the feed's end. */
+@Composable
+internal fun FeedEndPage(
+    state: FeedViewModel.State,
+    feedName: String,
+    errorMessage: (Throwable) -> String,
+    onRetry: () -> Unit,
+    onMoveToTop: () -> Unit,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.padding(horizontal = KatariTheme.spacing.l), contentAlignment = Alignment.Center) {
+        val appendError = state.appendError
+        when {
+            appendError != null && !state.isAppending -> FeedBoundaryCard(
+                title = stringResource(MR.strings.browse_feed_load_more_failed),
+                summary = errorMessage(appendError),
+                leading = {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.Error,
+                        contentDescription = null,
+                        tone = ContentTone.Error,
+                    )
+                },
+                controls = {
+                    Button(
+                        label = stringResource(MR.strings.action_retry),
+                        onClick = onRetry,
+                        style = ButtonStyle.Tonal,
+                    )
+                },
+            )
+            state.isAppending || state.nextPageKey != null -> LoadingIndicator()
+            else -> FeedBoundaryCard(
+                title = stringResource(MR.strings.browse_feed_end),
+                summary = feedName,
+                leading = {
+                    Icon(
+                        imageVector = MaterialSymbols.Rounded.DoneAll,
+                        contentDescription = null,
+                        tone = ContentTone.Secondary,
+                    )
+                },
+                controls = {
+                    Button(
+                        label = stringResource(MR.strings.action_move_to_top),
+                        onClick = onMoveToTop,
+                        style = ButtonStyle.Text,
+                    )
+                    Button(
+                        label = stringResource(MR.strings.action_refresh),
+                        onClick = onRefresh,
+                        style = ButtonStyle.Tonal,
+                    )
+                },
+            )
         }
+    }
+}
+
+@Composable
+private fun FeedBoundaryCard(
+    title: String,
+    summary: String?,
+    leading: @Composable () -> Unit,
+    controls: (@Composable RowScope.() -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = KatariTheme.spacing.xs),
+        container = SurfaceContainer.High,
+    ) {
+        MessageRow(
+            message = {
+                Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs)) {
+                    Text(text = title, role = TextRole.ItemTitle)
+                    summary?.let { Text(text = it, role = TextRole.Supporting, tone = ContentTone.Secondary) }
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = KatariTheme.spacing.s),
+            leading = leading,
+            controls = controls,
+        )
     }
 }
 

@@ -1,8 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,7 +12,6 @@ import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaTimeline
 import app.katari.presentation.kit.surface.Pill
 import app.katari.presentation.kit.surface.SurfaceContainer
-import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import eu.kanade.tachiyomi.ui.video.player.playback.coerceToPlaybackDuration
@@ -103,14 +100,16 @@ internal fun videoPlayerDurationLabel(durationMs: Long): String =
     if (durationMs > 0L) formatPlaybackTimestamp(durationMs) else "--:--"
 
 /**
- * The slim timeline of a clip in the immersive feed: the time played and the length above it, and the time under a
- * hovering mouse floating over the bar. Scrubbing moves only the shown time; the clip seeks when it is let go.
+ * The slim timeline of a clip in the immersive feed, across the clip's width as in Reels and Shorts: thicker, with its
+ * thumb, while dragged, and pulsing while the clip is [waiting] for its video. The time shows over the bar only where
+ * it is dragged or a mouse hovers. Scrubbing moves only the shown time; the clip seeks when it is let go.
  */
 @Composable
 internal fun VideoPlayerCompactTimeline(
     positionMs: Long,
     durationMs: Long,
     bufferedPositionMs: Long,
+    waiting: Boolean,
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -120,41 +119,42 @@ internal fun VideoPlayerCompactTimeline(
     val displayedPositionMs = if (isScrubbing) scrubPositionMs else positionMs
     var hoverMs by remember(effectiveDurationMs) { mutableStateOf<Long?>(null) }
     val durationLabel = videoPlayerDurationLabel(effectiveDurationMs)
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = KatariTheme.spacing.m),
-    ) {
-        Pill(
-            text = "${formatPlaybackTimestamp(displayedPositionMs)} / $durationLabel",
-            container = SurfaceContainer.MediaScrim,
-        )
-        val shownHoverMs = hoverMs?.takeIf { !isScrubbing && effectiveDurationMs > 0L }
-        MediaTimeline(
-            played = displayedPositionMs.fractionOf(effectiveDurationMs),
-            buffered = bufferedPositionMs.fractionOf(effectiveDurationMs),
-            scrubbing = isScrubbing,
-            onScrubStart = { isScrubbing = true },
-            onScrub = { scrubPositionMs = playbackPositionAt(it, effectiveDurationMs) },
-            onScrubEnd = {
-                onSeek(scrubPositionMs)
-                isScrubbing = false
-            },
-            positionDescription = stringResource(
-                MR.strings.amount_of_total,
-                formatPlaybackTimestamp(displayedPositionMs),
-                durationLabel,
-            ),
-            enabled = effectiveDurationMs > 0L,
-            compact = true,
-            onHover = { fraction -> hoverMs = fraction?.let { playbackPositionAt(it, effectiveDurationMs) } },
-            previewAt = shownHoverMs?.fractionOf(effectiveDurationMs),
-            preview = shownHoverMs?.let { at ->
-                { Pill(text = formatPlaybackTimestamp(at), container = SurfaceContainer.MediaScrim) }
-            },
-        )
+    val shownTimeMs = when {
+        isScrubbing -> scrubPositionMs
+        effectiveDurationMs > 0L -> hoverMs
+        else -> null
     }
+
+    MediaTimeline(
+        played = displayedPositionMs.fractionOf(effectiveDurationMs),
+        buffered = bufferedPositionMs.fractionOf(effectiveDurationMs),
+        scrubbing = isScrubbing,
+        onScrubStart = { isScrubbing = true },
+        onScrub = { scrubPositionMs = playbackPositionAt(it, effectiveDurationMs) },
+        onScrubEnd = {
+            onSeek(scrubPositionMs)
+            isScrubbing = false
+        },
+        modifier = modifier.fillMaxWidth(),
+        positionDescription = stringResource(
+            MR.strings.amount_of_total,
+            formatPlaybackTimestamp(displayedPositionMs),
+            durationLabel,
+        ),
+        enabled = effectiveDurationMs > 0L,
+        compact = true,
+        waiting = waiting,
+        onHover = { fraction -> hoverMs = fraction?.let { playbackPositionAt(it, effectiveDurationMs) } },
+        previewAt = shownTimeMs?.fractionOf(effectiveDurationMs),
+        preview = shownTimeMs?.let { at ->
+            {
+                Pill(
+                    text = "${formatPlaybackTimestamp(at)} / $durationLabel",
+                    container = SurfaceContainer.MediaScrim,
+                )
+            }
+        },
+    )
 }
 
 private fun Long.fractionOf(durationMs: Long): Float = if (durationMs > 0L) toFloat() / durationMs else 0f

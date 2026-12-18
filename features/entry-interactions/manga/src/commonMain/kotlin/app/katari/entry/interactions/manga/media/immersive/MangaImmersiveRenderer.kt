@@ -74,7 +74,6 @@ internal class MangaImmersiveRenderer(
         active: Boolean,
         controlsVisible: Boolean,
         controlsBottomInset: Dp,
-        onToggleControls: () -> Unit,
         onPagingBlockedChange: (Boolean) -> Unit,
         place: EntryImmersivePlaceTracker,
         onMediaWidthChange: (Dp?) -> Unit,
@@ -160,7 +159,6 @@ internal class MangaImmersiveRenderer(
                 MangaImmersiveStrip(
                     pages = pages,
                     state = stripState,
-                    onTap = { if (active) onToggleControls() },
                     onNextTitle = onNextTitle,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -173,7 +171,6 @@ internal class MangaImmersiveRenderer(
                 ) { pageIndex ->
                     MangaImmersivePage(
                         page = pages[pageIndex],
-                        onToggleControls = { if (active) onToggleControls() },
                         onZoomedChange = { zoomed ->
                             if (active) {
                                 zoomedPageIndex = if (zoomed) pageIndex else zoomedPageIndex.takeIf { it != pageIndex }

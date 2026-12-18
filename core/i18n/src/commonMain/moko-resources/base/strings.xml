@@ -2694,8 +2694,10 @@
     <string name="browse_feed_gap_summary">Stopped after %1$d pages. Some items between here and the ones below are missing.</string>
     <string name="browse_feed_gap_progress">Page %1$d of %2$d</string>
     <string name="browse_feed_gap_failed">Couldn\'t load newer items</string>
+    <string name="browse_feed_load_more_failed">Couldn\'t load more items</string>
     <string name="browse_feed_gap_load">Load more</string>
     <string name="browse_feed_seen_before">Seen before</string>
+    <string name="browse_feed_end">You\'ve reached the end of this feed</string>
     <string name="browse_feed_catching_up">Going to where you were on another device…</string>
     <string name="browse_feed_moved_elsewhere">Moved to where you were on another device</string>
     <string name="browse_feed_place_elsewhere_not_found">Couldn\'t find where you were on another device</string>

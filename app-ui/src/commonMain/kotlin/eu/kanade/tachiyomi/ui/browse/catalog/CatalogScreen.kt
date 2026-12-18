@@ -217,7 +217,8 @@ data class CatalogScreen(
                     snackbarHostState = snackbarHostState,
                     onExitImmersive = { immersiveMode = false },
                     onEntryClick = { navigator.push(EntryScreen(it.id, fromSource = true)) },
-                    onLibraryAction = viewModel::confirmBrowseLibraryAction,
+                    onLibraryAction = viewModel::chooseLibraryAction,
+                    libraryMenu = { CatalogImmersiveLibraryMenu(viewModel, it) },
                     positionState = immersivePositionState,
                     modifier = Modifier.fillMaxSize(),
                 )
@@ -453,7 +454,8 @@ data class CatalogScreen(
                     onDismissRequest = onDismissRequest,
                 )
             }
-            // Drawn by the catalogue cell it was opened from, so the menu anchors there.
+            // Drawn where it was opened from, the catalogue cell or the immersive view's library button, so the menu anchors
+            // there.
             is CatalogViewModel.Dialog.LibraryActionChooser -> Unit
             CatalogViewModel.Dialog.CheckingDuplicates -> DuplicateDetectionLoadingDialog()
             is CatalogViewModel.Dialog.RemoveEntry -> {

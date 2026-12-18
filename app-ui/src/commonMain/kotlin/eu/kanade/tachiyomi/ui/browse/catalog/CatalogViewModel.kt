@@ -574,6 +574,20 @@ class CatalogViewModel(
         }
     }
 
+    /**
+     * The library button of a title shown on its own, such as the immersive view's: the library action at once, or, where
+     * the library holds entries to merge it with, a choice of it and Merge with.
+     */
+    fun chooseLibraryAction(entry: Entry) {
+        viewModelScope.launchIO {
+            if (getLibraryEntries.await().isNotEmpty() && mergeWith.offers(entry)) {
+                setDialog(Dialog.LibraryActionChooser(entry, offersMergeWith = true))
+            } else {
+                handleLibraryAction(entry)
+            }
+        }
+    }
+
     internal suspend fun onItemLongClick(
         item: CatalogListItem,
     ): BrowseLongPressOutcome {

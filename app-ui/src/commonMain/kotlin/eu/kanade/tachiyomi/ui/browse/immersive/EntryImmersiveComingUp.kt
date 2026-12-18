@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.ui.browse.immersive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,9 +32,16 @@ import tachiyomi.domain.entry.model.Entry
  * What a page of the feed shows until its media does, for every kind of title: the title's cover blurred across the
  * page, and above the middle, where the loading spinner turns, the cover itself with the title's name and the episode
  * or chapter shown, so a title coming up says what it is before it plays. A short window leaves the cover out.
+ * A title that won't play, such as one without chapters, has no spinner to leave room for: its [actions] follow the
+ * name, and the whole is centred.
  */
 @Composable
-internal fun EntryImmersiveComingUp(entry: Entry, chapterName: String?, modifier: Modifier = Modifier) {
+internal fun EntryImmersiveComingUp(
+    entry: Entry,
+    chapterName: String?,
+    modifier: Modifier = Modifier,
+    actions: (@Composable RowScope.() -> Unit)? = null,
+) {
     val spacing = KatariTheme.spacing
     Box(modifier = modifier) {
         MediaBackdrop(
@@ -52,8 +61,11 @@ internal fun EntryImmersiveComingUp(entry: Entry, chapterName: String?, modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .padding(horizontal = spacing.xl)
-                    .padding(bottom = spacing.xxl * 2),
-                verticalArrangement = Arrangement.spacedBy(spacing.s, Alignment.Bottom),
+                    .padding(bottom = if (actions == null) spacing.xxl * 2 else KatariTheme.sizes.none),
+                verticalArrangement = Arrangement.spacedBy(
+                    spacing.s,
+                    if (actions == null) Alignment.Bottom else Alignment.CenterVertically,
+                ),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (!currentWindowLayout().isShort) {
@@ -83,8 +95,16 @@ internal fun EntryImmersiveComingUp(entry: Entry, chapterName: String?, modifier
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                actions?.let {
+                    Row(
+                        modifier = Modifier.padding(top = spacing.m),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.s),
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = it,
+                    )
+                }
             }
-            Spacer(modifier = Modifier.weight(1f))
+            if (actions == null) Spacer(modifier = Modifier.weight(1f))
         }
     }
 }

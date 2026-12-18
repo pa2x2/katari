@@ -1,13 +1,10 @@
 package app.katari.entry.viewer.chrome.ui.loading
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.button.Button
@@ -41,7 +38,6 @@ fun ReaderMediaLoadOverlay(
     modifier: Modifier = Modifier,
     previewModel: Any? = null,
     showBackground: Boolean = true,
-    onBackgroundClick: (() -> Unit)? = null,
     onRetry: (() -> Unit)? = null,
     skip: ReaderMediaSkip? = null,
 ) {
@@ -52,17 +48,6 @@ fun ReaderMediaLoadOverlay(
             ReaderMediaLoadingBackground(
                 previewModel = previewModel,
                 modifier = Modifier.fillMaxSize(),
-            )
-        }
-        onBackgroundClick?.let { onClick ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onClick,
-                    ),
             )
         }
         when (state) {

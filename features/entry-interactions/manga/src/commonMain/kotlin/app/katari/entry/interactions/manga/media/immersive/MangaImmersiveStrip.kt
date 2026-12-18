@@ -11,9 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.progressive.rememberProgressivePreview
@@ -30,7 +28,6 @@ import app.katari.entry.viewer.chrome.ui.loading.nextTitleSkip
 import app.katari.presentation.kit.layout.PageStrip
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
-import eu.kanade.tachiyomi.ui.reader.viewer.gesture.detectReaderTaps
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageContent
 import eu.kanade.tachiyomi.ui.reader.viewer.page.rememberReaderPageContent
 import tachiyomi.i18n.*
@@ -39,23 +36,19 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * A chapter of long strips in the immersive feed: its pages one after another in a reading column, scrolled by the
  * wheel or a swipe. Once the strip can't scroll further, the wheel goes on to the feed, which moves to the next or
- * previous title. A tap shows or hides the feed's controls on a touch screen.
+ * previous title.
  */
 @Composable
 internal fun MangaImmersiveStrip(
     pages: List<ReaderPage>,
     state: LazyListState,
-    onTap: () -> Unit,
     onNextTitle: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val latestOnTap by rememberUpdatedState(onTap)
     PageStrip(
         state = state,
         maxWidth = KatariTheme.sizes.readableWidth,
-        modifier = modifier.pointerInput(Unit) {
-            detectReaderTaps(onTap = { latestOnTap() }, onDoubleTap = null, onLongPress = {}, onSecondaryClick = {})
-        },
+        modifier = modifier,
     ) { columnWidth ->
         itemsIndexed(pages, key = { index, _ -> index }) { _, page ->
             val widthPx = with(LocalDensity.current) { columnWidth.roundToPx() }

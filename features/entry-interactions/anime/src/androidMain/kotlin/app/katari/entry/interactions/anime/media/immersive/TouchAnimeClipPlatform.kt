@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import app.katari.video.engine.spi.player.VideoPlayer
-import eu.kanade.tachiyomi.ui.video.player.gesture.resolveVideoPlayerSeekDirectionFromTap
 import eu.kanade.tachiyomi.ui.video.player.mediacontrols.VideoMetadata
 import eu.kanade.tachiyomi.ui.video.player.surface.VideoSurface
 import kotlinx.coroutines.coroutineScope
@@ -28,12 +27,11 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.entry.model.PictureFraming
 
 /**
- * Android's feed clips: a tap shows or hides the controls, a double tap on either side seeks, and holding plays at 2×.
+ * Android's feed clips: a tap plays or pauses at once, as in Reels and Shorts, with no double tap to wait for; the
+ * timeline seeks. Holding plays at 2×.
  * The window keeps the screen on while a clip plays, and raising the media volume unmutes the feed.
  */
 internal object TouchAnimeClipPlatform : AnimeClipPlatform {
-    override val controlsHideWhilePlaying = true
-
     // The device's media volume rules clips, as it does the player
     override val playerVolume: Preference<Int>? = null
 
@@ -84,44 +82,23 @@ internal object TouchAnimeClipPlatform : AnimeClipPlatform {
 }
 
 private fun Modifier.clipTouchGestures(target: AnimeClipInputTarget): Modifier = pointerInput(target) {
-    var suppressNextTap = false
+    // A tap is told as soon as the finger lifts, before the press below ends, so a hold marks itself as it starts
+    var held = false
     detectTapGestures(
-        onDoubleTap = { offset ->
-            suppressNextTap = false
-            resolveVideoPlayerSeekDirectionFromTap(
-                tapX = offset.x,
-                viewportWidth = size.width.toFloat(),
-            )?.let { target.seek(it, DOUBLE_TAP_SEEK_SECONDS) }
-        },
-        onTap = { offset ->
-            if (suppressNextTap) {
-                suppressNextTap = false
-            } else if (target.seekFeedbackShown) {
-                resolveVideoPlayerSeekDirectionFromTap(
-                    tapX = offset.x,
-                    viewportWidth = size.width.toFloat(),
-                )?.let { target.seek(it, DOUBLE_TAP_SEEK_SECONDS) }
-            } else {
-                target.toggleControls()
-            }
-        },
+        onTap = { if (!held) target.togglePlayback() },
         onPress = {
+            held = false
             coroutineScope {
-                var boosted = false
                 val boostJob = launch {
                     delay(SPEED_BOOST_PRESS_DELAY_MS)
+                    held = true
                     target.setSpeedBoost(true)
-                    boosted = true
                 }
-                var released = false
                 try {
-                    released = tryAwaitRelease()
+                    tryAwaitRelease()
                 } finally {
                     boostJob.cancel()
-                    if (boosted) {
-                        suppressNextTap = released
-                        target.setSpeedBoost(false)
-                    }
+                    if (held) target.setSpeedBoost(false)
                 }
             }
         },
@@ -129,6 +106,3 @@ private fun Modifier.clipTouchGestures(target: AnimeClipInputTarget): Modifier =
 }
 
 private const val SPEED_BOOST_PRESS_DELAY_MS = 350L
-
-// Short clips in a feed; the anime player's seek step setting is for full episodes.
-private const val DOUBLE_TAP_SEEK_SECONDS = 5

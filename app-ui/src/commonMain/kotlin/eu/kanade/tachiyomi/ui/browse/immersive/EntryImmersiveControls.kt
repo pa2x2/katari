@@ -24,15 +24,15 @@ import app.katari.presentation.kit.pointer.PointerMoves
 import kotlinx.coroutines.delay
 
 /**
- * Whether the immersive view's controls show. On a touch screen a tap on the media shows or hides them. Where the
- * window has a mouse, they follow it as the player's do: a move ([PointerMoves]) shows them, they hide
- * [CONTROLS_REST_MS] after the mouse rests unless it rests on a control (marked with `mediaControl()` against [hover]),
- * and at once when it leaves the app, and the pointer hides with them. A click on the media is then the media's own,
- * such as playing a clip.
+ * Whether the immersive view's controls show. On a touch screen they always do, as in Reels and Shorts, so a tap on
+ * the media is the media's own, such as pausing a clip. Where the window has a mouse, they follow it as the player's
+ * do: a move ([PointerMoves]) shows them, they hide [CONTROLS_REST_MS] after the mouse rests unless it rests on a
+ * control (marked with `mediaControl()` against [hover]), and at once when it leaves the app, and the pointer hides
+ * with them.
  */
 @Stable
 internal class EntryImmersiveControls(val followsPointer: Boolean) {
-    var visible by mutableStateOf(false)
+    var visible by mutableStateOf(!followsPointer)
         private set
 
     /** Hovers over the controls, which keep them shown while a mouse rests on one. */
@@ -46,11 +46,6 @@ internal class EntryImmersiveControls(val followsPointer: Boolean) {
 
     val pointerIcon: PointerIcon
         get() = if (followsPointer && !visible && resting) HiddenPointer else PointerIcon.Default
-
-    /** A tap on the media: shows or hides the controls on a touch screen, and leaves them to the mouse otherwise. */
-    fun onMediaTap() {
-        if (!followsPointer) visible = !visible
-    }
 
     fun hide() {
         visible = false

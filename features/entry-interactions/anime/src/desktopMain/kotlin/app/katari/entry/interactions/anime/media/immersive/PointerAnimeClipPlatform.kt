@@ -50,8 +50,6 @@ internal class PointerAnimeClipPlatform(
 ) : AnimeClipPlatform {
     private val seekStep by lazy { binder.bind(preferences.seekStepSetting) }
 
-    override val controlsHideWhilePlaying = false
-
     override val playerVolume: Preference<Int> = devicePreferences.volumePercent
 
     @Composable

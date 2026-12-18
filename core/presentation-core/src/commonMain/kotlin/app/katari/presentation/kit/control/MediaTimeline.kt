@@ -1,6 +1,10 @@
 package app.katari.presentation.kit.control
 
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -16,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
@@ -46,7 +51,8 @@ import kotlin.math.roundToInt
  * Pressing the bar starts a scrub: [onScrubStart], then [onScrub] with the touched fraction as the finger moves, then
  * [onScrubEnd] when it lifts or the gesture is cancelled. While [scrubbing] the track and thumb grow. A disabled bar,
  * such as before the duration is known, swallows touches without scrubbing. [compact] is the slim bar of a small
- * player, whose thumb only shows while scrubbing. [onHover] gets the fraction under a hovering mouse, null once it
+ * player, whose thumb only shows while scrubbing. While [waiting], as for a feed clip's video that hasn't arrived, the
+ * bar pulses in place of a spinner over the picture. [onHover] gets the fraction under a hovering mouse, null once it
  * leaves the bar or presses.
  *
  * [preview], such as a frame of the video at the hovered or scrubbed position, floats above the bar centred over the
@@ -69,6 +75,7 @@ fun MediaTimeline(
     positionDescription: String? = null,
     enabled: Boolean = true,
     compact: Boolean = false,
+    waiting: Boolean = false,
     segmentBoundaries: List<Float> = emptyList(),
     markedSpans: List<MediaMarkedSpan> = emptyList(),
     onHover: ((Float?) -> Unit)? = null,
@@ -86,6 +93,16 @@ fun MediaTimeline(
     val thumbExtent = maxOf(thumb, halo)
     // The full bar's height is its touch target, so it stays put and stays easy to grab whatever size the thumb is.
     val height = if (compact) CompactHeight else KatariTheme.sizes.touchTarget
+    val waitingAlpha = if (waiting) {
+        rememberInfiniteTransition(label = "waiting").animateFloat(
+            initialValue = 1f,
+            targetValue = WAITING_DIM_ALPHA,
+            animationSpec = infiniteRepeatable(tween(WAITING_PULSE_MS), RepeatMode.Reverse),
+            label = "waitingAlpha",
+        )
+    } else {
+        null
+    }
 
     val playedFraction = played.coerceIn(0f, 1f)
     val bufferedFraction = buffered.coerceIn(playedFraction, 1f)
@@ -116,6 +133,7 @@ fun MediaTimeline(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(height)
+                    .graphicsLayer { alpha = waitingAlpha?.value ?: 1f }
                     .semantics {
                         contentDescription = label
                         progressBarRangeInfo = ProgressBarRangeInfo(playedFraction, 0f..1f)
@@ -301,6 +319,8 @@ private val PreviewMaxWidth = 320.dp
 private val SegmentGap = 2.dp
 
 private const val SIZE_ANIMATION_MS = 140
+private const val WAITING_PULSE_MS = 700
+private const val WAITING_DIM_ALPHA = 0.35f
 private const val HALO_ANIMATION_MS = 160
 private const val REST_TRACK_ALPHA = 0.28f
 private const val BUFFERED_TRACK_ALPHA = 0.42f

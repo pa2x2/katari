@@ -30,14 +30,11 @@ import app.katari.entry.viewer.chrome.ui.loading.nextTitleSkip
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.entry.viewer.chrome.ui.window.KeepScreenAwake
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.video.engine.spi.player.VideoPlayer
@@ -53,7 +50,6 @@ import eu.kanade.tachiyomi.ui.video.player.playback.capturePlaybackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitles
 import eu.kanade.tachiyomi.ui.video.player.subtitle.videoSubtitleLayout
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import tachiyomi.domain.entry.model.PictureFraming
@@ -79,7 +75,6 @@ internal fun AnimeImmersivePlayerSurface(
     subtitles: AnimeClipSubtitles,
     subtitleAppearance: VideoSubtitleAppearance,
     metadata: VideoMetadata,
-    onToggleControls: () -> Unit,
     onPlaybackSnapshotChange: (VideoPlayerPlaybackSnapshot) -> Unit,
     onPlayIntentChange: (Boolean) -> Unit,
     onMutedChange: (Boolean) -> Unit,
@@ -89,12 +84,8 @@ internal fun AnimeImmersivePlayerSurface(
     modifier: Modifier = Modifier,
 ) {
     var speedBoostActive by remember(player) { mutableStateOf(false) }
-    var controllerInteractionSequence by remember(player) { mutableStateOf(0L) }
     var seekFeedbackSequence by remember(player) { mutableStateOf(0L) }
     var seekFeedbackState by remember(player) { mutableStateOf<VideoPlayerSeekFeedbackState?>(null) }
-    val latestControlsVisible by rememberUpdatedState(controlsVisible)
-    val latestOnToggleControls by rememberUpdatedState(onToggleControls)
-    val latestSeekFeedbackState by rememberUpdatedState(seekFeedbackState)
     val performSeek: (VideoPlayerSeekDirection, Int) -> Unit = { direction, stepSeconds ->
         val durationMs = playbackSnapshot.durationMs.takeIf { it > 0L }
             ?: player.state.value.durationMs?.coerceAtLeast(0L)
@@ -108,7 +99,6 @@ internal fun AnimeImmersivePlayerSurface(
         )
         player.seekTo(targetPositionMs)
         onPlaybackSnapshotChange(player.capturePlaybackSnapshot())
-        if (latestControlsVisible) latestOnToggleControls()
         seekFeedbackSequence += 1L
         seekFeedbackState = nextVideoPlayerSeekFeedbackState(
             previousState = seekFeedbackState,
@@ -120,7 +110,6 @@ internal fun AnimeImmersivePlayerSurface(
         )
     }
     val setPlaying: (Boolean) -> Unit = { playing ->
-        controllerInteractionSequence += 1L
         if (playing) {
             if (playbackSnapshot.playbackEnded) player.seekTo(0L)
             player.play()
@@ -132,13 +121,11 @@ internal fun AnimeImmersivePlayerSurface(
     }
     val togglePlayback = { setPlaying(!player.state.value.meansToPlay) }
     val toggleMute = {
-        controllerInteractionSequence += 1L
         onMutedChange(!muted)
     }
     val volumePercent = platform.playerVolume?.collectAsState()?.value
     // Setting the volume is asking to hear it, so it unmutes, as the player's slider does
     val setVolume: (Int) -> Unit = { percent ->
-        controllerInteractionSequence += 1L
         platform.playerVolume?.set(percent.coerceIn(0, VideoPlayer.MAX_VOLUME_BOOST_PERCENT))
         if (muted) onMutedChange(false)
     }
@@ -152,9 +139,6 @@ internal fun AnimeImmersivePlayerSurface(
     val inputTarget = remember(player) {
         object : AnimeClipInputTarget {
             override val active get() = latestActive
-            override val seekFeedbackShown get() = latestSeekFeedbackState != null
-
-            override fun toggleControls() = latestOnToggleControls()
 
             override fun togglePlayback() = latestTogglePlayback()
 
@@ -187,28 +171,16 @@ internal fun AnimeImmersivePlayerSurface(
         label = "immersiveVideoAlpha",
     )
     val spacing = KatariTheme.spacing
-    LaunchedEffect(
-        active,
-        controlsVisible,
-        controllerInteractionSequence,
-        playbackSnapshot.isPlaying,
-        isBuffering,
-    ) {
-        if (!platform.controlsHideWhilePlaying || !active || !controlsVisible || !playbackSnapshot.isPlaying ||
-            isBuffering
-        ) {
-            return@LaunchedEffect
-        }
-
-        delay(CONTROLS_AUTO_HIDE_DELAY_MS)
-        latestOnToggleControls()
-    }
+    // The timeline alone says the clip waits for its video, pulsing, so nothing sits over the middle of the picture
+    val waiting = playerErrorMessage == null &&
+        (!hasRenderedFirstFrame || (isBuffering && playbackSnapshot.meansToPlay))
 
     val playerState = remember(player) {
         player.state.map { it.videoSize?.displayAspectRatio to it.cues }.distinctUntilChanged()
     }.collectAsState(initial = player.state.value.let { it.videoSize?.displayAspectRatio to it.cues })
     val (aspectRatio, cues) = playerState.value
     val density = LocalDensity.current
+    val timelineBottom = controlsBottomInset + spacing.xs
     val subtitleGapPx = with(density) { spacing.s.toPx() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val mediaWidth = fittedMediaWidth(size, aspectRatio)?.let { with(density) { it.toDp() } }
@@ -255,9 +227,10 @@ internal fun AnimeImmersivePlayerSurface(
 
         if (speedBoostActive) {
             OverlayPill(
+                // Above the timeline, as the feed's name and the controls stay shown while it plays faster
                 modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = spacing.xxl * 2 + spacing.xl),
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = timelineBottom + spacing.xxl),
                 style = OverlayStyle.Scrim,
             ) {
                 Text(
@@ -268,13 +241,13 @@ internal fun AnimeImmersivePlayerSurface(
             }
         }
 
-        if (active && controlsVisible) {
+        if (active && (controlsVisible || waiting)) {
             VideoPlayerCompactTimeline(
                 positionMs = playbackSnapshot.positionMs,
                 durationMs = playbackSnapshot.durationMs,
                 bufferedPositionMs = playbackSnapshot.bufferedPositionMs,
+                waiting = waiting,
                 onSeek = { positionMs ->
-                    controllerInteractionSequence += 1L
                     player.seekTo(positionMs)
                     if (playbackSnapshot.playbackEnded) player.play()
                     onPlayIntentChange(true)
@@ -282,38 +255,27 @@ internal fun AnimeImmersivePlayerSurface(
                 },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(bottom = controlsBottomInset + spacing.xs)
+                    .padding(bottom = timelineBottom)
                     .widthIn(max = mediaWidth ?: Dp.Unspecified)
                     .mediaControl(),
             )
+        }
+        if (active && !playbackSnapshot.meansToPlay && playerErrorMessage == null) {
             OverlayPill(
                 onClick = togglePlayback,
                 modifier = Modifier.align(Alignment.Center).mediaControl(),
                 style = OverlayStyle.Scrim,
             ) {
-                Box(
+                Icon(
+                    imageVector = MaterialSymbols.RoundedFilled.PlayArrow,
+                    contentDescription = stringResource(MR.strings.action_play),
                     modifier = Modifier
                         .padding(spacing.s)
                         .size(KatariTheme.sizes.iconLarge),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (isBuffering && playbackSnapshot.meansToPlay) {
-                        LoadingIndicator(modifier = Modifier.fillMaxSize(), tone = ContentTone.OnMedia)
-                    } else {
-                        Icon(
-                            imageVector = if (playbackSnapshot.meansToPlay) {
-                                MaterialSymbols.RoundedFilled.Pause
-                            } else {
-                                MaterialSymbols.RoundedFilled.PlayArrow
-                            },
-                            contentDescription = stringResource(
-                                if (playbackSnapshot.meansToPlay) MR.strings.action_pause else MR.strings.action_play,
-                            ),
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
+                )
             }
+        }
+        if (active && controlsVisible) {
             AnimeClipSoundButton(
                 muted = muted,
                 volumePercent = volumePercent,
@@ -333,14 +295,9 @@ internal fun AnimeImmersivePlayerSurface(
         }
 
         ReaderMediaLoadOverlay(
-            state = when {
-                playerErrorMessage != null -> ReaderMediaLoadState.Failed(playerErrorMessage)
-                !hasRenderedFirstFrame || (isBuffering && !controlsVisible) -> ReaderMediaLoadState.Loading()
-                else -> ReaderMediaLoadState.Ready
-            },
+            state = playerErrorMessage?.let(ReaderMediaLoadState::Failed) ?: ReaderMediaLoadState.Ready,
             // The feed shows the title behind a clip until its picture shows
             showBackground = false,
-            onBackgroundClick = latestOnToggleControls,
             onRetry = {
                 onClearError()
                 onPlayIntentChange(true)
@@ -353,6 +310,5 @@ internal fun AnimeImmersivePlayerSurface(
     }
 }
 
-private const val CONTROLS_AUTO_HIDE_DELAY_MS = 3_000L
 private const val SPEED_BOOST_MULTIPLIER = 2f
 private const val NORMAL_PLAYBACK_SPEED = 1f

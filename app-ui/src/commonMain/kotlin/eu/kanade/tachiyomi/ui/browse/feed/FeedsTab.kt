@@ -75,6 +75,7 @@ import eu.kanade.presentation.browse.components.CatalogEntryActionsMenu
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.catalog.BrowseLongPressOutcome
+import eu.kanade.tachiyomi.ui.browse.catalog.CatalogImmersiveLibraryMenu
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreenEventsEffect
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
@@ -500,7 +501,8 @@ private fun Screen.FeedsTabContent(
                                 feedPickerAnchor = feedPickerAnchor,
                                 onExitImmersive = { onFeedViewModeChange(FeedViewMode.Regular) },
                                 onEntryClick = { navigator.push(EntryScreen(it.id, fromSource = true)) },
-                                onLibraryAction = actionModel::confirmBrowseLibraryAction,
+                                onLibraryAction = actionModel::chooseLibraryAction,
+                                libraryMenu = { CatalogImmersiveLibraryMenu(actionModel, it) },
                                 onPagingBlockedChange = {},
                                 jumpToNewestRequest = jumpToNewestRequest,
                                 modifier = Modifier.fillMaxSize(),
