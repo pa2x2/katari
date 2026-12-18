@@ -128,12 +128,12 @@ fun SettingsRow(
                         TonedText(
                             spans = spans,
                             modifier = if (showsProgress) {
-                                readAs(progressReading(tonedString(spans, SUBTITLE_SEPARATOR).text))
+                                readAs(progressReading(tonedString(spans, SUBTITLE_STATE_SEPARATOR).text))
                             } else {
                                 Modifier
                             },
                             role = TextRole.Supporting,
-                            separator = SUBTITLE_SEPARATOR,
+                            separator = SUBTITLE_STATE_SEPARATOR,
                             maxLines = subtitleMaxLines,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -322,7 +322,8 @@ private fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, cons
     }
 }
 
-private const val SUBTITLE_SEPARATOR = " · "
+// The state's dot sets it apart; a separator as well would be left at the end of the line where the state wraps
+private const val SUBTITLE_STATE_SEPARATOR = " "
 
 /** Has accessibility services read [text] in place of what the text shows. */
 private fun readAs(text: String): Modifier = Modifier.clearAndSetSemantics { this.text = AnnotatedString(text) }

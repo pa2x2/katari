@@ -1,9 +1,12 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
+import eu.kanade.domain.source.interactor.TurnedOffSource
+import eu.kanade.domain.source.model.BUILTIN_LATEST_PRESET_ID
 import eu.kanade.domain.source.model.BUILTIN_POPULAR_PRESET_ID
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.service.BrowseFeedService
 import io.kotest.matchers.shouldBe
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -79,6 +82,28 @@ class FeedsViewModelTest {
         states.last().sources.map(Source::id) shouldBe listOf(2L)
 
         job.cancel()
+    }
+
+    @Test
+    fun `feeds of a turned-off or missing source are kept and only a lost preset is removed`() {
+        val enabled = source(id = 1L, name = "Enabled")
+        val turnedOff = source(id = 2L, name = "Turned off")
+        val state = FeedsViewModel.State(
+            sources = persistentListOf(enabled),
+            turnedOffSources = persistentListOf(TurnedOffSource(turnedOff, sourceOff = true, languageOff = false)),
+            missingSources = persistentListOf(source(id = 3L, name = "Missing").copy(catalogue = null, isStub = true)),
+            feeds = persistentListOf(
+                SourceFeed(id = "off", sourceId = 2L, presetId = BUILTIN_POPULAR_PRESET_ID),
+                SourceFeed(id = "missing", sourceId = 3L, presetId = BUILTIN_LATEST_PRESET_ID),
+                SourceFeed(id = "deleted-search", sourceId = 1L, presetId = "gone"),
+                SourceFeed(id = "shown", sourceId = 1L, presetId = BUILTIN_POPULAR_PRESET_ID),
+            ),
+            sourcesLoaded = true,
+        )
+
+        state.feeds.filter(state::hasLostPreset).map(SourceFeed::id) shouldBe listOf("deleted-search")
+        state.enabledFeeds.map(SourceFeed::id) shouldBe listOf("shown")
+        state.feeds.map { state.unavailableSource(it)?.source?.id } shouldBe listOf(2L, 3L, null, null)
     }
 }
 

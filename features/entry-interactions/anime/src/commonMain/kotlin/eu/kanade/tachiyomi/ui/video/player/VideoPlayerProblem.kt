@@ -59,7 +59,7 @@ internal data class VideoPlayerProblem(
             switchHelps = true,
         ),
         SourceMissing(
-            MR.strings.anime_problem_source_missing,
+            MR.strings.source_missing,
             MR.strings.anime_problem_source_missing_explanation,
             offersWebView = false,
         ),

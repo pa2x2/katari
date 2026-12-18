@@ -570,9 +570,11 @@ private fun Screen.FeedsTabContent(
         }
         FeedsViewModel.Dialog.ManageFeeds -> {
             ManageFeedsSheet(
-                feeds = state.validFeeds,
+                feeds = state.feeds,
                 sourceFor = state::sourceFor,
                 presetFor = state::presetFor,
+                unavailableSource = state::unavailableSource,
+                onTurnOn = viewModel::turnOn,
                 onReorder = viewModel::reorderFeed,
                 onToggle = viewModel::toggleFeed,
                 onRename = { renamingFeedId = it.id },

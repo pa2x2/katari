@@ -13,6 +13,9 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.source.interactor.GetEnabledCatalogSources
+import eu.kanade.domain.source.interactor.ToggleLanguage
+import eu.kanade.domain.source.interactor.ToggleSource
+import eu.kanade.domain.source.interactor.TurnedOffSource
 import eu.kanade.domain.source.model.BUILTIN_LATEST_PRESET_ID
 import eu.kanade.domain.source.model.BUILTIN_POPULAR_PRESET_ID
 import eu.kanade.domain.source.model.SourceFeed
@@ -37,6 +40,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.data.ActiveProfileProvider
@@ -51,6 +55,8 @@ class FeedsViewModel(
     private val getEnabledCatalogSources: GetEnabledCatalogSources,
     private val sourceManager: SourceManager,
     private val activeProfileProvider: ActiveProfileProvider,
+    private val toggleSource: ToggleSource,
+    private val toggleLanguage: ToggleLanguage,
     entryCatalogueFeature: EntryCatalogueFeature,
 ) : ViewModel() {
 
@@ -80,6 +86,7 @@ class FeedsViewModel(
             observeProfileAwareFeedState(
                 activeProfileIdFlow = activeProfileProvider.activeProfileIdFlow,
                 enabledSources = { getEnabledCatalogSources.subscribe(it) },
+                turnedOffSources = { getEnabledCatalogSources.subscribeTurnedOff(it) },
                 browseState = { browseFeedService.forProfile(it).state() },
                 sourcesLoaded = sourceManager.isInitialized,
                 contentMode = contentMode,
@@ -89,6 +96,8 @@ class FeedsViewModel(
                     val nextState = state.copy(
                         profileId = observedState.profileId,
                         sources = observedState.sources,
+                        turnedOffSources = observedState.turnedOffSources,
+                        missingSources = missingSources(observedState),
                         listedSources = observedState.listedSources,
                         presets = observedState.presets,
                         feeds = observedState.feeds,
@@ -104,7 +113,7 @@ class FeedsViewModel(
                 }
                 followPickedElsewhere(observedState.selectedFeedId)
 
-                pruneInvalidFeedsIfReady()
+                removeFeedsWithoutPreset()
             }
         }
     }
@@ -117,7 +126,7 @@ class FeedsViewModel(
 
     fun showManageDialog() {
         state.update {
-            if (it.validFeeds.isEmpty()) {
+            if (it.feeds.isEmpty()) {
                 it.copy(dialog = null)
             } else {
                 it.copy(dialog = Dialog.ManageFeeds)
@@ -249,14 +258,34 @@ class FeedsViewModel(
         }
     }
 
-    private suspend fun pruneInvalidFeedsIfReady() {
-        val currentState = state.value
-        if (!currentState.sourcesLoaded) return
+    /** Turns on a feed's source, and its language where that's off too, which brings its feeds back. */
+    fun turnOn(turnedOff: TurnedOffSource) {
+        if (turnedOff.sourceOff) toggleSource.await(turnedOff.source.id, enable = true)
+        if (turnedOff.languageOff) toggleLanguage.await(turnedOff.source.lang)
+    }
 
+    // A feed whose source is off or not installed is kept for when it's back; one whose preset is gone can't come back
+    private suspend fun removeFeedsWithoutPreset() {
+        val currentState = state.value
         val browseFeedService = browseFeedService.forProfile(currentState.profileId ?: return)
         currentState.feeds
-            .filterNot(currentState::isFeedValid)
+            .filter(currentState::hasLostPreset)
             .forEach { val _ = browseFeedService.removeFeed(it.id) }
+    }
+
+    // Named as recorded when entries of the source were last seen, as the library names a missing source
+    private fun missingSources(state: State): ImmutableList<Source> {
+        if (!state.sourcesLoaded) return persistentListOf()
+        val known = state.sources.map { it.id }.toSet() + state.turnedOffSources.map { it.source.id }
+        return state.feeds
+            .map { it.sourceId }
+            .filterNot { it in known }
+            .distinct()
+            .map { sourceId ->
+                val info = sourceManager.getDisplayInfo(sourceId)
+                Source(id = sourceId, lang = info.lang, name = info.name, catalogue = null, isStub = true)
+            }
+            .toImmutableList()
     }
 
     private fun profileBrowseFeedService(): BrowseFeedService {
@@ -272,6 +301,9 @@ class FeedsViewModel(
     data class State(
         val profileId: Long? = null,
         val sources: ImmutableList<Source> = persistentListOf(),
+        val turnedOffSources: ImmutableList<TurnedOffSource> = persistentListOf(),
+        /** The sources of feeds that aren't installed; empty until sources load. */
+        val missingSources: ImmutableList<Source> = persistentListOf(),
         /** Enabled sources as the Sources tab lists them, including the separate last-used entry. */
         val listedSources: ImmutableList<Source> = persistentListOf(),
         val presets: ImmutableList<SourceFeedPreset> = persistentListOf(),
@@ -282,15 +314,19 @@ class FeedsViewModel(
         /** Whether each source Add feed has shown has filters, as last read; a source not read yet is missing. */
         val sourceHasFilters: PersistentMap<Long, Boolean> = persistentMapOf(),
     ) {
-        fun isFeedValid(feed: SourceFeed): Boolean {
-            if (!sourcesLoaded) return true
+        /** Whether the feed can be shown: its source is on and its preset is there, or sources haven't loaded yet. */
+        fun isFeedValid(feed: SourceFeed): Boolean =
+            !sourcesLoaded || (sourceFor(feed.sourceId) != null && presetFor(feed) != null)
 
-            val source = sources.firstOrNull { it.id == feed.sourceId } ?: return false
-            return when (feed.presetId) {
-                BUILTIN_POPULAR_PRESET_ID -> true
-                BUILTIN_LATEST_PRESET_ID -> source.catalogue?.supportsLatest == true
-                else -> presets.any { it.id == feed.presetId && it.sourceId == source.id }
-            }
+        /** Whether the feed's preset is gone, such as a deleted search, so the feed can't be shown again. */
+        fun hasLostPreset(feed: SourceFeed): Boolean = sourcesLoaded && presetFor(feed) == null
+
+        /** What keeps the feed's source from showing it; null while the source is on or before sources load. */
+        fun unavailableSource(feed: SourceFeed): UnavailableFeedSource? {
+            if (sourceFor(feed.sourceId) != null) return null
+            turnedOffSources.firstOrNull { it.source.id == feed.sourceId }
+                ?.let { return UnavailableFeedSource.TurnedOff(it) }
+            return missingSources.firstOrNull { it.id == feed.sourceId }?.let(UnavailableFeedSource::NotInstalled)
         }
 
         val validFeeds: ImmutableList<SourceFeed>
@@ -301,16 +337,18 @@ class FeedsViewModel(
 
         fun sourceFor(sourceId: Long): Source? = sources.firstOrNull { it.id == sourceId }
 
+        /**
+         * The feed's preset, also while its source is unavailable. Latest is there where the source has it, or where it
+         * isn't installed and so can't tell.
+         */
         fun presetFor(feed: SourceFeed): SourceFeedPreset? {
-            val source = sourceFor(feed.sourceId) ?: return null
+            val source = sourceFor(feed.sourceId) ?: unavailableSource(feed)?.source
             return when (feed.presetId) {
-                BUILTIN_POPULAR_PRESET_ID -> popularFeedPreset(source.id)
+                BUILTIN_POPULAR_PRESET_ID -> popularFeedPreset(feed.sourceId)
                 BUILTIN_LATEST_PRESET_ID ->
-                    source
-                        .takeIf { it.catalogue?.supportsLatest == true }
-                        ?.let { latestFeedPreset(it.id) }
+                    latestFeedPreset(feed.sourceId).takeIf { source?.catalogue?.supportsLatest != false }
 
-                else -> presets.firstOrNull { it.id == feed.presetId && it.sourceId == source.id }
+                else -> presets.firstOrNull { it.id == feed.presetId && it.sourceId == feed.sourceId }
             }
         }
     }
@@ -322,6 +360,7 @@ internal fun observeProfileAwareFeedState(
     enabledSources: (Long) -> Flow<List<Source>>,
     browseState: (Long) -> Flow<BrowseFeedService.State>,
     sourcesLoaded: Flow<Boolean>,
+    turnedOffSources: (Long) -> Flow<List<TurnedOffSource>> = { flowOf(emptyList()) },
     contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse,
 ): Flow<FeedsViewModel.State> {
     return activeProfileIdFlow
@@ -329,9 +368,10 @@ internal fun observeProfileAwareFeedState(
         .flatMapLatest { profileId ->
             combine(
                 enabledSources(profileId),
+                turnedOffSources(profileId),
                 browseState(profileId),
                 sourcesLoaded,
-            ) { sources, browseState, sourcesLoaded ->
+            ) { sources, turnedOff, browseState, sourcesLoaded ->
                 FeedsViewModel.State(
                     profileId = profileId,
                     sources = sources
@@ -343,6 +383,7 @@ internal fun observeProfileAwareFeedState(
                         .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
                         .toImmutableList(),
                     listedSources = sources.toImmutableList(),
+                    turnedOffSources = turnedOff.toImmutableList(),
                     presets = browseState.presets.toImmutableList(),
                     feeds = browseState.feeds
                         .filter { it.contentMode == contentMode }
