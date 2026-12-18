@@ -4,6 +4,7 @@ import app.katari.entry.interactions.book.content.AppBookExternalResourceResolve
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.content.BookMaterializationStore
 import app.katari.entry.interactions.book.content.SourceBookContentSession
+import app.katari.entry.interactions.book.content.bookSourceLanguages
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.rules.BookTextRuleSet
 import app.katari.entry.interactions.book.download.BookDownloadCache
@@ -336,7 +337,11 @@ internal class BookReaderSessionFactory(
     )
 
     private fun PreparedBookContent.createSession(owner: Entry): BookContentSession = when (this) {
-        is PreparedBookContent.Downloaded -> DownloadedBookContentSession(download, materializationStore)
+        is PreparedBookContent.Downloaded -> DownloadedBookContentSession(
+            download = download,
+            materializationStore = materializationStore,
+            sourceLanguages = bookSourceLanguages(sourceManager.get(download.manifest.sourceId)),
+        )
         is PreparedBookContent.Source -> SourceBookContentSession(
             source = source,
             entry = owner,

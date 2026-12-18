@@ -25,6 +25,7 @@ import app.katari.translation.api.preparation.TranslationPreparation
 import app.katari.translation.api.preparation.TranslationTargetChoiceReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.ui.presentation.TranslationSessionExternalAction
+import app.katari.translation.ui.presentation.language.TranslationLanguageChipPair
 import app.katari.translation.ui.presentation.language.TranslationLanguageSuggestionChips
 import app.katari.translation.ui.session.language.TranslationLanguageSuggestions
 import tachiyomi.i18n.*
@@ -40,6 +41,7 @@ internal fun PreparationContent(
     onSelectTarget: (LanguageTag) -> Unit,
     onSelectEngine: (TranslationEngineSelection) -> Unit,
     useExternalEnginePicker: Boolean,
+    showLanguageChange: Boolean,
     onExternalAction: (TranslationSessionExternalAction) -> Unit,
     compact: Boolean,
 ) {
@@ -207,38 +209,68 @@ internal fun PreparationContent(
         }
         is TranslationPreparation.Unavailable -> {
             val unsupportedPair = preparation.reason as? TranslationUnavailableReason.UnsupportedLanguagePair
-            if (unsupportedPair != null && suggestions != null) {
-                TargetSuggestions(
-                    message = unsupportedPair.suggestionsMessage(suggestions.engineName),
+            if (unsupportedPair != null) {
+                UnsupportedPairContent(
+                    pair = unsupportedPair,
                     suggestions = suggestions,
+                    showLanguageChange = showLanguageChange,
                     onSelectTarget = onSelectTarget,
                     onExternalAction = onExternalAction,
                     compact = compact,
                 )
-                ChangeEngineAction(onExternalAction)
                 return
             }
             SessionMessage(preparation.reason.message(), compact)
-            if (unsupportedPair != null) {
-                SessionActionButton(
-                    label = stringResource(MR.strings.translation_choose_target_language),
-                    onClick = {
-                        onExternalAction(TranslationSessionExternalAction.ChooseTargetLanguage)
-                    },
-                )
-                ChangeEngineAction(onExternalAction)
-            } else {
-                SessionActionButton(
-                    label = stringResource(MR.strings.action_retry),
-                    onClick = onRetry,
-                )
-            }
+            SessionActionButton(
+                label = stringResource(MR.strings.action_retry),
+                onClick = onRetry,
+            )
         }
         is TranslationPreparation.Rejected -> {
             SessionMessage(preparation.reason.message(), compact)
         }
         is TranslationPreparation.Ready -> error("Ready preparation must use TranslationSessionState.Ready")
     }
+}
+
+/**
+ * A pair the engine can't translate. Where the host lets the reader change languages, the pair is shown as the same
+ * language chips a finished translation has, so a wrongly detected source is changed where it is named.
+ */
+@Composable
+private fun UnsupportedPairContent(
+    pair: TranslationUnavailableReason.UnsupportedLanguagePair,
+    suggestions: TranslationLanguageSuggestions?,
+    showLanguageChange: Boolean,
+    onSelectTarget: (LanguageTag) -> Unit,
+    onExternalAction: (TranslationSessionExternalAction) -> Unit,
+    compact: Boolean,
+) {
+    if (showLanguageChange) {
+        TranslationLanguageChipPair(
+            sourceLanguage = pair.source.displayName(),
+            targetLanguage = pair.target.displayName(),
+            onChooseSource = { onExternalAction(TranslationSessionExternalAction.ChooseSourceLanguage) },
+            onChooseTarget = { onExternalAction(TranslationSessionExternalAction.ChooseTargetLanguage) },
+        )
+    }
+    val message = pair.suggestionsMessage(suggestions?.engineName, pairShown = showLanguageChange)
+    if (suggestions != null) {
+        TargetSuggestions(
+            message = message,
+            suggestions = suggestions,
+            onSelectTarget = onSelectTarget,
+            onExternalAction = onExternalAction,
+            compact = compact,
+        )
+    } else {
+        SessionMessage(message, compact)
+        SessionActionButton(
+            label = stringResource(MR.strings.translation_choose_target_language),
+            onClick = { onExternalAction(TranslationSessionExternalAction.ChooseTargetLanguage) },
+        )
+    }
+    ChangeEngineAction(onExternalAction)
 }
 
 @Composable
@@ -269,17 +301,22 @@ private fun ChangeEngineAction(onExternalAction: (TranslationSessionExternalActi
 }
 
 @Composable
-private fun TranslationUnavailableReason.UnsupportedLanguagePair.suggestionsMessage(engineName: String?): String =
-    if (engineName != null) {
-        stringResource(
-            MR.strings.translation_unsupported_pair_engine_suggestions,
-            engineName,
-            source.displayName(),
-            target.displayName(),
-        )
-    } else {
+private fun TranslationUnavailableReason.UnsupportedLanguagePair.suggestionsMessage(
+    engineName: String?,
+    pairShown: Boolean,
+): String = when {
+    pairShown && engineName != null ->
+        stringResource(MR.strings.translation_unsupported_shown_pair_engine_suggestions, engineName)
+    pairShown -> stringResource(MR.strings.translation_unsupported_shown_pair_suggestions)
+    engineName != null -> stringResource(
+        MR.strings.translation_unsupported_pair_engine_suggestions,
+        engineName,
+        source.displayName(),
+        target.displayName(),
+    )
+    else ->
         stringResource(MR.strings.translation_unsupported_pair_suggestions, source.displayName(), target.displayName())
-    }
+}
 
 // A two-line text button: the engine's name over who provides it, or why this build leaves it out.
 @Composable

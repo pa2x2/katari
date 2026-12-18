@@ -376,6 +376,8 @@
     <string name="translation_unsupported_pair">Translation from %1$s to %2$s is not supported.</string>
     <string name="translation_unsupported_pair_suggestions">Translation from %1$s to %2$s is not supported. Translate to:</string>
     <string name="translation_unsupported_pair_engine_suggestions">%1$s can\'t translate %2$s → %3$s. Translate to:</string>
+    <string name="translation_unsupported_shown_pair_suggestions">Translation between these languages is not supported. Translate to:</string>
+    <string name="translation_unsupported_shown_pair_engine_suggestions">%1$s can\'t translate between these languages. Translate to:</string>
     <string name="translation_engine_unavailable">%1$s is unavailable: %2$s</string>
     <string name="translation_blank_input">Select or enter text to translate.</string>
     <string name="translation_input_too_large">The selection contains %1$d characters; this engine accepts at most %2$d.</string>
