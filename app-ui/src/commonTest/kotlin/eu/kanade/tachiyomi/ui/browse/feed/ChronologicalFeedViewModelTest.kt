@@ -103,8 +103,6 @@ class ChronologicalFeedViewModelTest {
 
             try {
                 advanceUntilIdle()
-                viewModel.refresh()
-                advanceUntilIdle()
 
                 val firstBatch = (1L..10L).map { FeedItemRef(it, EntryType.MANGA) }
                 pagingSource.loadKeys.size shouldBe FeedViewModel.CATCH_UP_PAGE_LIMIT
@@ -147,8 +145,6 @@ class ChronologicalFeedViewModelTest {
 
         try {
             advanceUntilIdle()
-            viewModel.refresh()
-            advanceUntilIdle()
 
             viewModel.state.value.itemRefs shouldBe listOf(1L, 2L, 100L).map { FeedItemRef(it, EntryType.MANGA) }
             viewModel.state.value.gaps shouldBe emptyList()
@@ -182,8 +178,6 @@ class ChronologicalFeedViewModelTest {
         )
 
         try {
-            advanceUntilIdle()
-            viewModel.refresh()
             advanceUntilIdle()
 
             val loadedRefs = listOf(1L, 2L).map { FeedItemRef(it, EntryType.MANGA) }

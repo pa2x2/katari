@@ -135,6 +135,8 @@ data class SourceFeedTimeline(
     val nextPageKey: Long? = null,
     val gaps: List<SourceFeedGap> = emptyList(),
     val newItems: SourceFeedNewItems? = null,
+    /** Epoch milliseconds this device last loaded the feed's first page; null if it never has. */
+    val refreshedAt: Long? = null,
 ) {
     fun resolvedItems(): List<FeedItemRef> {
         return items.takeIf { it.isNotEmpty() }
@@ -147,6 +149,7 @@ data class SourceFeedTimeline(
             nextPageKey: Long?,
             gaps: List<SourceFeedGap> = emptyList(),
             newItems: SourceFeedNewItems? = null,
+            refreshedAt: Long? = null,
         ): SourceFeedTimeline {
             return SourceFeedTimeline(
                 items = items,
@@ -154,6 +157,7 @@ data class SourceFeedTimeline(
                 nextPageKey = nextPageKey,
                 gaps = gaps,
                 newItems = newItems,
+                refreshedAt = refreshedAt,
             )
         }
     }

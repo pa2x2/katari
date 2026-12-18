@@ -18,9 +18,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
-import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.icons.materialsymbols.rounded.DragHandle
-import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
@@ -35,7 +33,9 @@ import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.tachiyomi.ui.browse.feed.FeedLabel
 import eu.kanade.tachiyomi.ui.browse.feed.FeedLabelText
+import eu.kanade.tachiyomi.ui.browse.feed.FeedRefreshedAt
 import eu.kanade.tachiyomi.ui.browse.feed.rememberFeedLabel
+import kotlinx.collections.immutable.ImmutableMap
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -50,6 +50,7 @@ internal fun FeedSwitcher(
     selectedFeed: SourceFeed,
     sourceFor: (Long) -> Source?,
     presetFor: (SourceFeed) -> SourceFeedPreset?,
+    refreshedAt: ImmutableMap<String, Long>,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     onFeedSelect: (String) -> Unit,
@@ -119,17 +120,8 @@ internal fun FeedSwitcher(
                             modifier = Modifier,
                         )
                     },
-                    trailing = if (feed.id == selectedFeed.id) {
-                        {
-                            Icon(
-                                imageVector = MaterialSymbols.Rounded.Check,
-                                contentDescription = stringResource(MR.strings.selected),
-                                tone = ContentTone.Primary,
-                            )
-                        }
-                    } else {
-                        null
-                    },
+                    trailing = refreshedAt[feed.id]?.let { { FeedRefreshedAt(it) } },
+                    selected = feed.id == selectedFeed.id,
                 )
             }
             DropdownMenuDivider()

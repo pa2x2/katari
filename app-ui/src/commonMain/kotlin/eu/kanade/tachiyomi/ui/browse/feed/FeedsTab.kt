@@ -378,6 +378,14 @@ private fun Screen.FeedsTabContent(
                     onTimelineRefreshChange(FeedTimelineRefresh(timelineRefreshing, timelineModel::refresh))
                 }
                 DisposableEffect(timelineModel) { onDispose { onTimelineRefreshChange(null) } }
+                val noNewItemsMessage = stringResource(MR.strings.browse_feed_no_new_items)
+                LaunchedEffect(timelineModel) {
+                    timelineModel.events.collect { event ->
+                        when (event) {
+                            FeedViewModel.Event.NoNewItems -> snackbarHostState.showSnackbar(noNewItemsMessage)
+                        }
+                    }
+                }
                 val immersiveModel = metroViewModel<EntryImmersiveViewModel>(
                     key = "feed-immersive-$activeProfileId-${activeFeed.id}",
                 )
@@ -436,6 +444,7 @@ private fun Screen.FeedsTabContent(
                                     },
                                     sourceFor = state::sourceFor,
                                     presetFor = state::presetFor,
+                                    refreshedAt = state.refreshedAt,
                                     immersiveAvailable = immersiveAvailable,
                                     onFeedViewModeChange = onFeedViewModeChange,
                                     onFeedSelect = viewModel::selectFeed,
@@ -528,6 +537,7 @@ private fun Screen.FeedsTabContent(
                         selectedFeedId = activeFeed.id,
                         sourceFor = state::sourceFor,
                         presetFor = state::presetFor,
+                        refreshedAt = state.refreshedAt,
                         canJumpToNewest = timelineState.itemRefs.isNotEmpty() &&
                             timelineModel.savedAnchorSnapshot().resolvedItem() != timelineState.itemRefs.firstOrNull(),
                         onSelect = { feedId ->

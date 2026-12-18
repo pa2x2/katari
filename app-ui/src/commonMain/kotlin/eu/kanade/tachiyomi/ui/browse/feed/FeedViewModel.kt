@@ -26,10 +26,13 @@ import eu.kanade.tachiyomi.ui.browse.feed.timeline.withoutGap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
@@ -50,6 +53,9 @@ class FeedViewModel<T : Any>(
 
     val state: StateFlow<FeedViewModel.State>
         field = MutableStateFlow<FeedViewModel.State>(State())
+
+    private val _events = Channel<Event>(Channel.UNLIMITED)
+    val events: Flow<Event> = _events.receiveAsFlow()
 
     @Volatile
     private var currentSavedAnchor = SourceFeedAnchor()
@@ -120,8 +126,10 @@ class FeedViewModel<T : Any>(
                         normalizeTimeline()
                     }
 
-                    if (state.value.itemRefs.isEmpty()) {
-                        refreshInternal()
+                    // A chronological feed keeps the reader's place while new items arrive above it; any other feed
+                    // would lose it, so only an empty one loads unasked.
+                    if (chronological || state.value.itemRefs.isEmpty()) {
+                        refreshInternal(reportsNothingNew = false)
                     }
                 }
             }
@@ -129,7 +137,7 @@ class FeedViewModel<T : Any>(
     }
 
     fun refresh() {
-        launchLoad { refreshInternal() }
+        launchLoad { refreshInternal(reportsNothingNew = true) }
     }
 
     fun loadMore() {
@@ -189,9 +197,10 @@ class FeedViewModel<T : Any>(
         }
     }
 
-    private suspend fun refreshInternal() {
+    /** Loads the feed's first page; [reportsNothingNew] says so with [Event.NoNewItems] when it brought nothing new. */
+    private suspend fun refreshInternal(reportsNothingNew: Boolean) {
         if (!chronological) {
-            refreshCurrentPageInternal()
+            refreshCurrentPageInternal(reportsNothingNew)
             return
         }
 
@@ -209,7 +218,11 @@ class FeedViewModel<T : Any>(
         val pageRefs = acceptVisibleItems(page.data)
         val previousTop = state.value.itemRefs.firstOrNull()
         val lineCarried = state.value.newItems?.viewed == false
-        val result = editTimeline({ it.withRefreshPage(pageRefs, page.nextKey) }) { refreshed, added ->
+        val refreshedAt = System.currentTimeMillis()
+        val result = editTimeline({ it.withRefreshPage(pageRefs, page.nextKey).refreshedAt(refreshedAt) }) {
+                refreshed,
+                added,
+            ->
             refreshed.copy(
                 isRefreshing = false,
                 hasLoaded = true,
@@ -221,6 +234,7 @@ class FeedViewModel<T : Any>(
         if (previousTop != null && lineCarried && result.addedCount > 0) {
             editTimeline({ TimelineUpdate(it.withLineSettledAt(previousTop), addedCount = 0, gap = null) })
         }
+        if (reportsNothingNew && previousTop != null && result.addedCount == 0) _events.send(Event.NoNewItems)
     }
 
     /**
@@ -275,7 +289,7 @@ class FeedViewModel<T : Any>(
         }
     }
 
-    private suspend fun refreshCurrentPageInternal() {
+    private suspend fun refreshCurrentPageInternal(reportsNothingNew: Boolean) {
         state.update { it.copy(isRefreshing = true, newItemsAvailableCount = 0, error = null) }
 
         val page = try {
@@ -287,12 +301,12 @@ class FeedViewModel<T : Any>(
         }
 
         val refs = acceptVisibleItems(page.data)
-        editTimeline({ TimelineUpdate(SourceFeedTimeline.fromItems(refs, page.nextKey), addedCount = 0, gap = null) }) {
-                refreshed,
-                _,
-            ->
-            refreshed.copy(isRefreshing = false, hasLoaded = true)
+        val previous = state.value.itemRefs.toHashSet()
+        val refreshed = SourceFeedTimeline.fromItems(refs, page.nextKey, refreshedAt = System.currentTimeMillis())
+        editTimeline({ TimelineUpdate(refreshed, addedCount = 0, gap = null) }) { refreshedState, _ ->
+            refreshedState.copy(isRefreshing = false, hasLoaded = true)
         }
+        if (reportsNothingNew && previous.isNotEmpty() && refs.all { it in previous }) _events.send(Event.NoNewItems)
     }
 
     private suspend fun appendInternal() {
@@ -491,7 +505,7 @@ class FeedViewModel<T : Any>(
         try {
             val wasEmpty = state.value.itemRefs.isEmpty()
             if (chronological || wasEmpty) {
-                refreshInternal()
+                refreshInternal(reportsNothingNew = false)
                 // New items arrive above the ones already here, which stay below the place
                 reached()?.let { return if (wasEmpty) withPageBelow(it) else it }
             }
@@ -549,7 +563,13 @@ class FeedViewModel<T : Any>(
         val positionRequest: PositionRequest? = null,
         /** Pages are loading toward a position another device moved to, which this device hasn't loaded yet. */
         val catchingUp: Boolean = false,
+        val refreshedAt: Long? = null,
     )
+
+    sealed interface Event {
+        /** A refresh the person asked for brought no items the feed didn't already show. */
+        data object NoNewItems : Event
+    }
 
     /** A move to [item]; [id] tells two moves to the same item apart. */
     @Immutable
@@ -584,7 +604,7 @@ class FeedViewModel<T : Any>(
 }
 
 private fun FeedViewModel.State.timeline(): SourceFeedTimeline {
-    return SourceFeedTimeline.fromItems(itemRefs, nextPageKey, gaps, newItems)
+    return SourceFeedTimeline.fromItems(itemRefs, nextPageKey, gaps, newItems, refreshedAt)
 }
 
 private fun FeedViewModel.State.withTimeline(timeline: SourceFeedTimeline): FeedViewModel.State {
@@ -593,5 +613,8 @@ private fun FeedViewModel.State.withTimeline(timeline: SourceFeedTimeline): Feed
         nextPageKey = timeline.nextPageKey,
         gaps = timeline.gaps,
         newItems = timeline.newItems,
+        refreshedAt = timeline.refreshedAt,
     )
 }
+
+private fun TimelineUpdate.refreshedAt(at: Long): TimelineUpdate = copy(timeline = timeline.copy(refreshedAt = at))

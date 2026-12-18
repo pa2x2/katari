@@ -10,7 +10,7 @@ import kotlin.time.Duration.Companion.minutes
 
 @Composable
 @ReadOnlyComposable
-fun relativeTimeSpanString(epochMillis: Long): String {
+fun relativeTimeSpanString(epochMillis: Long, abbreviated: Boolean = false): String {
     val now = Clock.System.now().toEpochMilliseconds()
     return when {
         epochMillis <= 0L -> stringResource(MR.strings.relative_time_span_never)
@@ -18,12 +18,13 @@ fun relativeTimeSpanString(epochMillis: Long): String {
         abs(now - epochMillis) < 1.minutes.inWholeMilliseconds -> stringResource(
             MR.strings.updates_last_update_info_just_now,
         )
-        else -> relativeTimeSpan(epochMillis, now)
+        else -> relativeTimeSpan(epochMillis, now, abbreviated)
     }
 }
 
 /**
  * [epochMillis] relative to [now] in whole minutes, hours or days, such as "5 minutes ago", "in 3 hours" or
- * "yesterday", and as its date once it is a week or more away.
+ * "yesterday", and as its date once it is a week or more away. [abbreviated] shortens the units ("5 min. ago") for a
+ * label beside other content.
  */
-internal expect fun relativeTimeSpan(epochMillis: Long, now: Long): String
+internal expect fun relativeTimeSpan(epochMillis: Long, now: Long, abbreviated: Boolean): String

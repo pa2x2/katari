@@ -10,6 +10,7 @@ import app.katari.presentation.kit.navigation.FloatingToolbar
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.tachiyomi.ui.browse.feed.FeedViewMode
+import kotlinx.collections.immutable.ImmutableMap
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
@@ -30,6 +31,7 @@ internal fun FeedNavigationBar(
     displaySettings: @Composable () -> Unit,
     sourceFor: (Long) -> Source?,
     presetFor: (SourceFeed) -> SourceFeedPreset?,
+    refreshedAt: ImmutableMap<String, Long>,
     immersiveAvailable: Boolean,
     onFeedViewModeChange: (FeedViewMode) -> Unit,
     onFeedSelect: (String) -> Unit,
@@ -45,6 +47,7 @@ internal fun FeedNavigationBar(
                 selectedFeed = selectedFeed,
                 sourceFor = sourceFor,
                 presetFor = presetFor,
+                refreshedAt = refreshedAt,
                 expanded = feedListOpen,
                 onExpandedChange = onFeedListOpenChange,
                 onFeedSelect = {

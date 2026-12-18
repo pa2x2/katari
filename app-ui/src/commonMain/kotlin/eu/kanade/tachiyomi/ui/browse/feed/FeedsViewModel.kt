@@ -26,10 +26,12 @@ import eu.kanade.domain.source.model.popularFeedPreset
 import eu.kanade.domain.source.service.BrowseFeedService
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogFilterLoader
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.PersistentMap
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -41,6 +43,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.data.ActiveProfileProvider
@@ -87,6 +90,7 @@ class FeedsViewModel(
                 enabledSources = { getEnabledCatalogSources.subscribe(it) },
                 turnedOffSources = { getEnabledCatalogSources.subscribeTurnedOff(it) },
                 browseState = { browseFeedService.forProfile(it).state() },
+                refreshTimes = { profileId, feedIds -> browseFeedService.forProfile(profileId).refreshTimes(feedIds) },
                 sourcesLoaded = sourceManager.isInitialized,
                 contentMode = contentMode,
             ).collectLatest { observedState ->
@@ -100,6 +104,7 @@ class FeedsViewModel(
                         listedSources = observedState.listedSources,
                         presets = observedState.presets,
                         feeds = observedState.feeds,
+                        refreshedAt = observedState.refreshedAt,
                         sourcesLoaded = observedState.sourcesLoaded,
                     )
                     val picked = resolveSelectedFeedId(observedState.selectedFeedId, nextState)
@@ -278,6 +283,8 @@ class FeedsViewModel(
         val listedSources: ImmutableList<Source> = persistentListOf(),
         val presets: ImmutableList<SourceFeedPreset> = persistentListOf(),
         val feeds: ImmutableList<SourceFeed> = persistentListOf(),
+        /** When this device last loaded each feed's newest items, by feed id; a feed it never loaded is missing. */
+        val refreshedAt: ImmutableMap<String, Long> = persistentMapOf(),
         val sourcesLoaded: Boolean = false,
         val selectedFeedId: String? = null,
         val dialog: Dialog? = null,
@@ -332,17 +339,24 @@ internal fun observeProfileAwareFeedState(
     browseState: (Long) -> Flow<BrowseFeedService.State>,
     sourcesLoaded: Flow<Boolean>,
     turnedOffSources: (Long) -> Flow<List<TurnedOffSource>> = { flowOf(emptyList()) },
+    refreshTimes: (profileId: Long, feedIds: List<String>) -> Flow<Map<String, Long>> = { _, _ -> flowOf(emptyMap()) },
     contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse,
 ): Flow<FeedsViewModel.State> {
     return activeProfileIdFlow
         .distinctUntilChanged()
         .flatMapLatest { profileId ->
+            val profileBrowseState = browseState(profileId)
+            val profileRefreshTimes = profileBrowseState
+                .map { state -> state.feeds.map { it.id } }
+                .distinctUntilChanged()
+                .flatMapLatest { refreshTimes(profileId, it) }
             combine(
                 enabledSources(profileId),
                 turnedOffSources(profileId),
-                browseState(profileId),
+                profileBrowseState,
+                profileRefreshTimes,
                 sourcesLoaded,
-            ) { sources, turnedOff, browseState, sourcesLoaded ->
+            ) { sources, turnedOff, browseState, refreshedAt, sourcesLoaded ->
                 FeedsViewModel.State(
                     profileId = profileId,
                     sources = sources
@@ -359,6 +373,7 @@ internal fun observeProfileAwareFeedState(
                     feeds = browseState.feeds
                         .filter { it.contentMode == contentMode }
                         .toImmutableList(),
+                    refreshedAt = refreshedAt.toImmutableMap(),
                     sourcesLoaded = sourcesLoaded,
                     selectedFeedId = when (contentMode) {
                         SourceFeedContentMode.Browse -> browseState.selectedFeedId

@@ -2667,6 +2667,7 @@
     <string name="browse_manage_feeds">Manage feeds</string>
     <string name="browse_feed_add">Add feed</string>
     <string name="browse_feed_added_message">Feed added</string>
+    <string name="browse_feed_no_new_items">No new items</string>
     <string name="browse_feed_add_search">Add as feed…</string>
     <string name="browse_feed_search_sources">Search sources</string>
     <string name="browse_feed_added">Added</string>

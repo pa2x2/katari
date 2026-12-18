@@ -28,7 +28,9 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
+import eu.kanade.tachiyomi.ui.browse.feed.FeedRefreshedAt
 import eu.kanade.tachiyomi.ui.browse.feed.rememberFeedLabel
+import kotlinx.collections.immutable.ImmutableMap
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -44,6 +46,7 @@ internal fun FeedPickerPopover(
     selectedFeedId: String,
     sourceFor: (Long) -> Source?,
     presetFor: (SourceFeed) -> SourceFeedPreset?,
+    refreshedAt: ImmutableMap<String, Long>,
     canJumpToNewest: Boolean,
     onSelect: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -95,16 +98,15 @@ internal fun FeedPickerPopover(
                                     modifier = Modifier,
                                 )
                             },
-                            trailing = if (feed.id == selectedFeedId) {
-                                {
+                            trailing = {
+                                refreshedAt[feed.id]?.let { FeedRefreshedAt(it) }
+                                if (feed.id == selectedFeedId) {
                                     Icon(
                                         imageVector = MaterialSymbols.Rounded.Check,
                                         contentDescription = stringResource(MR.strings.selected),
                                         tone = ContentTone.Primary,
                                     )
                                 }
-                            } else {
-                                null
                             },
                             onClick = { onSelect(feed.id) },
                         )
