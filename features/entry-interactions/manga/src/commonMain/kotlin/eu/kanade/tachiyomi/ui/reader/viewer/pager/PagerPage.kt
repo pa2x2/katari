@@ -19,6 +19,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
+import app.katari.core.image.animation.animationVisibility
+import app.katari.core.image.animation.rememberAnimationVisibility
 import app.katari.core.image.progressive.rememberProgressivePreview
 import app.katari.entry.interactions.manga.reader.image.animation.AnimatedPageImage
 import app.katari.entry.interactions.manga.reader.image.background.brush
@@ -59,7 +61,8 @@ internal fun PagerPage(
     val content = contentState.content
 
     val progressive by page.progressiveImageState.collectAsState(null)
-    val preview = rememberProgressivePreview(progressive)
+    val animationVisibility = rememberAnimationVisibility()
+    val preview = rememberProgressivePreview(progressive, animationVisibility)
     val shown = content as? PageContent.Shown
     LaunchedEffect(shown) { if (shown != null) page.releaseProgressivePreviewAfterFinalImageReady() }
     val previewImage = preview.image?.takeIf { shown == null || preview.keepsAnimation }
@@ -110,6 +113,7 @@ internal fun PagerPage(
         Box(
             modifier = Modifier
                 .narrowedToImage(if (narrowedAgainst != null) displayedSize else null)
+                .animationVisibility(animationVisibility)
                 .onGloballyPositioned(onPlaced)
                 .onSizeChanged { slotSize = it }
                 .quickZoomGesture(
@@ -149,6 +153,7 @@ internal fun PagerPage(
                             image = image,
                             layout = shown.layout,
                             displayProfile = DisplayProfile.bytes,
+                            visibility = animationVisibility,
                             onFailed = contentState::fail,
                         )
                     }

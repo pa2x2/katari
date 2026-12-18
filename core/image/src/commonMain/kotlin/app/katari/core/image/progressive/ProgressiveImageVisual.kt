@@ -39,7 +39,15 @@ data class ProgressiveAnimationFrame(
     val updatedRegion: ProgressiveImageRegion,
     val blendOperation: ProgressiveBlendOperation,
     val disposalOperation: ProgressiveDisposalOperation,
-)
+) {
+    // Browsers show frames that ask for 10 ms or less for 100 ms, as old GIF encoders wrote 0 meaning "as fast as
+    // allowed"
+    internal val shownMillis: Long
+        get() = durationMillis.takeIf { it > MINIMUM_HONOURED_FRAME_MILLIS } ?: FAST_FRAME_MILLIS
+}
+
+private const val MINIMUM_HONOURED_FRAME_MILLIS = 10L
+private const val FAST_FRAME_MILLIS = 100L
 
 enum class ProgressiveBlendOperation {
     SOURCE,

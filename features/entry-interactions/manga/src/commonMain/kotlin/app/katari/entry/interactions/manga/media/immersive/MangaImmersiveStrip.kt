@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import app.katari.core.image.animation.animationVisibility
+import app.katari.core.image.animation.rememberAnimationVisibility
 import app.katari.core.image.progressive.rememberProgressivePreview
 import app.katari.entry.interactions.manga.reader.image.animation.AnimatedPageImage
 import app.katari.entry.interactions.manga.reader.image.layout.PageBitmap
@@ -80,7 +82,8 @@ private fun LazyItemScope.StripSlice(
     val contentState = rememberReaderPageContent(page, settingsKey = null, request = { ImmersivePageRequest })
     val content = contentState.content
     val progressive by page.progressiveImageState.collectAsState(null)
-    val preview = rememberProgressivePreview(progressive)
+    val animationVisibility = rememberAnimationVisibility()
+    val preview = rememberProgressivePreview(progressive, animationVisibility)
     val shown = content as? PageContent.Shown
     LaunchedEffect(shown) { if (shown != null) page.releaseProgressivePreviewAfterFinalImageReady() }
     val previewImage = preview.image?.takeIf { shown == null || preview.keepsAnimation }
@@ -96,7 +99,7 @@ private fun LazyItemScope.StripSlice(
     } else {
         Modifier.fillParentMaxHeight()
     }
-    Box(modifier.then(sized)) {
+    Box(modifier.then(sized).animationVisibility(animationVisibility)) {
         when {
             previewImage != null && previewSize != null ->
                 PageBitmap(previewImage, previewSize, PageImageLayout.Whole, Modifier.fillMaxSize())
@@ -114,6 +117,7 @@ private fun LazyItemScope.StripSlice(
                     image = image,
                     layout = shown.layout,
                     displayProfile = DisplayProfile.bytes,
+                    visibility = animationVisibility,
                     onFailed = contentState::fail,
                     modifier = Modifier.fillMaxSize(),
                 )
