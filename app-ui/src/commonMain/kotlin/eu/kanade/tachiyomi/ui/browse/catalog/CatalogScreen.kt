@@ -39,6 +39,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.core.util.ifSourcesLoaded
+import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.snapshot
 import eu.kanade.presentation.browse.CatalogContent
 import eu.kanade.presentation.browse.MissingSourceScreen
@@ -82,6 +83,8 @@ data class CatalogScreen(
      * screen returns to Feeds showing it.
      */
     private val addsFeed: Boolean = false,
+    /** The feed preset whose search and filters the screen opens with, from a feed's Open in source. */
+    private val preset: SourceFeedPreset? = null,
 ) : Screen(), AssistContentScreen, EntryGenreSearchOrigin {
 
     private var assistUrl: String? = null
@@ -100,8 +103,8 @@ data class CatalogScreen(
                 sourceId = sourceId,
                 listingQuery = listingQuery,
                 migrationEntryType = null,
-                initialFilterSnapshot = emptyList(),
-                initialPresetId = null,
+                initialFilterSnapshot = preset?.filters.orEmpty(),
+                initialPresetId = preset?.id,
                 openFilterSheetOnStart = addsFeed,
                 feedProfileId = null,
             )
@@ -405,7 +408,7 @@ data class CatalogScreen(
                     repairIssues = state.repairIssues,
                     repairNeedsSave = state.repairNeedsSave,
                     onResolveIssue = viewModel::resolvePresetIssue,
-                    onSaveRepair = viewModel::saveRepairedPreset,
+                    onSaveRepair = viewModel::saveDraftToPreset,
                     hasUnappliedChanges = state.hasUnappliedFilterChanges,
                     onUpdate = viewModel::setFilters,
                     onRequestSuggestions = viewModel::filterSuggestions,

@@ -160,6 +160,12 @@ class FeedsViewModel(
         viewModelScope.launchIO { browseFeedService.updateFeed(feed.copy(enabled = enabled)) }
     }
 
+    fun setHidesLibraryItems(feedId: String, hide: Boolean) {
+        val feed = state.value.feeds.firstOrNull { it.id == feedId } ?: return
+        val browseFeedService = profileBrowseFeedService()
+        viewModelScope.launchIO { browseFeedService.updateFeed(feed.copy(hideInLibraryItems = hide)) }
+    }
+
     fun renameFeed(feedId: String, title: String) {
         profileBrowseFeedService().renameFeed(feedId, title.trim().ifEmpty { null })
     }

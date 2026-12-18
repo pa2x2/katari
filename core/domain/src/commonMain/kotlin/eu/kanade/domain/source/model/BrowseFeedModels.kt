@@ -98,6 +98,8 @@ data class SourceFeed(
     val enabled: Boolean = true,
     /** A name the user gave the feed; the preset name is shown when it is null. */
     val title: String? = null,
+    /** Whether the feed leaves out entries already in the library; null follows Browse's setting. */
+    val hideInLibraryItems: Boolean? = null,
 )
 
 /** Built-in presets are never saved; their names are resolved from their ids where they are shown. */

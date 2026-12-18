@@ -2674,6 +2674,9 @@
     <string name="browse_feed_filtered">Filtered feed…</string>
     <string name="browse_feed_filtered_summary">Pick filters in %1$s and add them as a feed</string>
     <string name="browse_feed_rename_title">Rename feed</string>
+    <string name="browse_feed_edit_filters">Edit filters</string>
+    <string name="browse_feed_save_filters_title">Save filters?</string>
+    <string name="browse_feed_save_filters_summary">The feed starts over with the new filters.</string>
     <string name="browse_feed_rename_hint">Leave empty to use the preset name (%1$s)</string>
     <string name="browse_feed_removed">Feed removed</string>
     <string name="browse_manga_feed_open_in_reader">Open in reader</string>

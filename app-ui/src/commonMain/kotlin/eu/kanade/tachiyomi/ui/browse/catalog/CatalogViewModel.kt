@@ -326,7 +326,7 @@ class CatalogViewModel(
         }
     }
 
-    fun saveRepairedPreset() {
+    fun saveDraftToPreset() {
         val current = state.value
         if (!current.canSaveFilterDraft) return
         val preset = presetHelper.customPreset(current.draftPresetId) ?: return

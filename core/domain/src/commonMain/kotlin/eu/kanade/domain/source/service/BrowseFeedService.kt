@@ -81,18 +81,19 @@ class BrowseFeedService(
         presetMutationLock.withLock {
             val existingPresets = preferences.savedFeedPresets.get()
             val previousPreset = existingPresets.firstOrNull { it.id == preset.id }
+            // Cleared before the preset changes: a feed shown with the new preset starts loading at once, and a clear
+            // after it would wipe the first page it loaded
+            if (previousPreset != null && previousPreset.feedBehaviorChanged(preset)) {
+                preferences.savedFeeds.get()
+                    .filter { it.presetId == preset.id }
+                    .forEach { clearTimeline(it.id) }
+            }
             preferences.savedFeedPresets.set(
                 existingPresets
                     .filterNot { it.id == preset.id }
                     .plus(preset)
                     .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
             )
-
-            if (previousPreset != null && previousPreset.feedBehaviorChanged(preset)) {
-                preferences.savedFeeds.get()
-                    .filter { it.presetId == preset.id }
-                    .forEach { clearTimeline(it.id) }
-            }
         }
     }
 
