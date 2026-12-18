@@ -1,0 +1,39 @@
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerViewModel.kt
+  s_6d11265a33f4f3::t_b64acd68622883 1491-1492
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_6d11265a33f4f3::t_d7172b3005fb9b 233
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeNavigationFeature.kt
+  s_6d11265a33f4f3::t_9c2994ec85ac19 5-8
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersiveChaptersTest.kt
+  s_6d11265a33f4f3::t_c1a41ea6001d27 36
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersiveChapters.kt
+  s_6d11265a33f4f3::t_d1ec1913729498 30,49,58,75
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersiveMedia.kt
+  s_6d11265a33f4f3::t_d7ddd4b086dce4 3,14
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/runtime/MangaMediaBindings.kt
+  s_6d11265a33f4f3::t_1a1e8304b6a921 45-47
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/media/EntryViewerSettingsBindings.kt
+  s_6d11265a33f4f3::t_07bb97c0b23fc7 4-5,35-36,40-44
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/settings/DefaultViewerSettingBinder.kt
+  s_6d11265a33f4f3::t_837bce07f5c6ab 21,25,28-36,38-47,68
+features/entry-interactions/src/commonTest/kotlin/app/katari/entry/interactions/settings/DefaultViewerSettingBinderTest.kt
+  s_6d11265a33f4f3::t_a93e907c2c105f 36,44-58
+features/entry-viewer-settings-api/src/commonMain/kotlin/app/katari/entry/viewer/settings/ViewerSettingModels.kt
+  s_6d11265a33f4f3::t_cd51ab980ff05f 84-87,89-90,93,104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3588a017ec1eba62dcc001eed2357dcf66c3c3f3",
+  "prompts": {},
+  "sessions": {
+    "s_6d11265a33f4f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6ba0146a-1bfb-498b-888e-90dde518f862",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
