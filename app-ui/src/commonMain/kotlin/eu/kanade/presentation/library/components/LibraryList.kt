@@ -10,6 +10,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
+import eu.kanade.tachiyomi.ui.library.LibraryPageOrder
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
@@ -26,10 +27,12 @@ internal fun LibraryList(
     isContinueReadingAvailable: (LibraryItem) -> Boolean,
     displaySettings: LibraryDisplaySettings,
     scrollToTopTarget: LibraryScrollToTopTarget?,
+    order: LibraryPageOrder?,
 ) {
     val listState = rememberLazyListState()
     val (pinnedItems, regularItems) = items.partition(LibraryItem::isPinned)
     BindScrollToTop(scrollToTopTarget, listState) { listState.animateScrollToItem(0) }
+    StartNewOrderAtTop(order) { listState.requestScrollToItem(0) }
     RowList(
         fastScroll = true,
         modifier = Modifier.fillMaxSize(),

@@ -12,6 +12,7 @@ import androidx.compose.ui.layout.ContentScale
 import app.katari.presentation.kit.layout.CoverSizing
 import eu.kanade.presentation.entry.components.toLibraryGridCoverType
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
+import eu.kanade.tachiyomi.ui.library.LibraryPageOrder
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
@@ -29,10 +30,12 @@ internal fun LibraryComfortableGrid(
     isContinueReadingAvailable: (LibraryItem) -> Boolean,
     displaySettings: LibraryDisplaySettings,
     scrollToTopTarget: LibraryScrollToTopTarget?,
+    order: LibraryPageOrder?,
 ) {
     val gridState = rememberLazyGridState()
     val (pinnedItems, regularItems) = items.partition(LibraryItem::isPinned)
     BindScrollToTop(scrollToTopTarget, gridState) { gridState.animateScrollToItem(0) }
+    StartNewOrderAtTop(order) { gridState.requestScrollToItem(0) }
     LazyLibraryGrid(
         modifier = Modifier
             .fillMaxSize()
