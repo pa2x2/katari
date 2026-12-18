@@ -18,7 +18,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
-import app.katari.icons.materialsymbols.rounded.DragHandle
+import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
@@ -134,7 +134,7 @@ internal fun FeedSwitcher(
             DropdownMenuItem(
                 label = stringResource(MR.strings.browse_manage_feeds),
                 onClick = onManageFeeds,
-                icon = MaterialSymbols.Rounded.DragHandle,
+                icon = MaterialSymbols.Rounded.Tune,
             )
         }
     }

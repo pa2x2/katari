@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,9 +21,8 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.control.Switch
-import app.katari.presentation.kit.feedback.SnackbarDuration
-import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
+import app.katari.presentation.kit.feedback.MessageAction
+import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderMenuItems
@@ -60,7 +58,8 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Reorders, enables, renames and removes feeds. A removal can be undone from the snackbar it shows. A feed whose source
+ * Reorders, enables, renames and removes feeds. A removal can be undone from the message it shows, which stays when the
+ * sheet closes. A feed whose source
  * is unavailable says why in place of its switch, with [onTurnOn] where its source is turned off.
  */
 @Composable
@@ -74,12 +73,11 @@ internal fun ManageFeedsSheet(
     onToggle: (feedId: String, enabled: Boolean) -> Unit,
     onRename: (SourceFeed) -> Unit,
     onRemove: suspend (feedId: String) -> BrowseFeedService.RemovedFeed?,
-    onRestore: suspend (BrowseFeedService.RemovedFeed) -> Unit,
+    onRestore: (BrowseFeedService.RemovedFeed) -> Unit,
     onAddFeed: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
     val removedMessage = stringResource(MR.strings.browse_feed_removed)
     val undoLabel = stringResource(MR.strings.action_undo)
     val listState = rememberLazyListState()
@@ -90,20 +88,6 @@ internal fun ManageFeedsSheet(
         onReorder(from.key as String, to.key as String)
     }
 
-    val removeFeed: (String) -> Unit = { feedId ->
-        scope.launch {
-            onRemove(feedId)?.let { removed ->
-                snackbarHostState.currentSnackbarData?.dismiss()
-                val result = snackbarHostState.showSnackbar(
-                    message = removedMessage,
-                    actionLabel = undoLabel,
-                    duration = SnackbarDuration.Short,
-                )
-                if (result == SnackbarResult.ActionPerformed) onRestore(removed)
-            }
-        }
-    }
-
     val shownFeeds = feeds.mapNotNull { feed ->
         val unavailable = unavailableSource(feed)
         val source = sourceFor(feed.sourceId) ?: unavailable?.source ?: return@mapNotNull null
@@ -111,7 +95,14 @@ internal fun ManageFeedsSheet(
         ShownFeed(feed, source, preset, unavailable)
     }
 
-    Sheet(onDismissRequest = onDismissRequest, snackbarHostState = snackbarHostState) {
+    Sheet(onDismissRequest = onDismissRequest) {
+        val messages = rememberScreenMessages()
+        val removeFeed: (String) -> Unit = { feedId ->
+            scope.launch {
+                val removed = onRemove(feedId) ?: return@launch
+                messages.show(removedMessage, action = MessageAction(undoLabel) { onRestore(removed) })
+            }
+        }
         Column {
             SheetHeader(title = stringResource(MR.strings.browse_manage_feeds))
             MenuSyncHeader(MenuSettings.SAVED_FEEDS)
@@ -242,7 +233,7 @@ private fun ManageFeedMenuItems(
         },
     )
     DropdownMenuItem(
-        label = stringResource(MR.strings.action_delete),
+        label = stringResource(MR.strings.action_remove),
         icon = MaterialSymbols.Rounded.Delete,
         onClick = {
             close()

@@ -23,6 +23,7 @@ import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.Verified
+import app.katari.icons.materialsymbols.rounded.VisibilityOff
 import app.katari.icons.materialsymbols.roundedfilled.Favorite
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.Icon
@@ -138,7 +139,7 @@ internal fun AddFeedSheet(
                                 ) {
                                     AddFeedPresetRow(
                                         preset = row.preset,
-                                        added = feeds.any {
+                                        feed = feeds.firstOrNull {
                                             it.sourceId == row.source.id && it.presetId == row.preset.id
                                         },
                                         nested = true,
@@ -177,7 +178,9 @@ internal fun AddFeedSheet(
                             if (preset != null) {
                                 AddFeedPresetRow(
                                     preset = preset,
-                                    added = feeds.any { it.sourceId == chosenSource.id && it.presetId == preset.id },
+                                    feed = feeds.firstOrNull {
+                                        it.sourceId == chosenSource.id && it.presetId == preset.id
+                                    },
                                     nested = false,
                                     onClick = { onSelectPreset(chosenSource, preset) },
                                 )
@@ -247,10 +250,11 @@ private fun AddFeedSourceRow(
     )
 }
 
+/** A preset's row, marked where [feed], the feed already made of it, is on or off; picking one that's off turns it on. */
 @Composable
 private fun AddFeedPresetRow(
     preset: SourceFeedPreset,
-    added: Boolean,
+    feed: SourceFeed?,
     nested: Boolean,
     onClick: () -> Unit,
 ) {
@@ -258,27 +262,27 @@ private fun AddFeedPresetRow(
         title = preset.displayName(),
         leading = { PresetIcon(preset.listingIcon()) },
         nested = nested,
-        trailing = if (added) {
+        trailing = feed?.let {
             {
+                val tone = if (feed.enabled) ContentTone.Primary else ContentTone.Secondary
+                val icon = if (feed.enabled) MaterialSymbols.Rounded.Check else MaterialSymbols.Rounded.VisibilityOff
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     InlineIcon(
-                        imageVector = MaterialSymbols.Rounded.Check,
+                        imageVector = icon,
                         contentDescription = null,
                         role = TextRole.Supporting,
-                        tone = ContentTone.Primary,
+                        tone = tone,
                     )
                     Text(
-                        text = stringResource(MR.strings.browse_feed_added),
+                        text = stringResource(if (feed.enabled) MR.strings.browse_feed_added else MR.strings.off),
                         role = TextRole.Supporting,
-                        tone = ContentTone.Primary,
+                        tone = tone,
                     )
                 }
             }
-        } else {
-            null
         },
         onClick = onClick,
     )

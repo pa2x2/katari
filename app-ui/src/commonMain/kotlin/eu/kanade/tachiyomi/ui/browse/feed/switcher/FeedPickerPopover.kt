@@ -9,9 +9,9 @@ import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Check
-import app.katari.icons.materialsymbols.rounded.DragHandle
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.icons.materialsymbols.rounded.Refresh
+import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.layout.RowList
@@ -126,7 +126,7 @@ internal fun FeedPickerPopover(
                 row {
                     SettingsRow(
                         title = stringResource(MR.strings.browse_manage_feeds),
-                        icon = MaterialSymbols.Rounded.DragHandle,
+                        icon = MaterialSymbols.Rounded.Tune,
                         onClick = onManageFeeds,
                     )
                 }

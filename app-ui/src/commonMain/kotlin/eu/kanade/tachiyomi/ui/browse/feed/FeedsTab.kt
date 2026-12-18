@@ -373,6 +373,7 @@ private fun Screen.FeedsTabContent(
     ) is EntryImmersiveSourceAvailability.Available
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
+    val feedTurnedOnMessage = stringResource(MR.strings.browse_feed_turned_on_message)
     val uriHandler = LocalUriHandler.current
     LaunchedEffect(activeFeed?.id, immersiveAvailable) {
         if (!immersiveAvailable && feedViewMode == FeedViewMode.Immersive) {
@@ -395,16 +396,30 @@ private fun Screen.FeedsTabContent(
     }
 
     if (state.enabledFeeds.isEmpty()) {
+        val allOff = state.feeds.isNotEmpty()
         EmptyScreen(
-            message = stringResource(MR.strings.browse_feeds_empty) + "\n" +
-                stringResource(MR.strings.browse_feeds_empty_summary),
+            message = if (allOff) {
+                stringResource(MR.strings.browse_feeds_all_off) + "\n" +
+                    stringResource(MR.strings.browse_feeds_all_off_summary)
+            } else {
+                stringResource(MR.strings.browse_feeds_empty) + "\n" +
+                    stringResource(MR.strings.browse_feeds_empty_summary)
+            },
             modifier = Modifier.padding(contentPadding),
             actions = listOf(
-                EmptyScreenAction(
-                    stringRes = MR.strings.browse_feed_add,
-                    icon = MaterialSymbols.Rounded.Add,
-                    onClick = viewModel::showCreateDialog,
-                ),
+                if (allOff) {
+                    EmptyScreenAction(
+                        stringRes = MR.strings.browse_manage_feeds,
+                        icon = MaterialSymbols.Rounded.Tune,
+                        onClick = viewModel::showManageDialog,
+                    )
+                } else {
+                    EmptyScreenAction(
+                        stringRes = MR.strings.browse_feed_add,
+                        icon = MaterialSymbols.Rounded.Add,
+                        onClick = viewModel::showCreateDialog,
+                    )
+                },
             ),
         )
     } else if (activeFeed != null && activeSource != null && activePreset != null) {
@@ -666,7 +681,13 @@ private fun Screen.FeedsTabContent(
                 sources = state.listedSources,
                 feeds = state.validFeeds,
                 presetsFor = viewModel::presetsFor,
-                onSelectPreset = { source, preset -> viewModel.createFeed(source.id, preset.id) },
+                onSelectPreset = { source, preset ->
+                    val turnsOn = state.validFeeds.any {
+                        it.sourceId == source.id && it.presetId == preset.id && !it.enabled
+                    }
+                    viewModel.createFeed(source.id, preset.id)
+                    if (turnsOn) scope.launch { snackbarHostState.showSnackbar(feedTurnedOnMessage) }
+                },
                 hasFilters = { state.sourceHasFilters[it.id] == true },
                 onSourceOpened = viewModel::checkSourceFilters,
                 onCreateFilteredFeed = { source ->

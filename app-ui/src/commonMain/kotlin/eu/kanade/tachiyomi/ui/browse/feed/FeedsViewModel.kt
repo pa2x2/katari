@@ -174,8 +174,9 @@ class FeedsViewModel(
         return profileBrowseFeedService().removeFeed(feedId)
     }
 
-    suspend fun restoreFeed(removed: BrowseFeedService.RemovedFeed) {
-        profileBrowseFeedService().restoreFeed(removed)
+    fun restoreFeed(removed: BrowseFeedService.RemovedFeed) {
+        val browseFeedService = profileBrowseFeedService()
+        viewModelScope.launchIO { browseFeedService.restoreFeed(removed) }
     }
 
     fun reorderFeed(fromFeedId: String, toFeedId: String) {
