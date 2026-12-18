@@ -54,13 +54,15 @@ internal class PageRequest(
 /**
  * Loads [page] through its chapter's loader and reports what to show through [onContent] until cancelled. The
  * opened image is handed over with [PageContent.Shown]; the receiver closes it once it no longer shows it.
- * [request] is read again each time the page becomes ready, so a retry follows settings changed since. The loader
- * also loads [preloadCount] pages after it, or as many as it chooses when that is null.
+ * [request] is read again each time the page becomes ready, so a retry follows settings changed since, and [open]
+ * opens the page for it then. The loader also loads [preloadCount] pages after it, or as many as it chooses when that
+ * is null.
  */
 internal suspend fun loadReaderPage(
     page: ReaderPage,
     request: () -> PageRequest,
     onContent: (PageContent) -> Unit,
+    open: suspend (ReaderPage, PageRequest) -> PageContent,
     preloadCount: Int? = null,
 ) {
     val loader = page.chapter.pageLoader ?: return
@@ -72,14 +74,15 @@ internal suspend fun loadReaderPage(
                 Page.State.DownloadImage -> page.progressFlow.collectLatest {
                     onContent(PageContent.Loading(it / 100f))
                 }
-                Page.State.Ready -> onContent(openShown(page, request()))
+                Page.State.Ready -> onContent(open(page, request()))
                 is Page.State.Error -> onContent(PageContent.Failed(state.error))
             }
         }
     }
 }
 
-private suspend fun openShown(page: ReaderPage, request: PageRequest): PageContent {
+/** Opens the image of [page], whose loader has it ready, as [request] asks, or tells why it can't. */
+internal suspend fun openShown(page: ReaderPage, request: PageRequest): PageContent {
     val stream = page.stream ?: return PageContent.Failed(null)
     var image: PageImage? = null
     return try {

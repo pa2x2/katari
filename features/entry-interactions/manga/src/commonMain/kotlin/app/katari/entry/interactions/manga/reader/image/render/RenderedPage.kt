@@ -1,27 +1,25 @@
 package app.katari.entry.interactions.manga.reader.image.render
 
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.PlatformBitmap
 import app.katari.core.image.pixelWidth
 import app.katari.core.image.release
+import app.katari.core.image.startUpload
 import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
 import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
+import app.katari.entry.interactions.manga.reader.image.memory.releaseInBackground
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.image.tiles.decodedVersion
 import app.katari.entry.interactions.manga.reader.image.tiles.sampleSizeFor
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 import kotlin.math.sqrt
@@ -34,39 +32,50 @@ import kotlin.math.sqrt
  */
 internal class RenderedPage(val size: IntSize, val bands: List<RenderedRegion>) {
     /**
-     * Frees every band, away from the calling thread: unmapping a tall page's bands takes tens of milliseconds, which
-     * on the main thread drops frames as the page leaves the screen. The page is not drawn afterwards.
+     * Uploads the bands to the GPU ahead of the frame that first draws the page, one a frame, as each takes the render
+     * thread a few milliseconds that the frames drawn meanwhile can't wait for all at once.
      */
+    suspend fun uploadAhead() {
+        bands.forEach {
+            it.pixels.startUpload()
+            withFrameNanos { }
+        }
+    }
+
+    /** Frees every band, away from the calling thread. The page is not drawn afterwards. */
     fun release() {
-        releases.launch { bands.forEach { it.pixels.release() } }
+        releaseInBackground { bands.forEach { it.pixels.release() } }
     }
 }
 
 /**
  * Decodes this page shown in [layout] [displayedWidth] screen pixels wide, as tall as its shape makes it, and renders
- * it through [filters] as [decodeRendered] does.
+ * it through [filters] as [decodeRendered] does, in its turn by [decodeUrgency].
  */
 internal suspend fun PageImage.Still.decodeAtWidth(
     layout: PageImageLayout,
     displayedWidth: Int,
     filters: PageFilters,
+    decodeUrgency: () -> Int,
 ): RenderedPage? {
     val displayedSize = layout.displayedSize(size)
     if (displayedWidth <= 0 || displayedSize.width <= 0) return null
     val height = (displayedWidth.toDouble() * displayedSize.height / displayedSize.width).roundToInt()
-    return decodeRendered(layout, IntSize(displayedWidth, height), filters)
+    return decodeRendered(layout, IntSize(displayedWidth, height), filters, decodeUrgency)
 }
 
 /**
  * Decodes this page shown in [layout] at [shownSize] screen pixels, from its enhanced version when one is shown and the
  * page shows larger than its own pixels or the version has the page's own density, at the coarsest resolution that keeps a decoded pixel per screen pixel, coarser
  * still when the page would otherwise take more than [MAX_PAGE_BYTES], and renders it through [filters] at that size.
- * Returns null when the image can't be decoded or was closed.
+ * It waits for its turn among the other pages' decodes by [decodeUrgency], lowest first, read again each time a turn is
+ * given. Returns null when the image can't be decoded or was closed.
  */
 internal suspend fun PageImage.Still.decodeRendered(
     layout: PageImageLayout,
     shownSize: IntSize,
     filters: PageFilters,
+    decodeUrgency: () -> Int,
 ): RenderedPage? {
     val displayedSize = layout.displayedSize(size)
     if (shownSize.width <= 0 || shownSize.height <= 0 || displayedSize.width <= 0) return null
@@ -75,7 +84,7 @@ internal suspend fun PageImage.Still.decodeRendered(
     var sampleSize = sampleSizeFor(screenPixelsPerImagePixel / version.density)
     while (decodedBytes(size, version.density, sampleSize) > MAX_PAGE_BYTES) sampleSize *= 2
 
-    return wholeDecodes.withPermit {
+    return wholeDecodes.run(decodedBytes(size, version.density, sampleSize), decodeUrgency) {
         // A native decode runs to its end whether its caller still waits or not, so the page rendered for a caller that
         // has left is freed here rather than dropped
         val page = withContext(NonCancellable) {
@@ -142,7 +151,6 @@ internal const val BYTES_PER_PIXEL = 4
 
 private const val MAX_PAGE_BYTES = 128L * 1024 * 1024
 
-// Each decode holds the whole page until its bands are rendered, and a reader shows several pages at once
-private val wholeDecodes = Semaphore(1)
-
-private val releases = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+// Each decode holds the whole page until its bands are rendered, and a reader shows several pages at once. Two run
+// together, one on each of a phone's fast cores, while they hold no more than the largest page alone.
+private val wholeDecodes = WholeDecodeQueue(slots = 2, bytes = MAX_PAGE_BYTES)

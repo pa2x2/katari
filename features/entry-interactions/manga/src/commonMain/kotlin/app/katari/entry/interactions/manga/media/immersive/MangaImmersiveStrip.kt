@@ -22,6 +22,7 @@ import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.image.profile.DisplayProfile
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import app.katari.entry.interactions.manga.reader.image.strips.StripPageImage
+import app.katari.entry.interactions.manga.reader.image.strips.decodeUrgency
 import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadOverlay
 import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadState
 import app.katari.entry.viewer.chrome.ui.loading.nextTitleSkip
@@ -50,9 +51,15 @@ internal fun MangaImmersiveStrip(
         maxWidth = KatariTheme.sizes.readableWidth,
         modifier = modifier,
     ) { columnWidth ->
-        itemsIndexed(pages, key = { index, _ -> index }) { _, page ->
+        itemsIndexed(pages, key = { index, _ -> index }) { index, page ->
             val widthPx = with(LocalDensity.current) { columnWidth.roundToPx() }
-            StripSlice(page = page, width = widthPx, onNextTitle = onNextTitle, modifier = Modifier.fillMaxWidth())
+            StripSlice(
+                page = page,
+                width = widthPx,
+                decodeUrgency = { state.decodeUrgency(index) },
+                onNextTitle = onNextTitle,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -60,11 +67,13 @@ internal fun MangaImmersiveStrip(
 /**
  * One page of the strip, [width] pixels wide: as tall as the page once its size is known and a screen tall before,
  * its progressive preview while it arrives, the page itself, or why it failed with a retry and the next title.
+ * [decodeUrgency] ranks its decode against the other pages'.
  */
 @Composable
 private fun LazyItemScope.StripSlice(
     page: ReaderPage,
     width: Int,
+    decodeUrgency: () -> Int,
     onNextTitle: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -98,6 +107,7 @@ private fun LazyItemScope.StripSlice(
                     width = width,
                     onFailed = contentState::fail,
                     enhancer = shown.enhancer,
+                    decodeUrgency = decodeUrgency,
                     modifier = Modifier.fillMaxSize(),
                 )
                 is PageImage.Animated -> AnimatedPageImage(

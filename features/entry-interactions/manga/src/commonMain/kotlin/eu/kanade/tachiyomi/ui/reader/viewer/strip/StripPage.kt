@@ -27,6 +27,7 @@ import app.katari.presentation.kit.progress.CombinedCircularProgressIndicator
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageContent
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageProblem
+import eu.kanade.tachiyomi.ui.reader.viewer.page.openShown
 import eu.kanade.tachiyomi.ui.reader.viewer.page.rememberReaderPageContent
 import kotlin.math.roundToInt
 
@@ -50,7 +51,13 @@ internal fun StripPage(
         viewer.preparation.claim(page)
         onDispose { viewer.preparation.unclaim(page) }
     }
-    val contentState = rememberReaderPageContent(page, settingsKey, viewer::pageRequest, viewer::onPageShown)
+    val contentState = rememberReaderPageContent(
+        page = page,
+        settingsKey = settingsKey,
+        request = viewer::pageRequest,
+        onShown = viewer::onPageShown,
+        open = { opened, request -> viewer.preparation.takeOpened(opened, request) ?: openShown(opened, request) },
+    )
     val textSurface = viewer.textSurfaces.rememberSurface(page)
     val content = contentState.content
 
@@ -95,6 +102,7 @@ internal fun StripPage(
                         width = width,
                         onFailed = contentState::fail,
                         enhancer = shown.enhancer,
+                        decodeUrgency = { viewer.decodeUrgency(page) },
                         modifier = Modifier.fillMaxSize(),
                         prepared = { filters ->
                             viewer.preparation.take(page, shown.cropBorders, shown.layout, width, filters)
