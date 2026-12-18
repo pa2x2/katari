@@ -1,0 +1,39 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_8004e46f727673::t_326b8ea7e948db 39,41-42,44,72,100,103,172-173,175-180,207-249,255,258,261-262,264,299-301,307-320,325-333,351-353,366,420,436,438-441,447,458-469,471,489,542,693
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedFilterSheet.kt
+  s_8004e46f727673::t_db90b9fb187db7 6-9,14,18,33,35-36,54-59,63,70-82
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsViewModel.kt
+  s_8004e46f727673::t_03b16bea6e61d0 163-168
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogViewModel.kt
+  s_8004e46f727673::t_83254a47c2ac3c 329
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogScreen.kt
+  s_8004e46f727673::t_32b34e9cc0329b 42,86-87,106-107,411
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/model/BrowseFeedModels.kt
+  s_8004e46f727673::t_99ab0977900cf3 101-102
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/ShownFeedTimelineStore.kt
+  s_8004e46f727673::t_2214d04a6c7ec8 1-29
+core/domain/src/commonMain/kotlin/eu/kanade/domain/source/service/BrowseFeedService.kt
+  s_8004e46f727673::t_b2cc905e9c4077 84-90
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8004e46f727673::t_95a5219ecd5ae4 2677-2679
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBarActions.kt
+  s_8004e46f727673::t_a558f0ceaaccbb 125-135,217-218,226
+app/src/test/java/eu/kanade/domain/source/service/BrowseFeedServiceTest.kt
+  s_8004e46f727673::t_dbe1d4cc1cd6ff 12-13,65-73,75,77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "10334a661f3e6413c3d7a5d92259905032137d4b",
+  "prompts": {},
+  "sessions": {
+    "s_8004e46f727673": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44a4f5a4-c9f7-4bfd-8b39-6f7120586177",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
