@@ -1,0 +1,35 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_8004e46f727673::t_988a280c396362 376,399,401-407,410-422,684-690
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsViewModel.kt
+  s_8004e46f727673::t_b62fcc6c546d1a 177-179
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/add/AddFeedSheet.kt
+  s_8004e46f727673::t_62eb1d0b0384aa 26,142,181-183,253,257,265,267-268,274,277,280,282
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/manage/ManageFeedsSheet.kt
+  s_8004e46f727673::t_9ff1c878a62464 24-25,61-62,76,98-105,236
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedPickerPopover.kt
+  s_8004e46f727673::t_f0e70033049dd8 14,129
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/switcher/FeedSwitcher.kt
+  s_8004e46f727673::t_7594e6b8b14ed8 21,137
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8004e46f727673::t_e3244f6cb1aef5 2667-2668,2672
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/sheet/Sheet.kt
+  s_8004e46f727673::t_be7c1e2828f2f6 30,108-110,176
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/ScreenMessages.kt
+  s_8004e46f727673::t_4a97f4a46d220c 47-49,55-56,62-63,73-79,90-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1477b7acfa3f9f12113630a81b6ea7cc426bd0cc",
+  "prompts": {},
+  "sessions": {
+    "s_8004e46f727673": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44a4f5a4-c9f7-4bfd-8b39-6f7120586177",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
