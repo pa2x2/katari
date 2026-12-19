@@ -2,9 +2,10 @@
  * The phone's part of a scene group: a freshly wiped emulator set up for the scenes (or, for --reuse-emulator, the one
  * a run kept), the scenes run on it as instrumentation, and what they leave pulled into the run's folder.
  *
- * Setup runs at the real time, because the text recognition and upscaling models download over HTTPS: it restores the
- * seed backup (seed/generate.ts) into the benchmark build and, for the translation scenes, readies on-page translation,
- * and for the enhancement scenes, upscaling. Then the clock moves to the showcase moment and the scenes run.
+ * Setup installs the apps, restores the seed backup (seed/generate.ts) into the benchmark build at the showcase moment
+ * and, for the translation scenes, readies on-page translation, and for the enhancement scenes, upscaling. Those two run
+ * at the real time, because the text recognition and upscaling models download over HTTPS. Then the scenes run at the
+ * showcase moment.
  */
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,7 +21,7 @@ import { encodeForWeb } from "../web-clip.ts";
 import { attachedSerials, Device } from "./adb.ts";
 import { editDatabase } from "./app-database.ts";
 import { COMPARE_PICTURE_NAME, writeComparePicture } from "./compare-picture.ts";
-import { pinShowcaseClock, useRealClock } from "./device-clock.ts";
+import { atRealTime, pinShowcaseClock, useRealClock } from "./device-clock.ts";
 import { awaitIdle } from "./device-idle.ts";
 import { bootShowcaseEmulator, SHOWCASE_SERIAL, shutDown } from "./emulator.ts";
 import { CAPTURE_DIRECTORY, FAILURE_DIRECTORY, READY_SIGNAL, runInstrumentation } from "./instrumentation.ts";
@@ -223,17 +224,23 @@ export class PhoneSession {
     // The apps just installed keep the system busy for minutes, which slows the screens the seed restore taps through.
     await timed("waiting for the device to settle", () => awaitIdle(device));
     const seedUri = await this.pushShared(this.options.seed, SEED_NAME);
+    // The restore keeps a series' expected next chapter only while it lies ahead of the restore's date, and works out
+    // another from that date otherwise, so restored at the real time the Upcoming calendar and update intervals would
+    // change with the day a run happens.
+    pinShowcaseClock(device);
     await timed("restoring the seed", () => runInstrumentation(device, APP_ID, "SeedRestore", { seedUri }));
     if (this.scenes.translates) {
       // Text recognition is the slowest work a scene waits for, and the restore may have set the system to work again.
       await timed("waiting for the device to settle", () => awaitIdle(device));
       await timed("readying on-page translation", () =>
-        runInstrumentation(device, APP_ID, "translation.TranslationSetup"),
+        atRealTime(device, () => runInstrumentation(device, APP_ID, "translation.TranslationSetup")),
       );
     }
     if (this.scenes.enhances) {
       await this.pushComparePicture();
-      await timed("readying upscaling", () => runInstrumentation(device, APP_ID, "enhancement.EnhancementSetup"));
+      await timed("readying upscaling", () =>
+        atRealTime(device, () => runInstrumentation(device, APP_ID, "enhancement.EnhancementSetup")),
+      );
     }
     writePreferences(device, APP_ID, APP_PREFERENCES, {
       // Translation setup reads in incognito, which shows a banner over every screen.
@@ -254,7 +261,6 @@ export class PhoneSession {
         .run({ startedAt: LIBRARY_UPDATED_AT - LIBRARY_UPDATE_DURATION_MS, finishedAt: LIBRARY_UPDATED_AT });
     });
 
-    pinShowcaseClock(device);
     await freezeStatusBar(device);
   }
 
