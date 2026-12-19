@@ -1,0 +1,20 @@
+.agents/skills/release-notes/SKILL.md
+  h_c1c6febaef16c3 104-107
+CHANGELOG.md
+  h_c1c6febaef16c3 3-60,1850-1851
+desktop/CHANGELOG.md
+  h_c1c6febaef16c3 3-57,954-955
+sources/entry-source-api/CHANGELOG.md
+  h_c1c6febaef16c3 3-22,151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d79fd877a37f37e57b3aaa3cdebc5e48bfee942a",
+  "prompts": {},
+  "humans": {
+    "h_c1c6febaef16c3": {
+      "author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
