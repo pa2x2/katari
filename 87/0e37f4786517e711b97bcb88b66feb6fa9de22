@@ -1,0 +1,19 @@
+features/video-engine/mpv/src/androidMain/kotlin/app/katari/video/engine/mpv/session/MpvAndroidOptions.kt
+  s_b0a0a1227fd4b9::t_20c9d061bb3853 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "870e37f4786517e711b97bcb88b66feb6fa9de22",
+  "prompts": {},
+  "sessions": {
+    "s_b0a0a1227fd4b9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b3f9a3dc-d225-4fbf-b8d6-54e0b7de17b8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
