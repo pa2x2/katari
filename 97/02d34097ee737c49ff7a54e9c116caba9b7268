@@ -1,0 +1,31 @@
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/SignInRequiredException.kt
+  s_1c06764b30cb91::t_764ffa87629afc 1-11
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeed.kt
+  s_1c06764b30cb91::t_c2187d106bcb12 1-26
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedAnchorLostException.kt
+  s_1c06764b30cb91::t_e056b369851dd2 1-4
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedItem.kt
+  s_1c06764b30cb91::t_7138c3ef6e0a79 1-38
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedPage.kt
+  s_1c06764b30cb91::t_2e5296a01b2098 1-20
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedPageRequest.kt
+  s_1c06764b30cb91::t_26e567f521a43b 1-51
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedSource.kt
+  s_1c06764b30cb91::t_465614fc2651aa 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9702d34097ee737c49ff7a54e9c116caba9b7268",
+  "prompts": {},
+  "sessions": {
+    "s_1c06764b30cb91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a8d2f34-c160-46a8-a74b-62007f091c5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
