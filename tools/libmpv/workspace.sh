@@ -20,9 +20,9 @@ ZIG_VERSION=0.17.1
 ZIG_URL=https://ziglang.org/download/$ZIG_VERSION/zig-x86_64-linux-$ZIG_VERSION.tar.xz
 ZIG_SHA256=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
 
-FORK_VERSION=2026-12-16-1
+FORK_VERSION=2026-12-19-1
 FORK_SOURCES_URL=https://github.com/pa2x2/mpv-android/releases/download/libmpv-$FORK_VERSION/libmpv-android-$FORK_VERSION-sources.tar
-FORK_SOURCES_SHA256=abc584e4bfbab6624909e65967b990b80dbf87bd6a739c32b79695af8d5c8354
+FORK_SOURCES_SHA256=a1c94fd9e4b1ea0bfd841bf75c37131f66da5e55458a970137f20f5a1dcc2c12
 
 # name version url sha256; what the desktop build needs beyond the fork's sources. zlib, libdrm and libdisplay-info are
 # built in. The rest give only the headers of libraries libmpv takes from the system (see system-libraries.txt): libva
