@@ -625,7 +625,7 @@ internal object ShowcaseDevice {
     private val NOTIFICATION_FLAGS = Regex("""^\s*flags=(\S*)""", RegexOption.MULTILINE)
 
     // The kit's test tag on the home dock.
-    private const val FLOATING_DOCK = "floating_dock"
+    const val FLOATING_DOCK = "floating_dock"
 
     // Fractions of the screen's height a scroll drags between, and the 5 ms steps it takes, as fast as a scroll by
     // UiAutomator's default speed.
