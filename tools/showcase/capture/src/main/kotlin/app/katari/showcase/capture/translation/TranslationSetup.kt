@@ -21,7 +21,7 @@ import java.util.regex.Pattern
 /**
  * Readies on-page translation of the Japanese episode once, before the scenes run: reads its pages as Japanese,
  * downloads the text recognition models, and accepts the Offline Translator disclosure, which backups leave out. The models come over HTTPS, so
- * this runs while the device clock is still real; the pinned showcase date fails certificate checks.
+ * this runs with the device clock at the real time; the pinned showcase date fails certificate checks.
  */
 @Suppress("RETURN_VALUE_NOT_USED")
 @RunWith(AndroidJUnit4::class)

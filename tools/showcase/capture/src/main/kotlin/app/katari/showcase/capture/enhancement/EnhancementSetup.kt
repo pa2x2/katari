@@ -17,8 +17,8 @@ import org.junit.runner.RunWith
 
 /**
  * Picks waifu2x for the Personal profile's pages and Anime4K for its videos, the upscaling the enhancement scenes show,
- * and downloads what they run, before the scenes run. The files come from GitHub over HTTPS, so this runs while the
- * device clock is still real; the pinned showcase date fails certificate checks.
+ * and downloads what they run, before the scenes run. The files come from GitHub over HTTPS, so this runs with the
+ * device clock at the real time; the pinned showcase date fails certificate checks.
  */
 @RunWith(AndroidJUnit4::class)
 class EnhancementSetup {
