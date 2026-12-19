@@ -1,0 +1,31 @@
+website/src/developers/contents.ts
+  s_1c06764b30cb91::t_b1423881c58853 8,63-69
+website/src/guide/icons/newsmode.svg
+  s_1c06764b30cb91::t_404e58e8c3f4cf 1-6
+website/src/pages/developers/capabilities.astro
+  s_1c06764b30cb91::t_9521e6ac55de60 122-129
+website/src/pages/developers/feeds.astro
+  s_1c06764b30cb91::t_dd3d888ff9ce0d 1-168
+website/src/pages/developers/filters.astro
+  s_1c06764b30cb91::t_8528d2c5ffddb7 238-239
+website/src/pages/developers/source.astro
+  s_1c06764b30cb91::t_947648bd8ef7af 180-194,309-311,607-621
+website/src/pages/docs/first-steps.astro
+  s_1c06764b30cb91::t_bd5ab24cd48f8f 22-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "03cb2ec392eec4c8ef20b89ed5b9d1def5d8c3a8",
+  "prompts": {},
+  "sessions": {
+    "s_1c06764b30cb91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a8d2f34-c160-46a8-a74b-62007f091c5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}

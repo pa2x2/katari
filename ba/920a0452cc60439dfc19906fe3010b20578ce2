@@ -1,0 +1,123 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/util/SourceErrorMessages.kt
+  s_1c06764b30cb91::t_0bfdaa364e73ed 5,20,23-24
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/util/SourceErrorPresentation.kt
+  s_1c06764b30cb91::t_7b9dd1b8873c22 7,34-36,41,43-44
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_1c06764b30cb91::t_c238b777a3bf54 28,320,323
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/refresh/EntrySourceRefresh.kt
+  s_1c06764b30cb91::t_2069ebc2aa8375 5,198,243,246-250,283
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_1c06764b30cb91::t_9613bedac61c7a 2451
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerProblem.kt
+  s_1c06764b30cb91::t_2687e3c17cfab1 3,19-20
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerViewModel.kt
+  s_1c06764b30cb91::t_c35ed24fb2b619 1182,1194,1205,1363-1377,1410-1422,1425
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerEpisodeChangeError.kt
+  s_1c06764b30cb91::t_9b7a87fa88d61b 40-41,67,69
+  s_1c06764b30cb91::t_bda50de8bea158 68,76-80
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerErrorOverlay.kt
+  s_1c06764b30cb91::t_09d61e02fed9fd 6,33,35-42,50-53,54-57
+  s_1c06764b30cb91::t_54f10222e53bb4 65-70
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerProblemText.kt
+  s_1c06764b30cb91::t_c5763dad288975 16-20,24,32,34
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSignIn.kt
+  s_1c06764b30cb91::t_74aae83e5db97f 1-17
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerScreen.kt
+  s_1c06764b30cb91::t_2e07adb21a67b2 8-10,13,34-43
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerStatusOverlays.kt
+  s_1c06764b30cb91::t_71b0141930da26 32,34,136,139,146,148,334,345,347-352
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/source/EntryWebViewFeature.kt
+  s_1c06764b30cb91::t_ae3e77cfd5a8dc 12-14,52-57
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/source/SourceSignInReturn.kt
+  s_1c06764b30cb91::t_e492a714341a9f 1-54
+features/entry-interactions/book/src/androidMain/kotlin/app/katari/entry/interactions/book/reader/BookReaderHostActivity.kt
+  s_1c06764b30cb91::t_f479499a340ef8 56
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentChapterCoordinator.kt
+  s_1c06764b30cb91::t_a026476b0b6a01 19,46,116-123,147-150
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderContent.kt
+  s_1c06764b30cb91::t_85ddbb033e8288 15,23-24,38-54,143,155-156
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderController.kt
+  s_1c06764b30cb91::t_4c9bff38de3278 42,156,251-259
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderState.kt
+  s_1c06764b30cb91::t_c3bd73a366cd5f 9,45-46
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/transition/BookDocumentChapterTransition.kt
+  s_1c06764b30cb91::t_a6f0a185acdeb9 11,41-46,109-116
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/BookReaderHostContent.kt
+  s_1c06764b30cb91::t_7a3712bfbd2e0a 10-11,19-20,22,28,42-43
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/BookReaderHostController.kt
+  s_1c06764b30cb91::t_27b967c6409bc1 15,61-64
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/BookReaderPreparation.kt
+  s_1c06764b30cb91::t_813b24dcf9ee10 9-10,59-69
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/BookReaderSessionFactory.kt
+  s_1c06764b30cb91::t_6bec2c464659f6 142
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/failure/BookReaderFailureScreen.kt
+  s_1c06764b30cb91::t_6d7c2cdc6e4505 5,7,19,30-31,36-49,62,67-68
+features/entry-interactions/book/src/desktopMain/kotlin/app/katari/entry/interactions/book/reader/window/DesktopBookReader.kt
+  s_1c06764b30cb91::t_7c09a8de87bac0 117
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/presentation/reader/ViewerChapterTransition.kt
+  s_1c06764b30cb91::t_1339f917544017 8,27,50-57
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/MangaReaderBindings.kt
+  s_1c06764b30cb91::t_b1208e4a2aee82 72,82
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/ReaderViewModel.kt
+  s_1c06764b30cb91::t_d97b4e8d40de89 601-602
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/loader/ChapterLoader.kt
+  s_1c06764b30cb91::t_2aeac491834106 10,36,93
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/loader/ReaderPageSessionLoader.kt
+  s_1c06764b30cb91::t_020de603c8b494 9,22,34
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/model/ReaderChapter.kt
+  s_1c06764b30cb91::t_cf1006c60d21db 3,62-64
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/screen/MangaReaderController.kt
+  s_1c06764b30cb91::t_c86c1e953f5b67 13,352-366
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/screen/MangaReaderScreen.kt
+  s_1c06764b30cb91::t_04084e4c5fcfb0 11,31-33,69-75,97
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/startup/ReaderStartupState.kt
+  s_1c06764b30cb91::t_904f343c3e631c 4,16-17,21,25
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/startup/ReaderStartupStatusScreen.kt
+  s_1c06764b30cb91::t_722aaec0b99b89 6,8,44,46,49,51-60
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewer.kt
+  s_1c06764b30cb91::t_e019388119305a 367-368
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewerContent.kt
+  s_1c06764b30cb91::t_8be2d2eb83e990 230
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripViewer.kt
+  s_1c06764b30cb91::t_56388d53d4f0f1 289-290
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripViewerContent.kt
+  s_1c06764b30cb91::t_fe77b1d467ba28 190
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/source/EntryChildWebViewActions.kt
+  s_1c06764b30cb91::t_6ba6c5aa8bdae9 38-44
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/source/DefaultEntryWebViewFeature.kt
+  s_1c06764b30cb91::t_4094228075b274 5,58-66
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/transition/ReaderEntryChildTransition.kt
+  s_1c06764b30cb91::t_8c4b393b5913d3 24,61-62,156-158
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/runtime/DefaultEntryCatalogueFeature.kt
+  s_1c06764b30cb91::t_41b9e79f21f96e 216-220
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/timeline/FeedRows.kt
+  s_1c06764b30cb91::t_96430b013f5606 16,24-25
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/CatalogFeedBrowseContent.kt
+  s_1c06764b30cb91::t_74e5756d8e7237 90
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/EntryImmersiveFeedContent.kt
+  s_1c06764b30cb91::t_7ff6166d977ff7 80
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedLoadStatus.kt
+  s_1c06764b30cb91::t_09ae4d8dc8b10a 22-24
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_1c06764b30cb91::t_59f617806052da 84,490-493
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsViewModel.kt
+  s_1c06764b30cb91::t_018d77319814ea 274-279
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/SourceFeedLoader.kt
+  s_1c06764b30cb91::t_e964e5debd92bb 13,17,19,45-51,60-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba920a0452cc60439dfc19906fe3010b20578ce2",
+  "prompts": {},
+  "sessions": {
+    "s_1c06764b30cb91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a8d2f34-c160-46a8-a74b-62007f091c5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/SignInRequiredException.kt
+  s_1c06764b30cb91::t_764ffa87629afc 1-11
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeed.kt
+  s_1c06764b30cb91::t_c2187d106bcb12 1-26
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedAnchorLostException.kt
+  s_1c06764b30cb91::t_e056b369851dd2 1-4
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedItem.kt
+  s_1c06764b30cb91::t_7138c3ef6e0a79 1-15,18-38
+  s_1c06764b30cb91::t_4b2d4c3c7e1bf5 16-17
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedPage.kt
+  s_1c06764b30cb91::t_2e5296a01b2098 1-20
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedPageRequest.kt
+  s_1c06764b30cb91::t_26e567f521a43b 1-51
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/feed/EntryFeedSource.kt
+  s_1c06764b30cb91::t_465614fc2651aa 1-32
+README.md
+  s_1c06764b30cb91::t_c31be626a4358d 45
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/discovery/SourceMigrationCandidateDiscovery.kt
+  s_1c06764b30cb91::t_6d1e8e567f72e3 153
+app/extension-compatibility.json
+  s_1c06764b30cb91::t_b0d5204b7f5db2 7
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/interactor/SyncEntryWithSource.kt
+  s_1c06764b30cb91::t_ce0df5371654c8 8,91-120
+core/domain/src/commonMain/kotlin/tachiyomi/domain/source/model/EntrySourceDescription.kt
+  s_1c06764b30cb91::t_0f53a6eb8d08fa 18-19
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/EntryCatalogueFeature.kt
+  s_1c06764b30cb91::t_8a86eb55a1051b 8,42-49
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/EntryCatalogueFeeds.kt
+  s_1c06764b30cb91::t_d69d2e6e9924c9 1-31
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/EntryCatalogueSource.kt
+  s_1c06764b30cb91::t_e31d1ed718c53d 14,33
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/host/EntryCatalogueProviderHost.kt
+  s_1c06764b30cb91::t_6ed8d845517468 15-17,62-65
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/host/SourceManagerEntryCatalogueProviderHost.kt
+  s_1c06764b30cb91::t_067a6a2dc7d6e0 19-22,65,127-141,160-164
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/runtime/DefaultEntryCatalogueFeature.kt
+  s_1c06764b30cb91::t_8cba544b9bfdf7 6-8,29,31,192-215,221-224,226-231,242
+gradle/build-logic/src/main/kotlin/app/katari/gradle/tasks/EntryInteractionBoundaryCheckTask.kt
+  s_1c06764b30cb91::t_3f6eec61dadb72 1110
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/CatalogFeedItemSource.kt
+  s_1c06764b30cb91::t_f556f2406f200b 16,29
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedBoundaryRows.kt
+  s_1c06764b30cb91::t_8691867c32cc6d 29,57,62
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedItemSource.kt
+  s_1c06764b30cb91::t_e30b892309f291 7
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedViewModel.kt
+  s_1c06764b30cb91::t_c21fd576f4ea7c 15-17,37,43,85-101,159,163,208,212-215,221,223,225,229,366,373,389,439
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_1c06764b30cb91::t_e5eed458129e9e 87,459-464,468,470-472,474-476
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/timeline/FeedPages.kt
+  s_1c06764b30cb91::t_0f5b8a69461012 1-48
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/timeline/ListingFeedPages.kt
+  s_1c06764b30cb91::t_41248c94604d85 1-218
+app-ui/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedViewModelFakes.kt
+  s_1c06764b30cb91::t_a1cbf314965f25 14-15,73,79-86,95
+app-ui/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/browse/feed/ChronologicalFeedViewModelTest.kt
+  s_1c06764b30cb91::t_10605bde809bf4 15,109,118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ac0d1d5d5a1a40db35a316ccd349aef28e12a7a4",
+  "prompts": {},
+  "sessions": {
+    "s_1c06764b30cb91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a8d2f34-c160-46a8-a74b-62007f091c5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
