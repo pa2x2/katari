@@ -1,0 +1,19 @@
+tools/showcase/capture/src/main/kotlin/app/katari/showcase/capture/ShowcaseDevice.kt
+  s_ffb616ed217483::t_bd8d1e4133ce7f 444-450,454-464,468-480,623-626
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "09bb1afa0c60230c35dd7e7697d88d903a01e78d",
+  "prompts": {},
+  "sessions": {
+    "s_ffb616ed217483": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bde9ddb0-9fbb-418b-bfdd-d58dd836c2e4",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
