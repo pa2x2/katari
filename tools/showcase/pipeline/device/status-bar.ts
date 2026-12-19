@@ -11,17 +11,27 @@ const ROTATION_TIMEOUT_MS = 10_000;
 const LAYOUT_TIMEOUT_MS = 10_000;
 const LAYOUT_POLL_MS = 250;
 const LAYOUT_ATTEMPTS = 3;
-const ICONS_TIMEOUT_MS = 60_000;
-const ICONS_RETRY_MS = 1_000;
-const ICONS_RESTART_MS = 10_000;
+const SHOWN_TIMEOUT_MS = 60_000;
+const SHOWN_RETRY_MS = 1_000;
+const SHOWN_RESTART_MS = 10_000;
 
-/** A demo command that sets an icon, and the status bar's description of that icon in the emulator's English. */
-interface IconCommand {
+const SHOWCASE_TIME = new Date(SHOWCASE_NOW);
+const SHOWCASE_MINUTES = String(SHOWCASE_TIME.getUTCMinutes()).padStart(2, "0");
+
+/**
+ * A demo command that sets what the status bar shows, and how the status bar's accessibility tree has it in the
+ * emulator's English, whose clock counts 12 hours.
+ */
+interface ShownCommand {
   command: string;
   shows: string;
 }
 
-const ICON_COMMANDS: IconCommand[] = [
+const SHOWN_COMMANDS: ShownCommand[] = [
+  {
+    command: `clock -e hhmm ${String(SHOWCASE_TIME.getUTCHours()).padStart(2, "0")}${SHOWCASE_MINUTES}`,
+    shows: `text="${SHOWCASE_TIME.getUTCHours() % 12 || 12}:${SHOWCASE_MINUTES}"`,
+  },
   { command: "battery -e level 100 -e plugged false", shows: 'content-desc="Battery 100 percent."' },
   { command: "network -e wifi show -e level 4 -e fully true", shows: 'content-desc="Wifi signal full."' },
 ];
@@ -29,15 +39,12 @@ const ICON_COMMANDS: IconCommand[] = [
 export async function freezeStatusBar(device: Device): Promise<void> {
   await relayOutStatusBar(device);
   device.shell("settings put global sysui_demo_allowed 1");
-  await showIcons(device);
+  await showDemoStatus(device);
 }
 
 function enterDemoMode(device: Device): void {
-  const time = new Date(SHOWCASE_NOW);
-  const hhmm = `${String(time.getUTCHours()).padStart(2, "0")}${String(time.getUTCMinutes()).padStart(2, "0")}`;
   const commands = [
     "enter",
-    `clock -e hhmm ${hhmm}`,
     // Demo mode labels mobile data 3G whatever data type it is given.
     "network -e mobile hide",
     "notifications -e visible false",
@@ -51,36 +58,37 @@ function sendDemoCommand(device: Device, command: string): void {
 }
 
 /**
- * A busy device makes System UI lose the icons' demo commands. Its Wi-Fi icon starts listening for them only after demo
- * mode has started and drops one that arrives before then, leaving its satellite icon in Wi-Fi's place. Its battery
- * ignores a command that comes before it counts demo mode as started, and stops taking in the real battery only once it
- * does, so a real update still on its way brings back the emulator's charger. CI's stills showed both now and then. So
- * each command is sent until the status bar describes the icon it sets.
+ * A busy device makes System UI lose the clock's and the icons' demo commands. Its Wi-Fi icon starts listening for them
+ * only after demo mode has started and drops one that arrives before then, leaving its satellite icon in Wi-Fi's place.
+ * Its battery ignores a command that comes before it counts demo mode as started, and stops taking in the real battery
+ * only once it does, so a real update still on its way brings back the emulator's charger. On Android 37.2 its clock
+ * likewise drops a command that comes before it has switched to demo time, and then shows the time System UI started
+ * at, during boot. CI's stills showed all three. So each command is sent until the status bar shows what it sets.
  *
  * System UI builds the demo icons' views as demo mode starts, and on Android 37 a busy one at times lays the Wi-Fi view
  * out empty, which no later command fills: CI's accessibility tree then held a bare 8-pixel-wide row in its place.
  * Leaving demo mode drops those views and entering it again builds new ones, so an icon still missing after a while of
  * resending starts demo mode anew.
  */
-async function showIcons(device: Device): Promise<void> {
-  const deadline = Date.now() + ICONS_TIMEOUT_MS;
-  let missing = ICON_COMMANDS;
+async function showDemoStatus(device: Device): Promise<void> {
+  const deadline = Date.now() + SHOWN_TIMEOUT_MS;
+  let missing = SHOWN_COMMANDS;
   while (true) {
     enterDemoMode(device);
-    const restart = Date.now() + ICONS_RESTART_MS;
+    const restart = Date.now() + SHOWN_RESTART_MS;
     while (Date.now() < restart) {
-      for (const icon of missing) sendDemoCommand(device, icon.command);
-      await sleep(ICONS_RETRY_MS);
+      for (const shown of missing) sendDemoCommand(device, shown.command);
+      await sleep(SHOWN_RETRY_MS);
       const trees = windowTrees(device);
-      missing = missing.filter((icon) => !trees.includes(icon.shows));
+      missing = missing.filter((shown) => !trees.includes(shown.shows));
       if (missing.length === 0) return;
       if (Date.now() > deadline) {
-        throw new Error(`The status bar never showed ${missing.map((icon) => icon.shows).join(" or ")}`);
+        throw new Error(`The status bar never showed ${missing.map((shown) => shown.shows).join(" or ")}`);
       }
     }
     sendDemoCommand(device, "exit");
-    // The new views start out as the real icons, so the icons shown before are set again too.
-    missing = ICON_COMMANDS;
+    // The new views start out as the real clock and icons, so what was shown before is set again too.
+    missing = SHOWN_COMMANDS;
   }
 }
 
