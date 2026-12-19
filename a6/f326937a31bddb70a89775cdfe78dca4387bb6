@@ -1,0 +1,75 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/CatalogContent.kt
+  s_091cfb1345f2ce::t_97192f188e1210 23,52,78-79,82,87,91,94-96,101,113-115
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/animeplayer/SettingsOnlineSubtitlesScreen.kt
+  s_1c06764b30cb91::t_76c473f3958363 194
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/util/ExceptionFormatter.kt
+  s_1c06764b30cb91::t_ef0d1f1f2bb188 8,32
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/util/SourceErrorMessages.kt
+  s_1c06764b30cb91::t_f969bb0514f3e7 5,7-9,13-15,21,23-27,29
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/util/SourceErrorPresentation.kt
+  s_1c06764b30cb91::t_b252f54af0861a 1-63
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogScreen.kt
+  s_1c06764b30cb91::t_59c2131c3f6089 305
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/CatalogFeedBrowseContent.kt
+  s_091cfb1345f2ce::t_7f8a827bc947a1 24,73,92,94-97,102,209-211,234,257,260,276
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/EntryImmersiveFeedContent.kt
+  s_091cfb1345f2ce::t_43e14f88bed9ac 21,75-76,82,84-85,88,104-110,172,190
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedBoundaryRows.kt
+  s_091cfb1345f2ce::t_a5274bcac064c6 29,37-39,86,107,119,128-136,138,218,225-233,236-249
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedLoadStatus.kt
+  s_091cfb1345f2ce::t_96a3fae0280f04 11-12,25,35,44-47,49-50,55-61,65,70-73
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedViewModel.kt
+  s_1c06764b30cb91::t_f2b937085ac030 166-177
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveContent.kt
+  s_091cfb1345f2ce::t_f3279dd702e130 57,318,387,390,398,401
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/search/MigrateSourceSearchScreen.kt
+  s_1c06764b30cb91::t_4daa3f9b5dfcc4 138
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_1c06764b30cb91::t_c8f7e5f0371a5b 319-326,329
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/refresh/EntrySourceRefresh.kt
+  s_1c06764b30cb91::t_0baed3ec10e2bf 11,20,43-44,126,196-200,215-217,244-252,254,260-262,267,272-273,276-281
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/related/RelatedEntriesDialog.kt
+  s_b8efb23d1f918f::t_572b46e6ff02e8 17,31,47,92,94-101
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_1c06764b30cb91::t_f03d7a8a5b7c47 2584-2585
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSubtitleAccountPage.kt
+  s_1c06764b30cb91::t_3bd2d35ca094fa 33
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/source/SourceSignIn.kt
+  s_1c06764b30cb91::t_8ab53a50bdfdf3 1-8
+features/entry-viewer-chrome-ui/src/commonMain/kotlin/app/katari/entry/viewer/chrome/ui/loading/ReaderMediaLoadOverlay.kt
+  s_b8efb23d1f918f::t_e369ed542c65f5 42-43,71-77,82-85
+sources/extension-runtime/src/commonTest/kotlin/eu/kanade/tachiyomi/extension/store/InstallableListingsTest.kt
+  s_1c06764b30cb91::t_4287ce5fc8f8b6 32-33,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a6f326937a31bddb70a89775cdfe78dca4387bb6",
+  "prompts": {},
+  "sessions": {
+    "s_091cfb1345f2ce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e75f4772-7b06-4075-97cd-d3f7ccce5307",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_1c06764b30cb91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a8d2f34-c160-46a8-a74b-62007f091c5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_b8efb23d1f918f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f1907d3f-5d03-4899-9630-62e93ace3b3b",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
