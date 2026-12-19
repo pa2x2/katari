@@ -10,6 +10,7 @@ import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import app.katari.video.engine.spi.VideoEngine
 import app.katari.video.engine.spi.VideoPlayerRole
+import app.katari.video.engine.spi.client
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.VideoStream
@@ -32,7 +33,8 @@ internal class ExoPlayerVideoEngine(
 
     @OptIn(markerClass = [UnstableApi::class])
     override fun createPlayer(stream: VideoStream, role: VideoPlayerRole): VideoPlayer {
-        val mediaSourceFactory = buildExoPlayerMediaSourceFactory(context, networkHelper, mediaCache, stream)
+        val client = role.client(networkHelper.client)
+        val mediaSourceFactory = buildExoPlayerMediaSourceFactory(context, networkHelper, client, mediaCache, stream)
         val builder = ExoPlayer.Builder(context, mediaSourceFactory)
         val delays = if (role is VideoPlayerRole.Watched) WatchedDelays() else null
         val renderersFactory = delays?.let { WatchedRenderersFactory(context, it) } ?: DefaultRenderersFactory(context)
@@ -74,7 +76,7 @@ internal class ExoPlayerVideoEngine(
             decoders = decoders,
             replaceSubtitles = { subtitles ->
                 val replaced = stream.copy(subtitles = subtitles)
-                val factory = buildExoPlayerMediaSourceFactory(context, networkHelper, mediaCache, replaced)
+                val factory = buildExoPlayerMediaSourceFactory(context, networkHelper, client, mediaCache, replaced)
                 player.setStreamWithExternalAudio(factory, replaced, resetPosition = false)
                 // A player that stopped or failed loads the new media when it is prepared again.
                 if (player.playbackState != Player.STATE_IDLE) player.prepare()

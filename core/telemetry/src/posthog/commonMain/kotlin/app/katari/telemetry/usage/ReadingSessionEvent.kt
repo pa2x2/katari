@@ -14,5 +14,6 @@ internal object ReadingSessionEvent {
         put("active_seconds", session.activeTime.inWholeSeconds)
         put("finished", session.finished)
         session.openTime?.let { put("open_time_ms", it.inWholeMilliseconds) }
+        session.sourceWait?.let { put("source_wait_ms", it.inWholeMilliseconds) }
     }
 }

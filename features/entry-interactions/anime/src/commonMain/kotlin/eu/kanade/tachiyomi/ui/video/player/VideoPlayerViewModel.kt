@@ -30,6 +30,7 @@ import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySess
 import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
+import app.katari.entry.interactions.runtime.usage.interceptor
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.settings.PictureEnhancementBindings
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
@@ -94,6 +95,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import okhttp3.Interceptor
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
@@ -158,7 +160,7 @@ internal class VideoPlayerViewModel(
     private val addedSubtitles: AddedSubtitles,
     subtitleSearch: SubtitleSearch,
     subtitleTargets: SubtitleTargetLookup,
-    private val sessionReport: ReadingSessionReport,
+    internal val sessionReport: ReadingSessionReport,
     private val persistenceScope: CoroutineScope,
     private val resolveDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val persistenceDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -167,6 +169,9 @@ internal class VideoPlayerViewModel(
 
     private val mutableState = MutableStateFlow<State>(State.Loading())
     val state = mutableState.asStateFlow()
+
+    /** Counts the watched player's requests for its stream as the session's waits on its source. */
+    val streamRequests: Interceptor = sessionReport.sourceWait.interceptor()
 
     val introTimes = VideoPlayerIntroTimes(
         viewModelScope,
@@ -1118,7 +1123,7 @@ internal class VideoPlayerViewModel(
             ownerEntryId = targetOwnerEntryId,
             chapterId = targetEpisodeId,
             selection = targetSelection,
-        ) ?: withContext(resolveDispatcher) {
+        ) ?: withContext(resolveDispatcher + sessionReport.sourceWait) {
             resolveVideoStream(
                 entryId = targetVisibleEntryId,
                 chapterId = targetEpisodeId,
@@ -1136,7 +1141,7 @@ internal class VideoPlayerViewModel(
                 ResolveVideoStream.Result.Error(ResolveVideoStream.Reason.PickNotOffered, listed.playbackData)
             is ResolveVideoStream.Result.Success -> {
                 showListed(listed.playbackData, serverNotice)
-                withContext(resolveDispatcher) {
+                withContext(resolveDispatcher + sessionReport.sourceWait) {
                     resolveVideoStream.resolveLink(listed, resolvedStreams, explicitStreamPick)
                 }
             }

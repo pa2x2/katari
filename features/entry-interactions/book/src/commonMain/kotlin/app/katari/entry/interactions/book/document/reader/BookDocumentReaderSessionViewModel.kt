@@ -1,5 +1,8 @@
 package app.katari.entry.interactions.book.document.reader
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentJumpHistory
@@ -37,7 +40,9 @@ internal class BookDocumentReaderSessionViewModel(private val savedState: SavedS
 
     private val mutableCurrentOwner = MutableStateFlow<Entry?>(null)
 
-    private var report: ReadingSessionReport? = null
+    /** The session's report, from when the reader attaches the chapter it opens with. */
+    var report by mutableStateOf<ReadingSessionReport?>(null)
+        private set
 
     /** The reading mode the reader shows, which the session's report ends with. */
     var readingMode: BookDocumentReadingMode? = null

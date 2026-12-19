@@ -27,7 +27,7 @@ internal class AndroidStripViewer(
         setContent {
             EntryInteractionTheme {
                 ReaderEInkScreen(activity.controller.eInkRefresh) {
-                    ReaderPages(shared, activity.viewModel.readerSettings)
+                    ReaderPages(shared, activity.viewModel.readerSettings, activity.viewModel.sessionReport)
                 }
             }
         }

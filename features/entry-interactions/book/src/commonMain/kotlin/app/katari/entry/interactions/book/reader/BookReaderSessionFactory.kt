@@ -24,6 +24,7 @@ import app.katari.entry.interactions.book.state.BookProgressLocatorCodec
 import app.katari.entry.interactions.book.state.hasPartialBookProgress
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.reader.settings.BookTextRule
+import app.katari.entry.interactions.runtime.usage.waitingOnSource
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.ArtworkSource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
@@ -129,7 +130,8 @@ internal class BookReaderSessionFactory(
         onProgress(BookOpeningProgress.Requesting)
         val media = try {
             // Sources read responses on the thread they resume on, and the reader prepares from the main thread.
-            withContext(Dispatchers.IO) { source.getMedia(chapter.toSEntryChapter()) } as? EntryMedia.Book
+            waitingOnSource { withContext(Dispatchers.IO) { source.getMedia(chapter.toSEntryChapter()) } }
+                as? EntryMedia.Book
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

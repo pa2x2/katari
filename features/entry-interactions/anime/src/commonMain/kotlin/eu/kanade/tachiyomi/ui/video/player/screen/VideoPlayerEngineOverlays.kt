@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.video.player.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
@@ -31,6 +32,7 @@ internal fun VideoPlayerEngineProblem(
     engine: WatchedPlayerEngine,
     modifier: Modifier = Modifier,
 ) {
+    WaitsOnUser()
     val retry = { viewModel.retryCurrentPlayback(ui.playbackSnapshot.positionMs) }
     val sourceChoice = current.playback.playbackData.sourceChoice()?.let { choice ->
         SourceChoiceAction(choice) { actions.openSettings(choice.settingsSection) }

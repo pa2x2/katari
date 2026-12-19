@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
@@ -27,6 +28,7 @@ internal fun VideoPlayerStartupProblem(
     viewModel: VideoPlayerViewModel,
     host: VideoPlayerScreenHost,
 ) {
+    WaitsOnUser()
     var pickerVisible by rememberSaveable { mutableStateOf(false) }
     val choices = current.choices
     VideoPlayerErrorOverlay(

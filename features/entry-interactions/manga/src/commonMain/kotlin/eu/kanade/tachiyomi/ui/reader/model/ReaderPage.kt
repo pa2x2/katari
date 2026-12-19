@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
 import app.katari.core.image.progressive.ProgressiveImageState
+import app.katari.entry.interactions.runtime.usage.SourceWait
 import eu.kanade.tachiyomi.source.model.Page
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +18,9 @@ internal open class ReaderPage(
 ) : Page(index, url, imageUrl, null) {
 
     open lateinit var chapter: ReaderChapter
+
+    /** The time spent waiting on the source for the page's image: its link and its bytes. */
+    val sourceWait by lazy { SourceWait(chapter.openingTime) }
 
     private val progressiveImageSession = MutableStateFlow<StateFlow<ProgressiveImageState>?>(null)
 

@@ -6,6 +6,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeading
 import app.katari.entry.interactions.book.reader.failure.BookReaderFailureScreen
+import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 
 /** What [controller] shows while a book opens: loading, the choice of reader, or why it couldn't open. */
@@ -14,7 +15,7 @@ internal fun BookReaderHostContent(
     controller: BookReaderHostController,
     onClose: () -> Unit,
     onOpenWebView: (SourceChapter, EntryChildWebViewResolution.Available) -> Unit,
-) {
+) = ProvideReadingSessionReport(controller.sessionReport) {
     when (val state = controller.state) {
         null -> BookReaderLoadingScreen(controller.progress)
         is BookReaderHostState.Unavailable -> {

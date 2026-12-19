@@ -27,6 +27,7 @@ import app.katari.entry.interactions.reader.eink.eInkRefreshRows
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
@@ -59,6 +60,11 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaReaderScreenHost) {
+    ProvideReadingSessionReport(controller.viewModel.sessionReport) { Screen(controller, host) }
+}
+
+@Composable
+private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHost) {
     val viewModel = controller.viewModel
     val state by viewModel.state.collectAsState()
     val messages = rememberScreenMessages()

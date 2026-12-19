@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.reader.startup
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -40,6 +41,7 @@ internal fun ReaderStartupErrorScreen(
     onRetry: () -> Unit,
     onClose: () -> Unit,
 ) {
+    WaitsOnUser()
     ProblemScreen(
         heading = stringResource(MR.strings.transition_chapter_failed),
         message = failure.message,

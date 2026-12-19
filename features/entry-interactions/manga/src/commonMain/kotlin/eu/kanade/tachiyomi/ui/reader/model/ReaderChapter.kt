@@ -1,17 +1,21 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
+import app.katari.entry.interactions.runtime.usage.SourceWait
 import eu.kanade.domain.chapter.model.toDbChapter
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.ui.reader.loader.PageLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
+import kotlin.time.TimeSource
 
 internal data class ReaderChapter(
     val chapter: Chapter,
     val manga: Entry? = null,
     /** Null when the chapter is in none of its entry's groups, or the entry has none. */
     val group: ReaderChapterGroup? = null,
+    /** The clock its and its pages' waits on the source run on: the reader session's opening time, when it has one. */
+    val openingTime: TimeSource,
 ) {
 
     val stateFlow = MutableStateFlow<State>(State.Wait)
@@ -26,6 +30,9 @@ internal data class ReaderChapter(
 
     var pageLoader: PageLoader? = null
 
+    /** The time spent asking the source for the chapter's page list. */
+    val pageListWait = SourceWait(openingTime)
+
     var requestedPage: Int = 0
 
     var firstPagesPreloaded: Boolean = false
@@ -36,7 +43,8 @@ internal data class ReaderChapter(
         chapter: tachiyomi.domain.chapter.model.Chapter,
         manga: Entry? = null,
         group: ReaderChapterGroup? = null,
-    ) : this(chapter.toDbChapter(), manga, group)
+        openingTime: TimeSource = TimeSource.Monotonic,
+    ) : this(chapter.toDbChapter(), manga, group, openingTime)
 
     fun ref() {
         references++

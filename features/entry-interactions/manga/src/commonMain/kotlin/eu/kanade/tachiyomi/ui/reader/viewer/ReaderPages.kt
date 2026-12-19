@@ -11,6 +11,8 @@ import app.katari.entry.interactions.manga.reader.image.filter.LocalPageFilters
 import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.interactions.runtime.usage.LocalReadingSessionReport
+import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
 import app.katari.presentation.kit.content.PageBackground
 import app.katari.presentation.kit.content.PageCanvas
 import eu.kanade.tachiyomi.ui.reader.screen.MangaReaderController
@@ -38,12 +40,14 @@ internal fun ReadingMode.viewer(
 
 /**
  * [viewer]'s pages on the background, in the colours, scaling and sharpening the reader's settings pick. While
- * [tapZonesHeld], something covers the pages and the tap zones wait to show until it is gone.
+ * [tapZonesHeld], something covers the pages and the tap zones wait to show until it is gone. The pages are composed
+ * apart from the reader's screen on Android, so they take the [sessionReport] their problems pause the opening of.
  */
 @Composable
 internal fun ReaderPages(
     viewer: ReaderViewer,
     settings: MangaReaderSettingsBindings,
+    sessionReport: ReadingSessionReport,
     modifier: Modifier = Modifier,
     tapZonesHeld: Boolean = false,
 ) {
@@ -59,7 +63,10 @@ internal fun ReaderPages(
         inverted = inverted.effectiveValue,
         modifier = modifier.fillMaxSize(),
     ) {
-        CompositionLocalProvider(LocalPageFilters provides filters) {
+        CompositionLocalProvider(
+            LocalPageFilters provides filters,
+            LocalReadingSessionReport provides sessionReport,
+        ) {
             // A viewer replacing one of the same class (left to right after right to left, say) must not inherit its
             // composition: effects keyed on the window, such as the one telling the paged viewer it has two panes,
             // would not run again for it

@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.list.CheckRow
@@ -26,6 +27,7 @@ internal fun BookProcessorChooserDialog(
     onChoose: (BookReaderHostState.ChoiceRequired, String, Boolean) -> Unit,
     onClose: () -> Unit,
 ) {
+    WaitsOnUser()
     var selectedId by remember(state) { mutableStateOf(state.choices.first().id) }
     var rememberChoice by remember(state) { mutableStateOf(false) }
 

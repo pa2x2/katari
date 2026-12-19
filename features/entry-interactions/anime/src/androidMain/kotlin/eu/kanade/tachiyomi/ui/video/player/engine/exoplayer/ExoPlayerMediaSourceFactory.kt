@@ -16,6 +16,7 @@ import app.katari.video.engine.spi.loading.resolvedRequest
 import app.katari.video.engine.spi.loading.siblingDocumentUri
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.VideoStream
+import okhttp3.OkHttpClient
 
 /**
  * Where the ExoPlayer engine loads a stream from: OkHttp with the stream's headers and user agent, then
@@ -26,13 +27,14 @@ import eu.kanade.tachiyomi.source.entry.VideoStream
 internal fun buildExoPlayerMediaSourceFactory(
     context: Context,
     networkHelper: NetworkHelper,
+    client: OkHttpClient,
     mediaCache: ExoPlayerMediaCache,
     stream: VideoStream,
 ): DefaultMediaSourceFactory {
     val headers = VideoRequestHeaders(stream, networkHelper::defaultUserAgentProvider)
     val streamUri = Uri.parse(stream.resolvedRequest.url)
 
-    val okHttpDataSourceFactory = OkHttpDataSource.Factory(networkHelper.client)
+    val okHttpDataSourceFactory = OkHttpDataSource.Factory(client)
         .setUserAgent(headers.userAgent)
         .setDefaultRequestProperties(headers.stream)
     val defaultDataSourceFactory = DefaultDataSource.Factory(context, okHttpDataSourceFactory)

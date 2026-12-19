@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.presentation.kit.sheet.ViewerSettingsPages
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import tachiyomi.i18n.*
@@ -23,6 +24,7 @@ internal fun VideoPlayerSourcePicker(
     onApply: (PlaybackSelection) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
+    if (visible) WaitsOnUser()
     VideoPlayerSettings(visible = visible, onDismissRequest = onDismissRequest) {
         var draft by remember(options.active) { mutableStateOf(options.active) }
         val rows = videoSourceRows(options, draft)

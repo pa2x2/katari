@@ -47,7 +47,7 @@ internal class BookReaderHostController(
     private var retrySelection: BookReaderHostState.ReaderSelected? = null
 
     // Started here so the time to the first text counts the chapter's preparation, which happens before the reader
-    private val sessionReport = dependencies.readingSessionReports.start(EntryType.BOOK)
+    internal val sessionReport = dependencies.readingSessionReports.start(EntryType.BOOK)
 
     fun start() = resolve()
 
@@ -131,7 +131,7 @@ internal class BookReaderHostController(
         launchJob?.cancel()
         state = null
         progress = null
-        launchJob = scope.launch {
+        launchJob = scope.launch(sessionReport.sourceWait) {
             try {
                 block()
             } catch (error: CancellationException) {
