@@ -2,9 +2,11 @@ pluginManagement {
     includeBuild("gradle/build-logic")
     repositories {
         google()
-        mavenCentral()
+        // Google's copy of Maven Central: GitHub's shared runners get Too Many Requests from Maven Central itself, which
+        // stays last for a release the copy hasn't picked up yet
+        maven(url = "https://maven-central.storage-download.googleapis.com/maven2/")
         gradlePluginPortal()
-        maven(url = "https://www.jitpack.io")
+        mavenCentral()
     }
 }
 
@@ -132,9 +134,23 @@ dependencyResolutionManagement {
             }
             filter { includeGroup("org.jetbrains.intellij.deps.jcef") }
         }
+        exclusiveContent {
+            // Libraries published only on JitPack, so their lookups never reach Maven Central
+            forRepository {
+                maven {
+                    name = "JitPack"
+                    url = uri("https://www.jitpack.io")
+                }
+            }
+            filter {
+                includeGroup("com.github.chrisbanes")
+                includeGroup("com.github.gpanther")
+                includeGroup("com.github.mihon")
+            }
+        }
         google()
+        maven(url = "https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
-        maven(url = "https://www.jitpack.io")
     }
 }
 
