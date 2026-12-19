@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.content
 
+import app.katari.entry.interactions.runtime.usage.waitingOnSourceResponse
 import eu.kanade.tachiyomi.network.HttpException
 import eu.kanade.tachiyomi.network.await
 import eu.kanade.tachiyomi.source.entry.BookResourceLocation
@@ -62,7 +63,7 @@ internal class AppBookExternalResourceResolver(
                 range?.let { header("Range", it.toHttpRange()) }
             }
             .build()
-        val response = executeRemoteRequest(request)
+        val response = waitingOnSourceResponse { executeRemoteRequest(request) }
         return try {
             val responseStream = response.body.byteStream()
             val rangedStream = when {

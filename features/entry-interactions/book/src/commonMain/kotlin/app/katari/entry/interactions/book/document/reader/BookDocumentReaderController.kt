@@ -51,6 +51,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
@@ -458,10 +459,13 @@ internal class BookDocumentReaderController(
             null
         }
         val result = when (val existing = retained ?: handedOff?.session) {
-            null -> dependencies.sessionFactory.open(
-                startupRequest,
-                BookDocumentReaderProcessor.PROCESSOR_ID,
-            ) { openingProgress = it }
+            // Only a reader with no session of its own opens its chapter here, and it has started its report above
+            null -> withContext(checkNotNull(report).sourceWait) {
+                dependencies.sessionFactory.open(
+                    startupRequest,
+                    BookDocumentReaderProcessor.PROCESSOR_ID,
+                ) { openingProgress = it }
+            }
             else -> BookReaderOpenResult.Success(existing)
         }
         when (result) {

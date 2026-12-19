@@ -773,7 +773,10 @@ internal class ReaderViewModel(
 
     /** A page's image is on screen; a downloaded or local chapter's pages are on the device. */
     fun onPageShown(page: ReaderPage) {
-        sessionReport.shown(downloaded = page.chapter.pageLoader?.isLocal == true)
+        sessionReport.shown(
+            downloaded = page.chapter.pageLoader?.isLocal == true,
+            sourceWait = page.chapter.pageListWait.total + page.sourceWait.total,
+        )
     }
 
     /**

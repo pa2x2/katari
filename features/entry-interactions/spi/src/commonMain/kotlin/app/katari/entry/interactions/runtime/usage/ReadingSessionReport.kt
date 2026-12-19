@@ -22,9 +22,13 @@ class ReadingSessionReport internal constructor(
 ) {
     private val openedAt = TimeSource.Monotonic.markNow()
 
+    /** The session's waits on its source, for the coroutines that open what it shows to carry. */
+    val sourceWait = SourceWait()
+
     @Volatile
     private var sourceKind: String? = null
     private var openTime: Duration? = null
+    private var openSourceWait: Duration? = null
     private var shownDownloaded = false
     private var shownStreamed = false
     private val finished = mutableSetOf<Long>()
@@ -36,9 +40,15 @@ class ReadingSessionReport internal constructor(
         scope.launch { sourceKind = sourceKindOf(sourceId) }
     }
 
-    /** The reader showed a chapter, or a page, text or frame of one; the first call times the opening. */
-    fun shown(downloaded: Boolean) = synchronized(this) {
-        if (openTime == null) openTime = openedAt.elapsedNow()
+    /**
+     * The reader showed a chapter, or a page, text or frame of one; the first call times the opening. [sourceWait] is
+     * how long what it showed waited on the source.
+     */
+    fun shown(downloaded: Boolean, sourceWait: Duration = this.sourceWait.total) = synchronized(this) {
+        if (openTime == null) {
+            openTime = openedAt.elapsedNow()
+            openSourceWait = sourceWait
+        }
         if (downloaded) shownDownloaded = true else shownStreamed = true
     }
 
@@ -84,6 +94,7 @@ class ReadingSessionReport internal constructor(
                 activeTime = activeTime,
                 finished = finished.size,
                 openTime = openTime,
+                sourceWait = openSourceWait,
             )
         }
         Telemetry.reportReadingSession(session)

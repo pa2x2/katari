@@ -25,6 +25,8 @@ data class ReadingSession(
     val finished: Int,
     /** From opening to the first page, text or frame shown; null when nothing was shown before close. */
     val openTime: Duration?,
+    /** The part of [openTime] spent waiting on the source to answer; null when nothing was shown before close. */
+    val sourceWait: Duration?,
 )
 
 /** Where what a session showed came from: [Mixed] when it showed both downloaded and streamed chapters. */

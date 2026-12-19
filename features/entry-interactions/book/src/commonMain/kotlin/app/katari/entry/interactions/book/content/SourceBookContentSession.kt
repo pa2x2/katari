@@ -2,6 +2,7 @@ package app.katari.entry.interactions.book.content
 
 import app.katari.book.api.BookResourceAvailability
 import app.katari.entry.interactions.book.runtime.requireBook
+import app.katari.entry.interactions.runtime.usage.waitingOnSource
 import eu.kanade.tachiyomi.source.entry.BookResourceHierarchyNode
 import eu.kanade.tachiyomi.source.entry.BookResourceLocation
 import eu.kanade.tachiyomi.source.entry.EntryMedia
@@ -262,7 +263,8 @@ internal class SourceBookContentSession(
             name = location.sourceChildKey
         }
         // Sources read responses on the thread they resume on, and resources are opened from the reader's thread.
-        val nestedMedia = withContext(Dispatchers.IO) { source.getMedia(sourceChild) } as? EntryMedia.Book
+        val nestedMedia = waitingOnSource { withContext(Dispatchers.IO) { source.getMedia(sourceChild) } }
+            as? EntryMedia.Book
             ?: error("BOOK source child ${location.sourceChildKey} returned non-BOOK media")
         val nestedResource = nestedMedia.catalog.resources.firstOrNull { it.id == resourceId }
         nestedResource?.requireAccessible()

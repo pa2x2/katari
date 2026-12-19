@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
+import app.katari.entry.interactions.runtime.usage.SourceWait
 import eu.kanade.domain.chapter.model.toDbChapter
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.ui.reader.loader.PageLoader
@@ -25,6 +26,9 @@ internal data class ReaderChapter(
         get() = (state as? State.Loaded)?.pages
 
     var pageLoader: PageLoader? = null
+
+    /** The time spent asking the source for the chapter's page list. */
+    val pageListWait = SourceWait()
 
     var requestedPage: Int = 0
 

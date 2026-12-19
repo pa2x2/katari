@@ -131,7 +131,7 @@ internal class BookReaderHostController(
         launchJob?.cancel()
         state = null
         progress = null
-        launchJob = scope.launch {
+        launchJob = scope.launch(sessionReport.sourceWait) {
             try {
                 block()
             } catch (error: CancellationException) {

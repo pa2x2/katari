@@ -7,6 +7,7 @@ import app.katari.video.engine.mpv.player.MpvPlayer
 import app.katari.video.engine.mpv.quality.MpvBandwidthMeter
 import app.katari.video.engine.spi.VideoEngine
 import app.katari.video.engine.spi.VideoPlayerRole
+import app.katari.video.engine.spi.client
 import app.katari.video.engine.spi.loading.VideoRequestHeaders
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.network.NetworkHelper
@@ -33,7 +34,7 @@ class MpvVideoEngine(
         require(role is VideoPlayerRole.Watched) { "mpv plays only the watched player, not $role" }
         return MpvPlayer(
             platform = platform,
-            client = networkHelper.client,
+            client = role.client(networkHelper.client),
             stream = stream,
             headers = VideoRequestHeaders(stream, networkHelper::defaultUserAgentProvider),
             role = role,
