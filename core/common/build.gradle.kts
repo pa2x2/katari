@@ -86,14 +86,6 @@ kotlin {
     }
 }
 
-// A source set's dependency block cannot configure a catalog dependency. Named as an AAR, which Gradle can't tell
-// without metadata.
-dependencies {
-    "androidMainImplementation"(libs.image.decoder) {
-        artifact { type = "aar" }
-    }
-}
-
 // The Entry SDK has always published this module as core-common; the multiplatform publications are named after the
 // project (common, common-android, common-desktop) unless renamed.
 publishing {

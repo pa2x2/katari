@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.coil
 
+import app.katari.core.image.decode.imageFileFormat
 import app.katari.entry.interactions.source.EntryCoverNetworkFeature
 import app.katari.entry.interactions.source.EntryCoverNetworkResolution
 import coil3.Extras
@@ -27,7 +28,6 @@ import okio.buffer
 import okio.sink
 import okio.source
 import tachiyomi.core.common.storage.StorageFileResolver
-import tachiyomi.core.common.util.system.imageFileExtension
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryCover
@@ -293,7 +293,7 @@ class EntryCoverFetcher(
         return null
     }
 
-    private fun isImage(stream: InputStream): Boolean = imageFileExtension(stream) != null
+    private fun isImage(stream: InputStream): Boolean = imageFileFormat(stream) != null
 
     private fun writeToDiskCache(
         response: Response,
