@@ -424,7 +424,7 @@ python3 -I "$here/check-library.py" "$library" "$GLIBC_FLOOR" "$here/system-libr
 python3 -I "$here/verify-library.py" "$library" "$work/test-media" "$toolchain/cc"
 
 licences=(
-    "mpv=$(fork_version mpv)=$mpv"
+    "mpv=$(fork_version mpv_base) (git $(fork_version mpv | cut -c1-9), $(fork_version mpv_date))=$mpv"
     "FFmpeg=$(fork_version ffmpeg)=$ffmpeg"
     "dav1d=$(fork_version dav1d)=$dav1d"
     "libxml2=$(fork_version libxml2)=$libxml2"
