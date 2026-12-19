@@ -1,0 +1,73 @@
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/issue/BackupIssues.kt
+  s_d98c18de36836d::t_4f18281ab02908 9,77
+app-ui/src/commonMain/kotlin/app/katari/library/search/LibrarySearchMatcher.kt
+  s_d98c18de36836d::t_e3cb2414d8f935 16,131
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/ArrivedSettingsScreen.kt
+  s_d98c18de36836d::t_0799e629c32112 17,55
+app-ui/src/commonMain/kotlin/app/katari/upcoming/UpcomingViewModel.kt
+  s_d98c18de36836d::t_abb83d3dda9815 36,164,168,250
+app-ui/src/commonMain/kotlin/app/katari/upcoming/components/calendar/CalendarDay.kt
+  s_d98c18de36836d::t_858eea604cec67 8,19
+app-ui/src/commonMain/kotlin/app/katari/upcoming/components/calendar/CalendarHeader.kt
+  s_d98c18de36836d::t_51706568473616 28,103
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/components/DateText.kt
+  s_d98c18de36836d::t_d2d04b7e7b2a59 11,24
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/updates/EntryReleaseEstimate.kt
+  s_d98c18de36836d::t_f9e8a8896d3d68 7,18-20
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/history/HistoryViewModelStateProvider.kt
+  s_d98c18de36836d::t_9e01a08c0ee5a0 6,80,85
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/SourcePauseUntilDialog.kt
+  s_d98c18de36836d::t_ce73599aa6b57a 21-22,41,69-70
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsGeneralScreen.kt
+  s_d98c18de36836d::t_c1b3fe9fa59678 16,53
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/about/AppVersionText.kt
+  s_d98c18de36836d::t_d9b663dd9c74aa 7,49
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/debug/AppDebugInfo.kt
+  s_d98c18de36836d::t_96acf49a042dda 11,30
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/history/HistoryViewModel.kt
+  s_d98c18de36836d::t_ced6248aabc3df 43,129
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/updates/UpdatesViewModel.kt
+  s_d98c18de36836d::t_d91742b6d2ab65 77,256
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/util/lang/DateExtensions.kt
+  s_d98c18de36836d::t_737a33becacbcf 5,30
+app/src/main/java/eu/kanade/presentation/more/settings/screen/debug/WorkerInfoScreen.kt
+  s_d98c18de36836d::t_e6a6f5cd120e2c 48,164
+core/data/src/commonMain/kotlin/tachiyomi/data/entry/EntryRepositoryImpl.kt
+  s_d98c18de36836d::t_d5f2a824eeb7f0 22,275
+core/data/src/commonMain/kotlin/tachiyomi/data/history/activity/LocalDayActivitySegment.kt
+  s_d98c18de36836d::t_40fb3be3f907b7 4,26
+core/domain/src/commonMain/kotlin/eu/kanade/tachiyomi/util/lang/EpochMillisDates.kt
+  s_d98c18de36836d::t_9c45d2e311850d 5-6,18,23
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/interactor/SyncEntryWithSource.kt
+  s_d98c18de36836d::t_71c3b5d9ce6b92 8,316
+core/domain/src/commonMain/kotlin/tachiyomi/domain/statistics/service/StatisticsRecapSchedule.kt
+  s_d98c18de36836d::t_a131ca25b5bdd2 5,7-8,34,36-38
+core/domain/src/commonTest/kotlin/tachiyomi/domain/entry/service/nextupdate/FetchIntervalTest.kt
+  s_d98c18de36836d::t_deec0149b23fbc 12-13,34-35,37-38,74,84,314
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/restore/restorers/EntryRestorer.kt
+  s_d98c18de36836d::t_441629edb34754 15,64
+features/library-update/src/commonMain/kotlin/app/katari/library/update/planning/LibraryUpdatePlanningContext.kt
+  s_d98c18de36836d::t_36cf0d9521be0e 3,22
+features/library-update/src/commonMain/kotlin/eu/kanade/tachiyomi/data/library/LibraryUpdateRun.kt
+  s_d98c18de36836d::t_7e84bf502d6830 31,201
+features/presentation-widget/src/main/java/tachiyomi/presentation/widget/BaseUpdatesGridGlanceWidget.kt
+  s_d98c18de36836d::t_45ebd1e4312503 37,141
+app/proguard-rules.pro
+  s_d98c18de36836d::t_f7ff8424f61e04 40-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "30f44fc3e21865e9d01c604ae3354e74cb1cca7e",
+  "prompts": {},
+  "sessions": {
+    "s_d98c18de36836d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "935718d9-ea4c-473f-a30a-299222425e85",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
