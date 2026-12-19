@@ -192,11 +192,34 @@ private fun ProvideSurfaceContainer(
 
 /**
  * A secondary container on a fill of the same colour, such as a letter tile in a selected row, would vanish into it; it
- * takes the stronger secondary fill there instead.
+ * takes the stronger secondary fill there instead. A surface on the inverse fill, such as a key cap in a tooltip, would
+ * be a patch of the other theme's colours; it takes the inverse fill, which stands for the surface there.
  */
 private fun SurfaceContainer.on(parent: SurfaceContainer): SurfaceContainer {
     val sameFill = parent == SurfaceContainer.Selected || parent == SurfaceContainer.SecondaryContainer
-    return if (this == SurfaceContainer.SecondaryContainer && sameFill) SurfaceContainer.Secondary else this
+    return when {
+        this == SurfaceContainer.SecondaryContainer && sameFill -> SurfaceContainer.Secondary
+        parent == SurfaceContainer.Inverse && isSurfaceTone -> SurfaceContainer.Inverse
+        else -> this
+    }
+}
+
+private val SurfaceContainer.isSurfaceTone: Boolean
+    get() = this == SurfaceContainer.Background ||
+        this == SurfaceContainer.Surface ||
+        this == SurfaceContainer.Lowest ||
+        this == SurfaceContainer.Low ||
+        this == SurfaceContainer.Default ||
+        this == SurfaceContainer.High ||
+        this == SurfaceContainer.Highest
+
+/**
+ * Gives [content] what a [Surface] of [container] gives what it holds, for a fill drawn by a component that isn't the
+ * kit's, such as Material's tooltip.
+ */
+@Composable
+internal fun OnContainerFill(container: SurfaceContainer, content: @Composable () -> Unit) {
+    ProvideSurfaceContainer(container, container.contentColors(), content)
 }
 
 @Composable
