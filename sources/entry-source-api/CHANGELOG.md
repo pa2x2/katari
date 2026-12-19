@@ -1,5 +1,11 @@
 # SDK Changelog
 
+## [5.1.1] - 2026-12-19
+
+### Fixed
+
+- Release builds of extensions on Android Gradle Plugin 9 no longer fail looking for `image-decoder-android`.
+
 ## [5.1.0] - 2026-12-19
 
 > From SDK 5.0, [Upgrade to SDK 5.1](https://katari.kvit.cc/developers/upgrade/5.1/) walks through the changes.

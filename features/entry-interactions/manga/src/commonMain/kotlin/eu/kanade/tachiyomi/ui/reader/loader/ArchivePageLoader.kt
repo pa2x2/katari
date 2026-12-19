@@ -1,10 +1,10 @@
 package eu.kanade.tachiyomi.ui.reader.loader
 
 import app.katari.core.archive.ArchiveReader
+import app.katari.core.image.decode.isImageFile
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
-import tachiyomi.core.common.util.system.isImageFile
 
 /**
  * Loader used to load a chapter from an archive file.

@@ -1,12 +1,12 @@
 package tachiyomi.source.local.image
 
+import app.katari.core.image.decode.isImageFile
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import tachiyomi.core.common.storage.MediaScanner
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.nameWithoutExtension
-import tachiyomi.core.common.util.system.isImageFile
 import tachiyomi.source.local.LocalEntryMetadata
 import tachiyomi.source.local.io.LocalSourceFileSystem
 import java.io.InputStream

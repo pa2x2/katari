@@ -1,13 +1,13 @@
 package app.katari.core.image.progressive
 
-enum class ProgressiveImageFormat {
-    JPEG,
-    PNG,
-    WEBP,
-    GIF,
-    HEIF,
-    AVIF,
-    JXL,
+enum class ProgressiveImageFormat(val mimeType: String, val fileExtension: String) {
+    JPEG("image/jpeg", "jpg"),
+    PNG("image/png", "png"),
+    WEBP("image/webp", "webp"),
+    GIF("image/gif", "gif"),
+    HEIF("image/heif", "heif"),
+    AVIF("image/avif", "avif"),
+    JXL("image/jxl", "jxl"),
 }
 
 data class ProgressiveImageCapabilities(

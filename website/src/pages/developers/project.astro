@@ -33,9 +33,8 @@ kotlin.stdlib.default.dependency=false
 
 const build = `
 plugins {
-    id("com.android.application") version "8.13.2"
-    id("org.jetbrains.kotlin.android") version "2.3.20"
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.3.20"
+    id("com.android.application") version "${libraryVersion("android-gradle")}"
+    id("org.jetbrains.kotlin.plugin.serialization") version "${libraryVersion("kotlin-gradle")}"
 }
 
 android {
@@ -53,12 +52,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -98,7 +91,7 @@ adb install build/outputs/apk/debug/example-comics-debug.apk
 <GuidePage manual="developers" slug="project" lead="One Gradle project builds one extension APK.">
   <Task id="gradle" title="Gradle files">
     <p>
-      An extension is an ordinary Android app project. Build it with JDK 21, the Android SDK and the Gradle 9.4 wrapper, and put its
+      An extension is an ordinary Android app project. Build it with JDK 21, the Android SDK and the Gradle 9.9 wrapper, and put its
       code in <code>src/main/kotlin</code>.
     </p>
     <Snippet file="settings.gradle.kts" lang="kotlin" code={settings} />
@@ -114,6 +107,12 @@ adb install build/outputs/apk/debug/example-comics-debug.apk
         loads <code>kotlin.*</code> from its own copy, so a bundled one would only take space.
       </li>
       <li>Katari runs on Android 12 and newer, which is API level 31, and on Linux, where it converts the same APK.</li>
+      <li>
+        The Android Gradle Plugin compiles Kotlin itself, so the project applies no Kotlin Android plugin and takes its JVM target from
+        <code>compileOptions</code>. The serialization plugin's version sets which Kotlin it uses: keep it at
+        {libraryVersion("kotlin-gradle")}, the Kotlin the SDK is built with. Without that plugin the Android Gradle Plugin uses its own older
+        Kotlin, which can't read the SDK and stops at <code>incompatible version of Kotlin</code>.
+      </li>
     </ul>
     <Callout label="Bundled copies break loading" tone="warning">
       <p>
