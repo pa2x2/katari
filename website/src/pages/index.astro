@@ -1,9 +1,8 @@
 ---
-import Chapter from "../home/Chapter.astro";
 import ChapterBar from "../home/ChapterBar.astro";
 import ChapterTiles from "../home/ChapterTiles.astro";
+import FeatureStage from "../home/FeatureStage.astro";
 import GoodToKnow from "../home/GoodToKnow.astro";
-import { chapters } from "../home/chapters.ts";
 import Hero from "../home/Hero.astro";
 import LatestVersions from "../home/LatestVersions.astro";
 import Viewer from "../media/Viewer.astro";
@@ -25,15 +24,35 @@ const website = {
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(website)} />
   <main data-pagefind-body data-pagefind-filter="section:Home">
-    <Hero>
-      <LatestVersions />
-    </Hero>
-    <ChapterTiles />
+    <div class="snaps">
+      <Hero>
+        <LatestVersions />
+      </Hero>
+      <ChapterTiles />
+    </div>
     <div id="features">
       <ChapterBar />
-      {chapters.map((chapter) => <Chapter chapter={chapter} />)}
+      <FeatureStage />
     </div>
-    <GoodToKnow />
+    <div class="snaps">
+      <GoodToKnow />
+    </div>
   </main>
   <Viewer />
 </Page>
+
+<style>
+  /* The page stops at every step of the feature stage, however hard it is flung. Around the stage it stops at the start
+     of what comes before and after it and at the page's end; a part taller than the window scrolls freely inside. */
+  :global(:root) {
+    scroll-snap-type: y mandatory;
+  }
+
+  .snaps {
+    scroll-snap-align: start;
+  }
+
+  :global(footer) {
+    scroll-snap-align: end;
+  }
+</style>

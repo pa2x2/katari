@@ -47,8 +47,6 @@
   --body: "Literata Variable", Georgia, serif;
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --body-weight: 400;
-  /* The recap band's indigo, the icon's field; on the dark page, which is that same indigo, a shade deeper. */
-  --recap-field: #18253f;
   --page-width: 100rem;
   --gutter: 1.5rem;
   /* The sticky header's height, which anchors scroll past. */
@@ -71,16 +69,14 @@
 }
 
 /* Light text on a dark page reads thinner than dark text on paper, so there running text is set a little heavier.
-   These aren't colours, so light-dark() can't choose them; they follow the same choice as color-scheme above. */
+   A weight isn't a colour, so light-dark() can't choose it; it follows the same choice as color-scheme above. */
 :root[data-theme="dark"] {
   --body-weight: 440;
-  --recap-field: #111a2d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --body-weight: 440;
-    --recap-field: #111a2d;
   }
 }
 

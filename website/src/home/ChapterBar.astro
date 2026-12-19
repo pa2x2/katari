@@ -28,8 +28,8 @@ import { chapters } from "./chapters.ts";
   const update = () => {
     const line = headerHeight() + bar.offsetHeight;
     const { top, bottom } = features.getBoundingClientRect();
-    bar.classList.toggle("shown", top < headerHeight() && bottom > line);
-    // The chapter in view is the last one whose title page has reached the bar.
+    bar.classList.toggle("shown", top <= headerHeight() + 1 && bottom > line);
+    // The chapter in view is the last one whose first step has reached the bar.
     const current = sections.findLastIndex((section) => section.getBoundingClientRect().top <= line + 1);
     links.forEach((link, index) => {
       if (index === current) link.setAttribute("aria-current", "true");

@@ -1,0 +1,316 @@
+---
+/**
+ * The features on a stage that holds still under the chapter bar while the page scrolls through it: the feature on the
+ * left, one of its screenshots on the right, a rail at the right edge marking every screenshot. Each screenshot is one
+ * step, an empty block the height of the stage that the page snaps to, so a wheel notch, swipe or Page Down moves one
+ * step and the step at the stage's top picks what the stage shows. A step's id is its feature's (its chapter's too on
+ * the chapter's first), so links to a feature land on it.
+ */
+import { type Chapter, chapters, type Feature, type Shot } from "./chapters.ts";
+import StageShot from "./StageShot.astro";
+import StageText from "./StageText.astro";
+
+interface Step {
+  id: string;
+  chapter: Chapter;
+  feature: Feature;
+  /** Which entry of features below holds the step's feature. */
+  text: number;
+  shot: Shot;
+  position: number;
+  opensChapter: boolean;
+}
+
+const features = chapters.flatMap((chapter) => chapter.features.map((feature) => ({ chapter, feature })));
+const steps: Step[] = features.flatMap(({ chapter, feature }, text) =>
+  feature.shots.map((shot, position) => ({
+    id: position === 0 ? feature.id : `${feature.id}-${position + 1}`,
+    chapter,
+    feature,
+    text,
+    shot,
+    position,
+    opensChapter: position === 0 && feature === chapter.features[0],
+  })),
+);
+---
+
+<section class="feature-stage" aria-labelledby="features-title" data-feature-stage>
+  <div class="stage">
+    <h2 id="features-title" class="visually-hidden">Features</h2>
+    <div class="texts">
+      {
+        features.map(({ chapter, feature }, index) => (
+          <div class:list={["text", { current: index === 0 }]}>
+            <StageText chapter={chapter} feature={feature} />
+          </div>
+        ))
+      }
+    </div>
+    <div class="shots">
+      {
+        steps.map((step, index) => (
+          <div class:list={["shot", { current: index === 0 }]}>
+            <StageShot shot={step.shot} position={step.position} count={step.feature.shots.length} />
+          </div>
+        ))
+      }
+    </div>
+    <nav class="rail" aria-label="Screenshots" data-pagefind-ignore>
+      <ol>
+        {
+          steps.map((step, index) => (
+            <li class:list={{ first: step.position === 0 }}>
+              <a href={`#${step.id}`} aria-current={index === 0 ? "step" : undefined}>
+                <span class="visually-hidden">
+                  {step.feature.title}: {step.shot.caption}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+  </div>
+  <div class="steps">
+    {
+      steps.map((step) => (
+        <div class="step" id={step.id} data-text={step.text}>
+          {step.opensChapter && <span class="chapter-start" id={step.chapter.id} />}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-feature-stage]")!;
+  const stage = root.querySelector<HTMLElement>(".stage")!;
+  const steps = [...root.querySelectorAll<HTMLElement>(".step")];
+  const texts = [...root.querySelectorAll<HTMLElement>(".texts > .text")];
+  const shots = [...root.querySelectorAll<HTMLElement>(".shots > .shot")];
+  const marks = [...root.querySelectorAll<HTMLAnchorElement>(".rail a")];
+  let shown = 0;
+
+  const show = (index: number) => {
+    shown = index;
+    const text = Number(steps[index].dataset.text);
+    texts.forEach((slot, other) => slot.classList.toggle("current", other === text));
+    shots.forEach((slot, other) => slot.classList.toggle("current", other === index));
+    marks.forEach((mark, other) => {
+      if (other === index) mark.setAttribute("aria-current", "step");
+      else mark.removeAttribute("aria-current");
+    });
+    // A hidden screenshot isn't laid out, so a lazy one would start loading only once its step shows it.
+    for (const near of [shots[index - 1], shots[index + 1]]) {
+      near?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((image) => (image.loading = "eager"));
+    }
+  };
+
+  // The step at the stage's top is the one to show; above the stage that is the first, below it the last.
+  const update = () => {
+    const first = steps[0].getBoundingClientRect().top;
+    const index = Math.round((stage.getBoundingClientRect().top - first) / steps[0].offsetHeight);
+    const step = Math.max(0, Math.min(steps.length - 1, index));
+    if (step !== shown) show(step);
+  };
+  document.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+</script>
+
+<style>
+  /* The chapter bar lies over the page rather than taking a row of it, so the stage leaves it that row: the first
+     step then stops with the bar stuck under the header and the stage under the bar. */
+  .feature-stage {
+    --stage-top: calc(var(--header-height) + var(--chapter-bar-height));
+    --step: calc(100svh - var(--stage-top));
+    padding-top: var(--chapter-bar-height);
+  }
+
+  /* Painted over the steps, which run under it from its top. */
+  .stage {
+    position: sticky;
+    top: var(--stage-top);
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) auto;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0 4rem;
+    max-width: var(--page-width);
+    height: var(--step);
+    margin: 0 auto;
+    padding: 2.5rem var(--gutter) 2rem;
+  }
+
+  /* The steps give the stage's height back rather than the stage giving it: a sticky box's margin must stay inside the
+     section, so a negative one under the stage would let it stick past the section's end. */
+  .steps {
+    margin-top: calc(-1 * var(--step));
+  }
+
+  .step {
+    height: var(--step);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .chapter-start {
+    display: block;
+  }
+
+  /* Every feature's text takes the same cell, so the column holds the tallest one's height and none moves another.
+     A window too short for one scrolls it rather than cutting it off. */
+  .texts {
+    display: grid;
+    align-items: safe center;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .text {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+
+  .text.current {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  /* Only the current screenshot is laid out: a hidden clip then counts as off screen and pauses (Clip.astro). */
+  .shots {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    container-type: size;
+  }
+
+  .shot {
+    display: none;
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition:
+      opacity 0.3s,
+      display 0.3s allow-discrete;
+  }
+
+  .shot.current {
+    display: block;
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .rail ol {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rail ol::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(50% - 1px);
+    width: 2px;
+    background: var(--line);
+  }
+
+  .rail li {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+  }
+
+  .rail a {
+    display: block;
+    width: 0.7rem;
+    height: 0.7rem;
+    border: 2px solid var(--line);
+    background: var(--bg);
+  }
+
+  .rail .first a {
+    width: 1rem;
+    height: 1rem;
+    border-width: 3px;
+  }
+
+  .rail a:hover {
+    border-color: var(--text-strong);
+  }
+
+  .rail a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .rail a[aria-current] {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  /* A window too short for the highlights beside the screenshot, or a phone with the text above it, keeps only the
+     open feature's title and sentence; More opens the rest. */
+  @media (width <= 60rem) and (orientation: portrait), (height <= 44rem) {
+    .feature-stage {
+      --stage-others: none;
+      --stage-more: inline-block;
+      --stage-extra: none;
+    }
+  }
+
+  @media (height <= 44rem) {
+    .stage {
+      padding-block: 1rem;
+    }
+  }
+
+  /* Below this the rail's marks would run into each other. */
+  @media (height <= 34rem) {
+    .rail {
+      display: none;
+    }
+  }
+
+  /* Upright and narrow, the text goes above the screenshot, which takes the rest of the height. */
+  @media (width <= 60rem) and (orientation: portrait) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 1.2rem;
+      padding-block: 1.2rem 1rem;
+    }
+
+    .texts {
+      overflow: visible;
+    }
+
+    .rail {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .text,
+    .shot {
+      transition: none;
+    }
+  }
+</style>
