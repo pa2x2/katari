@@ -12,6 +12,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.entry.interactions.book.document.reader.picture.LocalBookDocumentPictureExport
 import app.katari.entry.interactions.book.document.reader.rules.BookDocumentHideTextDialog
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSignIn
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
 import app.katari.entry.interactions.book.reader.BookReaderLoadingScreen
 import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeading
@@ -19,6 +20,8 @@ import app.katari.entry.interactions.book.reader.failure.BookReaderFailureScreen
 import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.reader.settings.BookTextRuleScope
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.source.rememberEntrySignIn
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -29,6 +32,23 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 internal fun BookDocumentReaderContent(
+    controller: BookDocumentReaderController,
+    host: BookDocumentReaderHost,
+    dependencies: BookReaderDependencies,
+) {
+    val signIn = rememberEntrySignIn(
+        openWebView = { signIn: EntrySignInPage ->
+            controller.launchChildWebViewAction(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, signIn.page)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+        onSignedIn = controller::retryAfterSignIn,
+    )
+    CompositionLocalProvider(LocalBookDocumentSignIn provides signIn) {
+        BookDocumentReaderSurface(controller, host, dependencies)
+    }
+}
+
+@Composable
+private fun BookDocumentReaderSurface(
     controller: BookDocumentReaderController,
     host: BookDocumentReaderHost,
     dependencies: BookReaderDependencies,
@@ -120,6 +140,7 @@ private fun BookDocumentReaderFailure(
 ) {
     val sourceChapter = surface.sourceChapter
     val webView = remember(sourceChapter) { sourceChapter?.let(controller::resolveFailureWebView) }
+    val signIn = remember(sourceChapter) { sourceChapter?.let(controller::resolveFailureSignIn) }
     val heading by produceState<BookReaderChapterHeading?>(null) { value = controller.loadFailureHeading() }
     BookReaderFailureScreen(
         reason = surface.reason,
@@ -131,6 +152,8 @@ private fun BookDocumentReaderFailure(
         onOpenWebView = webView?.let {
             { controller.launchChildWebViewAction(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, it) }
         },
+        signIn = signIn,
+        onSignIn = LocalBookDocumentSignIn.current,
     )
 }
 

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
+import app.katari.entry.interactions.source.EntrySignInPage
 import eu.kanade.domain.chapter.model.toDbChapter
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.ui.reader.loader.PageLoader
@@ -58,7 +59,9 @@ internal data class ReaderChapter(
     sealed interface State {
         data object Wait : State
         data object Loading : State
-        data class Error(val error: Throwable) : State
+
+        /** [signIn] is the sign-in page of a source that answers only once the person signs in. */
+        data class Error(val error: Throwable, val signIn: EntrySignInPage? = null) : State
         data class Loaded(val pages: List<ReaderPage>) : State
     }
 }

@@ -25,6 +25,7 @@ import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.entry.interactions.navigation.EntryOpenOptions
 import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.entry.interactions.source.EntryWebViewResolution
+import app.katari.entry.interactions.source.rememberSourceSignInReturn
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.sourcemigration.config.MigrationConfigScreen
@@ -316,17 +317,10 @@ class EntryScreen(
             }
         }
 
-        var signingIn by rememberSaveable(successState.entry.id) { mutableStateOf(false) }
-        // The sign-in page covers this screen, which leaves composition until the person comes back to it
-        LaunchedEffect(Unit) {
-            if (signingIn) {
-                signingIn = false
-                viewModel.sourceRefresh.fetchAll()
-            }
-        }
+        val startSignIn = rememberSourceSignInReturn { viewModel.sourceRefresh.fetchAll() }
         LaunchedEffect(viewModel.sourceRefresh) {
             viewModel.sourceRefresh.webViewOpenings.collect {
-                if (it.signsIn) signingIn = true
+                if (it.signsIn) startSignIn()
                 openEntryInWebView(navigator, webViewDestination, it.entry, it.webView)
             }
         }

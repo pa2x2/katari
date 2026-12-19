@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildTransition
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadState
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -23,6 +24,7 @@ internal fun ViewerChapterTransition(
     displayMode: ChapterTransitionMode,
     placement: ChapterTransitionPlacement,
     onRetry: (ReaderChapter) -> Unit,
+    onSignIn: ((EntrySignInPage) -> Unit)?,
 ) {
     val goingToChapterDownloaded = remember(transition) {
         val toChapter = transition.to
@@ -45,9 +47,14 @@ internal fun ViewerChapterTransition(
         ReaderChapter.State.Loading -> ReaderEntryChildTransitionLoadState.Loading(
             stringResource(MR.strings.transition_pages_loading),
         )
-        is ReaderChapter.State.Error -> ReaderEntryChildTransitionLoadState.Failed(
-            stringResource(MR.strings.transition_pages_error, destinationState.error.message.orEmpty()),
-        )
+        is ReaderChapter.State.Error -> {
+            val signIn = destinationState.signIn
+            ReaderEntryChildTransitionLoadState.Failed(
+                message = signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) }
+                    ?: stringResource(MR.strings.transition_pages_error, destinationState.error.message.orEmpty()),
+                onSignIn = signIn?.let { page -> onSignIn?.let { open -> { open(page) } } },
+            )
+        }
         ReaderChapter.State.Wait,
         is ReaderChapter.State.Loaded,
         null,

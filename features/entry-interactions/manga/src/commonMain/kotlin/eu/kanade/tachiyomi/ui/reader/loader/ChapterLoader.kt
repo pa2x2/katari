@@ -7,6 +7,7 @@ import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
+import app.katari.entry.interactions.source.EntryWebViewFeature
 import eu.kanade.tachiyomi.source.entry.EntryImageSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupStep
@@ -32,6 +33,7 @@ internal class ChapterLoader(
     private val downloadProvider: DownloadProvider,
     private val manga: Entry,
     private val sourceManager: SourceManager,
+    private val webViewFeature: EntryWebViewFeature,
     private val pageStore: MangaPageStore,
     private val pageAcquisition: MangaPageAcquisitionCoordinator,
     private val appScope: CoroutineScope,
@@ -88,7 +90,7 @@ internal class ChapterLoader(
                         cause = e,
                     )
                 }
-                chapter.state = ReaderChapter.State.Error(failure)
+                chapter.state = ReaderChapter.State.Error(failure, webViewFeature.resolveSignIn(manga.source, e))
                 throw failure
             }
         }

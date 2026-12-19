@@ -3,7 +3,9 @@ package eu.kanade.tachiyomi.ui.reader.startup
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.ProblemAction
@@ -39,12 +41,23 @@ internal fun ReaderStartupErrorScreen(
     failure: ReaderStartupState.Failed,
     onRetry: () -> Unit,
     onClose: () -> Unit,
+    onSignIn: ((EntrySignInPage) -> Unit)?,
 ) {
+    val signIn = failure.signIn
     ProblemScreen(
         heading = stringResource(MR.strings.transition_chapter_failed),
-        message = failure.message,
+        message = signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) } ?: failure.message,
         navigateUp = onClose,
-        actions = listOf(
+        actions = listOfNotNull(
+            signIn?.let { page ->
+                onSignIn?.let { open ->
+                    ProblemAction(
+                        stringResource(MR.strings.action_sign_in),
+                        { open(page) },
+                        MaterialSymbols.Rounded.AccountCircle,
+                    )
+                }
+            },
             if (failure.canRetry) {
                 ProblemAction(stringResource(MR.strings.action_retry), onRetry, MaterialSymbols.Rounded.Refresh)
             } else {

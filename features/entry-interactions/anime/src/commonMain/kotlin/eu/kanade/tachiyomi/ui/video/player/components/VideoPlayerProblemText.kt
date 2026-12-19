@@ -13,10 +13,15 @@ import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSourceChoice
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
+/** The heading of [problem]'s screens: "Sign in to <source>" where the source asks for that, else its cause's title. */
+@Composable
+internal fun problemTitle(problem: VideoPlayerProblem): String =
+    problem.signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) } ?: stringResource(problem.cause.title)
+
 /**
  * What [cause]'s screen says under its title, naming only buttons the screen has: how to use [choice] when another
  * stream may play, listing the [failedServers] when another server is the choice; else what [action] fixes; else the
- * cause's own explanation.
+ * cause's own explanation. A source that answers only once the person signs in ([signsIn]) says that instead.
  */
 @Composable
 internal fun problemExplanation(
@@ -24,7 +29,9 @@ internal fun problemExplanation(
     choice: VideoSourceChoice?,
     failedServers: List<String> = emptyList(),
     action: VideoProblemAction? = null,
+    signsIn: Boolean = false,
 ): String = when {
+    signsIn -> stringResource(MR.strings.anime_problem_sign_in_explanation)
     choice != null && cause.switchHelps -> if (choice == VideoSourceChoice.Server && failedServers.isNotEmpty()) {
         stringResource(MR.strings.anime_problem_hint_servers_failed, failedServers.joinToString(separator = ", "))
     } else {

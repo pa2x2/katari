@@ -2448,6 +2448,7 @@
     <string name="anime_problem_timed_out">The source took too long to respond</string>
     <string name="anime_problem_timed_out_explanation">It may be busy. Retry in a moment.</string>
     <string name="anime_problem_source_failed">The source couldn\'t load this episode</string>
+    <string name="anime_problem_sign_in_explanation">The source plays this episode only once you\'re signed in. After you sign in, it opens again.</string>
     <string name="anime_problem_source_failed_explanation">It may want you to pass a check in WebView first.</string>
     <string name="anime_problem_stream_rejected">The video server refused the stream</string>
     <string name="anime_problem_stream_rejected_explanation">The link may have expired. Retry to get a new one, or pass the source\'s check in WebView.</string>

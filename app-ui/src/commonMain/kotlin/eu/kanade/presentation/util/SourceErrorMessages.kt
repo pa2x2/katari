@@ -2,9 +2,8 @@ package eu.kanade.presentation.util
 
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.network.NetworkConnectivity
-import app.katari.entry.interactions.source.sourceSignIn
+import app.katari.entry.interactions.source.EntryWebViewFeature
 import dev.zacsweers.metro.Inject
-import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 
@@ -18,11 +17,11 @@ import tachiyomi.i18n.platform.stringResource
 class SourceErrorMessages(
     private val explanations: Set<SourceErrorExplanation>,
     private val network: NetworkConnectivity,
-    private val sourceManager: SourceManager,
+    private val webViewFeature: EntryWebViewFeature,
 ) {
     fun message(context: PlatformContext, error: Throwable, sourceId: Long? = null): String {
-        if (sourceId != null && error.sourceSignIn() != null) {
-            return context.stringResource(MR.strings.sign_in_to, sourceManager.getDisplayInfo(sourceId).name)
+        sourceId?.let { webViewFeature.resolveSignIn(it, error) }?.let { signIn ->
+            return context.stringResource(MR.strings.sign_in_to, signIn.sourceName)
         }
         return explanations.firstNotNullOfOrNull { it.explain(context, error) }
             ?: context.formattedSourceError(error, network)

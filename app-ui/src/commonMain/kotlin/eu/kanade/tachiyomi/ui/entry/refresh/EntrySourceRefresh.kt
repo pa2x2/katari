@@ -2,13 +2,13 @@ package eu.kanade.tachiyomi.ui.entry.refresh
 
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
+import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.EntrySourceRefreshFailure
 import app.katari.entry.interactions.source.EntrySourceRefreshFeature
 import app.katari.entry.interactions.source.EntrySourceRefreshRequest
 import app.katari.entry.interactions.source.EntrySourceRefreshResult
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.source.EntryWebViewResolution
-import app.katari.entry.interactions.source.sourceSignIn
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
@@ -17,7 +17,6 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.util.SourceErrorMessages
-import eu.kanade.tachiyomi.source.entry.SignInRequiredException
 import eu.kanade.tachiyomi.ui.entry.EntryStateAccess
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
@@ -196,7 +195,7 @@ class EntrySourceRefresh(
                     MemberFailure(
                         member,
                         errorMessages.message(context, reason.error, member.source),
-                        signIn = reason.error.sourceSignIn(),
+                        signIn = webViewFeature.resolveSignIn(member.source, reason.error),
                     )
                 }
             }
@@ -241,10 +240,14 @@ class EntrySourceRefresh(
         }
     }
 
-    private fun showFailure(message: String, failedMember: Entry? = null, signIn: SignInRequiredException? = null) {
+    private fun showFailure(message: String, failedMember: Entry? = null, signIn: EntrySignInPage? = null) {
         val page = failedMember?.takeIf { webViewDestination.isAvailable }?.let { member ->
             if (signIn != null) {
-                FailedSourcePage(member, EntryWebViewResolution.Available(member.source, signIn.url, emptyMap()), true)
+                FailedSourcePage(
+                    member,
+                    EntryWebViewResolution.Available(member.source, signIn.page.url, emptyMap()),
+                    true,
+                )
             } else {
                 (webViewFeature.resolveEntry(member) as? EntryWebViewResolution.Available)
                     ?.let { FailedSourcePage(member, it, signsIn = false) }
@@ -277,5 +280,5 @@ private class MemberFailure(
     val member: Entry,
     val message: String,
     val webView: Boolean = true,
-    val signIn: SignInRequiredException? = null,
+    val signIn: EntrySignInPage? = null,
 )

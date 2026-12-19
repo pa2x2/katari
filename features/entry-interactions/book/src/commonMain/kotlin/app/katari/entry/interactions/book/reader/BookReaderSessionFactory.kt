@@ -139,7 +139,7 @@ internal class BookReaderSessionFactory(
                     error.message ?: "The source could not resolve this book item.",
                 ),
                 canRetry = true,
-                sourceChapter = SourceChapter(owner, chapter, source.name),
+                sourceChapter = SourceChapter(owner, chapter, source.name, cause = error),
             )
         } ?: return prepareFailure(
             BookFailureReason.MALFORMED_CONTENT,

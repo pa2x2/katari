@@ -1,16 +1,10 @@
 package eu.kanade.presentation.util
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import app.katari.core.platform.currentPlatformContext
-import app.katari.entry.interactions.source.sourceSignIn
+import app.katari.entry.interactions.source.rememberSourceSignInReturn
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -37,25 +31,17 @@ fun rememberSourceErrorPresentation(sourceId: Long?, onSignedIn: () -> Unit): So
     val navigator = LocalNavigator.currentOrThrow
     val errorMessages = graph.sourceErrorMessages
     val webView = graph.webViewDestination
-    var signingIn by rememberSaveable { mutableStateOf(false) }
-    val currentOnSignedIn by rememberUpdatedState(onSignedIn)
-    // The sign-in page covers this screen, which leaves composition until the person comes back to it
-    LaunchedEffect(Unit) {
-        if (signingIn) {
-            signingIn = false
-            currentOnSignedIn()
-        }
-    }
-    return remember(context, errorMessages, webView, navigator, sourceId) {
+    val webViewFeature = graph.entryWebViewFeature
+    val startSignIn = rememberSourceSignInReturn(onSignedIn)
+    return remember(context, errorMessages, webView, webViewFeature, navigator, sourceId, startSignIn) {
         SourceErrorPresentation(
             message = { error -> errorMessages.message(context, error, sourceId) },
             signIn = signIn@{ error ->
-                val request = error.sourceSignIn() ?: return@signIn null
                 if (sourceId == null || !webView.isAvailable) return@signIn null
+                val signIn = webViewFeature.resolveSignIn(sourceId, error) ?: return@signIn null
                 {
-                    signingIn = true
-                    val sourceName = graph.sourceManager.getDisplayInfo(sourceId).name
-                    navigator.push(webView.screen(request.url, sourceName, sourceId, headers = emptyMap()))
+                    startSignIn()
+                    navigator.push(webView.screen(signIn.page.url, signIn.sourceName, sourceId, headers = emptyMap()))
                 }
             },
         )

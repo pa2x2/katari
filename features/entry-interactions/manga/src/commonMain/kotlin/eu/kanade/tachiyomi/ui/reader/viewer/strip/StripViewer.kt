@@ -286,6 +286,8 @@ internal class StripViewer(
 
     internal fun requestTransitionChapterLoad(chapter: ReaderChapter) = controller.requestTransitionChapterLoad(chapter)
 
+    internal val signIn get() = controller.signIn
+
     internal val downloadManager get() = viewModel.downloadManager
 
     /** Whether the text features take a tap at ([x], [y]) in the window, as translate mode does. */

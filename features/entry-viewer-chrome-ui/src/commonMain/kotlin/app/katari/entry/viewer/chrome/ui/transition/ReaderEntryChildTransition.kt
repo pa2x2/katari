@@ -21,6 +21,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.Refresh
@@ -57,7 +58,8 @@ sealed interface ReaderEntryChildTransitionLoadState {
 
     data class Loading(val message: String) : ReaderEntryChildTransitionLoadState
 
-    data class Failed(val message: String) : ReaderEntryChildTransitionLoadState
+    /** [onSignIn] opens the sign-in page of a source that answers only once the person signs in. */
+    data class Failed(val message: String, val onSignIn: (() -> Unit)? = null) : ReaderEntryChildTransitionLoadState
 }
 
 enum class ReaderEntryChildTransitionDestinationSlot {
@@ -151,6 +153,9 @@ private fun DestinationLoadStatus(
             heading = stringResource(MR.strings.transition_chapter_failed),
             message = state.message,
             actions = listOfNotNull(
+                state.onSignIn?.let {
+                    ProblemAction(stringResource(MR.strings.action_sign_in), it, MaterialSymbols.Rounded.AccountCircle)
+                },
                 onRetry?.let {
                     ProblemAction(stringResource(MR.strings.action_retry), it, MaterialSymbols.Rounded.Refresh)
                 },

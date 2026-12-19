@@ -187,6 +187,7 @@ internal fun StripViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
                                 displayMode = bindings.chapterTransition.state.collectAsState().value.effectiveValue,
                                 placement = ChapterTransitionPlacement.WEBTOON,
                                 onRetry = ::requestTransitionChapterLoad,
+                                onSignIn = signIn,
                             )
                         }
                     }
