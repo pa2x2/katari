@@ -1,0 +1,23 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedViewModel.kt
+  s_88e521e6731faa::t_94172e840d2ee1 177,215,225-230,232,237,239,244-245,259,263,270-271,273-274,282,299,346,414
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/timeline/FeedTimelineUpdates.kt
+  s_88e521e6731faa::t_594a0faaad4204 10-16,21-22,24,28-29,33-37,40-43,45-54,56,60,70,72-75,78,81-83,85,87-112,149-150,164,171-173,177,180
+app-ui/src/commonTest/kotlin/eu/kanade/tachiyomi/ui/browse/feed/timeline/FeedTimelineUpdatesTest.kt
+  s_88e521e6731faa::t_175bc1c94f5ccb 24,30-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b74b604d191bbeeee2c1c1cf099f91f40b5353ad",
+  "prompts": {},
+  "sessions": {
+    "s_88e521e6731faa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a41f6aa-3269-40e5-bf18-41786f4f4e83",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
