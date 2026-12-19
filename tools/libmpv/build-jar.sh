@@ -373,7 +373,7 @@ pkg_config_file fontconfig "fontconfig from the system" "$(fork_version fontconf
 libass=$(unpack_fork "libass-$(fork_version libass).tar.xz")
 configure_install "$libass" --enable-asm --enable-fontconfig --enable-libunibreak
 
-libplacebo=$(extract "$fork/upstream/libplacebo-v$(fork_version libplacebo).tar.gz")
+libplacebo=$(unpack_fork "libplacebo-v$(fork_version libplacebo).tar.gz" libplacebo)
 meson_install "$libplacebo" -Dvulkan=disabled -Dopengl=enabled -Dgl-proc-addr=disabled \
     -D{d3d11,glslang,shaderc,lcms,libdovi,unwind,xxhash}=disabled -D{demos,tests,bench,fuzz}=false
 # libplacebo is partly C++: whatever links it needs zig's C++ runtime, which goes into the library statically.
