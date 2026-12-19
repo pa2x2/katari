@@ -125,8 +125,22 @@ changelog, and hands each app's and the server's changelog to its own skill.
    - `core/common/`: the published supporting library; consider only changes affecting
      extension consumers.
 2. New SDK must already be tagged and released. Use its tag to determine a version.
-3. Update `sources/entry-source-api/CHANGELOG.md` for that SDK version.
-4. When Katari stops loading extensions built with the previous SDK, or extensions built with this one can't load in
+3. Build an extension against the released tag the way a developer would, before writing its notes. In a throwaway
+   project under `~/.cache`, never in the repository, copy the Gradle files and manifest from the Project setup page,
+   `website/src/pages/developers/project.astro`, filling in the plugin versions it reads from `gradle/libs.versions.toml`
+   and the new tag as the SDK. Use the Gradle wrapper and JDK the page names, add one `EntrySourceFactory` returning no
+   sources, and run `./gradlew assembleRelease --console=plain --warning-mode=all`. Release, not debug: the release
+   build's lint resolves every runtime dependency the SDK's published metadata names, which a debug build never does.
+   - The build must pass without warnings. `Could not resolve` means the SDK names a dependency only Katari's own build
+     can download, such as one from the GitHub-release repositories in `settings.gradle.kts`. `incompatible version of
+     Kotlin` means the SDK is built with a newer Kotlin than the page's build uses. Either one is fixed in Katari, by a
+     patch release of the SDK or a corrected page, before the notes are written.
+   - When this release changes the build an extension needs (the Android Gradle Plugin, Kotlin, Gradle or JDK version
+     the page names), also build the newest tag of every older SDK release Katari still loads with the same files, since
+     their developers move to that build too. One that fails needs a patch release as well. Say the new requirement
+     under the version's `Changed` heading, with the versions.
+4. Update `sources/entry-source-api/CHANGELOG.md` for that SDK version.
+5. When Katari stops loading extensions built with the previous SDK, or extensions built with this one can't load in
    the previous Katari, the release needs an upgrade guide on the website. Hand that to the `website-update` skill, and
    put one quoted line under the version's heading that links the guide by its full address on the site:
 
