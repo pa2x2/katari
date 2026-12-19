@@ -292,7 +292,7 @@
     <string name="chapter_settings_updated">Oppdaterte standard kapittelinnstillinger</string>
     <string name="confirm_set_chapter_settings">Er du sikker på at du vil lagre disse innstillingene som standard?</string>
     <string name="action_search_settings">Søkeinnstillinger</string>
-    <string name="notification_chapters_multiple">Kapitler %1$s</string>
+    <string name="chapters_numbered">Kapitler %1$s</string>
     <string name="also_set_chapter_settings_for_library">Anvend også for allle oppføringer i biblioteket</string>
     <string name="action_global_search_query">Søk etter \"%1$s\" globalt</string>
     <string name="licenses">Friprog-lisenser</string>

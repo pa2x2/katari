@@ -19,13 +19,18 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.takeWhile
 import tachiyomi.core.common.util.lang.launchIO
 import kotlin.time.Duration.Companion.seconds
 
-/** Finds a store listing that provides a missing source and installs it, from a sheet it opens and closes. */
+/**
+ * Finds a store listing that provides a missing source and installs it: an entry's from a sheet it opens and closes, a
+ * feed's from its row in Manage feeds.
+ */
 @AssistedInject
 class MissingSourceViewModel(
     @Assisted private val sourceId: Long,
@@ -45,11 +50,25 @@ class MissingSourceViewModel(
 
     /** `null` when no added store lists it, or none that this app can install from. */
     val listing: StateFlow<Extension.Available?> = extensions.listingsBySource
+        // Only the library's missing sources read the stores' lists otherwise, and a feed's source may be in none
+        .onStart { viewModelScope.launchIO { extensions.fetchListingsOnce() } }
         .map { listings -> listings[sourceId]?.takeIf { compatibility.cantInstall(it) == null } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
-    private val _installStep = MutableStateFlow<InstallStep>(InstallStep.Idle)
-    val installStep: StateFlow<InstallStep> = _installStep.asStateFlow()
+    private val ownStep = MutableStateFlow<InstallStep>(InstallStep.Idle)
+
+    /**
+     * The step of the listed extension's install wherever in the app it started, as for another source of the same
+     * extension; once none is under way, how this model's last one ended.
+     */
+    val installStep: StateFlow<InstallStep> = combine(listing, extensions.installSteps, ownStep) {
+            listing,
+            steps,
+            own,
+        ->
+        listing?.let { steps[it.pkgName] } ?: own
+    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), InstallStep.Idle)
 
     /** False where extensions can't be installed; entries then don't offer their missing-source sheet. */
     val isOffered: Boolean
@@ -67,12 +86,12 @@ class MissingSourceViewModel(
         viewModelScope.launchIO {
             extensions.install(listing)
                 .takeWhile {
-                    _installStep.value = it
+                    ownStep.value = it
                     !it.isCompleted()
                 }
                 .collect {}
             // Once installed the source is no longer missing, which leaves nothing for the sheet to offer
-            if (_installStep.value == InstallStep.Installed) dismissSheet()
+            if (ownStep.value == InstallStep.Installed) dismissSheet()
         }
     }
 }

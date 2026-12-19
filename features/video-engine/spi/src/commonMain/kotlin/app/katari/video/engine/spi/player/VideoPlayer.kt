@@ -111,10 +111,10 @@ interface VideoPlayer {
     fun placePicture(scale: Double, offsetX: Double, offsetY: Double)
 
     /**
-     * Where [VideoPlayerCapabilities.pictureShaders], runs the user shader [files] over the picture from now on, in
-     * order; empty runs none.
+     * Where [VideoPlayerCapabilities.pictureShaders], runs the user [shaders] over the picture from now on, in order;
+     * empty runs none.
      */
-    fun setPictureShaders(files: List<String>)
+    fun setPictureShaders(shaders: List<PictureShader>)
 
     companion object {
         const val NO_VOLUME_BOOST_PERCENT = 100

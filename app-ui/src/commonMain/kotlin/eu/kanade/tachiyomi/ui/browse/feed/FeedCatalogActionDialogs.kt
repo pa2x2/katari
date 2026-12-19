@@ -38,7 +38,8 @@ internal fun Screen.FeedCatalogActionDialogs(
                 onDismissRequest = onDismissRequest,
             )
         }
-        // Drawn by the feed cell it was opened from (see FeedsTab), so the menu anchors there.
+        // Drawn where it was opened from, the feed cell or the immersive view's library button (see FeedsTab), so the
+        // menu anchors there.
         is CatalogViewModel.Dialog.LibraryActionChooser -> Unit
         CatalogViewModel.Dialog.CheckingDuplicates -> DuplicateDetectionLoadingDialog()
         is CatalogViewModel.Dialog.RemoveEntry -> {

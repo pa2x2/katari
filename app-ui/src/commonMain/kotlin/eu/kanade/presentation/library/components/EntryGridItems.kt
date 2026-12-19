@@ -33,7 +33,7 @@ import tachiyomi.domain.entry.model.EntryCover as EntryCoverModel
 private const val COVER_TITLE_SCRIM_FRACTION = 0.33f
 
 /**
- * Layout of grid list item with title overlaying the cover.
+ * Layout of grid list item with title overlaying the cover, and [subtitle], such as a feed release's chapter, under it.
  * Accepts null [title] for a cover-only view.
  */
 @Composable
@@ -44,6 +44,7 @@ fun EntryCompactGridItem(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     title: String? = null,
+    subtitle: String? = null,
     coverType: EntryCover = EntryCover.Book,
     coverContentScale: ContentScale = ContentScale.Crop,
     onClickContinueReading: (() -> Unit)? = null,
@@ -86,6 +87,7 @@ fun EntryCompactGridItem(
                 if (title != null) {
                     CoverTextOverlay(
                         title = title,
+                        subtitle = subtitle,
                         trailingAction = coverTrailingAction(
                             selectionMode = selectionMode,
                             isSelected = isSelected,
@@ -120,6 +122,7 @@ fun EntryCompactGridItem(
 @Composable
 private fun BoxScope.CoverTextOverlay(
     title: String,
+    subtitle: String?,
     trailingAction: (@Composable (Modifier) -> Unit)? = null,
 ) {
     MediaScrim(
@@ -134,14 +137,14 @@ private fun BoxScope.CoverTextOverlay(
         modifier = Modifier.align(Alignment.BottomStart),
         verticalAlignment = Alignment.Bottom,
     ) {
-        GridItemTitle(
+        Column(
             modifier = Modifier
                 .weight(1f)
                 .padding(KatariTheme.spacing.s),
-            title = title,
-            tone = ContentTone.OnMedia,
-            minLines = 1,
-        )
+        ) {
+            GridItemTitle(title = title, tone = ContentTone.OnMedia, minLines = 1)
+            if (subtitle != null) GridItemSubtitle(subtitle, tone = ContentTone.OnMedia)
+        }
         trailingAction?.invoke(
             Modifier.padding(
                 end = KatariTheme.spacing.s,
@@ -163,6 +166,7 @@ fun EntryComfortableGridItem(
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
     titleMaxLines: Int = 2,
+    subtitle: String? = null,
     coverType: EntryCover = EntryCover.Book,
     coverContentScale: ContentScale = ContentScale.Crop,
     coverAlpha: Float = 1f,
@@ -223,6 +227,9 @@ fun EntryComfortableGridItem(
                 minLines = 2,
                 maxLines = titleMaxLines,
             )
+            if (subtitle != null) {
+                GridItemSubtitle(subtitle, modifier = Modifier.padding(horizontal = KatariTheme.spacing.xxs))
+            }
         }
     }
 }
@@ -254,6 +261,18 @@ private fun EntryGridCover(
             )
         }
     }
+}
+
+@Composable
+private fun GridItemSubtitle(subtitle: String, modifier: Modifier = Modifier, tone: ContentTone = ContentTone.Inherit) {
+    Text(
+        modifier = modifier,
+        text = subtitle,
+        role = TextRole.Supporting,
+        tone = tone,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable

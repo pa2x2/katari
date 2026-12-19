@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.yearMonth
@@ -161,11 +161,11 @@ class UpcomingViewModel(
 
                 val beforeDate = before?.entry
                     ?.expectedNextUpdate
-                    ?.toLocalDateTime(TimeZone.currentSystemDefault())
+                    ?.toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                     ?.date
                 val afterDate = after?.entry
                     ?.expectedNextUpdate
-                    ?.toLocalDateTime(TimeZone.currentSystemDefault())
+                    ?.toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                     ?.date
 
                 if (beforeDate != afterDate && afterDate != null) {
@@ -247,7 +247,7 @@ class UpcomingViewModel(
     data class State(
         val profileId: Long? = null,
         val selectedYearMonth: YearMonth = Clock.System.now()
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
             .date
             .yearMonth,
         val isLoading: Boolean = true,

@@ -15,6 +15,7 @@ import app.katari.entry.interactions.anime.stream.playableCandidates
 import app.katari.entry.interactions.anime.stream.rankStreams
 import app.katari.entry.interactions.anime.stream.resolveDeferredStream
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
+import app.katari.entry.interactions.runtime.usage.waitingOnSource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.PlaybackDescriptor
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
@@ -116,8 +117,10 @@ internal class ResolveVideoStream(
             "ResolveVideoStream: start entryId=$entryId episodeId=$chapterId source=${ownerEntry.source}"
         }
         val media = runCatchingCancellable {
-            withTimeoutOrNull(streamFetchTimeoutMs.milliseconds) {
-                source.getMedia(sourceEpisode, requestedSelection)
+            waitingOnSource {
+                withTimeoutOrNull(streamFetchTimeoutMs.milliseconds) {
+                    source.getMedia(sourceEpisode, requestedSelection)
+                }
             } ?: return Result.Error(Reason.StreamFetchTimeout)
         }.getOrElse {
             logcat(LogPriority.DEBUG, it) {
@@ -184,7 +187,7 @@ internal class ResolveVideoStream(
         val selection = result.playbackData.selection
         val resolve: suspend (VideoStream) -> VideoStream = { stream ->
             val source = videoSourceManager.get(result.ownerEntry.source) ?: throw SourceMissingException()
-            resolveDeferredStream(source, sourceEpisode, stream, streamFetchTimeoutMs)
+            waitingOnSource { resolveDeferredStream(source, sourceEpisode, stream, streamFetchTimeoutMs) }
         }
         val stream = firstPlayableStream(result.rankedStreams, explicitPick) { candidate ->
             val linked = when {
@@ -197,7 +200,7 @@ internal class ResolveVideoStream(
                 )
                 else -> resolve(candidate)
             }
-            streamTypeProbe.typed(linked)
+            waitingOnSource { streamTypeProbe.typed(linked) }
         }.getOrElse { cause ->
             val reason = when (cause) {
                 is SourceMissingException -> Reason.SourceNotFound
@@ -228,8 +231,10 @@ internal class ResolveVideoStream(
         val preferredKey = pickPreferredSourceQuality(playbackData.sourceQualities, preferredHeight)
         if (preferredKey == null || preferredKey == playbackData.selection.sourceQualityKey) return playbackData
         val media = runCatchingCancellable {
-            withTimeoutOrNull(streamFetchTimeoutMs.milliseconds) {
-                source.getMedia(sourceEpisode, requestedSelection.copy(sourceQualityKey = preferredKey))
+            waitingOnSource {
+                withTimeoutOrNull(streamFetchTimeoutMs.milliseconds) {
+                    source.getMedia(sourceEpisode, requestedSelection.copy(sourceQualityKey = preferredKey))
+                }
             }
         }.getOrNull()
         return (media as? EntryMedia.Playback)?.descriptor?.takeIf { it.streams.isNotEmpty() } ?: playbackData

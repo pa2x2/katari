@@ -35,6 +35,13 @@ class EntryChildWebViewActions(
         }
     }
 
+    /**
+     * Opens a source's sign-in page in the web view; null where the app has none, as a browser's sign-in doesn't reach
+     * the app.
+     */
+    val signInOpener: ((EntrySignInPage) -> Unit)? =
+        openWebView?.let { open -> { signIn -> open(signIn.page.url, signIn.sourceName, signIn.page.sourceId) } }
+
     /** Opens the page in the web view, or in the browser where the app has none. Throws as [perform] does. */
     fun openPage(context: PlatformContext, resolution: EntryChildWebViewResolution.Available, title: String?) {
         val action = if (openWebView != null) {

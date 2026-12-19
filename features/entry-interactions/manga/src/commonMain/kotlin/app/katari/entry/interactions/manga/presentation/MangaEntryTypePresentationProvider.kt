@@ -67,7 +67,7 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
             childGeneric = MR.plurals.notification_chapters_generic,
             childSingle = MR.strings.display_mode_chapter,
             childSingleAndMore = MR.strings.notification_chapters_single_and_more,
-            childMultiple = MR.strings.notification_chapters_multiple,
+            childMultiple = MR.strings.chapters_numbered,
             childMultipleAndMore = MR.plurals.notification_chapters_multiple_and_more,
             viewChildrenLabel = MR.strings.action_view_chapters,
             numberPolicy = EntryNotificationChildNumberPolicy.RECOGNIZED_ONLY,

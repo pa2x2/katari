@@ -54,9 +54,12 @@ internal fun rememberWatchedPlayer(
         }
         val player = videoEngine.createPlayer(
             stream = current.stream,
-            role = VideoPlayerRole.Watched(seekStepMs = seekStepSeconds * 1000L),
+            role = VideoPlayerRole.Watched(
+                seekStepMs = seekStepSeconds * 1000L,
+                requests = viewModel.streamRequests,
+            ),
         )
-        host.playback.track(player, activePlaybackClock)
+        host.playback.track(player, current.chapterId, activePlaybackClock)
         WatchedPlayerEvents(
             player = player,
             activePlaybackClock = activePlaybackClock,

@@ -21,6 +21,7 @@ internal actual fun homeTabPainter(tab: HomeScreenTabs, selected: Boolean): Pain
         HomeScreenTabs.History -> MaterialSymbols.Rounded.Schedule
         HomeScreenTabs.Browse -> MaterialSymbols.Rounded.Explore
         HomeScreenTabs.More -> MaterialSymbols.Rounded.MoreVert
+        HomeScreenTabs.Feeds,
         HomeScreenTabs.Profiles,
         HomeScreenTabs.Translator,
         HomeScreenTabs.Statistics,

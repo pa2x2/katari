@@ -12,6 +12,7 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.createViewModel
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.ListingFeedPages
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -103,20 +104,18 @@ class ChronologicalFeedViewModelTest {
 
             try {
                 advanceUntilIdle()
-                viewModel.refresh()
-                advanceUntilIdle()
 
                 val firstBatch = (1L..10L).map { FeedItemRef(it, EntryType.MANGA) }
-                pagingSource.loadKeys.size shouldBe FeedViewModel.CATCH_UP_PAGE_LIMIT
+                pagingSource.loadKeys.size shouldBe ListingFeedPages.CATCH_UP_PAGE_LIMIT
                 viewModel.state.value.itemRefs shouldBe firstBatch + oldRef
                 viewModel.state.value.gaps shouldBe listOf(SourceFeedGap(firstBatch.last(), nextPageKey = 10L))
-                viewModel.state.value.newItemsAvailableCount shouldBe 10
+                viewModel.state.value.newItemCount shouldBe 10
                 browseFeedService.timelineSnapshot(FEED_ID).gaps shouldBe viewModel.state.value.gaps
 
                 viewModel.loadGap(viewModel.state.value.gaps.single())
                 advanceUntilIdle()
 
-                pagingSource.loadKeys.size shouldBe FeedViewModel.CATCH_UP_PAGE_LIMIT * 2
+                pagingSource.loadKeys.size shouldBe ListingFeedPages.CATCH_UP_PAGE_LIMIT * 2
                 viewModel.state.value.itemRefs shouldBe (1L..20L).map { FeedItemRef(it, EntryType.MANGA) } + oldRef
                 viewModel.state.value.gaps.single().nextPageKey shouldBe 20L
             } finally {
@@ -146,8 +145,6 @@ class ChronologicalFeedViewModelTest {
         )
 
         try {
-            advanceUntilIdle()
-            viewModel.refresh()
             advanceUntilIdle()
 
             viewModel.state.value.itemRefs shouldBe listOf(1L, 2L, 100L).map { FeedItemRef(it, EntryType.MANGA) }
@@ -182,8 +179,6 @@ class ChronologicalFeedViewModelTest {
         )
 
         try {
-            advanceUntilIdle()
-            viewModel.refresh()
             advanceUntilIdle()
 
             val loadedRefs = listOf(1L, 2L).map { FeedItemRef(it, EntryType.MANGA) }

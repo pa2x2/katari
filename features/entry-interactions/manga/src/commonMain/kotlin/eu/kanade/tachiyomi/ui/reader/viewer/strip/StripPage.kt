@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntSize
+import app.katari.core.image.animation.animationVisibility
+import app.katari.core.image.animation.rememberAnimationVisibility
 import app.katari.core.image.progressive.rememberProgressivePreview
 import app.katari.entry.interactions.manga.reader.image.animation.AnimatedPageImage
 import app.katari.entry.interactions.manga.reader.image.layout.PageBitmap
@@ -27,6 +29,7 @@ import app.katari.presentation.kit.progress.CombinedCircularProgressIndicator
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageContent
 import eu.kanade.tachiyomi.ui.reader.viewer.page.PageProblem
+import eu.kanade.tachiyomi.ui.reader.viewer.page.openShown
 import eu.kanade.tachiyomi.ui.reader.viewer.page.rememberReaderPageContent
 import kotlin.math.roundToInt
 
@@ -50,12 +53,19 @@ internal fun StripPage(
         viewer.preparation.claim(page)
         onDispose { viewer.preparation.unclaim(page) }
     }
-    val contentState = rememberReaderPageContent(page, settingsKey, viewer::pageRequest, viewer::onPageShown)
+    val contentState = rememberReaderPageContent(
+        page = page,
+        settingsKey = settingsKey,
+        request = viewer::pageRequest,
+        onShown = viewer::onPageShown,
+        open = { opened, request -> viewer.preparation.takeOpened(opened, request) ?: openShown(opened, request) },
+    )
     val textSurface = viewer.textSurfaces.rememberSurface(page)
     val content = contentState.content
 
     val progressive by page.progressiveImageState.collectAsState(null)
-    val preview = rememberProgressivePreview(progressive)
+    val animationVisibility = rememberAnimationVisibility()
+    val preview = rememberProgressivePreview(progressive, animationVisibility)
     val shown = content as? PageContent.Shown
     LaunchedEffect(shown) { if (shown != null) page.releaseProgressivePreviewAfterFinalImageReady() }
     val previewImage = preview.image?.takeIf { shown == null || preview.keepsAnimation }
@@ -83,7 +93,7 @@ internal fun StripPage(
     }
 
     val density = LocalDensity.current
-    Box(modifier.height(with(density) { height.toDp() })) {
+    Box(modifier.height(with(density) { height.toDp() }).animationVisibility(animationVisibility)) {
         when {
             previewImage != null && previewSize != null && previewLayout != null ->
                 PageBitmap(previewImage, previewSize, previewLayout, Modifier.fillMaxSize())
@@ -95,6 +105,7 @@ internal fun StripPage(
                         width = width,
                         onFailed = contentState::fail,
                         enhancer = shown.enhancer,
+                        decodeUrgency = { viewer.decodeUrgency(page) },
                         modifier = Modifier.fillMaxSize(),
                         prepared = { filters ->
                             viewer.preparation.take(page, shown.cropBorders, shown.layout, width, filters)
@@ -114,6 +125,7 @@ internal fun StripPage(
                     image = image,
                     layout = shown.layout,
                     displayProfile = DisplayProfile.bytes,
+                    visibility = animationVisibility,
                     onFailed = contentState::fail,
                     modifier = Modifier.fillMaxSize(),
                 )

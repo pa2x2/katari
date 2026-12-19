@@ -8,6 +8,10 @@ internal val ImmersivePageRequest = PageRequest(
     cropBorders = false,
     automaticBackground = false,
     backgroundBesidePage = false,
+    readsEdges = false,
     layout = { _, _ -> PageImageLayout.Whole },
+    // Opening reads no pixels without crop, background or edges
+    fittedScale = { _, _ -> null },
+    decodeUrgency = { 0 },
     enhancer = { null },
 )

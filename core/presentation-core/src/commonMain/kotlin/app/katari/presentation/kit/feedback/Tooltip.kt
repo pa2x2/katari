@@ -11,6 +11,7 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.TooltipScope
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,6 +28,9 @@ import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import app.katari.presentation.kit.shortcut.ShortcutKeyCaps
+import app.katari.presentation.kit.surface.OnContainerFill
+import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.surface.colors
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
@@ -44,7 +48,7 @@ fun Tooltip(
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
-            PlainTooltip {
+            TooltipFill {
                 if (keys.isNullOrEmpty()) {
                     Text(text)
                 } else {
@@ -94,7 +98,7 @@ fun BoxScope.PointerTooltip(text: String?, position: Offset) {
             Box(modifier = Modifier.offset { position.round() }) {
                 TooltipBox(
                     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
-                    tooltip = { PlainTooltip { Text(text) } },
+                    tooltip = { TooltipFill { Text(text) } },
                     state = state,
                     focusable = false,
                     enableUserInput = false,
@@ -103,6 +107,15 @@ fun BoxScope.PointerTooltip(text: String?, position: Offset) {
                 }
             }
         }
+    }
+}
+
+/** A tooltip's frame, on the inverse fill, so kit components inside, such as key caps, take its colours. */
+@Composable
+private fun TooltipScope.TooltipFill(content: @Composable () -> Unit) {
+    val (fill, contentColor) = SurfaceContainer.Inverse.colors(KatariTheme.colors)
+    PlainTooltip(containerColor = fill, contentColor = contentColor) {
+        OnContainerFill(SurfaceContainer.Inverse, content)
     }
 }
 

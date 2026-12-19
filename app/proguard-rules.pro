@@ -37,6 +37,9 @@
 -dontwarn androidx.window.extensions.**
 -dontwarn androidx.window.sidecar.**
 
+# Only kotlinx-datetime's TimeZone.toString() uses it, and Android has no such class: never print a TimeZone.
+-dontwarn java.time.zone.ZoneRulesProvider
+
 -keepclassmembers class * implements java.io.Serializable {
     java.lang.Object writeReplace();
     java.lang.Object readResolve();

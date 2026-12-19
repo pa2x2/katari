@@ -60,7 +60,6 @@ internal class AnimeImmersiveRenderer(
         active: Boolean,
         controlsVisible: Boolean,
         controlsBottomInset: Dp,
-        onToggleControls: () -> Unit,
         onPagingBlockedChange: (Boolean) -> Unit,
         place: EntryImmersivePlaceTracker,
         onMediaWidthChange: (Dp?) -> Unit,
@@ -205,7 +204,6 @@ internal class AnimeImmersiveRenderer(
             subtitles = subtitles,
             subtitleAppearance = subtitleAppearance,
             metadata = metadata,
-            onToggleControls = onToggleControls,
             onPlaybackSnapshotChange = { playbackSnapshot = it },
             onPlayIntentChange = { playIntent = it },
             onMutedChange = {

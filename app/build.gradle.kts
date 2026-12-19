@@ -13,7 +13,6 @@ import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.ApplicationVariant
 import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.FilterConfiguration
-import com.posthog.android.PostHogGenerateMapIdTask
 import org.gradle.api.tasks.testing.Test
 import java.io.FileInputStream
 import java.util.Properties
@@ -33,20 +32,6 @@ plugins {
 // Uploads the R8 mapping of every minified variant it assembles, which PostHog needs to deobfuscate the crash reports
 if (Config.includeTelemetry) {
     apply(plugin = libs.plugins.posthog.android.get().pluginId)
-
-    // The plugin looks for the mapping among R8's outputs by the name mapping.txt, which R8 no longer writes since AGP 9:
-    // a later task does. The map id it derives, which ties a crash report to its mapping, would hash nothing and be
-    // the same for every release. It is derived from the mapping the variant publishes instead, set as the task starts
-    // because the plugin sets its own source after the project is evaluated.
-    androidComponents.onVariants { variant ->
-        if (!variant.isMinifyEnabled) return@onVariants
-        val mapping = variant.artifacts.get(SingleArtifact.OBFUSCATION_MAPPING_FILE)
-        val taskName = "postHogGenerateMapIdTask${variant.name.replaceFirstChar { it.uppercase() }}"
-        tasks.withType<PostHogGenerateMapIdTask>().matching { it.name == taskName }.configureEach {
-            dependsOn(mapping)
-            doFirst { proguardMappingFiles.setFrom(mapping) }
-        }
-    }
 }
 
 val keystorePropertiesFile = layout.settingsDirectory.file("keystore.properties").asFile
@@ -60,8 +45,8 @@ android {
     defaultConfig {
         applicationId = "app.katari"
 
-        versionCode = 125
-        versionName = "3.13.1"
+        versionCode = 126
+        versionName = "3.14.0"
 
         buildConfigField("String", "MPV_ADDON_RELEASES_URL", "\"\"")
     }

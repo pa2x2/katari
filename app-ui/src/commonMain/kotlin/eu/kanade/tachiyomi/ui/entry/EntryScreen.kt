@@ -25,6 +25,7 @@ import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.entry.interactions.navigation.EntryOpenOptions
 import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.entry.interactions.source.EntryWebViewResolution
+import app.katari.entry.interactions.source.rememberSourceSignInReturn
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.sourcemigration.config.MigrationConfigScreen
@@ -316,8 +317,10 @@ class EntryScreen(
             }
         }
 
+        val startSignIn = rememberSourceSignInReturn { viewModel.sourceRefresh.fetchAll() }
         LaunchedEffect(viewModel.sourceRefresh) {
             viewModel.sourceRefresh.webViewOpenings.collect {
+                if (it.signsIn) startSignIn()
                 openEntryInWebView(navigator, webViewDestination, it.entry, it.webView)
             }
         }

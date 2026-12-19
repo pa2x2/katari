@@ -1,5 +1,6 @@
 package eu.kanade.domain.source.service
 
+import eu.kanade.domain.source.feed.FeedItemKey
 import eu.kanade.domain.source.feed.FeedStateRepository
 import eu.kanade.domain.source.feed.SourceFeedState
 import eu.kanade.domain.source.model.FeedItemRef
@@ -8,12 +9,15 @@ import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedContentMode
 import eu.kanade.domain.source.model.SourceFeedNewItems
 import eu.kanade.domain.source.model.SourceFeedPreset
+import eu.kanade.domain.source.model.SourceFeedSummary
 import eu.kanade.domain.source.model.SourceFeedTimeline
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.UUID
 
 private val presetMutationLock = Mutex()
 
@@ -78,18 +82,19 @@ class BrowseFeedService(
         presetMutationLock.withLock {
             val existingPresets = preferences.savedFeedPresets.get()
             val previousPreset = existingPresets.firstOrNull { it.id == preset.id }
+            // Cleared before the preset changes: a feed shown with the new preset starts loading at once, and a clear
+            // after it would wipe the first page it loaded
+            if (previousPreset != null && previousPreset.feedBehaviorChanged(preset)) {
+                preferences.savedFeeds.get()
+                    .filter { it.presetId == preset.id }
+                    .forEach { clearTimeline(it.id) }
+            }
             preferences.savedFeedPresets.set(
                 existingPresets
                     .filterNot { it.id == preset.id }
                     .plus(preset)
                     .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }),
             )
-
-            if (previousPreset != null && previousPreset.feedBehaviorChanged(preset)) {
-                preferences.savedFeeds.get()
-                    .filter { it.presetId == preset.id }
-                    .forEach { clearTimeline(it.id) }
-            }
         }
     }
 
@@ -105,13 +110,35 @@ class BrowseFeedService(
         }
     }
 
-    suspend fun createFeed(feed: SourceFeed) {
-        preferences.savedFeeds.set(
-            preferences.savedFeeds.get()
-                .filterNot { it.id == feed.id }
-                .plus(feed),
+    /**
+     * Adds a feed of [presetId], or turns on the one there is, and shows it; returns the feed's id. A feed added while
+     * [sourceOffersFeeds] needn't say that its source offers feeds of its own.
+     */
+    suspend fun addFeed(
+        sourceId: Long,
+        presetId: String,
+        contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse,
+        sourceOffersFeeds: Boolean = false,
+    ): String {
+        val feeds = preferences.savedFeeds.get()
+        val existing = feeds.firstOrNull {
+            it.contentMode == contentMode && it.sourceId == sourceId && it.presetId == presetId
+        }
+        if (existing != null) {
+            updateFeed(existing.copy(enabled = true))
+            return existing.id
+        }
+        val feed = SourceFeed(
+            id = UUID.randomUUID().toString(),
+            contentMode = contentMode,
+            sourceId = sourceId,
+            presetId = presetId,
+            enabled = true,
+            sourceFeedsNoted = sourceOffersFeeds,
         )
-        if (feed.enabled) selectFeed(feed.id)
+        preferences.savedFeeds.set(feeds + feed)
+        selectFeed(feed.id)
+        return feed.id
     }
 
     suspend fun updateFeed(feed: SourceFeed) {
@@ -171,6 +198,19 @@ class BrowseFeedService(
         return preferences.feedTimeline(feedId).changes()
     }
 
+    fun summaries(feedIds: List<String>): Flow<Map<String, SourceFeedSummary>> {
+        if (feedIds.isEmpty()) return flowOf(emptyMap())
+        val summaries = feedIds.map { id ->
+            combine(timeline(id), feedState(id)) { timeline, state ->
+                id to SourceFeedSummary(
+                    refreshedAt = timeline.refreshedAt,
+                    newItemCount = timeline.copy(newItems = state.newItems).newItemCount(),
+                )
+            }
+        }
+        return combine(summaries) { it.toMap() }.distinctUntilChanged()
+    }
+
     fun timelineSnapshot(feedId: String): SourceFeedTimeline {
         return preferences.feedTimeline(feedId).get()
     }
@@ -208,6 +248,10 @@ class BrowseFeedService(
         feedStates.savePosition(profileId(), feedId, item, index, scrollOffset)
     }
 
+    suspend fun markPositionMissed(feedId: String, key: FeedItemKey) {
+        feedStates.markPositionMissed(profileId(), feedId, key)
+    }
+
     private fun sourceOf(feedId: String): Long? = preferences.savedFeeds.get().firstOrNull { it.id == feedId }?.sourceId
 
     @IgnorableReturnValue
@@ -236,5 +280,6 @@ private fun SourceFeedPreset.feedBehaviorChanged(other: SourceFeedPreset): Boole
         listingMode != other.listingMode ||
         chronological != other.chronological ||
         query != other.query ||
-        filters != other.filters
+        filters != other.filters ||
+        sourceFeedId != other.sourceFeedId
 }

@@ -1,5 +1,60 @@
 # Desktop Changelog
 
+## [1.11.0] - 2026-12-19
+
+### Added
+
+- **Feeds:** Sources can offer feeds of their own, such as new chapters or the series you follow.
+- **Feeds:** Feeds of new chapters show each release with its chapter and time.
+- **Feeds:** *Add as feed…* turns a source's current search into a feed.
+- **Feeds:** Each feed can have its filters edited and hide entries already in your library on its own.
+- **Feeds:** Wide windows list your feeds in the sidebar.
+- **Feeds:** The feed list counts each feed's new items.
+- **Feeds:** The feed list shows when each feed last updated.
+- **Feeds:** *Open in WebView* is offered when more items fail to load.
+- **App:** Sources can ask you to sign in.
+
+### Changed
+
+- **Feeds:** Feeds is its own tab instead of part of Browse.
+- **Feeds:** *Filtered feed…* adds a feed instead of only saving a preset.
+- **Feeds:** Chronological feeds check for new items when opened.
+- **Feeds:** Feeds whose source is turned off, not installed or no longer offers them are kept instead of deleted.
+- **Immersive view:** Clicking a clip pauses it.
+- **Entry page:** *Related entries* moved from the ⋮ menu to the buttons under the details.
+- **Merged entries:** All titles in a merged entry share the main title's viewer settings.
+
+### Improved
+
+- **Feeds:** Moving to where you were on another device can be undone.
+- **Feeds:** *Add feed* marks the feeds you already have.
+- **Feeds:** *Manage feeds* can turn on or install a feed's missing source.
+- **Feeds:** *Undo* after removing a feed stays after *Manage feeds* closes.
+- **Immersive view:** Titles without chapters show their cover instead of an empty page.
+- **Immersive view:** Load failures and the end of the feed show on the last page.
+- **Immersive view:** The library button offers categories and merging.
+- **Immersive view:** Refreshing keeps your place.
+- **Translation:** A language pair that can't be translated can be changed from the message.
+- **Comic reader:** The *Book* page turn carries the background with pages whose edges match it.
+
+### Performance
+
+- **Comic reader:** Pages open sooner with *Crop borders* or the *Auto* background.
+
+### Fixed
+
+- **Comic reader:** Animated pages play only while on screen.
+- **Feeds:** Refreshing no longer loses new items below a series the source moved back to the top.
+- **Feeds:** A newly added feed shows at once.
+- **Feeds:** A place from another device that can't be found is no longer searched for on every open.
+- **Comic reader:** GIF pages open.
+- **Comic reader:** Animated pages play at their proper speed.
+- **Book reader:** Chapters downloaded by older versions keep their source's language.
+- **Video player:** The next episode no longer opens at the previous episode's position in certain cases.
+- **Library:** *Shuffle again* and sort changes return to the top.
+- **App:** Messages no longer run off the edge of medium-width windows.
+- **App:** Shortcut keys in tooltips match the tooltip's colours.
+
 ## [1.10.0] - 2026-12-16
 
 ### Added
@@ -896,7 +951,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.10.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.11.0...HEAD
+[1.11.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.11.0
 [1.10.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.10.0
 [1.9.2]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.2
 [1.9.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.1

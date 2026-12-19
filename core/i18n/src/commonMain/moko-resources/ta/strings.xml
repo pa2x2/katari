@@ -530,7 +530,7 @@
     <string name="hour_short">%d.எச்</string>
     <string name="minute_short">%d.எம்</string>
     <string name="seconds_short">%d.எச்</string>
-    <string name="notification_chapters_multiple">அத்தியாயங்கள் %1$s</string>
+    <string name="chapters_numbered">அத்தியாயங்கள் %1$s</string>
     <string name="notification_cover_update_failed">அட்டையைப் புதுப்பிக்கத் தவறிவிட்டது</string>
     <string name="notification_first_add_to_library">இதைச் செய்வதற்கு முன் உங்கள் நூலகத்தில் உள்ளீட்டைச் சேர்க்கவும்</string>
     <string name="file_picker_error">கோப்பு பிக்கர் பயன்பாடு எதுவும் கிடைக்கவில்லை</string>

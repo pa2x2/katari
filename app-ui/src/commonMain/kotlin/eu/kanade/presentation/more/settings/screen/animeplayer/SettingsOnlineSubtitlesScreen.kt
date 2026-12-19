@@ -191,7 +191,7 @@ private fun SignInDialog(service: SubtitleService, onDismissRequest: () -> Unit)
     }
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(MR.strings.subtitle_search_sign_in_title, service.name),
+        title = stringResource(MR.strings.sign_in_to, service.name),
         confirm = DialogAction(
             label = stringResource(MR.strings.action_sign_in),
             onClick = { signIn.signIn(username.text.toString().trim(), password.text.toString()) },

@@ -7,11 +7,6 @@ internal interface AnimeClipInputTarget {
     /** Whether the clip is the feed's current one, which alone takes keys. */
     val active: Boolean
 
-    /** Whether a seek's feedback still shows, so a tap goes on seeking as the double tap before it did. */
-    val seekFeedbackShown: Boolean
-
-    fun toggleControls()
-
     fun togglePlayback()
 
     /** Plays the clip, from the start once it ended, or pauses it. */
@@ -27,7 +22,7 @@ internal interface AnimeClipInputTarget {
     /** Changes the player's volume by [percent], unmuting the feed, where it has one (`AnimeClipPlatform.playerVolume`). */
     fun stepVolume(percent: Int)
 
-    /** Seeks [stepSeconds] in [direction], with the seek feedback, and hides the controls. */
+    /** Seeks [stepSeconds] in [direction], with the seek feedback. */
     fun seek(direction: VideoPlayerSeekDirection, stepSeconds: Int)
 
     /** Plays at 2× while [boosted]. */

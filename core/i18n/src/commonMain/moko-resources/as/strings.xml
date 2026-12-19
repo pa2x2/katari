@@ -516,7 +516,7 @@
     <string name="minute_short">%dমি</string>
     <string name="seconds_short">%dছে</string>
     <string name="notification_updating_progress">পুথিভঁৰাল আপডেট কৰি আছে… (%s)</string>
-    <string name="notification_chapters_multiple">অধ্যায়সমূহ %1$s</string>
+    <string name="chapters_numbered">অধ্যায়সমূহ %1$s</string>
     <string name="notification_cover_update_failed">কভাৰ আপডেট কৰিবলৈ বিফল</string>
     <string name="notification_first_add_to_library">এইটো কৰাৰ আগতে অনুগ্ৰহ কৰি প্ৰৱিষ্টিটো আপোনাৰ পুথিভঁৰাললৈ যোগ কৰক</string>
     <string name="file_picker_error">কোনো ফাইল পিকাৰ এপ পোৱা নগ\'ল</string>

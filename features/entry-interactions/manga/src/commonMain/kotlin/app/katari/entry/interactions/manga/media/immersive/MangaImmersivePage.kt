@@ -19,6 +19,8 @@ import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
+import app.katari.core.image.animation.animationVisibility
+import app.katari.core.image.animation.rememberAnimationVisibility
 import app.katari.core.image.progressive.rememberProgressivePreview
 import app.katari.entry.interactions.manga.reader.image.animation.AnimatedPageImage
 import app.katari.entry.interactions.manga.reader.image.layout.PageBitmap
@@ -30,6 +32,7 @@ import app.katari.entry.interactions.manga.reader.image.tiles.TiledPageImage
 import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadOverlay
 import app.katari.entry.viewer.chrome.ui.loading.ReaderMediaLoadState
 import app.katari.entry.viewer.chrome.ui.loading.nextTitleSkip
+import app.katari.presentation.kit.pager.PageLeafSides
 import app.katari.presentation.kit.pointer.touchpadScroll
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.gesture.detectReaderTaps
@@ -51,14 +54,13 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * One page of a chapter in the immersive feed, drawn as the paged reader draws its pages: loading with its progress
  * and its progressive preview, then fitted to the screen and zoomable by pinch, double tap or click, quick zoom and
- * Ctrl with the wheel, or why it failed with a retry. A tap or click shows or hides the feed's controls. While the page
+ * Ctrl with the wheel, or why it failed with a retry. While the page
  * is zoomed, [onZoomedChange] is told, so the feed holds its paging and the wheel and drags move the page instead.
  * [onDisplayedSize] is told the page's size once it is known, so a chapter of long strips can be shown as one.
  */
 @Composable
 internal fun MangaImmersivePage(
     page: ReaderPage,
-    onToggleControls: () -> Unit,
     onZoomedChange: (Boolean) -> Unit,
     onDisplayedSize: (IntSize) -> Unit,
     onNextTitle: (() -> Unit)?,
@@ -71,7 +73,8 @@ internal fun MangaImmersivePage(
     val content = contentState.content
 
     val progressive by page.progressiveImageState.collectAsState(null)
-    val preview = rememberProgressivePreview(progressive)
+    val animationVisibility = rememberAnimationVisibility()
+    val preview = rememberProgressivePreview(progressive, animationVisibility)
     val shown = content as? PageContent.Shown
     LaunchedEffect(shown) { if (shown != null) page.releaseProgressivePreviewAfterFinalImageReady() }
     val previewImage = preview.image?.takeIf { shown == null || preview.keepsAnimation }
@@ -95,10 +98,10 @@ internal fun MangaImmersivePage(
     LaunchedEffect(zoom) { snapshotFlow { zoom.isZoomed }.distinctUntilChanged().collect { latestOnZoomedChange(it) } }
 
     val scope = rememberCoroutineScope()
-    val latestOnToggleControls by rememberUpdatedState(onToggleControls)
     Box(
         modifier = modifier
             .onSizeChanged { slotSize = it }
+            .animationVisibility(animationVisibility)
             .pointerInput(zoom) {
                 awaitPointerEventScope {
                     while (true) {
@@ -117,7 +120,7 @@ internal fun MangaImmersivePage(
             .pagerPageGestures(zoom, scope, onZoomed = {})
             .pointerInput(zoom) {
                 detectReaderTaps(
-                    onTap = { latestOnToggleControls() },
+                    onTap = {},
                     onDoubleTap = { position -> scope.launch { zoom.toggleZoom(position, DOUBLE_TAP_ZOOM_MILLIS) } },
                     onLongPress = {},
                     onSecondaryClick = {},
@@ -127,8 +130,10 @@ internal fun MangaImmersivePage(
     ) {
         when {
             previewImage != null && previewSize != null && zoom.isLaidOut ->
-                ZoomedBox(zoom, paper = null) { PageBitmap(previewImage, previewSize, PageImageLayout.Whole) }
-            shown != null && zoom.isLaidOut -> ZoomedBox(zoom, paper = null) {
+                ZoomedBox(zoom, paper = null, seamless = PageLeafSides.None) {
+                    PageBitmap(previewImage, previewSize, PageImageLayout.Whole)
+                }
+            shown != null && zoom.isLaidOut -> ZoomedBox(zoom, paper = null, seamless = PageLeafSides.None) {
                 when (val image = shown.image) {
                     is PageImage.Still -> TiledPageImage(
                         image = image,
@@ -136,11 +141,14 @@ internal fun MangaImmersivePage(
                         view = { zoom.tileView() },
                         onFailed = contentState::fail,
                         enhancer = shown.enhancer,
+                        // The feed composes only the pages on screen
+                        decodeUrgency = { 0 },
                     )
                     is PageImage.Animated -> AnimatedPageImage(
                         image = image,
                         layout = shown.layout,
                         displayProfile = DisplayProfile.bytes,
+                        visibility = animationVisibility,
                         onFailed = contentState::fail,
                     )
                 }
@@ -155,7 +163,6 @@ internal fun MangaImmersivePage(
             },
             // The feed shows the title behind a page until the page shows
             showBackground = false,
-            onBackgroundClick = onToggleControls,
             onRetry = { page.chapter.pageLoader?.retryPage(page) },
             skip = nextTitleSkip(onNextTitle),
             modifier = Modifier.fillMaxSize(),

@@ -12,6 +12,9 @@ import eu.kanade.tachiyomi.source.entry.EntryFilterTextInput
 import eu.kanade.tachiyomi.source.entry.EntryPageResult
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeed
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeedPage
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeedPageRequest
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.domain.source.model.EntrySourceDescription
 
@@ -56,6 +59,10 @@ internal interface EntryCatalogueProviderHost {
         page: Int,
         listing: EntryCatalogueListing,
     ): EntryPageResult<SEntry>
+
+    suspend fun feeds(sourceId: Long): List<EntryFeed>
+
+    suspend fun feedPage(sourceId: Long, request: EntryFeedPageRequest): EntryFeedPage
 }
 
 internal data class EntryCatalogueHostSource(

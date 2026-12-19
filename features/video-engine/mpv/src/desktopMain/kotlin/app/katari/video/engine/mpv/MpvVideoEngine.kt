@@ -5,10 +5,12 @@ import app.katari.video.engine.mpv.player.MpvPlayer
 import app.katari.video.engine.mpv.quality.MpvBandwidthMeter
 import app.katari.video.engine.spi.VideoEngine
 import app.katari.video.engine.spi.VideoPlayerRole
+import app.katari.video.engine.spi.client
 import app.katari.video.engine.spi.loading.VideoRequestHeaders
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.VideoStream
+import java.io.File
 
 /**
  * The desktop's one engine: the shared mpv player on the libmpv the app carries ([DesktopMpvPlatform]), drawing
@@ -19,17 +21,18 @@ import eu.kanade.tachiyomi.source.entry.VideoStream
 class MpvVideoEngine(
     private val networkHelper: NetworkHelper,
     private val hardwareDecoding: () -> Boolean,
+    shaderCache: File,
 ) : VideoEngine {
     override val name: String = "mpv"
 
-    private val platform = DesktopMpvPlatform()
+    private val platform = DesktopMpvPlatform(shaderCache)
     private val bandwidthMeter = MpvBandwidthMeter()
     private val feedBandwidthMeter = MpvBandwidthMeter()
 
     override fun createPlayer(stream: VideoStream, role: VideoPlayerRole): VideoPlayer {
         return MpvPlayer(
             platform = platform,
-            client = networkHelper.client,
+            client = role.client(networkHelper.client),
             stream = stream,
             headers = VideoRequestHeaders(stream, networkHelper::defaultUserAgentProvider),
             role = role,

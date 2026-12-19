@@ -115,7 +115,7 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
             .fillMaxSize()
             .onGloballyPositioned {
                 placements.root = it
-                landscape = it.size.width > it.size.height
+                pagerSize = it.size
             }
             .hidesTapZones(tapZones)
             .pagerWheel(viewer) { pageAt(it) }
@@ -227,6 +227,7 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
                     displayMode = settings.bindings.chapterTransition.state.collectAsState().value.effectiveValue,
                     placement = ChapterTransitionPlacement.PAGER,
                     onRetry = ::requestTransitionChapterLoad,
+                    onSignIn = signIn,
                 )
             }
             // A transition carries the number of the page it borders in the chapter being read

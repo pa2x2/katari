@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.library
 
-import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryUpdateNotificationVocabulary
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.formatChapterNumber
@@ -9,12 +8,7 @@ internal fun EntryUpdateNotificationVocabulary.describeLibraryUpdate(
     children: List<EntryChapter>,
 ): EntryLibraryUpdateNotificationText {
     val displayableNumbers = children.asSequence()
-        .filter { child ->
-            when (numberPolicy) {
-                EntryNotificationChildNumberPolicy.RECOGNIZED_ONLY -> child.isRecognizedNumber
-                EntryNotificationChildNumberPolicy.NON_NEGATIVE -> child.chapterNumber >= 0.0
-            }
-        }
+        .filter(numberPolicy::admits)
         .sortedBy(EntryChapter::chapterNumber)
         .map { child -> formatChapterNumber(child.chapterNumber) }
         .distinct()

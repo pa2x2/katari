@@ -25,7 +25,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import app.katari.presentation.kit.theme.TextRole
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.toJavaYearMonth
 import kotlinx.datetime.toLocalDateTime
@@ -100,7 +100,7 @@ private fun getTitleText(monthYear: YearMonth): String {
 private fun CalenderHeaderPreview() {
     KatariPreviewTheme {
         CalenderHeader(
-            yearMonth = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date.yearMonth,
+            yearMonth = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.yearMonth,
             onNextClick = {},
             onPreviousClick = {},
         )

@@ -3,16 +3,24 @@ package eu.kanade.tachiyomi.ui.reader.viewer.strip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import app.katari.entry.interactions.manga.reader.image.filter.LocalPageFilters
 import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
+import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
+import app.katari.entry.interactions.manga.reader.image.render.BYTES_PER_PIXEL
 import app.katari.entry.interactions.manga.reader.image.render.RenderedPage
 import app.katari.entry.interactions.manga.reader.image.render.decodeAtWidth
 import app.katari.entry.interactions.manga.reader.image.source.PageImage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderViewerItem
 import eu.kanade.tachiyomi.ui.reader.viewer.key
+import eu.kanade.tachiyomi.ui.reader.viewer.page.PageContent
+import eu.kanade.tachiyomi.ui.reader.viewer.page.PageRequest
+import eu.kanade.tachiyomi.ui.reader.viewer.page.openShown
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -24,40 +32,66 @@ import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 
 /**
- * Decodes the pages the long strip is about to reach while the reader is still on the ones before, so they show at
- * once when they scroll in. The strip composes only the pages a short distance off screen, and a tall page, many
- * screens long, takes about half a second to decode on a mid-range phone, longer than a fling takes to cover that
- * distance; so the pages decoded here are counted in pages rather than distance: the [PAGES_AHEAD] slots past those on
- * screen in the direction the reader moves.
+ * Opens and decodes the pages the long strip is about to reach while the reader is still on the ones before, so they
+ * show at once when they scroll in. The strip composes only the pages a short distance off screen, and a tall page,
+ * many screens long, takes about half a second to decode on a mid-range phone, longer than a fling takes to cover that
+ * distance; so the pages prepared here reach [AHEAD_SCREENS] screens past those on screen in the direction the reader
+ * moves, whatever their size, as long as their pixels stay within [AHEAD_BYTES]. A page's size is known only once it
+ * opens, so the pages past one not opened yet wait until it is.
  *
- * A page composed later takes its strips from here ([take]), waiting for them if they are still being decoded, instead
- * of decoding them a second time; a page composed first is [claim]ed, so it isn't decoded here as well. Strips no page
- * took are freed once their page is neither on screen nor ahead. Used on the main thread only.
+ * A page composed later takes the image opened here ([takeOpened]) and its strips ([take]), waiting for them if they
+ * are still being opened or decoded, instead of doing either a second time; a page composed first is [claim]ed, so it
+ * isn't prepared here as well. What no page took is freed once its page is neither on screen nor ahead. Used on the
+ * main thread only.
  */
 internal class StripPagePreparation {
-    private val prepared = mutableMapOf<ReaderPage, Deferred<PreparedStrips?>>()
+    private val prepared = mutableMapOf<ReaderPage, PreparedPage>()
     private val claimed = mutableSetOf<ReaderPage>()
 
-    /** Starts decoding each of [ahead] in [scope] with [decode], and frees what was prepared for pages not [kept]. */
+    /** How many pages were opened here, which tells what is ahead again now that their sizes are known. */
+    var openedPages by mutableIntStateOf(0)
+        private set
+
+    /**
+     * Starts preparing each of [ahead] in [scope], opening it with [open] and decoding its strips with [render], and
+     * frees what was prepared for pages not [kept].
+     */
     fun update(
         scope: CoroutineScope,
         ahead: List<ReaderPage>,
         kept: Set<ReaderPage>,
-        decode: suspend (ReaderPage) -> PreparedStrips?,
+        open: suspend (ReaderPage) -> PageContent.Shown?,
+        render: suspend (ReaderPage, PageContent.Shown) -> PreparedStrips?,
     ) {
         prepared.keys.filter { it !in kept }.forEach { prepared.remove(it)?.discard() }
         for (page in ahead) {
-            if (page !in prepared && page !in claimed) prepared[page] = scope.async { decode(page) }
+            if (page !in prepared && page !in claimed) {
+                prepared[page] = PreparedPage(scope, page, { open(it)?.also { openedPages++ } }, render)
+            }
         }
     }
 
-    /** Marks [page] as composed, which decodes its own strips unless it [take]s them from here. */
+    /** Marks [page] as composed, which opens and decodes it itself unless it takes what was prepared here. */
     fun claim(page: ReaderPage) {
         claimed += page
     }
 
     fun unclaim(page: ReaderPage) {
         claimed -= page
+    }
+
+    /**
+     * The image of [page] opened here as [request] asks, which the caller then owns and closes, or null when there is
+     * none and the caller opens the page itself.
+     */
+    suspend fun takeOpened(page: ReaderPage, request: PageRequest): PageContent.Shown? {
+        val preparing = prepared[page] ?: return null
+        val content = preparing.handOver() ?: return null
+        if (content.cropBorders == request.cropBorders && content.layout == request.layout(page, content.image.size)) {
+            return content
+        }
+        content.image.close()
+        return null
     }
 
     /**
@@ -73,23 +107,68 @@ internal class StripPagePreparation {
     ): RenderedPage? {
         val preparing = prepared.remove(page) ?: return null
         val strips = try {
-            preparing.await()
+            preparing.strips.await()
         } catch (e: CancellationException) {
             // Either the caller left, which frees what is being decoded, or the preparation stopped and the caller
             // decodes the page itself
             preparing.discard()
             currentCoroutineContext().ensureActive()
             return null
-        } ?: return null
+        }
+        preparing.closeUntaken()
+        if (strips == null) return null
         if (strips.request == PreparedRequest(cropBorders, layout, width, filters)) return strips.page
         strips.page.release()
         return null
     }
 
-    /** Frees every strip prepared, as when the settings that open pages change or the strip leaves. */
+    /** Frees everything prepared, as when the settings that open pages change or the strip leaves. */
     fun clear() {
         prepared.values.forEach { it.discard() }
         prepared.clear()
+    }
+}
+
+/**
+ * A page being opened with [open], then decoded with [render], in [scope]. Its image is the preparation's to close
+ * until it is handed over to the page composed for it.
+ */
+private class PreparedPage(
+    scope: CoroutineScope,
+    page: ReaderPage,
+    open: suspend (ReaderPage) -> PageContent.Shown?,
+    render: suspend (ReaderPage, PageContent.Shown) -> PreparedStrips?,
+) {
+    private val opened = scope.async { open(page) }
+    val strips = scope.async { opened.await()?.let { render(page, it) } }
+    private var handedOver = false
+    private var discarded = false
+
+    /** The opened page, which the caller owns from now on; null when it couldn't be opened or was handed over. */
+    suspend fun handOver(): PageContent.Shown? {
+        if (handedOver) return null
+        val content = try {
+            opened.await()
+        } catch (e: CancellationException) {
+            // The preparation stopped, so the caller opens the page itself, unless it left
+            currentCoroutineContext().ensureActive()
+            return null
+        }
+        if (content == null || discarded) return null
+        handedOver = true
+        return content
+    }
+
+    /** Closes the image opened here unless the page composed for it took it. */
+    fun closeUntaken() {
+        if (!handedOver) opened.discard { it.image.close() }
+    }
+
+    /** Frees the strips and closes the image, unless it was handed over, whether done yet or not. */
+    fun discard() {
+        discarded = true
+        strips.discard { it.page.release() }
+        closeUntaken()
     }
 }
 
@@ -104,13 +183,14 @@ internal data class PreparedRequest(
     val filters: PageFilters,
 )
 
-// A decode cancelled partway frees what it decoded itself
-private fun Deferred<PreparedStrips?>.discard() {
-    if (isCompleted && !isCancelled) getCompleted()?.page?.release() else cancel()
+// What is still being made is freed once made, since a native decode or open runs to its end
+private fun <T : Any> Deferred<T?>.discard(free: (T) -> Unit) {
+    cancel()
+    invokeOnCompletion { cause -> if (cause == null) getCompleted()?.let(free) }
 }
 
 /**
- * Keeps [StripViewer.preparation] decoding the pages ahead of those on screen, for pages [width] screen pixels wide
+ * Keeps [StripViewer.preparation] preparing the pages ahead of those on screen, for pages [width] screen pixels wide
  * through the [LocalPageFilters], starting over when the settings that open pages change.
  */
 @Composable
@@ -122,11 +202,21 @@ internal fun StripViewer.PrepareUpcomingPages(width: Int) {
         if (width <= 0) return@LaunchedEffect
         val scope = this
         val direction = StripDirection()
-        snapshotFlow { shownSlots() }.distinctUntilChanged().collect { shown ->
+        snapshotFlow { shownSlots() to preparation.openedPages }.distinctUntilChanged().collect { (shown) ->
             if (shown == null) return@collect
             val backward = direction.follow(shown)
-            val upcoming = shown.upcomingPages(backward)
-            preparation.update(scope, upcoming.ahead, upcoming.kept) { prepareStrips(it, width, filters) }
+            val upcoming = upcomingPages(shown, backward, width, settingsKey)
+            preparation.update(
+                scope = scope,
+                ahead = upcoming.ahead,
+                kept = upcoming.kept,
+                open = { page ->
+                    openPrepared(page)?.also {
+                        pageSizes[ReaderViewerItem.Page(page).key, settingsKey] = it.layout.displayedSize(it.image.size)
+                    }
+                },
+                render = { page, content -> renderPrepared(page, content, width, filters) },
+            )
         }
     }
 }
@@ -170,32 +260,64 @@ private class StripDirection {
     }
 }
 
-/** The pages to decode ahead, nearest first, and those whose prepared strips are kept: the ones on screen and ahead. */
+/** The pages to prepare ahead, nearest first, and those whose preparation is kept: the ones on screen and ahead. */
 private data class UpcomingPages(val ahead: List<ReaderPage>, val kept: Set<ReaderPage>)
 
-private fun ShownSlots.upcomingPages(backward: Boolean): UpcomingPages {
-    val ahead = if (backward) first - 1 downTo first - PAGES_AHEAD else last + 1..last + PAGES_AHEAD
-    fun pageAt(index: Int) = (items.getOrNull(index) as? ReaderViewerItem.Page)?.page
-    val aheadPages = ahead.mapNotNull(::pageAt)
-    return UpcomingPages(aheadPages, (first..last).mapNotNullTo(aheadPages.toMutableSet(), ::pageAt))
+/**
+ * The pages past [shown] toward the start when [backward], else toward the end, [width] screen pixels wide: at least
+ * one, then as many as reach [AHEAD_SCREENS] screens while their pixels stay within [AHEAD_BYTES]. A page's size is
+ * known under [settingsKey] once it opened; the pages stop at the first one not opened yet, which may be a page many
+ * screens tall, and go on once it opens.
+ */
+private fun StripViewer.upcomingPages(
+    shown: ShownSlots,
+    backward: Boolean,
+    width: Int,
+    settingsKey: Any,
+): UpcomingPages {
+    val screen = listState.layoutInfo.viewportSize.height.toLong()
+    val step = if (backward) -1 else 1
+    val ahead = mutableListOf<ReaderPage>()
+    var covered = 0L
+    var bytes = 0L
+    var index = if (backward) shown.first - 1 else shown.last + 1
+    while (index in shown.items.indices && (ahead.isEmpty() || covered < AHEAD_SCREENS * screen)) {
+        val item = shown.items[index]
+        index += step
+        if (item !is ReaderViewerItem.Page) continue
+        val size = pageSizes[item.key, settingsKey]
+        if (size == null) {
+            ahead += item.page
+            break
+        }
+        val height = width.toLong() * size.height / size.width
+        val pageBytes = width * height * BYTES_PER_PIXEL
+        if (ahead.isNotEmpty() && bytes + pageBytes > AHEAD_BYTES) break
+        ahead += item.page
+        covered += height
+        bytes += pageBytes
+    }
+    val onScreen = (shown.first..shown.last).mapNotNull { (shown.items[it] as? ReaderViewerItem.Page)?.page }
+    return UpcomingPages(ahead, ahead.toSet() + onScreen)
 }
 
-/**
- * Opens [page] as the strip opens the pages it composes, and decodes its strips [width] screen pixels wide through
- * [filters].
- */
-private suspend fun StripViewer.prepareStrips(page: ReaderPage, width: Int, filters: PageFilters): PreparedStrips? {
-    val request = pageRequest()
+/** Opens [page] as the strip opens the pages it composes once its chapter's loader has it, or null when it can't. */
+private suspend fun StripViewer.openPrepared(page: ReaderPage): PageContent.Shown? {
+    if (!page.loadOffScreen()) return null
+    return openShown(page, pageRequest()) as? PageContent.Shown
+}
+
+/** Decodes the strips of [page], opened as [content], [width] screen pixels wide through [filters]. */
+private suspend fun StripViewer.renderPrepared(
+    page: ReaderPage,
+    content: PageContent.Shown,
+    width: Int,
+    filters: PageFilters,
+): PreparedStrips? {
+    val image = content.image as? PageImage.Still ?: return null
     return try {
-        val image = openOffScreenPage(page, request.cropBorders) ?: return null
-        try {
-            if (image !is PageImage.Still) return null
-            val layout = request.layout(page, image.size)
-            image.decodeAtWidth(layout, width, filters)?.let {
-                PreparedStrips(PreparedRequest(request.cropBorders, layout, width, filters), it)
-            }
-        } finally {
-            image.close()
+        image.decodeAtWidth(content.layout, width, filters, decodeUrgency = { decodeUrgency(page) })?.let {
+            PreparedStrips(PreparedRequest(content.cropBorders, content.layout, width, filters), it)
         }
     } catch (e: Throwable) {
         if (e is CancellationException) throw e
@@ -204,5 +326,8 @@ private suspend fun StripViewer.prepareStrips(page: ReaderPage, width: Int, filt
     }
 }
 
-// Two, so the page after a short one is ready too when it is a tall one
-private const val PAGES_AHEAD = 2
+// A few screens give a page's decode time to finish while a fling covers them
+private const val AHEAD_SCREENS = 3
+
+// About the pixels of the largest page decoded whole, so a strip of very tall pages prepares only the next one
+private const val AHEAD_BYTES = 128L * 1024 * 1024

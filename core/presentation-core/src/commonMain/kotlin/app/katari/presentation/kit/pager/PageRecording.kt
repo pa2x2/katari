@@ -26,15 +26,17 @@ import androidx.compose.ui.node.requireLayoutCoordinates
  * around it stays where it is. A page that marks nothing turns whole; with two pages side by side, each marks its own.
  * The leaf is laid on [paper], filling the page's box as a background does, where the page draws nothing and on its
  * back, such as the colour a comic reader picks from the page's own margins; null lays it on the paper the pages are
- * read on.
+ * read on. A leaf whose every side with background beside it is [seamless] there turns whole too, still on [paper], as
+ * nothing would show where the leaf ends.
  */
-fun Modifier.pageLeaf(paper: Brush? = null): Modifier = this then PageLeafElement(joins = false, paper)
+fun Modifier.pageLeaf(paper: Brush? = null, seamless: PageLeafSides = PageLeafSides.None): Modifier =
+    this then PageLeafElement(joins = false, paper, seamless)
 
 /**
  * Marks a part of a [BookPager] page drawn near its [pageLeaf], such as a comic page's number under its picture, that
  * turns with the leaf while it overlaps it and stays with the background otherwise, so a turn never cuts it in two.
  */
-fun Modifier.joinsPageLeaf(): Modifier = this then PageLeafElement(joins = true, paper = null)
+fun Modifier.joinsPageLeaf(): Modifier = this then PageLeafElement(joins = true, paper = null, PageLeafSides.None)
 
 /**
  * A page a [BookPager] records for its leaves to show: what it draws, where it lies, and the parts it marks with
@@ -55,7 +57,7 @@ internal class PageRecording {
             val bounds = joiningBounds.fold(page.localBoundingBoxOf(leaf.requireLayoutCoordinates())) { bounds, part ->
                 if (bounds.overlaps(part)) bounds.including(part) else bounds
             }
-            MarkedLeaf(bounds, leaf.paper)
+            MarkedLeaf(bounds, leaf.paper, leaf.seamless)
         }
     }
 }
@@ -104,20 +106,32 @@ private val LocalPageRecording = staticCompositionLocalOf<PageRecording?> { null
 
 /**
  * A part of a page marked with [pageLeaf]: where it lies in the page with the parts that join it there, cut to the page,
- * and the paper it is laid on.
+ * the paper it is laid on and the sides of it that run on into the background beside them.
  */
-internal class MarkedLeaf(val bounds: Rect, val paper: Brush?)
+internal class MarkedLeaf(val bounds: Rect, val paper: Brush?, private val seamless: PageLeafSides) {
+    /** Whether the leaf runs on into the background along every side where [half] shows some, so it turns as all of it. */
+    fun runsOnAcross(half: Rect): Boolean =
+        (seamless.left || bounds.left <= half.left + FILLED_SIDE_SLACK) &&
+            (seamless.top || bounds.top <= half.top + FILLED_SIDE_SLACK) &&
+            (seamless.right || bounds.right >= half.right - FILLED_SIDE_SLACK) &&
+            (seamless.bottom || bounds.bottom >= half.bottom - FILLED_SIDE_SLACK)
+}
 
-private data class PageLeafElement(val joins: Boolean, val paper: Brush?) : ModifierNodeElement<PageLeafNode>() {
-    override fun create() = PageLeafNode(joins, paper)
+// A picture fitted to its page is laid out in whole pixels, so it can fall short of a side it fills by up to one
+private const val FILLED_SIDE_SLACK = 1f
+
+private data class PageLeafElement(val joins: Boolean, val paper: Brush?, val seamless: PageLeafSides) :
+    ModifierNodeElement<PageLeafNode>() {
+    override fun create() = PageLeafNode(joins, paper, seamless)
 
     override fun update(node: PageLeafNode) {
         node.joins = joins
         node.paper = paper
+        node.seamless = seamless
     }
 }
 
-internal class PageLeafNode(var joins: Boolean, var paper: Brush?) :
+internal class PageLeafNode(var joins: Boolean, var paper: Brush?, var seamless: PageLeafSides) :
     Modifier.Node(),
     CompositionLocalConsumerModifierNode {
     private var page: PageRecording? = null

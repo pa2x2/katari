@@ -42,7 +42,9 @@ object MangaMediaBindings {
     ): MangaImmersiveChapters = MangaImmersiveChapters(
         entryProgressRepository = entryProgressRepository,
         loadPageSession = { context, entry, chapter -> pageSessionLoader.value.load(context, entry, chapter) },
-        bindKeepScreenOn = { entryId -> viewerSettingBinder.bind(readerSettings.display.keepScreenOn, entryId) },
+        bindKeepScreenOn = { entryId ->
+            viewerSettingBinder.initializeEntry(entryId).bind(readerSettings.display.keepScreenOn)
+        },
         screenIdleInhibitor = screenIdleInhibitor,
     )
 

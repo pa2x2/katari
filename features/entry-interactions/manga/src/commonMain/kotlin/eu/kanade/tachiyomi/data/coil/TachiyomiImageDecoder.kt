@@ -19,7 +19,7 @@ internal class TachiyomiImageDecoder(private val resources: ImageSource, private
 
     override suspend fun decode(): DecodeResult {
         val decoder = resources.sourceOrNull()?.use {
-            ImageRegionDecoder.open(it.inputStream(), options.cropBorders, DisplayProfile.bytes)
+            ImageRegionDecoder.open(it.inputStream(), DisplayProfile.bytes)
         }
 
         check(decoder != null && decoder.width > 0 && decoder.height > 0) { "Failed to initialize decoder" }

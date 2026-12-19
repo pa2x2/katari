@@ -9,6 +9,8 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
@@ -28,11 +30,12 @@ import kotlin.time.Instant
 @Execution(ExecutionMode.CONCURRENT)
 class FetchIntervalTest {
 
-    private val testTime = LocalDateTime.parse("2020-01-01T00:00:00")
     private val testTimeZone = TimeZone.UTC
+    private val testInstant = LocalDateTime.parse("2020-01-01T00:00:00")
+        .toInstant(testTimeZone, TransitionHandler.USE_OFFSET_BEFORE)
     private val chapter = EntryChapter.create().copy(
-        dateFetch = testTime.toInstant(testTimeZone).toEpochMilliseconds(),
-        dateUpload = testTime.toInstant(testTimeZone).toEpochMilliseconds(),
+        dateFetch = testInstant.toEpochMilliseconds(),
+        dateUpload = testInstant.toEpochMilliseconds(),
     )
 
     @Test
@@ -68,7 +71,7 @@ class FetchIntervalTest {
 
     @Test
     fun `window includes the final millisecond before its upper local day`() {
-        val timeZone = TimeZone.of("America/New_York")
+        val timeZone = TimeZoneContext.System.get("America/New_York")
 
         val window = FetchInterval(mockk()).getWindow(LocalDate(2020, 3, 8), timeZone)
 
@@ -78,7 +81,7 @@ class FetchIntervalTest {
 
     @Test
     fun `next update remains at local start of day across daylight saving time`() = runTest {
-        val timeZone = TimeZone.of("America/New_York")
+        val timeZone = TimeZoneContext.System.get("America/New_York")
         val entry = Entry.create().copy(fetchInterval = -1)
 
         val updated = FetchInterval(mockk()).update(
@@ -308,7 +311,7 @@ class FetchIntervalTest {
     }
 
     private fun chapterWithTime(duration: Duration): EntryChapter {
-        val newTime = (testTime.toInstant(testTimeZone) + duration).toEpochMilliseconds()
+        val newTime = (testInstant + duration).toEpochMilliseconds()
         return chapter.copy(dateFetch = newTime, dateUpload = newTime)
     }
 }

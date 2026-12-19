@@ -5,7 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.CalendarDayCell
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -16,7 +16,7 @@ fun CalendarDay(
     onDayClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val today = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
+    val today = remember { Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date }
     CalendarDayCell(
         day = date.day.toString(),
         today = date == today,

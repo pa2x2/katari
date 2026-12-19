@@ -176,7 +176,7 @@
     <string name="pref_skip_read_chapters">Preskoči pročitana poglavlja</string>
     <string name="notification_first_add_to_library">Prije toga, dodajte stavku u biblioteku</string>
     <string name="notification_cover_update_failed">Neuspjelo aktualiziranje naslovnice</string>
-    <string name="notification_chapters_multiple">Poglavlja %1$s</string>
+    <string name="chapters_numbered">Poglavlja %1$s</string>
     <string name="action_copy">Kopiraj</string>
     <string name="migration_selection_prompt">Odaberi izvor iz kojeg se migrira</string>
     <string name="migration_dialog_what_to_include">Odaberi podatke koje želiš uključiti</string>

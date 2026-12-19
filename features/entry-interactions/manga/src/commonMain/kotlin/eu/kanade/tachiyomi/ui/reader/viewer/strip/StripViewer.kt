@@ -12,6 +12,8 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
+import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
+import app.katari.entry.interactions.manga.reader.image.strips.decodeUrgency
 import app.katari.entry.interactions.manga.reader.text.surface.MangaPageTextSurface
 import app.katari.entry.interactions.manga.reader.text.surface.ViewerTextSurfaces
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
@@ -74,6 +76,9 @@ internal class StripViewer(
 
     /** The strip's height on screen in pixels, which Content reports. */
     internal var viewportHeight = 0
+
+    /** The width pages show at in pixels, which Content reports; zero until it is laid out. */
+    internal var pageWidth = 0
 
     private var laidOut = false
     private var currentItem: ReaderViewerItem? = null
@@ -281,6 +286,8 @@ internal class StripViewer(
 
     internal fun requestTransitionChapterLoad(chapter: ReaderChapter) = controller.requestTransitionChapterLoad(chapter)
 
+    internal val signIn get() = controller.signIn
+
     internal val downloadManager get() = viewModel.downloadManager
 
     /** Whether the text features take a tap at ([x], [y]) in the window, as translate mode does. */
@@ -288,14 +295,25 @@ internal class StripViewer(
 
     internal fun onPageShown(page: ReaderPage) = controller.onPageShown(page)
 
+    /** How many slots [page] is from those on screen, which its decode's turn goes by. */
+    internal fun decodeUrgency(page: ReaderPage): Int =
+        listState.decodeUrgency(items.indexOfFirst { (it as? ReaderViewerItem.Page)?.page == page })
+
     internal fun pageRequest(): PageRequest = PageRequest(
         cropBorders = settings.cropBorders,
         // The strip reads what continues each page beside it itself, over the pages around it too (StripBackdrops)
         automaticBackground = false,
         backgroundBesidePage = false,
+        // Strip pages never turn as leaves
+        readsEdges = false,
         layout = { _, imageSize -> stripPageLayout(imageSize, settings.bindings) },
+        fittedScale = { _, imageSize -> fittedScale(imageSize) },
+        decodeUrgency = ::decodeUrgency,
         enhancer = viewModel.pageEnhancement::enhancer,
     )
+
+    private fun fittedScale(imageSize: IntSize): Float? =
+        pageWidth.takeIf { it > 0 }?.let { it.toFloat() / previewLayout(imageSize).displayedSize(imageSize).width }
 
     internal fun previewLayout(imageSize: IntSize): PageImageLayout = stripPageLayout(imageSize, settings.bindings)
 

@@ -6,6 +6,8 @@ import app.katari.entry.interactions.book.processor.BookReaderRequest
 import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.state.BookProgressIdentity
 import app.katari.entry.interactions.book.state.progressIdentity
+import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.source.EntryWebViewFeature
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import tachiyomi.domain.entry.model.Entry
@@ -54,7 +56,17 @@ internal sealed interface BookReaderPrepareResult {
     ) : BookReaderPrepareResult
 }
 
-internal data class SourceChapter(val owner: Entry, val chapter: EntryChapter, val sourceName: String)
+/** [cause] is what the source failed with. */
+internal data class SourceChapter(
+    val owner: Entry,
+    val chapter: EntryChapter,
+    val sourceName: String,
+    val cause: Throwable? = null,
+) {
+    /** The sign-in page the source asked for when it failed to give the chapter; null when it asked for none. */
+    fun signIn(webViewFeature: EntryWebViewFeature): EntrySignInPage? =
+        cause?.let { webViewFeature.resolveSignIn(owner.source, it) }
+}
 
 internal sealed interface BookReaderOpenResult {
     data class Success(val session: OpenedBookReaderSession) : BookReaderOpenResult

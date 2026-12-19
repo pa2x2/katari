@@ -1,0 +1,83 @@
+---
+import GuidePage from "../../../guide/GuidePage.astro";
+import Snippet from "../../../guide/Snippet.astro";
+import Task from "../../../guide/Task.astro";
+
+// This page moves extensions from one release to the next, so it names both versions itself rather than following the
+// newest SDK as the other extension pages do.
+
+const build = `
+  defaultConfig {
+-     versionCode = 15
+-     versionName = "5.0.3"
++     versionCode = 16
++     versionName = "5.1.0"
+  }
+
+  dependencies {
+-     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.0.0")
++     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.1.0")
+  }
+`;
+
+const signIn = `
+  if (response.request.url.encodedPath == "/login") {
+      response.close()
+-     throw IOException("Log in on the website in WebView")
++     throw SignInRequiredException("$baseUrl/login")
+  }
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="upgrade/5.1"
+  lead="SDK 5.1 adds feeds a source pages itself and a way to ask the user to sign in. Everything from 5.0 stays as it was, so an extension builds against 5.1 without code changes. Katari loads 5.1 extensions from Android app 3.14.0 and desktop app 1.11.0 on."
+>
+  <Task id="when" title="Decide when to move">
+    <p>
+      Katari 3.14.0 and desktop 1.11.0 load extensions built with 5.0 and 5.1 alike. Older Katari loads only 5.0 and hides an extension
+      built with 5.1 from its store list, so the people who haven't updated Katari don't get that release.
+    </p>
+    <p>
+      Move when you want <a href="/developers/feeds/">Feeds</a> or <a href="/developers/source/#sign-in">Signing in</a>. An extension
+      that uses neither can stay on 5.0.
+    </p>
+  </Task>
+
+  <Task id="build" title="Build against 5.1">
+    <p>
+      Move the SDK to <code>sdk-5.1.0</code> and start the release count over at <code>5.1.0</code>, as
+      <a href="/developers/project/#versions">Version numbers</a> describes.
+    </p>
+    <Snippet file="build.gradle.kts" lang="kotlin" code={build} diff />
+    <p>
+      In your store's index, set the extension's <code>extensionLib</code> to <code>"5.1"</code> along with its new version, as
+      <a href="/developers/store/#index">The index</a> describes.
+    </p>
+  </Task>
+
+  <Task id="compile-errors" title="Fix what no longer compiles">
+    <p>Nothing. 5.1 only adds to 5.0.</p>
+  </Task>
+
+  <Task id="new" title="Use what 5.1 adds">
+    <h3>Ask the user to sign in</h3>
+    <p>
+      A source that told the user to log in through an error message can throw <code>SignInRequiredException</code> instead. Katari
+      then offers <strong>Sign in</strong> wherever the error shows, opens the page in WebView and tries again once the user comes back.
+      More in <a href="/developers/source/#sign-in">Signing in</a>.
+    </p>
+    <Snippet lang="kotlin" code={signIn} diff />
+
+    <h3>Offer feeds of the source's own</h3>
+    <p>
+      A site with its own lists of new releases or follows can offer them through <code>EntryFeedSource</code>. Katari pages them by item,
+      so they stay complete however far the user scrolls. More in <a href="/developers/feeds/">Feeds</a>.
+    </p>
+  </Task>
+
+  <p>
+    The <a href="/developers/sdk-changelog/#5.1.0">SDK changelog</a> lists every change in 5.1.
+  </p>
+</GuidePage>

@@ -241,7 +241,7 @@
     <string name="information_webview_outdated">Bitte aktualisiere die WebView-App für eine bessere Kompatibilität</string>
     <string name="secure_screen_summary">Sicherer Bildschirm verbirgt App-Inhalte beim Wechseln von Apps und blockiert Screenshots</string>
     <string name="pref_category_display">Anzeige</string>
-    <string name="notification_chapters_multiple">Kapitel %1$s</string>
+    <string name="chapters_numbered">Kapitel %1$s</string>
     <string name="hide_notification_content">Benachrichtigungsinhalt verbergen</string>
     <string name="action_menu">Menü</string>
     <string name="action_newest">Neueste</string>

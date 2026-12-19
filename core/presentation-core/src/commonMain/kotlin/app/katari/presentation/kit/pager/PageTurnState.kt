@@ -296,12 +296,14 @@ internal class LeafLayout(
     val lift: Offset,
 ) {
     /**
-     * Where the leaf on [side] of the spine lies: the part of that side [marked] covers when its middle lies there, or
-     * else all of the paper on it, margins included. One page alone turns about the inner edge of the part it marks.
+     * Where the leaf on [side] of the spine lies: the part of that side [marked] covers when its middle lies there and
+     * it doesn't run on across the side, or else all of the paper on it, margins included. One page alone turns about
+     * the inner edge of the part it marks.
      */
     private fun space(side: Int, marked: MarkedLeaf?): LeafSpace {
         val half = half(side)
-        val leaf = marked?.bounds?.takeIf { half.contains(it.center) }?.intersect(half) ?: half
+        val leaf = marked?.takeUnless { it.runsOnAcross(half) }?.bounds?.takeIf { half.contains(it.center) }
+            ?.intersect(half) ?: half
         val leafSpine = when {
             spread -> spine
             side > 0 -> leaf.left

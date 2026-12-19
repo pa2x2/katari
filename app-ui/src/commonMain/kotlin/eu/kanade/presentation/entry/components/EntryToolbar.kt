@@ -14,7 +14,6 @@ import app.katari.icons.materialsymbols.rounded.Deselect
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.icons.materialsymbols.rounded.EditNote
-import app.katari.icons.materialsymbols.rounded.Explore
 import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.icons.materialsymbols.rounded.SelectAll
 import app.katari.icons.materialsymbols.rounded.Share
@@ -47,7 +46,6 @@ fun EntryToolbar(
     onClickManageMerge: (() -> Unit)?,
     onClickRefresh: () -> Unit,
     onClickMigrate: (() -> Unit)?,
-    onClickRelatedEntries: (() -> Unit)?,
     onClickEditNotes: () -> Unit,
     modifier: Modifier = Modifier,
     entryType: EntryType? = null,
@@ -171,16 +169,6 @@ fun EntryToolbar(
                                 onClick = onClickMigrate,
                                 icon = MaterialSymbols.Rounded.SwapHoriz,
                                 group = 2,
-                            ),
-                        )
-                    }
-                    if (onClickRelatedEntries != null) {
-                        add(
-                            AppBar.OverflowAction(
-                                title = stringResource(MR.strings.related_entries),
-                                onClick = onClickRelatedEntries,
-                                icon = MaterialSymbols.Rounded.Explore,
-                                group = 3,
                             ),
                         )
                     }

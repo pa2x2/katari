@@ -43,14 +43,16 @@ object FeedStateKind : SyncedKind<FeedStatePayload>("feed.state", 1, FeedStatePa
             Event.UPDATE,
             listOf("NEW.profile_id", "NEW.feed_id"),
             fields = listOf(
-                Field(3, "position_url", "position_type"),
+                Field(3, "position_url", "position_type", "position_key"),
                 Field(
                     4,
                     "new_from_url",
                     "new_from_type",
+                    "new_from_key",
                     "new_viewed",
                     "seen_through_url",
                     "seen_through_type",
+                    "seen_through_key",
                 ),
                 Field(5, "selected_at"),
             ),
@@ -78,16 +80,17 @@ object FeedStateKind : SyncedKind<FeedStatePayload>("feed.state", 1, FeedStatePa
                 feedId = row.feed_id,
                 position = stamps.field(
                     3,
-                    item(row.position_url, row.position_type)?.let { FeedPosition(it, row.position_index?.toInt()) },
+                    item(row.position_url, row.position_type, row.position_key)
+                        ?.let { FeedPosition(it, row.position_index?.toInt()) },
                     previous?.position,
                 ),
                 newItems = stamps.field(
                     4,
-                    item(row.new_from_url, row.new_from_type)?.let { newFrom ->
+                    item(row.new_from_url, row.new_from_type, row.new_from_key)?.let { newFrom ->
                         FeedNewItemsLine(
                             newFrom = newFrom,
                             viewed = row.new_viewed,
-                            seenThrough = item(row.seen_through_url, row.seen_through_type),
+                            seenThrough = item(row.seen_through_url, row.seen_through_type, row.seen_through_key),
                         )
                     },
                     previous?.newItems,
@@ -111,12 +114,15 @@ object FeedStateKind : SyncedKind<FeedStatePayload>("feed.state", 1, FeedStatePa
             feedId = payload.feedId,
             positionUrl = payload.position.value?.item?.url,
             positionType = payload.position.value?.item?.type,
+            positionKey = payload.position.value?.item?.key,
             positionIndex = payload.position.value?.index?.toLong(),
             newFromUrl = newItems?.newFrom?.url,
             newFromType = newItems?.newFrom?.type,
+            newFromKey = newItems?.newFrom?.key,
             newViewed = newItems?.viewed ?: false,
             seenThroughUrl = newItems?.seenThrough?.url,
             seenThroughType = newItems?.seenThrough?.type,
+            seenThroughKey = newItems?.seenThrough?.key,
             selectedAt = payload.selectedAt.value,
         )
         return ApplyOutcome.Applied(ref(profileId, payload.feedId))
@@ -127,6 +133,6 @@ object FeedStateKind : SyncedKind<FeedStatePayload>("feed.state", 1, FeedStatePa
         return ApplyOutcome.Applied(null)
     }
 
-    private fun item(url: String?, type: String?): FeedItemName? =
-        if (url != null && type != null) FeedItemName(url, type) else null
+    private fun item(url: String?, type: String?, key: String?): FeedItemName? =
+        if (url != null && type != null) FeedItemName(url, type, key) else null
 }

@@ -1107,6 +1107,7 @@ private class EntryInteractionBoundaryRules(
             "EntryImageSource" to "eu.kanade.tachiyomi.source.entry.EntryImageSource",
             "ArtworkSource" to "eu.kanade.tachiyomi.source.entry.ArtworkSource",
             "DeferredStreamSource" to "eu.kanade.tachiyomi.source.entry.DeferredStreamSource",
+            "EntryFeedSource" to "eu.kanade.tachiyomi.source.entry.feed.EntryFeedSource",
         )
 
         // The whole-list refresh and the older parts of a list arriving in parts save chapters through one saver

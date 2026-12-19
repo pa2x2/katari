@@ -14,7 +14,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInWindow
@@ -30,10 +29,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import app.katari.presentation.kit.content.LocalPagePaper
 import app.katari.presentation.kit.content.LocalPagePaperBounds
+import app.katari.presentation.kit.content.pagePaper
 import app.katari.presentation.kit.layout.pageSpreadSplit
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.rememberMotionScope
 import app.katari.presentation.kit.window.currentWindowLayout
 import kotlinx.coroutines.CoroutineScope
@@ -83,7 +81,7 @@ fun BookPager(
     val scope = rememberMotionScope()
     val showThrough = rememberGraphicsLayer()
     val painter = remember(showThrough) { PageCurlPainter(showThrough) }
-    val paper = LocalPagePaper.current.takeOrElse { KatariTheme.colors.background }
+    val paper = pagePaper
     val keyOf: (Int) -> Any = key ?: { it }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val pagerBounds = Rect(Offset.Zero, size.toSize())

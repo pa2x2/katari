@@ -197,7 +197,7 @@
     <string name="action_select_inverse">Изабери обрнуто</string>
     <string name="action_menu">Мени</string>
     <string name="label_downloaded_only">Само преузето</string>
-    <string name="notification_chapters_multiple">Поглавља %1$s</string>
+    <string name="chapters_numbered">Поглавља %1$s</string>
     <string name="action_copy">Копирај</string>
     <string name="migration_selection_prompt">Одаберите извор са којег ћете мигрирати</string>
     <string name="migration_dialog_what_to_include">Изаберите податке које желите да укључите</string>

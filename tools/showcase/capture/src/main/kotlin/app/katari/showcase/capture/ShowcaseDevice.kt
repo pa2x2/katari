@@ -122,8 +122,12 @@ internal object ShowcaseDevice {
      * UiAutomator returns the deepest match first, which on a list of rows that scroll sideways is one of the rows. A
      * vertical gesture inside a row is too short for the list around it to take reliably, and CI saw such a fling open
      * the result under it, so the match is widened to the outermost scrollable holding it.
+     *
+     * A screen that has just opened still fills in what it loads, replacing the nodes it had, and a match found then
+     * goes stale before its parents are read, so the list is looked for once the screen is idle.
      */
     fun list(selector: BySelector = By.scrollable(true)): UiObject2 {
+        device.waitForIdle()
         val match = find(selector)
         val list = generateSequence(match.parent) { it.parent }.lastOrNull { it.isScrollable } ?: match
         val bounds = list.visibleBounds
@@ -493,7 +497,7 @@ internal object ShowcaseDevice {
             .substringBefore('/')
         shell("am force-stop $launcher")
         val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
-        while ("mSamplingListenerRegistered: true" !in shell("dumpsys activity service $launcher")) {
+        while ("mListenerRegisteredSuccessfully: true" !in shell("dumpsys activity service $launcher")) {
             if (SystemClock.uptimeMillis() > deadline) fail("The launcher never drew the gesture handle again")
             SystemClock.sleep(HANDLE_POLL_MS)
         }

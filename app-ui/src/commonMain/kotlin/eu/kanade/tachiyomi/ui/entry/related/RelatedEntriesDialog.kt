@@ -9,12 +9,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.katari.core.platform.currentPlatformContext
 import app.katari.coverlayout.CoverLayoutButton
 import app.katari.coverlayout.SourceCoverLayoutSettings
 import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberSourceCoverSizing
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
@@ -27,8 +27,8 @@ import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.refresh.RefreshButton
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
-import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.supportedEntryTypes
 import tachiyomi.domain.entry.model.Entry
@@ -44,8 +44,7 @@ fun RelatedEntriesDialog(
     onDismissRequest: () -> Unit,
     onEntryClick: (Entry) -> Unit,
 ) {
-    val context = currentPlatformContext()
-    val errorMessages = LocalAppUiGraph.current.sourceErrorMessages
+    val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retry)
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
@@ -90,9 +89,16 @@ fun RelatedEntriesDialog(
                     -> LoadingScreen(Modifier.fillMaxSize())
 
                     is RelatedEntriesViewModel.State.Error -> ProblemContent(
-                        message = errorMessages.message(context, currentState.throwable),
+                        message = errors.message(currentState.throwable),
                         modifier = Modifier.fillMaxSize(),
-                        actions = listOf(
+                        actions = listOfNotNull(
+                            errors.signIn(currentState.throwable)?.let {
+                                ProblemAction(
+                                    label = stringResource(MR.strings.action_sign_in),
+                                    icon = MaterialSymbols.Rounded.AccountCircle,
+                                    onClick = it,
+                                )
+                            },
                             ProblemAction(
                                 label = stringResource(MR.strings.action_retry),
                                 icon = MaterialSymbols.Rounded.Refresh,

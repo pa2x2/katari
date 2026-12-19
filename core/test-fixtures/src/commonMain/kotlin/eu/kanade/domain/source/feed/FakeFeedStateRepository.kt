@@ -57,6 +57,13 @@ class FakeFeedStateRepository : FeedStateRepository {
         edit(profileId, feedId) { it.copy(selectedAt = at) }
     }
 
+    override suspend fun markPositionMissed(profileId: Long, feedId: String, key: FeedItemKey) {
+        states.update { all ->
+            val state = all[profileId to feedId]?.takeIf { it.position?.key == key } ?: return@update all
+            all + ((profileId to feedId) to state.copy(positionMissed = true))
+        }
+    }
+
     override suspend fun clearPlace(profileId: Long, feedId: String) {
         edit(profileId, feedId) { SourceFeedState(selectedAt = it.selectedAt) }
     }
@@ -75,9 +82,18 @@ class FakeFeedStateRepository : FeedStateRepository {
         edit(profileId, feedId) { it.copy(position = item.stored(), positionIndex = index, scrollOffset = 0) }
     }
 
+    // A missed position stays missed only while the position stays there.
     private fun edit(profileId: Long, feedId: String, change: (SourceFeedState) -> SourceFeedState) {
-        states.update { it + ((profileId to feedId) to change(it[profileId to feedId] ?: SourceFeedState())) }
+        states.update {
+            val old = it[profileId to feedId] ?: SourceFeedState()
+            val new = change(old)
+            it +
+                (
+                    (profileId to feedId) to
+                        new.copy(positionMissed = old.positionMissed && new.position?.key == old.position?.key)
+                    )
+        }
     }
 
-    private fun FeedItemRef.stored() = FeedStateItem(FeedItemKey(id.toString(), type), this)
+    private fun FeedItemRef.stored() = FeedStateItem(FeedItemKey(id.toString(), type, key), FeedItemRef(id, type, key))
 }

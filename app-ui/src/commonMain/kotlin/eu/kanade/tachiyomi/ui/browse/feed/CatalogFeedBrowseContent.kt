@@ -21,6 +21,7 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.Help
+import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -47,7 +48,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
-import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.i18n.platform.stringResource as coreStringResource
@@ -56,7 +56,7 @@ import tachiyomi.i18n.platform.stringResource as coreStringResource
 @Composable
 fun CatalogFeedBrowseContent(
     source: EntryCatalogueSourceInfo?,
-    viewModel: FeedViewModel<CatalogListItem>,
+    viewModel: FeedViewModel<FeedListItem>,
     sizing: CoverSizing,
     displayMode: LibraryDisplayMode,
     showsTypeBadge: Boolean,
@@ -65,12 +65,12 @@ fun CatalogFeedBrowseContent(
     onWebViewClick: (() -> Unit)?,
     onHelpClick: () -> Unit,
     onLocalSourceHelpClick: () -> Unit,
-    onItemClick: (CatalogListItem) -> Unit,
-    onItemLongClick: (CatalogListItem) -> Unit,
-    itemMenu: @Composable (CatalogListItem) -> Unit,
+    onItemClick: (FeedListItem) -> Unit,
+    onItemLongClick: (FeedListItem) -> Unit,
+    itemMenu: @Composable (FeedListItem) -> Unit,
 ) {
     val context = currentPlatformContext()
-    val feedErrorMessage = rememberFeedErrorMessage()
+    val errors = rememberFeedErrorPresentation(source?.id, onSignedIn = viewModel::retryFailed)
     val state by viewModel.state.collectAsState()
     val listState = rememberLazyListState()
     val gridState = rememberLazyGridState()
@@ -87,16 +87,19 @@ fun CatalogFeedBrowseContent(
 
     LaunchedEffect(state.error) {
         val error = state.error ?: return@LaunchedEffect
-        if (state.itemRefs.isEmpty() || requiresRepair) return@LaunchedEffect
+        if (state.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
 
+        val signIn = errors.signIn(error)
         val result = snackbarHostState.showSnackbar(
-            message = feedErrorMessage(error),
-            actionLabel = context.coreStringResource(MR.strings.action_retry),
+            message = errors.message(error),
+            actionLabel = context.coreStringResource(
+                if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry,
+            ),
             duration = SnackbarDuration.Indefinite,
         )
         when (result) {
             SnackbarResult.Dismissed -> snackbarHostState.currentSnackbarData?.dismiss()
-            SnackbarResult.ActionPerformed -> viewModel.refresh()
+            SnackbarResult.ActionPerformed -> signIn?.invoke() ?: viewModel.refresh()
         }
     }
 
@@ -124,8 +127,8 @@ fun CatalogFeedBrowseContent(
         val index = rows.indexOfFirst { it is FeedRow.Item && it.ref == request.item }
         if (index < 0) return@LaunchedEffect
         when (displayMode) {
-            LibraryDisplayMode.List -> listState.scrollToItem(index)
-            else -> gridState.scrollToItem(index)
+            LibraryDisplayMode.List -> listState.scrollToItem(index, request.scrollOffset)
+            else -> gridState.scrollToItem(index, request.scrollOffset)
         }
         viewModel.positionShown(request)
     }
@@ -203,6 +206,9 @@ fun CatalogFeedBrowseContent(
             )
         } else {
             listOfNotNull(
+                state.error?.let(errors.signIn)?.let {
+                    EmptyScreenAction(MR.strings.action_sign_in, MaterialSymbols.Rounded.AccountCircle, it)
+                },
                 EmptyScreenAction(
                     stringRes = MR.strings.action_retry,
                     icon = MaterialSymbols.Rounded.Refresh,
@@ -225,7 +231,7 @@ fun CatalogFeedBrowseContent(
         val failure = state.error
         if (failure != null) {
             ProblemContent(
-                message = feedErrorMessage(failure),
+                message = errors.message(failure),
                 actions = actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
                 modifier = Modifier.padding(contentPadding),
             )
@@ -242,13 +248,18 @@ fun CatalogFeedBrowseContent(
 
     val sourceItemOrientation = source?.itemOrientation ?: EntryItemOrientation.VERTICAL
     val columns = coverGridCells(sizing.size, wideCovers = sourceItemOrientation == EntryItemOrientation.HORIZONTAL)
-    val showFooter = state.isAppending || state.appendError != null
+    val showFooter = state.isAppending || state.appendError != null || state.nextPageKey == null
     val footer: @Composable () -> Unit = {
         val appendError = state.appendError
-        if (state.isAppending || appendError == null) {
-            BrowseSourceLoadingItem()
-        } else {
-            FeedAppendErrorRow(message = feedErrorMessage(appendError), onRetry = viewModel::loadMore)
+        when {
+            state.isAppending -> BrowseSourceLoadingItem()
+            appendError != null -> FeedAppendErrorRow(
+                message = errors.message(appendError),
+                onRetry = viewModel::loadMore,
+                onWebViewClick = onWebViewClick,
+                onSignIn = errors.signIn(appendError),
+            )
+            else -> FeedEndLine()
         }
     }
     // In lists the boundary rows line up with the edges of the entry cards around them; in grids the content padding
@@ -262,7 +273,7 @@ fun CatalogFeedBrowseContent(
         when (row) {
             is FeedRow.Item -> item(row)
             is FeedRow.Gap -> FeedGapRow(
-                status = state.gapStatus(row.gap, feedErrorMessage),
+                status = state.gapStatus(row.gap, errors),
                 onLoad = { viewModel.loadGap(row.gap) },
                 modifier = boundaryModifier,
             )
@@ -409,14 +420,10 @@ fun CatalogFeedBrowseContent(
                 when (displayMode) {
                     LibraryDisplayMode.List -> FeedViewport(
                         canScrollBackward = listState.canScrollBackward,
-                        isScrollInProgress = listState.isScrollInProgress,
-                        lastScrolledBackward = listState.lastScrolledBackward,
                         totalItemsCount = listState.layoutInfo.totalItemsCount,
                     )
                     else -> FeedViewport(
                         canScrollBackward = gridState.canScrollBackward,
-                        isScrollInProgress = gridState.isScrollInProgress,
-                        lastScrolledBackward = gridState.lastScrolledBackward,
                         totalItemsCount = gridState.layoutInfo.totalItemsCount,
                     )
                 }

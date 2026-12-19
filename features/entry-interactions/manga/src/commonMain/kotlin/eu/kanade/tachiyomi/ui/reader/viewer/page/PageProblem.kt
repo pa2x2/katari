@@ -2,7 +2,13 @@ package eu.kanade.tachiyomi.ui.reader.viewer.page
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onVisibilityChanged
+import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
@@ -23,6 +29,9 @@ internal fun PageProblem(
     onOpenInWebView: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    // Only on screen: the pages a viewer keeps composed beside the one shown fail with it, but nobody waits on them
+    var onScreen by remember { mutableStateOf(false) }
+    if (onScreen) WaitsOnUser()
     ProblemCard(
         icon = MaterialSymbols.Rounded.Error,
         heading = stringResource(MR.strings.decode_image_error),
@@ -41,6 +50,8 @@ internal fun PageProblem(
                 )
             },
         ),
-        modifier = modifier.padding(KatariTheme.spacing.xl),
+        modifier = modifier
+            .onVisibilityChanged(minFractionVisible = 0f) { onScreen = it }
+            .padding(KatariTheme.spacing.xl),
     )
 }

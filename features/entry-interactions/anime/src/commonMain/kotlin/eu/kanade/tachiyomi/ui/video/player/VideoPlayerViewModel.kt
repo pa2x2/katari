@@ -30,6 +30,7 @@ import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySess
 import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
+import app.katari.entry.interactions.runtime.usage.interceptor
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.settings.PictureEnhancementBindings
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
@@ -94,6 +95,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import okhttp3.Interceptor
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
@@ -158,7 +160,7 @@ internal class VideoPlayerViewModel(
     private val addedSubtitles: AddedSubtitles,
     subtitleSearch: SubtitleSearch,
     subtitleTargets: SubtitleTargetLookup,
-    private val sessionReport: ReadingSessionReport,
+    internal val sessionReport: ReadingSessionReport,
     private val persistenceScope: CoroutineScope,
     private val resolveDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val persistenceDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -167,6 +169,9 @@ internal class VideoPlayerViewModel(
 
     private val mutableState = MutableStateFlow<State>(State.Loading())
     val state = mutableState.asStateFlow()
+
+    /** Counts the watched player's requests for its stream as the session's waits on its source. */
+    val streamRequests: Interceptor = sessionReport.sourceWait.interceptor()
 
     val introTimes = VideoPlayerIntroTimes(
         viewModelScope,
@@ -821,9 +826,18 @@ internal class VideoPlayerViewModel(
         )
     }
 
-    /** [settled] when the player paused or is being left rather than saving as it plays. */
-    fun persistPlayback(positionMs: Long, durationMs: Long, activeDurationMs: Long = 0L, settled: Boolean = false) {
-        val current = mutableState.value as? State.Ready ?: return
+    /**
+     * [settled] when the player paused or is being left rather than saving as it plays. A save for another episode than
+     * the one shown comes from the player of the episode just left, and is dropped.
+     */
+    fun persistPlayback(
+        episodeId: Long,
+        positionMs: Long,
+        durationMs: Long,
+        activeDurationMs: Long = 0L,
+        settled: Boolean = false,
+    ) {
+        val current = (mutableState.value as? State.Ready)?.takeIf { it.chapterId == episodeId } ?: return
         sessionReport.active(activeDurationMs.coerceAtLeast(0L).milliseconds)
         val safePositionMs = positionMs.coerceAtLeast(0L)
         val safeDurationMs = durationMs.coerceAtLeast(0L)
@@ -1118,7 +1132,7 @@ internal class VideoPlayerViewModel(
             ownerEntryId = targetOwnerEntryId,
             chapterId = targetEpisodeId,
             selection = targetSelection,
-        ) ?: withContext(resolveDispatcher) {
+        ) ?: withContext(resolveDispatcher + sessionReport.sourceWait) {
             resolveVideoStream(
                 entryId = targetVisibleEntryId,
                 chapterId = targetEpisodeId,
@@ -1136,7 +1150,7 @@ internal class VideoPlayerViewModel(
                 ResolveVideoStream.Result.Error(ResolveVideoStream.Reason.PickNotOffered, listed.playbackData)
             is ResolveVideoStream.Result.Success -> {
                 showListed(listed.playbackData, serverNotice)
-                withContext(resolveDispatcher) {
+                withContext(resolveDispatcher + sessionReport.sourceWait) {
                     resolveVideoStream.resolveLink(listed, resolvedStreams, explicitStreamPick)
                 }
             }
@@ -1179,7 +1193,7 @@ internal class VideoPlayerViewModel(
                             visibleEntryId = changingEpisode.visibleEntryId,
                             ownerEntryId = changingEpisode.ownerEntryId,
                             episodeName = changingEpisode.episodeName,
-                            problem = result.reason.toProblem(),
+                            problem = problemOf(result.reason, changingEpisode.episodeId),
                             webView = episodeWebView(changingEpisode.episodeId),
                             choices = result.playbackData?.takeIf { it.sourceChoice() != null },
                             failedServerKeys = failedServerKeys(result),
@@ -1191,7 +1205,7 @@ internal class VideoPlayerViewModel(
                         playback = previousReady.playback.copy(preview = VideoPlaybackPreviewState()),
                         isSourceSwitching = false,
                         switchFailure = VideoSwitchFailure(
-                            problem = result.reason.toProblem(),
+                            problem = problemOf(result.reason, chapterId),
                             selection = attempted,
                             target = switchTarget(
                                 listed = previousReady.playback.playbackData,
@@ -1202,7 +1216,7 @@ internal class VideoPlayerViewModel(
                     )
                 } else {
                     State.Error(
-                        problem = result.reason.toProblem(),
+                        problem = problemOf(result.reason, chapterId),
                         title = loadingState.title,
                         memberTitle = loadingState.memberTitle,
                         episodeName = loadingState.episodeName,
@@ -1360,6 +1374,21 @@ internal class VideoPlayerViewModel(
         mutableState.value = current.copy(episodeChange = null)
     }
 
+    /** Opens again what failed until the person signed in to its source. */
+    fun retryAfterSignIn() {
+        when (val current = mutableState.value) {
+            is State.Error -> retry()
+            is State.Ready -> when {
+                current.episodeChange is EpisodeChange.Failed -> retryEpisodeChange()
+                current.switchFailure != null -> {
+                    retrySwitch()
+                    dismissSwitchFailure()
+                }
+            }
+            is State.Loading -> Unit
+        }
+    }
+
     fun retryEpisodeChange() {
         val failed = failedEpisodeChange() ?: return
         changeEpisode(failed.episodeId, failed.visibleEntryId, failed.ownerEntryId)
@@ -1392,9 +1421,22 @@ internal class VideoPlayerViewModel(
     }
 
     private suspend fun episodeWebView(episodeId: Long): EntryChildWebViewResolution.Available? {
+        val (chapter, owner) = episodeWithOwner(episodeId) ?: return null
+        return webViewFeature.resolveChild(owner, chapter) as? EntryChildWebViewResolution.Available
+    }
+
+    /** [reason]'s problem, with the sign-in page the source asked for when it answers only once the person signs in. */
+    private suspend fun problemOf(reason: ResolveVideoStream.Reason, episodeId: Long): VideoPlayerProblem {
+        val problem = reason.toProblem()
+        val cause = (reason as? ResolveVideoStream.Reason.StreamFetchFailed)?.cause ?: return problem
+        val (_, owner) = episodeWithOwner(episodeId) ?: return problem
+        return problem.copy(signIn = webViewFeature.resolveSignIn(owner.source, cause))
+    }
+
+    private suspend fun episodeWithOwner(episodeId: Long): Pair<EntryChapter, Entry>? {
         val chapter = runCatching { entryChapterRepository.getChapterById(episodeId) }.getOrNull() ?: return null
         val owner = runCatching { entryRepository.getEntryById(chapter.entryId) }.getOrNull() ?: return null
-        return webViewFeature.resolveChild(owner, chapter) as? EntryChildWebViewResolution.Available
+        return chapter to owner
     }
 
     private fun saveEpisodeIds() {
@@ -1488,8 +1530,8 @@ internal class VideoPlayerViewModel(
         }
         // Loaded before the player starts, which plays a series that upscales in mpv
         val picture = (mutableState.value as? State.Ready)?.picture
-            ?.takeIf { it.preset.entryId == result.ownerEntry.id }
-            ?: pictureEnhancement.settings(result.ownerEntry.id)
+            ?.takeIf { it.preset.entryId == result.visibleEntry.id }
+            ?: pictureEnhancement.settings(result.visibleEntry.id)
         return State.Ready(
             visibleEntryId = result.visibleEntry.id,
             ownerEntryId = result.ownerEntry.id,

@@ -50,7 +50,7 @@ private fun StripViewer.neighbourPages(): List<ReaderPage> {
 /** Opens [page]'s image as the strip would show it and keeps its pieces' profiles. */
 private suspend fun StripViewer.readBackdrop(page: ReaderPage) {
     try {
-        val image = openOffScreenPage(page, settings.cropBorders) ?: return
+        val image = openOffScreenPage(page, pageRequest()) ?: return
         try {
             if (image is PageImage.Still) {
                 backdrops.keep(page, image.pieceProfiles(stripPageLayout(image.size, settings.bindings)))

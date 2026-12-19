@@ -9,6 +9,7 @@ import app.katari.icons.materialsymbols.rounded.OpenInFull
 import dev.icerock.moko.resources.PluralsResource
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
 
 /** Type-owned vocabulary and imagery. These values describe a type; they never authorize product behavior. */
@@ -87,7 +88,10 @@ sealed interface EntryPartialProgressPresentation {
     data class Fixed(val label: StringResource) : EntryPartialProgressPresentation
 }
 
-/** Vocabulary for library-update notifications; routing, identity, actions, and applicability remain notification-owned. */
+/**
+ * Vocabulary that names new chapters, for library-update notifications and a feed's releases; routing, identity,
+ * actions, and applicability remain notification-owned.
+ */
 data class EntryUpdateNotificationVocabulary(
     val childGeneric: PluralsResource,
     val childSingle: StringResource,
@@ -102,6 +106,13 @@ data class EntryUpdateNotificationVocabulary(
 enum class EntryNotificationChildNumberPolicy {
     RECOGNIZED_ONLY,
     NON_NEGATIVE,
+    ;
+
+    /** Whether [chapter]'s number is one to name it by. */
+    fun admits(chapter: EntryChapter): Boolean = when (this) {
+        RECOGNIZED_ONLY -> chapter.isRecognizedNumber
+        NON_NEGATIVE -> chapter.chapterNumber >= 0.0
+    }
 }
 
 sealed interface EntryTypePresentationResult {
@@ -181,7 +192,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
         childGeneric = MR.plurals.notification_items_generic,
         childSingle = MR.strings.display_mode_item,
         childSingleAndMore = MR.strings.notification_items_single_and_more,
-        childMultiple = MR.strings.notification_items_multiple,
+        childMultiple = MR.strings.items_numbered,
         childMultipleAndMore = MR.plurals.notification_items_multiple_and_more,
         viewChildrenLabel = MR.strings.action_view_items,
         numberPolicy = EntryNotificationChildNumberPolicy.NON_NEGATIVE,

@@ -1,6 +1,8 @@
 package app.katari.entry.interactions.media
 
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
+import app.katari.entry.interactions.merge.EntryMergeSubject
 import app.katari.entry.interactions.navigation.EntryOpenProcessor
 import app.katari.entry.interactions.runtime.EntryInteractions
 import app.katari.entry.interactions.settings.DefaultViewerSettingBinder
@@ -30,9 +32,16 @@ object EntryViewerSettingsBindings {
     fun viewerSettingBinder(
         overrideRepository: ViewerSettingOverrideRepository,
         @AppCoroutineScope scope: CoroutineScope,
+        entryRepository: () -> EntryRepository,
+        mergeNavigation: () -> EntryMergeNavigationFeature,
     ): ViewerSettingBinder = DefaultViewerSettingBinder(
         overrideRepository = overrideRepository,
         scope = scope + Dispatchers.Default,
+        shownAs = { entryId ->
+            entryRepository().getEntryById(entryId)
+                ?.let { mergeNavigation().resolveNavigation(EntryMergeSubject(it.profileId, entryId)).visibleEntryId }
+                ?: entryId
+        },
     )
 
     @Provides

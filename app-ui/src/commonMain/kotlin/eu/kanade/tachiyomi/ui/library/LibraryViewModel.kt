@@ -457,11 +457,12 @@ class LibraryViewModel(
         return map { page ->
             val sort = page.category.effectiveLibrarySort(globalSort)
             if (sort.type == LibrarySort.Type.Random) {
-                val order = randomOrders.of(libraryRandomOrderScope(page.category, sortsSeparately))
+                val randomOrder = randomOrders.of(libraryRandomOrderScope(page.category, sortsSeparately))
                 return@map page.copy(
                     itemIds = page.itemIds
-                        .inRandomOrder(order.seed)
+                        .inRandomOrder(randomOrder.seed)
                         .prioritizePinned(favoritesById),
+                    order = LibraryPageOrder(sort.type, sort.direction, randomOrder.seed),
                 )
             }
 
@@ -474,7 +475,10 @@ class LibraryViewModel(
                 .sortedWith { first, second -> comparator.compare(first.second, second.second) }
                 .map { it.first }
 
-            page.copy(itemIds = sortedItemIds.prioritizePinned(favoritesById))
+            page.copy(
+                itemIds = sortedItemIds.prioritizePinned(favoritesById),
+                order = LibraryPageOrder(sort.type, sort.direction, randomSeed = null),
+            )
         }
     }
 

@@ -1,11 +1,19 @@
 package app.katari.entry.interactions.source
 
+import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
 /** Feature-owned boundary for refreshing one Entry from its concrete source. */
 interface EntrySourceRefreshFeature {
     suspend fun refresh(request: EntrySourceRefreshRequest): EntrySourceRefreshResult
+
+    /**
+     * Saves [chapters], a release of [entry] its source announced outside the entry's chapter list, such as in a feed,
+     * as the newest part of its list, removing nothing. Chapters already stored stay as they are. Returns the release's
+     * chapters as stored, in [chapters]' order.
+     */
+    suspend fun saveReleasedChildren(entry: Entry, chapters: List<SEntryChapter>): List<EntryChapter>
 }
 
 data class EntrySourceRefreshRequest(

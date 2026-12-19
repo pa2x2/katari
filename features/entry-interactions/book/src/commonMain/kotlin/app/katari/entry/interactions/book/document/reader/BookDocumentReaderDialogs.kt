@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.book.document.resource.PendingBookRemoteResourceConsent
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceRequest
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceType
+import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -30,6 +31,7 @@ internal fun BookRemoteResourceConsentDialog(
     onAllow: () -> Unit,
     onBlock: () -> Unit,
 ) {
+    WaitsOnUser()
     val imageLabel = stringResource(MR.strings.book_remote_resource_images)
     val fontLabel = stringResource(MR.strings.book_remote_resource_fonts)
     ConfirmDialog(

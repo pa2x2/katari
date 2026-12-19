@@ -56,8 +56,8 @@ data class PlayerShaders(
         get() = files.filterIsInstance<PlayerShaderFile.Downloaded>().map { it.model }.distinct()
 
     companion object {
-        // OpenGL ES 3.0 promises a fragment shader 16 texture units. A pass of mpv's vo_gpu reading more fails to link,
-        // and mpv shows no picture.
+        // OpenGL ES 3.0 promises a fragment shader 16 texture units. A pass reading more fails to link, and mpv shows no
+        // picture.
         const val MOST_PASS_TEXTURES = 16
     }
 }

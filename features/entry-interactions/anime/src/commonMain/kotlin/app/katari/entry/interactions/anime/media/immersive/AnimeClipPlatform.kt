@@ -14,12 +14,6 @@ import tachiyomi.core.common.preference.Preference
 @PlatformFacility
 internal interface AnimeClipPlatform {
     /**
-     * Whether a playing clip's controls hide by themselves a while after they show, as on a touch screen. With a mouse
-     * the feed hides them once the mouse rests, so the clip leaves them be.
-     */
-    val controlsHideWhilePlaying: Boolean
-
-    /**
      * The player's own volume in percent, up to [VideoPlayer.MAX_VOLUME_BOOST_PERCENT], which clips play at while not
      * muted and which the feed lets the viewer change; null where the device's volume rules instead, as on Android.
      */

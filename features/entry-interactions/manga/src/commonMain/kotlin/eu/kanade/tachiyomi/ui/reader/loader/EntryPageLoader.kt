@@ -5,6 +5,7 @@ import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquirer
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionIntent
 import app.katari.entry.interactions.manga.page.acquisition.PreemptedMangaPagePreload
 import app.katari.entry.interactions.manga.page.cache.CachedMangaPage
+import app.katari.entry.interactions.runtime.usage.measureResponse
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.source.entry.EntryImagePage
 import eu.kanade.tachiyomi.source.entry.EntryImageSource
@@ -84,7 +85,9 @@ internal class EntryPageLoader(
         val domainChapter = chapter.chapter.toDomainChapter()!!
         val pages = chapterCache.getOrPutPageList(domainChapter) {
             onRequestPageList()
-            val media = source.getMedia(domainChapter.toEntryChapter().toSEntryChapter())
+            val media = chapter.pageListWait.measure {
+                source.getMedia(domainChapter.toEntryChapter().toSEntryChapter())
+            }
             if (media !is EntryMedia.ImagePages) {
                 throw ReaderLoadException(
                     message = "Source ${source.name} did not return image pages",
@@ -309,7 +312,7 @@ internal class EntryPageLoader(
         try {
             if (page.imageUrl.isNullOrEmpty()) {
                 page.status = Page.State.LoadPage
-                page.imageUrl = imageSource.getImageUrl(page.toEntryImagePage())
+                page.imageUrl = page.sourceWait.measure { imageSource.getImageUrl(page.toEntryImagePage()) }
             }
             val imageUrl = page.imageUrl!!
 
@@ -319,7 +322,7 @@ internal class EntryPageLoader(
                 intent = intent,
                 onFetch = { page.status = Page.State.DownloadImage },
                 onProgressiveState = page::setProgressiveImageSession,
-                fetch = { imageSource.getImage(page.toEntryImagePage(), page) },
+                fetch = { page.sourceWait.measureResponse { imageSource.getImage(page.toEntryImagePage(), page) } },
             )
             page.stream = imageFile::inputStream
             page.status = Page.State.Ready

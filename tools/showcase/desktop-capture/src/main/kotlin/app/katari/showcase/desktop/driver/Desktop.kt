@@ -68,10 +68,11 @@ internal object Desktop {
         val enabled = selector.enabled()
         val bounds = onAwt { Rectangle(window.locationOnScreen, window.size) }
         var side = 1
+        // No waitForIdle after the move: a playing video keeps the event queue from ever emptying, so the wait lasts
+        // until its own time limit, seconds on Xvfb, and the controls the move showed have hidden again by then.
         val moveAcross = {
             side = -side
             robot.mouseMove(bounds.x + bounds.width / 2 + side * POINTER_SWING_PX, bounds.y + bounds.height / 3)
-            robot.waitForIdle()
         }
         val _ = awaitValue(enabled.toString(), timeoutMs, beforeEachLook = moveAcross) {
             allNodes().firstOrNull(enabled::matches)

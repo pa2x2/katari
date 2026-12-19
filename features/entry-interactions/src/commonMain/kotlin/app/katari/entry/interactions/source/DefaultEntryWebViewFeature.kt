@@ -2,6 +2,7 @@ package app.katari.entry.interactions.source
 
 import app.katari.core.common.web.webViewSafeHeaders
 import eu.kanade.tachiyomi.source.entry.ChapterWebViewSource
+import eu.kanade.tachiyomi.source.entry.SignInRequiredException
 import eu.kanade.tachiyomi.source.entry.SiteStorageSource
 import eu.kanade.tachiyomi.source.entry.WebViewSource
 import tachiyomi.domain.entry.adapter.toSEntry
@@ -52,6 +53,15 @@ internal class DefaultEntryWebViewFeature(
             EntryWebViewHeadersResolution.Available(provider.getWebViewHeaders().webViewSafeHeaders())
         }
             .getOrElse(EntryWebViewHeadersResolution::Failed)
+    }
+
+    override fun resolveSignIn(sourceId: Long, error: Throwable): EntrySignInPage? {
+        val signIn = generateSequence(error) { it.cause }.firstNotNullOfOrNull { it as? SignInRequiredException }
+            ?: return null
+        return EntrySignInPage(
+            sourceName = sourceManager.getDisplayInfo(sourceId).name,
+            page = EntryChildWebViewResolution.Available(sourceId, signIn.url),
+        )
     }
 
     override fun siteStorageSource(sourceId: Long): SiteStorageSource? =

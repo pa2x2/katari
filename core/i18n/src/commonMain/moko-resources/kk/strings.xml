@@ -399,7 +399,7 @@
     <string name="error">Қателік</string>
     <string name="migration_dialog_what_to_include">Қай деректі тасымалдау керек</string>
     <string name="not_installed">Орнатылмады</string>
-    <string name="notification_chapters_multiple">%1$s Тарау</string>
+    <string name="chapters_numbered">%1$s Тарау</string>
     <string name="pref_backup_summary">Қолмен және автоматты сақтық көшірмелері</string>
     <string name="show_chapter_number">Тарау нөмірі</string>
     <string name="error_category_exists">Бұндай санат атауы әлдеқашан бар!</string>

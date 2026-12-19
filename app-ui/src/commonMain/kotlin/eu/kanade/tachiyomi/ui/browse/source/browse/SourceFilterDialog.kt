@@ -43,6 +43,8 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.preset.SourceFilterPresetActi
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.SourceFilterPresetChip
 import soup.compose.material.motion.animation.materialSharedAxisX
 import soup.compose.material.motion.animation.rememberSlideDistance
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun SourceFilterDialog(
@@ -61,7 +63,9 @@ fun SourceFilterDialog(
     draftQuery: String? = null,
     /** Whether the source ignores the filters when [draftQuery] isn't blank. */
     queryIgnoresFilters: Boolean = false,
+    /** Applies the filters, or does what [applyLabel] says; true when the sheet should close. */
     onFilter: () -> Boolean,
+    applyLabel: String = stringResource(MR.strings.action_apply),
     onUpdate: (EntryFilterList) -> Unit,
     onRequestSuggestions: suspend (
         EntryFilter.Autocomplete,
@@ -223,6 +227,7 @@ fun SourceFilterDialog(
                                     onApply = filterAndDismiss,
                                     applyEnabled = canSaveDraft && !repairNeedsSave,
                                     applyBlockedReason = filterApplyBlockedReason(filterValidation, repairNeedsSave),
+                                    applyLabel = applyLabel,
                                 )
                             }
                         }

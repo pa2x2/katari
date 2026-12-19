@@ -1,0 +1,78 @@
+---
+/**
+ * One screenshot of a feature on the stage, as large as the stage's demo room allows (FeatureStage.astro makes that room
+ * a size container), with a mark for each of the feature's screenshots under it.
+ */
+import { aspectOf } from "../media/aspect.ts";
+import type { Shot } from "./chapters.ts";
+import ShotView from "./ShotView.astro";
+
+interface Props {
+  shot: Shot;
+  /** Where the shot stands among its feature's screenshots, counted from 0. */
+  position: number;
+  count: number;
+}
+
+const { shot, position, count } = Astro.props;
+const device = shot.kind === "still" ? (shot.device ?? "phone") : "phone";
+const aspect = shot.kind === "still" ? aspectOf(shot.image, device) : aspectOf(shot.kind === "compare" ? shot.after : shot.poster, "phone");
+const titleBar = device === "window" ? "1.7rem" : "0rem";
+---
+
+<div class="stage-shot" style={`--aspect: ${aspect}; --title-bar: ${titleBar}`}>
+  <ShotView shot={shot} />
+  {
+    count > 1 && (
+      <ol class="marks" aria-hidden="true">
+        {Array.from({ length: count }, (_, index) => (
+          <li class:list={{ current: index === position }} />
+        ))}
+      </ol>
+    )
+  }
+</div>
+
+<style>
+  /* The frame's ink, the caption hung under it and the marks take this much height besides the screen. */
+  .stage-shot {
+    --frame-edges: calc(2 * var(--frame));
+    --below: 4.2rem;
+    --shot-width: min(
+      100cqi,
+      (100cqh - var(--below) - var(--frame-edges) - var(--title-bar)) * var(--aspect) + var(--frame-edges)
+    );
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  /* In a short window a phone is narrower than its caption, which then reaches past the frame on both sides rather
+     than wrap into a column taller than the room left for it. */
+  .stage-shot :global(figcaption.hung) {
+    width: max-content;
+    margin-left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+
+  .marks {
+    display: flex;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .marks li {
+    width: 0.6rem;
+    height: 0.6rem;
+    border: 2px solid var(--line);
+  }
+
+  .marks .current {
+    border-color: var(--text-strong);
+    background: var(--text-strong);
+  }
+</style>

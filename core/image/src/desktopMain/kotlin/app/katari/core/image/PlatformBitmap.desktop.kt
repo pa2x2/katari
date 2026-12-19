@@ -31,6 +31,9 @@ actual fun PlatformBitmap.argbPixels(): IntArray {
 
 actual fun PlatformBitmap.release() = skia.close()
 
+// Skia uploads a raster image when a frame first draws it, and Compose gives no way to do it sooner
+actual fun PlatformBitmap.startUpload() = Unit
+
 actual fun PlatformBitmap.asImageBitmap(): ImageBitmap = skia.asComposeImageBitmap()
 
 actual fun PlatformBitmap.copyRegion(region: IntRect): PlatformBitmap {

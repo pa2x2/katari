@@ -9,6 +9,9 @@ interface EntryWebViewFeature {
     fun resolveChild(owner: Entry, child: EntryChapter): EntryChildWebViewResolution
     fun resolveHeaders(sourceId: Long): EntryWebViewHeadersResolution
 
+    /** The sign-in page [error] asks for at [sourceId]'s source; null when it asks for none. */
+    fun resolveSignIn(sourceId: Long, error: Throwable): EntrySignInPage?
+
     /** The source of [sourceId] when it wants its site's web storage from the WebView. */
     fun siteStorageSource(sourceId: Long): SiteStorageSource?
 }
@@ -46,3 +49,9 @@ sealed interface EntryWebViewHeadersResolution {
     data object Unsupported : EntryWebViewHeadersResolution
     data class Failed(val cause: Throwable) : EntryWebViewHeadersResolution
 }
+
+/** The sign-in page a source asked for, in the web view, and the source's name, for "Sign in to <source>". */
+data class EntrySignInPage(
+    val sourceName: String,
+    val page: EntryChildWebViewResolution.Available,
+)

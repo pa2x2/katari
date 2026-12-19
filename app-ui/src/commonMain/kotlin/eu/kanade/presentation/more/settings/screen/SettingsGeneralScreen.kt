@@ -13,7 +13,7 @@ import eu.kanade.domain.ui.model.TimeFormat
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.general.AppLanguageScreen
 import eu.kanade.presentation.util.rememberIs24HourSystem
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toJavaLocalDateTime
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.*
@@ -50,7 +50,7 @@ class SettingsGeneralScreen : SearchableSettings() {
         val is24HourSystem = rememberIs24HourSystem()
 
         val now = remember {
-            Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).toJavaLocalDateTime()
+            Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).toJavaLocalDateTime()
         }
 
         val dateFormat by uiPreferences.dateFormat.collectAsState()

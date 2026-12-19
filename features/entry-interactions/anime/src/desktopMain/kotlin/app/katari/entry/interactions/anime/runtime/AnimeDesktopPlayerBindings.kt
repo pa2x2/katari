@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.anime.runtime
 
+import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.entry.interactions.anime.media.immersive.AnimeClipPlatform
 import app.katari.entry.interactions.anime.media.immersive.AnimeImmersiveClips
 import app.katari.entry.interactions.anime.media.immersive.AnimeImmersiveProcessor
@@ -26,6 +27,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.video.player.DesktopVideoPlayer
+import java.io.File
 
 /**
  * The desktop's player: episodes open in the screen the app's [AnimePlayerDestination] shows, and play in mpv, the
@@ -45,8 +47,9 @@ object AnimeDesktopPlayerBindings {
     internal fun videoEngine(
         networkHelper: NetworkHelper,
         devicePreferences: AnimePlayerDevicePreferences,
+        directories: AppPrivateDirectories,
     ): VideoEngine =
-        MpvVideoEngine(networkHelper, devicePreferences.hardwareDecoding::get)
+        MpvVideoEngine(networkHelper, devicePreferences.hardwareDecoding::get, File(directories.cache, "mpv-shaders"))
 
     @Provides
     internal fun player(player: DesktopVideoPlayer): AnimePlayer = player

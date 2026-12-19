@@ -18,6 +18,8 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
@@ -36,7 +38,7 @@ import kotlin.time.Instant
  */
 @Composable
 internal fun SourcePauseUntilDialog(onConfirm: (Long) -> Unit, onDismissRequest: () -> Unit) {
-    val timeZone = remember { TimeZone.currentSystemDefault() }
+    val timeZone = remember { TimeZoneContext.System.currentTimeZone() }
     val now = remember { Clock.System.now().toLocalDateTime(timeZone) }
     var pickedDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -64,7 +66,8 @@ internal fun SourcePauseUntilDialog(onConfirm: (Long) -> Unit, onDismissRequest:
             is24Hour = rememberUses24Hours(),
         )
         val date = Instant.fromEpochMilliseconds(day).toLocalDateTime(TimeZone.UTC).date
-        val until = LocalDateTime(date, LocalTime(timeState.hour, timeState.minute)).toInstant(timeZone)
+        val until = LocalDateTime(date, LocalTime(timeState.hour, timeState.minute))
+            .toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE)
         TimePickerDialog(
             title = stringResource(MR.strings.library_update_pause_until_title),
             state = timeState,

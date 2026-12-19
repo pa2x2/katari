@@ -1,6 +1,6 @@
 {
   "uniqueId": "app.katari.libmpv:libmpv-linux-x86-64",
-  "artifactVersion": "0.42.0",
+  "artifactVersion": "0.42.0 (git af46702b0, 20261216)",
   "name": "mpv",
   "description": "Plays video in the desktop app.",
   "website": "https://mpv.io",

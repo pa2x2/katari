@@ -40,7 +40,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.launchIO
@@ -126,7 +126,7 @@ class HistoryViewModel(
     private suspend fun List<HistoryWithRelations>.toHistoryUiModels(): List<HistoryUiModel> {
         val visibleTargetCache = mutableMapOf<Long, Long>()
         val entryCache = mutableMapOf<Long, Entry?>()
-        val timeZone = TimeZone.currentSystemDefault()
+        val timeZone = TimeZoneContext.System.currentTimeZone()
 
         return map { historyWithRelations ->
             val historyItem = historyWithRelations.toHistoryItem()

@@ -1,5 +1,25 @@
 # SDK Changelog
 
+## [5.1.0] - 2026-12-19
+
+> From SDK 5.0, [Upgrade to SDK 5.1](https://katari.kvit.cc/developers/upgrade/5.1/) walks through the changes.
+
+### Added
+
+- `EntryFeedSource`, in `eu.kanade.tachiyomi.source.entry.feed`, lets a source offer feeds of its own through `getFeeds()` and `getFeedPage(EntryFeedPageRequest)`, paged by item with `EntryFeedDirection` and `EntryFeedAnchor`.
+- `EntryFeed`, `EntryFeedItem`, `EntryFeedPage` and `EntryFeedAnchorLostException` describe a source's feeds, their items and pages.
+- `SignInRequiredException(url)`, in `eu.kanade.tachiyomi.source.entry`, lets any source call ask the user to sign in.
+
+### Changed
+
+- The default user agent names the Chrome version of Katari's web engine, at least 149.
+- `WebView.setUserAgent` on Android sends the client hints a real Chrome sends.
+
+### Fixed
+
+- `WebView.setDefaultSettings()` turns third-party cookies on.
+- The default `getImage` of `EntryImageSource` and `ResumableEntryImageSource` stops a stalled download as soon as its caller is cancelled.
+
 ## [5.0.0] - 2026-12-02
 
 > From SDK 4.x, [Upgrade to SDK 5.0](https://katari.kvit.cc/developers/upgrade/5.0/) walks through the changes.
@@ -128,6 +148,7 @@
 - Included BOOK content descriptors, resource catalogs, availability and access metadata, and resource locations for source chapters, HTTP requests, inline content, local content URIs, and app-owned references.
 - Included shared BOOK publication and document models for structured text, styles, images, tables, links, table-of-contents navigation, and reading positions.
 
+[5.1.0]: https://github.com/pa2x2/katari/tree/sdk-5.1.0
 [5.0.0]: https://github.com/pa2x2/katari/tree/sdk-5.0.0
 [4.1.0]: https://github.com/pa2x2/katari/tree/sdk-4.1.0
 [4.0.0]: https://github.com/pa2x2/katari/tree/sdk-4.0.0

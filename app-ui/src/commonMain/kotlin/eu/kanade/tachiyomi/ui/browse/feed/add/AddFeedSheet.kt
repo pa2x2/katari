@@ -22,7 +22,9 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
+import app.katari.icons.materialsymbols.rounded.Newsmode
 import app.katari.icons.materialsymbols.rounded.Verified
+import app.katari.icons.materialsymbols.rounded.VisibilityOff
 import app.katari.icons.materialsymbols.roundedfilled.Favorite
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.Icon
@@ -33,6 +35,7 @@ import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.RowGroupSubheader
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.sheet.Sheet
@@ -57,22 +60,26 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Picks a source and one of its presets for a new feed in one sheet, marking the presets that already have a feed. Where
  * the sheet has room, the chosen source's presets sit beside the sources; otherwise a source row unfolds in place to
- * list them. A source's presets end with a way to build a filtered one once [hasFilters] knows it has filters; the
- * sheet asks for that through [onSourceOpened] when it shows a source's presets.
+ * list them. The feeds a source offers itself come first, then those made from its catalogue, which end with a way to
+ * build a filtered one once [hasFilters] knows it has filters; the sheet asks for both through [onSourceOpened] when it
+ * shows a source's presets. With [initialSourceId] it opens found and unfolded at that source.
  */
 @Composable
 internal fun AddFeedSheet(
     sources: List<Source>,
     feeds: List<SourceFeed>,
-    presetsFor: (Source) -> List<SourceFeedPreset>,
+    offeredPresetsFor: (Source) -> List<SourceFeedPreset>,
+    cataloguePresetsFor: (Source) -> List<SourceFeedPreset>,
     onSelectPreset: (Source, SourceFeedPreset) -> Unit,
     hasFilters: (Source) -> Boolean,
     onSourceOpened: (Source) -> Unit,
     onCreateFilteredFeed: (Source) -> Unit,
     onDismissRequest: () -> Unit,
+    initialSourceId: Long? = null,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var expandedSourceKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val initialSource = remember { sources.firstOrNull { it.id == initialSourceId } }
+    var query by rememberSaveable { mutableStateOf(initialSource?.name.orEmpty()) }
+    var expandedSourceKey by rememberSaveable { mutableStateOf(initialSource?.key()) }
     val sourceGroups = remember(sources, query) { SourceListUiMapper.map(sources, query).groups }
     val feedCounts = remember(feeds) { feeds.groupingBy { it.sourceId }.eachCount() }
 
@@ -99,7 +106,13 @@ internal fun AddFeedSheet(
                                 val expanded = !detailBeside && expandedSourceKey == source.key()
                                 add(AddFeedRow.SourceRow(source, expanded))
                                 if (expanded) {
-                                    presetsFor(source).forEach { add(AddFeedRow.Preset(source, it)) }
+                                    val offered = offeredPresetsFor(source)
+                                    if (offered.isNotEmpty()) {
+                                        add(AddFeedRow.Subheader(source, AddFeedGroup.Offered))
+                                        offered.forEach { add(AddFeedRow.Preset(source, it)) }
+                                        add(AddFeedRow.Subheader(source, AddFeedGroup.Catalog))
+                                    }
+                                    cataloguePresetsFor(source).forEach { add(AddFeedRow.Preset(source, it)) }
                                     if (hasFilters(source)) add(AddFeedRow.Filtered(source))
                                 }
                             }
@@ -131,6 +144,13 @@ internal fun AddFeedSheet(
                                         },
                                     )
                                 }
+                                is AddFeedRow.Subheader -> RowGroupItem(
+                                    position = checkNotNull(positions[index]),
+                                    inSelectedCard = inChosenCard[index],
+                                    continuesAbove = true,
+                                ) {
+                                    RowGroupSubheader(row.group.title(row.source))
+                                }
                                 is AddFeedRow.Preset -> RowGroupItem(
                                     position = checkNotNull(positions[index]),
                                     inSelectedCard = inChosenCard[index],
@@ -138,7 +158,7 @@ internal fun AddFeedSheet(
                                 ) {
                                     AddFeedPresetRow(
                                         preset = row.preset,
-                                        added = feeds.any {
+                                        feed = feeds.firstOrNull {
                                             it.sourceId == row.source.id && it.presetId == row.preset.id
                                         },
                                         nested = true,
@@ -162,25 +182,42 @@ internal fun AddFeedSheet(
                 },
                 detail = {
                     if (chosenSource != null) {
+                        val offered = offeredPresetsFor(chosenSource)
+                        val presetRow: @Composable (SourceFeedPreset) -> Unit = { preset ->
+                            AddFeedPresetRow(
+                                preset = preset,
+                                feed = feeds.firstOrNull {
+                                    it.sourceId == chosenSource.id && it.presetId == preset.id
+                                },
+                                nested = false,
+                                onClick = { onSelectPreset(chosenSource, preset) },
+                            )
+                        }
                         item(key = "chosen-${chosenSource.key()}") {
                             LaunchedEffect(chosenSource.id) { onSourceOpened(chosenSource) }
-                            RowGroupHeader(text = chosenSource.name)
+                            val title = if (offered.isEmpty()) {
+                                chosenSource.name
+                            } else {
+                                AddFeedGroup.Offered.title(chosenSource)
+                            }
+                            RowGroupHeader(text = title)
+                        }
+                        if (offered.isNotEmpty()) {
+                            rowGroupItems(items = offered, key = { "offered-${it.id}" }, itemContent = presetRow)
+                            item(key = "catalog-${chosenSource.key()}") {
+                                RowGroupHeader(text = AddFeedGroup.Catalog.title(chosenSource))
+                            }
                         }
                         rowGroupItems(
                             // null stands for the filtered-feed row after the presets
                             items = buildList<SourceFeedPreset?> {
-                                addAll(presetsFor(chosenSource))
+                                addAll(cataloguePresetsFor(chosenSource))
                                 if (hasFilters(chosenSource)) add(null)
                             },
                             key = { it?.id ?: "filtered" },
                         ) { preset ->
                             if (preset != null) {
-                                AddFeedPresetRow(
-                                    preset = preset,
-                                    added = feeds.any { it.sourceId == chosenSource.id && it.presetId == preset.id },
-                                    nested = false,
-                                    onClick = { onSelectPreset(chosenSource, preset) },
-                                )
+                                presetRow(preset)
                             } else {
                                 FilteredFeedRow(
                                     sourceName = chosenSource.name,
@@ -207,6 +244,10 @@ private sealed interface AddFeedRow {
         override val key get() = source.key()
     }
 
+    data class Subheader(val source: Source, val group: AddFeedGroup) : AddFeedRow {
+        override val key get() = "${source.key()}-group-$group"
+    }
+
     data class Preset(val source: Source, val preset: SourceFeedPreset) : AddFeedRow {
         override val key get() = "${source.key()}-preset-${preset.id}"
     }
@@ -214,6 +255,18 @@ private sealed interface AddFeedRow {
     data class Filtered(val source: Source) : AddFeedRow {
         override val key get() = "${source.key()}-filtered"
     }
+}
+
+/** Where a source's feeds come from, named above them where it offers feeds of its own. */
+private enum class AddFeedGroup {
+    Offered,
+    Catalog,
+}
+
+@Composable
+private fun AddFeedGroup.title(source: Source): String = when (this) {
+    AddFeedGroup.Offered -> stringResource(MR.strings.browse_feed_offered_by, source.name)
+    AddFeedGroup.Catalog -> stringResource(MR.strings.browse_feed_made_from_catalog)
 }
 
 @Composable
@@ -233,6 +286,14 @@ private fun AddFeedSourceRow(
         source = source,
         onClickItem = onClick,
         action = {
+            if (source.catalogue?.offersFeeds == true) {
+                InlineIcon(
+                    imageVector = MaterialSymbols.Rounded.Newsmode,
+                    contentDescription = stringResource(MR.strings.browse_feed_source_has_feeds, source.name),
+                    role = TextRole.Supporting,
+                    tone = ContentTone.Secondary,
+                )
+            }
             if (feedCount > 0) {
                 Badge(text = pluralStringResource(MR.plurals.browse_feed_count, feedCount, feedCount))
             }
@@ -247,10 +308,11 @@ private fun AddFeedSourceRow(
     )
 }
 
+/** A preset's row, marked where [feed], the feed already made of it, is on or off; picking one that's off turns it on. */
 @Composable
 private fun AddFeedPresetRow(
     preset: SourceFeedPreset,
-    added: Boolean,
+    feed: SourceFeed?,
     nested: Boolean,
     onClick: () -> Unit,
 ) {
@@ -258,27 +320,27 @@ private fun AddFeedPresetRow(
         title = preset.displayName(),
         leading = { PresetIcon(preset.listingIcon()) },
         nested = nested,
-        trailing = if (added) {
+        trailing = feed?.let {
             {
+                val tone = if (feed.enabled) ContentTone.Primary else ContentTone.Secondary
+                val icon = if (feed.enabled) MaterialSymbols.Rounded.Check else MaterialSymbols.Rounded.VisibilityOff
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     InlineIcon(
-                        imageVector = MaterialSymbols.Rounded.Check,
+                        imageVector = icon,
                         contentDescription = null,
                         role = TextRole.Supporting,
-                        tone = ContentTone.Primary,
+                        tone = tone,
                     )
                     Text(
-                        text = stringResource(MR.strings.browse_feed_added),
+                        text = stringResource(if (feed.enabled) MR.strings.browse_feed_added else MR.strings.off),
                         role = TextRole.Supporting,
-                        tone = ContentTone.Primary,
+                        tone = tone,
                     )
                 }
             }
-        } else {
-            null
         },
         onClick = onClick,
     )
@@ -305,9 +367,10 @@ private fun PresetIcon(icon: ImageVector) {
 }
 
 private fun SourceFeedPreset.listingIcon(): ImageVector {
-    return when (id) {
-        BUILTIN_POPULAR_PRESET_ID -> MaterialSymbols.RoundedFilled.Favorite
-        BUILTIN_LATEST_PRESET_ID -> MaterialSymbols.Rounded.Verified
+    return when {
+        sourceFeedId != null -> MaterialSymbols.Rounded.Newsmode
+        id == BUILTIN_POPULAR_PRESET_ID -> MaterialSymbols.RoundedFilled.Favorite
+        id == BUILTIN_LATEST_PRESET_ID -> MaterialSymbols.Rounded.Verified
         else -> MaterialSymbols.Rounded.FilterList
     }
 }

@@ -1,5 +1,6 @@
 package app.katari.upgrade
 
+import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.domain.extension.repository.ExtensionStoreRepository
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.profiles.core.ProfileDatabase
@@ -48,4 +49,5 @@ interface MigrationGraph {
     val statisticsRecapRepository: StatisticsRecapRepository
     val feedStateRepository: FeedStateRepository
     val modelArtifactStore: ModelArtifactStore
+    val appPrivateDirectories: AppPrivateDirectories
 }

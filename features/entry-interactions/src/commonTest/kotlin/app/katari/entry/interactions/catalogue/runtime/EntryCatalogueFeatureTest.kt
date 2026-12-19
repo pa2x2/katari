@@ -61,6 +61,7 @@ class EntryCatalogueFeatureTest {
         return DefaultEntryCatalogueFeature(
             host = host,
             networkToLocalEntry = mockk(),
+            sourceRefresh = mockk(),
         )
     }
 

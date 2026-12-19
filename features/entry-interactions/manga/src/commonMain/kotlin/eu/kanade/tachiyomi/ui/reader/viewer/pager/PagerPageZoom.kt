@@ -33,6 +33,20 @@ internal enum class PageScaleType {
     SmartFit,
     ;
 
+    /** Screen pixels per page pixel of a page of [pageSize] fitted into a slot of [slotSize]. */
+    fun fittedScale(slotSize: IntSize, pageSize: IntSize): Float {
+        val widthScale = slotSize.width.toFloat() / pageSize.width
+        val heightScale = slotSize.height.toFloat() / pageSize.height
+        return when (this) {
+            FitScreen -> min(widthScale, heightScale)
+            Stretch -> max(widthScale, heightScale)
+            FitWidth -> widthScale
+            FitHeight -> heightScale
+            OriginalSize -> 1f
+            SmartFit -> if (pageSize.height > pageSize.width) widthScale else heightScale
+        }
+    }
+
     companion object {
         fun fromSetting(value: Int): PageScaleType = entries.getOrElse(value - 1) { FitScreen }
     }
@@ -77,22 +91,9 @@ internal class PagerPageZoom {
         this.scaleType = scaleType
         this.startPosition = startPosition
         if (!isLaidOut) return
-        fittedScale = fittedScale()
+        fittedScale = scaleType.fittedScale(slotSize, pageSize)
         scale = fittedScale
         offset = clamped(startOffset(fittedScale, forward = true), fittedScale)
-    }
-
-    private fun fittedScale(): Float {
-        val widthScale = slotSize.width.toFloat() / pageSize.width
-        val heightScale = slotSize.height.toFloat() / pageSize.height
-        return when (scaleType) {
-            PageScaleType.FitScreen -> min(widthScale, heightScale)
-            PageScaleType.Stretch -> max(widthScale, heightScale)
-            PageScaleType.FitWidth -> widthScale
-            PageScaleType.FitHeight -> heightScale
-            PageScaleType.OriginalSize -> 1f
-            PageScaleType.SmartFit -> if (pageSize.height > pageSize.width) widthScale else heightScale
-        }
     }
 
     /** The offset that shows [startPosition] at [scale]; turning back shows the other end of a wide page first. */

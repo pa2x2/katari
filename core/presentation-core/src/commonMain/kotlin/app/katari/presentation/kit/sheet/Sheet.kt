@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -104,7 +105,9 @@ import kotlin.math.roundToInt
  * [capHeight] stops a long list at most of the window's height so the content behind stays visible.
  * [backdrop] says whether the screen behind is dimmed.
  * The sheet is its own window, so messages about changes made in it show over it: the snackbars the caller makes in
- * [snackbarHostState] and the sheet's ScreenMessages, one at a time as on a Scaffold.
+ * [snackbarHostState] and the sheet's ScreenMessages, one at a time as on a Scaffold. A ScreenMessages message still up
+ * when the sheet closes moves to the screen behind, such as "Feed removed" with its Undo, so its action must not need
+ * the sheet.
  */
 @Composable
 fun Sheet(
@@ -170,6 +173,7 @@ internal fun Sheet(
     val widths = window.surfaceWidths
     val messages = rememberScreenMessagesFor(remember { SnackbarHostState() })
     val messagesHost = claimScreenMessages(messages)
+    DisposableEffect(messages) { onDispose { messages.handOver() } }
     val dim = when {
         backdrop == SheetBackdrop.Clear -> DialogDim.None
         // A bottom sheet covers most of what it acts on, so its dim hides little

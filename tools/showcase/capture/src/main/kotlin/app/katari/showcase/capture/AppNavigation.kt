@@ -22,7 +22,7 @@ internal fun openProfile(name: String) {
 }
 
 /** The home destinations, named as the app's home navigation tags them. */
-internal enum class HomeTab { Library, Updates, Browse, More, Translator }
+internal enum class HomeTab { Library, Updates, Browse, Feeds, More, Translator }
 
 /**
  * A home destination wherever it sits, in the dock or its menu, and whatever its label reads: the dock spells out only

@@ -109,7 +109,7 @@ internal class DefaultEntryImmersiveFeature(
             )
         val child = when (processor.loadMode) {
             EntryImmersiveLoadMode.ENTRY -> null
-            EntryImmersiveLoadMode.FIRST_READING_CHILD -> {
+            EntryImmersiveLoadMode.FIRST_READING_CHILD -> request.child ?: run {
                 when (
                     val result = childList.firstReadingChild(
                         entry = request.entry,

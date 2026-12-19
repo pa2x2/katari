@@ -33,6 +33,7 @@ internal actual fun homeTabPainter(tab: HomeScreenTabs, selected: Boolean): Pain
         HomeScreenTabs.History -> R.drawable.animated_history
         HomeScreenTabs.Browse,
         HomeScreenTabs.More,
+        HomeScreenTabs.Feeds,
         HomeScreenTabs.Profiles,
         HomeScreenTabs.Translator,
         HomeScreenTabs.Statistics,

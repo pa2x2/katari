@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.immersive
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -69,13 +70,16 @@ internal fun ImmersiveSidePanel(
                 icon = presentation.immersiveOpenIcon,
                 enabled = entry.onOpenChapter != null,
             )
-            Button(
-                label = libraryActionLabel(entry.entry),
-                onClick = entry.onLibraryAction,
-                modifier = Modifier.fillMaxWidth().mediaControl(),
-                style = ButtonStyle.Tonal,
-                icon = EntryActionIcons.library(entry.entry.favorite),
-            )
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    label = libraryActionLabel(entry.entry),
+                    onClick = entry.onLibraryAction,
+                    modifier = Modifier.fillMaxWidth().mediaControl(),
+                    style = ButtonStyle.Tonal,
+                    icon = EntryActionIcons.library(entry.entry.favorite),
+                )
+                entry.libraryMenu()
+            }
             Button(
                 label = stringResource(MR.strings.action_details),
                 onClick = entry.onDetails,

@@ -30,7 +30,8 @@ import kotlinx.coroutines.flow.first
  * at that size and, while [view] says it is magnified, in tiles at the magnification over the part on screen. The
  * caller sizes the composable to the displayed page's aspect ratio and places it on whole pixels, which the renderings
  * then cover one to one, and again once an enhanced version of the image is shown. [onFailed] is told when the image
- * can't be decoded. [enhancer] enhances the image once it is laid out, null while enhancement is off.
+ * can't be decoded. [enhancer] enhances the image once it is laid out, null while enhancement is off. [decodeUrgency]
+ * ranks the page's decode against other pages', lowest first.
  */
 @Composable
 internal fun TiledPageImage(
@@ -39,6 +40,7 @@ internal fun TiledPageImage(
     view: () -> PageImageView,
     onFailed: () -> Unit,
     enhancer: PageEnhancer?,
+    decodeUrgency: () -> Int,
     modifier: Modifier = Modifier,
 ) {
     val filters = LocalPageFilters.current
@@ -46,8 +48,11 @@ internal fun TiledPageImage(
     val version by image.version.collectAsState()
     val request = Triple(boxSize, filters, version).takeIf { boxSize.width > 0 && boxSize.height > 0 }
     val fitted = rememberRenderedPage(image, layout, request, onFailed) { (size, requestedFilters) ->
-        image.decodeRendered(layout, size, requestedFilters)
+        image.decodeRendered(layout, size, requestedFilters, decodeUrgency)
     }
+    // A page turned to shows whole at once, so its bands upload while it waits beside the one shown rather than all
+    // in the turn's first frame, which would hold up the turn
+    LaunchedEffect(fitted) { fitted?.uploadAhead() }
     val zoomed = remember(image, layout) { ZoomedTiles(image, layout) }
     DisposableEffect(zoomed) { onDispose { zoomed.clear() } }
     val currentView by rememberUpdatedState(view)

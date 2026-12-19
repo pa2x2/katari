@@ -206,7 +206,7 @@ internal class ReaderViewModel(
     powerSource: PowerSource,
     private val pageImageExport: ReaderImageExport,
     private val progressOffers: EntryProgressOffers,
-    private val sessionReport: ReadingSessionReport,
+    internal val sessionReport: ReadingSessionReport,
 ) : ViewModel() {
 
     private val navigationPresenter = EntryReaderNavigationPresenter(getEntryWithChapters, childListFeature)
@@ -491,6 +491,7 @@ internal class ReaderViewModel(
                     chapter = chapter.toReaderChapter(),
                     manga = mangaById[chapter.entryId],
                     group = chapter.groupKey?.let { ReaderChapterGroup(it, groupTitles[chapter.groupId] ?: it) },
+                    openingTime = sessionReport.openingTime,
                 ).apply {
                     requestedPage = progressByChapterId[chapter.id]?.resumePageIndex?.toInt() ?: 0
                 }
@@ -598,7 +599,8 @@ internal class ReaderViewModel(
                     throw e
                 }
                 logcat(LogPriority.ERROR, e) { "Failed to open the initial reader chapter" }
-                mutableState.update { it.copy(startupState = e.toReaderStartupFailure()) }
+                val signIn = manga?.let { webViewFeature.resolveSignIn(it.source, e) }
+                mutableState.update { it.copy(startupState = e.toReaderStartupFailure(signIn)) }
             }
         }
     }
@@ -773,7 +775,10 @@ internal class ReaderViewModel(
 
     /** A page's image is on screen; a downloaded or local chapter's pages are on the device. */
     fun onPageShown(page: ReaderPage) {
-        sessionReport.shown(downloaded = page.chapter.pageLoader?.isLocal == true)
+        sessionReport.shown(
+            downloaded = page.chapter.pageLoader?.isLocal == true,
+            sourceWait = page.chapter.pageListWait.total + page.sourceWait.total,
+        )
     }
 
     /**

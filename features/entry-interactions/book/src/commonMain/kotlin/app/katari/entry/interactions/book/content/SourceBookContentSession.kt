@@ -2,9 +2,9 @@ package app.katari.entry.interactions.book.content
 
 import app.katari.book.api.BookResourceAvailability
 import app.katari.entry.interactions.book.runtime.requireBook
+import app.katari.entry.interactions.runtime.usage.waitingOnSource
 import eu.kanade.tachiyomi.source.entry.BookResourceHierarchyNode
 import eu.kanade.tachiyomi.source.entry.BookResourceLocation
-import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
@@ -42,8 +42,7 @@ internal class SourceBookContentSession(
     override val descriptor = media.descriptor
     override val publicationId = buildPublicationId(source.id, entry.url, media.publicationKeyOverride)
     override val revision = media.publicationRevision ?: UNVERSIONED_REVISION
-    override val languages = listOfNotNull((source as? EntryCatalogueSource)?.lang)
-        .normalizedBookContentLanguages()
+    override val languages = bookSourceLanguages(source)
     override val catalogRevision = media.catalog.revision
     override val catalogCoverage = media.catalog.coverage
     override val resourceHierarchy = media.hierarchy.map(BookResourceHierarchyNode::toProcessorGroup)
@@ -264,7 +263,8 @@ internal class SourceBookContentSession(
             name = location.sourceChildKey
         }
         // Sources read responses on the thread they resume on, and resources are opened from the reader's thread.
-        val nestedMedia = withContext(Dispatchers.IO) { source.getMedia(sourceChild) } as? EntryMedia.Book
+        val nestedMedia = waitingOnSource { withContext(Dispatchers.IO) { source.getMedia(sourceChild) } }
+            as? EntryMedia.Book
             ?: error("BOOK source child ${location.sourceChildKey} returned non-BOOK media")
         val nestedResource = nestedMedia.catalog.resources.firstOrNull { it.id == resourceId }
         nestedResource?.requireAccessible()

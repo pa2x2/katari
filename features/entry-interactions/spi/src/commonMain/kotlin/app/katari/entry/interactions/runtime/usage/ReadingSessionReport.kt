@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
+import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /**
@@ -22,9 +23,24 @@ class ReadingSessionReport internal constructor(
 ) {
     private val openedAt = TimeSource.Monotonic.markNow()
 
+    /**
+     * Time that stops while the opening waits on the user, so the opening time and the source waits measured with it
+     * leave out the same part: a request the source answers while the user is away is the user's time too.
+     */
+    val openingTime: TimeSource = object : TimeSource {
+        override fun markNow(): TimeMark = OpeningMark(openingRunning())
+    }
+
+    /** The session's waits on its source, for the coroutines that open what it shows to carry. */
+    val sourceWait = SourceWait(openingTime)
+
     @Volatile
     private var sourceKind: String? = null
     private var openTime: Duration? = null
+    private var openSourceWait: Duration? = null
+    private val openingPauses = mutableSetOf<Any>()
+    private var pausedAt: TimeMark? = null
+    private var pausedTime = Duration.ZERO
     private var shownDownloaded = false
     private var shownStreamed = false
     private val finished = mutableSetOf<Long>()
@@ -36,10 +52,45 @@ class ReadingSessionReport internal constructor(
         scope.launch { sourceKind = sourceKindOf(sourceId) }
     }
 
-    /** The reader showed a chapter, or a page, text or frame of one; the first call times the opening. */
-    fun shown(downloaded: Boolean) = synchronized(this) {
-        if (openTime == null) openTime = openedAt.elapsedNow()
+    /**
+     * The opening waits on the user because of [cause], such as a question, a failure to retry or the reader being
+     * hidden, until [resumeOpening] with the same cause. That time is the user's, so the opening time leaves it out;
+     * causes that overlap count once.
+     */
+    fun pauseOpening(cause: Any) = synchronized(this) {
+        if (openTime != null || !openingPauses.add(cause)) return@synchronized
+        if (pausedAt == null) pausedAt = TimeSource.Monotonic.markNow()
+    }
+
+    fun resumeOpening(cause: Any) = synchronized(this) {
+        if (!openingPauses.remove(cause) || openingPauses.isNotEmpty()) return@synchronized
+        pausedTime += checkNotNull(pausedAt).elapsedNow()
+        pausedAt = null
+    }
+
+    /**
+     * The reader showed a chapter, or a page, text or frame of one; the first call times the opening. [sourceWait] is
+     * how long what it showed waited on the source.
+     */
+    fun shown(downloaded: Boolean, sourceWait: Duration = this.sourceWait.total) = synchronized(this) {
+        if (openTime == null) {
+            // A pause still going ends here: what showed came from the user's answer to one of several problems, as
+            // when a strip shows a page they retried beside others still failing
+            pausedAt?.let { pausedTime += it.elapsedNow() }
+            pausedAt = null
+            openingPauses.clear()
+            openTime = openingRunning()
+            openSourceWait = sourceWait
+        }
         if (downloaded) shownDownloaded = true else shownStreamed = true
+    }
+
+    private fun openingRunning(): Duration = synchronized(this) {
+        openedAt.elapsedNow() - pausedTime - (pausedAt?.elapsedNow() ?: Duration.ZERO)
+    }
+
+    private inner class OpeningMark(private val at: Duration) : TimeMark {
+        override fun elapsedNow(): Duration = openingRunning() - at
     }
 
     /**
@@ -84,6 +135,7 @@ class ReadingSessionReport internal constructor(
                 activeTime = activeTime,
                 finished = finished.size,
                 openTime = openTime,
+                sourceWait = openSourceWait,
             )
         }
         Telemetry.reportReadingSession(session)

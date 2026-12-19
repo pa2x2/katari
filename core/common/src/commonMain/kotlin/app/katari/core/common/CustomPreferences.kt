@@ -15,7 +15,6 @@ class CustomPreferences(
         const val HOME_SCREEN_TAB_ORDER_KEY = "home_screen_tab_order"
         const val HOME_SCREEN_PRIMARY_TABS_KEY = "home_screen_primary_tabs"
         const val HOME_SCREEN_NAVIGATION_DRAFT_KEY = "home_screen_navigation_draft"
-        const val ENABLE_FEEDS_KEY = "enable_feeds"
         const val BROWSE_LONG_PRESS_ACTION_KEY = "browse_long_press_action"
         const val BROWSE_LONG_PRESS_ACTION_OVERRIDES_KEY = "browse_long_press_action_overrides"
 
@@ -24,7 +23,6 @@ class CustomPreferences(
             HOME_SCREEN_TABS_KEY,
             HOME_SCREEN_TAB_ORDER_KEY,
             HOME_SCREEN_PRIMARY_TABS_KEY,
-            ENABLE_FEEDS_KEY,
             BROWSE_LONG_PRESS_ACTION_KEY,
             BROWSE_LONG_PRESS_ACTION_OVERRIDES_KEY,
         )
@@ -57,11 +55,6 @@ class CustomPreferences(
     val homeScreenNavigationDraft: Preference<String> = preferenceStore.getString(
         HOME_SCREEN_NAVIGATION_DRAFT_KEY,
         "",
-    )
-
-    val enableFeeds: Preference<Boolean> = preferenceStore.getBoolean(
-        ENABLE_FEEDS_KEY,
-        true,
     )
 
     val browseLongPressActionPriority: Preference<List<BrowseLongPressAction>> = preferenceStore.getObjectFromString(
@@ -102,10 +95,14 @@ class CustomPreferences(
         LIBRARY_ACTION,
         PREVIEW,
         IMMERSIVE,
+
+        /** Opens the series of a feed's release, which a tap reads; skipped for an item that is the series itself. */
+        OPEN_SERIES,
     }
 }
 
 private val browseLongPressActions = listOf(
+    CustomPreferences.BrowseLongPressAction.OPEN_SERIES,
     CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION,
     CustomPreferences.BrowseLongPressAction.PREVIEW,
     CustomPreferences.BrowseLongPressAction.IMMERSIVE,
@@ -126,14 +123,12 @@ fun browseLongPressActionPriorityForSource(
 fun sanitizeBrowseLongPressActionPriority(
     priority: Collection<CustomPreferences.BrowseLongPressAction>,
 ): List<CustomPreferences.BrowseLongPressAction> {
-    return buildList {
-        priority.distinct().forEach { action ->
-            if (action in browseLongPressActions) add(action)
-        }
-        browseLongPressActions.forEach { action ->
-            if (action !in this) add(action)
-        }
-    }
+    val saved = priority.distinct().filter { it in browseLongPressActions }
+    val missing = browseLongPressActions.filterNot { it in saved }
+    // An action added since the priority was saved goes before the library action, which is always available, so no
+    // action after it is ever used
+    val at = saved.indexOf(CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION).takeIf { it >= 0 } ?: saved.size
+    return saved.take(at) + missing + saved.drop(at)
 }
 
 fun Collection<CustomPreferences.BrowseLongPressAction>.toBrowseLongPressActionPriorityPreferenceValue(): String {

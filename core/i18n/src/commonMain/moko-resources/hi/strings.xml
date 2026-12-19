@@ -221,7 +221,7 @@
     <string name="information_webview_outdated">बेहतर संगतता के लिए कृपया WebView ऐप को अपडेट करें</string>
     <string name="secure_screen_summary">सुरक्षित स्क्रीन एप्लिकेशन स्विच करते समय एप्लिकेशन सामग्री छिपाता हैं और स्क्रीनशॉट ब्लॉक करता हैं</string>
     <string name="pref_category_display">प्रदर्शन</string>
-    <string name="notification_chapters_multiple">अध्याय %1$s</string>
+    <string name="chapters_numbered">अध्याय %1$s</string>
     <string name="hide_notification_content">अधिसूचना सामग्री छुपाएं</string>
     <string name="action_menu">मेन्यू</string>
     <string name="action_newest">नवीनतम</string>

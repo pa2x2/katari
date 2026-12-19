@@ -13,7 +13,7 @@ internal sealed interface FeedRow {
     }
 
     data class Gap(val gap: SourceFeedGap) : FeedRow {
-        override val key: String = "feed-gap-${gap.after.type.name}-${gap.after.id}"
+        override val key: String = "feed-gap-${gap.after.rowKey()}"
     }
 
     data object SeenDivider : FeedRow {
@@ -21,7 +21,8 @@ internal sealed interface FeedRow {
     }
 }
 
-internal fun FeedItemRef.rowKey(): String = "feed-${type.name}-$id"
+// Releases of one entry share its id, so a source's key tells them apart
+internal fun FeedItemRef.rowKey(): String = listOfNotNull("feed", type.name, id, key).joinToString("-")
 
 /** The divider is left out at the top, where nothing is new, and right below a gap, which already marks the boundary. */
 internal fun feedRows(

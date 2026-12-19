@@ -9,9 +9,9 @@ import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Check
-import app.katari.icons.materialsymbols.rounded.DragHandle
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.icons.materialsymbols.rounded.Refresh
+import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.layout.RowList
@@ -28,7 +28,10 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
+import eu.kanade.domain.source.model.SourceFeedSummary
+import eu.kanade.tachiyomi.ui.browse.feed.feedSummaryMark
 import eu.kanade.tachiyomi.ui.browse.feed.rememberFeedLabel
+import kotlinx.collections.immutable.ImmutableMap
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -44,6 +47,7 @@ internal fun FeedPickerPopover(
     selectedFeedId: String,
     sourceFor: (Long) -> Source?,
     presetFor: (SourceFeed) -> SourceFeedPreset?,
+    summaries: ImmutableMap<String, SourceFeedSummary>,
     canJumpToNewest: Boolean,
     onSelect: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -95,16 +99,15 @@ internal fun FeedPickerPopover(
                                     modifier = Modifier,
                                 )
                             },
-                            trailing = if (feed.id == selectedFeedId) {
-                                {
+                            trailing = {
+                                feedSummaryMark(summaries[feed.id])?.invoke()
+                                if (feed.id == selectedFeedId) {
                                     Icon(
                                         imageVector = MaterialSymbols.Rounded.Check,
                                         contentDescription = stringResource(MR.strings.selected),
                                         tone = ContentTone.Primary,
                                     )
                                 }
-                            } else {
-                                null
                             },
                             onClick = { onSelect(feed.id) },
                         )
@@ -123,7 +126,7 @@ internal fun FeedPickerPopover(
                 row {
                     SettingsRow(
                         title = stringResource(MR.strings.browse_manage_feeds),
-                        icon = MaterialSymbols.Rounded.DragHandle,
+                        icon = MaterialSymbols.Rounded.Tune,
                         onClick = onManageFeeds,
                     )
                 }

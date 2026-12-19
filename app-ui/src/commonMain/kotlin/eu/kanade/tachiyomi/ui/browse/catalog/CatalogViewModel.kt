@@ -12,6 +12,7 @@ import androidx.paging.cachedIn
 import androidx.paging.filter
 import androidx.paging.map
 import app.katari.core.common.CustomPreferences
+import app.katari.core.common.HomeScreenTabs
 import app.katari.core.common.browseLongPressActionPriorityForSource
 import app.katari.core.common.sanitizeBrowseLongPressActionPriority
 import app.katari.entry.interactions.catalogue.EntryCatalogueBrowseRequest
@@ -159,7 +160,11 @@ class CatalogViewModel(
     private val typeBadges by libraryPreferences.entryTypeBadge.asState(viewModelScope)
     val showsTypeBadge: Boolean
         get() = catalogShowsTypeBadge(sourceManager.get(sourceId)?.supportedEntryTypes(), typeBadges)
-    var feedsEnabled by customPreferences.enableFeeds.asState(viewModelScope)
+    private val homeScreenTabs by customPreferences.homeScreenTabs.asState(viewModelScope)
+
+    /** Whether Feeds is in the navigation; a source's searches are saved as feed presets only then. */
+    val feedsEnabled: Boolean
+        get() = HomeScreenTabs.Feeds.name in homeScreenTabs
     private val defaultBrowseLongPressActionPriority by
         customPreferences.browseLongPressActionPriority.asState(viewModelScope)
     private val browseLongPressActionOverrides by
@@ -173,13 +178,16 @@ class CatalogViewModel(
 
     private val filterLoader = CatalogFilterLoader(entryCatalogueFeature)
     private val presetHelper = CatalogPresetHelper(sourceId, browseFeedService, entryCatalogueFeature)
+
+    // A feed the source offers edits that feed's filters rather than its catalogue's
+    private val sourceFeedId: String? by lazy { presetHelper.customPreset(initialPresetId)?.sourceFeedId }
     private val pagedFilterBrowseSessions = PagedFilterBrowseSessionStore(viewModelScope)
     private val pagedFilterEdits = CatalogPagedFilterEdits(viewModelScope) { pending ->
         state.update { it.copy(pendingFilterEdits = pending) }
     }
     private val filterReset = CatalogFilterReset(
         state = state,
-        loadFilters = { filterLoader.load(sourceId) },
+        loadFilters = { filterLoader.load(sourceId, sourceFeedId) },
         discardEdits = { pagedFilterEdits.discard() },
         retainSessions = pagedFilterBrowseSessions::retain,
     )
@@ -321,7 +329,7 @@ class CatalogViewModel(
         }
     }
 
-    fun saveRepairedPreset() {
+    fun saveDraftToPreset() {
         val current = state.value
         if (!current.canSaveFilterDraft) return
         val preset = presetHelper.customPreset(current.draftPresetId) ?: return
@@ -491,7 +499,7 @@ class CatalogViewModel(
         state.update { it.copy(filterState = FilterUiState.Loading(it.filtersOffered)) }
 
         runCatching {
-            filterLoader.load(sourceId)
+            filterLoader.load(sourceId, sourceFeedId)
         }.onSuccess { sourceFilters ->
             pagedFilterBrowseSessions.retain(sourceFilters)
             state.update {
@@ -519,7 +527,7 @@ class CatalogViewModel(
 
     private suspend fun freshResolvedFilters(): EntryFilterList? {
         return runCatching {
-            filterLoader.load(sourceId)
+            filterLoader.load(sourceId, sourceFeedId)
         }.onFailure { throwable ->
             state.update {
                 it.copy(
@@ -569,8 +577,24 @@ class CatalogViewModel(
         }
     }
 
+    /**
+     * The library button of a title shown on its own, such as the immersive view's: the library action at once, or, where
+     * the library holds entries to merge it with, a choice of it and Merge with.
+     */
+    fun chooseLibraryAction(entry: Entry) {
+        viewModelScope.launchIO {
+            if (getLibraryEntries.await().isNotEmpty() && mergeWith.offers(entry)) {
+                setDialog(Dialog.LibraryActionChooser(entry, offersMergeWith = true))
+            } else {
+                handleLibraryAction(entry)
+            }
+        }
+    }
+
+    /** Runs the long-press action for [item]; [isRelease] when it stands for a release of its entry in a feed. */
     internal suspend fun onItemLongClick(
         item: CatalogListItem,
+        isRelease: Boolean = false,
     ): BrowseLongPressOutcome {
         val immersiveAvailable = entryImmersiveFeature.availability(
             EntryImmersiveContext(
@@ -588,6 +612,7 @@ class CatalogViewModel(
                         source = sourceManager.getOrStub(item.entry.source),
                     ),
                 ) is EntryPreviewAvailability.Available,
+                isRelease = isRelease,
             )
         ) {
             CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION -> {
@@ -599,6 +624,7 @@ class CatalogViewModel(
                 BrowseLongPressOutcome.Handled
             }
             CustomPreferences.BrowseLongPressAction.IMMERSIVE -> BrowseLongPressOutcome.StartImmersive
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> BrowseLongPressOutcome.OpenSeries
         }
     }
 
@@ -678,19 +704,26 @@ class CatalogViewModel(
 
     // region Presets
 
-    fun showSavePresetDialog() {
-        if (!feedsEnabled || !state.value.canSaveFilterDraft) return
+    /** Asks for a name to save the filter sheet's draft under, as a preset or, with [addsFeed], a feed of it. */
+    fun showSavePresetDialog(addsFeed: Boolean = false) {
+        val current = state.value
+        if (!feedsEnabled || !current.canSaveFilterDraft) return
         setDialog(
             Dialog.SavePreset(
                 mode = Dialog.SavePreset.Mode.Create,
                 name = "",
-                chronological = state.value.listing != Listing.Popular,
+                chronological =
+                current.toSavedPresetState(current.defaultFilters).listingMode != FeedListingMode.Popular,
+                addsFeed = addsFeed,
             ),
         )
     }
 
-    /** Asks for a name to save the search on screen under, whatever the filter sheet's draft holds. */
-    fun showSaveSearchDialog() {
+    /**
+     * Asks for a name to save the search on screen under, whatever the filter sheet's draft holds, as a preset or,
+     * with [addsFeed], a feed of it.
+     */
+    fun showSaveSearchDialog(addsFeed: Boolean = false) {
         val current = state.value
         if (!feedsEnabled || !current.searchCanBeSaved) return
         setDialog(
@@ -698,6 +731,7 @@ class CatalogViewModel(
                 mode = Dialog.SavePreset.Mode.CreateFromSearch,
                 name = current.listing.query?.trim().orEmpty(),
                 chronological = true,
+                addsFeed = addsFeed,
             ),
         )
     }
@@ -812,7 +846,7 @@ class CatalogViewModel(
             Dialog.SavePreset.Mode.Create,
             Dialog.SavePreset.Mode.UpdateFromCurrentState,
             -> saveDraftPreset(dialog, trimmed, chronological)
-            Dialog.SavePreset.Mode.CreateFromSearch -> saveSearchPreset(trimmed, chronological)
+            Dialog.SavePreset.Mode.CreateFromSearch -> saveSearchPreset(dialog, trimmed, chronological)
             Dialog.SavePreset.Mode.EditMetadata -> {
                 val preset = presetHelper.customPreset(dialog.presetId) ?: return
                 viewModelScope.launchIO {
@@ -828,7 +862,10 @@ class CatalogViewModel(
         }
     }
 
-    /** Saves the filter sheet's draft as a new preset or into the one it came from, then returns to the sheet. */
+    /**
+     * Saves the filter sheet's draft as a new preset or into the one it came from, then returns to the sheet, or adds a
+     * feed of the new preset where the dialog [Dialog.SavePreset.addsFeed].
+     */
     private fun saveDraftPreset(dialog: Dialog.SavePreset, name: String, chronological: Boolean) {
         if (catalogSource == null || !state.value.canSaveFilterDraft) return
         val presetState = state.value.toSavedPresetState(state.value.defaultFilters)
@@ -852,14 +889,15 @@ class CatalogViewModel(
                 it.copy(
                     draftPresetId = preset.id,
                     repairNeedsSave = false,
-                    dialog = Dialog.Filter,
+                    dialog = if (dialog.addsFeed) null else Dialog.Filter,
                     filterState = FilterUiState.Ready,
                 )
             }
+            if (dialog.addsFeed) addFeed(preset)
         }
     }
 
-    private fun saveSearchPreset(name: String, chronological: Boolean) {
+    private fun saveSearchPreset(dialog: Dialog.SavePreset, name: String, chronological: Boolean) {
         val current = state.value
         if (catalogSource == null || !current.searchCanBeSaved) return
         val search = current.appliedPresetState
@@ -874,13 +912,26 @@ class CatalogViewModel(
         )
         // The filter sheet names the new preset only while its draft is the search that was saved
         val draftIsSearch = !current.hasUnappliedFilterChanges
-        viewModelScope.launchIO { presetHelper.savePreset(preset) }
+        viewModelScope.launchIO {
+            presetHelper.savePreset(preset)
+            if (dialog.addsFeed) addFeed(preset)
+        }
         state.update {
             it.copy(
                 dialog = null,
                 draftPresetId = if (draftIsSearch) preset.id else it.draftPresetId,
             )
         }
+    }
+
+    private suspend fun addFeed(preset: SourceFeedPreset) {
+        val feedId = browseFeedService.addFeed(
+            sourceId,
+            preset.id,
+            sourceOffersFeeds =
+            catalogSource?.offersFeeds == true,
+        )
+        _events.send(Event.FeedAdded(feedId))
     }
 
     // endregion
@@ -930,6 +981,8 @@ class CatalogViewModel(
 
         /** A title its merged entry's source supplies can't leave the Library without that merged entry. */
         data class LockedInMerge(val memberTitle: String, val mergedEntryTitle: String) : Event
+
+        data class FeedAdded(val feedId: String) : Event
     }
 
     sealed interface Dialog {
@@ -940,6 +993,8 @@ class CatalogViewModel(
             val presetId: String? = null,
             val name: String = "",
             val chronological: Boolean,
+            /** Whether saving adds a feed of the new preset too. */
+            val addsFeed: Boolean = false,
         ) : Dialog {
             enum class Mode {
                 Create,
@@ -1044,18 +1099,21 @@ internal fun initialCatalogState(listingQuery: String?): CatalogViewModel.State 
 internal enum class BrowseLongPressOutcome {
     Handled,
     StartImmersive,
+    OpenSeries,
 }
 
 internal fun resolveBrowseLongPressAction(
     priority: Collection<CustomPreferences.BrowseLongPressAction>,
     immersiveAvailable: Boolean,
     previewEnabled: Boolean,
+    isRelease: Boolean = false,
 ): CustomPreferences.BrowseLongPressAction {
     return sanitizeBrowseLongPressActionPriority(priority).first { action ->
         when (action) {
             CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION -> true
             CustomPreferences.BrowseLongPressAction.PREVIEW -> previewEnabled
             CustomPreferences.BrowseLongPressAction.IMMERSIVE -> immersiveAvailable
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> isRelease
         }
     }
 }

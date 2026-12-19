@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -39,6 +40,7 @@ import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionSta
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.feedRows
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveContent
+import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItem
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItemKey
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import kotlinx.collections.immutable.persistentListOf
@@ -51,7 +53,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 internal fun EntryImmersiveFeedContent(
-    timelineModel: FeedViewModel<CatalogListItem>,
+    timelineModel: FeedViewModel<FeedListItem>,
     immersiveModel: EntryImmersiveViewModel,
     snackbarHostState: SnackbarHostState,
     activeSource: Source,
@@ -61,6 +63,8 @@ internal fun EntryImmersiveFeedContent(
     onExitImmersive: () -> Unit,
     onEntryClick: (Entry) -> Unit,
     onLibraryAction: (Entry) -> Unit,
+    libraryMenu: @Composable (Entry) -> Unit,
+    onWebViewClick: (() -> Unit)?,
     onPagingBlockedChange: (Boolean) -> Unit,
     jumpToNewestRequest: Int,
     modifier: Modifier = Modifier,
@@ -68,17 +72,19 @@ internal fun EntryImmersiveFeedContent(
     val timelineState by timelineModel.state.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val retryLabel = stringResource(MR.strings.action_retry)
-    val unknownError = stringResource(MR.strings.unknown_error)
+    val signInLabel = stringResource(MR.strings.action_sign_in)
+    val errors = rememberFeedErrorPresentation(activeSource.id, onSignedIn = timelineModel::retryFailed)
 
     LaunchedEffect(timelineState.error) {
         val error = timelineState.error ?: return@LaunchedEffect
-        if (timelineState.itemRefs.isEmpty()) return@LaunchedEffect
+        if (timelineState.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
+        val signIn = errors.signIn(error)
         val result = snackbarHostState.showSnackbar(
-            message = error.message ?: unknownError,
-            actionLabel = retryLabel,
+            message = errors.message(error),
+            actionLabel = if (signIn != null) signInLabel else retryLabel,
             duration = SnackbarDuration.Indefinite,
         )
-        if (result == SnackbarResult.ActionPerformed) timelineModel.refresh()
+        if (result == SnackbarResult.ActionPerformed) signIn?.invoke() ?: timelineModel.refresh()
     }
 
     if (!timelineState.stateLoaded ||
@@ -91,11 +97,16 @@ internal fun EntryImmersiveFeedContent(
     if (timelineState.itemRefs.isEmpty()) {
         val retry =
             EmptyScreenAction(MR.strings.action_retry, MaterialSymbols.Rounded.Refresh) { timelineModel.refresh() }
-        val failure = timelineState.error?.message
+        val failure = timelineState.error
         if (failure != null) {
             ProblemContent(
-                message = failure,
-                actions = listOf(ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon)),
+                message = errors.message(failure),
+                actions = listOfNotNull(
+                    errors.signIn(failure)?.let {
+                        ProblemAction(signInLabel, it, MaterialSymbols.Rounded.AccountCircle)
+                    },
+                    ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon),
+                ),
                 modifier = modifier,
             )
         } else {
@@ -109,7 +120,6 @@ internal fun EntryImmersiveFeedContent(
         return
     }
 
-    val feedErrorMessage = rememberFeedErrorMessage()
     // Every row but the divider is a page; the first seen entry carries the marker instead.
     val pages = remember(timelineState.itemRefs, timelineState.gaps, timelineState.newItems) {
         feedRows(timelineState.itemRefs, timelineState.gaps, timelineState.newItems)
@@ -125,10 +135,11 @@ internal fun EntryImmersiveFeedContent(
     )
 
     EntryImmersiveContent(
-        itemCount = { pages.size },
+        // A last page past the items loads older ones, says why they failed or that the feed ends
+        itemCount = { pages.size + 1 },
         itemIdentity = { page -> pages.itemRef(page)?.toImmersiveItemKey() },
         itemContent = { page ->
-            pages.itemRef(page)?.let { rememberFeedEntry(it, timelineModel) }
+            pages.itemRef(page)?.let { rememberFeedImmersiveItem(it, timelineModel) }
         },
         immersiveModel = immersiveModel,
         contextLabel = feedLabel.title,
@@ -141,6 +152,7 @@ internal fun EntryImmersiveFeedContent(
         onExitImmersive = onExitImmersive,
         onEntryClick = onEntryClick,
         onLibraryAction = onLibraryAction,
+        libraryMenu = libraryMenu,
         onPagingBlockedChange = onPagingBlockedChange,
         positionState = positionState,
         refreshing = timelineState.isRefreshing,
@@ -150,19 +162,34 @@ internal fun EntryImmersiveFeedContent(
             pages.itemRef(page)?.let { timelineModel.saveAnchor(it, scrollOffset = 0) }
         },
         onNearEnd = { timelineModel.loadMore() },
-        nonEntryPage = { page ->
-            (pages.getOrNull(page) as? FeedRow.Gap)?.let { row ->
+        nonEntryPage = { page, pagerState ->
+            if (page == pages.size) {
                 {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = KatariTheme.spacing.l),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        FeedGapRow(
-                            status = timelineState.gapStatus(row.gap, feedErrorMessage),
-                            onLoad = { timelineModel.loadGap(row.gap) },
-                        )
+                    FeedEndPage(
+                        state = timelineState,
+                        feedName = feedLabel.line,
+                        errors = errors,
+                        onRetry = timelineModel::loadMore,
+                        onWebViewClick = onWebViewClick,
+                        onMoveToTop = { coroutineScope.launch { pagerState.animateScrollToPage(0) } },
+                        onRefresh = timelineModel::refresh,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+            } else {
+                (pages.getOrNull(page) as? FeedRow.Gap)?.let { row ->
+                    {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = KatariTheme.spacing.l),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            FeedGapRow(
+                                status = timelineState.gapStatus(row.gap, errors),
+                                onLoad = { timelineModel.loadGap(row.gap) },
+                            )
+                        }
                     }
                 }
             }
@@ -211,8 +238,6 @@ internal fun EntryImmersiveFeedContent(
                     viewport = {
                         FeedViewport(
                             canScrollBackward = pagerState.canScrollBackward,
-                            isScrollInProgress = pagerState.isScrollInProgress,
-                            lastScrolledBackward = pagerState.lastScrolledBackward,
                             totalItemsCount = pagerState.pageCount,
                         )
                     },
@@ -225,13 +250,16 @@ internal fun EntryImmersiveFeedContent(
     }
 }
 
+// A release shows the chapter a tap on it reads, and keeps its page while that chapter changes as it's read
 @Composable
-private fun rememberFeedEntry(
+private fun rememberFeedImmersiveItem(
     itemRef: FeedItemRef,
-    timelineModel: FeedViewModel<CatalogListItem>,
-): Entry? {
+    timelineModel: FeedViewModel<FeedListItem>,
+): EntryImmersiveItem? {
     val item by remember(itemRef, timelineModel) { timelineModel.itemState(itemRef) }.collectAsState()
-    return (item as? CatalogListItem.EntryItem)?.entry
+    val feedItem = item ?: return null
+    val entry = (feedItem.entry as? CatalogListItem.EntryItem)?.entry ?: return null
+    return EntryImmersiveItem(entry, feedItem.chapterToRead(), itemRef.toImmersiveItemKey())
 }
 
 private fun List<FeedRow>.itemRef(page: Int): FeedItemRef? {
@@ -239,5 +267,5 @@ private fun List<FeedRow>.itemRef(page: Int): FeedItemRef? {
 }
 
 private fun FeedItemRef.toImmersiveItemKey(): EntryImmersiveItemKey {
-    return EntryImmersiveItemKey(id = id, type = type)
+    return EntryImmersiveItemKey(id = id, type = type, release = key.takeIf { chapterIds.isNotEmpty() })
 }

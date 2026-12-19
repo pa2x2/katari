@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player
 
+import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.video.engine.spi.player.VideoPlayerError
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
@@ -15,6 +16,8 @@ import java.net.UnknownHostException
 internal data class VideoPlayerProblem(
     val cause: Cause,
     val details: String? = null,
+    /** The sign-in page of a source that answers only once the person signs in, which the screens offer instead. */
+    val signIn: EntrySignInPage? = null,
 ) {
     /**
      * [offersWebView] is false where the source's page can't help: no connection, no extension to ask, or a torrent the
@@ -59,7 +62,7 @@ internal data class VideoPlayerProblem(
             switchHelps = true,
         ),
         SourceMissing(
-            MR.strings.anime_problem_source_missing,
+            MR.strings.source_missing,
             MR.strings.anime_problem_source_missing_explanation,
             offersWebView = false,
         ),

@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.book.document.reader.BookDocumentChapterLoadState
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransition
@@ -36,6 +37,12 @@ internal val LocalBookDocumentChapterGroupTitles = staticCompositionLocalOf { em
 
 /** Whether the entry being read is completed, provided around the reader surface like the transition mode. */
 internal val LocalBookDocumentEntryCompleted = staticCompositionLocalOf { false }
+
+/**
+ * Opens a source's sign-in page, where the reader's host has a web view, provided around the reader like the transition
+ * mode.
+ */
+internal val LocalBookDocumentSignIn = staticCompositionLocalOf<((EntrySignInPage) -> Unit)?> { null }
 
 /**
  * True when hidden mode renders a compact boundary instead of the card: a populated, contiguous,
@@ -99,7 +106,14 @@ internal fun BookDocumentChapterTransition(
         BookDocumentChapterLoadState.Loading -> ReaderEntryChildTransitionLoadState.Loading(
             stringResource(MR.strings.loading),
         )
-        is BookDocumentChapterLoadState.Failed -> ReaderEntryChildTransitionLoadState.Failed(loadState.message)
+        is BookDocumentChapterLoadState.Failed -> {
+            val signIn = loadState.signIn
+            val openSignIn = LocalBookDocumentSignIn.current
+            ReaderEntryChildTransitionLoadState.Failed(
+                message = signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) } ?: loadState.message,
+                onSignIn = signIn?.let { page -> openSignIn?.let { open -> { open(page) } } },
+            )
+        }
     }
     val model = when (direction) {
         EntryChildDirection.PREVIOUS -> ReaderEntryChildTransitionUiModel(

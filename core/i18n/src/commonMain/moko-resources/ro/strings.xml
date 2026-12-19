@@ -221,7 +221,7 @@
     <string name="information_webview_outdated">Actualizați aplicația WebView pentru o compatibilitate mai bună</string>
     <string name="secure_screen_summary">Ecranul securizat ascunde conținutul aplicațiilor la schimbarea aplicațiilor și blochează capturile de ecran</string>
     <string name="pref_category_display">Afișare</string>
-    <string name="notification_chapters_multiple">Capitolele %1$s</string>
+    <string name="chapters_numbered">Capitolele %1$s</string>
     <string name="hide_notification_content">Ascunde conținutul notificării</string>
     <string name="action_menu">Meniu</string>
     <string name="action_newest">Cele mai recente</string>

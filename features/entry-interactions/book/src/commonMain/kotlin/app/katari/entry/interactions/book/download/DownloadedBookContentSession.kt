@@ -23,6 +23,7 @@ import java.io.InputStream
 internal class DownloadedBookContentSession(
     private val download: VerifiedBookDownloadPackage,
     private val materializationStore: BookMaterializationStore,
+    sourceLanguages: List<String>,
 ) : BookContentSession {
     private val lock = Any()
     private val activeLeases = LinkedHashSet<AutoCloseable>()
@@ -47,7 +48,9 @@ internal class DownloadedBookContentSession(
     override val descriptor = manifest.descriptor
     override val publicationId = manifest.publicationId
     override val revision = manifest.publicationRevision
-    override val languages = manifest.languages
+
+    // Packages downloaded before manifests kept languages have none, so the book would read as unmarked.
+    override val languages = manifest.languages.ifEmpty { sourceLanguages }
     override val catalogRevision = manifest.catalogRevision
     override val catalogCoverage = manifest.catalogCoverage
     override val resourceHierarchy = manifest.resourceHierarchy

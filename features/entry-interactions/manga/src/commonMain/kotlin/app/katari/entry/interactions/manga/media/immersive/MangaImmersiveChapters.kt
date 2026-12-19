@@ -27,7 +27,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 internal class MangaImmersiveChapters(
     private val entryProgressRepository: EntryProgressRepository,
     private val loadPageSession: suspend (PlatformContext, Entry, EntryChapter) -> ReaderChapter,
-    private val bindKeepScreenOn: (entryId: Long) -> ViewerSettingBinding<Boolean>,
+    private val bindKeepScreenOn: suspend (entryId: Long) -> ViewerSettingBinding<Boolean>,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
 ) {
     val loadMode = EntryImmersiveLoadMode.FIRST_READING_CHILD
@@ -46,6 +46,7 @@ internal class MangaImmersiveChapters(
         try {
             val pages = requireNotNull(readerChapter.pages)
             val progress = entryProgressRepository.get(chapter.entryId, "", chapter.progressResourceKey)
+            val keepScreenOn = bindKeepScreenOn(entry.id)
             return EntryImmersiveHandle.ImagePages(
                 entryType = EntryType.MANGA,
                 chapterId = chapter.id,
@@ -54,6 +55,7 @@ internal class MangaImmersiveChapters(
                     initialPageIndex = progress?.resumePageIndex?.toInt()?.coerceIn(0, pages.lastIndex) ?: 0,
                     entry = entry,
                     child = chapter,
+                    keepScreenOn = keepScreenOn,
                 ),
             )
         } catch (e: Throwable) {
@@ -70,7 +72,7 @@ internal class MangaImmersiveChapters(
         return MangaImmersiveRenderer(
             media = media,
             savedPageIndex = savedPageIndex(media.child),
-            keepScreenOn = bindKeepScreenOn(media.entry.id),
+            keepScreenOn = media.keepScreenOn,
             screenIdleInhibitor = screenIdleInhibitor,
         )
     }

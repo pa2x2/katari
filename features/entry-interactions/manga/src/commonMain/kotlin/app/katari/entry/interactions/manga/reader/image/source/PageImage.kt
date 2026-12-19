@@ -3,9 +3,12 @@ package app.katari.entry.interactions.manga.reader.image.source
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.PlatformBitmap
+import app.katari.core.image.animation.AnimatedImagePlayback
 import app.katari.core.image.decode.ImageRegionDecoder
 import app.katari.core.image.decode.detectImageType
+import app.katari.core.image.release
 import app.katari.entry.interactions.manga.reader.image.enhancement.EnhancedPageSource
+import app.katari.entry.interactions.manga.reader.image.memory.releaseInBackground
 import app.katari.model.image.ImageContentKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,16 +29,16 @@ internal sealed interface PageImage : AutoCloseable {
     /**
      * A still image, drawn from regions decoded as they come into view. [size] is the image without its borders when
      * they are cropped. Holds the native decoder until [close], until every [share] of it is closed and until every
-     * decode under way returns.
+     * decode under way returns, and the decode it [opened] with until its first render takes it or it closes.
      */
     class Still internal constructor(
         private val decoder: ImageRegionDecoder,
         private val bytes: ByteArray,
-    ) : PageImage {
-        override val size = IntSize(decoder.width, decoder.height)
-
         /** The part of the page file shown, in its own pixels: all of it, or what is left once borders are cropped. */
-        val bounds: IntRect get() = decoder.bounds
+        val bounds: IntRect,
+        opened: OpeningDecode?,
+    ) : PageImage {
+        override val size = bounds.size
 
         private val shownVersion = MutableStateFlow(Version.File)
 
@@ -55,6 +58,7 @@ internal sealed interface PageImage : AutoCloseable {
         private val lock = Any()
         private var closed = false
         private var users = 1
+        private var opened = opened
 
         // The native decoder serves one region at a time
         private val decoding = Any()
@@ -71,6 +75,15 @@ internal sealed interface PageImage : AutoCloseable {
             sampleSize: Int,
             version: Version = Version.File,
         ): PlatformBitmap? = decodeWhile(region, sampleSize, version) { !closed }
+
+        /**
+         * What [read] makes of the decode the image opened with, or null when there is none, as once the first render
+         * has taken it.
+         */
+        fun <T> readOpened(read: (OpeningDecode) -> T): T? = synchronized(lock) { opened?.let(read) }
+
+        /** Takes the decode the image opened with, which the caller frees from then on; null when there is none. */
+        fun takeOpened(): OpeningDecode? = synchronized(lock) { opened.also { opened = null } }
 
         /** The page file opened whole and as it is, for models to read; null when it can't be decoded. */
         suspend fun openFile(): ImageRegionDecoder? =
@@ -117,6 +130,7 @@ internal sealed interface PageImage : AutoCloseable {
         override fun close() = synchronized(lock) {
             if (!closed) {
                 closed = true
+                takeOpened()?.let { releaseInBackground { it.pixels.release() } }
                 release()
             }
         }
@@ -134,7 +148,9 @@ internal sealed interface PageImage : AutoCloseable {
             }
             try {
                 when {
-                    !version.enhanced -> synchronized(decoding) { decoder.decode(region, sampleSize) }
+                    !version.enhanced -> synchronized(decoding) {
+                        decoder.decode(region.translate(bounds.topLeft), sampleSize)
+                    }
                     source?.scale == version.density ->
                         source.decode(region, sampleSize).also { if (it == null) drop(source) }
                     else -> null
@@ -144,12 +160,17 @@ internal sealed interface PageImage : AutoCloseable {
             }
         }
 
+        // The decoder keeps native buffers from its decodes, large once it decoded the whole page, so it is freed away
+        // from the thread that closes the image last, mostly the main one
         private fun release() {
             users--
             if (users == 0) {
                 hashing.cancel()
-                decoder.close()
-                enhanced?.close()
+                val shownEnhanced = enhanced
+                releaseInBackground {
+                    decoder.close()
+                    shownEnhanced?.close()
+                }
             }
         }
 
@@ -198,31 +219,37 @@ internal sealed interface PageImage : AutoCloseable {
 }
 
 /**
- * Opens a page's encoded image [bytes], or returns null for content the decoder can't read. [cropBorders] removes the
- * plain borders of a still image; [displayProfile] is the ICC profile of the screen, which pixels are converted to.
+ * Opens a page's encoded image [bytes], or returns null for content the decoder can't read. [displayProfile] is the ICC
+ * profile of the screen, which pixels are converted to; [opening] reads a still image's pixels as it opens.
  */
-internal suspend fun openPageImage(bytes: ByteArray, cropBorders: Boolean, displayProfile: ByteArray?): PageImage? =
+internal suspend fun openPageImage(bytes: ByteArray, displayProfile: ByteArray?, opening: PageOpening?): PageImage? =
     withContext(Dispatchers.Default) {
         if (isAnimatedPage(bytes)) {
-            val decoder = ImageRegionDecoder.open(bytes.inputStream()) ?: return@withContext null
-            val size = IntSize(decoder.width, decoder.height)
-            decoder.close()
-            PageImage.Animated(bytes, size)
+            AnimatedImagePlayback(bytes).size()?.let { PageImage.Animated(bytes, it) }
         } else {
-            openStillImage(bytes, cropBorders, displayProfile)
+            openStillImage(bytes, displayProfile, opening)
         }
     }
 
 /**
- * Opens [bytes] as a still image, animated or not, or returns null for content the decoder can't read. [cropBorders]
- * removes its plain borders; [displayProfile] is an ICC profile its pixels are converted to.
+ * Opens [bytes] as a still image, animated or not, or returns null for content the decoder can't read.
+ * [displayProfile] is an ICC profile its pixels are converted to; [opening] reads its pixels as it opens.
  */
 internal suspend fun openStillImage(
     bytes: ByteArray,
-    cropBorders: Boolean,
     displayProfile: ByteArray?,
+    opening: PageOpening?,
 ): PageImage.Still? = withContext(Dispatchers.Default) {
-    ImageRegionDecoder.open(bytes.inputStream(), cropBorders, displayProfile)?.let { PageImage.Still(it, bytes) }
+    val decoder = ImageRegionDecoder.open(bytes.inputStream(), displayProfile) ?: return@withContext null
+    val file = IntRect(0, 0, decoder.width, decoder.height)
+    val opened = try {
+        opening?.decodeWhole(decoder)
+    } catch (e: Throwable) {
+        decoder.close()
+        throw e
+    }
+    val bounds = if (opening?.cropBorders == true) opened?.contentBounds() ?: file else file
+    PageImage.Still(decoder, bytes, bounds, opened)
 }
 
 /** Whether the page file [bytes] is an animation, which opens as [PageImage.Animated] and is never enhanced. */

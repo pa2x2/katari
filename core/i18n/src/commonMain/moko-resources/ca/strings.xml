@@ -229,7 +229,7 @@
     <string name="information_webview_outdated">Actualitzeu l’aplicació WebView per a tenir més bona compatibilitat</string>
     <string name="secure_screen_summary">El mode discret amaga el contingut de l’aplicació en canviar entre aplicacions i bloca les captures de pantalla</string>
     <string name="pref_category_display">Visualització</string>
-    <string name="notification_chapters_multiple">Capítols %1$s</string>
+    <string name="chapters_numbered">Capítols %1$s</string>
     <string name="hide_notification_content">Amaga el contingut de les notificacions</string>
     <string name="action_menu">Menú</string>
     <string name="action_newest">Els més nous</string>

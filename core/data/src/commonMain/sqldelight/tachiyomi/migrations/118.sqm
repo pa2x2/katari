@@ -1,0 +1,2 @@
+ALTER TABLE feed_states ADD COLUMN missed_position_url TEXT;
+ALTER TABLE feed_states ADD COLUMN missed_position_type TEXT;

@@ -261,7 +261,7 @@
     <string name="manga_info_collapse">詳細を非表示</string>
     <string name="channel_ext_updates">拡張機能の更新</string>
     <string name="information_cloudflare_bypass_failure">Cloudflare のバイパスに失敗しました</string>
-    <string name="notification_chapters_multiple">第 %1$s 章</string>
+    <string name="chapters_numbered">第 %1$s 章</string>
     <string name="recent_manga_time">第 %1$s 章 - 第 %2$s 章</string>
     <string name="page_list_empty_error">ページが見つかりません</string>
     <string name="add_to_library">ライブラリに追加</string>

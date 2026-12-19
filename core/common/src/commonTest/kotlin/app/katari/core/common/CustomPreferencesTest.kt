@@ -9,7 +9,18 @@ class CustomPreferencesTest {
     fun `legacy browse long press choice becomes first priority and missing actions are appended`() {
         "MANGA_PREVIEW".toBrowseLongPressActionPriority() shouldBe listOf(
             CustomPreferences.BrowseLongPressAction.PREVIEW,
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES,
             CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION,
+            CustomPreferences.BrowseLongPressAction.IMMERSIVE,
+        )
+    }
+
+    @Test
+    fun `an action added since the priority was saved comes before the always available library action`() {
+        "LIBRARY_ACTION,PREVIEW,IMMERSIVE".toBrowseLongPressActionPriority() shouldBe listOf(
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES,
+            CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION,
+            CustomPreferences.BrowseLongPressAction.PREVIEW,
             CustomPreferences.BrowseLongPressAction.IMMERSIVE,
         )
     }
@@ -19,6 +30,7 @@ class CustomPreferencesTest {
         "invalid:IMMERSIVE;30:UNKNOWN;40:PREVIEW".toBrowseLongPressActionOverrides() shouldBe mapOf(
             40L to listOf(
                 CustomPreferences.BrowseLongPressAction.PREVIEW,
+                CustomPreferences.BrowseLongPressAction.OPEN_SERIES,
                 CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION,
                 CustomPreferences.BrowseLongPressAction.IMMERSIVE,
             ),

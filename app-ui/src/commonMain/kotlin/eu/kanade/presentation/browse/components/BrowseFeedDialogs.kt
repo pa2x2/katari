@@ -24,6 +24,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun BrowseFeedNameDialog(
     title: StringResource,
+    confirmLabel: StringResource,
     initialValue: String = "",
     initialChronological: Boolean = true,
     duplicateName: (String) -> Boolean,
@@ -39,7 +40,7 @@ fun BrowseFeedNameDialog(
         onDismissRequest = onDismissRequest,
         title = stringResource(title),
         confirm = DialogAction(
-            label = stringResource(MR.strings.action_save),
+            label = stringResource(confirmLabel),
             onClick = { onConfirm(trimmedValue, chronological) },
             enabled = trimmedValue.isNotEmpty() && !isDuplicate,
         ),

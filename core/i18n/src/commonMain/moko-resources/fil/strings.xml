@@ -207,7 +207,7 @@
     <string name="information_cloudflare_bypass_failure">Bigong ma-bypass ang Cloudflare</string>
     <string name="notification_first_add_to_library">Maaaring ilagay ang entry sa iyong library bago ito gawin</string>
     <string name="notification_cover_update_failed">Bigong ma-update ang pabalat</string>
-    <string name="notification_chapters_multiple">Mga kabanata %1$s</string>
+    <string name="chapters_numbered">Mga kabanata %1$s</string>
     <string name="action_copy">Kopyahin</string>
     <string name="migration_selection_prompt">Pumili ng paglilipatang source</string>
     <string name="migration_dialog_what_to_include">Pumili ng data na isama</string>

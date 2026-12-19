@@ -1,0 +1,199 @@
+---
+/**
+ * A feature's side of the stage: its chapter's name, then the chapter's features stacked on rules with this one open and
+ * the others as links to theirs. FeatureStage.astro decides how much room there is and tells it through three custom
+ * properties: --stage-others (the display of the other features' rows), --stage-more (of the More button) and
+ * --stage-extra (of the highlights and docs link while they aren't opened from More). Text is sized in em, so the
+ * stage scales it all by the font size it gives the side, and lights up the highlight the screenshot in view shows by
+ * marking its item in [data-highlights] with the class lit.
+ */
+import type { Chapter, Feature } from "./chapters.ts";
+import DocsLinks from "./DocsLinks.astro";
+import Highlights from "./Highlights.astro";
+
+interface Props {
+  chapter: Chapter;
+  feature: Feature;
+}
+
+const { chapter, feature } = Astro.props;
+const extra = `more-${feature.id}`;
+---
+
+<p class="chapter">
+  {chapter.title}
+  <span class="word" lang="ja" aria-hidden="true" data-pagefind-ignore>{chapter.word}</span>
+</p>
+<ol class="features">
+  {
+    chapter.features.map((other) =>
+      other === feature ? (
+        <li class="open">
+          <h3>{feature.title}</h3>
+          <p class="text">{feature.text}</p>
+          <button class="more" type="button" popovertarget={extra} data-pagefind-ignore>
+            More
+          </button>
+          <div class="extra" id={extra} popover>
+            {
+              feature.highlights.length > 0 && (
+                <div data-highlights>
+                  <Highlights items={feature.highlights} />
+                </div>
+              )
+            }
+            <DocsLinks paths={feature.docs} />
+          </div>
+        </li>
+      ) : (
+        <li class="other">
+          <a href={`#${other.id}`} data-pagefind-ignore>
+            {other.title}
+          </a>
+        </li>
+      ),
+    )
+  }
+</ol>
+
+<style>
+  .chapter {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    margin: 0 0 0.9rem;
+    color: var(--accent);
+    font-family: var(--display);
+    font-size: 1.05em;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+
+  .word {
+    color: var(--text-muted);
+    font-size: 0.85em;
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  /* The chapter's features hang on its heavy ink rule, one rule under each. */
+  .features {
+    margin: 0;
+    padding: 0;
+    border-top: 6px solid var(--line);
+    list-style: none;
+  }
+
+  li {
+    border-bottom: 2px solid var(--line);
+  }
+
+  .open {
+    padding: 1.2rem 0 1.3rem;
+  }
+
+  .other {
+    display: var(--stage-others, block);
+  }
+
+  .other a {
+    display: block;
+    padding: 0.75rem 0;
+    color: var(--text-muted);
+    font-family: var(--display);
+    font-size: 1.15em;
+    font-weight: 800;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  .other a:hover {
+    color: var(--text-strong);
+  }
+
+  h3 {
+    margin: 0 0 0.8rem;
+    color: var(--text-strong);
+    font-size: clamp(1.5em, 2.4vw, 2em);
+  }
+
+  .text {
+    margin: 0;
+    font-size: 1.15em;
+  }
+
+  .more {
+    display: var(--stage-more, none);
+    margin-top: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  /* Beside the demo the highlights and docs link sit in the text; opened from More they cover the demo's lower part as
+     a panel. */
+  .extra:not(:popover-open) {
+    display: var(--stage-extra, block);
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 1rem 0 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .extra:popover-open {
+    inset: auto var(--gutter) var(--gutter);
+    width: auto;
+    max-height: 70svh;
+    margin: 0;
+    padding: 1.2rem 1.4rem;
+    border: var(--frame) solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 5px 5px 0 var(--line);
+  }
+
+  .extra:popover-open::backdrop {
+    background: color-mix(in srgb, var(--bg) 40%, transparent);
+  }
+
+  .extra :global(.docs) {
+    margin-top: 0.6rem;
+    font-size: 1em;
+  }
+
+  [data-highlights] :global(li) {
+    transition:
+      color 0.3s,
+      opacity 0.3s;
+  }
+
+  [data-highlights] :global(li.lit) {
+    color: var(--text-strong);
+  }
+
+  [data-highlights] :global(li.lit::before) {
+    background: var(--accent);
+    scale: 1.4;
+  }
+
+  [data-highlights]:has(:global(li.lit)) :global(li:not(.lit)) {
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-highlights] :global(li) {
+      transition: none;
+    }
+  }
+</style>

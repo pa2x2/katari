@@ -103,7 +103,7 @@ internal class MpvVideoOutput(private val session: MpvInstance.Session) : Surfac
 
     companion object {
         /** What mpv draws with once it has a surface; without one it has `vo=null`. */
-        const val VIDEO_OUTPUT = "gpu"
+        const val VIDEO_OUTPUT = "gpu-next"
         private const val SURFACE_SIZE = "android-surface-size"
         private const val DETACH_TIMEOUT_MS = 2_000L
     }

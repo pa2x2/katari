@@ -12,7 +12,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.compatibility.featureStatesWithLegacyFallback
 import eu.kanade.tachiyomi.data.backup.models.compatibility.normalizeLegacyViewerFlags
 import eu.kanade.tachiyomi.source.entry.EntryType
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.data.DatabaseHandler
@@ -61,7 +61,7 @@ class EntryRestorer(
     private val entryChapterGroupRepository: EntryChapterGroupRepository,
 ) {
 
-    private val timeZone = TimeZone.currentSystemDefault()
+    private val timeZone = TimeZoneContext.System.currentTimeZone()
     private var now = Clock.System.now().toLocalDateTime(timeZone)
     private var currentFetchWindow = fetchInterval.getWindow(now.date, timeZone)
     private val restoredTypesByProfile = linkedMapOf<Long, MutableSet<EntryType>>()

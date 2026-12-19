@@ -149,6 +149,7 @@ internal fun TranslationSessionContent(
                     onSelectTarget = onSelectTarget,
                     onSelectEngine = onSelectEngine,
                     useExternalEnginePicker = useExternalEnginePicker,
+                    showLanguageChange = showLanguageChange,
                     onExternalAction = onExternalAction,
                     compact = compact,
                 )
