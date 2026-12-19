@@ -7,6 +7,14 @@ import Task from "../../../guide/Task.astro";
 // newest SDK as the other extension pages do.
 
 const build = `
+  plugins {
+-     id("com.android.application") version "8.13.2"
+-     id("org.jetbrains.kotlin.android") version "2.3.20"
+-     id("org.jetbrains.kotlin.plugin.serialization") version "2.3.20"
++     id("com.android.application") version "9.5.3"
++     id("org.jetbrains.kotlin.plugin.serialization") version "2.5.0"
+  }
+
   defaultConfig {
 -     versionCode = 15
 -     versionName = "5.0.3"
@@ -16,8 +24,18 @@ const build = `
 
   dependencies {
 -     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.0.0")
-+     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.1.0")
++     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.1.1")
   }
+
+- kotlin {
+-     compilerOptions {
+-         jvmTarget.set(JvmTarget.JVM_17)
+-     }
+- }
+`;
+
+const wrapper = `
+./gradlew wrapper --gradle-version 9.9.4
 `;
 
 const signIn = `
@@ -32,7 +50,7 @@ const signIn = `
 <GuidePage
   manual="developers"
   slug="upgrade/5.1"
-  lead="SDK 5.1 adds feeds a source pages itself and a way to ask the user to sign in. Everything from 5.0 stays as it was, so an extension builds against 5.1 without code changes. Katari loads 5.1 extensions from Android app 3.14.0 and desktop app 1.11.0 on."
+  lead="SDK 5.1 adds feeds a source pages itself and a way to ask the user to sign in. Everything from 5.0 stays as it was, so an extension builds against 5.1 without code changes, but its build moves to Kotlin 2.5 and Android Gradle Plugin 9. Katari loads 5.1 extensions from Android app 3.14.0 and desktop app 1.11.0 on."
 >
   <Task id="when" title="Decide when to move">
     <p>
@@ -47,10 +65,20 @@ const signIn = `
 
   <Task id="build" title="Build against 5.1">
     <p>
-      Move the SDK to <code>sdk-5.1.0</code> and start the release count over at <code>5.1.0</code>, as
-      <a href="/developers/project/#versions">Version numbers</a> describes.
+      SDK 5.1 is built with Kotlin 2.5, and the Kotlin 2.3 that 5.0 extensions use can't read it: the build stops at
+      <code>incompatible version of Kotlin</code>. Move to Android Gradle Plugin 9.5.3, which compiles Kotlin itself, and drop the
+      Kotlin Android plugin and its <code>kotlin</code> block, since the JVM target now comes from <code>compileOptions</code>. The
+      serialization plugin at 2.5.0 sets which Kotlin compiles the project, as
+      <a href="/developers/project/#gradle">Gradle files</a> describes.
+    </p>
+    <p>
+      Move the SDK to <code>sdk-5.1.1</code> and start the release count over at <code>5.1.0</code>, as
+      <a href="/developers/project/#versions">Version numbers</a> describes. Release builds against <code>sdk-5.1.0</code> fail with
+      Android Gradle Plugin 9, which can't find <code>image-decoder-android</code>.
     </p>
     <Snippet file="build.gradle.kts" lang="kotlin" code={build} diff />
+    <p>Android Gradle Plugin 9.5 needs Gradle 9.6 or newer, so move the wrapper as well:</p>
+    <Snippet lang="shell" code={wrapper} />
     <p>
       In your store's index, set the extension's <code>extensionLib</code> to <code>"5.1"</code> along with its new version, as
       <a href="/developers/store/#index">The index</a> describes.
