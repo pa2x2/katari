@@ -95,5 +95,5 @@ class FakeFeedStateRepository : FeedStateRepository {
         }
     }
 
-    private fun FeedItemRef.stored() = FeedStateItem(FeedItemKey(id.toString(), type), this)
+    private fun FeedItemRef.stored() = FeedStateItem(FeedItemKey(id.toString(), type, key), FeedItemRef(id, type, key))
 }

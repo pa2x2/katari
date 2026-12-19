@@ -21,20 +21,20 @@ import eu.kanade.presentation.library.components.EntryComfortableGridItem
 import eu.kanade.presentation.library.components.EntryCompactGridItem
 import eu.kanade.presentation.library.components.EntryListItem
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
-import tachiyomi.domain.source.model.CatalogListItem
 import eu.kanade.presentation.entry.components.EntryCover as CoverType
 
 /** A feed's entries in each display mode, with a placeholder of the same shape while an entry is still loading. */
 @Composable
 internal fun CatalogFeedListItem(
     ref: FeedItemRef,
-    viewModel: FeedViewModel<CatalogListItem>,
+    viewModel: FeedViewModel<FeedListItem>,
     showsTypeBadge: Boolean,
-    onItemClick: (CatalogListItem) -> Unit,
-    onItemLongClick: (CatalogListItem) -> Unit,
-    itemMenu: @Composable (CatalogListItem) -> Unit,
+    onItemClick: (FeedListItem) -> Unit,
+    onItemLongClick: (FeedListItem) -> Unit,
+    itemMenu: @Composable (FeedListItem) -> Unit,
 ) {
-    val item = rememberCatalogItem(ref, viewModel)
+    val feedItem = rememberFeedItem(ref, viewModel)
+    val item = feedItem?.entry
     if (item == null) {
         CatalogFeedListItemPlaceholder()
         return
@@ -48,25 +48,26 @@ internal fun CatalogFeedListItem(
             badge = {
                 CatalogBadges(isFavorite = item.favorite, entryType = item.entryType.takeIf { showsTypeBadge })
             },
-            onLongClick = { onItemLongClick(item) },
-            onClick = { onItemClick(item) },
+            onLongClick = { onItemLongClick(feedItem) },
+            onClick = { onItemClick(feedItem) },
         )
-        itemMenu(item)
+        itemMenu(feedItem)
     }
 }
 
 @Composable
 internal fun CatalogFeedCompactGridItem(
     ref: FeedItemRef,
-    viewModel: FeedViewModel<CatalogListItem>,
+    viewModel: FeedViewModel<FeedListItem>,
     sourceItemOrientation: EntryItemOrientation,
     showTitle: Boolean,
     showsTypeBadge: Boolean,
-    onItemClick: (CatalogListItem) -> Unit,
-    onItemLongClick: (CatalogListItem) -> Unit,
-    itemMenu: @Composable (CatalogListItem) -> Unit,
+    onItemClick: (FeedListItem) -> Unit,
+    onItemLongClick: (FeedListItem) -> Unit,
+    itemMenu: @Composable (FeedListItem) -> Unit,
 ) {
-    val item = rememberCatalogItem(ref, viewModel)
+    val feedItem = rememberFeedItem(ref, viewModel)
+    val item = feedItem?.entry
     if (item == null) {
         CatalogFeedCompactGridItemPlaceholder(sourceItemOrientation.toGridCoverType())
         return
@@ -81,24 +82,25 @@ internal fun CatalogFeedCompactGridItem(
             coverBadgeStart = {
                 CatalogBadges(isFavorite = item.favorite, entryType = item.entryType.takeIf { showsTypeBadge })
             },
-            onLongClick = { onItemLongClick(item) },
-            onClick = { onItemClick(item) },
+            onLongClick = { onItemLongClick(feedItem) },
+            onClick = { onItemClick(feedItem) },
         )
-        itemMenu(item)
+        itemMenu(feedItem)
     }
 }
 
 @Composable
 internal fun CatalogFeedComfortableGridItem(
     ref: FeedItemRef,
-    viewModel: FeedViewModel<CatalogListItem>,
+    viewModel: FeedViewModel<FeedListItem>,
     sourceItemOrientation: EntryItemOrientation,
     showsTypeBadge: Boolean,
-    onItemClick: (CatalogListItem) -> Unit,
-    onItemLongClick: (CatalogListItem) -> Unit,
-    itemMenu: @Composable (CatalogListItem) -> Unit,
+    onItemClick: (FeedListItem) -> Unit,
+    onItemLongClick: (FeedListItem) -> Unit,
+    itemMenu: @Composable (FeedListItem) -> Unit,
 ) {
-    val item = rememberCatalogItem(ref, viewModel)
+    val feedItem = rememberFeedItem(ref, viewModel)
+    val item = feedItem?.entry
     if (item == null) {
         CatalogFeedComfortableGridItemPlaceholder(sourceItemOrientation.toGridCoverType())
         return
@@ -113,18 +115,18 @@ internal fun CatalogFeedComfortableGridItem(
             coverBadgeStart = {
                 CatalogBadges(isFavorite = item.favorite, entryType = item.entryType.takeIf { showsTypeBadge })
             },
-            onLongClick = { onItemLongClick(item) },
-            onClick = { onItemClick(item) },
+            onLongClick = { onItemLongClick(feedItem) },
+            onClick = { onItemClick(feedItem) },
         )
-        itemMenu(item)
+        itemMenu(feedItem)
     }
 }
 
 @Composable
-private fun rememberCatalogItem(
+private fun rememberFeedItem(
     ref: FeedItemRef,
-    viewModel: FeedViewModel<CatalogListItem>,
-): CatalogListItem? {
+    viewModel: FeedViewModel<FeedListItem>,
+): FeedListItem? {
     return remember(ref, viewModel) { viewModel.itemState(ref) }.collectAsState().value
 }
 

@@ -9,12 +9,14 @@ import kotlinx.serialization.descriptors.buildClassSerialDescriptor
 import kotlinx.serialization.descriptors.element
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonEncoder
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
@@ -22,17 +24,46 @@ import kotlinx.serialization.json.put
 
 const val BUILTIN_POPULAR_PRESET_ID = "builtin:popular"
 const val BUILTIN_LATEST_PRESET_ID = "builtin:latest"
+const val SOURCE_FEED_PRESET_ID_PREFIX = "source-feed:"
 
+/**
+ * One item of a feed. In a feed made from a catalogue listing the item is the entry [id]; a feed its source pages
+ * itself names each item by the source's [key], and an item may be a release of some of the entry's chapters.
+ *
+ * Refs are equal by the item they name, whatever else came with them: a feed's synced position and "seen before" line
+ * name items without a [cursor] or chapters.
+ */
 @Serializable(with = FeedItemRef.Serializer::class)
-data class FeedItemRef(
+class FeedItemRef(
     val id: Long,
     val type: EntryType,
+    val key: String? = null,
+    /** What the source continues its feed from at this item; set with [key]. */
+    val cursor: String? = null,
+    /** The chapters of a release, newest first; empty when the item is the entry itself. */
+    val chapterIds: List<Long> = emptyList(),
+    /** Epoch milliseconds the item appeared on the source's site, when it says. */
+    val publishedAt: Long? = null,
 ) {
+
+    override fun equals(other: Any?): Boolean {
+        return other is FeedItemRef && id == other.id && type == other.type && key == other.key
+    }
+
+    override fun hashCode(): Int {
+        return (id.hashCode() * 31 + type.hashCode()) * 31 + key.hashCode()
+    }
+
+    override fun toString(): String = "FeedItemRef(id=$id, type=$type, key=$key)"
 
     object Serializer : KSerializer<FeedItemRef> {
         override val descriptor = buildClassSerialDescriptor("FeedItemRef") {
             element<Long>("id")
             element<String>("type")
+            element<String>("key", isOptional = true)
+            element<String>("cursor", isOptional = true)
+            element<List<Long>>("chapterIds", isOptional = true)
+            element<Long>("publishedAt", isOptional = true)
         }
 
         override fun serialize(encoder: Encoder, value: FeedItemRef) {
@@ -42,6 +73,12 @@ data class FeedItemRef(
                 buildJsonObject {
                     put("id", value.id)
                     put("type", value.type.name)
+                    value.key?.let { put("key", it) }
+                    value.cursor?.let { put("cursor", it) }
+                    if (value.chapterIds.isNotEmpty()) {
+                        put("chapterIds", JsonArray(value.chapterIds.map(::JsonPrimitive)))
+                    }
+                    value.publishedAt?.let { put("publishedAt", it) }
                 },
             )
         }
@@ -55,7 +92,14 @@ data class FeedItemRef(
             val type = jsonObject["type"]?.jsonPrimitive?.contentOrNull
                 ?.toEntryType()
                 ?: throw SerializationException("FeedItemRef.type is missing")
-            return FeedItemRef(id = id, type = type)
+            return FeedItemRef(
+                id = id,
+                type = type,
+                key = jsonObject["key"]?.jsonPrimitive?.contentOrNull,
+                cursor = jsonObject["cursor"]?.jsonPrimitive?.contentOrNull,
+                chapterIds = jsonObject["chapterIds"]?.jsonArray?.mapNotNull { it.jsonPrimitive.longOrNull }.orEmpty(),
+                publishedAt = jsonObject["publishedAt"]?.jsonPrimitive?.longOrNull,
+            )
         }
 
         private fun String.toEntryType(): EntryType {
@@ -78,6 +122,10 @@ enum class SourceFeedContentMode {
     Video,
 }
 
+/**
+ * What a feed lists: one of its source's catalogue listings, or, with [sourceFeedId], one of the feeds the source
+ * offers itself. Versions of Katari before source feeds read a preset of one as its [listingMode].
+ */
 @Serializable
 data class SourceFeedPreset(
     val id: String,
@@ -87,6 +135,8 @@ data class SourceFeedPreset(
     val chronological: Boolean = true,
     val query: String? = null,
     val filters: List<FilterStateNode> = emptyList(),
+    /** The id the source gives the feed it offers ([eu.kanade.tachiyomi.source.entry.feed.EntryFeed.id]). */
+    val sourceFeedId: String? = null,
 )
 
 @Serializable
@@ -110,6 +160,21 @@ fun popularFeedPreset(sourceId: Long): SourceFeedPreset {
         name = "",
         listingMode = FeedListingMode.Popular,
         chronological = false,
+    )
+}
+
+/**
+ * A feed [sourceId] offers, with the source's own filter values; like the built-in presets it is never saved unless the
+ * person changes its filters, and its id is made from [sourceFeedId].
+ */
+fun sourceFeedPreset(sourceId: Long, sourceFeedId: String, name: String): SourceFeedPreset {
+    return SourceFeedPreset(
+        id = SOURCE_FEED_PRESET_ID_PREFIX + sourceFeedId,
+        sourceId = sourceId,
+        name = name,
+        listingMode = FeedListingMode.Latest,
+        chronological = true,
+        sourceFeedId = sourceFeedId,
     )
 }
 

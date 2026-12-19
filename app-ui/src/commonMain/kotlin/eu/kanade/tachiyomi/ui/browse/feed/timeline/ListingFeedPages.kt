@@ -214,5 +214,3 @@ internal class ListingFeedPages<T : Any>(
         private const val MAX_APPEND_PAGE_SCANS = 10
     }
 }
-
-private fun TimelineUpdate.refreshedAt(at: Long): TimelineUpdate = copy(timeline = timeline.copy(refreshedAt = at))

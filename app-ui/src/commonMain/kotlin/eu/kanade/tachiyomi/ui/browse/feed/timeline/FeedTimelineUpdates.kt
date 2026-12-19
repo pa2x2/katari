@@ -24,6 +24,8 @@ internal data class TimelineUpdate(
     val gap: SourceFeedGap? = null,
 )
 
+internal fun TimelineUpdate.refreshedAt(at: Long): TimelineUpdate = copy(timeline = timeline.copy(refreshedAt = at))
+
 /**
  * The first page of a refresh. Its items above where the timeline resumes go above the timeline; when it doesn't
  * resume on this page, the rest of the listing down to the timeline is still missing, so a gap opens below them.
@@ -172,7 +174,7 @@ internal fun SourceFeedTimeline.retainingItems(kept: List<FeedItemRef>): SourceF
  * newest item they reached on any device when that is among [startsAt]: another device may have shown the reader more,
  * or less, than this one had loaded. An item that moved up is left out, as the reader may have reached it before.
  */
-private fun SourceFeedNewItems?.afterArrivalAbove(
+internal fun SourceFeedNewItems?.afterArrivalAbove(
     previousTop: FeedItemRef,
     startsAt: List<FeedItemRef>,
 ): SourceFeedNewItems {

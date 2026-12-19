@@ -47,7 +47,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
-import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.i18n.platform.stringResource as coreStringResource
@@ -56,7 +55,7 @@ import tachiyomi.i18n.platform.stringResource as coreStringResource
 @Composable
 fun CatalogFeedBrowseContent(
     source: EntryCatalogueSourceInfo?,
-    viewModel: FeedViewModel<CatalogListItem>,
+    viewModel: FeedViewModel<FeedListItem>,
     sizing: CoverSizing,
     displayMode: LibraryDisplayMode,
     showsTypeBadge: Boolean,
@@ -65,9 +64,9 @@ fun CatalogFeedBrowseContent(
     onWebViewClick: (() -> Unit)?,
     onHelpClick: () -> Unit,
     onLocalSourceHelpClick: () -> Unit,
-    onItemClick: (CatalogListItem) -> Unit,
-    onItemLongClick: (CatalogListItem) -> Unit,
-    itemMenu: @Composable (CatalogListItem) -> Unit,
+    onItemClick: (FeedListItem) -> Unit,
+    onItemLongClick: (FeedListItem) -> Unit,
+    itemMenu: @Composable (FeedListItem) -> Unit,
 ) {
     val context = currentPlatformContext()
     val feedErrorMessage = rememberFeedErrorMessage()

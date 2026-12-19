@@ -26,11 +26,15 @@ data class FeedPosition(
     @ProtoNumber(2) val index: Int? = null,
 )
 
-/** An item of a feed: its URL in the feed's source and its type, as entries store them. */
+/**
+ * An item of a feed: its URL in the feed's source and its type, as entries store them, and in a feed the source pages
+ * itself the source's [key] for it.
+ */
 @Serializable
 data class FeedItemName(
     @ProtoNumber(1) val url: String,
     @ProtoNumber(2) val type: String,
+    @ProtoNumber(3) val key: String? = null,
 )
 
 /**

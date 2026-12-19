@@ -1,0 +1,4 @@
+ALTER TABLE feed_states ADD COLUMN position_key TEXT;
+ALTER TABLE feed_states ADD COLUMN new_from_key TEXT;
+ALTER TABLE feed_states ADD COLUMN seen_through_key TEXT;
+ALTER TABLE feed_states ADD COLUMN missed_position_key TEXT;

@@ -84,7 +84,6 @@ import eu.kanade.tachiyomi.ui.browse.feed.manage.ManageFeedsSheet
 import eu.kanade.tachiyomi.ui.browse.feed.manage.RenameFeedDialog
 import eu.kanade.tachiyomi.ui.browse.feed.switcher.FeedNavigationBar
 import eu.kanade.tachiyomi.ui.browse.feed.switcher.FeedPickerPopover
-import eu.kanade.tachiyomi.ui.browse.feed.timeline.ListingFeedPages
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
@@ -388,10 +387,10 @@ private fun Screen.FeedsTabContent(
         onBackCompleted = { onFeedViewModeChange(FeedViewMode.Regular) },
     )
 
-    val openItem: (CatalogListItem) -> Unit = { item ->
-        when (item) {
+    val openItem: (FeedListItem) -> Unit = { item ->
+        when (val entryItem = item.entry) {
             is CatalogListItem.EntryItem -> {
-                navigator.push(EntryScreen(item.entry.id, fromSource = true))
+                navigator.push(EntryScreen(entryItem.entry.id, fromSource = true))
             }
         }
     }
@@ -457,24 +456,14 @@ private fun Screen.FeedsTabContent(
                         key = timelineKey,
                     ) {
                         val browseFeedService = graph.browseFeedService.forProfile(activeProfileId)
-                        val source = graph.catalogFeedItemSourceFactory.create(
-                            sourceId = activeSource.id,
-                            listingQuery = activePreset.toListing().requestQuery,
-                            initialFilterSnapshot = activePreset.filters,
-                        )
+                        val items = graph.feedEntryItemsFactory.create(activeSource.id)
                         FeedViewModel(
                             feedId = activeFeed.id,
                             chronological = activePreset.chronological,
                             browseFeedService = browseFeedService,
                             hideInLibraryItems = hidesLibraryItems,
-                            source = source,
-                            pages = ListingFeedPages(
-                                feedId = activeFeed.id,
-                                initialFilterSnapshot = activePreset.filters,
-                                chronological = activePreset.chronological,
-                                browseFeedService = browseFeedService,
-                                listing = source,
-                            ),
+                            source = items,
+                            pages = feedPages(graph, activeFeed.id, activePreset, browseFeedService, items),
                             use = viewModel.use,
                         )
                     }
@@ -604,7 +593,7 @@ private fun Screen.FeedsTabContent(
                                     itemMenu = { item ->
                                         val chooser = actionState.dialog as?
                                             CatalogViewModel.Dialog.LibraryActionChooser
-                                        if (chooser != null && chooser.entry.id == item.id) {
+                                        if (chooser != null && chooser.entry.id == item.entry.id) {
                                             CatalogEntryActionsMenu(
                                                 favorite = chooser.entry.favorite,
                                                 onDismissRequest = actionModel::dismissDialog,
@@ -625,12 +614,12 @@ private fun Screen.FeedsTabContent(
                                     onItemLongClick = { item ->
                                         scope.launch {
                                             val outcome = withIOContext {
-                                                actionModel.onItemLongClick(item)
+                                                actionModel.onItemLongClick(item.entry)
                                             }
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                             if (outcome == BrowseLongPressOutcome.StartImmersive) {
                                                 timelineModel.saveAnchor(
-                                                    itemRef = FeedItemRef(item.id, item.entryType),
+                                                    itemRef = item.ref,
                                                     scrollOffset = 0,
                                                 )
                                                 onFeedViewModeChange(FeedViewMode.Immersive)

@@ -51,7 +51,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 internal fun EntryImmersiveFeedContent(
-    timelineModel: FeedViewModel<CatalogListItem>,
+    timelineModel: FeedViewModel<FeedListItem>,
     immersiveModel: EntryImmersiveViewModel,
     snackbarHostState: SnackbarHostState,
     activeSource: Source,
@@ -245,10 +245,10 @@ internal fun EntryImmersiveFeedContent(
 @Composable
 private fun rememberFeedEntry(
     itemRef: FeedItemRef,
-    timelineModel: FeedViewModel<CatalogListItem>,
+    timelineModel: FeedViewModel<FeedListItem>,
 ): Entry? {
     val item by remember(itemRef, timelineModel) { timelineModel.itemState(itemRef) }.collectAsState()
-    return (item as? CatalogListItem.EntryItem)?.entry
+    return (item?.entry as? CatalogListItem.EntryItem)?.entry
 }
 
 private fun List<FeedRow>.itemRef(page: Int): FeedItemRef? {
