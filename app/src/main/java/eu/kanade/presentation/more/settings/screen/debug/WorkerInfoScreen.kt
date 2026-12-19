@@ -45,7 +45,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -161,7 +161,7 @@ class WorkerInfoScreen : Screen() {
                     appendLine("State: ${workInfo.state}")
                     if (workInfo.state == WorkInfo.State.ENQUEUED) {
                         val timestamp = Instant.fromEpochMilliseconds(workInfo.nextScheduleTimeMillis)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                             .toDateTimestampString(dateTimeFormat)
                         appendLine("Next scheduled run: $timestamp")
                         appendLine("Attempt #${workInfo.runAttemptCount + 1}")

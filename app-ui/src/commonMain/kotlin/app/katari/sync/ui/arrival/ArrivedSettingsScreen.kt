@@ -14,7 +14,7 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScaffold
 import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -52,7 +52,7 @@ private fun arrivedPreferences(
     // Settings of several profiles say whose each is
     val profileNamed = changes.mapNotNull { it.profileId }.distinct().size > 1
     val days = arrivedRows(changes, settingRows, lookups).groupBy { row ->
-        Instant.fromEpochMilliseconds(row.newest.batch).toLocalDateTime(TimeZone.currentSystemDefault()).date
+        Instant.fromEpochMilliseconds(row.newest.batch).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
     }
     return listOf(Preference.PreferenceItem.InfoPreference(stringResource(MR.strings.sync_arrived_note))) +
         days.map { (day, dayRows) ->

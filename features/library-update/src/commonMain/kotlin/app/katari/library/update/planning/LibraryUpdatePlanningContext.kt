@@ -1,6 +1,6 @@
 package app.katari.library.update.planning
 
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
@@ -19,7 +19,7 @@ data class LibraryUpdatePlanningContext(
         private val fetchInterval: FetchInterval,
     ) {
         suspend fun read(now: Instant): LibraryUpdatePlanningContext {
-            val timeZone = TimeZone.currentSystemDefault()
+            val timeZone = TimeZoneContext.System.currentTimeZone()
             return LibraryUpdatePlanningContext(
                 now = now.toEpochMilliseconds(),
                 fetchWindowUpperBound = fetchInterval.getWindow(now.toLocalDateTime(timeZone).date, timeZone).second,

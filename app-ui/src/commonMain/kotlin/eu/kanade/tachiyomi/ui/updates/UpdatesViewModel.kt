@@ -74,7 +74,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.minus
 import logcat.LogPriority
 import tachiyomi.core.common.preference.TriState
@@ -253,7 +253,7 @@ class UpdatesViewModel(
     init {
         gatedScope.launchIO {
             // Set date limit for recent chapters/episodes
-            val limit = Clock.System.now().minus(3, DateTimeUnit.MONTH, TimeZone.currentSystemDefault())
+            val limit = Clock.System.now().minus(3, DateTimeUnit.MONTH, TimeZoneContext.System.currentTimeZone())
 
             observeProfileScopedState(activeProfileProvider.activeProfileIdFlow) { profileId ->
                 val filters = updatesPreferences.feedFilterChanges()

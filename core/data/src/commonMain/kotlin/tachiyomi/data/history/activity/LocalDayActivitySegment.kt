@@ -1,7 +1,7 @@
 package tachiyomi.data.history.activity
 
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
@@ -23,7 +23,7 @@ fun splitActivityByLocalDay(
 ): List<LocalDayActivitySegment> {
     if (durationMillis <= 0L) return emptyList()
 
-    val timeZone = TimeZone.of(timeZoneId)
+    val timeZone = TimeZoneContext.System.get(timeZoneId)
     val elapsedMillis = (endedAtEpochMillis - startedAtEpochMillis).coerceAtLeast(1L)
     val boundaries = buildList {
         var cursor = startedAtEpochMillis

@@ -2,8 +2,10 @@ package tachiyomi.domain.statistics.service
 
 import app.katari.core.common.platform.PlatformFacility
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
@@ -29,10 +31,11 @@ interface StatisticsRecapSchedule {
         /** How long from now until a new schedule's first check. */
         fun delayUntilFirstRun(): Duration {
             val now = Clock.System.now()
-            val zone = TimeZone.currentSystemDefault()
+            val zone = TimeZoneContext.System.currentTimeZone()
             val today = now.toLocalDateTime(zone).date
-            val runToday = today.atTime(RUN_TIME).toInstant(zone)
-            val run = if (runToday > now) runToday else today.plus(1, DateTimeUnit.DAY).atTime(RUN_TIME).toInstant(zone)
+            fun LocalDate.runAt() = atTime(RUN_TIME).toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE)
+            val runToday = today.runAt()
+            val run = if (runToday > now) runToday else today.plus(1, DateTimeUnit.DAY).runAt()
             return run - now
         }
     }

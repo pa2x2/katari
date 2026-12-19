@@ -8,8 +8,7 @@ import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.SourceConflict
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.offsetAt
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
@@ -28,7 +27,7 @@ class AppDebugInfo(
     /** The build and installation, then [deviceLines], then the time it was made. */
     fun summary(deviceLines: List<String>): String {
         val now = Clock.System.now()
-        val tz = TimeZone.currentSystemDefault()
+        val tz = TimeZoneContext.System.currentTimeZone()
         return buildList {
             add("App ID: ${appIdentity.applicationId}")
             add(
