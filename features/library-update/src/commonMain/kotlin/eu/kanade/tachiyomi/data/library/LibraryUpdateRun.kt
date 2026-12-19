@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
 import tachiyomi.core.common.preference.getAndSet
@@ -198,7 +198,7 @@ class LibraryUpdateRun(
         // Ended pauses already don't count; dropping them lets the screens that list paused sources catch up.
         sourcePauses.dropEnded(startedAt)
         val settings = settingsReader.read(startedAt, profileId)
-        val timeZone = TimeZone.currentSystemDefault()
+        val timeZone = TimeZoneContext.System.currentTimeZone()
         currentFetchWindow = fetchInterval.getWindow(
             Clock.System.now().toLocalDateTime(timeZone).date,
             timeZone,

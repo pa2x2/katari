@@ -4,7 +4,7 @@ import app.katari.appupdate.check.ReleaseVersion
 import app.katari.ui.buildinfo.AppBuild
 import app.katari.ui.buildinfo.AppBuildType
 import eu.kanade.tachiyomi.util.lang.toDateTimestampString
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.time.Instant
@@ -46,7 +46,7 @@ fun AppBuild.versionText(buildDateTimeFormat: DateTimeFormatter? = null): String
 fun AppBuild.formattedBuildTime(dateTimeFormat: DateTimeFormatter): String {
     return try {
         Instant.parse(buildTime)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
             .toDateTimestampString(dateTimeFormat)
     } catch (_: Exception) {
         buildTime

@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.daysUntil
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -15,7 +15,9 @@ import kotlin.time.Instant
 
 /** Days until [nextUpdate], or null when no release is predicted. */
 fun daysUntilRelease(nextUpdate: Instant?): Int? {
-    return nextUpdate?.let { Clock.System.now().daysUntil(it, TimeZone.currentSystemDefault()).coerceAtLeast(0) }
+    return nextUpdate?.let {
+        Clock.System.now().daysUntil(it, TimeZoneContext.System.currentTimeZone()).coerceAtLeast(0)
+    }
 }
 
 /**

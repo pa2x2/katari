@@ -8,7 +8,7 @@ import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.tachiyomi.util.lang.toRelativeString
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toKotlinLocalDate
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.*
@@ -21,7 +21,7 @@ fun relativeDateText(
 ): String {
     return relativeDateText(
         localDate = Instant.fromEpochMilliseconds(dateEpochMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
             .date
             .takeIf { dateEpochMillis != 0L },
     )

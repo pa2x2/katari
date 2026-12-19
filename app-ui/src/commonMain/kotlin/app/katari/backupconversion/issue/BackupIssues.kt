@@ -6,7 +6,7 @@ import eu.kanade.presentation.more.settings.screen.debug.DeviceDiagnostics
 import eu.kanade.tachiyomi.data.backup.conversion.BackupFileContents
 import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport
 import eu.kanade.tachiyomi.data.backup.conversion.newer.NewerAppFindings
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
 import tachiyomi.core.common.Constants
 import java.net.URLEncoder
@@ -74,7 +74,7 @@ internal class BackupIssues(
         val found = (summary + "The details are in the attached file.").joinToString("\n")
         val url = "${Constants.URL_REPOSITORY}/issues/new?template=$form" +
             "&title=${encode(title)}&found=${encode(found)}"
-        val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+        val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
         val app = filePrefix?.lowercase()?.filter(Char::isLetterOrDigit)
         val name = listOfNotNull("katari-report", app, today.toString()).joinToString("-") + ".zip"
         return BackupIssue(findings, url, name)

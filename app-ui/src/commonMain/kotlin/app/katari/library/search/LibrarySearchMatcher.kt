@@ -13,7 +13,7 @@ import app.katari.domain.library.model.search.NotNode
 import app.katari.domain.library.model.search.OrNode
 import app.katari.domain.library.model.search.QueryNode
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.LibraryItem
@@ -128,7 +128,7 @@ internal class LibrarySearchMatcher(
         fun compareDates(timestamp: Long): Boolean? {
             val inputDate = runCatching { LocalDate.parse(value) }.getOrNull() ?: return null
             val entryDate = Instant.fromEpochMilliseconds(timestamp)
-                .toLocalDateTime(TimeZone.currentSystemDefault())
+                .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                 .date
             return queryComparator.apply(entryDate, inputDate)
         }

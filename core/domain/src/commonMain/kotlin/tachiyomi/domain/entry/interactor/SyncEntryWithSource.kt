@@ -5,7 +5,7 @@ import eu.kanade.tachiyomi.source.entry.ChapterListRest
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
 import eu.kanade.tachiyomi.source.entry.MergedEntrySource
 import eu.kanade.tachiyomi.source.entry.SEntry
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.chapter.model.NoChaptersException
 import tachiyomi.domain.entry.adapter.toSEntry
@@ -313,7 +313,7 @@ class SyncEntryWithSource(
             // A first fetch lists the back catalogue, and chapters coming back under a removed number were out already
             val foundRelease = existingChapters.isNotEmpty() &&
                 reportableInsertedChapters.any { !(it.isRecognizedNumber && it.numberKey in removedChapterNumbers) }
-            val timeZone = TimeZone.currentSystemDefault()
+            val timeZone = TimeZoneContext.System.currentTimeZone()
             val withInterval = fetchInterval.update(
                 // Only a found release counts as the last update a custom interval is counted from
                 entry = entryAfterMetadataSync,
