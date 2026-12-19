@@ -7,49 +7,57 @@ import eu.kanade.domain.source.model.SourceFeedTimeline
 
 /*
  * How pages of a chronological listing join a saved timeline. The listing is newest first, and new uploads push
- * everything down while a feed catches up, so a page loaded later can repeat items an earlier page already brought.
- * Items already in the timeline are therefore skipped wherever they appear, never added twice.
+ * everything down while a feed catches up, so a page loaded later can repeat items an earlier page already brought; those
+ * are skipped, never added twice. A listing that moves an item up when it changes, as a latest-updates one does, lists it
+ * above items that are new since the timeline last caught up; it moves up to its new place and counts as new.
+ *
+ * So the timeline resumes in a page not at the first item it already has, but where the page starts following its own
+ * order: its items in the same order, some perhaps gone from the listing, with items it lacks only where it is open,
+ * right below an item with a gap or below its last item.
  */
 
 internal data class TimelineUpdate(
     val timeline: SourceFeedTimeline,
-    val addedCount: Int,
+    /** The items this page put above where they were: new ones and ones the listing moved up, newest first. */
+    val added: List<FeedItemRef> = emptyList(),
     /** The gap left open after this page, or null when there is nothing more to load into it. */
-    val gap: SourceFeedGap?,
+    val gap: SourceFeedGap? = null,
 )
 
 /**
- * The first page of a refresh. Its items go above the timeline; when none of them is already there, the rest of the
- * listing down to the timeline is still missing, so a gap opens below them.
+ * The first page of a refresh. Its items above where the timeline resumes go above the timeline; when it doesn't
+ * resume on this page, the rest of the listing down to the timeline is still missing, so a gap opens below them.
  */
 internal fun SourceFeedTimeline.withRefreshPage(pageRefs: List<FeedItemRef>, nextPageKey: Long?): TimelineUpdate {
     val existing = resolvedItems()
-    if (existing.isEmpty()) {
-        return TimelineUpdate(
-            SourceFeedTimeline.fromItems(pageRefs.distinct(), nextPageKey),
-            addedCount = 0,
-            gap = null,
-        )
-    }
+    if (existing.isEmpty()) return TimelineUpdate(SourceFeedTimeline.fromItems(pageRefs.distinct(), nextPageKey))
+
+    val resumeIndex = resumeIndex(pageRefs, below = -1)
+    val added = pageRefs.take(resumeIndex ?: pageRefs.size).distinct()
+    if (added.isEmpty()) return TimelineUpdate(this)
 
     val existingSet = existing.toHashSet()
-    val overlapIndex = pageRefs.indexOfFirst { it in existingSet }
-    val newRefs = (if (overlapIndex >= 0) pageRefs.take(overlapIndex) else pageRefs).distinct()
-    if (newRefs.isEmpty()) return TimelineUpdate(this, addedCount = 0, gap = null)
-
-    val gap = if (overlapIndex < 0 && nextPageKey != null) SourceFeedGap(newRefs.last(), nextPageKey) else null
-    val items = newRefs + existing
-    val updated = copy(
-        items = items,
+    val stayed = retainingItems(existing - added.toHashSet())
+    val gap = if (resumeIndex == null && nextPageKey != null) SourceFeedGap(added.last(), nextPageKey) else null
+    val updated = stayed.copy(
+        items = added + stayed.items,
         legacyMangaIds = emptyList(),
-        gaps = listOfNotNull(gap) + gaps,
-        newItems = newItems.afterArrivalAbove(existing.first(), items),
+        gaps = listOfNotNull(gap) + stayed.gaps,
+        newItems = stayed.items.firstOrNull()
+            ?.let { stayedTop ->
+                stayed.newItems.afterArrivalAbove(
+                    stayedTop,
+                    startsAt =
+                    added.filterNot(existingSet::contains) + stayed.items,
+                )
+            }
+            ?: stayed.newItems,
     )
-    return TimelineUpdate(updated, addedCount = newRefs.size, gap = gap)
+    return TimelineUpdate(updated, added = added, gap = gap)
 }
 
 /**
- * A page loaded into [gap]. Its items go below the gap's item until one of them is already further down, which closes
+ * A page loaded into [gap]. Its items go below the gap's item until the timeline below the gap resumes, which closes
  * the gap; so does the end of the listing.
  */
 internal fun SourceFeedTimeline.withGapPage(
@@ -59,26 +67,49 @@ internal fun SourceFeedTimeline.withGapPage(
 ): TimelineUpdate {
     val existing = resolvedItems()
     val gapIndex = existing.indexOf(gap.after)
-    if (gapIndex < 0 || gap !in gaps) return TimelineUpdate(withoutGap(gap), addedCount = 0, gap = null)
+    if (gapIndex < 0 || gap !in gaps) return TimelineUpdate(withoutGap(gap))
 
-    val below = existing.subList(gapIndex + 1, existing.size).toHashSet()
-    val overlapIndex = pageRefs.indexOfFirst { it in below }
-    val existingSet = existing.toHashSet()
-    val newRefs = (if (overlapIndex >= 0) pageRefs.take(overlapIndex) else pageRefs)
-        .filterNot { it in existingSet }
-        .distinct()
-    val remaining = if (overlapIndex >= 0 || nextPageKey == null) {
+    val resumeIndex = resumeIndex(pageRefs, below = gapIndex)
+    val above = existing.subList(0, gapIndex + 1).toHashSet()
+    val added = pageRefs.take(resumeIndex ?: pageRefs.size).filterNot { it in above }.distinct()
+    val remaining = if (resumeIndex != null || nextPageKey == null) {
         null
     } else {
-        SourceFeedGap(newRefs.lastOrNull() ?: gap.after, nextPageKey)
+        SourceFeedGap(added.lastOrNull() ?: gap.after, nextPageKey)
     }
 
-    val updated = copy(
-        items = existing.take(gapIndex + 1) + newRefs + existing.drop(gapIndex + 1),
+    val stayed = retainingItems(existing - added.toHashSet())
+    val updated = stayed.copy(
+        items = stayed.items.take(gapIndex + 1) + added + stayed.items.drop(gapIndex + 1),
         legacyMangaIds = emptyList(),
-        gaps = gaps.mapNotNull { if (it == gap) remaining else it },
+        gaps = stayed.gaps.mapNotNull { if (it == gap) remaining else it },
     )
-    return TimelineUpdate(updated, addedCount = newRefs.size, gap = remaining)
+    return TimelineUpdate(updated, added = added, gap = remaining)
+}
+
+/**
+ * Where the timeline below its item at [below] resumes in [pageRefs], or null when it doesn't on this page. An item it
+ * has with nothing following, as at the end of a page, counts: it might have moved up, but nothing on the page says so.
+ */
+private fun SourceFeedTimeline.resumeIndex(pageRefs: List<FeedItemRef>, below: Int): Int? {
+    val existing = resolvedItems()
+    val indices = existing.withIndex().associate { (index, ref) -> ref to index }
+    val openBelow = gaps.mapNotNullTo(hashSetOf(existing.lastIndex)) { indices[it.after] }
+
+    fun followsTimeline(start: Int): Boolean {
+        var previous = indices[pageRefs[start]]?.takeIf { it > below } ?: return false
+        for (ref in pageRefs.subList(start + 1, pageRefs.size)) {
+            val index = indices[ref]
+            when {
+                index == null -> if (previous !in openBelow) return false
+                index <= previous -> return false
+                else -> previous = index
+            }
+        }
+        return true
+    }
+
+    return pageRefs.indices.firstOrNull(::followsTimeline)
 }
 
 internal fun SourceFeedTimeline.withoutGap(gap: SourceFeedGap): SourceFeedTimeline {
@@ -115,7 +146,8 @@ internal fun SourceFeedTimeline.withLineSettledAt(previousTop: FeedItemRef): Sou
 
 /**
  * The timeline with only [kept] of its items, in their order. A gap whose item is dropped moves up to the nearest
- * remaining item above it, and the new-items boundary moves down to the nearest remaining item below it.
+ * remaining item above it, and the new-items boundary moves down to the nearest remaining item below it. A boundary on
+ * an item not loaded here, as one synced from another device can be, stays.
  */
 internal fun SourceFeedTimeline.retainingItems(kept: List<FeedItemRef>): SourceFeedTimeline {
     val existing = resolvedItems()
@@ -129,22 +161,22 @@ internal fun SourceFeedTimeline.retainingItems(kept: List<FeedItemRef>): SourceF
         .distinctBy { it.after }
     val newItems = newItems?.let { marker ->
         val index = existing.indexOf(marker.firstSeen)
-        if (index < 0) return@let null
+        if (index < 0) return@let marker
         existing.drop(index).firstOrNull { it in keptSet }?.let { marker.copy(firstSeen = it) }
     }
     return copy(items = kept, legacyMangaIds = emptyList(), gaps = gaps, newItems = newItems)
 }
 
 /**
- * The line once items arrived above [previousTop], [items] holding them all. A batch the reader has viewed gives way
- * to a new one, starting at the newest item they reached on any device, when that is among [items]: another device may
- * have shown the reader more, or less, than this one had loaded.
+ * The line once items arrived above [previousTop]. A batch the reader has viewed gives way to a new one, starting at the
+ * newest item they reached on any device when that is among [startsAt]: another device may have shown the reader more,
+ * or less, than this one had loaded. An item that moved up is left out, as the reader may have reached it before.
  */
 private fun SourceFeedNewItems?.afterArrivalAbove(
     previousTop: FeedItemRef,
-    items: List<FeedItemRef>,
+    startsAt: List<FeedItemRef>,
 ): SourceFeedNewItems {
     if (this != null && !viewed) return this
-    val seenThrough = this?.seenThrough?.takeIf { it in items }
+    val seenThrough = this?.seenThrough?.takeIf { it in startsAt }
     return SourceFeedNewItems(firstSeen = seenThrough ?: previousTop)
 }

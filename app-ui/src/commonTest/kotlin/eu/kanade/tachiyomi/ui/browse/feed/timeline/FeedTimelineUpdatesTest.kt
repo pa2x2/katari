@@ -21,10 +21,30 @@ class FeedTimelineUpdatesTest {
         val filled = refreshed.timeline.withGapPage(refreshed.gap!!, refs(2, 3, 100, 101), nextPageKey = 3L)
 
         filled.gap shouldBe null
-        filled.addedCount shouldBe 1
+        filled.added shouldBe refs(3)
         filled.timeline.items shouldBe refs(1, 2, 3, 100, 101)
         filled.timeline.gaps shouldBe emptyList()
         filled.timeline.nextPageKey shouldBe 9L
+    }
+
+    @Test
+    fun `items listed below one that moved up are new, not taken for the saved timeline`() {
+        // The reader had seen up to item 101; since then a latest-updates listing moved 101 and 102 up as they changed.
+        val saved = SourceFeedTimeline.fromItems(
+            items = refs(101, 100, 102),
+            nextPageKey = 9L,
+            newItems = SourceFeedNewItems(firstSeen = ref(101), viewed = true, seenThrough = ref(101)),
+        )
+
+        val refreshed = saved.withRefreshPage(refs(101, 1, 2), nextPageKey = 2L)
+        refreshed.added shouldBe refs(101, 1, 2)
+        refreshed.gap shouldBe SourceFeedGap(ref(2), nextPageKey = 2L)
+
+        val filled = refreshed.timeline.withGapPage(refreshed.gap!!, refs(3, 102, 4, 100), nextPageKey = 3L)
+
+        filled.gap shouldBe null
+        filled.timeline.items shouldBe refs(101, 1, 2, 3, 102, 4, 100)
+        filled.timeline.newItems shouldBe SourceFeedNewItems(firstSeen = ref(100))
     }
 
     @Test

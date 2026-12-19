@@ -174,7 +174,7 @@ class FeedViewModel<T : Any>(
     fun markNewItemsViewed() {
         if (state.value.newItems?.viewed != false) return
         viewModelScope.launch(workerDispatcher) {
-            editTimeline({ TimelineUpdate(it.withNewItemsViewed(), addedCount = 0, gap = null) })
+            editTimeline({ TimelineUpdate(it.withNewItemsViewed()) })
         }
     }
 
@@ -212,7 +212,7 @@ class FeedViewModel<T : Any>(
         }
 
         val pageRefs = acceptVisibleItems(page.data)
-        val previousTop = state.value.itemRefs.firstOrNull()
+        val previousItems = state.value.itemRefs
         val lineCarried = state.value.newItems?.viewed == false
         val refreshedAt = System.currentTimeMillis()
         val result = editTimeline({ it.withRefreshPage(pageRefs, page.nextKey).refreshedAt(refreshedAt) }) {
@@ -222,22 +222,27 @@ class FeedViewModel<T : Any>(
             refreshed.copy(isRefreshing = false, hasLoaded = true)
         }
 
-        result.gap?.let { loadGapInternal(it, pagesLoaded = 1, pagingSource = pagingSource) }
-        if (previousTop != null && lineCarried && result.addedCount > 0) {
-            editTimeline({ TimelineUpdate(it.withLineSettledAt(previousTop), addedCount = 0, gap = null) })
+        val gapAdded = result.gap?.let { loadGapInternal(it, pagesLoaded = 1, pagingSource = pagingSource) }.orEmpty()
+        val added = (result.added + gapAdded).toHashSet()
+        // Items that moved up count as new, so the line settles no higher than the first item that stayed where it was
+        val previousTop = previousItems.firstOrNull { it !in added }
+        if (previousTop != null && lineCarried && added.isNotEmpty()) {
+            editTimeline({ TimelineUpdate(it.withLineSettledAt(previousTop)) })
         }
-        if (reportsNothingNew && previousTop != null && result.addedCount == 0) _events.send(Event.NoNewItems)
+        if (reportsNothingNew && previousItems.isNotEmpty() && result.added.isEmpty()) _events.send(Event.NoNewItems)
     }
 
     /**
      * Loads [gap] page by page until it closes or [CATCH_UP_PAGE_LIMIT] pages, counting [pagesLoaded] already loaded
-     * for it, have been read. What is left stays a gap the reader can load later.
+     * for it, have been read. What is left stays a gap the reader can load later. Returns the items the pages added.
      */
+    @IgnorableReturnValue
     private suspend fun loadGapInternal(
         gap: SourceFeedGap,
         pagesLoaded: Int,
         pagingSource: PagingSource<Long, T>?,
-    ) {
+    ): List<FeedItemRef> {
+        val added = mutableListOf<FeedItemRef>()
         var current = gap
         var loaded = pagesLoaded
         state.update { it.copy(gapLoad = GapLoad(current.after, loaded), gapError = null) }
@@ -251,21 +256,22 @@ class FeedViewModel<T : Any>(
                     if (e is CancellationException) throw e
                     if (source.isEndOfListing(e)) {
                         val closed = current
-                        editTimeline({ TimelineUpdate(it.withoutGap(closed), addedCount = 0, gap = null) })
+                        editTimeline({ TimelineUpdate(it.withoutGap(closed)) })
                     } else {
                         state.update { it.copy(gapError = GapError(current, e)) }
                     }
-                    return
+                    return added
                 }
 
                 loaded++
                 val pageRefs = acceptVisibleItems(page.data)
                 val loading = current
                 val pagesSoFar = loaded
-                val result = editTimeline({ it.withGapPage(loading, pageRefs, page.nextKey) }) { loadedState, added ->
-                    loadedState.copy(gapLoad = added.gap?.let { GapLoad(it.after, pagesSoFar) })
+                val result = editTimeline({ it.withGapPage(loading, pageRefs, page.nextKey) }) { loadedState, update ->
+                    loadedState.copy(gapLoad = update.gap?.let { GapLoad(it.after, pagesSoFar) })
                 }
-                current = result.gap ?: return
+                added += result.added
+                current = result.gap ?: return added
             }
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
@@ -273,6 +279,7 @@ class FeedViewModel<T : Any>(
         } finally {
             state.update { it.copy(gapLoad = null) }
         }
+        return added
     }
 
     private suspend fun refreshCurrentPageInternal(reportsNothingNew: Boolean) {
@@ -289,7 +296,7 @@ class FeedViewModel<T : Any>(
         val refs = acceptVisibleItems(page.data)
         val previous = state.value.itemRefs.toHashSet()
         val refreshed = SourceFeedTimeline.fromItems(refs, page.nextKey, refreshedAt = System.currentTimeMillis())
-        editTimeline({ TimelineUpdate(refreshed, addedCount = 0, gap = null) }) { refreshedState, _ ->
+        editTimeline({ TimelineUpdate(refreshed) }) { refreshedState, _ ->
             refreshedState.copy(isRefreshing = false, hasLoaded = true)
         }
         if (reportsNothingNew && previous.isNotEmpty() && refs.all { it in previous }) _events.send(Event.NoNewItems)
@@ -336,7 +343,7 @@ class FeedViewModel<T : Any>(
                 legacyMangaIds = emptyList(),
                 nextPageKey = appendedNextPageKey,
             )
-            TimelineUpdate(appended, addedCount = 0, gap = null)
+            TimelineUpdate(appended)
         }) { appendedState, _ ->
             appendedState.copy(isAppending = false, hasLoaded = true, appendError = error)
         }
@@ -404,7 +411,7 @@ class FeedViewModel<T : Any>(
         if (keptRefs == refs && normalizedAnchor == anchor) return
 
         if (keptRefs != refs) {
-            editTimeline({ TimelineUpdate(it.retainingItems(keptRefs), addedCount = 0, gap = null) }) { normalized, _ ->
+            editTimeline({ TimelineUpdate(it.retainingItems(keptRefs)) }) { normalized, _ ->
                 normalized.copy(hasLoaded = keptRefs.isNotEmpty())
             }
         }
