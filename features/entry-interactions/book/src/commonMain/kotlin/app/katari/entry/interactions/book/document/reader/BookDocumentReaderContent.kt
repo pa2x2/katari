@@ -18,6 +18,7 @@ import app.katari.entry.interactions.book.reader.failure.BookReaderChapterHeadin
 import app.katari.entry.interactions.book.reader.failure.BookReaderFailureScreen
 import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.reader.settings.BookTextRuleScope
+import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -32,7 +33,7 @@ internal fun BookDocumentReaderContent(
     controller: BookDocumentReaderController,
     host: BookDocumentReaderHost,
     dependencies: BookReaderDependencies,
-) {
+) = ProvideReadingSessionReport(controller.sessionReport) {
     ReaderEInkScreen(controller.eInkRefresh) {
         // Composed before the reader, so the search and failures inside it, which register later, take back first.
         NavigationBackHandler(

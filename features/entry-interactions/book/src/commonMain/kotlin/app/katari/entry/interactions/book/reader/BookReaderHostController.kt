@@ -47,7 +47,7 @@ internal class BookReaderHostController(
     private var retrySelection: BookReaderHostState.ReaderSelected? = null
 
     // Started here so the time to the first text counts the chapter's preparation, which happens before the reader
-    private val sessionReport = dependencies.readingSessionReports.start(EntryType.BOOK)
+    internal val sessionReport = dependencies.readingSessionReports.start(EntryType.BOOK)
 
     fun start() = resolve()
 
@@ -58,7 +58,6 @@ internal class BookReaderHostController(
             as? EntryChildWebViewResolution.Available
 
     fun choose(choice: BookReaderHostState.ChoiceRequired, processorId: String, remember: Boolean) {
-        sessionReport.userAnswered()
         open(dependencies.hostResolver.choose(choice, processorId, remember))
     }
 
@@ -83,11 +82,7 @@ internal class BookReaderHostController(
             val resolved = dependencies.hostResolver.resolve(request.entryId, request.chapterId) { progress = it }
             when (resolved) {
                 is BookReaderHostState.ReaderSelected -> openSelected(resolved)
-                is BookReaderHostState.ChoiceRequired -> {
-                    sessionReport.waitingOnUser()
-                    state = resolved
-                }
-                is BookReaderHostState.Unavailable -> state = resolved
+                else -> state = resolved
             }
         }
     }

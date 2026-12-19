@@ -206,7 +206,7 @@ internal class ReaderViewModel(
     powerSource: PowerSource,
     private val pageImageExport: ReaderImageExport,
     private val progressOffers: EntryProgressOffers,
-    private val sessionReport: ReadingSessionReport,
+    internal val sessionReport: ReadingSessionReport,
 ) : ViewModel() {
 
     private val navigationPresenter = EntryReaderNavigationPresenter(getEntryWithChapters, childListFeature)
@@ -491,6 +491,7 @@ internal class ReaderViewModel(
                     chapter = chapter.toReaderChapter(),
                     manga = mangaById[chapter.entryId],
                     group = chapter.groupKey?.let { ReaderChapterGroup(it, groupTitles[chapter.groupId] ?: it) },
+                    openingTime = sessionReport.openingTime,
                 ).apply {
                     requestedPage = progressByChapterId[chapter.id]?.resumePageIndex?.toInt() ?: 0
                 }

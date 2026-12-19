@@ -2,6 +2,7 @@ package app.katari.entry.interactions.book.reader.failure
 
 import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.book.publication.BookFailureReason
+import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Refresh
@@ -25,6 +26,7 @@ internal fun BookReaderFailureScreen(
     sourceName: String? = null,
     onOpenWebView: (() -> Unit)? = null,
 ) {
+    WaitsOnUser()
     val bookCannotOpen = reason == BookFailureReason.PROCESSOR_UNAVAILABLE ||
         reason == BookFailureReason.FORMAT_UNSUPPORTED
     val actions = buildList {

@@ -160,7 +160,7 @@ internal class VideoPlayerViewModel(
     private val addedSubtitles: AddedSubtitles,
     subtitleSearch: SubtitleSearch,
     subtitleTargets: SubtitleTargetLookup,
-    private val sessionReport: ReadingSessionReport,
+    internal val sessionReport: ReadingSessionReport,
     private val persistenceScope: CoroutineScope,
     private val resolveDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val persistenceDispatcher: CoroutineDispatcher = Dispatchers.IO,

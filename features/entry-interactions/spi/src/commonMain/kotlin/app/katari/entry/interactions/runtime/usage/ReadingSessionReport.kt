@@ -23,15 +23,24 @@ class ReadingSessionReport internal constructor(
 ) {
     private val openedAt = TimeSource.Monotonic.markNow()
 
+    /**
+     * Time that stops while the opening waits on the user, so the opening time and the source waits measured with it
+     * leave out the same part: a request the source answers while the user is away is the user's time too.
+     */
+    val openingTime: TimeSource = object : TimeSource {
+        override fun markNow(): TimeMark = OpeningMark(openingRunning())
+    }
+
     /** The session's waits on its source, for the coroutines that open what it shows to carry. */
-    val sourceWait = SourceWait()
+    val sourceWait = SourceWait(openingTime)
 
     @Volatile
     private var sourceKind: String? = null
     private var openTime: Duration? = null
     private var openSourceWait: Duration? = null
-    private var askedAt: TimeMark? = null
-    private var userTime = Duration.ZERO
+    private val openingPauses = mutableSetOf<Any>()
+    private var pausedAt: TimeMark? = null
+    private var pausedTime = Duration.ZERO
     private var shownDownloaded = false
     private var shownStreamed = false
     private val finished = mutableSetOf<Long>()
@@ -44,16 +53,19 @@ class ReadingSessionReport internal constructor(
     }
 
     /**
-     * The reader asked the user something it waits on to go on opening, such as which reader to open with. The time
-     * until [userAnswered] is the user's, so the opening time leaves it out.
+     * The opening waits on the user because of [cause], such as a question, a failure to retry or the reader being
+     * hidden, until [resumeOpening] with the same cause. That time is the user's, so the opening time leaves it out;
+     * causes that overlap count once.
      */
-    fun waitingOnUser() = synchronized(this) {
-        if (askedAt == null) askedAt = TimeSource.Monotonic.markNow()
+    fun pauseOpening(cause: Any) = synchronized(this) {
+        if (openTime != null || !openingPauses.add(cause)) return@synchronized
+        if (pausedAt == null) pausedAt = TimeSource.Monotonic.markNow()
     }
 
-    fun userAnswered() = synchronized(this) {
-        askedAt?.let { userTime += it.elapsedNow() }
-        askedAt = null
+    fun resumeOpening(cause: Any) = synchronized(this) {
+        if (!openingPauses.remove(cause) || openingPauses.isNotEmpty()) return@synchronized
+        pausedTime += checkNotNull(pausedAt).elapsedNow()
+        pausedAt = null
     }
 
     /**
@@ -62,10 +74,23 @@ class ReadingSessionReport internal constructor(
      */
     fun shown(downloaded: Boolean, sourceWait: Duration = this.sourceWait.total) = synchronized(this) {
         if (openTime == null) {
-            openTime = openedAt.elapsedNow() - userTime
+            // A pause still going ends here: what showed came from the user's answer to one of several problems, as
+            // when a strip shows a page they retried beside others still failing
+            pausedAt?.let { pausedTime += it.elapsedNow() }
+            pausedAt = null
+            openingPauses.clear()
+            openTime = openingRunning()
             openSourceWait = sourceWait
         }
         if (downloaded) shownDownloaded = true else shownStreamed = true
+    }
+
+    private fun openingRunning(): Duration = synchronized(this) {
+        openedAt.elapsedNow() - pausedTime - (pausedAt?.elapsedNow() ?: Duration.ZERO)
+    }
+
+    private inner class OpeningMark(private val at: Duration) : TimeMark {
+        override fun elapsedNow(): Duration = openingRunning() - at
     }
 
     /**

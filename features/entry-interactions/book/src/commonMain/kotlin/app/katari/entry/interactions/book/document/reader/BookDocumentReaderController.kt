@@ -115,6 +115,8 @@ internal class BookDocumentReaderController(
         private set
     var pendingHiddenText by mutableStateOf<String?>(null)
         private set
+    val sessionReport get() = retainedSessions.report
+
     var pendingRemoteResourceConsent by mutableStateOf<PendingBookRemoteResourceConsent?>(null)
         private set
 
@@ -375,7 +377,6 @@ internal class BookDocumentReaderController(
     fun resolveRemoteResourceConsent(allow: Boolean) {
         val pending = pendingRemoteResourceConsent ?: return
         pendingRemoteResourceConsent = null
-        retainedSessions.userAnswered()
         remoteResourceConsentCoordinator.resolve(pending, allow)
     }
 
@@ -549,7 +550,6 @@ internal class BookDocumentReaderController(
             authorization = authorization,
             onResolved = onResolved,
         ) ?: return false
-        retainedSessions.waitingOnUser()
         return true
     }
 

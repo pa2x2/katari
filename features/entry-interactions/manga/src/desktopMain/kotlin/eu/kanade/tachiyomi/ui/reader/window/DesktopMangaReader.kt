@@ -140,7 +140,9 @@ internal class DesktopMangaReader(
         ViewerFullScreen(fullScreen) {
             ReaderEInkScreen(controller.eInkRefresh) {
                 Box(modifier = Modifier.fillMaxSize().then(pointer)) {
-                    if (shown != null && settings != null) ReaderPages(shown, settings, tapZonesHeld = guideDue)
+                    if (shown != null && settings != null) {
+                        ReaderPages(shown, settings, viewModel.sessionReport, tapZonesHeld = guideDue)
+                    }
                     MangaReaderScreen(controller, host)
                     MangaReaderKeys(controller, fullScreen, enabled = shown != null && state.dialog == null)
                     if (guideDue) MangaReaderInputGuide(preferences)

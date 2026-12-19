@@ -24,8 +24,8 @@ data class ReadingSession(
     /** The chapters or episodes completed during the session, each counted once. */
     val finished: Int,
     /**
-     * From opening to the first page, text or frame shown, less the time the reader waited on the user to answer it;
-     * null when nothing was shown before close.
+     * From opening to the first page, text or frame shown, less the time the reader waited on the user: to answer a
+     * question, pick, retry a failure or come back to it while hidden; null when nothing was shown before close.
      */
     val openTime: Duration?,
     /** The part of [openTime] spent waiting on the source to answer; null when nothing was shown before close. */

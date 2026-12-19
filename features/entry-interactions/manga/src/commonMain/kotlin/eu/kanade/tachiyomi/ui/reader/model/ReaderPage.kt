@@ -20,7 +20,7 @@ internal open class ReaderPage(
     open lateinit var chapter: ReaderChapter
 
     /** The time spent waiting on the source for the page's image: its link and its bytes. */
-    val sourceWait = SourceWait()
+    val sourceWait by lazy { SourceWait(chapter.openingTime) }
 
     private val progressiveImageSession = MutableStateFlow<StateFlow<ProgressiveImageState>?>(null)
 

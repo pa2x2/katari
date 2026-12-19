@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerClipboard
 
@@ -28,24 +29,26 @@ internal fun VideoPlayerScreen(
         if (!isInPictureInPictureMode) host.orientation?.request(orientation, videoAspectRatio)
     }
     CompositionLocalProvider(LocalVideoPlayerClipboard provides host.clipboard) {
-        when (val current = state) {
-            is VideoPlayerViewModel.State.Loading -> VideoPlayerStartupLoading(
-                current = current,
-                viewModel = viewModel,
-                host = host,
-            )
-            is VideoPlayerViewModel.State.Ready -> {
-                VideoPlayerWatchScreen(
+        ProvideReadingSessionReport(viewModel.sessionReport) {
+            when (val current = state) {
+                is VideoPlayerViewModel.State.Loading -> VideoPlayerStartupLoading(
+                    current = current,
+                    viewModel = viewModel,
+                    host = host,
+                )
+                is VideoPlayerViewModel.State.Ready -> {
+                    VideoPlayerWatchScreen(
+                        current = current,
+                        viewModel = viewModel,
+                        host = host,
+                    )
+                }
+                is VideoPlayerViewModel.State.Error -> VideoPlayerStartupProblem(
                     current = current,
                     viewModel = viewModel,
                     host = host,
                 )
             }
-            is VideoPlayerViewModel.State.Error -> VideoPlayerStartupProblem(
-                current = current,
-                viewModel = viewModel,
-                host = host,
-            )
         }
     }
 }
