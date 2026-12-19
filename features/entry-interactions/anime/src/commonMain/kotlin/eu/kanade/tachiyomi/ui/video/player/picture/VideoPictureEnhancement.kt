@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.video.player.picture
 
+import app.katari.core.image.draw.VideoShader
 import app.katari.core.image.draw.sharpeningVideoShader
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.VideoEnhancementFeature
@@ -19,6 +20,7 @@ import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.observe
 import app.katari.model.artifacts.api.state.ModelArtifactState
+import app.katari.video.engine.spi.player.PictureShader
 import app.katari.video.engine.spi.player.VideoPlayer
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -71,7 +73,11 @@ internal class VideoPictureEnhancement(
             Shaders(upscaling, listOfNotNull(scaling.videoShader, sharpeningVideoShader(sharpening / PERCENT)))
         }
             .distinctUntilChanged()
-            .collectLatest { player.setPictureShaders(feature.shaderFiles(it.upscaling.preset, it.after)) }
+            .collectLatest { shaders ->
+                val upscaling = feature.shaderFiles(shaders.upscaling.preset).map(::PictureShader)
+                val after = shaders.after.map { PictureShader(feature.shaderFile(it.text), it.parameters) }
+                player.setPictureShaders(upscaling + after)
+            }
     }
 
     /**
@@ -114,7 +120,7 @@ internal class VideoPictureEnhancement(
 
     private data class Upscaling(val preset: String, val modelsHere: Boolean)
 
-    private data class Shaders(val upscaling: Upscaling, val after: List<String>)
+    private data class Shaders(val upscaling: Upscaling, val after: List<VideoShader>)
 
     private companion object {
         const val PERCENT = 100f

@@ -27,6 +27,7 @@ import app.katari.video.engine.mpv.tracks.mpvVideoTracks
 import app.katari.video.engine.spi.VideoPlayerRole
 import app.katari.video.engine.spi.chapters.FileChapter
 import app.katari.video.engine.spi.loading.VideoRequestHeaders
+import app.katari.video.engine.spi.player.PictureShader
 import app.katari.video.engine.spi.player.SubtitleCue
 import app.katari.video.engine.spi.player.VideoOutput
 import app.katari.video.engine.spi.player.VideoPlayer
@@ -374,9 +375,16 @@ internal class MpvPlayer(
         }
     }
 
-    override fun setPictureShaders(files: List<String>) {
+    // mpv addresses a shader's parameters by its file name without the extension. It ignores an option set to the value it
+    // already has, so new parameter values alone load no shader again.
+    override fun setPictureShaders(shaders: List<PictureShader>) {
+        val values = shaders.flatMap { shader ->
+            val name = shader.file.substringAfterLast('/').substringBeforeLast('.')
+            shader.parameters.map { (parameter, value) -> "$name/$parameter=$value" }
+        }
         session.post { client ->
-            client.setString("glsl-shaders", files.joinToString(PATH_LIST_SEPARATOR))
+            client.setString("glsl-shader-opts", values.joinToString(","))
+            client.setString("glsl-shaders", shaders.joinToString(PATH_LIST_SEPARATOR) { it.file })
         }
     }
 
