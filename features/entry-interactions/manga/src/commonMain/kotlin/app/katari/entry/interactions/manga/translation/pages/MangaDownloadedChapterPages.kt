@@ -1,12 +1,12 @@
 package app.katari.entry.interactions.manga.translation.pages
 
 import app.katari.core.archive.ArchiveOpener
+import app.katari.core.image.decode.isImageFile
 import app.katari.entry.interactions.manga.download.DownloadProvider
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.util.lang.compareToCaseInsensitiveNaturalOrder
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.util.lang.withIOContext
-import tachiyomi.core.common.util.system.isImageFile
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 

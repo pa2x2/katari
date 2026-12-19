@@ -9,13 +9,14 @@ import android.provider.MediaStore
 import android.webkit.MimeTypeMap
 import androidx.core.content.contentValuesOf
 import androidx.core.net.toUri
+import app.katari.core.image.decode.imageFileFormat
+import app.katari.core.image.progressive.ProgressiveImageFormat
 import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.cacheImageDir
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import logcat.LogPriority
 import okio.IOException
 import tachiyomi.core.common.storage.StorageFileNames
-import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
@@ -32,8 +33,8 @@ class ImageSaver(
     fun save(image: Image): Uri {
         val data = image.data
 
-        val type = ImageUtil.findImageType(data) ?: throw IllegalArgumentException("Not an image")
-        val filename = StorageFileNames.buildValidFilename("${image.name}.${type.extension}")
+        val type = data().use(::imageFileFormat) ?: throw IllegalArgumentException("Not an image")
+        val filename = StorageFileNames.buildValidFilename("${image.name}.${type.fileExtension}")
 
         return when (val location = image.location) {
             Location.Cache -> save(data(), context.cacheImageDir, filename)
@@ -60,11 +61,11 @@ class ImageSaver(
     private fun saveToPictures(
         name: String,
         location: Location.Pictures,
-        type: ImageUtil.ImageType,
+        type: ProgressiveImageFormat,
         filename: String,
         data: () -> InputStream,
     ): Uri {
-        val isMimeTypeSupported = MimeTypeMap.getSingleton().hasMimeType(type.mime)
+        val isMimeTypeSupported = MimeTypeMap.getSingleton().hasMimeType(type.mimeType)
 
         val pictureDir = if (isMimeTypeSupported) {
             MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
@@ -81,7 +82,7 @@ class ImageSaver(
         val contentValues = contentValuesOf(
             MediaStore.MediaColumns.RELATIVE_PATH to relativePath,
             MediaStore.MediaColumns.DISPLAY_NAME to if (isMimeTypeSupported) name else filename,
-            MediaStore.MediaColumns.MIME_TYPE to type.mime,
+            MediaStore.MediaColumns.MIME_TYPE to type.mimeType,
             MediaStore.MediaColumns.DATE_MODIFIED to Clock.System.now().epochSeconds,
         )
 

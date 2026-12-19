@@ -4,6 +4,7 @@ import app.katari.core.archive.ArchiveOpener
 import app.katari.core.archive.ArchiveReader
 import app.katari.core.archive.EpubReader
 import app.katari.core.archive.LibarchiveUnavailableException
+import app.katari.core.image.decode.isImageFile
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
@@ -30,7 +31,6 @@ import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.storage.nameWithoutExtension
 import tachiyomi.core.common.util.lang.withIOContext
-import tachiyomi.core.common.util.system.isImageFile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
 import tachiyomi.core.metadata.comicinfo.ComicInfo

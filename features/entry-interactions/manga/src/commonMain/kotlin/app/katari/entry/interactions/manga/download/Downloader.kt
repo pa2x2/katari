@@ -1,6 +1,8 @@
 package app.katari.entry.interactions.manga.download
 
 import app.katari.core.archive.ZipWriter
+import app.katari.core.image.decode.imageFileExtension
+import app.katari.core.image.decode.imageFileFormat
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
 import app.katari.entry.interactions.download.EntryDownloadEvent
@@ -62,7 +64,6 @@ import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.StorageFileNames
 import tachiyomi.core.common.storage.StorageFileNames.NOMEDIA_FILE
 import tachiyomi.core.common.util.lang.launchIO
-import tachiyomi.core.common.util.system.imageFileExtension
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
 import tachiyomi.core.metadata.comicinfo.ComicInfo
@@ -697,7 +698,7 @@ internal class Downloader(
                 input.copyTo(output)
             }
         }
-        val extension = cacheFile.inputStream().use(::imageFileExtension) ?: return tmpFile
+        val extension = cacheFile.inputStream().use(::imageFileFormat)?.fileExtension ?: return tmpFile
         val renamed = tmpFile.renameTo("$filename.$extension") ?: tmpFile
         cacheFile.delete()
         return renamed

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.manga.download
 
+import app.katari.core.image.decode.isImageFile
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
@@ -23,7 +24,6 @@ import logcat.LogPriority
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.extension
 import tachiyomi.core.common.util.lang.withIOContext
-import tachiyomi.core.common.util.system.isImageFile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter

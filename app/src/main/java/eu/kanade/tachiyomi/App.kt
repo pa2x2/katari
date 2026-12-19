@@ -18,6 +18,7 @@ import androidx.work.Configuration
 import app.katari.android.di.AppGraph
 import app.katari.android.localnetwork.LocalNetworkPermissionPrompter
 import app.katari.android.work.RetiredWorkerFactory
+import app.katari.core.image.draw.HardwareBitmapLimit
 import app.katari.core.metro.GraphProvider
 import app.katari.extension.runtime.injekt.MetroInjektRegistrar
 import app.katari.notification.AppNotificationKind
@@ -43,7 +44,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import logcat.LogPriority
-import tachiyomi.core.common.util.system.ImageUtil
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
@@ -154,7 +154,7 @@ class App :
         }
 
         basePreferences.hardwareBitmapThreshold.changes()
-            .onEach { ImageUtil.hardwareBitmapThreshold = it }
+            .onEach { HardwareBitmapLimit.threshold = it }
             .launchIn(scope)
 
         setAppCompatDelegateThemeMode(graph.uiPreferences.themeMode.get())
