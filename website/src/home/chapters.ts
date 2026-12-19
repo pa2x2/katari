@@ -89,7 +89,7 @@ export const chapters: Chapter[] = [
         title: "Find the next story",
         text: "Search every source at once, or follow a source's popular and latest titles as a feed.",
         highlights: [
-          "A feed follows a source's Popular or Latest list, or a saved search, and remembers where you stopped",
+          "A feed follows a source's Popular or Latest list, a saved search, or a feed the source offers, and remembers where you stopped",
           "Has results hides the sources that found nothing",
         ],
         shots: [

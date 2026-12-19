@@ -111,7 +111,14 @@ export const developers: Manual = {
           title: "SDK changelog",
           summary: "What each SDK release added, changed and removed.",
           icon: description,
-          related: ["developers/upgrade/5.0/", "developers/project/"],
+          related: ["developers/upgrade/5.1/", "developers/project/"],
+        },
+        {
+          slug: "upgrade/5.1",
+          title: "Upgrade to SDK 5.1",
+          summary: "Move a 5.0 extension to 5.1 for feeds and sign-in.",
+          icon: arrowUpward,
+          related: ["developers/sdk-changelog/", "developers/feeds/", "developers/source/"],
         },
         {
           slug: "upgrade/5.0",
