@@ -497,7 +497,7 @@ internal object ShowcaseDevice {
             .substringBefore('/')
         shell("am force-stop $launcher")
         val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
-        while ("mSamplingListenerRegistered: true" !in shell("dumpsys activity service $launcher")) {
+        while ("mListenerRegisteredSuccessfully: true" !in shell("dumpsys activity service $launcher")) {
             if (SystemClock.uptimeMillis() > deadline) fail("The launcher never drew the gesture handle again")
             SystemClock.sleep(HANDLE_POLL_MS)
         }
