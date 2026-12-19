@@ -47,6 +47,7 @@ import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.navigation.AppBar
@@ -79,6 +80,7 @@ import eu.kanade.tachiyomi.ui.browse.catalog.CatalogImmersiveLibraryMenu
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreenEventsEffect
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
+import eu.kanade.tachiyomi.ui.browse.catalog.SourceFeedWithdrawnException
 import eu.kanade.tachiyomi.ui.browse.feed.add.AddFeedSheet
 import eu.kanade.tachiyomi.ui.browse.feed.manage.ManageFeedsSheet
 import eu.kanade.tachiyomi.ui.browse.feed.manage.RenameFeedDialog
@@ -178,7 +180,7 @@ private fun Screen.FeedsScreen(
     val browseHidesLibraryItems by remember(activeProfileId) {
         graph.profileSourcePreferences.forProfile(activeProfileId).hideInLibraryItems
     }.collectAsState()
-    val hidesLibraryItems = activeFeed?.hideInLibraryItems ?: browseHidesLibraryItems
+    val hidesLibraryItems = activeFeed?.let { state.hidesLibraryItems(it, browseHidesLibraryItems) } == true
     // The sidebar lists the feeds where there is one, so the screen has no list of its own to open
     val hasFeedList by rememberUpdatedState(shownFeedId != null && !currentWindowLayout().usesSidebar)
     LaunchedEffect(reselectEvents) {
@@ -374,6 +376,8 @@ private fun Screen.FeedsTabContent(
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val feedTurnedOnMessage = stringResource(MR.strings.browse_feed_turned_on_message)
+    val feedRemovedMessage = stringResource(MR.strings.browse_feed_removed)
+    val undoLabel = stringResource(MR.strings.action_undo)
     val uriHandler = LocalUriHandler.current
     LaunchedEffect(activeFeed?.id, immersiveAvailable) {
         if (!immersiveAvailable && feedViewMode == FeedViewMode.Immersive) {
@@ -469,6 +473,10 @@ private fun Screen.FeedsTabContent(
                     }
                 val timelineState by timelineModel.state.collectAsState()
                 val timelineRefreshing = timelineState.isRefreshing
+                LaunchedEffect(timelineState.error) {
+                    val withdrawn = timelineState.error as? SourceFeedWithdrawnException ?: return@LaunchedEffect
+                    viewModel.recheckSourceFeeds(withdrawn.sourceId)
+                }
                 val filtersEditable = activePreset in state.presets && actionModel.draftCustomPreset() != null &&
                     actionState.filtersOffered == true
                 LaunchedEffect(timelineModel, timelineRefreshing, filtersEditable) {
@@ -507,6 +515,20 @@ private fun Screen.FeedsTabContent(
                 if (actionState.repairNeedsSave) {
                     FeedPresetRepairNotice(onRepair = actionModel::openFilterSheet)
                 }
+                FeedSourceNotice(
+                    feed = activeFeed,
+                    sourceName = activeSource.name,
+                    state = state,
+                    onRemove = {
+                        scope.launch {
+                            val removed = viewModel.removeFeed(activeFeed.id) ?: return@launch
+                            val result = snackbarHostState.showSnackbar(feedRemovedMessage, actionLabel = undoLabel)
+                            if (result == SnackbarResult.ActionPerformed) viewModel.restoreFeed(removed)
+                        }
+                    },
+                    onSeeFeeds = { viewModel.showCreateDialog(activeSource.id) },
+                    onClose = { viewModel.closeSourceFeedsNote(activeFeed.id) },
+                )
                 if (actionState.dialog == CatalogViewModel.Dialog.Filter) {
                     FeedFilterSheet(actionModel, actionState)
                 }
@@ -676,21 +698,23 @@ private fun Screen.FeedsTabContent(
         }
     }
 
-    when (state.dialog) {
-        FeedsViewModel.Dialog.AddFeed -> {
+    when (val dialog = state.dialog) {
+        is FeedsViewModel.Dialog.AddFeed -> {
             AddFeedSheet(
+                initialSourceId = dialog.sourceId,
                 sources = state.listedSources,
                 feeds = state.validFeeds,
-                presetsFor = viewModel::presetsFor,
+                offeredPresetsFor = viewModel::offeredPresetsFor,
+                cataloguePresetsFor = viewModel::cataloguePresetsFor,
                 onSelectPreset = { source, preset ->
                     val turnsOn = state.validFeeds.any {
                         it.sourceId == source.id && it.presetId == preset.id && !it.enabled
                     }
-                    viewModel.createFeed(source.id, preset.id)
+                    viewModel.createFeed(source, preset)
                     if (turnsOn) scope.launch { snackbarHostState.showSnackbar(feedTurnedOnMessage) }
                 },
                 hasFilters = { state.sourceHasFilters[it.id] == true },
-                onSourceOpened = viewModel::checkSourceFilters,
+                onSourceOpened = viewModel::checkSource,
                 onCreateFilteredFeed = { source ->
                     viewModel.closeDialog()
                     navigator.push(CatalogScreen(source.id, listingQuery = null, addsFeed = true))
@@ -704,6 +728,7 @@ private fun Screen.FeedsTabContent(
                 sourceFor = state::sourceFor,
                 presetFor = state::presetFor,
                 unavailableSource = state::unavailableSource,
+                isWithdrawn = state::isWithdrawn,
                 onTurnOn = viewModel::turnOn,
                 onReorder = viewModel::reorderFeed,
                 onToggle = viewModel::toggleFeed,

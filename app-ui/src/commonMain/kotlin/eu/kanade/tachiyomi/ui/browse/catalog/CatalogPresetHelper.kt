@@ -26,7 +26,7 @@ class CatalogPresetHelper(
 
     fun feedPresets(): List<SourceFeedPreset> {
         val custom = browseFeedService.presetsSnapshot()
-            .filter { it.sourceId == sourceId }
+            .filter { it.sourceId == sourceId && it.sourceFeedId == null }
             .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 
         return buildList {

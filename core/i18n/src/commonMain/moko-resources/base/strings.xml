@@ -2678,6 +2678,11 @@
     <string name="browse_feed_added">Added</string>
     <string name="browse_feed_filtered">Filtered feed…</string>
     <string name="browse_feed_filtered_summary">Pick filters in %1$s and add them as a feed</string>
+    <string name="browse_feed_offered_by">Offered by %1$s</string>
+    <string name="browse_feed_made_from_catalog">Made from its catalog</string>
+    <string name="browse_feed_source_has_feeds">%1$s has feeds of its own</string>
+    <string name="browse_feed_see_feeds">See feeds</string>
+    <string name="browse_feed_withdrawn">%1$s no longer offers this feed</string>
     <string name="browse_feed_rename_title">Rename feed</string>
     <string name="browse_feed_edit_filters">Edit filters</string>
     <string name="browse_feed_save_filters_title">Save filters?</string>

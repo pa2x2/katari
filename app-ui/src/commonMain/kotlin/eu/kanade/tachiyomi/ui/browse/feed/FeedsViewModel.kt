@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
+import app.katari.entry.interactions.catalogue.EntryCatalogueFeedsResult
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
@@ -24,7 +25,9 @@ import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.SourceFeedSummary
 import eu.kanade.domain.source.model.latestFeedPreset
 import eu.kanade.domain.source.model.popularFeedPreset
+import eu.kanade.domain.source.model.sourceFeedPreset
 import eu.kanade.domain.source.service.BrowseFeedService
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeed
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogFilterLoader
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
@@ -46,6 +49,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.source.model.Source
@@ -60,7 +64,7 @@ class FeedsViewModel(
     private val activeProfileProvider: ActiveProfileProvider,
     private val toggleSource: ToggleSource,
     private val toggleLanguage: ToggleLanguage,
-    entryCatalogueFeature: EntryCatalogueFeature,
+    private val catalogueFeature: EntryCatalogueFeature,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -73,10 +77,16 @@ class FeedsViewModel(
     val state: StateFlow<FeedsViewModel.State>
         field = MutableStateFlow<FeedsViewModel.State>(State())
 
-    private val filterLoader = CatalogFilterLoader(entryCatalogueFeature)
+    private val filterLoader = CatalogFilterLoader(catalogueFeature)
 
     /** Sources whose filters were read, or are being read, since Add feed last opened; touched on the main thread. */
     private val sourcesCheckedForFilters = mutableSetOf<Long>()
+
+    /**
+     * Sources whose own feeds were read, or are being read, since Add feed or Manage feeds last opened; touched on the
+     * main thread.
+     */
+    private val sourcesCheckedForFeeds = mutableSetOf<Long>()
 
     /** The tab's use, which the feeds it shows wait on before following another device. */
     val use = FeedUse()
@@ -117,17 +127,22 @@ class FeedsViewModel(
                     nextState.copy(selectedFeedId = if (switchesUnderUse) shown else picked)
                 }
                 followPickedElsewhere(observedState.selectedFeedId)
+                viewModelScope.launch { checkFeedsOfSources(observedState) }
             }
         }
     }
 
-    fun showCreateDialog() {
-        // An extension updated since the sheet last opened may have gained or lost filters
+    /** Opens Add feed, with [sourceId]'s feeds shown where it is given. */
+    fun showCreateDialog(sourceId: Long? = null) {
+        // An extension updated since the sheet last opened may have gained or lost filters and feeds
         sourcesCheckedForFilters.clear()
-        state.update { it.copy(dialog = Dialog.AddFeed) }
+        sourcesCheckedForFeeds.clear()
+        state.update { it.copy(dialog = Dialog.AddFeed(sourceId)) }
     }
 
     fun showManageDialog() {
+        sourcesCheckedForFeeds.clear()
+        checkFeedsOfSources(state.value)
         state.update {
             if (it.feeds.isEmpty()) {
                 it.copy(dialog = null)
@@ -148,10 +163,26 @@ class FeedsViewModel(
         state.update { it.copy(selectedFeedId = feedId) }
     }
 
-    fun createFeed(sourceId: Long, presetId: String) {
+    fun createFeed(source: Source, preset: SourceFeedPreset) {
         val browseFeedService = profileBrowseFeedService()
+        val savesPreset = preset.sourceFeedId != null && preset !in state.value.presets
         closeDialog()
-        viewModelScope.launchIO { val _ = browseFeedService.addFeed(sourceId, presetId, contentMode) }
+        viewModelScope.launchIO {
+            if (savesPreset) browseFeedService.savePreset(preset)
+            val _ = browseFeedService.addFeed(
+                sourceId = source.id,
+                presetId = preset.id,
+                contentMode = contentMode,
+                sourceOffersFeeds = source.catalogue?.offersFeeds == true,
+            )
+        }
+    }
+
+    /** Stops telling, on [feedId], that its source offers feeds of its own. */
+    fun closeSourceFeedsNote(feedId: String) {
+        val feed = state.value.feeds.firstOrNull { it.id == feedId } ?: return
+        val browseFeedService = profileBrowseFeedService()
+        viewModelScope.launchIO { browseFeedService.updateFeed(feed.copy(sourceFeedsNoted = true)) }
     }
 
     fun toggleFeed(feedId: String, enabled: Boolean) {
@@ -188,22 +219,34 @@ class FeedsViewModel(
         browseFeedService.reorderFeed(fromIndex, toIndex)
     }
 
-    fun presetsFor(source: Source): List<SourceFeedPreset> {
+    /** The presets of feeds made from [source]'s catalogue. */
+    fun cataloguePresetsFor(source: Source): List<SourceFeedPreset> {
         val builtin = buildList {
             add(popularFeedPreset(source.id))
             if (source.catalogue?.supportsLatest == true) {
                 add(latestFeedPreset(source.id))
             }
         }
-        val custom = state.value.presets.filter { it.sourceId == source.id }
+        val custom = state.value.presets.filter { it.sourceId == source.id && it.sourceFeedId == null }
         return builtin + custom
     }
 
+    /** The presets of the feeds [source] offers, as last read; a feed already added keeps its saved filters. */
+    fun offeredPresetsFor(source: Source): List<SourceFeedPreset> {
+        val current = state.value
+        return current.offeredFeeds[source.id].orEmpty().map { offered ->
+            val preset = sourceFeedPreset(source.id, offered.id, offered.name)
+            current.presets.firstOrNull { it.id == preset.id } ?: preset
+        }
+    }
+
     /**
-     * Reads whether [source] has filters, so Add feed offers a filtered feed only where there are some. A list that
-     * fails to load counts as having filters, as the catalogue then offers the filter sheet to retry it.
+     * Reads what Add feed offers for [source]: whether it has filters, so a filtered feed is offered only where there are
+     * some, and the feeds it offers itself. A filter list that fails to load counts as having filters, as the catalogue
+     * then offers the filter sheet to retry it.
      */
-    fun checkSourceFilters(source: Source) {
+    fun checkSource(source: Source) {
+        checkSourceFeeds(source.id, source.catalogue?.offersFeeds == true)
         if (!sourcesCheckedForFilters.add(source.id)) return
         viewModelScope.launchIO {
             val hasFilters = try {
@@ -214,6 +257,40 @@ class FeedsViewModel(
                 true
             }
             state.update { it.copy(sourceHasFilters = it.sourceHasFilters.putting(source.id, hasFilters)) }
+        }
+    }
+
+    // The feeds a feed's source offers tell whether it still offers that feed, and its name in the source's words now
+    private fun checkFeedsOfSources(observed: State) {
+        observed.feeds
+            .filter { feed -> observed.presetFor(feed)?.sourceFeedId != null }
+            .map { it.sourceId }
+            .distinct()
+            .forEach { sourceId ->
+                checkSourceFeeds(sourceId, observed.sourceFor(sourceId)?.catalogue?.offersFeeds == true)
+            }
+    }
+
+    /** Reads [sourceId]'s feeds again, as once a feed of it failed to load because the source no longer offers it. */
+    fun recheckSourceFeeds(sourceId: Long) {
+        sourcesCheckedForFeeds.remove(sourceId)
+        checkSourceFeeds(sourceId, offersFeeds = true)
+    }
+
+    private fun checkSourceFeeds(sourceId: Long, offersFeeds: Boolean) {
+        if (!offersFeeds || !sourcesCheckedForFeeds.add(sourceId)) return
+        val browseFeedService = profileBrowseFeedService()
+        viewModelScope.launchIO {
+            // A source that can't be asked leaves its feeds as they were, never marking them withdrawn
+            val offered = (catalogueFeature.feeds(sourceId) as? EntryCatalogueFeedsResult.Available)?.feeds
+                ?: return@launchIO
+            state.update { it.copy(offeredFeeds = it.offeredFeeds.putting(sourceId, offered.toImmutableList())) }
+            browseFeedService.presetsSnapshot()
+                .filter { it.sourceId == sourceId && it.sourceFeedId != null }
+                .forEach { preset ->
+                    val name = offered.firstOrNull { it.id == preset.sourceFeedId }?.name ?: return@forEach
+                    if (name != preset.name) browseFeedService.savePreset(preset.copy(name = name))
+                }
         }
     }
 
@@ -276,7 +353,7 @@ class FeedsViewModel(
     }
 
     sealed interface Dialog {
-        data object AddFeed : Dialog
+        data class AddFeed(val sourceId: Long? = null) : Dialog
         data object ManageFeeds : Dialog
     }
 
@@ -297,6 +374,8 @@ class FeedsViewModel(
         val dialog: Dialog? = null,
         /** Whether each source Add feed has shown has filters, as last read; a source not read yet is missing. */
         val sourceHasFilters: PersistentMap<Long, Boolean> = persistentMapOf(),
+        /** The feeds each source offers, as last read; a source not read yet, or that couldn't be, is missing. */
+        val offeredFeeds: PersistentMap<Long, ImmutableList<EntryFeed>> = persistentMapOf(),
     ) {
         /**
          * Whether the feed can be shown: its source is on and its preset is there, or sources haven't loaded yet. A feed
@@ -321,6 +400,28 @@ class FeedsViewModel(
             get() = validFeeds.filter { it.enabled }.toImmutableList()
 
         fun sourceFor(sourceId: Long): Source? = sources.firstOrNull { it.id == sourceId }
+
+        /**
+         * Whether [feed] leaves out entries already in the library, where [browseHides] is Browse's setting. A feed its
+         * source offers lists releases, which matter most for the library's own entries, so it keeps them unless the
+         * person sets otherwise.
+         */
+        fun hidesLibraryItems(feed: SourceFeed, browseHides: Boolean): Boolean {
+            return feed.hideInLibraryItems ?: (browseHides && presetFor(feed)?.sourceFeedId == null)
+        }
+
+        /** Whether the feed's source no longer offers the feed it shows; false until the source's feeds are read. */
+        fun isWithdrawn(feed: SourceFeed): Boolean {
+            val sourceFeedId = presetFor(feed)?.sourceFeedId ?: return false
+            val offered = offeredFeeds[feed.sourceId] ?: return false
+            return offered.none { it.id == sourceFeedId }
+        }
+
+        /** Whether the feed, made from its source's catalogue, should say the source now offers feeds of its own. */
+        fun tellsOfSourceFeeds(feed: SourceFeed): Boolean {
+            if (feed.sourceFeedsNoted || presetFor(feed)?.sourceFeedId != null) return false
+            return sourceFor(feed.sourceId)?.catalogue?.offersFeeds == true
+        }
 
         /**
          * The feed's preset, also while its source is unavailable. Latest is there where the source has it, or where it

@@ -2,8 +2,6 @@ package eu.kanade.tachiyomi.ui.browse.feed
 
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeedItem
-import app.katari.entry.interactions.catalogue.EntryCatalogueFeedsResult
-import app.katari.entry.interactions.catalogue.EntryCatalogueUnavailableException
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -12,9 +10,13 @@ import eu.kanade.domain.source.model.FilterStateNode
 import eu.kanade.domain.source.model.applySnapshot
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.feed.EntryFeedAnchor
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeedAnchorLostException
 import eu.kanade.tachiyomi.source.entry.feed.EntryFeedDirection
 import eu.kanade.tachiyomi.source.entry.feed.EntryFeedPageRequest
+import eu.kanade.tachiyomi.ui.browse.catalog.CatalogFilterLoader
+import eu.kanade.tachiyomi.ui.browse.catalog.SourceFeedWithdrawnException
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.SourceFeedPage
+import kotlinx.coroutines.CancellationException
 
 /** Loads pages of [sourceFeedId], a feed [sourceId] offers, with [filterSnapshot] applied to its filters. */
 @AssistedInject
@@ -36,10 +38,17 @@ class SourceFeedLoader(
         ): SourceFeedLoader
     }
 
+    private val filterLoader = CatalogFilterLoader(catalogueFeature)
     private var filters: EntryFilterList? = null
 
     suspend fun page(direction: EntryFeedDirection, anchor: EntryFeedAnchor?): SourceFeedPage<FeedListItem> {
-        val page = catalogueFeature.feedPage(sourceId, EntryFeedPageRequest(sourceFeedId, filters(), direction, anchor))
+        val request = EntryFeedPageRequest(sourceFeedId, filters(), direction, anchor)
+        val page = try {
+            catalogueFeature.feedPage(sourceId, request)
+        } catch (e: Exception) {
+            if (e is CancellationException || e is EntryFeedAnchorLostException) throw e
+            throw withdrawalOr(e)
+        }
         return SourceFeedPage(
             items = page.items.map { entryItems.item(it.entry, it.ref(), it.chapters) },
             hasMore = page.hasMore,
@@ -48,24 +57,22 @@ class SourceFeedLoader(
         )
     }
 
+    // A source that stops offering the feed may fail any way when asked for it; it tells by no longer listing the feed
+    private suspend fun withdrawalOr(error: Exception): Exception {
+        filters = null
+        return try {
+            val _ = filters()
+            error
+        } catch (withdrawn: SourceFeedWithdrawnException) {
+            withdrawn
+        }
+    }
+
     private suspend fun filters(): EntryFilterList {
         filters?.let { return it }
-        val feed = when (val result = catalogueFeature.feeds(sourceId)) {
-            is EntryCatalogueFeedsResult.Available -> result.feeds.firstOrNull { it.id == sourceFeedId }
-                ?: throw SourceFeedWithdrawnException(sourceId, sourceFeedId)
-            is EntryCatalogueFeedsResult.Unavailable -> throw EntryCatalogueUnavailableException(
-                sourceId,
-                result.reason,
-            )
-            is EntryCatalogueFeedsResult.Failed -> throw result.cause
-        }
-        return feed.filters.applySnapshot(filterSnapshot).also { filters = it }
+        return filterLoader.load(sourceId, sourceFeedId).applySnapshot(filterSnapshot).also { filters = it }
     }
 }
-
-/** The source no longer offers the feed [sourceFeedId]. */
-class SourceFeedWithdrawnException(val sourceId: Long, val sourceFeedId: String) :
-    Exception("Source $sourceId no longer offers the feed $sourceFeedId")
 
 private fun EntryCatalogueFeedItem.ref() = FeedItemRef(
     id = entry.id,

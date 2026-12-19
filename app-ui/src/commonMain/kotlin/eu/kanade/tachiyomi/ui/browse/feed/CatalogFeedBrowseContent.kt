@@ -86,7 +86,7 @@ fun CatalogFeedBrowseContent(
 
     LaunchedEffect(state.error) {
         val error = state.error ?: return@LaunchedEffect
-        if (state.itemRefs.isEmpty() || requiresRepair) return@LaunchedEffect
+        if (state.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
 
         val result = snackbarHostState.showSnackbar(
             message = feedErrorMessage(error),

@@ -9,6 +9,7 @@ import eu.kanade.domain.source.model.FilterPresetRepairException
 import eu.kanade.domain.source.model.SourceFeedGap
 import eu.kanade.presentation.util.SourceErrorMessages
 import eu.kanade.tachiyomi.source.entry.filter.EntryFilterValidationException
+import eu.kanade.tachiyomi.ui.browse.catalog.SourceFeedWithdrawnException
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource as coreStringResource
 
@@ -16,8 +17,18 @@ internal fun Throwable.requiresFilterRepair(): Boolean {
     return this is FilterPresetRepairException || this is EntryFilterValidationException
 }
 
-internal fun SourceErrorMessages.feedErrorMessage(context: PlatformContext, error: Throwable): String {
+/** Whether the feed says so in a notice of its own, as a filter that needs repair and a withdrawn feed do. */
+internal fun Throwable.hasOwnNotice(): Boolean = requiresFilterRepair() || this is SourceFeedWithdrawnException
+
+internal fun SourceErrorMessages.feedErrorMessage(
+    context: PlatformContext,
+    error: Throwable,
+    sourceName: (Long) -> String,
+): String {
     if (error.requiresFilterRepair()) return context.coreStringResource(MR.strings.filter_repair_help)
+    if (error is SourceFeedWithdrawnException) {
+        return context.coreStringResource(MR.strings.browse_feed_withdrawn, sourceName(error.sourceId))
+    }
 
     // For errors it has no wording of its own for, the formatter prefixes the exception's class name, which reads
     // like a crash. A source's own message is written for the reader, so it is shown as is.
@@ -34,8 +45,14 @@ internal fun SourceErrorMessages.feedErrorMessage(context: PlatformContext, erro
 @Composable
 internal fun rememberFeedErrorMessage(): (Throwable) -> String {
     val context = currentPlatformContext()
-    val errorMessages = LocalAppUiGraph.current.sourceErrorMessages
-    return remember(context, errorMessages) { { error -> errorMessages.feedErrorMessage(context, error) } }
+    val graph = LocalAppUiGraph.current
+    val errorMessages = graph.sourceErrorMessages
+    val sourceManager = graph.sourceManager
+    return remember(context, errorMessages, sourceManager) {
+        { error ->
+            errorMessages.feedErrorMessage(context, error) { sourceManager.getDisplayInfo(it).name }
+        }
+    }
 }
 
 internal fun FeedViewModel.State.gapStatus(gap: SourceFeedGap, errorMessage: (Throwable) -> String): FeedGapStatus {

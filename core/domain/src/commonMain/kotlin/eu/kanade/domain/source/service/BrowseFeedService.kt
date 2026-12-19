@@ -110,11 +110,15 @@ class BrowseFeedService(
         }
     }
 
-    /** Adds a feed of [presetId], or turns on the one there is, and shows it; returns the feed's id. */
+    /**
+     * Adds a feed of [presetId], or turns on the one there is, and shows it; returns the feed's id. A feed added while
+     * [sourceOffersFeeds] needn't say that its source offers feeds of its own.
+     */
     suspend fun addFeed(
         sourceId: Long,
         presetId: String,
         contentMode: SourceFeedContentMode = SourceFeedContentMode.Browse,
+        sourceOffersFeeds: Boolean = false,
     ): String {
         val feeds = preferences.savedFeeds.get()
         val existing = feeds.firstOrNull {
@@ -130,6 +134,7 @@ class BrowseFeedService(
             sourceId = sourceId,
             presetId = presetId,
             enabled = true,
+            sourceFeedsNoted = sourceOffersFeeds,
         )
         preferences.savedFeeds.set(feeds + feed)
         selectFeed(feed.id)
@@ -275,5 +280,6 @@ private fun SourceFeedPreset.feedBehaviorChanged(other: SourceFeedPreset): Boole
         listingMode != other.listingMode ||
         chronological != other.chronological ||
         query != other.query ||
-        filters != other.filters
+        filters != other.filters ||
+        sourceFeedId != other.sourceFeedId
 }

@@ -74,8 +74,7 @@ internal fun EntryImmersiveFeedContent(
 
     LaunchedEffect(timelineState.error) {
         val error = timelineState.error ?: return@LaunchedEffect
-        // A filter that needs repair has its own notice
-        if (timelineState.itemRefs.isEmpty() || error.requiresFilterRepair()) return@LaunchedEffect
+        if (timelineState.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
             message = feedErrorMessage(error),
             actionLabel = retryLabel,

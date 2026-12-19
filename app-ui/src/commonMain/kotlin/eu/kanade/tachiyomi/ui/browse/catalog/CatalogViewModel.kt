@@ -178,13 +178,16 @@ class CatalogViewModel(
 
     private val filterLoader = CatalogFilterLoader(entryCatalogueFeature)
     private val presetHelper = CatalogPresetHelper(sourceId, browseFeedService, entryCatalogueFeature)
+
+    // A feed the source offers edits that feed's filters rather than its catalogue's
+    private val sourceFeedId: String? by lazy { presetHelper.customPreset(initialPresetId)?.sourceFeedId }
     private val pagedFilterBrowseSessions = PagedFilterBrowseSessionStore(viewModelScope)
     private val pagedFilterEdits = CatalogPagedFilterEdits(viewModelScope) { pending ->
         state.update { it.copy(pendingFilterEdits = pending) }
     }
     private val filterReset = CatalogFilterReset(
         state = state,
-        loadFilters = { filterLoader.load(sourceId) },
+        loadFilters = { filterLoader.load(sourceId, sourceFeedId) },
         discardEdits = { pagedFilterEdits.discard() },
         retainSessions = pagedFilterBrowseSessions::retain,
     )
@@ -496,7 +499,7 @@ class CatalogViewModel(
         state.update { it.copy(filterState = FilterUiState.Loading(it.filtersOffered)) }
 
         runCatching {
-            filterLoader.load(sourceId)
+            filterLoader.load(sourceId, sourceFeedId)
         }.onSuccess { sourceFilters ->
             pagedFilterBrowseSessions.retain(sourceFilters)
             state.update {
@@ -524,7 +527,7 @@ class CatalogViewModel(
 
     private suspend fun freshResolvedFilters(): EntryFilterList? {
         return runCatching {
-            filterLoader.load(sourceId)
+            filterLoader.load(sourceId, sourceFeedId)
         }.onFailure { throwable ->
             state.update {
                 it.copy(
@@ -918,7 +921,13 @@ class CatalogViewModel(
     }
 
     private suspend fun addFeed(preset: SourceFeedPreset) {
-        _events.send(Event.FeedAdded(browseFeedService.addFeed(sourceId, preset.id)))
+        val feedId = browseFeedService.addFeed(
+            sourceId,
+            preset.id,
+            sourceOffersFeeds =
+            catalogSource?.offersFeeds == true,
+        )
+        _events.send(Event.FeedAdded(feedId))
     }
 
     // endregion

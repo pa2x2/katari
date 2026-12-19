@@ -148,8 +148,16 @@ data class SourceFeed(
     val enabled: Boolean = true,
     /** A name the user gave the feed; the preset name is shown when it is null. */
     val title: String? = null,
-    /** Whether the feed leaves out entries already in the library; null follows Browse's setting. */
+    /**
+     * Whether the feed leaves out entries already in the library; null follows Browse's setting, or keeps them in a feed
+     * its source offers.
+     */
     val hideInLibraryItems: Boolean? = null,
+    /**
+     * Whether the person knows the feed's source offers feeds of its own: they closed the note saying so, or the source
+     * offered them when the feed was added.
+     */
+    val sourceFeedsNoted: Boolean = false,
 )
 
 /** Built-in presets are never saved; their names are resolved from their ids where they are shown. */
@@ -164,12 +172,12 @@ fun popularFeedPreset(sourceId: Long): SourceFeedPreset {
 }
 
 /**
- * A feed [sourceId] offers, with the source's own filter values; like the built-in presets it is never saved unless the
- * person changes its filters, and its id is made from [sourceFeedId].
+ * A feed [sourceId] offers, with the source's own filter values. It is saved when the person adds the feed, so the feed
+ * keeps its name while the source can't be asked; its id is made from both ids, as presets are kept by id alone.
  */
 fun sourceFeedPreset(sourceId: Long, sourceFeedId: String, name: String): SourceFeedPreset {
     return SourceFeedPreset(
-        id = SOURCE_FEED_PRESET_ID_PREFIX + sourceFeedId,
+        id = "$SOURCE_FEED_PRESET_ID_PREFIX$sourceId:$sourceFeedId",
         sourceId = sourceId,
         name = name,
         listingMode = FeedListingMode.Latest,
