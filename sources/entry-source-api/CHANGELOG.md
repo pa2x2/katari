@@ -26,6 +26,12 @@
 - `WebView.setDefaultSettings()` turns third-party cookies on.
 - The default `getImage` of `EntryImageSource` and `ResumableEntryImageSource` stops a stalled download as soon as its caller is cancelled.
 
+## [5.0.1] - 2026-12-19
+
+### Fixed
+
+- Release builds of extensions on Android Gradle Plugin 9 no longer fail looking for `image-decoder-android`.
+
 ## [5.0.0] - 2026-12-02
 
 > From SDK 4.x, [Upgrade to SDK 5.0](https://katari.kvit.cc/developers/upgrade/5.0/) walks through the changes.
