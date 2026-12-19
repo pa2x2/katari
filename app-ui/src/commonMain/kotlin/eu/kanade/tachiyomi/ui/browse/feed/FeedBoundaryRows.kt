@@ -26,6 +26,7 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.ListingFeedPages
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -53,12 +54,12 @@ internal fun FeedGapRow(
             is FeedGapStatus.Loading -> stringResource(
                 MR.strings.browse_feed_gap_progress,
                 status.pagesLoaded,
-                FeedViewModel.CATCH_UP_PAGE_LIMIT,
+                ListingFeedPages.CATCH_UP_PAGE_LIMIT,
             )
             is FeedGapStatus.Failed -> status.message
             FeedGapStatus.Idle -> stringResource(
                 MR.strings.browse_feed_gap_summary,
-                FeedViewModel.CATCH_UP_PAGE_LIMIT,
+                ListingFeedPages.CATCH_UP_PAGE_LIMIT,
             )
         },
         leading = {

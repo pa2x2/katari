@@ -13,6 +13,7 @@ import eu.kanade.domain.source.model.applySnapshot
 import eu.kanade.domain.source.model.catalogueListing
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogFilterLoader
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedListing
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import tachiyomi.domain.entry.interactor.GetEntry
@@ -25,7 +26,7 @@ class CatalogFeedItemSource(
     @Assisted private val initialFilterSnapshot: List<eu.kanade.domain.source.model.FilterStateNode>,
     private val getEntry: GetEntry,
     private val catalogueFeature: EntryCatalogueFeature,
-) : FeedItemSource<CatalogListItem> {
+) : FeedItemSource<CatalogListItem>, FeedListing<CatalogListItem> {
 
     @AssistedFactory
     fun interface Factory {

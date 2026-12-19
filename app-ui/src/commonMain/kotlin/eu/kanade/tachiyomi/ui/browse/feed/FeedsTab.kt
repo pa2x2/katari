@@ -84,6 +84,7 @@ import eu.kanade.tachiyomi.ui.browse.feed.manage.ManageFeedsSheet
 import eu.kanade.tachiyomi.ui.browse.feed.manage.RenameFeedDialog
 import eu.kanade.tachiyomi.ui.browse.feed.switcher.FeedNavigationBar
 import eu.kanade.tachiyomi.ui.browse.feed.switcher.FeedPickerPopover
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.ListingFeedPages
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
@@ -455,16 +456,24 @@ private fun Screen.FeedsTabContent(
                         viewModelStoreOwner = timelineStore.forTimeline(timelineKey),
                         key = timelineKey,
                     ) {
+                        val browseFeedService = graph.browseFeedService.forProfile(activeProfileId)
+                        val source = graph.catalogFeedItemSourceFactory.create(
+                            sourceId = activeSource.id,
+                            listingQuery = activePreset.toListing().requestQuery,
+                            initialFilterSnapshot = activePreset.filters,
+                        )
                         FeedViewModel(
                             feedId = activeFeed.id,
-                            initialFilterSnapshot = activePreset.filters,
                             chronological = activePreset.chronological,
-                            browseFeedService = graph.browseFeedService.forProfile(activeProfileId),
+                            browseFeedService = browseFeedService,
                             hideInLibraryItems = hidesLibraryItems,
-                            source = graph.catalogFeedItemSourceFactory.create(
-                                sourceId = activeSource.id,
-                                listingQuery = activePreset.toListing().requestQuery,
+                            source = source,
+                            pages = ListingFeedPages(
+                                feedId = activeFeed.id,
                                 initialFilterSnapshot = activePreset.filters,
+                                chronological = activePreset.chronological,
+                                browseFeedService = browseFeedService,
+                                listing = source,
                             ),
                             use = viewModel.use,
                         )
