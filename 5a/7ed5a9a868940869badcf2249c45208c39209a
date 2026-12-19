@@ -1,0 +1,19 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/timeline/FeedRows.kt
+  s_1c06764b30cb91::t_96430b013f5606 16,24-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5a7ed5a9a868940869badcf2249c45208c39209a",
+  "prompts": {},
+  "sessions": {
+    "s_1c06764b30cb91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a8d2f34-c160-46a8-a74b-62007f091c5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
