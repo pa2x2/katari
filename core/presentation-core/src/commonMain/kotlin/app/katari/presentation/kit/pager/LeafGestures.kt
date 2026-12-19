@@ -77,8 +77,7 @@ private suspend fun AwaitPointerEventScope.holdCorner(
 
 /**
  * A drag the pages leave alone holds a leaf and turns it; one a page takes, such as a zoomed page panning or text being
- * selected, stays the page's, and one that sets off more up or down than sideways turns nothing. A second finger lets
- * the leaf fall back.
+ * selected, stays the page's, and one that goes only up or down turns nothing. A second finger lets the leaf fall back.
  */
 internal suspend fun PointerInputScope.leafDrags(state: PageTurnState, scope: CoroutineScope) {
     awaitEachGesture {
@@ -100,11 +99,11 @@ internal suspend fun PointerInputScope.leafDrags(state: PageTurnState, scope: Co
                 velocity.addPosition(change.uptimeMillis, change.position)
                 val held = drag ?: run {
                     if (change.isConsumed) return@awaitEachGesture
-                    val moved = change.position - down.position
-                    when {
-                        moved.getDistance() <= viewConfiguration.touchSlop -> null
-                        abs(moved.y) >= abs(moved.x) -> return@awaitEachGesture
-                        else -> state.startDrag(down.position, change.position, scope) ?: return@awaitEachGesture
+                    // As with a sliding pager, only sideways travel counts, so a slanted swipe turns as a level one does
+                    if (abs(change.position.x - down.position.x) <= viewConfiguration.touchSlop) {
+                        null
+                    } else {
+                        state.startDrag(down.position, change.position, scope) ?: return@awaitEachGesture
                     }
                 } ?: continue
                 drag = held

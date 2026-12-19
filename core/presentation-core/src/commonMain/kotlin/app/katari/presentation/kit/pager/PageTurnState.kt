@@ -172,8 +172,9 @@ class PageTurnState internal constructor(val pager: PagerState) {
     internal fun dragTo(drag: LeafDrag, position: Offset) {
         val pose = drag.pose
         val space = pose.space
-        drag.travel = maxOf(drag.travel, (position - drag.start).getDistance())
-        // Grabbed away from the edge, the edge catches up with the pointer over the first third of the page
+        drag.travel = maxOf(drag.travel, abs(position.x - drag.start.x))
+        // Grabbed away from the edge, the edge catches up with the pointer as it goes the first third of the page across,
+        // and not as it goes up or down, which would carry a leaf held far from the pointer over the middle and turn it
         val lag = (1f - drag.travel / (CATCH_UP * space.width)).coerceAtLeast(0f).pow(2)
         val held = space.toLeaf(position) + drag.offset * lag
         drag.pose = LeafPose(pose.turn, pose.grab, space.clampHeld(pose.grab, held))
