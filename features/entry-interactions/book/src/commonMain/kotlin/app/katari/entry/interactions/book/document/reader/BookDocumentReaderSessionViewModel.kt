@@ -89,6 +89,14 @@ internal class BookDocumentReaderSessionViewModel(private val savedState: SavedS
         sessions[chapterId]?.let { report?.shown(it.downloaded) }
     }
 
+    fun waitingOnUser() {
+        report?.waitingOnUser()
+    }
+
+    fun userAnswered() {
+        report?.userAnswered()
+    }
+
     fun finished(chapterId: Long) {
         report?.finished(chapterId)
     }

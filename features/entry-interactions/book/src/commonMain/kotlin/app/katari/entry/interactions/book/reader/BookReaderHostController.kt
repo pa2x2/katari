@@ -58,6 +58,7 @@ internal class BookReaderHostController(
             as? EntryChildWebViewResolution.Available
 
     fun choose(choice: BookReaderHostState.ChoiceRequired, processorId: String, remember: Boolean) {
+        sessionReport.userAnswered()
         open(dependencies.hostResolver.choose(choice, processorId, remember))
     }
 
@@ -82,7 +83,11 @@ internal class BookReaderHostController(
             val resolved = dependencies.hostResolver.resolve(request.entryId, request.chapterId) { progress = it }
             when (resolved) {
                 is BookReaderHostState.ReaderSelected -> openSelected(resolved)
-                else -> state = resolved
+                is BookReaderHostState.ChoiceRequired -> {
+                    sessionReport.waitingOnUser()
+                    state = resolved
+                }
+                is BookReaderHostState.Unavailable -> state = resolved
             }
         }
     }

@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration
+import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /**
@@ -29,6 +30,8 @@ class ReadingSessionReport internal constructor(
     private var sourceKind: String? = null
     private var openTime: Duration? = null
     private var openSourceWait: Duration? = null
+    private var askedAt: TimeMark? = null
+    private var userTime = Duration.ZERO
     private var shownDownloaded = false
     private var shownStreamed = false
     private val finished = mutableSetOf<Long>()
@@ -41,12 +44,25 @@ class ReadingSessionReport internal constructor(
     }
 
     /**
+     * The reader asked the user something it waits on to go on opening, such as which reader to open with. The time
+     * until [userAnswered] is the user's, so the opening time leaves it out.
+     */
+    fun waitingOnUser() = synchronized(this) {
+        if (askedAt == null) askedAt = TimeSource.Monotonic.markNow()
+    }
+
+    fun userAnswered() = synchronized(this) {
+        askedAt?.let { userTime += it.elapsedNow() }
+        askedAt = null
+    }
+
+    /**
      * The reader showed a chapter, or a page, text or frame of one; the first call times the opening. [sourceWait] is
      * how long what it showed waited on the source.
      */
     fun shown(downloaded: Boolean, sourceWait: Duration = this.sourceWait.total) = synchronized(this) {
         if (openTime == null) {
-            openTime = openedAt.elapsedNow()
+            openTime = openedAt.elapsedNow() - userTime
             openSourceWait = sourceWait
         }
         if (downloaded) shownDownloaded = true else shownStreamed = true
