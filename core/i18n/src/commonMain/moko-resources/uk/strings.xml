@@ -221,7 +221,7 @@
     <string name="information_webview_outdated">Будь ласка, оновіть WebView для кращої сумісності</string>
     <string name="secure_screen_summary">Ховати вміст застосунку при перемиканні застосунків та блокувати скріншоти</string>
     <string name="pref_category_display">Відображення</string>
-    <string name="notification_chapters_multiple">Розділи %1$s</string>
+    <string name="chapters_numbered">Розділи %1$s</string>
     <string name="hide_notification_content">Приховати вміст сповіщень</string>
     <string name="action_menu">Меню</string>
     <string name="action_newest">Найновіші</string>

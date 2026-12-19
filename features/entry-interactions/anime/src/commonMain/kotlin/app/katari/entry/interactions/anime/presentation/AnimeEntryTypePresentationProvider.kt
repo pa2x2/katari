@@ -66,7 +66,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
             childGeneric = MR.plurals.notification_episodes_generic,
             childSingle = MR.strings.display_mode_episode,
             childSingleAndMore = MR.strings.notification_episodes_single_and_more,
-            childMultiple = MR.strings.notification_episodes_multiple,
+            childMultiple = MR.strings.episodes_numbered,
             childMultipleAndMore = MR.plurals.notification_episodes_multiple_and_more,
             viewChildrenLabel = MR.strings.action_view_episodes,
             numberPolicy = EntryNotificationChildNumberPolicy.NON_NEGATIVE,

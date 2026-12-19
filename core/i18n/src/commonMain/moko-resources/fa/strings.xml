@@ -2,7 +2,7 @@
 <resources>
     <string name="notification_first_add_to_library">لطفا قبل این کار مانگای موردنظر را به کتابخانه اضافه کنید</string>
     <string name="notification_cover_update_failed">آپدیت عکس روی جلد با خطا مواجه شد</string>
-    <string name="notification_chapters_multiple">قسمت های %1$s</string>
+    <string name="chapters_numbered">قسمت های %1$s</string>
     <string name="action_copy">کپی</string>
     <string name="migration_selection_prompt">منبعی که میخواهید به آن منتقل شود را انتخاب کنید</string>
     <string name="migration_dialog_what_to_include">اطلاعاتی که می‌خواهید منتقل شود را انتخاب کنید</string>

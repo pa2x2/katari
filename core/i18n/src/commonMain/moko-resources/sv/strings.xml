@@ -221,7 +221,7 @@
     <string name="information_webview_outdated">Uppdatera WebView-appen för bättre kompatibilitet</string>
     <string name="secure_screen_summary">Säker skärm döljer appinnehållet när du byter app och blockerar skärmdumpar</string>
     <string name="pref_category_display">Skärmvisning</string>
-    <string name="notification_chapters_multiple">Kapitlen %1$s</string>
+    <string name="chapters_numbered">Kapitlen %1$s</string>
     <string name="hide_notification_content">Dölj notisinnehåll</string>
     <string name="action_menu">Meny</string>
     <string name="action_newest">Nyaste</string>

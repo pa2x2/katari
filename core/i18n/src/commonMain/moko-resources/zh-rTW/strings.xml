@@ -278,7 +278,7 @@
     <string name="tapping_inverted_none">無</string>
     <string name="restore_duration">%1$02d 分， %2$02d 秒</string>
     <string name="recent_manga_time">第 %1$s 章 - %2$s</string>
-    <string name="notification_chapters_multiple">第 %1$s 章</string>
+    <string name="chapters_numbered">第 %1$s 章</string>
     <string name="whats_new">更新日誌</string>
     <string name="unknown_author">佚名</string>
     <string name="action_global_search_query">在所有範圍內搜尋「%1$s」</string>

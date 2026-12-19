@@ -9,4 +9,5 @@ val BrowseLongPressAction.titleRes: StringResource
         BrowseLongPressAction.LIBRARY_ACTION -> MR.strings.pref_browse_long_press_action_library_action
         BrowseLongPressAction.PREVIEW -> MR.strings.entry_preview
         BrowseLongPressAction.IMMERSIVE -> MR.strings.pref_browse_long_press_action_immersive
+        BrowseLongPressAction.OPEN_SERIES -> MR.strings.action_open_series
     }

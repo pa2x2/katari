@@ -227,7 +227,7 @@
     <string name="pref_cutout_short">Показывать содержимое в вырезанной области</string>
     <string name="information_cloudflare_bypass_failure">Не удалось обойти Cloudflare</string>
     <string name="information_webview_outdated">Пожалуйста, обновите WebView для лучшей совместимости</string>
-    <string name="notification_chapters_multiple">Главы %1$s</string>
+    <string name="chapters_numbered">Главы %1$s</string>
     <string name="pref_category_display">Отображение</string>
     <string name="updating_library">Обновление библиотеки</string>
     <string name="hide_notification_content">Скрыть содержимое уведомлений</string>

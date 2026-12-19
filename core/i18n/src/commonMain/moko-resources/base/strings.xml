@@ -2185,6 +2185,7 @@
     <string name="pref_browse_long_press_action_use_profile_default">Use profile default</string>
     <string name="pref_browse_long_press_action_library_available">Always available</string>
     <string name="pref_browse_long_press_action_preview_available">Used when preview is available for the item</string>
+    <string name="pref_browse_long_press_action_open_series_available">Used for a feed\'s releases</string>
     <string name="pref_browse_long_press_action_immersive_supported">Available for this source</string>
     <string name="pref_browse_long_press_action_immersive_unsupported">Currently skipped — this source has no manga or anime</string>
     <string name="pref_manga_preview_page_count">Preview page count</string>
@@ -2682,6 +2683,7 @@
     <string name="browse_feed_made_from_catalog">Made from its catalog</string>
     <string name="browse_feed_source_has_feeds">%1$s has feeds of its own</string>
     <string name="browse_feed_see_feeds">See feeds</string>
+    <string name="action_open_series">Open series</string>
     <string name="browse_feed_withdrawn">%1$s no longer offers this feed</string>
     <string name="browse_feed_rename_title">Rename feed</string>
     <string name="browse_feed_edit_filters">Edit filters</string>
@@ -3046,11 +3048,11 @@
     <string name="notification_new_items">New items found</string>
     <!-- Names the titles of a merged entry that new items came from, such as "In Pepper&Carrot, ペッパー＆キャロット" -->
     <string name="notification_chapters_single_and_more">Chapter %1$s and %2$d more</string>
-    <string name="notification_chapters_multiple">Chapters %1$s</string>
+    <string name="chapters_numbered">Chapters %1$s</string>
     <string name="notification_episodes_single_and_more">Episode %1$s and %2$d more</string>
-    <string name="notification_episodes_multiple">Episodes %1$s</string>
+    <string name="episodes_numbered">Episodes %1$s</string>
     <string name="notification_items_single_and_more">Item %1$s and %2$d more</string>
-    <string name="notification_items_multiple">Items %1$s</string>
+    <string name="items_numbered">Items %1$s</string>
     <string name="notification_cover_update_failed">Failed to update cover</string>
     <string name="notification_first_add_to_library">Please add the entry to your library before doing this</string>
 

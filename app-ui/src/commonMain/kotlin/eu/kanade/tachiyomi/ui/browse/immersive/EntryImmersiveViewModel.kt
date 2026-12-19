@@ -47,8 +47,9 @@ class EntryImmersiveViewModel(
     private val loadJobs = ConcurrentHashMap<EntryImmersiveItemKey, Job>()
     private val loadTokens = ConcurrentHashMap<EntryImmersiveItemKey, Any>()
 
-    fun load(context: PlatformContext, entry: Entry, force: Boolean = false) {
-        val ref = entry.immersiveItemKey()
+    fun load(context: PlatformContext, item: EntryImmersiveItem, force: Boolean = false) {
+        val entry = item.entry
+        val ref = item.key
         val existing = state.value.items[ref]
         if (!force && (existing is ItemState.Loading || existing is ItemState.Ready)) return
 
@@ -63,7 +64,7 @@ class EntryImmersiveViewModel(
 
         val job = viewModelScope.launch(Dispatchers.IO, start = CoroutineStart.LAZY) {
             try {
-                val nextState = resolveItem(context, entry, forceSync = force)
+                val nextState = resolveItem(context, item, forceSync = force)
                 val accepted = synchronized(loadTokens) {
                     if (loadTokens[ref] !== token) {
                         false
@@ -116,8 +117,8 @@ class EntryImmersiveViewModel(
         releasedStates.forEach(::release)
     }
 
-    fun retry(context: PlatformContext, entry: Entry) {
-        load(context, entry, force = true)
+    fun retry(context: PlatformContext, item: EntryImmersiveItem) {
+        load(context, item, force = true)
     }
 
     fun renderer(handle: EntryImmersiveHandle) = immersiveFeature.renderer(handle)
@@ -130,7 +131,8 @@ class EntryImmersiveViewModel(
         super.onCleared()
     }
 
-    private suspend fun resolveItem(context: PlatformContext, entry: Entry, forceSync: Boolean): ItemState {
+    private suspend fun resolveItem(context: PlatformContext, item: EntryImmersiveItem, forceSync: Boolean): ItemState {
+        val entry = item.entry
         val source = sourceManager.get(entry.source)
         val availability = when (
             val result = immersiveFeature.availability(EntryImmersiveContext(entry, source))
@@ -143,7 +145,7 @@ class EntryImmersiveViewModel(
 
         val chapters = when (availability.childRequirement) {
             EntryImmersiveChildRequirement.NONE -> emptyList()
-            EntryImmersiveChildRequirement.FIRST_READING_CHILD -> {
+            EntryImmersiveChildRequirement.FIRST_READING_CHILD -> item.chapter?.let(::listOf) ?: run {
                 var current = entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
                 if (forceSync || current.isEmpty()) {
                     when (val refresh = immersiveFeature.refreshChildren(entry)) {
@@ -167,6 +169,7 @@ class EntryImmersiveViewModel(
                     entry = entry,
                     source = source,
                     children = chapters,
+                    child = item.chapter,
                 ),
             )
         ) {
@@ -211,9 +214,21 @@ class EntryImmersiveViewModel(
     }
 }
 
+/**
+ * What one immersive page shows: [entry], or with [chapter] that chapter of it, such as a feed release's, which the page
+ * shows whether or not it is the first to read. [key] tells the page's item apart from others of the same entry.
+ */
+data class EntryImmersiveItem(
+    val entry: Entry,
+    val chapter: EntryChapter? = null,
+    val key: EntryImmersiveItemKey = entry.immersiveItemKey(),
+)
+
+/** An immersive page's item: an entry, or with [release] one of its releases, such as a feed item's key. */
 data class EntryImmersiveItemKey(
     val id: Long,
     val type: EntryType,
+    val release: String? = null,
 )
 
 fun Entry.immersiveItemKey(): EntryImmersiveItemKey {
@@ -221,5 +236,5 @@ fun Entry.immersiveItemKey(): EntryImmersiveItemKey {
 }
 
 fun entryImmersiveItemKey(key: EntryImmersiveItemKey): String {
-    return "${key.type.name}:${key.id}"
+    return listOfNotNull(key.type.name, key.id.toString(), key.release).joinToString(":")
 }

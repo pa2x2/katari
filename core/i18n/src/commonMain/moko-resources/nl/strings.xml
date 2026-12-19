@@ -232,7 +232,7 @@
     <string name="restore_in_progress">Er wordt al een back-up hersteld</string>
     <string name="channel_ext_updates">Extensie-updates</string>
     <string name="information_webview_required">WebView is vereist voor Katari</string>
-    <string name="notification_chapters_multiple">Hoofdstukken %1$s</string>
+    <string name="chapters_numbered">Hoofdstukken %1$s</string>
     <string name="recent_manga_time">Hfst. %1$s - %2$s</string>
     <string name="updating_library">Bibliotheek bijwerken</string>
     <string name="manga_info_collapse">Minder</string>

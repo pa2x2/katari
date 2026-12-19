@@ -46,6 +46,8 @@ internal fun defaultActionSupportingText(action: CustomPreferences.BrowseLongPre
             stringResource(MR.strings.pref_browse_long_press_action_preview_available)
         CustomPreferences.BrowseLongPressAction.IMMERSIVE ->
             stringResource(MR.strings.pref_browse_long_press_action_immersive_support_info)
+        CustomPreferences.BrowseLongPressAction.OPEN_SERIES ->
+            stringResource(MR.strings.pref_browse_long_press_action_open_series_available)
     }
 }
 
@@ -66,6 +68,8 @@ internal fun sourceActionSupportingText(
                 MR.strings.pref_browse_long_press_action_immersive_unsupported
             },
         )
+        CustomPreferences.BrowseLongPressAction.OPEN_SERIES ->
+            stringResource(MR.strings.pref_browse_long_press_action_open_series_available)
     }
 }
 

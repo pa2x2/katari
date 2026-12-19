@@ -220,7 +220,7 @@
     <string name="label_default">Predvolené</string>
     <string name="label_sources">Zdroje</string>
     <string name="label_more">Viac</string>
-    <string name="notification_chapters_multiple">Kapitoly %1$s</string>
+    <string name="chapters_numbered">Kapitoly %1$s</string>
     <string name="secure_screen">Zabezpečená obrazovka</string>
     <string name="theme_system">Podľa systému</string>
     <string name="theme_tako">Tako</string>

@@ -467,7 +467,7 @@
     <string name="recent_manga_time">Cap. %1$s - %2$s</string>
     <string name="clear_history_confirmation">Estás seguro? Perderás o historial.</string>
     <string name="seconds_short">%dseg</string>
-    <string name="notification_chapters_multiple">Capítulos %1$s</string>
+    <string name="chapters_numbered">Capítulos %1$s</string>
     <string name="channel_errors">Erros</string>
     <string name="action_global_search_query">Procurar \"%1$s\" globalmente</string>
     <string name="action_update_category">Actualizar categoría</string>

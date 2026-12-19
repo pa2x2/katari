@@ -31,6 +31,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.core.common.HomeScreenTabs
+import app.katari.core.platform.currentPlatformContext
 import app.katari.coverlayout.SourceCoverLayoutSettings
 import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberSourceCoverSizing
@@ -89,6 +90,7 @@ import eu.kanade.tachiyomi.ui.browse.feed.switcher.FeedPickerPopover
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import kotlinx.coroutines.channels.Channel
@@ -391,11 +393,23 @@ private fun Screen.FeedsTabContent(
         onBackCompleted = { onFeedViewModeChange(FeedViewMode.Regular) },
     )
 
-    val openItem: (FeedListItem) -> Unit = { item ->
+    val openSeries: (FeedListItem) -> Unit = { item ->
         when (val entryItem = item.entry) {
             is CatalogListItem.EntryItem -> {
                 navigator.push(EntryScreen(entryItem.entry.id, fromSource = true))
             }
+        }
+    }
+    val openMessages = rememberEntryOpenMessages()
+    val context = currentPlatformContext()
+    // A release opens its chapter where its entry's type opens chapters here, and its series otherwise
+    val openItem: (FeedListItem) -> Unit = { item ->
+        val entry = (item.entry as CatalogListItem.EntryItem).entry
+        val chapter = item.chapterToRead()
+        if (chapter != null && graph.entryOpenFeature.isApplicable(entry.type)) {
+            scope.launch { openMessages.report(entry.type, graph.entryOpenFeature.open(context, entry, chapter)) }
+        } else {
+            openSeries(item)
         }
     }
 
@@ -628,23 +642,28 @@ private fun Screen.FeedsTabContent(
                                                 }.takeIf { chooser.offersMergeWith },
                                                 onOpen = {
                                                     actionModel.dismissDialog()
-                                                    openItem(item)
+                                                    openSeries(item)
                                                 },
+                                                opensSeries = item.isRelease,
                                             )
                                         }
                                     },
                                     onItemLongClick = { item ->
                                         scope.launch {
                                             val outcome = withIOContext {
-                                                actionModel.onItemLongClick(item.entry)
+                                                actionModel.onItemLongClick(item.entry, isRelease = item.isRelease)
                                             }
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            if (outcome == BrowseLongPressOutcome.StartImmersive) {
-                                                timelineModel.saveAnchor(
-                                                    itemRef = item.ref,
-                                                    scrollOffset = 0,
-                                                )
-                                                onFeedViewModeChange(FeedViewMode.Immersive)
+                                            when (outcome) {
+                                                BrowseLongPressOutcome.StartImmersive -> {
+                                                    timelineModel.saveAnchor(
+                                                        itemRef = item.ref,
+                                                        scrollOffset = 0,
+                                                    )
+                                                    onFeedViewModeChange(FeedViewMode.Immersive)
+                                                }
+                                                BrowseLongPressOutcome.OpenSeries -> openSeries(item)
+                                                BrowseLongPressOutcome.Handled -> Unit
                                             }
                                         }
                                     },

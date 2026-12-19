@@ -39,6 +39,7 @@ import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionSta
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.feedRows
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveContent
+import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItem
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItemKey
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import kotlinx.collections.immutable.persistentListOf
@@ -130,7 +131,7 @@ internal fun EntryImmersiveFeedContent(
         itemCount = { pages.size + 1 },
         itemIdentity = { page -> pages.itemRef(page)?.toImmersiveItemKey() },
         itemContent = { page ->
-            pages.itemRef(page)?.let { rememberFeedEntry(it, timelineModel) }
+            pages.itemRef(page)?.let { rememberFeedImmersiveItem(it, timelineModel) }
         },
         immersiveModel = immersiveModel,
         contextLabel = feedLabel.title,
@@ -241,13 +242,16 @@ internal fun EntryImmersiveFeedContent(
     }
 }
 
+// A release shows the chapter a tap on it reads, and keeps its page while that chapter changes as it's read
 @Composable
-private fun rememberFeedEntry(
+private fun rememberFeedImmersiveItem(
     itemRef: FeedItemRef,
     timelineModel: FeedViewModel<FeedListItem>,
-): Entry? {
+): EntryImmersiveItem? {
     val item by remember(itemRef, timelineModel) { timelineModel.itemState(itemRef) }.collectAsState()
-    return (item?.entry as? CatalogListItem.EntryItem)?.entry
+    val feedItem = item ?: return null
+    val entry = (feedItem.entry as? CatalogListItem.EntryItem)?.entry ?: return null
+    return EntryImmersiveItem(entry, feedItem.chapterToRead(), itemRef.toImmersiveItemKey())
 }
 
 private fun List<FeedRow>.itemRef(page: Int): FeedItemRef? {
@@ -255,5 +259,5 @@ private fun List<FeedRow>.itemRef(page: Int): FeedItemRef? {
 }
 
 private fun FeedItemRef.toImmersiveItemKey(): EntryImmersiveItemKey {
-    return EntryImmersiveItemKey(id = id, type = type)
+    return EntryImmersiveItemKey(id = id, type = type, release = key.takeIf { chapterIds.isNotEmpty() })
 }

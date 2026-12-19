@@ -71,7 +71,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun EntryImmersiveContent(
     itemCount: () -> Int,
     itemIdentity: (Int) -> EntryImmersiveItemKey?,
-    itemContent: @Composable (Int) -> Entry?,
+    itemContent: @Composable (Int) -> EntryImmersiveItem?,
     immersiveModel: EntryImmersiveViewModel,
     contextLabel: String,
     modifier: Modifier = Modifier,
@@ -160,7 +160,9 @@ internal fun EntryImmersiveContent(
     }
 
     // The window names the title shown, as the readers and the player name theirs
-    ReportScreenTitle(pagerState.settledPage.takeIf { it in 0 until currentItemCount }?.let { itemContent(it) }?.title)
+    ReportScreenTitle(
+        pagerState.settledPage.takeIf { it in 0 until currentItemCount }?.let { itemContent(it) }?.entry?.title,
+    )
 
     CompositionLocalProvider(LocalMediaControlHover provides controls.hover.takeIf { controls.followsPointer }) {
         EntryImmersiveFullScreen { fullScreen ->
@@ -187,13 +189,14 @@ internal fun EntryImmersiveContent(
                             return@VerticalPager
                         }
 
-                        val entry = itemContent(page)
-                        val itemKey = entry?.immersiveItemKey() ?: itemIdentity(page)
+                        val item = itemContent(page)
+                        val entry = item?.entry
+                        val itemKey = item?.key ?: itemIdentity(page)
                         val itemState = itemKey?.let(immersiveState.items::get)
                         val isActive = page == pagerState.settledPage
 
-                        if (entry != null && (page in preloadRange || isActive)) {
-                            LaunchedEffect(itemKey) { immersiveModel.load(context, entry) }
+                        if (item != null && (page in preloadRange || isActive)) {
+                            LaunchedEffect(itemKey) { immersiveModel.load(context, item) }
                         }
 
                         EntryImmersivePage(
@@ -255,7 +258,7 @@ internal fun EntryImmersiveContent(
                                 pagingBlocked = blocked
                                 onPagingBlockedChange(blocked)
                             },
-                            onRetry = { entry?.let { immersiveModel.retry(context, it) } },
+                            onRetry = { item?.let { immersiveModel.retry(context, it) } },
                             fullScreen = fullScreen,
                         )
                     }

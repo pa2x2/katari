@@ -591,8 +591,10 @@ class CatalogViewModel(
         }
     }
 
+    /** Runs the long-press action for [item]; [isRelease] when it stands for a release of its entry in a feed. */
     internal suspend fun onItemLongClick(
         item: CatalogListItem,
+        isRelease: Boolean = false,
     ): BrowseLongPressOutcome {
         val immersiveAvailable = entryImmersiveFeature.availability(
             EntryImmersiveContext(
@@ -610,6 +612,7 @@ class CatalogViewModel(
                         source = sourceManager.getOrStub(item.entry.source),
                     ),
                 ) is EntryPreviewAvailability.Available,
+                isRelease = isRelease,
             )
         ) {
             CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION -> {
@@ -621,6 +624,7 @@ class CatalogViewModel(
                 BrowseLongPressOutcome.Handled
             }
             CustomPreferences.BrowseLongPressAction.IMMERSIVE -> BrowseLongPressOutcome.StartImmersive
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> BrowseLongPressOutcome.OpenSeries
         }
     }
 
@@ -1095,18 +1099,21 @@ internal fun initialCatalogState(listingQuery: String?): CatalogViewModel.State 
 internal enum class BrowseLongPressOutcome {
     Handled,
     StartImmersive,
+    OpenSeries,
 }
 
 internal fun resolveBrowseLongPressAction(
     priority: Collection<CustomPreferences.BrowseLongPressAction>,
     immersiveAvailable: Boolean,
     previewEnabled: Boolean,
+    isRelease: Boolean = false,
 ): CustomPreferences.BrowseLongPressAction {
     return sanitizeBrowseLongPressActionPriority(priority).first { action ->
         when (action) {
             CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION -> true
             CustomPreferences.BrowseLongPressAction.PREVIEW -> previewEnabled
             CustomPreferences.BrowseLongPressAction.IMMERSIVE -> immersiveAvailable
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> isRelease
         }
     }
 }
