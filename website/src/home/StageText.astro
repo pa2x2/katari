@@ -3,7 +3,9 @@
  * A feature's side of the stage: its chapter's name, then the chapter's features stacked on rules with this one open and
  * the others as links to theirs. FeatureStage.astro decides how much room there is and tells it through three custom
  * properties: --stage-others (the display of the other features' rows), --stage-more (of the More button) and
- * --stage-extra (of the highlights and docs link while they aren't opened from More).
+ * --stage-extra (of the highlights and docs link while they aren't opened from More). Text is sized in em, so the
+ * stage scales it all by the font size it gives the side, and lights up the highlight the screenshot in view shows by
+ * marking its item in [data-highlights] with the class lit.
  */
 import type { Chapter, Feature } from "./chapters.ts";
 import DocsLinks from "./DocsLinks.astro";
@@ -33,7 +35,13 @@ const extra = `more-${feature.id}`;
             More
           </button>
           <div class="extra" id={extra} popover>
-            {feature.highlights.length > 0 && <Highlights items={feature.highlights} />}
+            {
+              feature.highlights.length > 0 && (
+                <div data-highlights>
+                  <Highlights items={feature.highlights} />
+                </div>
+              )
+            }
             <DocsLinks paths={feature.docs} />
           </div>
         </li>
@@ -56,14 +64,14 @@ const extra = `more-${feature.id}`;
     margin: 0 0 0.9rem;
     color: var(--accent);
     font-family: var(--display);
-    font-size: 1.05rem;
+    font-size: 1.05em;
     font-weight: 800;
     letter-spacing: 0.02em;
   }
 
   .word {
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: 0.85em;
     font-weight: 500;
     letter-spacing: 0;
   }
@@ -93,7 +101,7 @@ const extra = `more-${feature.id}`;
     padding: 0.75rem 0;
     color: var(--text-muted);
     font-family: var(--display);
-    font-size: 1.15rem;
+    font-size: 1.15em;
     font-weight: 800;
     line-height: 1.2;
     text-decoration: none;
@@ -106,12 +114,12 @@ const extra = `more-${feature.id}`;
   h3 {
     margin: 0 0 0.8rem;
     color: var(--text-strong);
-    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-size: clamp(1.5em, 2.4vw, 2em);
   }
 
   .text {
     margin: 0;
-    font-size: 1.15rem;
+    font-size: 1.15em;
   }
 
   .more {
@@ -161,5 +169,31 @@ const extra = `more-${feature.id}`;
 
   .extra :global(.docs) {
     margin-top: 0.6rem;
+    font-size: 1em;
+  }
+
+  [data-highlights] :global(li) {
+    transition:
+      color 0.3s,
+      opacity 0.3s;
+  }
+
+  [data-highlights] :global(li.lit) {
+    color: var(--text-strong);
+  }
+
+  [data-highlights] :global(li.lit::before) {
+    background: var(--accent);
+    scale: 1.4;
+  }
+
+  [data-highlights]:has(:global(li.lit)) :global(li:not(.lit)) {
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-highlights] :global(li) {
+      transition: none;
+    }
   }
 </style>

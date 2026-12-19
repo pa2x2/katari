@@ -75,7 +75,7 @@ const steps: Step[] = features.flatMap(({ chapter, feature }, text) =>
   <div class="steps">
     {
       steps.map((step) => (
-        <div class="step" id={step.id} data-text={step.text}>
+        <div class="step" id={step.id} data-text={step.text} data-highlight={step.shot.highlight}>
           {step.opensChapter && <span class="chapter-start" id={step.chapter.id} />}
         </div>
       ))
@@ -95,7 +95,9 @@ const steps: Step[] = features.flatMap(({ chapter, feature }, text) =>
   const show = (index: number) => {
     shown = index;
     const text = Number(steps[index].dataset.text);
+    const highlight = Number(steps[index].dataset.highlight ?? -1);
     texts.forEach((slot, other) => slot.classList.toggle("current", other === text));
+    texts[text].querySelectorAll("[data-highlights] li").forEach((item, other) => item.classList.toggle("lit", other === highlight));
     shots.forEach((slot, other) => slot.classList.toggle("current", other === index));
     marks.forEach((mark, other) => {
       if (other === index) mark.setAttribute("aria-current", "step");
@@ -169,8 +171,10 @@ const steps: Step[] = features.flatMap(({ chapter, feature }, text) =>
     scrollbar-width: thin;
   }
 
+  /* From 1000px of height up the text grows with the window, as the screenshot beside it does, to 1.4 times. */
   .text {
     grid-area: 1 / 1;
+    font-size: clamp(1rem, 1.6svh, 1.4rem);
     visibility: hidden;
     opacity: 0;
     transition:
