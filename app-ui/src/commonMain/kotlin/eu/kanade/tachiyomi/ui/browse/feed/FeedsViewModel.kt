@@ -94,6 +94,15 @@ class FeedsViewModel(
     // The feed another device picked, shown once the person leaves the tab's feeds alone.
     private var pickedElsewhere: Job? = null
 
+    // The saved pick, as last seen
+    @Volatile
+    private var savedPick: String? = null
+
+    // The feed picked here, shown while the saved pick is still the one it replaced. The list of feeds and the pick are
+    // saved apart, so the list can change, with a new feed added, before the pick does.
+    @Volatile
+    private var pickedHere: PickedHere? = null
+
     init {
         viewModelScope.launchIO {
             observeProfileAwareFeedState(
@@ -106,6 +115,11 @@ class FeedsViewModel(
                 contentMode = contentMode,
             ).collectLatest { observedState ->
                 val shown = state.value.selectedFeedId
+                savedPick = observedState.selectedFeedId
+                val here = pickedHere?.takeIf {
+                    it.replaced == observedState.selectedFeedId && it.profileId == observedState.profileId
+                }
+                pickedHere = here
                 state.update { state ->
                     val nextState = state.copy(
                         profileId = observedState.profileId,
@@ -124,9 +138,9 @@ class FeedsViewModel(
                         nextState.enabledFeeds.any { it.id == shown } &&
                         state.profileId == observedState.profileId &&
                         use.usedSince(use.now() - FeedUse.IDLE_MILLIS)
-                    nextState.copy(selectedFeedId = if (switchesUnderUse) shown else picked)
+                    nextState.copy(selectedFeedId = here?.feedId ?: if (switchesUnderUse) shown else picked)
                 }
-                followPickedElsewhere(observedState.selectedFeedId)
+                if (here == null) followPickedElsewhere(observedState.selectedFeedId)
                 viewModelScope.launch { checkFeedsOfSources(observedState) }
             }
         }
@@ -157,9 +171,16 @@ class FeedsViewModel(
     }
 
     fun selectFeed(feedId: String) {
-        pickedElsewhere?.cancel()
         val browseFeedService = profileBrowseFeedService()
         viewModelScope.launchIO { browseFeedService.selectFeed(feedId) }
+        show(feedId)
+    }
+
+    // A feed picked here shows at once; only a pick from another device waits until the person leaves the feeds alone
+    private fun show(feedId: String) {
+        val replaced = savedPick
+        pickedHere = PickedHere(feedId, replaced, state.value.profileId).takeIf { feedId != replaced }
+        pickedElsewhere?.cancel()
         state.update { it.copy(selectedFeedId = feedId) }
     }
 
@@ -169,12 +190,13 @@ class FeedsViewModel(
         closeDialog()
         viewModelScope.launchIO {
             if (savesPreset) browseFeedService.savePreset(preset)
-            val _ = browseFeedService.addFeed(
+            val feedId = browseFeedService.addFeed(
                 sourceId = source.id,
                 presetId = preset.id,
                 contentMode = contentMode,
                 sourceOffersFeeds = source.catalogue?.offersFeeds == true,
             )
+            show(feedId)
         }
     }
 
@@ -188,7 +210,10 @@ class FeedsViewModel(
     fun toggleFeed(feedId: String, enabled: Boolean) {
         val feed = state.value.feeds.firstOrNull { it.id == feedId } ?: return
         val browseFeedService = profileBrowseFeedService()
-        viewModelScope.launchIO { browseFeedService.updateFeed(feed.copy(enabled = enabled)) }
+        viewModelScope.launchIO {
+            browseFeedService.updateFeed(feed.copy(enabled = enabled))
+            if (enabled) show(feedId)
+        }
     }
 
     fun setHidesLibraryItems(feedId: String, hide: Boolean) {
@@ -356,6 +381,8 @@ class FeedsViewModel(
         data class AddFeed(val sourceId: Long? = null) : Dialog
         data object ManageFeeds : Dialog
     }
+
+    private class PickedHere(val feedId: String, val replaced: String?, val profileId: Long?)
 
     @Immutable
     data class State(
