@@ -4,6 +4,7 @@ package app.katari.showcase.capture
 
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import app.katari.showcase.capture.ShowcaseDevice.FLOATING_DOCK
 import app.katari.showcase.capture.ShowcaseDevice.awaitGone
 import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.find
@@ -63,8 +64,9 @@ internal fun openSettings(section: String) {
     // Settings ends More's list, under the dock or below the screen, and taps scroll to it only after their wait.
     scrollTo(By.text("Settings"))
     tap(By.text("Settings"))
-    // More lists some sections too, such as Data and storage, and stays on screen while Settings slides in over it.
-    awaitGone(By.text("Download queue"))
+    // More lists some sections too, such as Data and storage, and stays on screen while Settings slides in over it. Its
+    // dock shows whatever More's list is scrolled to, and Settings has none.
+    awaitGone(By.res(FLOATING_DOCK))
     scrollTo(By.text(section))
     tap(By.text(section))
     settle()
