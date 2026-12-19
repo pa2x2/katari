@@ -7,7 +7,9 @@ import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.profiles.core.ProfileManager
 import eu.kanade.domain.source.service.BrowseFeedService
 import eu.kanade.domain.source.service.ProfileSourcePreferences
-import eu.kanade.tachiyomi.ui.browse.feed.CatalogFeedItemSource
+import eu.kanade.tachiyomi.ui.browse.feed.CatalogFeedListing
+import eu.kanade.tachiyomi.ui.browse.feed.FeedEntryItems
+import eu.kanade.tachiyomi.ui.browse.feed.SourceFeedLoader
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesDestination
 import tachiyomi.domain.source.repository.SourceRepository
 import tachiyomi.domain.source.service.SourceManager
@@ -15,7 +17,9 @@ import tachiyomi.domain.source.service.SourceManager
 /** Graph services the browse composables and their long-press settings read outside a view model. */
 interface BrowseGraph {
     val browseFeedService: BrowseFeedService
-    val catalogFeedItemSourceFactory: CatalogFeedItemSource.Factory
+    val catalogFeedListingFactory: CatalogFeedListing.Factory
+    val feedEntryItemsFactory: FeedEntryItems.Factory
+    val sourceFeedLoaderFactory: SourceFeedLoader.Factory
     val customPreferences: CustomPreferences
     val entryImmersiveFeature: EntryImmersiveFeature
     val entryMigrationFeature: EntryMigrationFeature

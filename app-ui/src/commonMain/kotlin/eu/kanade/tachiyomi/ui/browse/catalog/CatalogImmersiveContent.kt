@@ -20,6 +20,7 @@ import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveContent
+import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItem
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItemKey
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import kotlinx.collections.immutable.persistentListOf
@@ -89,7 +90,7 @@ internal fun CatalogImmersiveContent(
             val entry = (catalogList.peek(page)?.value as? CatalogListItem.EntryItem)?.entry
             entry?.let { EntryImmersiveItemKey(id = it.id, type = it.type) }
         },
-        itemContent = { page -> catalogEntry(catalogList, page) },
+        itemContent = { page -> catalogEntry(catalogList, page)?.let(::EntryImmersiveItem) },
         immersiveModel = immersiveModel,
         contextLabel = sourceName,
         onContextClick = null,

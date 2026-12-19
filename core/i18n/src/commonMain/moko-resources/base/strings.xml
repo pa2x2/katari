@@ -2185,6 +2185,7 @@
     <string name="pref_browse_long_press_action_use_profile_default">Use profile default</string>
     <string name="pref_browse_long_press_action_library_available">Always available</string>
     <string name="pref_browse_long_press_action_preview_available">Used when preview is available for the item</string>
+    <string name="pref_browse_long_press_action_open_series_available">Used for a feed\'s releases</string>
     <string name="pref_browse_long_press_action_immersive_supported">Available for this source</string>
     <string name="pref_browse_long_press_action_immersive_unsupported">Currently skipped — this source has no manga or anime</string>
     <string name="pref_manga_preview_page_count">Preview page count</string>
@@ -2447,6 +2448,7 @@
     <string name="anime_problem_timed_out">The source took too long to respond</string>
     <string name="anime_problem_timed_out_explanation">It may be busy. Retry in a moment.</string>
     <string name="anime_problem_source_failed">The source couldn\'t load this episode</string>
+    <string name="anime_problem_sign_in_explanation">The source plays this episode only once you\'re signed in. After you sign in, it opens again.</string>
     <string name="anime_problem_source_failed_explanation">It may want you to pass a check in WebView first.</string>
     <string name="anime_problem_stream_rejected">The video server refused the stream</string>
     <string name="anime_problem_stream_rejected_explanation">The link may have expired. Retry to get a new one, or pass the source\'s check in WebView.</string>
@@ -2580,8 +2582,8 @@
     <string name="subtitle_search_service_failing">%1$s isn\'t working right now</string>
     <string name="subtitle_search_service_failing_summary">Retry later</string>
     <string name="subtitle_search_unreachable">Couldn\'t search for subtitles</string>
-    <!-- Takes a service's name, such as OpenSubtitles -->
-    <string name="subtitle_search_sign_in_title">Sign in to %1$s</string>
+    <!-- Takes the name of a service, such as OpenSubtitles, or of a source -->
+    <string name="sign_in_to">Sign in to %1$s</string>
     <string name="subtitle_search_create_account">Create a free account</string>
     <string name="subtitle_search_wrong_credentials">Wrong username or password</string>
     <string name="subtitle_search_too_many_attempts">Too many sign-in attempts. Try again later.</string>
@@ -2678,6 +2680,12 @@
     <string name="browse_feed_added">Added</string>
     <string name="browse_feed_filtered">Filtered feed…</string>
     <string name="browse_feed_filtered_summary">Pick filters in %1$s and add them as a feed</string>
+    <string name="browse_feed_offered_by">Offered by %1$s</string>
+    <string name="browse_feed_made_from_catalog">Made from its catalog</string>
+    <string name="browse_feed_source_has_feeds">%1$s has feeds of its own</string>
+    <string name="browse_feed_see_feeds">See feeds</string>
+    <string name="action_open_series">Open series</string>
+    <string name="browse_feed_withdrawn">%1$s no longer offers this feed</string>
     <string name="browse_feed_rename_title">Rename feed</string>
     <string name="browse_feed_edit_filters">Edit filters</string>
     <string name="browse_feed_save_filters_title">Save filters?</string>
@@ -3041,11 +3049,11 @@
     <string name="notification_new_items">New items found</string>
     <!-- Names the titles of a merged entry that new items came from, such as "In Pepper&Carrot, ペッパー＆キャロット" -->
     <string name="notification_chapters_single_and_more">Chapter %1$s and %2$d more</string>
-    <string name="notification_chapters_multiple">Chapters %1$s</string>
+    <string name="chapters_numbered">Chapters %1$s</string>
     <string name="notification_episodes_single_and_more">Episode %1$s and %2$d more</string>
-    <string name="notification_episodes_multiple">Episodes %1$s</string>
+    <string name="episodes_numbered">Episodes %1$s</string>
     <string name="notification_items_single_and_more">Item %1$s and %2$d more</string>
-    <string name="notification_items_multiple">Items %1$s</string>
+    <string name="items_numbered">Items %1$s</string>
     <string name="notification_cover_update_failed">Failed to update cover</string>
     <string name="notification_first_add_to_library">Please add the entry to your library before doing this</string>
 

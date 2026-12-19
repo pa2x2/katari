@@ -3,6 +3,9 @@ package app.katari.entry.interactions.catalogue.runtime
 import androidx.paging.PagingSource
 import app.katari.entry.interactions.catalogue.EntryCatalogueBrowseRequest
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
+import app.katari.entry.interactions.catalogue.EntryCatalogueFeedItem
+import app.katari.entry.interactions.catalogue.EntryCatalogueFeedPage
+import app.katari.entry.interactions.catalogue.EntryCatalogueFeedsResult
 import app.katari.entry.interactions.catalogue.EntryCatalogueFilterNavigationResult
 import app.katari.entry.interactions.catalogue.EntryCatalogueFilterSuggestionsResult
 import app.katari.entry.interactions.catalogue.EntryCatalogueFiltersResult
@@ -18,11 +21,14 @@ import app.katari.entry.interactions.catalogue.host.EntryCatalogueHostSourceReso
 import app.katari.entry.interactions.catalogue.host.EntryCatalogueProviderHost
 import app.katari.entry.interactions.catalogue.paging.EntryCatalogueFilterPagingSource
 import app.katari.entry.interactions.catalogue.paging.EntryCataloguePagingSource
+import app.katari.entry.interactions.source.EntrySourceRefreshFeature
 import eu.kanade.tachiyomi.source.entry.EntryFilter
 import eu.kanade.tachiyomi.source.entry.EntryFilterNavigationRequest
 import eu.kanade.tachiyomi.source.entry.EntryFilterPageItem
 import eu.kanade.tachiyomi.source.entry.EntryFilterTextInput
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeedPageRequest
 import kotlinx.coroutines.CancellationException
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.entry.adapter.toEntry
 import tachiyomi.domain.entry.interactor.NetworkToLocalEntry
 import tachiyomi.domain.entry.model.identity
@@ -31,6 +37,7 @@ import tachiyomi.domain.source.model.EntrySourceDescription
 internal class DefaultEntryCatalogueFeature(
     private val host: EntryCatalogueProviderHost,
     private val networkToLocalEntry: NetworkToLocalEntry,
+    private val sourceRefresh: EntrySourceRefreshFeature,
 ) : EntryCatalogueFeature {
     override val isInitialized = host.isInitialized
 
@@ -182,6 +189,46 @@ internal class DefaultEntryCatalogueFeature(
         }
     }
 
+    override suspend fun feeds(sourceId: Long): EntryCatalogueFeedsResult {
+        val source = when (val resolution = source(sourceId)) {
+            is EntryCatalogueSourceResolution.Available -> resolution.source
+            is EntryCatalogueSourceResolution.Missing -> {
+                return EntryCatalogueFeedsResult.Unavailable(EntryCatalogueUnavailableReason.SOURCE_MISSING)
+            }
+            is EntryCatalogueSourceResolution.Unsupported -> {
+                return EntryCatalogueFeedsResult.Unavailable(EntryCatalogueUnavailableReason.CATALOGUE_UNSUPPORTED)
+            }
+        }
+        if (!source.offersFeeds) {
+            return EntryCatalogueFeedsResult.Unavailable(EntryCatalogueUnavailableReason.FEEDS_UNSUPPORTED)
+        }
+        return try {
+            EntryCatalogueFeedsResult.Available(withIOContext { host.feeds(source.id) })
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            EntryCatalogueFeedsResult.Failed(error)
+        }
+    }
+
+    override suspend fun feedPage(sourceId: Long, request: EntryFeedPageRequest): EntryCatalogueFeedPage {
+        val page = withIOContext { host.feedPage(sourceId, request) }
+        val listed = page.items.map { it.entry.toEntry(sourceId) }.distinctBy { it.identity() }
+        // Stored entries come back in the order they were given, under the active profile the listed ones don't name
+        val stored = listed.map { it.identity() }.zip(networkToLocalEntry(listed)).toMap()
+        val items = page.items.map { item ->
+            val entry = stored.getValue(item.entry.toEntry(sourceId).identity())
+            EntryCatalogueFeedItem(
+                key = item.key,
+                cursor = item.cursor,
+                entry = entry,
+                chapters = sourceRefresh.saveReleasedChildren(entry, item.chapters),
+                publishedAt = item.publishedAt,
+            )
+        }
+        return EntryCatalogueFeedPage(items, page.hasMore)
+    }
+
     private fun EntryCatalogueHostSource.toInfo(): EntryCatalogueSourceInfo {
         val catalogue = checkNotNull(description.catalogue)
         return EntryCatalogueSourceInfo(
@@ -192,6 +239,7 @@ internal class DefaultEntryCatalogueFeature(
             itemOrientation = description.itemOrientation,
             supportsLatest = catalogue.supportsLatest,
             textSearchUsesFilters = catalogue.textSearchUsesFilters,
+            offersFeeds = catalogue.offersFeeds,
         )
     }
 }

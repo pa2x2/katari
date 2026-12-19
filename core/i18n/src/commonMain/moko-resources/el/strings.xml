@@ -208,7 +208,7 @@
     <string name="channel_ext_updates">Ενημερώσεις επεκτάσεων</string>
     <string name="information_webview_outdated">Παρακαλώ ενημερώστε την εφαρμογή WebView για καλύτερη συμβατότητα</string>
     <string name="information_webview_required">Το WebView απαιτείται για τη λειτουργία της εφαρμογής</string>
-    <string name="notification_chapters_multiple">Κεφάλαια %1$s</string>
+    <string name="chapters_numbered">Κεφάλαια %1$s</string>
     <string name="recent_manga_time">Κεφ. %1$s - %2$s</string>
     <string name="updating_library">Ενημέρωση βιβλιοθήκης</string>
     <string name="paused">Σε παύση</string>

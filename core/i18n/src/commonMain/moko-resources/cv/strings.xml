@@ -200,7 +200,7 @@
     <string name="information_webview_required">Katari валли WebView кирлӗ</string>
     <string name="notification_first_add_to_library">Ҫакна тӑвас умӗн манкка санӑн вулавӑша хуш-ха</string>
     <string name="notification_cover_update_failed">Хуплашкана ҫӗнетеймерӗ</string>
-    <string name="notification_chapters_multiple">%1$s сыпӑкӗсем</string>
+    <string name="chapters_numbered">%1$s сыпӑкӗсем</string>
     <string name="action_copy">Ӑтавла</string>
     <string name="migration_selection_prompt">Куҫарма ҫӑл куҫ суйла</string>
     <string name="migration_dialog_what_to_include">Хушма пӗлӗмсене суйла</string>

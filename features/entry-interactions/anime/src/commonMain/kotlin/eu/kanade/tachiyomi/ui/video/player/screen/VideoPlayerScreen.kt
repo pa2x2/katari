@@ -6,8 +6,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
+import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.source.rememberEntrySignIn
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerClipboard
+import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerSignIn
 
 /** The player's content: loading, the watch screen once a stream is ready, or the error that stopped it. */
 @Composable
@@ -28,7 +32,16 @@ internal fun VideoPlayerScreen(
         // Picture-in-picture windows take the video's shape on their own.
         if (!isInPictureInPictureMode) host.orientation?.request(orientation, videoAspectRatio)
     }
-    CompositionLocalProvider(LocalVideoPlayerClipboard provides host.clipboard) {
+    val signIn = rememberEntrySignIn(
+        openWebView = { signIn: EntrySignInPage ->
+            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, signIn.page, signIn.sourceName)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+        onSignedIn = viewModel::retryAfterSignIn,
+    )
+    CompositionLocalProvider(
+        LocalVideoPlayerClipboard provides host.clipboard,
+        LocalVideoPlayerSignIn provides signIn,
+    ) {
         ProvideReadingSessionReport(viewModel.sessionReport) {
             when (val current = state) {
                 is VideoPlayerViewModel.State.Loading -> VideoPlayerStartupLoading(

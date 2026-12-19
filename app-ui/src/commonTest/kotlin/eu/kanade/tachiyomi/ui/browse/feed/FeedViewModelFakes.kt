@@ -11,6 +11,8 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.createViewModel
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedListing
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.ListingFeedPages
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -68,13 +70,20 @@ internal fun ViewModelStore.fakeFeedViewModel(
     use: FeedUse = FeedUse(),
     hideInLibraryItems: Boolean = true,
 ) = createViewModel {
+    val source = FakeFeedItemSource(itemsById, pagingSourceFactory)
     FeedViewModel(
         feedId = feedId,
-        initialFilterSnapshot = emptyList(),
         chronological = true,
         browseFeedService = browseFeedService,
         hideInLibraryItems = hideInLibraryItems,
-        source = FakeFeedItemSource(itemsById, pagingSourceFactory),
+        source = source,
+        pages = ListingFeedPages(
+            feedId = feedId,
+            initialFilterSnapshot = emptyList(),
+            chronological = true,
+            browseFeedService = browseFeedService,
+            listing = source,
+        ),
         use = use,
         workerDispatcher = workerDispatcher,
     )
@@ -83,7 +92,7 @@ internal fun ViewModelStore.fakeFeedViewModel(
 internal class FakeFeedItemSource(
     private val itemsById: Map<Long, FakeItem>,
     private val pagingSourceFactory: () -> RecordingPagingSource<FakeItem>,
-) : FeedItemSource<FakeItem> {
+) : FeedItemSource<FakeItem>, FeedListing<FakeItem> {
 
     override suspend fun observeItems(refs: List<FeedItemRef>): Flow<List<FakeItem>> {
         return flowOf(refs.mapNotNull { itemsById[it.id] })

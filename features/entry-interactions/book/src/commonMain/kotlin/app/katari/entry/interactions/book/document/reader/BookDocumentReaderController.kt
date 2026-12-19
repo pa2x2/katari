@@ -39,6 +39,7 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import dev.icerock.moko.resources.StringResource
@@ -155,6 +156,7 @@ internal class BookDocumentReaderController(
         scope = scope,
         retainedSessions = retainedSessions,
         sessionFactory = dependencies.sessionFactory,
+        webViewFeature = dependencies.webViewFeature,
         isNextChapterPreparationEnabled = {
             settingBindings?.prepareNextChapter?.state?.value?.effectiveValue == true
         },
@@ -248,6 +250,15 @@ internal class BookDocumentReaderController(
     fun resolveFailureWebView(sourceChapter: SourceChapter): EntryChildWebViewResolution.Available? =
         dependencies.webViewFeature.resolveChild(sourceChapter.owner, sourceChapter.chapter)
             as? EntryChildWebViewResolution.Available
+
+    fun resolveFailureSignIn(sourceChapter: SourceChapter): EntrySignInPage? =
+        sourceChapter.signIn(dependencies.webViewFeature)
+
+    /** Opens again the chapter, and loads again the chapters beside it, that failed until the person signed in. */
+    fun retryAfterSignIn() {
+        retryOpen()
+        chapterCoordinator.retrySignInFailures()
+    }
 
     fun retryOpen() {
         val error = surfaceState as? BookDocumentReaderSurfaceState.Error ?: return

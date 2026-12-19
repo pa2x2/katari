@@ -207,7 +207,7 @@
     <string name="information_webview_outdated">Моля, обновете WebView за по-добра съвместимост</string>
     <string name="information_webview_required">WebView е необходим за Katari</string>
     <string name="information_cloudflare_bypass_failure">Грешка при минаването през Cloudflare</string>
-    <string name="notification_chapters_multiple">Глави %1$s</string>
+    <string name="chapters_numbered">Глави %1$s</string>
     <string name="recent_manga_time">Гл. %1$s - %2$s</string>
     <string name="updating_library">Обновяване на библиотеката</string>
     <string name="manga_info_collapse">По-малко</string>

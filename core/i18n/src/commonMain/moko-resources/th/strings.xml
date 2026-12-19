@@ -333,7 +333,7 @@
     <string name="pref_download_new_categories_details">รายการในหมวดหมู่ที่ยกเว้นไว้จะไม่ถูกดาวน์โหลดแม้ว่าจะอยู่ในหมวดหมู่ที่รวมอยู่ด้วยก็ตาม</string>
     <string name="pref_category_auto_download">ดาวน์โหลดอัตโนมัติ</string>
     <string name="file_picker_error">ไม่พบแอปเลือกแฟ้ม</string>
-    <string name="notification_chapters_multiple">ตอนที่ %1$s</string>
+    <string name="chapters_numbered">ตอนที่ %1$s</string>
     <string name="action_previous_page">หน้าก่อน</string>
     <string name="channel_ext_updates">การอัปเดตส่วนขยาย</string>
     <string name="channel_errors">ข้อผิดพลาด</string>

@@ -282,7 +282,7 @@
     <string name="information_empty_category_dialog">Jūs dar neturite jokių kategorijų.</string>
     <string name="transition_no_previous">Ankstesnio skyriaus nėra</string>
     <string name="pref_clear_history">Išvalyti istoriją</string>
-    <string name="notification_chapters_multiple">Skyriai %1$s</string>
+    <string name="chapters_numbered">Skyriai %1$s</string>
     <string name="notification_cover_update_failed">Nepavyko atnaujinti viršelio</string>
     <string name="error_no_match">Nerasta atitikmenų</string>
     <string name="cover_updated">Atnaujintas viršelis</string>

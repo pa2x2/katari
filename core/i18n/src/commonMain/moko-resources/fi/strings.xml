@@ -217,7 +217,7 @@
     <string name="pref_category_display">Näyttö</string>
     <string name="ext_updates_pending">Päivitettävät</string>
     <string name="information_webview_outdated">Päivitä WebView-sovellus yhteensopivuuden parantamiseksi</string>
-    <string name="notification_chapters_multiple">Luvut %1$s</string>
+    <string name="chapters_numbered">Luvut %1$s</string>
     <string name="hide_notification_content">Piilota ilmoitusten sisältö</string>
     <string name="lock_when_idle">Lukitse käyttämättömänä</string>
     <string name="secure_screen">Salaa näyttö</string>

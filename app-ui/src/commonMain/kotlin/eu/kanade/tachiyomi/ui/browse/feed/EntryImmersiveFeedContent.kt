@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -39,6 +40,7 @@ import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionSta
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.feedRows
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveContent
+import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItem
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItemKey
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import kotlinx.collections.immutable.persistentListOf
@@ -51,7 +53,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 internal fun EntryImmersiveFeedContent(
-    timelineModel: FeedViewModel<CatalogListItem>,
+    timelineModel: FeedViewModel<FeedListItem>,
     immersiveModel: EntryImmersiveViewModel,
     snackbarHostState: SnackbarHostState,
     activeSource: Source,
@@ -70,18 +72,19 @@ internal fun EntryImmersiveFeedContent(
     val timelineState by timelineModel.state.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val retryLabel = stringResource(MR.strings.action_retry)
-    val feedErrorMessage = rememberFeedErrorMessage()
+    val signInLabel = stringResource(MR.strings.action_sign_in)
+    val errors = rememberFeedErrorPresentation(activeSource.id, onSignedIn = timelineModel::retryFailed)
 
     LaunchedEffect(timelineState.error) {
         val error = timelineState.error ?: return@LaunchedEffect
-        // A filter that needs repair has its own notice
-        if (timelineState.itemRefs.isEmpty() || error.requiresFilterRepair()) return@LaunchedEffect
+        if (timelineState.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
+        val signIn = errors.signIn(error)
         val result = snackbarHostState.showSnackbar(
-            message = feedErrorMessage(error),
-            actionLabel = retryLabel,
+            message = errors.message(error),
+            actionLabel = if (signIn != null) signInLabel else retryLabel,
             duration = SnackbarDuration.Indefinite,
         )
-        if (result == SnackbarResult.ActionPerformed) timelineModel.refresh()
+        if (result == SnackbarResult.ActionPerformed) signIn?.invoke() ?: timelineModel.refresh()
     }
 
     if (!timelineState.stateLoaded ||
@@ -97,8 +100,13 @@ internal fun EntryImmersiveFeedContent(
         val failure = timelineState.error
         if (failure != null) {
             ProblemContent(
-                message = feedErrorMessage(failure),
-                actions = listOf(ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon)),
+                message = errors.message(failure),
+                actions = listOfNotNull(
+                    errors.signIn(failure)?.let {
+                        ProblemAction(signInLabel, it, MaterialSymbols.Rounded.AccountCircle)
+                    },
+                    ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon),
+                ),
                 modifier = modifier,
             )
         } else {
@@ -131,7 +139,7 @@ internal fun EntryImmersiveFeedContent(
         itemCount = { pages.size + 1 },
         itemIdentity = { page -> pages.itemRef(page)?.toImmersiveItemKey() },
         itemContent = { page ->
-            pages.itemRef(page)?.let { rememberFeedEntry(it, timelineModel) }
+            pages.itemRef(page)?.let { rememberFeedImmersiveItem(it, timelineModel) }
         },
         immersiveModel = immersiveModel,
         contextLabel = feedLabel.title,
@@ -160,7 +168,7 @@ internal fun EntryImmersiveFeedContent(
                     FeedEndPage(
                         state = timelineState,
                         feedName = feedLabel.line,
-                        errorMessage = feedErrorMessage,
+                        errors = errors,
                         onRetry = timelineModel::loadMore,
                         onWebViewClick = onWebViewClick,
                         onMoveToTop = { coroutineScope.launch { pagerState.animateScrollToPage(0) } },
@@ -178,7 +186,7 @@ internal fun EntryImmersiveFeedContent(
                             contentAlignment = Alignment.Center,
                         ) {
                             FeedGapRow(
-                                status = timelineState.gapStatus(row.gap, feedErrorMessage),
+                                status = timelineState.gapStatus(row.gap, errors),
                                 onLoad = { timelineModel.loadGap(row.gap) },
                             )
                         }
@@ -242,13 +250,16 @@ internal fun EntryImmersiveFeedContent(
     }
 }
 
+// A release shows the chapter a tap on it reads, and keeps its page while that chapter changes as it's read
 @Composable
-private fun rememberFeedEntry(
+private fun rememberFeedImmersiveItem(
     itemRef: FeedItemRef,
-    timelineModel: FeedViewModel<CatalogListItem>,
-): Entry? {
+    timelineModel: FeedViewModel<FeedListItem>,
+): EntryImmersiveItem? {
     val item by remember(itemRef, timelineModel) { timelineModel.itemState(itemRef) }.collectAsState()
-    return (item as? CatalogListItem.EntryItem)?.entry
+    val feedItem = item ?: return null
+    val entry = (feedItem.entry as? CatalogListItem.EntryItem)?.entry ?: return null
+    return EntryImmersiveItem(entry, feedItem.chapterToRead(), itemRef.toImmersiveItemKey())
 }
 
 private fun List<FeedRow>.itemRef(page: Int): FeedItemRef? {
@@ -256,5 +267,5 @@ private fun List<FeedRow>.itemRef(page: Int): FeedItemRef? {
 }
 
 private fun FeedItemRef.toImmersiveItemKey(): EntryImmersiveItemKey {
-    return EntryImmersiveItemKey(id = id, type = type)
+    return EntryImmersiveItemKey(id = id, type = type, release = key.takeIf { chapterIds.isNotEmpty() })
 }

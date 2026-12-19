@@ -11,6 +11,7 @@ data class EntryCatalogueSourceInfo(
     val itemOrientation: EntryItemOrientation,
     val supportsLatest: Boolean,
     val textSearchUsesFilters: Boolean = true,
+    val offersFeeds: Boolean = false,
 )
 
 sealed interface EntryCatalogueSourceResolution {
@@ -29,4 +30,5 @@ enum class EntryCatalogueUnavailableReason {
     SOURCE_MISSING,
     CATALOGUE_UNSUPPORTED,
     LATEST_UNSUPPORTED,
+    FEEDS_UNSUPPORTED,
 }

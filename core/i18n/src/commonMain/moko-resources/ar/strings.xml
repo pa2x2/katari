@@ -244,7 +244,7 @@
     <string name="information_webview_outdated">يرجى تحديث تطبيق WebView لتوافق أفضل</string>
     <string name="information_webview_required">إن وجود WebView لازم ليعمل التطبيق</string>
     <string name="information_cloudflare_bypass_failure">فشل في تجاوز Cloudflare</string>
-    <string name="notification_chapters_multiple">الفصول %1$s</string>
+    <string name="chapters_numbered">الفصول %1$s</string>
     <string name="recent_manga_time">الفصل %1$s - %2$s</string>
     <string name="updating_library">تَحديثُ المكتبة</string>
     <string name="paused">متوقِّفة</string>

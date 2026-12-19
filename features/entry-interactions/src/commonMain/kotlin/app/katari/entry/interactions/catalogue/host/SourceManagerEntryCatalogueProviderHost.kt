@@ -16,6 +16,10 @@ import eu.kanade.tachiyomi.source.entry.EntryPageResult
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.entryItemOrientation
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeed
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeedPage
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeedPageRequest
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeedSource
 import eu.kanade.tachiyomi.source.entry.filter.requireValidFilters
 import eu.kanade.tachiyomi.source.entry.supportedEntryTypes
 import eu.kanade.tachiyomi.source.filter.EntryFilterBinding
@@ -58,6 +62,7 @@ internal class SourceManagerEntryCatalogueProviderHost(
                 EntryCatalogueDescription(
                     supportsLatest = it.supportsLatest,
                     textSearchUsesFilters = it.textSearchUsesFilters,
+                    offersFeeds = source is EntryFeedSource,
                 )
             },
         )
@@ -119,6 +124,21 @@ internal class SourceManagerEntryCatalogueProviderHost(
         }
     }
 
+    override suspend fun feeds(sourceId: Long): List<EntryFeed> {
+        val binding = filterBindings.getOrPut(sourceId) { EntryFilterBinding() }
+        return feedProvider(sourceId).getFeeds().map { feed ->
+            EntryFeed(feed.id, feed.name, binding.captureFilters { feed.filters })
+        }
+    }
+
+    override suspend fun feedPage(sourceId: Long, request: EntryFeedPageRequest): EntryFeedPage {
+        val source = feedProvider(sourceId)
+        request.filters.requireValidFilters()
+        return request.filters.withSourceFilterValues { filters ->
+            source.getFeedPage(EntryFeedPageRequest(request.feedId, filters, request.direction, request.anchor))
+        }
+    }
+
     private fun catalogueSource(source: UnifiedSource): EntryCatalogueHostSource? {
         if (source !is EntryCatalogueSource) return null
         return EntryCatalogueHostSource(
@@ -136,5 +156,10 @@ internal class SourceManagerEntryCatalogueProviderHost(
             throw EntryCatalogueUnavailableException(sourceId, EntryCatalogueUnavailableReason.CATALOGUE_UNSUPPORTED)
         }
         return source
+    }
+
+    private fun feedProvider(sourceId: Long): EntryFeedSource {
+        return catalogueProvider(sourceId) as? EntryFeedSource
+            ?: throw EntryCatalogueUnavailableException(sourceId, EntryCatalogueUnavailableReason.FEEDS_UNSUPPORTED)
     }
 }

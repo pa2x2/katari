@@ -60,7 +60,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Reorders, enables, renames and removes feeds. A removal can be undone from the message it shows, which stays when the
  * sheet closes. A feed whose source is unavailable says why in place of its switch, with [onTurnOn] where its source is
- * turned off, and Install where it isn't installed ([notInstalledSourceFix]).
+ * turned off, and Install where it isn't installed ([notInstalledSourceFix]). A feed its source no longer offers
+ * ([isWithdrawn]) says so, with Remove.
  */
 @Composable
 internal fun ManageFeedsSheet(
@@ -68,6 +69,7 @@ internal fun ManageFeedsSheet(
     sourceFor: (Long) -> Source?,
     presetFor: (SourceFeed) -> SourceFeedPreset?,
     unavailableSource: (SourceFeed) -> UnavailableFeedSource?,
+    isWithdrawn: (SourceFeed) -> Boolean,
     onTurnOn: (TurnedOffSource) -> Unit,
     onReorder: (fromFeedId: String, toFeedId: String) -> Unit,
     onToggle: (feedId: String, enabled: Boolean) -> Unit,
@@ -92,7 +94,7 @@ internal fun ManageFeedsSheet(
         val unavailable = unavailableSource(feed)
         val source = sourceFor(feed.sourceId) ?: unavailable?.source ?: return@mapNotNull null
         val preset = presetFor(feed) ?: return@mapNotNull null
-        ShownFeed(feed, source, preset, unavailable)
+        ShownFeed(feed, source, preset, unavailable, withdrawn = unavailable == null && isWithdrawn(feed))
     }
 
     Sheet(onDismissRequest = onDismissRequest) {
@@ -122,6 +124,7 @@ internal fun ManageFeedsSheet(
                             source = shown.source,
                             preset = shown.preset,
                             unavailable = shown.unavailable,
+                            withdrawn = shown.withdrawn,
                             onTurnOn = onTurnOn,
                             onToggle = { onToggle(shown.feed.id, it) },
                             onRename = { onRename(shown.feed) },
@@ -152,6 +155,7 @@ private class ShownFeed(
     val source: Source,
     val preset: SourceFeedPreset,
     val unavailable: UnavailableFeedSource?,
+    val withdrawn: Boolean,
 )
 
 @Composable
@@ -160,6 +164,7 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
     source: Source,
     preset: SourceFeedPreset,
     unavailable: UnavailableFeedSource?,
+    withdrawn: Boolean,
     onTurnOn: (TurnedOffSource) -> Unit,
     onToggle: (Boolean) -> Unit,
     onRename: () -> Unit,
@@ -175,9 +180,17 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
             modifier = Modifier.dragsWithMouse(this),
             subtitle = label.subtitle,
             // The reason a feed is unavailable keeps a line of its own where the subtitle leaves it no room
-            subtitleMaxLines = if (unavailable == null) 1 else 2,
+            subtitleMaxLines = if (unavailable == null && !withdrawn) 1 else 2,
             subtitleState = when (unavailable) {
-                null -> null
+                null -> if (withdrawn) {
+                    TonedSpan(
+                        stringResource(MR.strings.browse_feed_withdrawn, source.name),
+                        tone = ContentTone.Warning,
+                        keepWhole = true,
+                    )
+                } else {
+                    null
+                }
                 is UnavailableFeedSource.TurnedOff ->
                     TonedSpan(turnedOffText(unavailable), tone = ContentTone.Warning, keepWhole = true)
                 is UnavailableFeedSource.NotInstalled -> notInstalledFix?.state
@@ -197,7 +210,16 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
             },
             trailing = {
                 when (unavailable) {
-                    null -> Switch(checked = feed.enabled, onCheckedChange = onToggle)
+                    null -> if (withdrawn) {
+                        Button(
+                            label = stringResource(MR.strings.action_remove),
+                            onClick = onRemove,
+                            style = ButtonStyle.Text,
+                            size = ButtonSize.Small,
+                        )
+                    } else {
+                        Switch(checked = feed.enabled, onCheckedChange = onToggle)
+                    }
                     is UnavailableFeedSource.TurnedOff -> Button(
                         label = stringResource(MR.strings.action_turn_on),
                         onClick = { onTurnOn(unavailable.turnedOff) },

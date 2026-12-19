@@ -4,6 +4,7 @@ import app.katari.entry.interactions.catalogue.host.EntryCatalogueProviderHost
 import app.katari.entry.interactions.catalogue.host.EntrySourceDescriptionAdapter
 import app.katari.entry.interactions.catalogue.host.SourceManagerEntryCatalogueProviderHost
 import app.katari.entry.interactions.catalogue.runtime.DefaultEntryCatalogueFeature
+import app.katari.entry.interactions.source.EntrySourceRefreshFeature
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -26,7 +27,8 @@ object EntryCatalogueBindings {
     internal fun feature(
         host: EntryCatalogueProviderHost,
         networkToLocalEntry: NetworkToLocalEntry,
-    ): EntryCatalogueFeature = DefaultEntryCatalogueFeature(host, networkToLocalEntry)
+        sourceRefresh: EntrySourceRefreshFeature,
+    ): EntryCatalogueFeature = DefaultEntryCatalogueFeature(host, networkToLocalEntry, sourceRefresh)
 
     @Provides
     @SingleIn(AppScope::class)

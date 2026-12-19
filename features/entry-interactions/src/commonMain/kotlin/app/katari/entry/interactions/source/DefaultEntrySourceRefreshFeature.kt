@@ -5,6 +5,7 @@ import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.merge.EntryMergeSourceGroupFeature
 import app.katari.entry.interactions.merge.EntryMergeSourceGroupResult
 import eu.kanade.tachiyomi.source.entry.SEntry
+import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.coroutines.CancellationException
 import tachiyomi.domain.chapter.model.NoChaptersException
 import tachiyomi.domain.entry.adapter.toEntry
@@ -12,6 +13,7 @@ import tachiyomi.domain.entry.interactor.FinishChapterListWalk
 import tachiyomi.domain.entry.interactor.NetworkToLocalEntry
 import tachiyomi.domain.entry.interactor.SyncEntryWithSource
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.source.service.awaitInitialized
@@ -72,6 +74,10 @@ internal class DefaultEntrySourceRefreshFeature(
             recordFailure(request, error)
             EntrySourceRefreshResult.Failed(EntrySourceRefreshFailure.Operation(error))
         }
+    }
+
+    override suspend fun saveReleasedChildren(entry: Entry, chapters: List<SEntryChapter>): List<EntryChapter> {
+        return syncEntryWithSource.saveReleasedChapters(entry, chapters)
     }
 
     private suspend fun recordFailure(request: EntrySourceRefreshRequest, error: Throwable) {

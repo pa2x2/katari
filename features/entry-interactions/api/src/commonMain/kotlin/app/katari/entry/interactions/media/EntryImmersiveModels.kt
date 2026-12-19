@@ -97,6 +97,8 @@ data class EntryImmersiveLoadRequest(
     val source: UnifiedSource?,
     val children: List<EntryChapter>,
     val memberIds: List<Long> = emptyList(),
+    /** The chapter to show, such as a feed release's; null shows the first one to read among [children]. */
+    val child: EntryChapter? = null,
 )
 
 sealed interface EntryImmersiveChildRefreshResult {

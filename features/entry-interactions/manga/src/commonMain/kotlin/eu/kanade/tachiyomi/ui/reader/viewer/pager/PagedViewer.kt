@@ -364,6 +364,8 @@ internal class PagedViewer(
 
     internal fun requestTransitionChapterLoad(chapter: ReaderChapter) = controller.requestTransitionChapterLoad(chapter)
 
+    internal val signIn get() = controller.signIn
+
     internal val downloadManager get() = viewModel.downloadManager
 
     internal val enhancingPages get() = viewModel.pageEnhancement.enhancingPages

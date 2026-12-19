@@ -20,6 +20,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.Settings
@@ -40,7 +41,6 @@ import app.katari.presentation.kit.layout.coverListCells
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
 import eu.kanade.presentation.browse.components.CatalogBadges
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
@@ -49,6 +49,7 @@ import eu.kanade.presentation.library.components.CommonEntryItemDefaults
 import eu.kanade.presentation.library.components.EntryComfortableGridItem
 import eu.kanade.presentation.library.components.EntryCompactGridItem
 import eu.kanade.presentation.library.components.EntryListItem
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -74,27 +75,30 @@ fun CatalogContent(
     onWebViewClick: (() -> Unit)? = null,
     onSettingsClick: (() -> Unit)? = null,
     positionState: EntryImmersivePositionState? = null,
+    /** The source the list comes from, which its errors name; null where it may come from several. */
+    sourceId: Long? = null,
 ) {
     val context = currentPlatformContext()
-    val errorMessages = LocalAppUiGraph.current.sourceErrorMessages
+    val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = catalogList::refresh)
 
     val errorState = catalogList.loadState.refresh.takeIf { it is LoadState.Error }
         ?: catalogList.loadState.append.takeIf { it is LoadState.Error }
 
-    val getErrorMessage: (LoadState.Error) -> String = { state ->
-        errorMessages.message(context, state.error)
-    }
+    val getErrorMessage: (LoadState.Error) -> String = { state -> errors.message(state.error) }
 
     LaunchedEffect(errorState) {
         if (catalogList.itemCount > 0 && errorState is LoadState.Error) {
+            val signIn = errors.signIn(errorState.error)
             val result = snackbarHostState.showSnackbar(
                 message = getErrorMessage(errorState),
-                actionLabel = context.coreStringResource(MR.strings.action_retry),
+                actionLabel = context.coreStringResource(
+                    if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry,
+                ),
                 duration = SnackbarDuration.Indefinite,
             )
             when (result) {
                 SnackbarResult.Dismissed -> snackbarHostState.currentSnackbarData?.dismiss()
-                SnackbarResult.ActionPerformed -> catalogList.retry()
+                SnackbarResult.ActionPerformed -> signIn?.invoke() ?: catalogList.retry()
             }
         }
     }
@@ -106,6 +110,9 @@ fun CatalogContent(
 
     if (catalogList.itemCount == 0) {
         val actions = buildList {
+            (errorState as? LoadState.Error)?.let { errors.signIn(it.error) }?.let { signIn ->
+                add(EmptyScreenAction(MR.strings.action_sign_in, MaterialSymbols.Rounded.AccountCircle, signIn))
+            }
             add(
                 EmptyScreenAction(
                     stringRes = MR.strings.action_retry,

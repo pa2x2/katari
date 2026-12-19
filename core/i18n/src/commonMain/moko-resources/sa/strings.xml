@@ -347,7 +347,7 @@
     <string name="cover_updated">मुखचित्रं नवीकृतम्</string>
     <string name="chapter_progress">पुटः - %1$d</string>
     <string name="clear_history_completed">चरित्रं नाशितम्</string>
-    <string name="notification_chapters_multiple">अध्यायाः %1$s</string>
+    <string name="chapters_numbered">अध्यायाः %1$s</string>
     <string name="channel_complete">पूर्णम्</string>
     <string name="channel_ext_updates">विस्तारनवीकरणानि</string>
     <string name="pref_dns_over_https">HTTPS उपरि DNS (DoH)</string>

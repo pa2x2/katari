@@ -29,7 +29,9 @@ import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSpeedPill
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSwitchingOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoSourceOptions
 import eu.kanade.tachiyomi.ui.video.player.components.problemExplanation
+import eu.kanade.tachiyomi.ui.video.player.components.problemTitle
 import eu.kanade.tachiyomi.ui.video.player.components.settingsSection
+import eu.kanade.tachiyomi.ui.video.player.components.signInAction
 import eu.kanade.tachiyomi.ui.video.player.components.skippedLabel
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerEpisodeLine
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerUnderTopBarSlot
@@ -131,16 +133,19 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
     ) {
         val choices = episodeChange.choices
         val sourceChoice = choices?.sourceChoice()?.let { SourceChoiceAction(it) { episodePickerVisible = true } }
+        val signIn = episodeChange.problem.signInAction()
         VideoPlayerEpisodeChangeError(
             episodeName = episodeChange.episodeName,
-            title = stringResource(episodeChange.problem.cause.title),
+            title = problemTitle(episodeChange.problem),
             explanation = problemExplanation(
                 cause = episodeChange.problem.cause,
                 choice = sourceChoice?.choice,
                 failedServers = choices?.servers.orEmpty()
                     .filter { it.key in episodeChange.failedServerKeys }
                     .map { it.label },
+                signsIn = signIn != null,
             ),
+            onSignIn = signIn,
             sourceChoice = sourceChoice,
             onDismiss = viewModel::dismissEpisodeChange,
             onOpenWebView = episodeChange.webView?.let { webView ->
@@ -326,6 +331,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         val section = (switchFailure.target?.choice ?: current.playback.playbackData.sourceChoice())?.settingsSection
         // Asking again for a pick the source doesn't offer gets the same answer.
         val notOffered = switchFailure.problem.cause == VideoPlayerProblem.Cause.NotOffered
+        val switchSignIn = switchFailure.problem.signInAction()
         VideoPlayerNoticePill(
             label = switchFailure.target?.label
                 ?.let {
@@ -336,10 +342,14 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                     }
                     stringResource(message, it)
                 }
-                ?: stringResource(switchFailure.problem.cause.title),
+                ?: problemTitle(switchFailure.problem),
             modifier = Modifier.align(Alignment.TopCenter),
-            actionLabel = stringResource(MR.strings.action_retry).takeUnless { notOffered },
-            onAction = {
+            actionLabel = if (switchSignIn != null) {
+                stringResource(MR.strings.action_sign_in)
+            } else {
+                stringResource(MR.strings.action_retry).takeUnless { notOffered }
+            },
+            onAction = switchSignIn ?: {
                 viewModel.dismissSwitchFailure()
                 viewModel.retrySwitch()
             },

@@ -30,7 +30,7 @@ internal fun videoPlayerSubtitleAccountPage(
     account: SubtitleAccount,
     onBack: () -> Unit,
 ): ViewerSettingsSubpage = ViewerSettingsSubpage(
-    title = stringResource(MR.strings.subtitle_search_sign_in_title, service.name),
+    title = stringResource(MR.strings.sign_in_to, service.name),
     onBack = onBack,
 ) {
     val signIn = rememberSubtitleSignIn(account)

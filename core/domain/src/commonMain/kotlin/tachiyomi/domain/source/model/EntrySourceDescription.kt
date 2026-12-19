@@ -15,4 +15,6 @@ data class EntrySourceDescription(
 data class EntryCatalogueDescription(
     val supportsLatest: Boolean,
     val textSearchUsesFilters: Boolean = true,
+    /** Whether the source offers feeds of its own beside its catalogue listings. */
+    val offersFeeds: Boolean = false,
 )

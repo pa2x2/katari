@@ -221,7 +221,7 @@
     <string name="information_webview_outdated">Agiorna s\'aplicatzione de WebView pro otènnere una cumpatibilidade prus manna</string>
     <string name="secure_screen_summary">S\'ischermu seguru cuat sos cuntenutos de s\'aplicatzione cando mudas de aplicatzione e blocat sas ischermadas</string>
     <string name="pref_category_display">Visualizatzione</string>
-    <string name="notification_chapters_multiple">Capìtulos %1$s</string>
+    <string name="chapters_numbered">Capìtulos %1$s</string>
     <string name="hide_notification_content">Cua su cuntenutu de sas notìficas</string>
     <string name="action_menu">Menù</string>
     <string name="action_newest">Prus noos</string>

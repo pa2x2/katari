@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.source.entry.EntryFilter
 import eu.kanade.tachiyomi.source.entry.EntryFilterNavigationRequest
 import eu.kanade.tachiyomi.source.entry.EntryFilterPageItem
 import eu.kanade.tachiyomi.source.entry.EntryFilterTextInput
+import eu.kanade.tachiyomi.source.entry.feed.EntryFeedPageRequest
 import kotlinx.coroutines.flow.StateFlow
 import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.domain.source.model.EntrySourceDescription
@@ -38,4 +39,12 @@ interface EntryCatalogueFeature {
     fun paging(request: EntryCatalogueBrowseRequest): PagingSource<Long, CatalogListItem>
 
     suspend fun search(request: EntryCatalogueSearchRequest): EntryCatalogueSearchResult
+
+    suspend fun feeds(sourceId: Long): EntryCatalogueFeedsResult
+
+    /**
+     * Loads a page of one of the source's feeds and saves its entries and release chapters here. Throws what the
+     * source threw, and [EntryCatalogueUnavailableException] when the source is gone or offers no feeds.
+     */
+    suspend fun feedPage(sourceId: Long, request: EntryFeedPageRequest): EntryCatalogueFeedPage
 }

@@ -1193,7 +1193,7 @@ internal class VideoPlayerViewModel(
                             visibleEntryId = changingEpisode.visibleEntryId,
                             ownerEntryId = changingEpisode.ownerEntryId,
                             episodeName = changingEpisode.episodeName,
-                            problem = result.reason.toProblem(),
+                            problem = problemOf(result.reason, changingEpisode.episodeId),
                             webView = episodeWebView(changingEpisode.episodeId),
                             choices = result.playbackData?.takeIf { it.sourceChoice() != null },
                             failedServerKeys = failedServerKeys(result),
@@ -1205,7 +1205,7 @@ internal class VideoPlayerViewModel(
                         playback = previousReady.playback.copy(preview = VideoPlaybackPreviewState()),
                         isSourceSwitching = false,
                         switchFailure = VideoSwitchFailure(
-                            problem = result.reason.toProblem(),
+                            problem = problemOf(result.reason, chapterId),
                             selection = attempted,
                             target = switchTarget(
                                 listed = previousReady.playback.playbackData,
@@ -1216,7 +1216,7 @@ internal class VideoPlayerViewModel(
                     )
                 } else {
                     State.Error(
-                        problem = result.reason.toProblem(),
+                        problem = problemOf(result.reason, chapterId),
                         title = loadingState.title,
                         memberTitle = loadingState.memberTitle,
                         episodeName = loadingState.episodeName,
@@ -1374,6 +1374,21 @@ internal class VideoPlayerViewModel(
         mutableState.value = current.copy(episodeChange = null)
     }
 
+    /** Opens again what failed until the person signed in to its source. */
+    fun retryAfterSignIn() {
+        when (val current = mutableState.value) {
+            is State.Error -> retry()
+            is State.Ready -> when {
+                current.episodeChange is EpisodeChange.Failed -> retryEpisodeChange()
+                current.switchFailure != null -> {
+                    retrySwitch()
+                    dismissSwitchFailure()
+                }
+            }
+            is State.Loading -> Unit
+        }
+    }
+
     fun retryEpisodeChange() {
         val failed = failedEpisodeChange() ?: return
         changeEpisode(failed.episodeId, failed.visibleEntryId, failed.ownerEntryId)
@@ -1406,9 +1421,22 @@ internal class VideoPlayerViewModel(
     }
 
     private suspend fun episodeWebView(episodeId: Long): EntryChildWebViewResolution.Available? {
+        val (chapter, owner) = episodeWithOwner(episodeId) ?: return null
+        return webViewFeature.resolveChild(owner, chapter) as? EntryChildWebViewResolution.Available
+    }
+
+    /** [reason]'s problem, with the sign-in page the source asked for when it answers only once the person signs in. */
+    private suspend fun problemOf(reason: ResolveVideoStream.Reason, episodeId: Long): VideoPlayerProblem {
+        val problem = reason.toProblem()
+        val cause = (reason as? ResolveVideoStream.Reason.StreamFetchFailed)?.cause ?: return problem
+        val (_, owner) = episodeWithOwner(episodeId) ?: return problem
+        return problem.copy(signIn = webViewFeature.resolveSignIn(owner.source, cause))
+    }
+
+    private suspend fun episodeWithOwner(episodeId: Long): Pair<EntryChapter, Entry>? {
         val chapter = runCatching { entryChapterRepository.getChapterById(episodeId) }.getOrNull() ?: return null
         val owner = runCatching { entryRepository.getEntryById(chapter.entryId) }.getOrNull() ?: return null
-        return webViewFeature.resolveChild(owner, chapter) as? EntryChildWebViewResolution.Available
+        return chapter to owner
     }
 
     private fun saveEpisodeIds() {

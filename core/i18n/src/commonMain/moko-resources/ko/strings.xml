@@ -424,7 +424,7 @@
     <string name="restrictions">제한: %s</string>
     <string name="ext_updates_pending">업데이트 대기 중</string>
     <string name="pref_library_update_refresh_metadata_summary">서재 업데이트 시 새로운 표지와 설명 확인</string>
-    <string name="notification_chapters_multiple">%1$s화</string>
+    <string name="chapters_numbered">%1$s화</string>
     <string name="file_picker_error">파일 선택 어플리케이션이 없습니다</string>
     <string name="empty_backup_error">백업할 서재 항목이 없습니다</string>
     <string name="update_check_open">GitHub에서 열기</string>

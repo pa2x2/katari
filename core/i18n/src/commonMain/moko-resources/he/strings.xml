@@ -9,7 +9,7 @@
     <string name="information_no_downloads">אין הורדות</string>
     <string name="notification_first_add_to_library">אנא הוסף את הפריט לספרייה שלך לפני שתעשה זאת</string>
     <string name="notification_cover_update_failed">עדכון הכריכה נכשל</string>
-    <string name="notification_chapters_multiple">פרקים %1$s</string>
+    <string name="chapters_numbered">פרקים %1$s</string>
     <string name="action_copy">הוספה כעותק</string>
     <string name="migration_selection_prompt">בחר מקור שברצונך להעביר ממנו</string>
     <string name="migration_dialog_what_to_include">בחר נתונים כדי לכלול</string>

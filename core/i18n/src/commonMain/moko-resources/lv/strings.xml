@@ -394,7 +394,7 @@
     <string name="source_not_installed">Avots nav instalēts: %1$s</string>
     <string name="copied_to_clipboard">Kopēts uz starpliktuvi: \n%1$s</string>
     <string name="error_saving_cover">Kļūda saglabājot vāku</string>
-    <string name="notification_chapters_multiple">Nodaļas %1$s</string>
+    <string name="chapters_numbered">Nodaļas %1$s</string>
     <string name="file_picker_error">Nav atrasta failu atlases programma</string>
     <string name="notification_first_add_to_library">Lūdzu, pievienojiet ierakstu savai bibliotēkai, pirms to darāt</string>
     <string name="chapter_settings_updated">Atjaunināti noklusējuma nodaļu iestatījumi</string>

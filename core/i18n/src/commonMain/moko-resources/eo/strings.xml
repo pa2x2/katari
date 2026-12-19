@@ -173,7 +173,7 @@
     <string name="channel_errors">Eraroj</string>
     <string name="channel_complete">Finitaj</string>
     <string name="channel_progress">Progreso</string>
-    <string name="notification_chapters_multiple">Ĉapitroj %1$s</string>
+    <string name="chapters_numbered">Ĉapitroj %1$s</string>
     <string name="action_copy">Kopii</string>
     <string name="clear_history_confirmation">Ĉu vi certas? La tuta historio estos forigota.</string>
     <string name="clear_history_completed">Historio viŝita</string>

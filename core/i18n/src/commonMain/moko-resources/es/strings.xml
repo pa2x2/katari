@@ -221,7 +221,7 @@
     <string name="information_webview_outdated">Actualiza la aplicación WebView para mejorar la compatibilidad</string>
     <string name="secure_screen_summary">Activando «pantalla segura» ocultas la vista previa del contenido de la ventana al cambiar de aplicación y se bloquean las capturas de pantalla</string>
     <string name="pref_category_display">Visualización</string>
-    <string name="notification_chapters_multiple">Capítulos %1$s</string>
+    <string name="chapters_numbered">Capítulos %1$s</string>
     <string name="hide_notification_content">Ocultar el contenido de las notificaciones</string>
     <string name="action_menu">Menú</string>
     <string name="action_newest">Lo más nuevo</string>

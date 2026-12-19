@@ -37,6 +37,8 @@ internal fun VideoPlayerEpisodeChangeError(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     sourceChoice: SourceChoiceAction? = null,
+    /** Opens the sign-in page of a source that answers only once the person signs in, in the web view's place. */
+    onSignIn: (() -> Unit)? = null,
 ) {
     val spacing = KatariTheme.spacing
     Card(modifier = modifier.widthIn(max = KatariTheme.sizes.readableWidth)) {
@@ -62,14 +64,20 @@ internal fun VideoPlayerEpisodeChangeError(
         ) {
             Button(label = stringResource(MR.strings.action_close), onClick = onDismiss, style = ButtonStyle.Text)
             sourceChoice?.let { SourceChoiceButton(it, style = ButtonStyle.Text) }
-            onOpenWebView?.let {
+            onSignIn?.let {
+                Button(label = stringResource(MR.strings.action_sign_in), onClick = it)
+            } ?: onOpenWebView?.let {
                 Button(
                     label = stringResource(MR.strings.action_open_in_web_view),
                     onClick = it,
                     style = ButtonStyle.Text,
                 )
             }
-            Button(label = stringResource(MR.strings.action_retry), onClick = onRetry)
+            Button(
+                label = stringResource(MR.strings.action_retry),
+                onClick = onRetry,
+                style = if (onSignIn != null) ButtonStyle.Text else ButtonStyle.Filled,
+            )
         }
     }
 }

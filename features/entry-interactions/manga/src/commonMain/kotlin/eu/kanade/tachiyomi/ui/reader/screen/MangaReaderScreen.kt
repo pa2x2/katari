@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -28,6 +29,9 @@ import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
+import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.source.rememberEntrySignIn
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
@@ -68,6 +72,13 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
     val viewModel = controller.viewModel
     val state by viewModel.state.collectAsState()
     val messages = rememberScreenMessages()
+    val signIn = rememberEntrySignIn(
+        openWebView = { signIn: EntrySignInPage ->
+            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, signIn.page)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+        onSignedIn = controller::retryAfterSignIn,
+    )
+    SideEffect { controller.signIn = signIn }
     val menuBounds = remember { ReaderMenuBounds() }
     // Before the notices are collected, so it holds the screen's messages by the time the first one comes
     ReaderMessages(state.menuVisible, menuBounds)
@@ -89,6 +100,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
                 failure = startup,
                 onRetry = viewModel::retryInitialChapter,
                 onClose = host.onClose,
+                onSignIn = signIn,
             )
             return
         }

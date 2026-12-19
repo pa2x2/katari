@@ -95,10 +95,14 @@ class CustomPreferences(
         LIBRARY_ACTION,
         PREVIEW,
         IMMERSIVE,
+
+        /** Opens the series of a feed's release, which a tap reads; skipped for an item that is the series itself. */
+        OPEN_SERIES,
     }
 }
 
 private val browseLongPressActions = listOf(
+    CustomPreferences.BrowseLongPressAction.OPEN_SERIES,
     CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION,
     CustomPreferences.BrowseLongPressAction.PREVIEW,
     CustomPreferences.BrowseLongPressAction.IMMERSIVE,
@@ -119,14 +123,12 @@ fun browseLongPressActionPriorityForSource(
 fun sanitizeBrowseLongPressActionPriority(
     priority: Collection<CustomPreferences.BrowseLongPressAction>,
 ): List<CustomPreferences.BrowseLongPressAction> {
-    return buildList {
-        priority.distinct().forEach { action ->
-            if (action in browseLongPressActions) add(action)
-        }
-        browseLongPressActions.forEach { action ->
-            if (action !in this) add(action)
-        }
-    }
+    val saved = priority.distinct().filter { it in browseLongPressActions }
+    val missing = browseLongPressActions.filterNot { it in saved }
+    // An action added since the priority was saved goes before the library action, which is always available, so no
+    // action after it is ever used
+    val at = saved.indexOf(CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION).takeIf { it >= 0 } ?: saved.size
+    return saved.take(at) + missing + saved.drop(at)
 }
 
 fun Collection<CustomPreferences.BrowseLongPressAction>.toBrowseLongPressActionPriorityPreferenceValue(): String {

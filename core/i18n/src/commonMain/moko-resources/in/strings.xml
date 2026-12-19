@@ -225,7 +225,7 @@
     <string name="information_webview_outdated">Harap perbarui aplikasi WebView untuk kompatibilitas yang lebih baik</string>
     <string name="secure_screen">Amankan layar</string>
     <string name="pref_category_display">Tampilan</string>
-    <string name="notification_chapters_multiple">Bab %1$s</string>
+    <string name="chapters_numbered">Bab %1$s</string>
     <string name="label_sources">Sumber</string>
     <string name="channel_ext_updates">Pembaruan ekstensi</string>
     <string name="pref_category_reading">Membaca</string>

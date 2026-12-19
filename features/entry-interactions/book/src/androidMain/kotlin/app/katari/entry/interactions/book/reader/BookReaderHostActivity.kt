@@ -53,6 +53,7 @@ internal class BookReaderHostActivity : EntryInteractionActivity(), NamedScreen 
                         logcat(LogPriority.ERROR, error) { "Failed to open the BOOK chapter in WebView" }
                     }
                 },
+                onOpenSignIn = entryChildWebViewActions().signInOpener,
             )
         }
         controller.start()

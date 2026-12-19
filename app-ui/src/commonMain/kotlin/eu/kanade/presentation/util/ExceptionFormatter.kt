@@ -5,6 +5,7 @@ import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.catalogue.EntryCatalogueNoResultsException
 import app.katari.script.runtime.ScriptException
 import eu.kanade.tachiyomi.network.HttpException
+import eu.kanade.tachiyomi.source.entry.SignInRequiredException
 import eu.kanade.tachiyomi.source.failure.ExtensionCodeException
 import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.i18n.*
@@ -28,6 +29,7 @@ internal fun PlatformContext.formattedSourceError(error: Throwable, network: Net
 
         is EntryCatalogueNoResultsException -> return stringResource(MR.strings.no_results_found)
         is SourceNotInstalledException -> return stringResource(MR.strings.loader_not_implemented_error)
+        is SignInRequiredException -> return stringResource(MR.strings.action_sign_in)
         // A script source's own error is written for users, as its app shows it
         is ScriptException.Thrown -> return error.message?.takeIf { it.isNotBlank() } ?: error.jsName
         is ScriptException.Stalled -> return stringResource(MR.strings.exception_source_stopped)

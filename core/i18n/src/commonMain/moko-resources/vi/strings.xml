@@ -274,7 +274,7 @@
     <string name="channel_complete">Hoàn thành</string>
     <string name="channel_progress">Quá trình</string>
     <string name="information_webview_required">Cần có WebView để ứng dụng hoạt động</string>
-    <string name="notification_chapters_multiple">Chương %1$s</string>
+    <string name="chapters_numbered">Chương %1$s</string>
     <string name="recent_manga_time">Ch.%1$s-%2$s</string>
     <string name="loader_not_implemented_error">Nguồn không tìm thấy</string>
     <string name="page_list_empty_error">Trang không tìm thấy</string>

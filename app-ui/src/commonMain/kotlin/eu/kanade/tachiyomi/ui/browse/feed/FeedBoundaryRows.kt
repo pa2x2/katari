@@ -26,13 +26,17 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.util.SourceErrorPresentation
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.ListingFeedPages
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** What a gap row shows: pages still loading into it, why the last page failed, or that pages are left to load. */
 internal sealed interface FeedGapStatus {
     data class Loading(val pagesLoaded: Int) : FeedGapStatus
-    data class Failed(val message: String) : FeedGapStatus
+
+    /** [signIn] opens the source's sign-in page, when signing in is what the load needs. */
+    data class Failed(val message: String, val signIn: (() -> Unit)?) : FeedGapStatus
     data object Idle : FeedGapStatus
 }
 
@@ -53,12 +57,12 @@ internal fun FeedGapRow(
             is FeedGapStatus.Loading -> stringResource(
                 MR.strings.browse_feed_gap_progress,
                 status.pagesLoaded,
-                FeedViewModel.CATCH_UP_PAGE_LIMIT,
+                ListingFeedPages.CATCH_UP_PAGE_LIMIT,
             )
             is FeedGapStatus.Failed -> status.message
             FeedGapStatus.Idle -> stringResource(
                 MR.strings.browse_feed_gap_summary,
-                FeedViewModel.CATCH_UP_PAGE_LIMIT,
+                ListingFeedPages.CATCH_UP_PAGE_LIMIT,
             )
         },
         leading = {
@@ -79,7 +83,7 @@ internal fun FeedGapRow(
         controls = when (status) {
             is FeedGapStatus.Loading -> null
             is FeedGapStatus.Failed -> {
-                { Button(label = stringResource(MR.strings.action_retry), onClick = onLoad, style = ButtonStyle.Tonal) }
+                { FeedRetryControls(onRetry = onLoad, onSignIn = status.signIn) }
             }
             FeedGapStatus.Idle -> {
                 {
@@ -100,7 +104,7 @@ internal fun FeedGapRow(
 internal fun FeedEndPage(
     state: FeedViewModel.State,
     feedName: String,
-    errorMessage: (Throwable) -> String,
+    errors: SourceErrorPresentation,
     onRetry: () -> Unit,
     onWebViewClick: (() -> Unit)?,
     onMoveToTop: () -> Unit,
@@ -112,7 +116,7 @@ internal fun FeedEndPage(
         when {
             appendError != null && !state.isAppending -> FeedBoundaryCard(
                 title = stringResource(MR.strings.browse_feed_load_more_failed),
-                summary = errorMessage(appendError),
+                summary = errors.message(appendError),
                 leading = {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Error,
@@ -121,18 +125,17 @@ internal fun FeedEndPage(
                     )
                 },
                 controls = {
-                    onWebViewClick?.let {
-                        Button(
-                            label = stringResource(MR.strings.action_open_in_web_view),
-                            onClick = it,
-                            style = ButtonStyle.Text,
-                        )
+                    val signIn = errors.signIn(appendError)
+                    if (signIn == null) {
+                        onWebViewClick?.let {
+                            Button(
+                                label = stringResource(MR.strings.action_open_in_web_view),
+                                onClick = it,
+                                style = ButtonStyle.Text,
+                            )
+                        }
                     }
-                    Button(
-                        label = stringResource(MR.strings.action_retry),
-                        onClick = onRetry,
-                        style = ButtonStyle.Tonal,
-                    )
+                    FeedRetryControls(onRetry = onRetry, onSignIn = signIn)
                 },
             )
             state.isAppending || state.nextPageKey != null -> LoadingIndicator()
@@ -212,16 +215,38 @@ internal fun FeedAppendErrorRow(
     message: String,
     onRetry: () -> Unit,
     onWebViewClick: (() -> Unit)?,
+    onSignIn: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     MessageRow(
         message = { Text(text = message, role = TextRole.Supporting, tone = ContentTone.Secondary) },
         modifier = modifier.fillMaxWidth(),
     ) {
-        onWebViewClick?.let {
-            Button(label = stringResource(MR.strings.action_open_in_web_view), onClick = it, style = ButtonStyle.Text)
+        // Signing in opens the source's site as well, at the page that asks for it
+        if (onSignIn == null) {
+            onWebViewClick?.let {
+                Button(
+                    label = stringResource(MR.strings.action_open_in_web_view),
+                    onClick = it,
+                    style = ButtonStyle.Text,
+                )
+            }
         }
         Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Text)
+        onSignIn?.let {
+            Button(label = stringResource(MR.strings.action_sign_in), onClick = it, style = ButtonStyle.Text)
+        }
+    }
+}
+
+/** A failed load's main action: retrying it, or signing in first when [onSignIn] says the source needs that. */
+@Composable
+private fun FeedRetryControls(onRetry: () -> Unit, onSignIn: (() -> Unit)?) {
+    if (onSignIn == null) {
+        Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Tonal)
+    } else {
+        Button(label = stringResource(MR.strings.action_retry), onClick = onRetry, style = ButtonStyle.Text)
+        Button(label = stringResource(MR.strings.action_sign_in), onClick = onSignIn, style = ButtonStyle.Tonal)
     }
 }
 

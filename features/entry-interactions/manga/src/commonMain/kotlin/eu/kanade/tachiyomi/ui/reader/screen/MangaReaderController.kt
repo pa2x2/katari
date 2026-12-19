@@ -10,6 +10,7 @@ import app.katari.entry.interactions.reader.eink.EInkRefreshState
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
@@ -346,6 +347,21 @@ internal class MangaReaderController(
     /** Called when an active chapter transition requests its destination. */
     fun requestTransitionChapterLoad(chapter: ReaderChapter) {
         scope.launchIO { viewModel.loadChapterForTransition(chapter) }
+    }
+
+    /**
+     * Opens the sign-in page of a source that failed to load a chapter; null where the reader's host has no web view.
+     * The reader's screen sets it.
+     */
+    var signIn by mutableStateOf<((EntrySignInPage) -> Unit)?>(null)
+
+    /** Loads again the chapters that failed, once the person has signed in to their source. */
+    fun retryAfterSignIn() {
+        viewModel.retryInitialChapter()
+        val chapters = viewModel.state.value.viewerChapters ?: return
+        listOfNotNull(chapters.previous, chapters.next)
+            .filter { it.state is ReaderChapter.State.Error }
+            .forEach(::requestTransitionChapterLoad)
     }
 
     /** Stops automatic movement when the viewer detects direct manipulation. */

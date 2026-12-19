@@ -54,6 +54,7 @@ import app.katari.presentation.kit.window.stableNavigationBars
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -71,7 +72,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun EntryImmersiveContent(
     itemCount: () -> Int,
     itemIdentity: (Int) -> EntryImmersiveItemKey?,
-    itemContent: @Composable (Int) -> Entry?,
+    itemContent: @Composable (Int) -> EntryImmersiveItem?,
     immersiveModel: EntryImmersiveViewModel,
     contextLabel: String,
     modifier: Modifier = Modifier,
@@ -160,7 +161,9 @@ internal fun EntryImmersiveContent(
     }
 
     // The window names the title shown, as the readers and the player name theirs
-    ReportScreenTitle(pagerState.settledPage.takeIf { it in 0 until currentItemCount }?.let { itemContent(it) }?.title)
+    ReportScreenTitle(
+        pagerState.settledPage.takeIf { it in 0 until currentItemCount }?.let { itemContent(it) }?.entry?.title,
+    )
 
     CompositionLocalProvider(LocalMediaControlHover provides controls.hover.takeIf { controls.followsPointer }) {
         EntryImmersiveFullScreen { fullScreen ->
@@ -187,13 +190,14 @@ internal fun EntryImmersiveContent(
                             return@VerticalPager
                         }
 
-                        val entry = itemContent(page)
-                        val itemKey = entry?.immersiveItemKey() ?: itemIdentity(page)
+                        val item = itemContent(page)
+                        val entry = item?.entry
+                        val itemKey = item?.key ?: itemIdentity(page)
                         val itemState = itemKey?.let(immersiveState.items::get)
                         val isActive = page == pagerState.settledPage
 
-                        if (entry != null && (page in preloadRange || isActive)) {
-                            LaunchedEffect(itemKey) { immersiveModel.load(context, entry) }
+                        if (item != null && (page in preloadRange || isActive)) {
+                            LaunchedEffect(itemKey) { immersiveModel.load(context, item) }
                         }
 
                         EntryImmersivePage(
@@ -255,7 +259,7 @@ internal fun EntryImmersiveContent(
                                 pagingBlocked = blocked
                                 onPagingBlockedChange(blocked)
                             },
-                            onRetry = { entry?.let { immersiveModel.retry(context, it) } },
+                            onRetry = { item?.let { immersiveModel.retry(context, it) } },
                             fullScreen = fullScreen,
                         )
                     }
@@ -311,7 +315,7 @@ private fun EntryImmersivePage(
     val noChapters = (itemState as? EntryImmersiveViewModel.ItemState.Unavailable)?.reason ==
         EntryImmersiveUnavailableReason.NoReadingChild
     val nextTitleSkip = nextTitleSkip(onNextTitle)
-    val errorMessage = rememberSourceErrorMessage()
+    val errors = rememberSourceErrorPresentation(entry?.source, onSignedIn = onRetry)
     val density = LocalDensity.current
     // Where the title and actions sit beside the media, the media's own controls keep clear of the navigation bar
     // instead: a drag along the window's bottom edge is the system's gesture
@@ -380,9 +384,10 @@ private fun EntryImmersivePage(
                     )
                     is EntryImmersiveRendererResult.Failed -> ReaderMediaLoadOverlay(
                         state = ReaderMediaLoadState.Failed(
-                            errorMessage(renderer.error),
+                            errors.message(renderer.error),
                         ),
                         onRetry = onRetry,
+                        onSignIn = errors.signIn(renderer.error),
                         skip = nextTitleSkip,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -390,9 +395,10 @@ private fun EntryImmersivePage(
             }
             is EntryImmersiveViewModel.ItemState.Error -> ReaderMediaLoadOverlay(
                 state = ReaderMediaLoadState.Failed(
-                    errorMessage(itemState.throwable),
+                    errors.message(itemState.throwable),
                 ),
                 onRetry = onRetry,
+                onSignIn = errors.signIn(itemState.throwable),
                 skip = nextTitleSkip,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -454,13 +460,6 @@ private fun EntryImmersivePage(
             )
         }
     }
-}
-
-@Composable
-private fun rememberSourceErrorMessage(): (Throwable) -> String {
-    val context = currentPlatformContext()
-    val errorMessages = LocalAppUiGraph.current.sourceErrorMessages
-    return remember(context, errorMessages) { { error -> errorMessages.message(context, error) } }
 }
 
 private const val LOAD_MORE_PAGE_THRESHOLD = 3

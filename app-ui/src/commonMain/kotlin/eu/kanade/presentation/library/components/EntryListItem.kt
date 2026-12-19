@@ -17,8 +17,9 @@ import tachiyomi.i18n.*
 import tachiyomi.domain.entry.model.EntryCover as EntryCoverModel
 
 /**
- * An entry in a list display mode, set in a row group card by its list. Every source's cover is cropped into the row's
- * portrait thumbnail, as in Updates and History.
+ * An entry in a list display mode, set in a row group card by its list, with [subtitle], such as a feed release's chapter
+ * and time, under its title. Every source's cover is cropped into the row's portrait thumbnail, as in Updates and
+ * History.
  */
 @Composable
 fun EntryListItem(
@@ -28,6 +29,7 @@ fun EntryListItem(
     onLongClick: () -> Unit,
     badge: @Composable (RowScope.() -> Unit),
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     isSelected: Boolean = false,
     coverAlpha: Float = 1f,
     onClickContinueReading: (() -> Unit)? = null,
@@ -68,5 +70,8 @@ fun EntryListItem(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        if (subtitle != null) {
+            Text(text = subtitle, role = TextRole.Supporting, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }

@@ -4,8 +4,11 @@ import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.domain.source.model.SourceFeedNewItems
 import eu.kanade.tachiyomi.source.entry.EntryType
 
-/** An item of a feed as every device names it: by its URL in the feed's source, and its type. */
-data class FeedItemKey(val url: String, val type: EntryType)
+/**
+ * An item of a feed as every device names it: by its entry's URL in the feed's source and its type, and in a feed the
+ * source pages itself by the source's [key] for it.
+ */
+data class FeedItemKey(val url: String, val type: EntryType, val key: String? = null)
 
 /** An item a feed's state names, and the entry that holds it here; [ref] is null until this device loads the item. */
 data class FeedStateItem(val key: FeedItemKey, val ref: FeedItemRef?)

@@ -230,7 +230,7 @@
     <string name="hide_notification_content">隐藏通知内容</string>
     <string name="lock_with_biometrics">应用锁</string>
     <string name="pref_cutout_short">在屏幕刘海区域显示内容</string>
-    <string name="notification_chapters_multiple">第 %1$s 章</string>
+    <string name="chapters_numbered">第 %1$s 章</string>
     <string name="action_menu">菜单</string>
     <string name="action_newest">从新到旧</string>
     <string name="action_oldest">从旧到新</string>

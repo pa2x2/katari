@@ -2,7 +2,8 @@ import kotlin.Boolean;
 
 -- Where the person is in each of a profile's feeds, which sync carries to their other devices. Items are named by
 -- their URL and type in the feed's source, as entries store them, so a device that hasn't loaded an item yet still
--- holds it. The loaded items themselves are each device's own (the feed's timeline preference).
+-- holds it, and in a feed the source pages itself also by the source's key, as several of its items can be releases
+-- of one entry. The loaded items themselves are each device's own (the feed's timeline preference).
 CREATE TABLE feed_states(
     profile_id INTEGER NOT NULL,
     -- SourceFeed.id, the same on every device since the saved feeds sync
@@ -29,6 +30,11 @@ CREATE TABLE feed_states(
     -- again while the position stays there. This device's own: it never syncs.
     missed_position_url TEXT,
     missed_position_type TEXT,
+    -- The source's keys of the items above, in a feed the source pages itself; null in one made from its catalogue
+    position_key TEXT,
+    new_from_key TEXT,
+    seen_through_key TEXT,
+    missed_position_key TEXT,
     PRIMARY KEY(profile_id, feed_id),
     FOREIGN KEY(profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
 );
@@ -65,49 +71,59 @@ WHERE profile_id = :profileId AND selected_at IS NOT NULL;
 
 -- Each write leaves a row that already holds its values alone, so nothing is synced as an edit when nothing changed.
 savePosition:
-INSERT INTO feed_states(profile_id, feed_id, position_url, position_type, position_index, position_offset)
+INSERT INTO feed_states(profile_id, feed_id, position_url, position_type, position_key, position_index, position_offset)
 VALUES (
     :profileId,
     :feedId,
     (SELECT url FROM entries WHERE _id = :entryId),
     (SELECT type FROM entries WHERE _id = :entryId),
+    :positionKey,
     :positionIndex,
     :scrollOffset
 )
 ON CONFLICT(profile_id, feed_id) DO UPDATE SET
     position_url = excluded.position_url,
     position_type = excluded.position_type,
+    position_key = excluded.position_key,
     position_index = excluded.position_index,
     position_offset = excluded.position_offset
 WHERE position_url IS NOT excluded.position_url
     OR position_type IS NOT excluded.position_type
+    OR position_key IS NOT excluded.position_key
     OR position_index IS NOT excluded.position_index
     OR position_offset != excluded.position_offset;
 
 saveNewItems:
 INSERT INTO feed_states(
-    profile_id, feed_id, new_from_url, new_from_type, new_viewed, seen_through_url, seen_through_type
+    profile_id, feed_id, new_from_url, new_from_type, new_from_key, new_viewed, seen_through_url, seen_through_type,
+    seen_through_key
 )
 VALUES (
     :profileId,
     :feedId,
     (SELECT url FROM entries WHERE _id = :newFromEntryId),
     (SELECT type FROM entries WHERE _id = :newFromEntryId),
+    :newFromKey,
     :viewed,
     (SELECT url FROM entries WHERE _id = :seenThroughEntryId),
-    (SELECT type FROM entries WHERE _id = :seenThroughEntryId)
+    (SELECT type FROM entries WHERE _id = :seenThroughEntryId),
+    :seenThroughKey
 )
 ON CONFLICT(profile_id, feed_id) DO UPDATE SET
     new_from_url = excluded.new_from_url,
     new_from_type = excluded.new_from_type,
+    new_from_key = excluded.new_from_key,
     new_viewed = excluded.new_viewed,
     seen_through_url = excluded.seen_through_url,
-    seen_through_type = excluded.seen_through_type
+    seen_through_type = excluded.seen_through_type,
+    seen_through_key = excluded.seen_through_key
 WHERE new_from_url IS NOT excluded.new_from_url
     OR new_from_type IS NOT excluded.new_from_type
+    OR new_from_key IS NOT excluded.new_from_key
     OR new_viewed != excluded.new_viewed
     OR seen_through_url IS NOT excluded.seen_through_url
-    OR seen_through_type IS NOT excluded.seen_through_type;
+    OR seen_through_type IS NOT excluded.seen_through_type
+    OR seen_through_key IS NOT excluded.seen_through_key;
 
 select:
 INSERT INTO feed_states(profile_id, feed_id, selected_at)
@@ -117,16 +133,18 @@ ON CONFLICT(profile_id, feed_id) DO UPDATE SET selected_at = excluded.selected_a
 -- The feed lists something else now, so where the person was in it means nothing; which feed was picked stays.
 clearPlace:
 UPDATE feed_states
-SET position_url = NULL, position_type = NULL, position_index = NULL, position_offset = 0, new_from_url = NULL, new_from_type = NULL,
-    new_viewed = 0, seen_through_url = NULL, seen_through_type = NULL
+SET position_url = NULL, position_type = NULL, position_key = NULL, position_index = NULL, position_offset = 0,
+    new_from_url = NULL, new_from_type = NULL, new_from_key = NULL, new_viewed = 0, seen_through_url = NULL,
+    seen_through_type = NULL, seen_through_key = NULL
 WHERE profile_id = :profileId AND feed_id = :feedId
 AND (position_url IS NOT NULL OR new_from_url IS NOT NULL OR seen_through_url IS NOT NULL);
 
 -- Only while the position is still the one looked for, so a newer one from another device is looked for again.
 markPositionMissed:
 UPDATE feed_states
-SET missed_position_url = position_url, missed_position_type = position_type
-WHERE profile_id = :profileId AND feed_id = :feedId AND position_url = :url AND position_type = :type;
+SET missed_position_url = position_url, missed_position_type = position_type, missed_position_key = position_key
+WHERE profile_id = :profileId AND feed_id = :feedId AND position_url = :url AND position_type = :type
+    AND position_key IS :key;
 
 delete:
 DELETE FROM feed_states
@@ -135,6 +153,7 @@ WHERE profile_id = :profileId AND feed_id = :feedId;
 restore:
 INSERT OR REPLACE INTO feed_states(
     profile_id, feed_id, position_url, position_type, position_index, position_offset, new_from_url, new_from_type,
-    new_viewed, seen_through_url, seen_through_type, selected_at, missed_position_url, missed_position_type
+    new_viewed, seen_through_url, seen_through_type, selected_at, missed_position_url, missed_position_type,
+    position_key, new_from_key, seen_through_key, missed_position_key
 )
 VALUES ?;
