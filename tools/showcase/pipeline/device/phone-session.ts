@@ -206,6 +206,9 @@ export class PhoneSession {
     const device = this.device;
     useRealClock(device);
     device.shell(`settings put global device_name ${DEVICE_NAME}`);
+    // The restore's burst of notifications would otherwise start the system's notification cooldown, whose notice comes
+    // a moment after the restore's last notification and so after the scene that clears them has looked.
+    device.shell("settings put system notification_cooldown_enabled 0");
     await timed("installing the apps", async () => {
       device.adb("install", "-r", this.options.appApk);
       // The seed restore scene waits for the notification the app posts once the restore is done.

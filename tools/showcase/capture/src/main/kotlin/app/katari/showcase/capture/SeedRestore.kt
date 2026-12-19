@@ -42,7 +42,6 @@ class SeedRestore {
         )
         startRestore()
         awaitRestoreCompleted()
-        // The restore's notifications set off the system's notification cooldown notice too.
         clearNotifications(RESTORE_COMPLETED)
     }
 
