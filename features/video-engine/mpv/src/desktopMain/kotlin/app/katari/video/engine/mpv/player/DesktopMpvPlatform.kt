@@ -20,7 +20,4 @@ internal class DesktopMpvPlatform : MpvPlatform {
 
     override fun holdPlayback(listener: WatchedPlaybackHolds.Listener): WatchedPlaybackHolds =
         DesktopWatchedPlaybackHolds(listener)
-
-    // VA-API's frames reach mpv's renderer as textures either way
-    override fun hardwareDecoders(pictureShaders: Boolean): String? = null
 }

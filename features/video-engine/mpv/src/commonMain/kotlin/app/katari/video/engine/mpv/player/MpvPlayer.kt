@@ -166,9 +166,6 @@ internal class MpvPlayer(
     /** Confined to the mpv thread. */
     private var proxy: StreamProxy? = null
 
-    /** Confined to the mpv thread. */
-    private var pictureShadersOn = false
-
     private val holds = if (role is VideoPlayerRole.Watched) platform.holdPlayback(HoldsListener()) else NoPlaybackHolds
 
     // Last, because the mpv thread starts using the fields above as soon as the session opens.
@@ -379,11 +376,6 @@ internal class MpvPlayer(
 
     override fun setPictureShaders(files: List<String>) {
         session.post { client ->
-            val on = files.isNotEmpty()
-            if (hardwareDecoding && on != pictureShadersOn) {
-                platform.hardwareDecoders(on)?.let { client.setString("hwdec", it) }
-            }
-            pictureShadersOn = on
             client.setString("glsl-shaders", files.joinToString(PATH_LIST_SEPARATOR))
         }
     }
