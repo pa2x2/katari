@@ -4,6 +4,9 @@
  *
  * Videos are only playable through range requests, which the player uses to seek and to read a container's index at
  * its end, so this answers single byte ranges as well as whole files.
+ *
+ * `--members-only` (chapters as `<work id>/<chapter number>`, comma separated) and `--withdrawn-feeds` (feed ids) set
+ * the account rules in showcase-account.ts, for trying sign-in and a feed a source stops offering.
  */
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer, type ServerResponse } from "node:http";
@@ -13,6 +16,7 @@ import { pipeline } from "node:stream/promises";
 import { parseArgs } from "node:util";
 import { CONTENT_SERVER_PORT, STREAMED_FILES } from "./content-server.ts";
 import { cacheDir } from "./download-cache.ts";
+import { respondToAccount } from "./showcase-account.ts";
 import { streamedBytes, streamedSize } from "./streamed-file.ts";
 
 const MEDIA_TYPES: Record<string, string> = {
@@ -28,8 +32,14 @@ const { values } = parseArgs({
   options: {
     root: { type: "string", default: join(cacheDir(), "served") },
     port: { type: "string", default: String(CONTENT_SERVER_PORT) },
+    "members-only": { type: "string", default: "" },
+    "withdrawn-feeds": { type: "string", default: "" },
   },
 });
+const accountRules = {
+  membersOnly: values["members-only"].split(",").filter(Boolean),
+  withdrawnFeeds: values["withdrawn-feeds"].split(",").filter(Boolean),
+};
 const root = resolve(values.root);
 const streamedList = join(root, STREAMED_FILES);
 const streamed: Record<string, string> = existsSync(streamedList) ? JSON.parse(readFileSync(streamedList, "utf8")) : {};
@@ -42,6 +52,7 @@ const server = createServer(async (request, response) => {
     response.writeHead(400).end();
     return;
   }
+  if (respondToAccount(pathname, request, response, accountRules)) return;
   const path = normalize(join(root, pathname));
   const inRoot = path.startsWith(root + sep);
   const upstream = inRoot ? streamed[relative(root, path)] : undefined;
