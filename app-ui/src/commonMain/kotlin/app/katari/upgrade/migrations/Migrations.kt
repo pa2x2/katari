@@ -28,4 +28,5 @@ val migrations: List<Migration>
         EInkScreenMigration(),
         OpenModelsMigration(),
         FeedsDestinationMigration(),
+        MpvShaderCacheMigration(),
     )

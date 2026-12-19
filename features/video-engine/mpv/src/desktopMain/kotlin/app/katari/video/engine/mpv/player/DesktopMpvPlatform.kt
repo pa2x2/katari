@@ -6,12 +6,13 @@ import app.katari.video.engine.mpv.proxy.DesktopLocalMediaFiles
 import app.katari.video.engine.mpv.proxy.LocalMediaFiles
 import app.katari.video.engine.mpv.session.DesktopMpvSession
 import app.katari.video.engine.mpv.system.mpvSystem
+import java.io.File
 
 /**
  * mpv on the desktop: the libmpv the app carries through JNA, an instance per player, drawing into Compose. The watched
  * player pauses when the sound's output goes away ([DesktopWatchedPlaybackHolds]).
  */
-internal class DesktopMpvPlatform : MpvPlatform {
+internal class DesktopMpvPlatform(override val shaderCache: File) : MpvPlatform {
     override val localMedia: LocalMediaFiles = DesktopLocalMediaFiles()
 
     override val pictureShaders: Boolean get() = mpvSystem.rendersOnGpu

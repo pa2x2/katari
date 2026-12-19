@@ -722,6 +722,7 @@ internal class MpvPlayer(
 
         override fun configure(client: MpvClient) {
             setWatchedPlayerOptions(client)
+            client.setOption("gpu-shader-cache-dir", platform.shaderCache.path)
             if (!hardwareDecoding) client.setOption("hwdec", "no")
             when (role) {
                 VideoPlayerRole.SeekPreview -> setSeekPreviewOptions(client)
