@@ -1,0 +1,45 @@
+README.md
+  s_1c06764b30cb91::t_c31be626a4358d 45
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/discovery/SourceMigrationCandidateDiscovery.kt
+  s_1c06764b30cb91::t_6d1e8e567f72e3 153
+app/extension-compatibility.json
+  s_1c06764b30cb91::t_b0d5204b7f5db2 7
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/interactor/SyncEntryWithSource.kt
+  s_1c06764b30cb91::t_ce0df5371654c8 8,91-120
+core/domain/src/commonMain/kotlin/tachiyomi/domain/source/model/EntrySourceDescription.kt
+  s_1c06764b30cb91::t_0f53a6eb8d08fa 18-19
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/EntryCatalogueFeature.kt
+  s_1c06764b30cb91::t_8a86eb55a1051b 8,42-49
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/EntryCatalogueFeeds.kt
+  s_1c06764b30cb91::t_d69d2e6e9924c9 1-31
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/EntryCatalogueSource.kt
+  s_1c06764b30cb91::t_e31d1ed718c53d 14,33
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/EntryCatalogueBindings.kt
+  s_1c06764b30cb91::t_10abc51f6058a3 13,30-31
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/host/EntryCatalogueProviderHost.kt
+  s_1c06764b30cb91::t_6ed8d845517468 15-17,62-65
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/host/SourceManagerEntryCatalogueProviderHost.kt
+  s_1c06764b30cb91::t_067a6a2dc7d6e0 19-22,65,127-141,160-164
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/catalogue/runtime/DefaultEntryCatalogueFeature.kt
+  s_1c06764b30cb91::t_8cba544b9bfdf7 6-8,28,30,33,40,192-231,242
+features/entry-interactions/src/commonTest/kotlin/app/katari/entry/interactions/catalogue/runtime/EntryCatalogueFeatureTest.kt
+  s_1c06764b30cb91::t_d50a5bc9630fb2 64
+gradle/build-logic/src/main/kotlin/app/katari/gradle/tasks/EntryInteractionBoundaryCheckTask.kt
+  s_1c06764b30cb91::t_3f6eec61dadb72 1110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "30d7db11b17aab875bc601e9827575949a4da92e",
+  "prompts": {},
+  "sessions": {
+    "s_1c06764b30cb91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a8d2f34-c160-46a8-a74b-62007f091c5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
