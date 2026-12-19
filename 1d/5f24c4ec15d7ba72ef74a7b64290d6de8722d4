@@ -1,0 +1,21 @@
+website/src/home/FeatureStage.astro
+  s_9aa94136ed47e8::t_79a8df41da1e0d 98
+website/src/home/chapters.ts
+  s_9aa94136ed47e8::t_abb3e7ec247fe9 14,19,35-36,113,116-118,137,143-150,159,172,179,181,199,205-213,241,243,251,259,267,279,281,297,311,318-327
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1d5f24c4ec15d7ba72ef74a7b64290d6de8722d4",
+  "prompts": {},
+  "sessions": {
+    "s_9aa94136ed47e8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0c10aec0-a8a8-4bfa-bf88-71a1d615870c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
