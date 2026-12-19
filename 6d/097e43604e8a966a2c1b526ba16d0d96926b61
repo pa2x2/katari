@@ -1,0 +1,24 @@
+website/src/developers/contents.ts
+  h_c1c6febaef16c3 114-121
+website/src/home/chapters.ts
+  h_c1c6febaef16c3 92
+website/src/pages/developers/upgrade/5.1.astro
+  h_c1c6febaef16c3 1-83
+website/src/pages/docs/first-steps.astro
+  h_c1c6febaef16c3 23-24,42,44
+website/src/pages/docs/merged-entries.astro
+  h_c1c6febaef16c3 60
+website/src/pages/docs/troubleshooting.astro
+  h_c1c6febaef16c3 46-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6d097e43604e8a966a2c1b526ba16d0d96926b61",
+  "prompts": {},
+  "humans": {
+    "h_c1c6febaef16c3": {
+      "author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
