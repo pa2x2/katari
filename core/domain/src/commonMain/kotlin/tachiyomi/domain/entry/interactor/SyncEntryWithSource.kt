@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.source.entry.ChapterListRest
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
 import eu.kanade.tachiyomi.source.entry.MergedEntrySource
 import eu.kanade.tachiyomi.source.entry.SEntry
+import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.chapter.model.NoChaptersException
@@ -85,6 +86,36 @@ class SyncEntryWithSource(
             updateLibraryTitles = updateLibraryTitles,
             firstFetchIsBackCatalogue = firstFetchIsBackCatalogue,
         )
+    }
+
+    /**
+     * Saves [chapters], a release a source's feed brought, with [entry] as the newest part of its list, removing
+     * nothing; the entry's next refresh finds them by URL. Chapters already stored stay as they are, so loading older
+     * releases never moves them. Returns the release's chapters as stored, in [chapters]' order.
+     */
+    suspend fun saveReleasedChapters(entry: Entry, chapters: List<SEntryChapter>): List<EntryChapter> {
+        if (chapters.isEmpty()) return emptyList()
+        val source = sourceManager.get(entry.source) ?: throw SourceNotInstalledException()
+        val stored = walkLocks.withLock(entry.id) {
+            val storedChapters = entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
+            val storedUrls = storedChapters.mapTo(hashSetOf(), EntryChapter::url)
+            val unstored = chapters.filter { it.url !in storedUrls }
+            if (unstored.isEmpty()) return@withLock storedChapters
+            // The saver may match a chapter to a stored one under its old URL, so the result is read back
+            val _ = chapterSaver.save(
+                entry = entry,
+                source = source,
+                existingChapters = storedChapters,
+                chapters = unstored,
+                groups = emptyList(),
+                placement = ChapterListPlacement.Newest,
+                removal = ChapterRemoval.None,
+                now = now(),
+            )
+            entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
+        }
+        val storedByUrl = stored.associateBy(EntryChapter::url)
+        return chapters.mapNotNull { storedByUrl[it.url] }
     }
 
     private suspend fun sync(

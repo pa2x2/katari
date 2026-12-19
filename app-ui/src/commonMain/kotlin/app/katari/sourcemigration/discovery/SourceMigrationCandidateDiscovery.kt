@@ -150,6 +150,7 @@ class SourceMigrationCandidateDiscovery internal constructor(
             EntryCatalogueUnavailableReason.SOURCE_MISSING -> SourceMigrationDiscoveryFailureReason.SOURCE_MISSING
             EntryCatalogueUnavailableReason.CATALOGUE_UNSUPPORTED,
             EntryCatalogueUnavailableReason.LATEST_UNSUPPORTED,
+            EntryCatalogueUnavailableReason.FEEDS_UNSUPPORTED,
             -> SourceMigrationDiscoveryFailureReason.CATALOGUE_UNSUPPORTED
         }
         return SourceMigrationSourceFailure(
