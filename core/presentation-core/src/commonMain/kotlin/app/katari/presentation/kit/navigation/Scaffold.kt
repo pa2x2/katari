@@ -244,8 +244,9 @@ private fun ScaffoldLayout(
 
             val topBarHeight = topBarPlaceables.fastMaxBy { it.height }?.height ?: 0
 
+            // Measured in the room it is centred in, so a side dock doesn't push its end past the window's edge
             val snackbarPlaceables = subcompose(ScaffoldLayoutContent.Snackbar, snackbar).fastMap {
-                it.measure(looseConstraints)
+                it.measure(looseConstraints.copy(maxWidth = insetLayoutWidth.coerceAtLeast(0)))
             }
 
             val snackbarHeight = snackbarPlaceables.fastMaxBy { it.height }?.height ?: 0
