@@ -17,19 +17,26 @@ import java.util.IdentityHashMap
  * new one's progress every 10 seconds from then on, [flush] saves it now, as the player pauses or is left, and
  * [release] lets it go; a player showing an error saves nothing. Saves from [flush] and [release] are settled: where
  * the person put the episode down. Saved progress carries the active playback time since the last save, measured by the clock
- * [track] registered for that player.
+ * [track] registered for that player, and the episode that player plays: the screen shows the next episode before its
+ * player replaces the one still playing the episode being left.
  */
 internal class VideoPlayerPlaybackController(
     private val scope: CoroutineScope,
-    private val onPersist: (positionMs: Long, durationMs: Long, activeDurationMs: Long, settled: Boolean) -> Unit,
+    private val onPersist: (
+        episodeId: Long,
+        positionMs: Long,
+        durationMs: Long,
+        activeDurationMs: Long,
+        settled: Boolean,
+    ) -> Unit,
 ) {
     var player by mutableStateOf<VideoPlayer?>(null)
         private set
     private var progressSaveJob: Job? = null
-    private val playbackClocks = IdentityHashMap<VideoPlayer, VideoActivePlaybackClock>()
+    private val trackedPlayers = IdentityHashMap<VideoPlayer, TrackedPlayer>()
 
-    fun track(player: VideoPlayer, clock: VideoActivePlaybackClock) {
-        playbackClocks[player] = clock
+    fun track(player: VideoPlayer, episodeId: Long, clock: VideoActivePlaybackClock) {
+        trackedPlayers[player] = TrackedPlayer(episodeId, clock)
     }
 
     /** Releases the previous episode's player without saving it: the episode change already flushed it. */
@@ -62,10 +69,12 @@ internal class VideoPlayerPlaybackController(
         // A player showing an error has nothing to add: what it played was saved within the last 10 seconds, and one
         // that failed to load knows no duration, so saving it would wipe the episode's.
         if (player.state.value.error != null) return
+        val tracked = trackedPlayers[player] ?: return
         onPersist(
+            tracked.episodeId,
             player.currentPositionMs,
             player.state.value.durationMs?.takeIf { it > 0L } ?: 0L,
-            playbackClocks[player]?.checkpoint() ?: 0L,
+            tracked.clock.checkpoint(),
             settled,
         )
     }
@@ -77,11 +86,13 @@ internal class VideoPlayerPlaybackController(
             flush()
         }
         player?.let { currentPlayer ->
-            playbackClocks.remove(currentPlayer)?.setActive(false)
+            trackedPlayers.remove(currentPlayer)?.clock?.setActive(false)
             currentPlayer.release()
         }
         player = null
     }
+
+    private class TrackedPlayer(val episodeId: Long, val clock: VideoActivePlaybackClock)
 
     private companion object {
         const val PROGRESS_SAVE_INTERVAL_MS = 10_000L

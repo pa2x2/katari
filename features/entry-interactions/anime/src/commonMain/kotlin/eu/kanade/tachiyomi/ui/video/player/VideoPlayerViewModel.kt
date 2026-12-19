@@ -826,9 +826,18 @@ internal class VideoPlayerViewModel(
         )
     }
 
-    /** [settled] when the player paused or is being left rather than saving as it plays. */
-    fun persistPlayback(positionMs: Long, durationMs: Long, activeDurationMs: Long = 0L, settled: Boolean = false) {
-        val current = mutableState.value as? State.Ready ?: return
+    /**
+     * [settled] when the player paused or is being left rather than saving as it plays. A save for another episode than
+     * the one shown comes from the player of the episode just left, and is dropped.
+     */
+    fun persistPlayback(
+        episodeId: Long,
+        positionMs: Long,
+        durationMs: Long,
+        activeDurationMs: Long = 0L,
+        settled: Boolean = false,
+    ) {
+        val current = (mutableState.value as? State.Ready)?.takeIf { it.chapterId == episodeId } ?: return
         sessionReport.active(activeDurationMs.coerceAtLeast(0L).milliseconds)
         val safePositionMs = positionMs.coerceAtLeast(0L)
         val safeDurationMs = durationMs.coerceAtLeast(0L)

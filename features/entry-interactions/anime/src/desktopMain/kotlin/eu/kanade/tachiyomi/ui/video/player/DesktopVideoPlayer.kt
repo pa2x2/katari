@@ -100,8 +100,9 @@ internal class DesktopVideoPlayer(
         }
         val scope = rememberCoroutineScope()
         val playback = remember(viewModel) {
-            VideoPlayerPlaybackController(scope) { positionMs, durationMs, activeDurationMs, settled ->
+            VideoPlayerPlaybackController(scope) { episodeId, positionMs, durationMs, activeDurationMs, settled ->
                 viewModel.persistPlayback(
+                    episodeId = episodeId,
                     positionMs = positionMs,
                     durationMs = durationMs,
                     activeDurationMs = activeDurationMs,

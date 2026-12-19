@@ -59,7 +59,7 @@ internal fun rememberWatchedPlayer(
                 requests = viewModel.streamRequests,
             ),
         )
-        host.playback.track(player, activePlaybackClock)
+        host.playback.track(player, current.chapterId, activePlaybackClock)
         WatchedPlayerEvents(
             player = player,
             activePlaybackClock = activePlaybackClock,

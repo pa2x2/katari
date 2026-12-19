@@ -77,8 +77,9 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
         )
     }
     private val playback by lazy {
-        VideoPlayerPlaybackController(lifecycleScope) { positionMs, durationMs, activeDurationMs, settled ->
+        VideoPlayerPlaybackController(lifecycleScope) { episodeId, positionMs, durationMs, activeDurationMs, settled ->
             viewModel.persistPlayback(
+                episodeId = episodeId,
                 positionMs = positionMs,
                 durationMs = durationMs,
                 activeDurationMs = activeDurationMs,
