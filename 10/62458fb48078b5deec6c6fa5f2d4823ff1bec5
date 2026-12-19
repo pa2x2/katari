@@ -1,0 +1,59 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/data/coil/EntryCoverFetcher.kt
+  s_68e67233f12ad5::t_f239fb802d02fb 3,296
+app/src/main/java/eu/kanade/tachiyomi/App.kt
+  s_68e67233f12ad5::t_a6b868c0cbfdcf 22,164
+app/src/main/java/eu/kanade/tachiyomi/data/saver/ImageSaver.kt
+  s_68e67233f12ad5::t_6e1bd2c1cd676a 12-13,36-37,64,68,85
+core/image/src/androidMain/kotlin/app/katari/core/image/draw/HardwareBitmapLimit.kt
+  s_68e67233f12ad5::t_415e8b7f27feb5 1,6-9,11
+core/image/src/commonMain/kotlin/app/katari/core/image/decode/ImageFiles.kt
+  s_68e67233f12ad5::t_fd083ed670ddbe 1,3-4,7-9,11-25,28-44,46
+core/image/src/commonMain/kotlin/app/katari/core/image/progressive/ProgressiveImageMetadata.kt
+  s_68e67233f12ad5::t_4fcfb515380fbe 3-10
+features/entry-interactions/manga/src/androidMain/kotlin/eu/kanade/tachiyomi/data/coil/DecodedImageConversion.android.kt
+  s_68e67233f12ad5::t_f9afbeee19168b 5,12
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/DownloadManager.kt
+  s_68e67233f12ad5::t_65959065a15d20 3
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/Downloader.kt
+  s_68e67233f12ad5::t_091366d61f9a1b 4-5,702
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/translation/pages/MangaDownloadedChapterPages.kt
+  s_68e67233f12ad5::t_b8bf8926a33dc8 4
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/loader/ArchivePageLoader.kt
+  s_68e67233f12ad5::t_4181b4da9c63ae 4
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/loader/DirectoryPageLoader.kt
+  s_68e67233f12ad5::t_21d6c9caf140fe 3
+features/entry-interactions/spi/src/androidMain/kotlin/app/katari/entry/interactions/reader/image/ReaderImageSaver.kt
+  s_68e67233f12ad5::t_8d0839a652fca9 12-13,32-33,56,60,76
+sources/entry-source-api/CHANGELOG.md
+  s_68e67233f12ad5::t_9210c95bf7592e 3-8
+sources/source-local/build.gradle.kts
+  s_ffb616ed217483::t_f4f5b5f1502699 27
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/LocalSource.kt
+  s_68e67233f12ad5::t_d6e077d0e24b66 7
+sources/source-local/src/commonMain/kotlin/tachiyomi/source/local/image/LocalCoverManager.kt
+  s_68e67233f12ad5::t_ff4c2ba2491130 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1062458fb48078b5deec6c6fa5f2d4823ff1bec5",
+  "prompts": {},
+  "sessions": {
+    "s_68e67233f12ad5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8eb5b24f-694b-4528-b6ae-461745095d20",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_ffb616ed217483": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bde9ddb0-9fbb-418b-bfdd-d58dd836c2e4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
