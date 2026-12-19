@@ -119,6 +119,14 @@ class ExampleShows : EntryHttpSource(), WebPageSource {
           <Member signature="suspend fun getMergedEntries(entry: SEntry): List<SEntry>" />
         </Members>
       </Member>
+      <Member signature="interface EntryFeedSource : UnifiedSource">
+        Feeds of the source's own, such as its new releases or the user's follows, which it pages through itself. See
+        <a href="/developers/feeds/">Feeds</a>.
+        <Members label="Implement">
+          <Member signature="suspend fun getFeeds(): List<EntryFeed>" />
+          <Member signature="suspend fun getFeedPage(request: EntryFeedPageRequest): EntryFeedPage" />
+        </Members>
+      </Member>
       <Member signature="interface DeferredStreamSource : UnifiedSource">
         Video links that take extra requests to find, looked up only for the stream about to play. See
         <a href="/developers/video/#deferred">Links found later</a>.

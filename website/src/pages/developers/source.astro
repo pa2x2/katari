@@ -177,6 +177,21 @@ class ExampleShows : EntryHttpSource(), MergedEntrySource {
         }
 `;
 
+const signIn = `
+override val client: OkHttpClient by lazy {
+    network.client.newBuilder()
+        .addInterceptor { chain ->
+            val response = chain.proceed(chain.request())
+            if (response.request.url.encodedPath == "/login") {
+                response.close()
+                throw SignInRequiredException("$baseUrl/login")
+            }
+            response
+        }
+        .build()
+}
+`;
+
 const json = `
 private val json: Json by injectLazy()
 
@@ -291,8 +306,9 @@ private suspend fun search(url: String): SearchResponse {
         next page as the user scrolls while <code>hasNextPage</code> is true. A page with no titles ends the list.
       </li>
       <li>
-        Feeds in <Path>Browse › Feeds</Path> also load pages by themselves: refreshing a chronological feed, such as Latest, keeps
-        loading until it reaches titles it already has, up to 10 pages. List Latest newest first and keep its pages stable.
+        Feeds on the <strong>Feeds</strong> tab also load pages by themselves: refreshing a chronological feed, such as Latest, keeps
+        loading until it reaches titles it already has, up to 10 pages. List Latest newest first and keep its pages stable. A site that
+        pages its own feeds can offer them as <a href="/developers/feeds/">Feeds</a> instead.
       </li>
       <li>
         Set <code>type</code> on every title: <code>MANGA</code>, <code>ANIME</code> or <code>BOOK</code>. It is <code>MANGA</code> unless
@@ -586,6 +602,21 @@ private suspend fun search(url: String): SearchResponse {
     </p>
     <p>For a site with an API, decode its JSON with the instance Katari provides:</p>
     <Snippet lang="kotlin" code={json} />
+  </Task>
+
+  <Task id="sign-in" title="Signing in">
+    <p>
+      When something needs the user signed in to the site, throw <code>SignInRequiredException(url)</code> from any of the source's
+      calls, with the address of the site's sign-in page. It is an <code>IOException</code>, so an interceptor of the source's client can
+      throw it for every request the site answers with its sign-in page:
+    </p>
+    <Snippet lang="kotlin" code={signIn} />
+    <p>
+      Wherever Katari shows the source's errors, in browsing and search, feeds, a title's page, the readers and the player, it then says
+      <strong>Sign in to</strong> the source and offers <strong>Sign in</strong>. That opens <code>url</code> in <strong>WebView</strong>,
+      whose cookies the source's client shares, and Katari tries again once the user comes back. A site that keeps its login in web
+      storage instead also needs <a href="/developers/capabilities/#list"><code>SiteStorageSource</code></a>.
+    </p>
   </Task>
 
   <Task id="services" title="Services">

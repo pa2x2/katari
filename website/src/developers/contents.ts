@@ -5,6 +5,7 @@ import description from "../guide/icons/description.svg";
 import editNote from "../guide/icons/edit_note.svg";
 import extension from "../guide/icons/extension.svg";
 import filterList from "../guide/icons/filter_list.svg";
+import newsmode from "../guide/icons/newsmode.svg";
 import publicIcon from "../guide/icons/public.svg";
 import subtitles from "../guide/icons/subtitles.svg";
 import tune from "../guide/icons/tune.svg";
@@ -58,6 +59,13 @@ export const developers: Manual = {
           summary: "Search controls, saved presets, dates and options from the site.",
           icon: filterList,
           related: ["developers/source/", "developers/capabilities/"],
+        },
+        {
+          slug: "feeds",
+          title: "Feeds",
+          summary: "Feeds a source pages itself: new releases, follows and feeds with filters.",
+          icon: newsmode,
+          related: ["developers/filters/", "developers/source/", "developers/capabilities/"],
         },
         {
           slug: "media",

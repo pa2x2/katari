@@ -1,0 +1,168 @@
+---
+import Callout from "../../guide/Callout.astro";
+import GuidePage from "../../guide/GuidePage.astro";
+import Member from "../../developers/reference/Member.astro";
+import Members from "../../developers/reference/Members.astro";
+import Snippet from "../../guide/Snippet.astro";
+import Task from "../../guide/Task.astro";
+
+const feeds = `
+class ExampleComics : EntryImageHttpSource(), EntryFeedSource {
+    override suspend fun getFeeds() = listOf(
+        EntryFeed("releases", "New chapters"),
+        EntryFeed("genre", "By genre", EntryFilterList(GenreFilter())),
+        EntryFeed("following", "Following"),
+    )
+}
+`;
+
+const pages = `
+override suspend fun getFeedPage(request: EntryFeedPageRequest): EntryFeedPage {
+    val url = "$baseUrl/api/feeds/\${request.feedId}".toHttpUrl().newBuilder()
+        .apply { request.filters.applyTo(this) }
+    val cursor = request.anchor?.cursor
+    when (request.direction) {
+        EntryFeedDirection.NEWEST -> Unit
+        // The site lists what came after the anchor oldest first
+        EntryFeedDirection.NEWER -> url.addQueryParameter("after", cursor)
+        EntryFeedDirection.OLDER -> url.addQueryParameter("before", cursor)
+    }
+    val response = client.newCall(GET(url.build(), headers)).await()
+    if (response.code == 410) throw EntryFeedAnchorLostException()
+    if (response.code == 401) throw SignInRequiredException("$baseUrl/login")
+    val page = json.decodeFromString<ReleasePage>(response.body.string())
+    val releases = when (request.direction) {
+        EntryFeedDirection.NEWER -> page.releases.reversed()
+        else -> page.releases
+    }
+    return EntryFeedPage(releases.map { it.toItem() }, hasMore = page.hasMore)
+}
+
+private fun Release.toItem() = EntryFeedItem(
+    key = id,
+    cursor = id,
+    entry = SEntry.create().apply {
+        setUrlWithoutDomain(comic.url)
+        title = comic.title
+        thumbnailUrl = comic.cover
+    },
+    chapters = listOf(
+        SEntryChapter.create().apply {
+            setUrlWithoutDomain(chapter.url)
+            name = chapter.name
+        },
+    ),
+    publishedAt = publishedAt,
+)
+`;
+---
+
+<GuidePage
+  manual="developers"
+  slug="feeds"
+  lead="A source can offer feeds of its own, such as the site's new releases or the user's follows, and page through them itself, so Katari keeps its place in them however far the user scrolls."
+>
+  <Task id="what" title="What users see">
+    <p>
+      Without feeds of its own, a source's feeds on the <strong>Feeds</strong> tab are made from its <strong>Popular</strong> and
+      <strong>Latest</strong> lists or a saved filter, and Katari loads numbered pages until they meet what it already has. A source that
+      implements <code>EntryFeedSource</code> lists its own feeds instead:
+    </p>
+    <ul>
+      <li>
+        <strong>Add feed</strong> lists them first under the source, as <strong>Offered by</strong> the source, before the feeds made from
+        its catalog. A feed already made from the catalog says once that the source <strong>has feeds of its own</strong>.
+      </li>
+      <li>
+        A feed with filters is added at once with their defaults. <strong>Edit filters</strong> narrows it later, and the feed starts over
+        with the new values.
+      </li>
+      <li>
+        An item with chapters is a release: it shows the chapter, or a range such as <strong>Chapters 22–24</strong>, with how long ago it
+        came out on the cover. Opening it reads the release's oldest unread chapter; press and hold it for <strong>Open series</strong>.
+      </li>
+      <li>
+        A feed the source stops listing stays where the user put it, marked as no longer offered, with <strong>Remove</strong>. Its items
+        still open.
+      </li>
+    </ul>
+  </Task>
+
+  <Task id="feeds" title="List the feeds">
+    <Snippet lang="kotlin" code={feeds} />
+    <Members>
+      <Member signature="suspend fun getFeeds(): List<EntryFeed>">
+        The feeds in the order <strong>Add feed</strong> lists them. Katari calls it whenever it lists or checks the source's feeds, so the
+        list may change from one call to the next.
+      </Member>
+      <Member signature="class EntryFeed(id: String, name: String, filters: EntryFilterList = EntryFilterList())">
+        Katari saves the feeds users add by <code>id</code>, so keep it for as long as you offer the feed. <code>name</code> is shown as
+        the feed's name. <code>filters</code> are declared as in <a href="/developers/filters/">Filters</a> and set to the feed's defaults;
+        leave them empty for a feed that can't be narrowed. Build a new list on every call: Katari applies each user's values to a fresh
+        one for every request.
+      </Member>
+    </Members>
+    <p>
+      List a feed that needs the user's account even while they are signed out, and throw <code>SignInRequiredException</code> from
+      <code>getFeedPage</code>, as <a href="/developers/source/#sign-in">Signing in</a> describes. Katari then asks them to sign in
+      instead of marking the feed as no longer offered.
+    </p>
+  </Task>
+
+  <Task id="pages" title="Page through a feed">
+    <p>
+      Katari keeps a feed's items as one unbroken timeline. It asks for the newest page once, then only for the items directly newer or
+      older than one it holds: refreshing asks for newer items until there are none, and scrolling down asks for older ones.
+    </p>
+    <Snippet lang="kotlin" code={pages} />
+    <p>
+      Here <code>ReleasePage</code> and <code>Release</code> stand for the site's JSON, read with Katari's <code>json</code> as in
+      <a href="/developers/source/#network">Requests</a>, and <code>applyTo</code> for the source's own reading of the filters.
+    </p>
+    <Members>
+      <Member signature="suspend fun getFeedPage(request: EntryFeedPageRequest): EntryFeedPage">
+        <code>request</code> holds the <code>feedId</code>, its <code>filters</code> with the user's values, the
+        <code>direction</code>, and the <code>anchor</code> to continue from.
+      </Member>
+      <Member signature="enum class EntryFeedDirection">
+        <code>NEWEST</code> is the newest items, as the feed opens, and has no anchor. <code>OLDER</code> is the items directly older than
+        the anchor. <code>NEWER</code> is the items directly newer than it: the oldest of those Katari doesn't have, not the newest page,
+        or the timeline would have a hole.
+      </Member>
+      <Member signature="class EntryFeedAnchor(key: String, cursor: String)">
+        An item the source returned in this feed. It may be any item, however long ago, also after a restart or from another device that
+        <a href="/docs/sync/">syncs</a> the feed.
+      </Member>
+      <Member signature="class EntryFeedPage(items: List<EntryFeedItem>, hasMore: Boolean)">
+        Newest item first, whichever direction was asked. <code>hasMore</code> says whether more items lie in that direction; after
+        <code>NEWER</code>, false means Katari has caught up. A page may be empty only when <code>hasMore</code> is false.
+      </Member>
+      <Member signature="class EntryFeedItem(key: String, cursor: String, entry: SEntry, chapters: List<SEntryChapter> = emptyList(), publishedAt: Long? = null)">
+        <Members label="Properties">
+          <Member signature="val key: String">
+            The item's identity in the feed. Katari treats two items with the same key as one, so a feed that lists a title again later as
+            news gives that item a new key.
+          </Member>
+          <Member signature="val cursor: String">
+            Whatever the source needs to continue from the item, such as the site's id for it, a time or a page token. Katari stores it
+            and hands it back unread. Both <code>key</code> and <code>cursor</code> hold at most 1,024 characters.
+          </Member>
+          <Member signature="val chapters: List<SEntryChapter>">
+            The chapters a release is about, newest first; empty when the item is the title itself. Katari saves them with the title and
+            matches them by <code>url</code> when the title's chapters are fetched.
+          </Member>
+          <Member signature="val publishedAt: Long?">
+            When the item appeared on the site, in Unix epoch milliseconds. Without it, a release shows its newest chapter's
+            <code>dateUpload</code>. The order of the items is always the page's.
+          </Member>
+        </Members>
+      </Member>
+    </Members>
+    <Callout label="Items the site took down" tone="warning">
+      <p>
+        Throw <code>EntryFeedAnchorLostException</code> when the site no longer has the anchor's item. Katari asks again from the next
+        item it holds, up to five of them. Past those, refreshing starts the feed over from its newest items, and scrolling down ends.
+      </p>
+    </Callout>
+  </Task>
+</GuidePage>
