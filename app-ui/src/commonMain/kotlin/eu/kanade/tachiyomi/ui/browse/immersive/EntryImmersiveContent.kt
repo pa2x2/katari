@@ -54,6 +54,7 @@ import app.katari.presentation.kit.window.stableNavigationBars
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -314,7 +315,7 @@ private fun EntryImmersivePage(
     val noChapters = (itemState as? EntryImmersiveViewModel.ItemState.Unavailable)?.reason ==
         EntryImmersiveUnavailableReason.NoReadingChild
     val nextTitleSkip = nextTitleSkip(onNextTitle)
-    val errorMessage = rememberSourceErrorMessage()
+    val errors = rememberSourceErrorPresentation(entry?.source, onSignedIn = onRetry)
     val density = LocalDensity.current
     // Where the title and actions sit beside the media, the media's own controls keep clear of the navigation bar
     // instead: a drag along the window's bottom edge is the system's gesture
@@ -383,9 +384,10 @@ private fun EntryImmersivePage(
                     )
                     is EntryImmersiveRendererResult.Failed -> ReaderMediaLoadOverlay(
                         state = ReaderMediaLoadState.Failed(
-                            errorMessage(renderer.error),
+                            errors.message(renderer.error),
                         ),
                         onRetry = onRetry,
+                        onSignIn = errors.signIn(renderer.error),
                         skip = nextTitleSkip,
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -393,9 +395,10 @@ private fun EntryImmersivePage(
             }
             is EntryImmersiveViewModel.ItemState.Error -> ReaderMediaLoadOverlay(
                 state = ReaderMediaLoadState.Failed(
-                    errorMessage(itemState.throwable),
+                    errors.message(itemState.throwable),
                 ),
                 onRetry = onRetry,
+                onSignIn = errors.signIn(itemState.throwable),
                 skip = nextTitleSkip,
                 modifier = Modifier.fillMaxSize(),
             )
@@ -457,13 +460,6 @@ private fun EntryImmersivePage(
             )
         }
     }
-}
-
-@Composable
-private fun rememberSourceErrorMessage(): (Throwable) -> String {
-    val context = currentPlatformContext()
-    val errorMessages = LocalAppUiGraph.current.sourceErrorMessages
-    return remember(context, errorMessages) { { error -> errorMessages.message(context, error) } }
 }
 
 private const val LOAD_MORE_PAGE_THRESHOLD = 3

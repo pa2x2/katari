@@ -163,6 +163,18 @@ class FeedViewModel<T : Any> internal constructor(
         launchLoad { val _ = pages.fillGap(editor, gap, pagesLoaded = 0) }
     }
 
+    /** Loads again every part of the feed whose load failed, as once the person has signed in to the source. */
+    fun retryFailed() {
+        val failed = state.value
+        launchLoad {
+            if (failed.error != null) refreshInternal(reportsNothingNew = false)
+            failed.gapError?.gap?.takeIf { it in state.value.gaps }?.let { gap ->
+                val _ = pages.fillGap(editor, gap, pagesLoaded = 0)
+            }
+            if (failed.appendError != null && state.value.nextPageKey != null) pages.append(editor)
+        }
+    }
+
     fun saveAnchor(itemRef: FeedItemRef?, scrollOffset: Int) {
         val anchor = SourceFeedAnchor.fromItem(itemRef, scrollOffset)
 

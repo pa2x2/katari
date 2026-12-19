@@ -135,6 +135,7 @@ data class MigrateSourceSearchScreen(
             }
             CatalogContent(
                 catalogList = catalogList,
+                sourceId = sourceId,
                 sizing = sizing,
                 displayMode = layout.displayMode,
                 sourceItemOrientation = viewModel.sourceItemOrientation,

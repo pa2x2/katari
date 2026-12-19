@@ -316,8 +316,17 @@ class EntryScreen(
             }
         }
 
+        var signingIn by rememberSaveable(successState.entry.id) { mutableStateOf(false) }
+        // The sign-in page covers this screen, which leaves composition until the person comes back to it
+        LaunchedEffect(Unit) {
+            if (signingIn) {
+                signingIn = false
+                viewModel.sourceRefresh.fetchAll()
+            }
+        }
         LaunchedEffect(viewModel.sourceRefresh) {
             viewModel.sourceRefresh.webViewOpenings.collect {
+                if (it.signsIn) signingIn = true
                 openEntryInWebView(navigator, webViewDestination, it.entry, it.webView)
             }
         }

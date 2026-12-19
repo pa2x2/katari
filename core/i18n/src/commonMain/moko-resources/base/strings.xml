@@ -2581,8 +2581,8 @@
     <string name="subtitle_search_service_failing">%1$s isn\'t working right now</string>
     <string name="subtitle_search_service_failing_summary">Retry later</string>
     <string name="subtitle_search_unreachable">Couldn\'t search for subtitles</string>
-    <!-- Takes a service's name, such as OpenSubtitles -->
-    <string name="subtitle_search_sign_in_title">Sign in to %1$s</string>
+    <!-- Takes the name of a service, such as OpenSubtitles, or of a source -->
+    <string name="sign_in_to">Sign in to %1$s</string>
     <string name="subtitle_search_create_account">Create a free account</string>
     <string name="subtitle_search_wrong_credentials">Wrong username or password</string>
     <string name="subtitle_search_too_many_attempts">Too many sign-in attempts. Try again later.</string>

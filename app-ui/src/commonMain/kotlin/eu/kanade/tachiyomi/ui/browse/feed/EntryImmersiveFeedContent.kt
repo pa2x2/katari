@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -71,17 +72,19 @@ internal fun EntryImmersiveFeedContent(
     val timelineState by timelineModel.state.collectAsState()
     val coroutineScope = rememberCoroutineScope()
     val retryLabel = stringResource(MR.strings.action_retry)
-    val feedErrorMessage = rememberFeedErrorMessage()
+    val signInLabel = stringResource(MR.strings.action_sign_in)
+    val errors = rememberFeedErrorPresentation(activeSource.id, onSignedIn = timelineModel::retryFailed)
 
     LaunchedEffect(timelineState.error) {
         val error = timelineState.error ?: return@LaunchedEffect
         if (timelineState.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
+        val signIn = errors.signIn(error)
         val result = snackbarHostState.showSnackbar(
-            message = feedErrorMessage(error),
-            actionLabel = retryLabel,
+            message = errors.message(error),
+            actionLabel = if (signIn != null) signInLabel else retryLabel,
             duration = SnackbarDuration.Indefinite,
         )
-        if (result == SnackbarResult.ActionPerformed) timelineModel.refresh()
+        if (result == SnackbarResult.ActionPerformed) signIn?.invoke() ?: timelineModel.refresh()
     }
 
     if (!timelineState.stateLoaded ||
@@ -97,8 +100,13 @@ internal fun EntryImmersiveFeedContent(
         val failure = timelineState.error
         if (failure != null) {
             ProblemContent(
-                message = feedErrorMessage(failure),
-                actions = listOf(ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon)),
+                message = errors.message(failure),
+                actions = listOfNotNull(
+                    errors.signIn(failure)?.let {
+                        ProblemAction(signInLabel, it, MaterialSymbols.Rounded.AccountCircle)
+                    },
+                    ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon),
+                ),
                 modifier = modifier,
             )
         } else {
@@ -160,7 +168,7 @@ internal fun EntryImmersiveFeedContent(
                     FeedEndPage(
                         state = timelineState,
                         feedName = feedLabel.line,
-                        errorMessage = feedErrorMessage,
+                        errors = errors,
                         onRetry = timelineModel::loadMore,
                         onWebViewClick = onWebViewClick,
                         onMoveToTop = { coroutineScope.launch { pagerState.animateScrollToPage(0) } },
@@ -178,7 +186,7 @@ internal fun EntryImmersiveFeedContent(
                             contentAlignment = Alignment.Center,
                         ) {
                             FeedGapRow(
-                                status = timelineState.gapStatus(row.gap, feedErrorMessage),
+                                status = timelineState.gapStatus(row.gap, errors),
                                 onLoad = { timelineModel.loadGap(row.gap) },
                             )
                         }
