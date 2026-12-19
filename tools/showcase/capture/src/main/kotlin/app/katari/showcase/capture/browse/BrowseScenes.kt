@@ -43,18 +43,6 @@ class BrowseScenes {
         capture("global-search")
     }
 
-    @Test
-    fun feed() {
-        openProfile("Personal")
-        openTab(HomeTab.Browse)
-        tap(By.text("Feeds"))
-        tap(By.text("Add feed"))
-        tap(By.text("Project Gutenberg"))
-        tap(By.text("Popular"))
-        find(By.text("Treasure Island"))
-        capture("feed")
-    }
-
     /** The showcase extension supplies every kind of title, which its row shows. */
     @Test
     fun extensions() {

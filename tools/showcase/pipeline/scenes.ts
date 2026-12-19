@@ -44,7 +44,9 @@ export const SCENE_GROUPS: Record<string, SceneGroup> = {
   "library-and-statistics": {
     scenes: phone("library.LibraryScenes", "library.EntryScenes", "statistics.StatisticsScenes"),
   },
-  "browse-and-backup": { scenes: phone("browse.BrowseScenes", "settings.BackupScenes", "settings.BringOverScenes") },
+  "browse-and-backup": {
+    scenes: phone("browse.BrowseScenes", "feeds.FeedScenes", "settings.BackupScenes", "settings.BringOverScenes"),
+  },
   readers: { scenes: phone("reader.BookScenes", "reader.ComicScenes", "reader.PlayerScenes") },
   // Its setup picks upscaling for the whole profile, which the readers' stills show as off.
   enhancement: { scenes: phone("enhancement.ImageEnhancementScenes", "enhancement.VideoEnhancementScenes") },
