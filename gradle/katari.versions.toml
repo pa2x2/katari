@@ -7,7 +7,7 @@ android-sdk-target = "37"
 android-ndk = "30.0.16248370"
 # The SDK's CMake package, which carries Ninja. Used in
 # [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnBuildTools.kt].
-android-cmake = "4.1.2"
+android-cmake = "4.4.5"
 java = "17"
 # The JetBrains Runtime with JCEF (the jbr_jcef archives of https://github.com/JetBrains/JetBrainsRuntime/releases) that
 # :desktop:run and the extension harness run on, with the SHA-512 sum JetBrains publishes beside each archive. Its JCEF
