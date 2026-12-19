@@ -22,9 +22,11 @@ internal class DefaultVideoEnhancementFeature(
     private val directory: () -> File,
     private val ioDispatcher: CoroutineDispatcher,
 ) : VideoEnhancementFeature {
-    override suspend fun shaderFiles(preset: String, after: List<String>): List<String> = withContext(ioDispatcher) {
-        (presetFiles(preset) + after.map { written(it, copy = 1) }).map { it.path }
+    override suspend fun shaderFiles(preset: String): List<String> = withContext(ioDispatcher) {
+        presetFiles(preset).map { it.path }
     }
+
+    override suspend fun shaderFile(text: String): String = withContext(ioDispatcher) { written(text, copy = 1).path }
 
     private suspend fun presetFiles(preset: String): List<File> {
         val id = preset.takeIf(String::isNotEmpty)?.let { runCatching { EnhancementPresetId(it) }.getOrNull() }

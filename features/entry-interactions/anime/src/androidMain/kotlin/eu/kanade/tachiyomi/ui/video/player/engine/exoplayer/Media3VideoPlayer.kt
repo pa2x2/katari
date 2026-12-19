@@ -5,6 +5,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.text.CueGroup
+import app.katari.video.engine.spi.player.PictureShader
 import app.katari.video.engine.spi.player.SubtitleCue
 import app.katari.video.engine.spi.player.SurfaceViewOutput
 import app.katari.video.engine.spi.player.TextureViewOutput
@@ -217,7 +218,7 @@ internal class Media3VideoPlayer(
     override fun stepFrame(forward: Boolean) = Unit
 
     // Nor user shaders: Media3's video effects can't take mpv's shader files.
-    override fun setPictureShaders(files: List<String>) = Unit
+    override fun setPictureShaders(shaders: List<PictureShader>) = Unit
 
     private inline fun command(block: Player.() -> Unit) {
         player.block()

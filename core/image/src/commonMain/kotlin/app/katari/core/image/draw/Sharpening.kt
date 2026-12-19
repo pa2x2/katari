@@ -19,33 +19,11 @@ fun sharpens(strength: Float): Boolean = strength > 0f && runtimeShadersSupporte
 
 /**
  * The same sharpening as [sharpeningEffect] as a video player's user shader, run on the picture at the size it is
- * shown, or null where [strength] does nothing. The player's shaders take no parameters, so [strength] is written into
- * the shader's text.
+ * shown, or null where [strength] does nothing. Its text is the same at every strength.
  */
-fun sharpeningVideoShader(strength: Float): String? {
+fun sharpeningVideoShader(strength: Float): VideoShader? {
     if (strength <= 0f) return null
-    return fsrShader(
-        "RCAS",
-        """
-        //!HOOK OUTPUT
-        //!BIND HOOKED
-        //!DESC FSR 1 RCAS
-
-        const float strength = ${rcasStrength(strength)};
-        """.trimIndent(),
-        glsl(RCAS_BODY),
-        """
-        vec4 hook() {
-            return rcas(
-                HOOKED_texOff(vec2(0, -1)),
-                HOOKED_texOff(vec2(-1, 0)),
-                HOOKED_tex(HOOKED_pos),
-                HOOKED_texOff(vec2(1, 0)),
-                HOOKED_texOff(vec2(0, 1))
-            );
-        }
-        """.trimIndent(),
-    )
+    return VideoShader(RCAS_VIDEO_SHADER, mapOf("strength" to rcasStrength(strength)))
 }
 
 private fun rcasStrength(strength: Float) = strength.coerceAtMost(1f) * STRONGEST_OVER_RCAS
@@ -71,6 +49,31 @@ private val RCAS_BODY = """
         return float4(clamp(mix(e.rgb, c, strength), 0.0, e.a), e.a);
     }
 """.trimIndent()
+
+private val RCAS_VIDEO_SHADER = fsrShader(
+    "RCAS",
+    """
+    //!PARAM strength
+    //!TYPE float
+    0.0
+
+    //!HOOK OUTPUT
+    //!BIND HOOKED
+    //!DESC FSR 1 RCAS
+    """.trimIndent(),
+    glsl(RCAS_BODY),
+    """
+    vec4 hook() {
+        return rcas(
+            HOOKED_texOff(vec2(0, -1)),
+            HOOKED_texOff(vec2(-1, 0)),
+            HOOKED_tex(HOOKED_pos),
+            HOOKED_texOff(vec2(1, 0)),
+            HOOKED_texOff(vec2(0, 1))
+        );
+    }
+    """.trimIndent(),
+)
 
 private val RCAS_SOURCE = fsrShader(
     "RCAS",
