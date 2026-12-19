@@ -95,7 +95,7 @@ const steps: Step[] = features.flatMap(({ chapter, feature }, text) =>
   const show = (index: number) => {
     shown = index;
     const text = Number(steps[index].dataset.text);
-    const highlight = Number(steps[index].dataset.highlight ?? -1);
+    const highlight = Number(steps[index].dataset.highlight);
     texts.forEach((slot, other) => slot.classList.toggle("current", other === text));
     texts[text].querySelectorAll("[data-highlights] li").forEach((item, other) => item.classList.toggle("lit", other === highlight));
     shots.forEach((slot, other) => slot.classList.toggle("current", other === index));
