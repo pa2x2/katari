@@ -1,0 +1,165 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/CatalogEntryActionsMenu.kt
+  s_1c06764b30cb91::t_a2357eeaebbf15 14-15,25,42
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/EntryGridItems.kt
+  s_1c06764b30cb91::t_76fe5385ed71d5 36,47,90,125,140,144-147,169,230-232,266-277
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/EntryListItem.kt
+  s_1c06764b30cb91::t_136a77c07bfdd8 20-22,32,73-75
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/longpress/BrowseLongPressActionTitle.kt
+  s_1c06764b30cb91::t_faee95fedc60b6 12
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/browse/longpress/LongPressActionRows.kt
+  s_1c06764b30cb91::t_ff17a5178580e9 49-50,71-72
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogImmersiveContent.kt
+  s_1c06764b30cb91::t_d98814e99c8e10 23,93
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogViewModel.kt
+  s_1c06764b30cb91::t_d1bc0faaef01cb 594,597,615,627,1102,1109,1116
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/CatalogFeedItems.kt
+  s_1c06764b30cb91::t_5cbf730b2ce3e4 4,13,28-31,51-53,55,87,90,94,122,125,129,183-193
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/EntryImmersiveFeedContent.kt
+  s_1c06764b30cb91::t_7d460f8b1e0aea 42,135,246,248,251,253-255,263
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedRelease.kt
+  s_1c06764b30cb91::t_e9be3144572a89 1-55
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/FeedsTab.kt
+  s_1c06764b30cb91::t_07e40d209a9fff 34,92,395,402-413,640,642,649,652-661
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveContent.kt
+  s_1c06764b30cb91::t_d93ccdcd260b8d 74,163-165,192-194,198-199,261
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveViewModel.kt
+  s_1c06764b30cb91::t_345a29a5e5ae50 50-52,67,120-121,134-135,148,172,217-227,231,239
+core/common/src/commonMain/kotlin/app/katari/core/common/CustomPreferences.kt
+  s_1c06764b30cb91::t_88f4e5e8a88103 98-100,105,126-131
+core/common/src/commonTest/kotlin/app/katari/core/common/CustomPreferencesTest.kt
+  s_1c06764b30cb91::t_e9b88ab4cfea4a 12,18-27,33
+core/i18n/src/commonMain/moko-resources/ar/strings.xml
+  s_1c06764b30cb91::t_680dbcff749781 247
+core/i18n/src/commonMain/moko-resources/as/strings.xml
+  s_1c06764b30cb91::t_d09360cf265a9e 519
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_1c06764b30cb91::t_2bc48d6eb93401 2188,2686,3051,3053,3055
+core/i18n/src/commonMain/moko-resources/be/strings.xml
+  s_1c06764b30cb91::t_ed4f947e772a91 553
+core/i18n/src/commonMain/moko-resources/bg/strings.xml
+  s_1c06764b30cb91::t_e26cd027b44304 210
+core/i18n/src/commonMain/moko-resources/bn/strings.xml
+  s_1c06764b30cb91::t_7ec739f1ef8983 279
+core/i18n/src/commonMain/moko-resources/ca/strings.xml
+  s_1c06764b30cb91::t_7946c0d1440566 232
+core/i18n/src/commonMain/moko-resources/cs/strings.xml
+  s_1c06764b30cb91::t_cd2c10cd0ee499 289
+core/i18n/src/commonMain/moko-resources/cv/strings.xml
+  s_1c06764b30cb91::t_882703e35d3768 203
+core/i18n/src/commonMain/moko-resources/de/strings.xml
+  s_1c06764b30cb91::t_a025a11ce1ea23 244
+core/i18n/src/commonMain/moko-resources/el/strings.xml
+  s_1c06764b30cb91::t_69e493562724a3 211
+core/i18n/src/commonMain/moko-resources/eo/strings.xml
+  s_1c06764b30cb91::t_fd032b17bbb7f4 176
+core/i18n/src/commonMain/moko-resources/es/strings.xml
+  s_1c06764b30cb91::t_1f326534a48f36 224
+core/i18n/src/commonMain/moko-resources/eu/strings.xml
+  s_1c06764b30cb91::t_4b43f5e844fb43 235
+core/i18n/src/commonMain/moko-resources/fa/strings.xml
+  s_1c06764b30cb91::t_f726ef30b74891 5
+core/i18n/src/commonMain/moko-resources/fi/strings.xml
+  s_1c06764b30cb91::t_1e710a1d416ecb 220
+core/i18n/src/commonMain/moko-resources/fil/strings.xml
+  s_1c06764b30cb91::t_7a13dd3335d24a 210
+core/i18n/src/commonMain/moko-resources/fr/strings.xml
+  s_1c06764b30cb91::t_a08bf5ec1a8e3e 224
+core/i18n/src/commonMain/moko-resources/gl/strings.xml
+  s_1c06764b30cb91::t_6e21bf275311b1 470
+core/i18n/src/commonMain/moko-resources/he/strings.xml
+  s_1c06764b30cb91::t_181352ecf91720 12
+core/i18n/src/commonMain/moko-resources/hi/strings.xml
+  s_1c06764b30cb91::t_5b73453b790e14 224
+core/i18n/src/commonMain/moko-resources/hr/strings.xml
+  s_1c06764b30cb91::t_1236eec2a8892b 179
+core/i18n/src/commonMain/moko-resources/hu/strings.xml
+  s_1c06764b30cb91::t_160710a0554f03 192
+core/i18n/src/commonMain/moko-resources/in/strings.xml
+  s_1c06764b30cb91::t_f697d4ab1229b2 228
+core/i18n/src/commonMain/moko-resources/it/strings.xml
+  s_1c06764b30cb91::t_3c41364789e12e 225
+core/i18n/src/commonMain/moko-resources/ja/strings.xml
+  s_1c06764b30cb91::t_6a3d9e752303a0 264
+core/i18n/src/commonMain/moko-resources/kk/strings.xml
+  s_1c06764b30cb91::t_2b1392bfd932a0 402
+core/i18n/src/commonMain/moko-resources/ko/strings.xml
+  s_1c06764b30cb91::t_4f34c5444a87ff 427
+core/i18n/src/commonMain/moko-resources/lt/strings.xml
+  s_1c06764b30cb91::t_dcd5129321ff06 285
+core/i18n/src/commonMain/moko-resources/lv/strings.xml
+  s_1c06764b30cb91::t_2112fff811680b 397
+core/i18n/src/commonMain/moko-resources/ms/strings.xml
+  s_1c06764b30cb91::t_f9ca0ac8d99f3e 224
+core/i18n/src/commonMain/moko-resources/nb-rNO/strings.xml
+  s_1c06764b30cb91::t_c048e086480f35 295
+core/i18n/src/commonMain/moko-resources/ne/strings.xml
+  s_1c06764b30cb91::t_293a8d261a55be 272
+core/i18n/src/commonMain/moko-resources/nl/strings.xml
+  s_1c06764b30cb91::t_0643165b807d60 235
+core/i18n/src/commonMain/moko-resources/pl/strings.xml
+  s_1c06764b30cb91::t_f82385ae031dd1 255
+core/i18n/src/commonMain/moko-resources/pt-rBR/strings.xml
+  s_1c06764b30cb91::t_46fd26e78af4d0 232
+core/i18n/src/commonMain/moko-resources/pt/strings.xml
+  s_1c06764b30cb91::t_cb83f3d18417f6 224
+core/i18n/src/commonMain/moko-resources/ro/strings.xml
+  s_1c06764b30cb91::t_6d4ffc635a8af4 224
+core/i18n/src/commonMain/moko-resources/ru/strings.xml
+  s_1c06764b30cb91::t_4475a03ad8d85b 230
+core/i18n/src/commonMain/moko-resources/sa/strings.xml
+  s_1c06764b30cb91::t_eb588816b2d07b 350
+core/i18n/src/commonMain/moko-resources/sc/strings.xml
+  s_1c06764b30cb91::t_8814883cc22ed0 224
+core/i18n/src/commonMain/moko-resources/sk/strings.xml
+  s_1c06764b30cb91::t_ef093fa5b80e8e 223
+core/i18n/src/commonMain/moko-resources/sq/strings.xml
+  s_1c06764b30cb91::t_45fd975284649c 359
+core/i18n/src/commonMain/moko-resources/sr/strings.xml
+  s_1c06764b30cb91::t_64fd80411d4a39 200
+core/i18n/src/commonMain/moko-resources/sv/strings.xml
+  s_1c06764b30cb91::t_b05b44841b1085 224
+core/i18n/src/commonMain/moko-resources/ta/strings.xml
+  s_1c06764b30cb91::t_c777b748d53e6d 533
+core/i18n/src/commonMain/moko-resources/th/strings.xml
+  s_1c06764b30cb91::t_68696dd9d6f012 336
+core/i18n/src/commonMain/moko-resources/tr/strings.xml
+  s_1c06764b30cb91::t_9c0ecbb9a65295 224
+core/i18n/src/commonMain/moko-resources/uk/strings.xml
+  s_1c06764b30cb91::t_6af5b69b9e947b 224
+core/i18n/src/commonMain/moko-resources/vi/strings.xml
+  s_1c06764b30cb91::t_9738a53beb147a 277
+core/i18n/src/commonMain/moko-resources/zh-rCN/strings.xml
+  s_1c06764b30cb91::t_f7c11687ca0076 233
+core/i18n/src/commonMain/moko-resources/zh-rTW/strings.xml
+  s_1c06764b30cb91::t_99299231d117b0 281
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/presentation/AnimeEntryTypePresentationProvider.kt
+  s_1c06764b30cb91::t_e860e80d849ac8 69
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/media/EntryImmersiveModels.kt
+  s_1c06764b30cb91::t_b44343ba788625 100-101
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/presentation/EntryTypePresentationFeature.kt
+  s_1c06764b30cb91::t_27d46ba84aa11e 12,91-94,109-115,195
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_1c06764b30cb91::t_4d306f90f19bb0 69
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/presentation/MangaEntryTypePresentationProvider.kt
+  s_1c06764b30cb91::t_9f050cc2432b40 70
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/library/EntryLibraryUpdateNotificationText.kt
+  s_1c06764b30cb91::t_1c306f94cb7d81 11
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/media/DefaultEntryImmersiveFeature.kt
+  s_1c06764b30cb91::t_dd0d09208984c7 112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bdca7e719670a45fd3b59621cb5914efa11307b4",
+  "prompts": {},
+  "sessions": {
+    "s_1c06764b30cb91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8a8d2f34-c160-46a8-a74b-62007f091c5b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
