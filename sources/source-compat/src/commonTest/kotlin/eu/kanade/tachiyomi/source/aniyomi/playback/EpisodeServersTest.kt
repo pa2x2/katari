@@ -2,9 +2,17 @@ package eu.kanade.tachiyomi.source.aniyomi.playback
 
 import eu.kanade.tachiyomi.animesource.model.Hoster
 import eu.kanade.tachiyomi.animesource.model.Video
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.jupiter.api.Test
+import java.io.IOException
 
 class EpisodeServersTest {
 
@@ -42,4 +50,22 @@ class EpisodeServersTest {
             lib14.showsServers shouldBe false
             lib14Opened?.videos?.map { it.videoTitle } shouldBe listOf("480p")
         }
+
+    @Test
+    fun `a source unloaded while its servers load fails the open instead of cancelling the caller`() = runTest {
+        val sourceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val servers = EpisodeServers(
+            listOf(Hoster(hosterUrl = "https://a.example/e1", hosterName = "Only")),
+            scope = sourceScope,
+            sortVideos = { it },
+        ) {
+            sourceScope.cancel()
+            awaitCancellation()
+        }
+
+        // On real time: the test's virtual clock would reach the deadline before the source is unloaded
+        shouldThrow<IOException> {
+            withContext(Dispatchers.Default) { servers.open(requestedKey = null, deadlineMs = 10_000) }
+        }
+    }
 }

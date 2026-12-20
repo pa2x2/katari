@@ -7,8 +7,11 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -35,8 +38,16 @@ internal class EpisodeServers(
     @Volatile
     private var openedKey: String? = null
 
-    suspend fun open(requestedKey: String?, deadlineMs: Long): ServerPick? =
+    /**
+     * Fails with an [IOException] when [scope] ends while it waits, as it does once the source is unloaded: the
+     * loads' cancellation isn't the caller's, who would otherwise take it for its own and stop without an answer.
+     */
+    suspend fun open(requestedKey: String?, deadlineMs: Long): ServerPick? = try {
         pickServer(options, requestedKey, deadlineMs, ::load)?.also { openedKey = it.server.key }
+    } catch (e: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        throw IOException("The source was unloaded while its servers loaded", e)
+    }
 
     /** The video listed under [streamKey], looked up on the server last opened first. */
     fun video(streamKey: String): Video? = options
