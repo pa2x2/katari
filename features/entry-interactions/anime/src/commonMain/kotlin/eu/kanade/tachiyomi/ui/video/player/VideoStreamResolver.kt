@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.ui.video.player
 
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
+import eu.kanade.tachiyomi.source.entry.UnifiedSource
+import kotlinx.coroutines.flow.Flow
 
 internal interface VideoStreamResolver {
     /**
@@ -25,4 +27,10 @@ internal interface VideoStreamResolver {
         resolvedStreams: ResolvedStreamCache?,
         explicitPick: Boolean,
     ): ResolveVideoStream.Result
+
+    /** Emits each time an update replaced sources, so that what their old instances answered no longer holds. */
+    val sourceReplacements: Flow<Unit>
+
+    /** Returns once an update replaced [source], the instance a result was listed by. */
+    suspend fun awaitReplacement(source: UnifiedSource)
 }

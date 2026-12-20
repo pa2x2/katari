@@ -80,6 +80,11 @@ internal fun rememberWatchedPlayer(
         }
     }
     LaunchedEffect(events) { events.followState() }
+    // An update of the source closes the server this stream may play from, so it plays on from the replacement's
+    LaunchedEffect(events) {
+        viewModel.awaitStreamSourceReplaced(current)
+        viewModel.retryCurrentPlayback(events.player.currentPositionMs)
+    }
     return events.player
 }
 
