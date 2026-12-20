@@ -1,0 +1,23 @@
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/aniyomi/playback/AniyomiPlayback.kt
+  s_ac744963742e5c::t_a45da29de80b26 42-46,51,67,71,75,80-85
+sources/source-compat/src/commonTest/kotlin/eu/kanade/tachiyomi/source/aniyomi/playback/EpisodeServersTest.kt
+  s_ac744963742e5c::t_939180b062a840 5,7-11,13,15,53-70
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/aniyomi/playback/EpisodeServers.kt
+  s_ac744963742e5c::t_83297ecf2f6c57 10-11,14,41-45,47-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b498a78ff1e4262e3720ba86c7642e479c97d81d",
+  "prompts": {},
+  "sessions": {
+    "s_ac744963742e5c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "db8cd1ed-6c79-4662-ad71-dc6f43a2d671",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
