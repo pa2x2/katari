@@ -1,0 +1,23 @@
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/ExtensionManager.kt
+  s_ac744963742e5c::t_d32adb4d682800 14,43,119,630,634-636
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/claims/RetiredSources.kt
+  s_ac744963742e5c::t_f59c701b6ca935 1-33
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/source/DefaultSourceManager.kt
+  s_ac744963742e5c::t_2e8352718157dc 62,64,67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8b932f3f1aad754c608104dd9bcaee58c36a5e8f",
+  "prompts": {},
+  "sessions": {
+    "s_ac744963742e5c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "db8cd1ed-6c79-4662-ad71-dc6f43a2d671",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
