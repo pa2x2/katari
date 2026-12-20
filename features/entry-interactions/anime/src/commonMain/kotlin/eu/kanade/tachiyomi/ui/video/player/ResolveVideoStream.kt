@@ -8,12 +8,15 @@ import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
 import app.katari.entry.interactions.anime.stream.StreamResolveTimeoutException
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
 import app.katari.entry.interactions.anime.stream.TorrentStreamException
+import app.katari.entry.interactions.anime.stream.awaitReplacement
 import app.katari.entry.interactions.anime.stream.firstPlayableStream
 import app.katari.entry.interactions.anime.stream.isTorrent
 import app.katari.entry.interactions.anime.stream.pickPreferredSourceQuality
 import app.katari.entry.interactions.anime.stream.playableCandidates
 import app.katari.entry.interactions.anime.stream.rankStreams
+import app.katari.entry.interactions.anime.stream.replacements
 import app.katari.entry.interactions.anime.stream.resolveDeferredStream
+import app.katari.entry.interactions.anime.stream.retryingOnReplacement
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
 import app.katari.entry.interactions.runtime.usage.waitingOnSource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
@@ -28,6 +31,7 @@ import eu.kanade.tachiyomi.source.entry.VideoStreamType
 import eu.kanade.tachiyomi.source.entry.VideoSubtitle
 import eu.kanade.tachiyomi.source.media.copy
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
@@ -59,6 +63,10 @@ internal class ResolveVideoStream(
     /** The height to start a series at before one is picked in the player; null leaves it to the source. */
     private val preferredHeight: () -> PreferredHeight? = { null },
 ) : VideoStreamResolver {
+
+    override val sourceReplacements: Flow<Unit> = videoSourceManager.replacements()
+
+    override suspend fun awaitReplacement(source: UnifiedSource) = videoSourceManager.awaitReplacement(source)
 
     override suspend operator fun invoke(
         entryId: Long,
@@ -105,6 +113,19 @@ internal class ResolveVideoStream(
         val source = videoSourceManager.get(ownerEntry.source)
             ?: return Result.Error(Reason.SourceNotFound)
 
+        return videoSourceManager.retryingOnReplacement(source, failed = { it is Result.Error }) { asked ->
+            listStreams(asked, visibleEntry, ownerEntry, chapter, savedPreferences, selection)
+        }
+    }
+
+    private suspend fun listStreams(
+        source: UnifiedSource,
+        visibleEntry: Entry,
+        ownerEntry: Entry,
+        chapter: EntryChapter,
+        savedPreferences: PlaybackPreferences,
+        selection: PlaybackSelection?,
+    ): Result {
         val requestedSelection = selection ?: PlaybackSelection(
             dubKey = savedPreferences.dubKey,
             serverKey = savedPreferences.serverKey,
@@ -114,7 +135,7 @@ internal class ResolveVideoStream(
         val sourceEpisode = chapter.toSEntryChapter()
 
         logcat(LogPriority.DEBUG) {
-            "ResolveVideoStream: start entryId=$entryId episodeId=$chapterId source=${ownerEntry.source}"
+            "ResolveVideoStream: start entryId=${visibleEntry.id} episodeId=${chapter.id} source=${ownerEntry.source}"
         }
         val media = runCatchingCancellable {
             waitingOnSource {
@@ -124,7 +145,7 @@ internal class ResolveVideoStream(
             } ?: return Result.Error(Reason.StreamFetchTimeout)
         }.getOrElse {
             logcat(LogPriority.DEBUG, it) {
-                "ResolveVideoStream: source.getMedia threw for entryId=$entryId episodeId=$chapterId"
+                "ResolveVideoStream: source.getMedia threw for entryId=${visibleEntry.id} episodeId=${chapter.id}"
             }
             return Result.Error(Reason.StreamFetchFailed(it))
         }
@@ -137,7 +158,7 @@ internal class ResolveVideoStream(
             firstPlaybackData
         }
         logcat(LogPriority.DEBUG) {
-            "ResolveVideoStream: source.getMedia returned ${playbackData.streams.size} streams for entryId=$entryId episodeId=$chapterId"
+            "ResolveVideoStream: source.getMedia returned ${playbackData.streams.size} streams for entryId=${visibleEntry.id} episodeId=${chapter.id}"
         }
 
         val playableStreams = playableCandidates(source, playbackData.streams)
@@ -174,7 +195,7 @@ internal class ResolveVideoStream(
                 streamKey = resolvedSelection.streamKey,
                 sourceQualityKey = resolvedSelection.sourceQualityKey,
             ),
-            downloaded = false,
+            source = source,
         )
     }
 
@@ -185,11 +206,20 @@ internal class ResolveVideoStream(
     ): Result {
         val sourceEpisode = result.chapter.toSEntryChapter()
         val selection = result.playbackData.selection
+        // The instance the stream that plays got its link from: its replacement when an update closed the one that
+        // listed it meanwhile.
+        var linkedBy = result.source
         val resolve: suspend (VideoStream) -> VideoStream = { stream ->
-            val source = videoSourceManager.get(result.ownerEntry.source) ?: throw SourceMissingException()
-            waitingOnSource { resolveDeferredStream(source, sourceEpisode, stream, streamFetchTimeoutMs) }
+            val listedBy = result.source ?: videoSourceManager.get(result.ownerEntry.source)
+                ?: throw SourceMissingException()
+            videoSourceManager.retryingOnReplacement(listedBy, failed = { it.isFailure }) { asked ->
+                runCatchingCancellable {
+                    waitingOnSource { resolveDeferredStream(asked, sourceEpisode, stream, streamFetchTimeoutMs) }
+                }.onSuccess { linkedBy = asked }
+            }.getOrThrow()
         }
         val stream = firstPlayableStream(result.rankedStreams, explicitPick) { candidate ->
+            linkedBy = result.source
             val linked = when {
                 candidate.request != null -> candidate
                 resolvedStreams != null -> resolvedStreams.getOrResolve(
@@ -213,6 +243,7 @@ internal class ResolveVideoStream(
         return result.copy(
             playbackData = result.playbackData.copy(selection = selection.copy(streamKey = streamChoiceKey(stream))),
             stream = stream,
+            source = linkedBy,
         )
     }
 
@@ -254,9 +285,15 @@ internal class ResolveVideoStream(
              * saved: the player saves the selection once it plays.
              */
             val preferences: PlaybackPreferences,
+            /**
+             * The source instance [stream] came from, whose answer holds while no update replaced it. Null for a
+             * downloaded file, which plays without its source.
+             */
+            val source: UnifiedSource?,
+        ) : Result {
             /** Plays a downloaded file; its selection is the download's, never saved as the title's. */
-            val downloaded: Boolean,
-        ) : Result
+            val downloaded: Boolean get() = source == null
+        }
 
         /** [playbackData] is the episode's options when the source listed them before the failure, servers included. */
         data class Error(val reason: Reason, val playbackData: PlaybackDescriptor? = null) : Result
@@ -317,7 +354,7 @@ internal class ResolveVideoStream(
                     stream = downloaded.stream,
                     rankedStreams = listOf(downloaded.stream),
                     preferences = savedPreferences,
-                    downloaded = true,
+                    source = null,
                 )
             }
         }
