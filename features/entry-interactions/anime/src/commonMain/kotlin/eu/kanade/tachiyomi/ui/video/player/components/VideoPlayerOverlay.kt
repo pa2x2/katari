@@ -173,14 +173,14 @@ internal fun VideoPlayerOverlay(
     val transportVisible = chromeVisible && !endScreenVisible
     val lockedChromeVisible = visible && !hideChromeForSeekFeedback && locked
     // A marker's first seconds, or its countdown, show the button by itself; after that it comes and goes with the
-    // controls. It gives way while the bar previews a frame, which floats where the button sits.
+    // controls, Unlock included, as the lock guards against stray touches, not against skipping. It gives way while
+    // the bar previews a frame, which floats where the button sits.
     val skipVisible = skipOffer != null &&
-        !locked &&
         !endScreenVisible &&
         !hideChromeForSeekFeedback &&
         !isScrubbing &&
         timelineHoverMs == null &&
-        (skipOffer.prominent || skipCountdown != null || chromeVisible)
+        (skipOffer.prominent || skipCountdown != null || chromeVisible || lockedChromeVisible)
 
     val posture = currentVideoPlayerPosture()
     // Half-open on a table, the picture keeps to the upper half and everything else to the lower one

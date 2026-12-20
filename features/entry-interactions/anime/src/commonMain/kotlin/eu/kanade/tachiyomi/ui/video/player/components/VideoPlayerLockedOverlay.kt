@@ -7,7 +7,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.presentation.kit.navigation.ViewerPanelArea
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 
-/** The locked controls: Unlock alone, where Lock sits in the top panel, so nothing else floats over the picture. */
+/** The locked controls: Unlock alone, where Lock sits in the top panel; only the skip button shows besides it. */
 @Composable
 internal fun VideoPlayerLockedOverlay(
     onUnlock: () -> Unit,
