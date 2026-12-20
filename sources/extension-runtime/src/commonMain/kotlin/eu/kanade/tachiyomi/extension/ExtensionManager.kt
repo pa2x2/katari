@@ -11,6 +11,7 @@ import app.katari.profiles.core.ProfileStore
 import eu.kanade.domain.extension.interactor.TrustExtension
 import eu.kanade.domain.source.service.GlobalSourcePreferences
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.tachiyomi.extension.claims.RetiredSources
 import eu.kanade.tachiyomi.extension.claims.SourceClaims
 import eu.kanade.tachiyomi.extension.claims.unclaimedSources
 import eu.kanade.tachiyomi.extension.file.FileExtensionKind
@@ -39,6 +40,7 @@ import eu.kanade.tachiyomi.extension.util.ExtensionInstallEventHandling
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -114,6 +116,7 @@ class ExtensionManager(
 
     /** [claimingExtensions] as [publishExtensions] last saw them, to tell which sources they let go of. */
     private var publishedClaims = emptyList<Extension.Loaded>()
+    private val retiredSources = RetiredSources()
     private var failedExtensions = emptyMap<String, Extension.NotLoaded>()
 
     // Trusting an extension is when its sources first show up, so they're hidden in the other profiles then
@@ -623,21 +626,13 @@ class ExtensionManager(
         val resolution = sourceClaims.resolve(claimingExtensions.values)
         loadedExtensionMapFlow.value = resolution.loaded
         notLoadedExtensionMapFlow.value = failedExtensions + resolution.conflicted
-        closeUnclaimedSources()
-    }
-
-    /** Closed only once their replacements were published, so nothing picks an unclaimed source up again. */
-    private fun closeUnclaimedSources() {
         val claims = claimingExtensions.values.toList()
-        unclaimedSources(publishedClaims, claims).forEach { source ->
-            try {
-                (source as? AutoCloseable)?.close()
-            } catch (e: Exception) {
-                logcat(LogPriority.WARN, e) { "Failed to close source ${source.name} (${source.id})" }
-            }
-        }
+        retiredSources.retire(unclaimedSources(publishedClaims, claims))
         publishedClaims = claims
     }
+
+    /** Closes the sources the extensions let go of that the source manager's [handedOut] sources no longer include. */
+    fun closeRetiredSources(handedOut: Collection<UnifiedSource>) = retiredSources.closeAllBut(handedOut)
 
     /**
      * Listener which receives events of the extensions being installed, updated or removed.
