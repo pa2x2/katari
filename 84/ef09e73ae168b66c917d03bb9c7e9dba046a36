@@ -1,0 +1,21 @@
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerLockedOverlay.kt
+  s_cc03b3bf80d601::t_677a31fed58b4a 10
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerOverlay.kt
+  s_cc03b3bf80d601::t_d0f0304299ea8e 176-177,183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "84ef09e73ae168b66c917d03bb9c7e9dba046a36",
+  "prompts": {},
+  "sessions": {
+    "s_cc03b3bf80d601": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "99ad18a6-7081-4f37-b3f6-09e5b1339dbf",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
