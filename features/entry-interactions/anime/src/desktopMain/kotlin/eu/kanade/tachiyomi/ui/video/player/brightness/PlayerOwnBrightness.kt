@@ -25,6 +25,8 @@ internal class PlayerOwnBrightness(private val preferences: AnimePlayerDevicePre
         return this.level
     }
 
-    // Only the player sets it, so there is nothing to read again
-    override fun reapply() = Unit
+    // Extra dim darkens only the picture, so there is nothing to put on or take off the screen
+    override fun show() = Unit
+
+    override fun hide() = Unit
 }

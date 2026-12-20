@@ -16,6 +16,11 @@ internal interface VideoPlayerBrightness {
     /** Sets the level a gesture, key or slider asks for and returns it clamped to [levels]. */
     fun adjust(level: Int): Int
 
-    /** Re-reads the level and applies it again, as each new episode starts. */
-    fun reapply()
+    /**
+     * Puts the level on the screen while the picture shows. Before and after, the screens the player shows around it
+     * (loading, a problem) keep the screen as the system sets it.
+     */
+    fun show()
+
+    fun hide()
 }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -285,6 +286,11 @@ internal fun VideoPlayerWatchScreen(
         }
     }
 
+    DisposableEffect(brightness) {
+        brightness.show()
+        onDispose { brightness.hide() }
+    }
+
     LaunchedEffect(current.chapterId, current.streamUrl, current.playbackRevision) {
         engine.problem = null
         ui.startupOverlayVisible = true
@@ -301,7 +307,6 @@ internal fun VideoPlayerWatchScreen(
         ui.ignoreNextGestureSeekTapUp = false
         ui.seekFeedbackState = null
         ui.sideGestureFeedbackState = null
-        brightness.reapply()
         volume.sync(currentPlayer)
         ui.scrubPositionMs = current.resumePositionMs.coerceAtLeast(0L)
         ui.playbackSnapshot = VideoPlayerPlaybackSnapshot(positionMs = ui.scrubPositionMs)
