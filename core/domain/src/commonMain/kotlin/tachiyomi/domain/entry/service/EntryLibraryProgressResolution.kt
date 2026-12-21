@@ -50,5 +50,5 @@ data class EntryLibraryProgressSummary(
 sealed interface EntryLibraryContinueTarget {
     data object Inapplicable : EntryLibraryContinueTarget
     data object NoNext : EntryLibraryContinueTarget
-    data class Available(val childId: Long) : EntryLibraryContinueTarget
+    data object Available : EntryLibraryContinueTarget
 }

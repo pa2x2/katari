@@ -3,9 +3,10 @@ package app.katari.baselineprofile
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.uiautomator.BySelector
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
-import androidx.test.uiautomator.Until
+import app.katari.baselineprofile.library.CoverServer
+import app.katari.baselineprofile.library.SampleLibrary
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,16 +20,16 @@ class StartupProfileGenerator {
 
     @Test
     fun generate() {
-        rule.collect(
-            packageName = TARGET_PACKAGE_NAME,
-            includeInStartupProfile = true
-        ) {
-            pressHome()
-            startActivityAndWait()
+        // Startup opens the library, so it starts on a full one
+        CoverServer().use {
+            SampleLibrary.restore(UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()), TARGET_PACKAGE_NAME)
+            rule.collect(
+                packageName = TARGET_PACKAGE_NAME,
+                includeInStartupProfile = true,
+            ) {
+                pressHome()
+                startActivityAndWait()
+            }
         }
     }
-}
-
-private fun UiDevice.waitAndClick(by: BySelector) {
-    wait(Until.findObject(by), 60_000).click()
 }

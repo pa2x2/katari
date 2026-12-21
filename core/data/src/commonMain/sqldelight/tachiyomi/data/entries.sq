@@ -40,6 +40,8 @@ CREATE TABLE entries (
 
 CREATE UNIQUE INDEX idx_entries_profile_source_url_type ON entries(profile_id, source, url, type);
 CREATE INDEX idx_entries_favorite ON entries(profile_id, favorite) WHERE favorite = 1;
+-- Counts a library's titles by source without reading every title
+CREATE INDEX idx_entries_favorite_source ON entries(profile_id, source) WHERE favorite = 1;
 CREATE INDEX idx_entries_url ON entries(profile_id, url);
 CREATE INDEX idx_entries_source ON entries(profile_id, source);
 

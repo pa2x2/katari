@@ -33,6 +33,12 @@ CREATE TABLE entry_progress_state(
 CREATE INDEX idx_entry_progress_state_entry_id ON entry_progress_state(entry_id);
 CREATE INDEX idx_entry_progress_state_chapter_id ON entry_progress_state(chapter_id);
 CREATE INDEX idx_entry_progress_state_locator_updated_at ON entry_progress_state(locator_updated_at);
+-- Covers getChapterProgressTotalsByEntryIds in its grouping order, so the library's per-title totals read this index in
+-- sequence instead of every progress row scattered through the table.
+CREATE INDEX idx_entry_progress_state_chapter_totals ON entry_progress_state(
+    entry_id, locator_kind, position, extent, progression, total_progression, extensions, locator_updated_at,
+    completion_updated_at
+) WHERE chapter_id IS NOT NULL;
 
 CREATE TRIGGER detach_entry_progress_state_chapter
 BEFORE DELETE ON chapters
@@ -62,10 +68,40 @@ FROM entry_progress_state
 WHERE entry_id IN :entryIds
 ORDER BY entry_id, _id;
 
+getUnfinishedChapterProgressByEntryIds:
+SELECT *
+FROM entry_progress_state
+WHERE entry_id IN :entryIds
+AND chapter_id IS NOT NULL
+AND completed = 0
+ORDER BY entry_id, _id;
+
+getChapterProgressTotalsByEntryIds:
+SELECT
+    entry_id,
+    locator_kind,
+    max(position) AS maxPosition,
+    max(
+        position IS NOT NULL OR extent IS NOT NULL OR progression IS NOT NULL OR total_progression IS NOT NULL
+            OR json(extensions) != '{}'
+    ) AS anyLocator,
+    max(locator_updated_at) AS lastLocatorUpdatedAt,
+    max(completion_updated_at) AS lastCompletionUpdatedAt
+FROM entry_progress_state
+WHERE entry_id IN :entryIds
+AND chapter_id IS NOT NULL
+GROUP BY entry_id, locator_kind;
+
 getByChapterId:
 SELECT *
 FROM entry_progress_state
 WHERE chapter_id = :chapterId;
+
+getByChapterIds:
+SELECT *
+FROM entry_progress_state
+WHERE chapter_id IN :chapterIds
+ORDER BY entry_id, _id;
 
 deleteByProfile:
 DELETE FROM entry_progress_state

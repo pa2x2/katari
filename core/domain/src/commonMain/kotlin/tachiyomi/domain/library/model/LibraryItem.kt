@@ -86,7 +86,7 @@ data class LibraryItem(
         get() = availableProgressSummary?.lastRead
 
     val canContinue: Boolean
-        get() = availableProgressSummary?.continueTarget is EntryLibraryContinueTarget.Available
+        get() = availableProgressSummary?.continueTarget == EntryLibraryContinueTarget.Available
 }
 
 data class LibraryItemSource(

@@ -22,6 +22,12 @@ interface EntryChapterRepository {
      */
     suspend fun getContinueCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter>
 
+    /**
+     * Those of [getContinueCandidatesByEntryIds] that tell whether Continue has a chapter in a title whose list shows
+     * every chapter: the ones with progress, and the first of the unread ones without any, which stands for the rest.
+     */
+    suspend fun getContinueAvailabilityCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter>
+
     suspend fun getChaptersByEntryIdAwait(entryId: Long, applyScanlatorFilter: Boolean = false): List<EntryChapter>
 
     /** Every chapter of [entryIds], excluded scanlators included, in each entry's [getChaptersByEntryIdAwait] order. */

@@ -33,6 +33,9 @@ CREATE INDEX idx_chapters_unread_by_entry ON chapters(entry_id, read) WHERE read
 CREATE INDEX idx_chapters_url ON chapters(url);
 CREATE UNIQUE INDEX idx_chapters_entry_url ON chapters(entry_id, url);
 CREATE UNIQUE INDEX idx_chapters_entry_id_id ON chapters(entry_id, _id);
+-- Covers getChapterCountsByEntryIds, so counting a library's chapters reads no chapter rows. _id comes second so an
+-- entry's chapters read through it come in the order the other indexes give them.
+CREATE INDEX idx_chapters_entry_counts ON chapters(entry_id, _id, read, bookmark, date_upload);
 
 getChapterById:
 SELECT *
@@ -93,6 +96,33 @@ AND (
         WHERE entry_progress_state.chapter_id = chapters._id
         AND entry_progress_state.completed = 0
     )
+)
+ORDER BY entry_id, _id;
+
+getContinueAvailabilityCandidatesByEntryIds:
+-- Enough of getContinueCandidatesByEntryIds to tell whether Continue has a chapter in a title without filters: every
+-- chapter with progress among them, and of the unread ones without any, which only their place in the list tells apart,
+-- just the first
+SELECT *
+FROM chapters
+WHERE _id IN (
+    SELECT chapter_id
+    FROM entry_progress_state
+    WHERE entry_id IN :entryIds
+    AND completed = 0
+    UNION ALL
+    SELECT _id
+    FROM chapters AS unread
+    WHERE entry_id IN :entryIds
+    AND read = 0
+    AND EXISTS (SELECT 1 FROM entry_progress_state WHERE entry_progress_state.chapter_id = unread._id)
+    UNION ALL
+    SELECT min(_id)
+    FROM chapters AS unread
+    WHERE entry_id IN :entryIds
+    AND read = 0
+    AND NOT EXISTS (SELECT 1 FROM entry_progress_state WHERE entry_progress_state.chapter_id = unread._id)
+    GROUP BY entry_id
 )
 ORDER BY entry_id, _id;
 

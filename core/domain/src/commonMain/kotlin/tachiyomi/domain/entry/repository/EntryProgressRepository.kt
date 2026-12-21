@@ -1,6 +1,7 @@
 package tachiyomi.domain.entry.repository
 
 import kotlinx.coroutines.flow.Flow
+import tachiyomi.domain.entry.model.EntryChapterProgressSummary
 import tachiyomi.domain.entry.model.EntryProgressState
 
 interface EntryProgressRepository {
@@ -11,6 +12,11 @@ interface EntryProgressRepository {
     suspend fun getByEntryIds(entryIds: Set<Long>): List<EntryProgressState> {
         return entryIds.flatMap { getByEntryId(it) }
     }
+
+    /** Each of [entryIds] with chapter progress; the others are left out. */
+    suspend fun getChapterProgressSummaries(entryIds: Set<Long>): Map<Long, EntryChapterProgressSummary>
+
+    suspend fun getByChapterIds(chapterIds: Collection<Long>): List<EntryProgressState>
 
     fun getByEntryIdAsFlow(entryId: Long): Flow<List<EntryProgressState>>
 
