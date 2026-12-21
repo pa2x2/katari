@@ -1,0 +1,29 @@
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SChapter.kt
+  s_d87b82974f4a62::t_6caaeb4004671b 14-24,51,54-65
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SChapterImpl.kt
+  s_d87b82974f4a62::t_c67fdf18d1f9e9 14-15
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt
+  s_d87b82974f4a62::t_7cd23e89de77e3 16-26,35,38-51,75,78
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SMangaImpl.kt
+  s_d87b82974f4a62::t_bcada300dbf6d4 16-17,26-33
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SMangaUpdate.kt
+  s_d87b82974f4a62::t_6bfe5a3b63633c 3-8,10-54
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/adapter/LegacyMangaSourceAdapter.kt
+  s_d87b82974f4a62::t_30bf94f1d367bf 43-44,111-112,121-131,133-134,136-139,421,424,445,448,460,470
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "512bb0e8df2c567551a525074794dcfb9a186970",
+  "prompts": {},
+  "sessions": {
+    "s_d87b82974f4a62": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c70e9f09-a662-438b-8a2b-b1547402f296",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
