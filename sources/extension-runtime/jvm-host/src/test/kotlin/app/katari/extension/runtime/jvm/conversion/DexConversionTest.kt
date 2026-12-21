@@ -14,6 +14,8 @@ import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.Label
 import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
+import java.lang.invoke.MethodHandles
+import java.lang.invoke.MethodType
 import java.net.URLClassLoader
 import java.nio.file.Files
 import java.nio.file.Path
@@ -52,15 +54,19 @@ class DexConversionTest {
     // loaded the missing class anyway and failed the whole class, so refreshing such a source failed on desktop.
     @Test
     fun `a class runs while its code that names a class the app lacks doesn't`() {
-        val apk = apkOf(libraryInterface(), readerClass())
+        val apk = apkOf(libraryInterface(), ratingErrorClass(), readerClass())
         val jar = directory.resolve("extension.jar")
 
         DexConversion.convert(apk.toFile(), jar)
 
         URLClassLoader(arrayOf(jar.toUri().toURL()), ClassLoader.getPlatformClassLoader()).use { loader ->
-            val describe = loader.loadClass(READER)
-                .getMethod("describe", loader.loadClass(LIBRARY), Boolean::class.javaPrimitiveType)
-            describe.invoke(null, null, false) shouldBe "unsupported"
+            // Reflection would load the parameter classes of every method, RatedError's among them
+            val describe = MethodHandles.publicLookup().findStatic(
+                loader.loadClass(READER),
+                "describe",
+                MethodType.methodType(String::class.java, loader.loadClass(LIBRARY), Boolean::class.javaPrimitiveType),
+            )
+            describe.invokeWithArguments(null, false) shouldBe "unsupported"
         }
     }
 
@@ -154,11 +160,20 @@ class DexConversionTest {
         return LIBRARY to writer.toByteArray()
     }
 
+    /** `class RatedError : Exception(), RatingSource` */
+    private fun ratingErrorClass(): Pair<String, ByteArray> =
+        RATED_ERROR to classBytes(RATED_ERROR, 0, "java/lang/Exception", listOf(MISSING_INTERFACE)) {}
+
     /**
      * `fun describe(library: Library, supported: Boolean): String = if (!supported) "unsupported" else try {
-     * library.rating().name } catch (_: RatingError) { "caught" }`
+     * library.rating().name } catch (_: RatingError) { "caught" }` and
+     * `fun fail(error: RatedError): Nothing = throw error`
      */
     private fun readerClass(): Pair<String, ByteArray> = READER to classBytes(READER, Opcodes.ACC_FINAL, OBJECT) {
+        code(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "fail", "(L$RATED_ERROR;)V") {
+            visitVarInsn(Opcodes.ALOAD, 0)
+            visitInsn(Opcodes.ATHROW)
+        }
         code(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "describe", "(L$LIBRARY;Z)Ljava/lang/String;") {
             val supported = Label()
             val tryStart = Label()
@@ -183,10 +198,16 @@ class DexConversionTest {
         }
     }
 
-    private fun classBytes(name: String, access: Int, superName: String, body: ClassWriter.() -> Unit): ByteArray {
+    private fun classBytes(
+        name: String,
+        access: Int,
+        superName: String,
+        interfaces: List<String> = emptyList(),
+        body: ClassWriter.() -> Unit,
+    ): ByteArray {
         // Without frames, which dex doesn't keep
         val writer = ClassWriter(ClassWriter.COMPUTE_MAXS)
-        writer.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC or access, name, null, superName, null)
+        writer.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC or access, name, null, superName, interfaces.toTypedArray())
         writer.code(Opcodes.ACC_PUBLIC, "<init>", "()V") {
             visitVarInsn(Opcodes.ALOAD, 0)
             visitMethodInsn(Opcodes.INVOKESPECIAL, superName, "<init>", "()V", false)
@@ -217,6 +238,8 @@ class DexConversionTest {
         const val READER = "Reader"
         const val MISSING_ENUM = "Rating"
         const val MISSING_EXCEPTION = "RatingError"
+        const val MISSING_INTERFACE = "RatingSource"
+        const val RATED_ERROR = "RatedError"
         const val OBJECT = "java/lang/Object"
         const val INSTANCE = "INSTANCE"
         const val NAME_DESCRIPTOR = "()Ljava/lang/String;"

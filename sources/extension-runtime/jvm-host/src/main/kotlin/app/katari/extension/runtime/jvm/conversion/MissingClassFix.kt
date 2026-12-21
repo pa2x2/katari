@@ -23,6 +23,9 @@ import org.objectweb.asm.tree.analysis.Frame
  * Keeps the JVM's verifier from loading classes neither the apk nor the app has. Extensions skip library members the
  * app lacks, and ART fails only when code naming a missing class runs, but the JVM's verifier loads a class to check a
  * value against another one and fails the whole class.
+ *
+ * Each operand the verifier would check by loading a missing class is cast to the type its instruction takes, with the
+ * operands above it stored in locals and loaded back. The cast passes `null` and fails only where ART fails too.
  */
 internal class MissingClassFix(private val hierarchy: ClassHierarchy) {
 
@@ -38,7 +41,7 @@ internal class MissingClassFix(private val hierarchy: ClassHierarchy) {
         val spillStart = method.maxLocals
         instructions.forEachIndexed { index, instruction ->
             val frame = frames[index] ?: return@forEachIndexed
-            val expected = operandTypes(instruction, method) ?: return@forEachIndexed
+            val expected = operandTypes(instruction, owner, method) ?: return@forEachIndexed
             val firstOperand = frame.stackSize - expected.size
             val casts = expected.mapIndexed { offset, type ->
                 type?.takeIf { needsCast(frame.getStack(firstOperand + offset), it) }
@@ -47,7 +50,6 @@ internal class MissingClassFix(private val hierarchy: ClassHierarchy) {
             if (deepest < 0) return@forEachIndexed
             val operands = (deepest..casts.lastIndex).map { frame.getStack(firstOperand + it) to casts[it] }
             method.instructions.insertBefore(instruction, recast(operands, spillStart))
-            method.maxLocals = maxOf(method.maxLocals, spillStart + operands.sumOf { (value, _) -> value.size })
         }
     }
 
@@ -71,29 +73,31 @@ internal class MissingClassFix(private val hierarchy: ClassHierarchy) {
     private fun BasicValue.opcode(intOpcode: Int): Int = type.getOpcode(intOpcode)
 
     /** Deepest operand first; `null` for an operand whose class the verifier doesn't check. */
-    private fun operandTypes(instruction: AbstractInsnNode, method: MethodNode): List<Type?>? = when (instruction) {
-        is MethodInsnNode -> {
-            val receiver = when {
-                instruction.opcode == Opcodes.INVOKESTATIC -> emptyList()
-                instruction.name == CONSTRUCTOR -> listOf(null)
-                else -> listOf(Type.getObjectType(instruction.owner))
+    private fun operandTypes(instruction: AbstractInsnNode, owner: String, method: MethodNode): List<Type?>? =
+        when (instruction) {
+            is MethodInsnNode -> {
+                val receiver = when {
+                    instruction.opcode == Opcodes.INVOKESTATIC -> emptyList()
+                    instruction.name == CONSTRUCTOR -> listOf(null)
+                    instruction.opcode == Opcodes.INVOKESPECIAL -> listOf(Type.getObjectType(owner))
+                    else -> listOf(Type.getObjectType(instruction.owner))
+                }
+                receiver + Type.getArgumentTypes(instruction.desc)
             }
-            receiver + Type.getArgumentTypes(instruction.desc)
-        }
-        is InvokeDynamicInsnNode -> Type.getArgumentTypes(instruction.desc).toList()
-        is FieldInsnNode -> when (instruction.opcode) {
-            Opcodes.GETFIELD -> listOf(Type.getObjectType(instruction.owner))
-            Opcodes.PUTFIELD -> listOf(Type.getObjectType(instruction.owner), Type.getType(instruction.desc))
-            Opcodes.PUTSTATIC -> listOf(Type.getType(instruction.desc))
+            is InvokeDynamicInsnNode -> Type.getArgumentTypes(instruction.desc).toList()
+            is FieldInsnNode -> when (instruction.opcode) {
+                Opcodes.GETFIELD -> listOf(Type.getObjectType(instruction.owner))
+                Opcodes.PUTFIELD -> listOf(Type.getObjectType(instruction.owner), Type.getType(instruction.desc))
+                Opcodes.PUTSTATIC -> listOf(Type.getType(instruction.desc))
+                else -> null
+            }
+            is InsnNode -> when (instruction.opcode) {
+                Opcodes.ARETURN -> listOf(Type.getReturnType(method.desc))
+                Opcodes.ATHROW -> listOf(THROWABLE)
+                else -> null
+            }
             else -> null
         }
-        is InsnNode -> when (instruction.opcode) {
-            Opcodes.ARETURN -> listOf(Type.getReturnType(method.desc))
-            Opcodes.ATHROW -> listOf(THROWABLE)
-            else -> null
-        }
-        else -> null
-    }
 
     private fun needsCast(value: BasicValue, expected: Type): Boolean {
         if (!expected.isReference()) return false
@@ -117,7 +121,8 @@ internal class MissingClassFix(private val hierarchy: ClassHierarchy) {
             name == OBJECT -> true
             hierarchy.isMissing(name) -> false
             hierarchy.isInterface(name) -> true
-            else -> actual.sort == Type.OBJECT && hierarchy.isSubclass(actual.internalName, name)
+            else -> actual.sort == Type.OBJECT && !hierarchy.isMissing(actual.internalName) &&
+                hierarchy.isSubclass(actual.internalName, name)
         }
     }
 
@@ -147,7 +152,8 @@ internal class MissingClassFix(private val hierarchy: ClassHierarchy) {
         else -> false
     }
 
-    // Merges as FrameComputingWriter does, so the types are the ones the written frames give the verifier
+    // Merges classes as FrameComputingWriter does, so their types are the ones the written frames give the verifier.
+    // Differing arrays merge to Object here, which only adds casts that pass.
     private class TypeTracking(private val hierarchy: ClassHierarchy) : BasicInterpreter(Opcodes.ASM9) {
 
         override fun newValue(type: Type?): BasicValue? =
