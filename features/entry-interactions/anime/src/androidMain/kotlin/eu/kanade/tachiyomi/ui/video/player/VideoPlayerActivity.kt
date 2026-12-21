@@ -293,7 +293,6 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
     override fun onDestroy() {
         brightness.unregisterObserver()
         pictureInPicture.release()
-        brightness.reset()
         background.release()
         playback.release(persistState = false)
         super.onDestroy()

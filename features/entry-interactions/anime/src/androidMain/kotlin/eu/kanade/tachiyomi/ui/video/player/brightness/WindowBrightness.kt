@@ -16,11 +16,10 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**
- * The window's brightness as a level from -[ExtraDim.LEVELS] to [MAX_LEVEL]. While the window has no brightness
- * override and the level sits at the default, the screen follows the system setting and the level tracks it; a gesture
- * overrides the window's brightness along a gamma curve. At 0 and below the screen is at its lowest, and below 0
- * [ExtraDim] darkens the picture further. When the viewer keeps it, the level set carries over to the next time the
- * player opens.
+ * The window's brightness as a level from -[ExtraDim.LEVELS] to [MAX_LEVEL]. Until a gesture chooses a level the screen
+ * follows the system setting and the level tracks it; a chosen level overrides the window's brightness along a gamma
+ * curve, but only while the picture is [shown]. At 0 and below the screen is at its lowest, and below 0 [ExtraDim]
+ * darkens the picture further. When the viewer keeps it, the level chosen carries over to the next time the player opens.
  */
 internal class WindowBrightness(
     private val window: Window,
@@ -35,66 +34,52 @@ internal class WindowBrightness(
     override var pictureDim by mutableFloatStateOf(0f)
         private set
 
+    /** The level a gesture or the kept level set, null while the screen follows the system setting. */
+    private var chosenLevel: Int? = null
+    private var shown = false
+
     private var observerRegistered = false
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) {
             super.onChange(selfChange)
-            if (isUsingSystemBrightness()) {
-                sync()
-            }
+            sync()
         }
     }
 
     fun sync() {
-        val screenBrightness = window.attributes.screenBrightness
-        if (screenBrightness == WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE) {
-            level = readSystemLevel()
-            pictureDim = 0f
-        } else {
-            // Every level from 0 down shares the screen's lowest brightness, so the window alone can't tell them apart
-            if (screenBrightness != screenBrightnessForLevel(level)) level = levelForScreenBrightness(screenBrightness)
-            pictureDim = ExtraDim.pictureDim(level)
-        }
+        if (chosenLevel == null) level = readSystemLevel()
     }
 
-    /** Opens at the level kept from the last time, or follows the system when none is kept. */
+    /** Takes the level kept from the last time, or follows the system when none is kept. */
     fun restore() {
         val keptLevel = preferences.brightnessLevel.get()
         if (preferences.rememberBrightness.get() && keptLevel in levels) {
-            val _ = adjust(keptLevel)
+            choose(keptLevel)
         } else {
             sync()
         }
     }
 
-    /** Keeps a level set by a gesture for the next opening, and forgets any once the viewer stops keeping it. */
+    /** Keeps a chosen level for the next opening, and forgets any once the viewer stops keeping it. */
     fun remember() {
-        when {
-            !preferences.rememberBrightness.get() -> preferences.brightnessLevel.delete()
-            window.attributes.screenBrightness != WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE -> {
-                preferences.brightnessLevel.set(level)
-            }
+        if (!preferences.rememberBrightness.get()) {
+            preferences.brightnessLevel.delete()
+        } else {
+            chosenLevel?.let(preferences.brightnessLevel::set)
         }
     }
 
-    override fun reapply() {
-        sync()
-        applyToWindow(if (isUsingSystemBrightness()) DEFAULT_LEVEL else level)
+    override fun show() {
+        shown = true
+        applyToWindow()
     }
 
-    override fun adjust(level: Int): Int {
-        val normalizedLevel = level.coerceIn(levels)
-        this.level = normalizedLevel
-        pictureDim = ExtraDim.pictureDim(normalizedLevel)
-        applyToWindow(normalizedLevel)
-        return normalizedLevel
+    override fun hide() {
+        shown = false
+        applyToWindow()
     }
 
-    fun reset() {
-        window.attributes = window.attributes.apply {
-            screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-        }
-    }
+    override fun adjust(level: Int): Int = level.coerceIn(levels).also(::choose)
 
     fun registerObserver() {
         if (observerRegistered) return
@@ -114,12 +99,16 @@ internal class WindowBrightness(
         observerRegistered = false
     }
 
-    private fun applyToWindow(level: Int) {
-        val screenBrightness = if (isUsingSystemBrightness(level)) {
-            WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-        } else {
-            screenBrightnessForLevel(level)
-        }
+    private fun choose(level: Int) {
+        chosenLevel = level
+        this.level = level
+        pictureDim = ExtraDim.pictureDim(level)
+        applyToWindow()
+    }
+
+    private fun applyToWindow() {
+        val screenBrightness = chosenLevel?.takeIf { shown }?.let(::screenBrightnessForLevel)
+            ?: WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         window.attributes = window.attributes.apply {
             this.screenBrightness = screenBrightness
         }
@@ -130,11 +119,6 @@ internal class WindowBrightness(
             Settings.System.getInt(contentResolver, Settings.System.SCREEN_BRIGHTNESS)
         }.getOrDefault(DEFAULT_SYSTEM_BRIGHTNESS)
         return levelForScreenBrightness(brightnessValue / SYSTEM_BRIGHTNESS_MAX.toFloat())
-    }
-
-    private fun isUsingSystemBrightness(level: Int = this.level): Boolean {
-        return level == DEFAULT_LEVEL &&
-            window.attributes.screenBrightness == WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
     }
 
     private companion object {
