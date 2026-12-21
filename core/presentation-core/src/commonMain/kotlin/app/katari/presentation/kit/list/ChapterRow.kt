@@ -1,12 +1,9 @@
 package app.katari.presentation.kit.list
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -16,9 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -36,11 +31,12 @@ import app.katari.presentation.kit.chip.AssistChip
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.lineHeight
 import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.progress.LinearProgressIndicator
-import app.katari.presentation.kit.surface.selectionFill
+import app.katari.presentation.kit.surface.SelectionFill
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
@@ -110,92 +106,93 @@ fun ChapterRow(
     val spacing = KatariTheme.spacing
     val inset = if (LocalRowDensity.current == RowDensity.Compact) LocalRowInset.current else spacing.contentInset
     val onInfoClick = onPreviewClick?.takeIf { summary != null && preview == null }
-    val contentColor = if (enabled) LocalContentColor.current else KatariTheme.colors.disabledContent
-    CompositionLocalProvider(LocalContentColor provides contentColor) {
-        TrailingControlsLayout(
-            modifier = modifier
-                .selectionFill(selected)
-                .semantics { selectedState = selected }
-                .clickCursor(enabled)
-                .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
-                .padding(start = inset + spacing.l * depth, top = spacing.m, end = inset, bottom = spacing.m),
-            leading = {
-                if (preview != null) {
-                    ChapterPreview(
-                        preview = preview,
-                        onClick = onPreviewClick,
-                        modifier = Modifier
-                            .padding(end = spacing.xs)
-                            .width(ChapterRowPreviewWidth),
-                    )
-                }
-            },
-            words = {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ChapterMarks(unread = read == false, bookmark = bookmark, unreadLabel = unreadLabel)
-                    Text(
-                        text = title,
-                        role = TextRole.Body,
-                        tone = if (read == true) ContentTone.Disabled else ContentTone.Inherit,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                ChapterDetails(
-                    read = read == true,
-                    kind = kind,
-                    date = date,
-                    duration = duration,
-                    progress = progress,
-                    scanlator = scanlator,
-                    origin = origin,
-                    workMarks = workMarks,
-                )
-                if (progressFraction != null) {
-                    LinearProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = spacing.xs),
-                        progress = { progressFraction },
-                        onContainer = selected,
-                    )
-                }
-                if (summary != null) {
-                    Text(
-                        text = summary,
-                        role = TextRole.Supporting,
-                        tone = if (read == true) ContentTone.Disabled else ContentTone.Secondary,
-                        maxLines = SUMMARY_MAX_LINES,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            },
-            trailing = {
-                if (
-                    onInfoClick != null || trailing != null || copies != null ||
-                    LocalRowHoverActions.current?.shown == true
-                ) {
-                    RowTrailing {
-                        RowHoverActionButtons()
-                        if (copies != null) ChapterCopiesChip(copies)
-                        if (onInfoClick != null) {
-                            IconButton(
-                                icon = MaterialSymbols.Rounded.Info,
-                                contentDescription = stringResource(MR.strings.action_details),
-                                onClick = onInfoClick,
-                            )
-                        }
-                        trailing?.invoke()
+    SelectionFill(selected = selected, modifier = modifier) {
+        val contentColor = if (enabled) LocalContentColor.current else KatariTheme.colors.disabledContent
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            TrailingControlsLayout(
+                modifier = Modifier
+                    .semantics { selectedState = selected }
+                    .clickCursor(enabled)
+                    .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
+                    .padding(start = inset + spacing.l * depth, top = spacing.m, end = inset, bottom = spacing.m),
+                leading = {
+                    if (preview != null) {
+                        ChapterPreview(
+                            preview = preview,
+                            onClick = onPreviewClick,
+                            modifier = Modifier
+                                .padding(end = spacing.xs)
+                                .width(LibraryMetrics.rowStill.width),
+                        )
                     }
-                }
-            },
-            leadingGap = spacing.s,
-            trailingGap = spacing.s,
-            lineGap = spacing.xs,
-        )
+                },
+                words = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ChapterMarks(unread = read == false, bookmark = bookmark, unreadLabel = unreadLabel)
+                        Text(
+                            text = title,
+                            role = TextRole.Body,
+                            tone = if (read == true) ContentTone.Disabled else ContentTone.Inherit,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    ChapterDetails(
+                        read = read == true,
+                        kind = kind,
+                        date = date,
+                        duration = duration,
+                        progress = progress,
+                        scanlator = scanlator,
+                        origin = origin,
+                        workMarks = workMarks,
+                    )
+                    if (progressFraction != null) {
+                        LinearProgressIndicator(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = spacing.xs),
+                            progress = { progressFraction },
+                            onContainer = selected,
+                        )
+                    }
+                    if (summary != null) {
+                        Text(
+                            text = summary,
+                            role = TextRole.Supporting,
+                            tone = if (read == true) ContentTone.Disabled else ContentTone.Secondary,
+                            maxLines = SUMMARY_MAX_LINES,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                },
+                trailing = {
+                    if (
+                        onInfoClick != null || trailing != null || copies != null ||
+                        LocalRowHoverActions.current?.shown == true
+                    ) {
+                        RowTrailing {
+                            RowHoverActionButtons()
+                            if (copies != null) ChapterCopiesChip(copies)
+                            if (onInfoClick != null) {
+                                IconButton(
+                                    icon = MaterialSymbols.Rounded.Info,
+                                    contentDescription = stringResource(MR.strings.action_details),
+                                    onClick = onInfoClick,
+                                )
+                            }
+                            trailing?.invoke()
+                        }
+                    }
+                },
+                leadingGap = spacing.s,
+                trailingGap = spacing.s,
+                lineGap = spacing.xs,
+            )
+        }
     }
 }
 
@@ -225,26 +222,6 @@ fun ChapterMarks(
             modifier = Modifier.size(role.lineHeight - KatariTheme.spacing.xxs),
             tone = ContentTone.Primary,
         )
-    }
-}
-
-/**
- * A chapter's still at [modifier]'s width, framed 16:9 with a placeholder behind it while it loads or when it fails.
- */
-@Composable
-internal fun ChapterPreview(
-    preview: @Composable (Modifier) -> Unit,
-    onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .aspectRatio(CHAPTER_PREVIEW_RATIO)
-            .clip(KatariTheme.shapes.coverThumbnail)
-            .background(KatariTheme.colors.placeholder)
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
-    ) {
-        preview(Modifier.matchParentSize())
     }
 }
 
@@ -362,7 +339,5 @@ private fun ChapterCopiesChip(copies: ChapterCopies) {
 }
 
 private val UnreadMarkSize = 8.dp
-private val ChapterRowPreviewWidth = 112.dp
-private const val CHAPTER_PREVIEW_RATIO = 16f / 9f
 private const val SUMMARY_MAX_LINES = 2
 private const val DETAIL_SEPARATOR = " • "

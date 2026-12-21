@@ -84,7 +84,7 @@ data class Entry(
         get() = chapterFlags and CHAPTER_FILLER_MASK
 
     val showsChapterPreviews: Boolean
-        get() = chapterFlags and CHAPTER_HIDE_PREVIEWS == 0L
+        get() = showsChapterPreviews(chapterFlags)
 
     val unreadFilter: TriState
         get() = chapterFilter(unreadFilterRaw, show = CHAPTER_SHOW_UNREAD, hide = CHAPTER_SHOW_READ)
@@ -134,6 +134,8 @@ data class Entry(
 
         // Set hides the stills and summaries in chapter rows, so entries stored before it existed show them
         const val CHAPTER_HIDE_PREVIEWS = 0x00001000L
+
+        fun showsChapterPreviews(chapterFlags: Long): Boolean = chapterFlags and CHAPTER_HIDE_PREVIEWS == 0L
 
         const val CHAPTER_DISPLAY_NAME = 0x00000000L
         const val CHAPTER_DISPLAY_NUMBER = 0x00100000L

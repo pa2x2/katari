@@ -15,6 +15,8 @@ data class UpdatesWithRelations(
     /** Title of the group the chapter belongs to, such as a volume; null when it belongs to none. */
     val chapterGroupTitle: String? = null,
     val chapterUrl: String,
+    /** The chapter's still from its source, such as an episode's frame; null when the source gave none. */
+    val chapterPreviewUrl: String?,
     val read: Boolean,
     val bookmark: Boolean,
     val started: Boolean,

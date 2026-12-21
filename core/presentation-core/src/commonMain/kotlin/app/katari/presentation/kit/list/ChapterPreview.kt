@@ -1,0 +1,72 @@
+package app.katari.presentation.kit.list
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import app.katari.presentation.kit.surface.background
+import app.katari.presentation.kit.surface.currentSurfaceContainer
+import app.katari.presentation.kit.theme.KatariTheme
+
+/**
+ * A chapter's or episode's still at [modifier]'s width, framed 16:9 with a placeholder behind it while it loads or
+ * when it fails, such as at the start of a [ChapterRow] or across the top of a
+ * [ChapterSheet][app.katari.presentation.kit.sheet.ChapterSheet].
+ *
+ * Where the still stands among other titles' chapters, such as in Updates, [cover] tucks the entry's cover into its
+ * bottom-start corner, ringed in the colour of the container around it, so the row names the series as well as the
+ * episode.
+ *
+ * @param preview draws the still with the modifier it is given, which sizes and clips it.
+ * @param cover draws the entry's cover with the modifier it is given, which sizes and places it.
+ */
+@Composable
+fun ChapterPreview(
+    preview: @Composable (Modifier) -> Unit,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    cover: (@Composable (Modifier) -> Unit)? = null,
+) {
+    val shape = KatariTheme.shapes.coverThumbnail
+    val clickModifier = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
+    val still = @Composable { stillModifier: Modifier ->
+        Box(
+            modifier = stillModifier
+                .aspectRatio(PREVIEW_RATIO)
+                .clip(shape)
+                .background(KatariTheme.colors.placeholder),
+        ) {
+            preview(Modifier.matchParentSize())
+        }
+    }
+    if (cover == null) {
+        still(modifier.then(clickModifier))
+        return
+    }
+    val ring = KatariTheme.spacing.xxs
+    Box(modifier = modifier.then(clickModifier)) {
+        still(Modifier.fillMaxWidth())
+        cover(
+            Modifier
+                .align(Alignment.BottomStart)
+                .offset(x = -ring, y = ring)
+                .fillMaxWidth(COVER_SHARE)
+                .clip(shape)
+                .background(currentSurfaceContainer())
+                .padding(ring),
+        )
+    }
+}
+
+private const val PREVIEW_RATIO = 16f / 9f
+
+/** How much of the still's width the tucked-in cover takes: enough to know the series by, little of the picture. */
+private const val COVER_SHARE = 0.23f
