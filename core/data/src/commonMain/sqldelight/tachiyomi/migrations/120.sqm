@@ -1,0 +1,39 @@
+CREATE INDEX idx_chapters_entry_counts ON chapters(entry_id, _id, read, bookmark, date_upload);
+
+CREATE INDEX idx_entries_favorite_source ON entries(profile_id, source) WHERE favorite = 1;
+
+DROP VIEW IF EXISTS historyView;
+CREATE VIEW historyView AS
+SELECT
+    ENT.profile_id,
+    history._id AS id,
+    ENT._id AS entryId,
+    ENT.type,
+    chapters._id AS chapterId,
+    ENT.title,
+    ENT.thumbnail_url AS thumbnailUrl,
+    ENT.source,
+    ENT.favorite,
+    ENT.cover_last_modified,
+    chapters.name AS chapterName,
+    chapters.chapter_number AS chapterNumber,
+    chapter_groups.title AS chapterGroupTitle,
+    history.last_read AS readAt,
+    history.time_read AS readDuration,
+    max_last_read.last_read AS maxReadAt,
+    max_last_read.chapter_id AS maxReadAtChapterId
+FROM history
+CROSS JOIN chapters
+ON chapters._id = history.chapter_id
+CROSS JOIN entries ENT
+ON ENT._id = chapters.entry_id
+LEFT JOIN chapter_groups
+ON chapter_groups.entry_id = chapters.entry_id
+AND chapter_groups.group_key = chapters.group_key
+JOIN (
+    SELECT chapters.entry_id, chapters._id AS chapter_id, MAX(history.last_read) AS last_read
+    FROM history CROSS JOIN chapters
+    ON chapters._id = history.chapter_id
+    GROUP BY chapters.entry_id
+) AS max_last_read
+ON chapters.entry_id = max_last_read.entry_id;

@@ -1,3 +1,5 @@
+-- Joined from history outward (CROSS JOIN fixes SQLite's join order), so it reads the history rows and their chapters
+-- rather than every chapter of every title of the profile
 CREATE VIEW historyView AS
 SELECT
     ENT.profile_id,
@@ -17,17 +19,17 @@ SELECT
     history.time_read AS readDuration,
     max_last_read.last_read AS maxReadAt,
     max_last_read.chapter_id AS maxReadAtChapterId
-FROM entries ENT
-JOIN chapters
-ON ENT._id = chapters.entry_id
-JOIN history
+FROM history
+CROSS JOIN chapters
 ON chapters._id = history.chapter_id
+CROSS JOIN entries ENT
+ON ENT._id = chapters.entry_id
 LEFT JOIN chapter_groups
 ON chapter_groups.entry_id = chapters.entry_id
 AND chapter_groups.group_key = chapters.group_key
 JOIN (
     SELECT chapters.entry_id, chapters._id AS chapter_id, MAX(history.last_read) AS last_read
-    FROM chapters JOIN history
+    FROM history CROSS JOIN chapters
     ON chapters._id = history.chapter_id
     GROUP BY chapters.entry_id
 ) AS max_last_read

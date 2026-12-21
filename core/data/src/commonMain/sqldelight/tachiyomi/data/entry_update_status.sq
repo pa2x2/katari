@@ -90,10 +90,12 @@ SET
     new_chapters = CASE WHEN outcome = 'failed' THEN :newChapters ELSE new_chapters END,
     last_checked_at = :checkedAt,
     consecutive_failures = 0
-WHERE entry_id = :entryId AND entry_id IN (
-    SELECT _id FROM entries WHERE favorite = 1
-    UNION
-    SELECT ME.entry_id FROM merged_entries ME JOIN entries T ON T._id = ME.target_entry_id WHERE T.favorite = 1
+WHERE entry_id = :entryId AND (
+    EXISTS (SELECT 1 FROM entries WHERE _id = :entryId AND favorite = 1)
+    OR EXISTS (
+        SELECT 1 FROM merged_entries ME JOIN entries T ON T._id = ME.target_entry_id
+        WHERE ME.entry_id = :entryId AND T.favorite = 1
+    )
 );
 
 -- A chapter refresh outside library updates failed for a Library entry, or a title merged into one. Its failure shows where library updates' show,
@@ -101,10 +103,10 @@ WHERE entry_id = :entryId AND entry_id IN (
 recordRefreshFailed:
 INSERT INTO entry_update_status(entry_id, decided_at, outcome, error, consecutive_failures)
 SELECT :entryId, :failedAt, 'failed', :error, 1
-WHERE :entryId IN (
-    SELECT _id FROM entries WHERE favorite = 1
-    UNION
-    SELECT ME.entry_id FROM merged_entries ME JOIN entries T ON T._id = ME.target_entry_id WHERE T.favorite = 1
+WHERE EXISTS (SELECT 1 FROM entries WHERE _id = :entryId AND favorite = 1)
+OR EXISTS (
+    SELECT 1 FROM merged_entries ME JOIN entries T ON T._id = ME.target_entry_id
+    WHERE ME.entry_id = :entryId AND T.favorite = 1
 )
 ON CONFLICT(entry_id) DO UPDATE SET
     decided_at = excluded.decided_at,
