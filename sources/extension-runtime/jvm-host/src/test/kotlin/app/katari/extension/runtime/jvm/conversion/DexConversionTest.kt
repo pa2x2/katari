@@ -48,6 +48,22 @@ class DexConversionTest {
         }
     }
 
+    // Keiyoushi's builds of 2026-12 call Enum.name() on SManga.contentRating only when the app has it. The JVM's verifier
+    // loaded the missing class anyway and failed the whole class, so refreshing such a source failed on desktop.
+    @Test
+    fun `a class runs while its code that names a class the app lacks doesn't`() {
+        val apk = apkOf(libraryInterface(), readerClass())
+        val jar = directory.resolve("extension.jar")
+
+        DexConversion.convert(apk.toFile(), jar)
+
+        URLClassLoader(arrayOf(jar.toUri().toURL()), ClassLoader.getPlatformClassLoader()).use { loader ->
+            val describe = loader.loadClass(READER)
+                .getMethod("describe", loader.loadClass(LIBRARY), Boolean::class.javaPrimitiveType)
+            describe.invoke(null, null, false) shouldBe "unsupported"
+        }
+    }
+
     private fun apkOf(vararg classes: Pair<String, ByteArray>): Path {
         val options = DexOptions().apply { minSdkVersion = MIN_SDK }
         val dex = DexFile(options)
@@ -116,6 +132,57 @@ class DexConversionTest {
             }
         }
 
+    /** `interface Library { fun rating(): Rating }` */
+    private fun libraryInterface(): Pair<String, ByteArray> {
+        val writer = ClassWriter(0)
+        writer.visit(
+            Opcodes.V1_8,
+            Opcodes.ACC_PUBLIC or Opcodes.ACC_INTERFACE or Opcodes.ACC_ABSTRACT,
+            LIBRARY,
+            null,
+            OBJECT,
+            null,
+        )
+        writer.visitMethod(
+            Opcodes.ACC_PUBLIC or Opcodes.ACC_ABSTRACT,
+            "rating",
+            "()L$MISSING_ENUM;",
+            null,
+            null,
+        ).visitEnd()
+        writer.visitEnd()
+        return LIBRARY to writer.toByteArray()
+    }
+
+    /**
+     * `fun describe(library: Library, supported: Boolean): String = if (!supported) "unsupported" else try {
+     * library.rating().name } catch (_: RatingError) { "caught" }`
+     */
+    private fun readerClass(): Pair<String, ByteArray> = READER to classBytes(READER, Opcodes.ACC_FINAL, OBJECT) {
+        code(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "describe", "(L$LIBRARY;Z)Ljava/lang/String;") {
+            val supported = Label()
+            val tryStart = Label()
+            val tryEnd = Label()
+            val handler = Label()
+            visitTryCatchBlock(tryStart, tryEnd, handler, MISSING_EXCEPTION)
+            visitVarInsn(Opcodes.ILOAD, 1)
+            visitJumpInsn(Opcodes.IFNE, supported)
+            visitLdcInsn("unsupported")
+            visitInsn(Opcodes.ARETURN)
+            visitLabel(supported)
+            visitLabel(tryStart)
+            visitVarInsn(Opcodes.ALOAD, 0)
+            visitMethodInsn(Opcodes.INVOKEINTERFACE, LIBRARY, "rating", "()L$MISSING_ENUM;", true)
+            visitMethodInsn(Opcodes.INVOKEVIRTUAL, "java/lang/Enum", "name", NAME_DESCRIPTOR, false)
+            visitLabel(tryEnd)
+            visitInsn(Opcodes.ARETURN)
+            visitLabel(handler)
+            visitInsn(Opcodes.POP)
+            visitLdcInsn("caught")
+            visitInsn(Opcodes.ARETURN)
+        }
+    }
+
     private fun classBytes(name: String, access: Int, superName: String, body: ClassWriter.() -> Unit): ByteArray {
         // Without frames, which dex doesn't keep
         val writer = ClassWriter(ClassWriter.COMPUTE_MAXS)
@@ -146,6 +213,10 @@ class DexConversionTest {
     private companion object {
         const val BROWSER = "Browser"
         const val PICKER = "Picker"
+        const val LIBRARY = "Library"
+        const val READER = "Reader"
+        const val MISSING_ENUM = "Rating"
+        const val MISSING_EXCEPTION = "RatingError"
         const val OBJECT = "java/lang/Object"
         const val INSTANCE = "INSTANCE"
         const val NAME_DESCRIPTOR = "()Ljava/lang/String;"

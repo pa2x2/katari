@@ -12,8 +12,8 @@ import java.util.concurrent.ConcurrentHashMap
  * extension links against, as the class loader the conversion runs in finds them. Their headers are read, the classes
  * aren't loaded.
  *
- * A class neither has is taken as a direct subclass of `Object`: the extension fails on the missing class wherever it
- * names it, whatever its frames say.
+ * A class neither has is missing, taken as a direct subclass of `Object`: [MissingClassFix] keeps the verifier from
+ * needing it.
  */
 internal class ClassHierarchy(apkClasses: Iterable<ClassReader>, remapper: Remapper) {
 
@@ -25,6 +25,10 @@ internal class ClassHierarchy(apkClasses: Iterable<ClassReader>, remapper: Remap
     }
 
     fun isInterface(name: String): Boolean = header(name).isInterface
+
+    fun isMissing(name: String): Boolean = header(name) === MISSING
+
+    fun isSubclass(name: String, ancestor: String): Boolean = ancestor in selfAndSuperClasses(name)
 
     /**
      * The nearest class both [type1] and [type2] are, as the JVM's verifier merges two types where code paths meet:
@@ -53,7 +57,7 @@ internal class ClassHierarchy(apkClasses: Iterable<ClassReader>, remapper: Remap
     private companion object {
         const val OBJECT = "java/lang/Object"
 
-        val UNKNOWN = ClassHeader(superName = OBJECT, isInterface = false)
+        val MISSING = ClassHeader(superName = OBJECT, isInterface = false)
 
         val hostHeaders = ConcurrentHashMap<String, ClassHeader>()
 
@@ -62,7 +66,7 @@ internal class ClassHierarchy(apkClasses: Iterable<ClassReader>, remapper: Remap
                 ClassHierarchy::class.java.classLoader.getResourceAsStream("$name.class")?.use { it.readBytes() }
             } catch (_: IOException) {
                 null
-            } ?: return UNKNOWN
+            } ?: return MISSING
             val reader = ClassReader(bytes)
             return ClassHeader(reader.superName, reader.access and Opcodes.ACC_INTERFACE != 0)
         }

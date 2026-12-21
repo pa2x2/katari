@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.sources.sourceCompat)
 
     implementation(libs.apksig)
+    implementation(libs.asm.analysis)
     implementation(libs.asm.commons)
     implementation(libs.dex2jar.translator)
     implementation(libs.kotlinx.coroutines.core)
