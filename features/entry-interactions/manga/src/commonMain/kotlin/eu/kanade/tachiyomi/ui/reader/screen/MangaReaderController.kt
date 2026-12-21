@@ -42,6 +42,7 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
 
 /**
@@ -362,6 +363,12 @@ internal class MangaReaderController(
      * The reader's screen sets it.
      */
     var signIn by mutableStateOf<((EntrySignInPage) -> Unit)?>(null)
+
+    /**
+     * Opens the page at its source of a chapter locked there, such as the next one an end page names; null where the
+     * host has no web view. The reader's screen sets it.
+     */
+    var openLockedChapter by mutableStateOf<((EntryChapter) -> Unit)?>(null)
 
     /** Loads again the chapters that failed, once the person has signed in to their source. */
     fun retryAfterSignIn() {

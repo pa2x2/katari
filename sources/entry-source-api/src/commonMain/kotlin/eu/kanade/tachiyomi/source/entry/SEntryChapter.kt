@@ -80,6 +80,27 @@ interface SEntryChapter {
         set(_) {}
 
     /**
+     * Whether the chapter can be read now. The host shows a [ChapterAccess.Locked] or [ChapterAccess.Scheduled] chapter
+     * with a lock, opens its page in WebView instead of reading it, and leaves it out of unread counts and downloads
+     * until a refresh finds it open; it then arrives as a new chapter.
+     *
+     * Chapters implemented before SDK 5.2 have nowhere to keep it, so by default it stays [ChapterAccess.Open].
+     */
+    var access: ChapterAccess
+        get() = ChapterAccess.Open
+        set(_) {}
+
+    /**
+     * A short note the source shows with the chapter, such as its price or "Fast Pass"; null for none. Shown on a line
+     * of its own under the chapter's details.
+     *
+     * Chapters implemented before SDK 5.2 have nowhere to keep it, so by default it stays null.
+     */
+    var note: String?
+        get() = null
+        set(_) {}
+
+    /**
      * Extra metadata associated with the chapter.
      *
      * The JSON object is not visible to users and is intended for internal or
@@ -101,6 +122,8 @@ interface SEntryChapter {
         kind = other.kind
         group = other.group
         hasMusic = other.hasMusic
+        access = other.access
+        note = other.note
         dateText = other.dateText
         memo = other.memo
     }
@@ -118,6 +141,8 @@ interface SEntryChapter {
         it.kind = kind
         it.group = group
         it.hasMusic = hasMusic
+        it.access = access
+        it.note = note
         it.dateText = dateText
         it.memo = memo
     }

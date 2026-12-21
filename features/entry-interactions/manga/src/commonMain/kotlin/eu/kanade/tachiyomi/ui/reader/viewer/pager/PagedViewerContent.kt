@@ -228,6 +228,7 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
                     placement = ChapterTransitionPlacement.PAGER,
                     onRetry = ::requestTransitionChapterLoad,
                     onSignIn = signIn,
+                    onOpenLockedChapter = openLockedChapter,
                 )
             }
             // A transition carries the number of the page it borders in the chapter being read

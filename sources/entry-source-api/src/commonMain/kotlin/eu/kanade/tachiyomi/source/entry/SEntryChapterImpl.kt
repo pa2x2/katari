@@ -39,6 +39,10 @@ class SEntryChapterImpl : SEntryChapter {
 
     override var hasMusic: Boolean = false
 
+    override var access: ChapterAccess = ChapterAccess.Open
+
+    override var note: String? = null
+
     override var dateText: String? = null
 
     override var memo: JsonObject = JsonObject.EMPTY

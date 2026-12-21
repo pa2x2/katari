@@ -11,9 +11,9 @@ import kotlinx.serialization.protobuf.ProtoNumber
  * another device create the row in its place, as its own refresh would list it, and show it as read, or in Updates,
  * before it refreshes the entry; its next refresh overrides them, but not [dateFetch].
  *
- * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom], [hasMusic], [scanlators] and [previewShape] came
- * after the first release with sync, so they are top-level fields, which an older device keeps as they are when it
- * rewrites the record ([app.katari.sync.client.payload.UnknownFields]).
+ * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom], [hasMusic], [scanlators], [previewShape] and
+ * [availability] came after the first release with sync, so they are top-level fields, which an older device keeps as
+ * they are when it rewrites the record ([app.katari.sync.client.payload.UnknownFields]).
  */
 @Serializable
 data class ChapterPayload(
@@ -54,6 +54,8 @@ data class ChapterPayload(
      * [ChapterDetails.previewUrl] it is the shape of.
      */
     @ProtoNumber(13) val previewShape: ChapterPreviewShape? = null,
+    /** Null when the device that wrote the record didn't know locked chapters, or held only stand-ins for [details]. */
+    @ProtoNumber(14) val availability: ChapterAvailability? = null,
 ) {
     val isMarkedRead: Boolean
         get() = read.value && markedReadAt == read.at
@@ -98,6 +100,19 @@ data class ChapterScanlators(
 data class ChapterPreviewShape(
     /** Width divided by height; null when the source didn't say. */
     @ProtoNumber(1) val aspectRatio: Float? = null,
+)
+
+/**
+ * Whether a chapter can be read now, and the note its source shows with it, such as its price; a message of its own so
+ * an open chapter without a note can be told from an older device.
+ */
+@Serializable
+data class ChapterAvailability(
+    /** `chapters.access`'s code: 0 open, 1 unlocked, 2 locked, 3 scheduled until [unlockAt]. */
+    @ProtoNumber(1) val access: Long = 0,
+    /** Epoch milliseconds. */
+    @ProtoNumber(2) val unlockAt: Long? = null,
+    @ProtoNumber(3) val note: String? = null,
 )
 
 /** One of an entry's groups of chapters, such as a season or volume, as the source lists them. */

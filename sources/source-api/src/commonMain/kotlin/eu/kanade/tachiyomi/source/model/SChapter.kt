@@ -4,6 +4,7 @@ package eu.kanade.tachiyomi.source.model
 
 import kotlinx.serialization.json.JsonObject
 import java.io.Serializable
+import kotlin.time.Instant
 
 interface SChapter : Serializable {
 
@@ -32,6 +33,33 @@ interface SChapter : Serializable {
      */
     var hasMusic: Boolean
         get() = false
+        set(_) {}
+
+    /**
+     * Indicates whether the chapter is currently accessible: open, unlocked by the user, locked, or scheduled to unlock
+     * on its own. A locked chapter may need payment, waiting, authentication, or another action before it can be read.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays [ContentAccess.Open].
+     *
+     * @see note
+     * @since tachiyomix 1.7
+     */
+    var contentAccess: ContentAccess
+        get() = ContentAccess.Open
+        set(_) {}
+
+    /**
+     * Optional note associated with the chapter.
+     *
+     * This can include date of availability, locked status, or other context shown to the user
+     * alongside the chapter. Content is free-form and source-defined.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays `null`.
+     *
+     * @since tachiyomix 1.7
+     */
+    var note: String?
+        get() = null
         set(_) {}
 
     var chapter_number: Float
@@ -77,6 +105,8 @@ interface SChapter : Serializable {
         memo = other.memo
         thumbnail = other.thumbnail
         hasMusic = other.hasMusic
+        contentAccess = other.contentAccess
+        note = other.note
     }
 
     /**
@@ -90,6 +120,21 @@ interface SChapter : Serializable {
         val url: String,
         val aspectRatio: Double = 1.0,
     )
+
+    /** @since tachiyomix 1.7 */
+    sealed interface ContentAccess {
+        /** Readable without unlocking. */
+        data object Open : ContentAccess
+
+        /** Unlocked by the user. */
+        data object Unlocked : ContentAccess
+
+        /** Needs unlocking before it can be read. */
+        data object Locked : ContentAccess
+
+        /** Locked, and unlocks on its own at [unlockAt]. */
+        data class Scheduled(val unlockAt: Instant) : ContentAccess
+    }
 
     companion object {
         fun create(): SChapter {

@@ -13,6 +13,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.sortedForReading
 
@@ -36,6 +37,8 @@ internal fun buildVideoPlayerEpisodeDisplayData(
     allChapters: List<EntryChapter>,
     childListFeature: EntryChildListFeature,
     reading: MergedReading,
+    /** When the episodes' locks are read, so ones locked then stay out of the unwatched counts. */
+    now: Long,
 ): VideoPlayerEpisodeDisplayData {
     val playbackStateByEpisodeId = playbackStates
         .mapNotNull { state -> state.chapterId?.let { it to state } }
@@ -72,6 +75,7 @@ internal fun buildVideoPlayerEpisodeDisplayData(
             episodes = displayedEpisodes,
             merged = memberIds.size > 1,
             memberSourceNameById = memberSourceNameById,
+            now = now,
         ),
     )
 }
@@ -80,7 +84,9 @@ private fun List<EntryChildListRow>.toEpisodeListItems(
     episodes: List<EntryChapter>,
     merged: Boolean,
     memberSourceNameById: Map<Long, String>,
+    now: Long,
 ): List<VideoPlayerEpisodeListEntry> {
+    val unwatched = { episode: EntryChapter -> !episode.read && !episode.isLockedAt(now) }
     val episodesByMember = episodes.groupBy(EntryChapter::entryId)
     val episodesByGroup = episodes.groupBy(EntryChapter::groupId)
     return mapNotNull { row ->
@@ -93,7 +99,7 @@ private fun List<EntryChildListRow>.toEpisodeListItems(
                     title = row.title,
                     sourceName = memberSourceNameById[row.entryId],
                     episodeCount = memberEpisodes.size,
-                    unwatchedCount = memberEpisodes.count { !it.read },
+                    unwatchedCount = memberEpisodes.count(unwatched),
                 )
             }
             is EntryChildListRow.GroupHeader -> {
@@ -103,7 +109,7 @@ private fun List<EntryChildListRow>.toEpisodeListItems(
                     group = group,
                     title = row.title,
                     episodeCount = groupEpisodes.size,
-                    unwatchedCount = groupEpisodes.count { !it.read },
+                    unwatchedCount = groupEpisodes.count(unwatched),
                     nested = merged,
                 )
             }

@@ -100,4 +100,7 @@ private fun MihonChapter.toBackupChapter(): BackupChapter = BackupChapter(
     // None sends 1:1 on purpose, so it is taken for the shape a source didn't say, as the extensions' own is
     previewAspectRatio = thumbnailAspectRatio.takeIf { thumbnailUrl != null && it != 1.0 }?.toFloat(),
     hasMusic = hasMusic,
+    access = contentAccess.toLong(),
+    unlockAt = unlockAt,
+    note = note?.takeIf(String::isNotBlank),
 )

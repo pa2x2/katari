@@ -15,6 +15,7 @@ import app.katari.entry.interactions.reader.eink.EInkPanel
 import app.katari.entry.interactions.reader.eink.ReaderEInkPreferences
 import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
@@ -60,6 +61,7 @@ class BookReaderDependencies internal constructor(
     childListFeature: Lazy<EntryChildListFeature>,
     bookmarkFeature: Lazy<EntryBookmarkFeature>,
     webViewFeature: Lazy<EntryWebViewFeature>,
+    childUnlocking: Lazy<EntryChildUnlocking>,
     translationFeature: Lazy<TranslationFeature>,
     translationHostActions: Lazy<TranslationHostActions>,
     translationLanguagesFeature: Lazy<EntryTranslationLanguagesFeature>,
@@ -92,6 +94,7 @@ class BookReaderDependencies internal constructor(
     internal val childListFeature by childListFeature
     internal val bookmarkFeature by bookmarkFeature
     internal val webViewFeature by webViewFeature
+    internal val childUnlocking by childUnlocking
     internal val translationFeature by translationFeature
     internal val translationHostActions by translationHostActions
     internal val translationLanguagesFeature by translationLanguagesFeature

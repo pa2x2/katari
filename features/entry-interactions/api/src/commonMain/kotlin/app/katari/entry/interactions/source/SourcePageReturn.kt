@@ -10,33 +10,34 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 
 /**
- * Calls [onSignedIn] once the person comes back from a source's sign-in page, so what failed loads again. Call the
- * returned function as the page opens. Coming back is the screen resuming: a page opened over it pauses it, and a
- * page that replaced it brings it back into composition, which resumes it as well.
+ * Calls [onReturned] once the person comes back from a page of a source's site, such as its sign-in page or the page a
+ * locked chapter is unlocked on, so what the visit changed loads again. Call the returned function as the page opens.
+ * Coming back is the screen resuming: a page opened over it pauses it, and a page that replaced it brings it back into
+ * composition, which resumes it as well.
  */
 @Composable
-fun rememberSourceSignInReturn(onSignedIn: () -> Unit): () -> Unit {
-    val signingIn = rememberSaveable { mutableStateOf(false) }
-    val currentOnSignedIn by rememberUpdatedState(onSignedIn)
+fun rememberSourcePageReturn(onReturned: () -> Unit): () -> Unit {
+    val visiting = rememberSaveable { mutableStateOf(false) }
+    val currentOnReturned by rememberUpdatedState(onReturned)
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        if (signingIn.value) {
-            signingIn.value = false
-            currentOnSignedIn()
+        if (visiting.value) {
+            visiting.value = false
+            currentOnReturned()
         }
     }
-    return remember(signingIn) { { signingIn.value = true } }
+    return remember(visiting) { { visiting.value = true } }
 }
 
 /**
  * Opens a source's [EntrySignInPage] with [openWebView] and calls [onSignedIn] once the person comes back, as
- * [rememberSourceSignInReturn] does. Null where [openWebView] is: signing in in a browser doesn't reach the app.
+ * [rememberSourcePageReturn] does. Null where [openWebView] is: signing in in a browser doesn't reach the app.
  */
 @Composable
 fun rememberEntrySignIn(
     openWebView: ((EntrySignInPage) -> Unit)?,
     onSignedIn: () -> Unit,
 ): ((EntrySignInPage) -> Unit)? {
-    val startSignIn = rememberSourceSignInReturn(onSignedIn)
+    val startSignIn = rememberSourcePageReturn(onSignedIn)
     val currentOpenWebView by rememberUpdatedState(openWebView)
     val opens = openWebView != null
     return remember(opens, startSignIn) {

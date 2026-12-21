@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.PreferenceScreen
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.asEntryImagePage
+import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import eu.kanade.tachiyomi.source.entry.ChapterNumberRecognitionSource
 import eu.kanade.tachiyomi.source.entry.ChapterWebViewSource
 import eu.kanade.tachiyomi.source.entry.ConfigurableSource
@@ -49,6 +50,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import kotlin.coroutines.Continuation
+import kotlin.time.Instant
 import eu.kanade.tachiyomi.source.ConfigurableSource as LegacyConfigurableSource
 import eu.kanade.tachiyomi.source.UnmeteredSource as LegacyUnmeteredSource
 
@@ -467,6 +469,8 @@ private fun SChapter.toSEntryChapter(): SEntryChapter = SEntryChapter.create().a
     // 1:1 is also what a tachiyomix extension leaves when it doesn't know the shape, and none sends it on purpose
     it.previewAspectRatio = thumbnail?.aspectRatio?.takeIf { ratio -> ratio != 1.0 }?.toFloat()
     it.hasMusic = hasMusic
+    it.access = contentAccess.toChapterAccess()
+    it.note = note
     it.memo = memo
 }
 
@@ -478,5 +482,21 @@ private fun SEntryChapter.toSChapter(): SChapter = SChapter.create().also {
     it.scanlators = scanlators
     it.thumbnail = previewUrl?.let { url -> SChapter.Thumbnail(url, previewAspectRatio?.toDouble() ?: 1.0) }
     it.hasMusic = hasMusic
+    it.contentAccess = access.toContentAccess()
+    it.note = note
     it.memo = memo
+}
+
+private fun SChapter.ContentAccess.toChapterAccess(): ChapterAccess = when (this) {
+    SChapter.ContentAccess.Open -> ChapterAccess.Open
+    SChapter.ContentAccess.Unlocked -> ChapterAccess.Unlocked
+    SChapter.ContentAccess.Locked -> ChapterAccess.Locked
+    is SChapter.ContentAccess.Scheduled -> ChapterAccess.Scheduled(unlockAt.toEpochMilliseconds())
+}
+
+private fun ChapterAccess.toContentAccess(): SChapter.ContentAccess = when (this) {
+    ChapterAccess.Open -> SChapter.ContentAccess.Open
+    ChapterAccess.Unlocked -> SChapter.ContentAccess.Unlocked
+    ChapterAccess.Locked -> SChapter.ContentAccess.Locked
+    is ChapterAccess.Scheduled -> SChapter.ContentAccess.Scheduled(Instant.fromEpochMilliseconds(unlockAt))
 }

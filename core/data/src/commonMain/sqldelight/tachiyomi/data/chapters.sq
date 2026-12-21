@@ -32,6 +32,12 @@ CREATE TABLE chapters(
     scanlators TEXT AS List<String> NOT NULL DEFAULT '[]',
     -- the preview_url still's width divided by its height, held between 0.5 and 2; null when its source didn't say
     preview_aspect_ratio REAL AS Float,
+    -- whether it can be read now, as its source says, in Mihon 1.7's codes: 0 open, 1 unlocked by the reader, 2 locked,
+    -- 3 locked until unlock_at (epoch milliseconds)
+    access INTEGER NOT NULL DEFAULT 0,
+    unlock_at INTEGER,
+    -- a short note its source shows with the chapter, such as its price
+    note TEXT,
     FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
 );
 
@@ -44,6 +50,8 @@ CREATE UNIQUE INDEX idx_chapters_entry_id_id ON chapters(entry_id, _id);
 -- Covers getChapterCountsByEntryIds, so counting a library's chapters reads no chapter rows. _id comes second so an
 -- entry's chapters read through it come in the order the other indexes give them.
 CREATE INDEX idx_chapters_entry_counts ON chapters(entry_id, _id, read, bookmark, date_upload);
+-- Covers lockedChapters: few chapters are locked, so leaving them out of a count reads only this small index.
+CREATE INDEX idx_chapters_locked ON chapters(entry_id, _id) WHERE access >= 2;
 
 getChapterById:
 SELECT *
@@ -91,11 +99,12 @@ GROUP BY entry_id;
 
 getContinueCandidatesByEntryIds:
 -- The chapters Continue can land on: unread ones, and read ones whose progress isn't finished, that no excluded
--- scanlators hide
+-- scanlators hide and that aren't locked
 SELECT *
 FROM chapters
 WHERE entry_id IN :entryIds
 AND NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
+AND NOT EXISTS (SELECT 1 FROM lockedChapters L WHERE L.entryId = chapters.entry_id AND L.chapterId = chapters._id)
 AND (
     read = 0
     OR EXISTS (
@@ -131,10 +140,41 @@ WHERE _id IN (
     AND read = 0
     AND NOT EXISTS (SELECT 1 FROM entry_progress_state WHERE entry_progress_state.chapter_id = unread._id)
     AND NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = unread.entry_id AND X.chapterId = unread._id)
+    AND NOT EXISTS (SELECT 1 FROM lockedChapters L WHERE L.entryId = unread.entry_id AND L.chapterId = unread._id)
     GROUP BY entry_id
 )
 AND NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
+AND NOT EXISTS (SELECT 1 FROM lockedChapters L WHERE L.entryId = chapters.entry_id AND L.chapterId = chapters._id)
 ORDER BY entry_id, _id;
+
+-- The times the library's chapters scheduled at their source open, a merged series' members' included.
+libraryUnlockTimes:
+SELECT DISTINCT entries.profile_id, chapters.unlock_at
+FROM chapters
+JOIN entries ON entries._id = chapters.entry_id
+WHERE chapters.access = 3
+AND chapters.unlock_at IS NOT NULL
+AND (
+    entries.favorite = 1
+    OR EXISTS (
+        SELECT 1
+        FROM merged_entries
+        JOIN entries AS target ON target._id = merged_entries.target_entry_id
+        WHERE merged_entries.entry_id = entries._id
+        AND target.favorite = 1
+    )
+);
+
+-- A profile's series with a scheduled chapter that opened by :now and that nothing checked since it did.
+entriesUnlockedSinceChecked:
+SELECT DISTINCT chapters.entry_id
+FROM chapters
+JOIN entries ON entries._id = chapters.entry_id
+LEFT JOIN entry_update_status ON entry_update_status.entry_id = chapters.entry_id
+WHERE entries.profile_id = :profileId
+AND chapters.access = 3
+AND chapters.unlock_at <= :now
+AND (entry_update_status.last_checked_at IS NULL OR entry_update_status.last_checked_at < chapters.unlock_at);
 
 chapterTableInvalidation:
 SELECT _id
@@ -180,12 +220,12 @@ DELETE FROM chapters
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
 
 insert:
-INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music)
-VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic);
+INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note)
+VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note);
 
 insertReturningId:
-INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music)
-VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic)
+INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note)
+VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note)
 RETURNING _id;
 
 update:
@@ -216,7 +256,10 @@ SET name = :name,
     group_key = :groupKey,
     group_position = :groupPosition,
     date_text = :dateText,
-    has_music = :hasMusic
+    has_music = :hasMusic,
+    access = :access,
+    unlock_at = :unlockAt,
+    note = :note
 WHERE _id = :chapterId;
 
 selectLastInsertedRowId:

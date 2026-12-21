@@ -133,6 +133,7 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
             previousDetails = null,
             previousHasMusic = null,
             previousPreviewShape = null,
+            previousAvailability = null,
             renamedFrom = null,
         )
     }

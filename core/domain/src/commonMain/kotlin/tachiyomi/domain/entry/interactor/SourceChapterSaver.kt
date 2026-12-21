@@ -9,6 +9,7 @@ import tachiyomi.domain.entry.adapter.toDomainChapter
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
+import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -133,6 +134,7 @@ internal class SourceChapterSaver(
         }
         val chaptersToInsert = mutableListOf<EntryChapter>()
         val chaptersToUpdate = mutableListOf<EntryChapter>()
+        val openedChapters = mutableListOf<EntryChapter>()
         val progressResourcesToRekey = mutableListOf<ProgressResourceRekey>()
         val matchedChapterIds = mutableSetOf<Long>()
         // The list runs newest first, so the first chapter matched to a stored one is the newest stored it lists
@@ -182,7 +184,7 @@ internal class SourceChapterSaver(
             matchedChapterIds += existingChapter.id
             if (newestStoredOrder == null) newestStoredOrder = sourceChapter.sourceOrder
 
-            val updatedChapter = existingChapter.copyFrom(sourceChapter.chapter, sourceChapter.sourceOrder)
+            val listedChapter = existingChapter.copyFrom(sourceChapter.chapter, sourceChapter.sourceOrder)
                 .copy(
                     chapterNumber = sourceChapter.chapterNumber,
                     groupKey = sourceChapter.groupKey,
@@ -192,6 +194,10 @@ internal class SourceChapterSaver(
                         existingDateUpload = existingChapter.dateUpload,
                     ),
                 )
+            // A locked chapter isn't new until it opens, so it's found now, as a chapter listed for the first time is
+            val opened = !existingChapter.access.isOpen && listedChapter.access.isOpen
+            val updatedChapter = if (opened) listedChapter.copy(dateFetch = dateFetch) else listedChapter
+            if (opened) openedChapters += updatedChapter
             if (updatedChapter != existingChapter) {
                 chaptersToUpdate += updatedChapter
                 if (updatedChapter.url != existingChapter.url) {
@@ -283,6 +289,7 @@ internal class SourceChapterSaver(
         }
         return SavedChapters(
             inserted = insertedChapters,
+            opened = openedChapters,
             updatedCount = chaptersToUpdate.size,
             removedIds = chaptersToRemove,
             nextSourceOrder = nextSourceOrder,
@@ -358,6 +365,8 @@ internal sealed interface ChapterRemoval {
 
 internal data class SavedChapters(
     val inserted: List<EntryChapter>,
+    /** Stored chapters that were locked and are open now; they arrive as [inserted] ones do. */
+    val opened: List<EntryChapter>,
     val updatedCount: Int,
     val removedIds: List<Long>,
     /** [EntryChapter.sourceOrder] a following older part starts at. */

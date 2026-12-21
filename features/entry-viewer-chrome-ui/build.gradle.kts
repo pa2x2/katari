@@ -30,12 +30,14 @@ kotlin {
                 implementation(projects.core.platformPresentation)
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.presentationCore)
+                implementation(projects.sources.entrySourceApi)
 
                 implementation(libs.compose.multiplatform.runtime)
                 implementation(libs.compose.multiplatform.animation)
                 implementation(libs.compose.multiplatform.foundation)
                 implementation(libs.compose.multiplatform.navigationEvent)
                 implementation(libs.coil.compose)
+                implementation(libs.kotlinx.datetime)
             }
         }
     }

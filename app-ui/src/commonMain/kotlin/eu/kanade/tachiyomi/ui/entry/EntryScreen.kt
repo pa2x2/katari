@@ -24,8 +24,10 @@ import app.katari.entry.interactions.media.EntryPreviewSize
 import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.entry.interactions.navigation.EntryOpenOptions
 import app.katari.entry.interactions.navigation.EntryOpenResult
+import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.source.EntryWebViewHeadersResolution
 import app.katari.entry.interactions.source.EntryWebViewResolution
-import app.katari.entry.interactions.source.rememberSourceSignInReturn
+import app.katari.entry.interactions.source.rememberSourcePageReturn
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.sourcemigration.config.MigrationConfigScreen
@@ -60,6 +62,7 @@ import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
 import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverViewer
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryDialogs
@@ -317,7 +320,9 @@ class EntryScreen(
             }
         }
 
-        val startSignIn = rememberSourceSignInReturn { viewModel.sourceRefresh.fetchAll() }
+        val startSignIn = rememberSourcePageReturn { viewModel.sourceRefresh.fetchAll() }
+        // A chapter unlocked at its source opens once its list is read again
+        val startUnlock = rememberSourcePageReturn { viewModel.sourceRefresh.fetchAll() }
         LaunchedEffect(viewModel.sourceRefresh) {
             viewModel.sourceRefresh.webViewOpenings.collect {
                 if (it.signsIn) startSignIn()
@@ -365,6 +370,25 @@ class EntryScreen(
                 }
                 Unit
             }.takeIf { openApplicable },
+            onChapterWebViewClicked = { item: EntryChapterList.Item ->
+                when (val page = entryWebViewFeature.resolveChild(item.entry, item.chapter)) {
+                    is EntryChildWebViewResolution.Available -> {
+                        val headers = entryWebViewFeature.resolveHeaders(page.sourceId)
+                        startUnlock()
+                        navigator.push(
+                            webViewDestination.screen(
+                                url = page.url,
+                                title = item.chapter.name,
+                                sourceId = page.sourceId,
+                                headers = (headers as? EntryWebViewHeadersResolution.Available)?.headers.orEmpty(),
+                            ),
+                        )
+                    }
+                    is EntryChildWebViewResolution.Failed ->
+                        logcat(LogPriority.ERROR, page.cause) { "Failed to get chapter URL" }
+                    is EntryChildWebViewResolution.Missing, is EntryChildWebViewResolution.Unsupported -> Unit
+                }
+            }.takeIf { webViewDestination.isAvailable },
             onDownloadChapter = viewModel.downloads::runChapterActions.takeIf { downloadsAvailable },
             downloadProgressProvider = viewModel.downloads::progress,
             chapterWork = chapterWorkUi,
@@ -534,6 +558,8 @@ class EntryScreen(
                 onUnreadFilterChanged = viewModel.displaySettings::setUnreadFilter,
                 onBookmarkedFilterChanged = viewModel.displaySettings::setBookmarkedFilter,
                 onFillerFilterChanged = viewModel.displaySettings::setFillerFilter.takeIf { successState.hasFiller },
+                onLockedFilterChanged = viewModel.displaySettings::setLockedFilter
+                    .takeIf { successState.hasLockedChapters },
                 onSortModeChanged = viewModel.displaySettings::setSorting,
                 onDisplayModeChanged = viewModel.displaySettings::setDisplayMode,
                 onShowChapterPreviewsChanged = viewModel.displaySettings::setShowChapterPreviews

@@ -34,6 +34,7 @@ import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
 import app.katari.entry.interactions.runtime.usage.interceptor
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.settings.PictureEnhancementBindings
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntrySourceSettingsResolution
@@ -128,6 +129,7 @@ import tachiyomi.domain.entry.service.expansionSession
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceInfoNames
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val PRELOAD_MAX_AGE_MS = 30_000L
@@ -147,6 +149,7 @@ internal class VideoPlayerViewModel(
     private val entryProgressRepository: EntryProgressRepository,
     private val mediaSession: AnimeMediaSessionProcessor,
     private val webViewFeature: EntryWebViewFeature,
+    internal val childUnlocking: EntryChildUnlocking,
     private val sourceSettingsFeature: EntrySourceSettingsFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val libraryPreferences: LibraryPreferences,
@@ -1506,8 +1509,15 @@ internal class VideoPlayerViewModel(
             playingEpisodeId = result.chapter.id,
         )
         val effectiveEntry = if (bypassMerge) result.ownerEntry else result.visibleEntry
+        val now = Clock.System.now().toEpochMilliseconds()
         val childWindow = episodeDrawerData.chapters
-            .episodeWindow(effectiveEntry, result.chapter.id, episodeDrawerData.isShown, episodeDrawerData.reading)
+            .episodeWindow(
+                effectiveEntry,
+                result.chapter.id,
+                episodeDrawerData.isShown,
+                episodeDrawerData.reading,
+                now = now,
+            )
             ?: EntryChildWindow(current = result.chapter)
         val chapterListItems = buildVideoPlayerEpisodeDisplayData(
             entry = episodeDrawerData.entry,
@@ -1522,6 +1532,7 @@ internal class VideoPlayerViewModel(
             allChapters = episodeDrawerData.allChapters,
             childListFeature = childListFeature,
             reading = episodeDrawerData.reading,
+            now = now,
         ).chapterListItems
         // A preloaded episode read the title's preferences before the latest framing was saved.
         val pictureFraming = (mutableState.value as? State.Ready)

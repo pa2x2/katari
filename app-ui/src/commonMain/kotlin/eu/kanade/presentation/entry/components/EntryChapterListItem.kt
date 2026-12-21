@@ -12,6 +12,7 @@ import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.FileDownloadOff
 import app.katari.icons.materialsymbols.rounded.RemoveDone
 import app.katari.presentation.kit.list.ChapterCopies
+import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.ChapterRow
 import app.katari.presentation.kit.list.SwipeAction
 import app.katari.presentation.kit.list.SwipeActionsRow
@@ -64,6 +65,9 @@ fun EntryChapterListItem(
     copies: ChapterCopies? = null,
     depth: Int = 0,
     hasMusic: Boolean = false,
+    /** Null for a chapter that can be read; a locked one can't be downloaded, so it has no download swipe. */
+    lock: ChapterLock? = null,
+    note: String? = null,
 ) {
     val start = swipeAction(
         action = chapterSwipeStartAction,
@@ -72,7 +76,7 @@ fun EntryChapterListItem(
         downloadState = downloadStateProvider(),
         presentation = presentation,
         onSwipe = { onChapterSwipe(chapterSwipeStartAction) },
-    )
+    ).takeUnless { lock != null && chapterSwipeStartAction == LibraryPreferences.ChapterSwipeAction.Download }
     val end = swipeAction(
         action = chapterSwipeEndAction,
         read = read,
@@ -80,7 +84,7 @@ fun EntryChapterListItem(
         downloadState = downloadStateProvider(),
         presentation = presentation,
         onSwipe = { onChapterSwipe(chapterSwipeEndAction) },
-    )
+    ).takeUnless { lock != null && chapterSwipeEndAction == LibraryPreferences.ChapterSwipeAction.Download }
 
     val work = workProvider()
     SwipeActionsRow(start = start, end = end) {
@@ -121,6 +125,8 @@ fun EntryChapterListItem(
             onLongClick = onLongClick,
             workMarks = chapterWorkMarks(work),
             hasMusic = hasMusic,
+            lock = lock,
+            note = note,
             trailing = {
                 EntryChapterDownloadIndicator(
                     enabled = downloadIndicatorEnabled,

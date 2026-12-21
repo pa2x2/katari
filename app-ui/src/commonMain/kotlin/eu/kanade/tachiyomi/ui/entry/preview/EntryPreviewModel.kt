@@ -33,10 +33,12 @@ import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.platform.stringResource
+import kotlin.time.Clock
 
 /**
  * The page preview an entry screen shows under its description: whether the entry offers one and at what size, and the
@@ -298,12 +300,14 @@ class EntryPreviewModel(
     }
 
     private suspend fun candidates(entry: Entry): List<EntryPreviewChildCandidate> {
-        // A preview starts at the first title's first chapter, whatever the merge holds
+        // A preview starts at the first title's first chapter, whatever the merge holds, that isn't locked at its source
+        val now = Clock.System.now().toEpochMilliseconds()
         val chapters = chapterItems(entry).applyFilters(
             entry,
             MergedReading.Parts,
             libraryPreferences.downloadedOnly.get(),
-        )
+            now,
+        ).filterNot { it.chapter.isLockedAt(now) }
         return chapters.map { item ->
             EntryPreviewChildCandidate(
                 entry = item.entry,

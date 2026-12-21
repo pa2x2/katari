@@ -15,6 +15,10 @@ class SChapterImpl : SChapter {
 
     override var hasMusic: Boolean = false
 
+    override var contentAccess: SChapter.ContentAccess = SChapter.ContentAccess.Open
+
+    override var note: String? = null
+
     override var chapter_number: Float = -1f
 
     // Backed by scanlators, so an extension that edits only scanlator on a chapter the app passed in still updates them

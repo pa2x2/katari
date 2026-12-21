@@ -31,7 +31,9 @@ import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.interactions.source.rememberEntrySignIn
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
@@ -85,6 +87,13 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         onSignedIn = controller::retryAfterSignIn,
     )
     SideEffect { controller.signIn = signIn }
+    val openLockedChapter = rememberChildUnlocking(
+        unlocking = viewModel.childUnlocking,
+        openWebView = { page: EntryChildWebViewResolution.Available ->
+            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, page)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+    )
+    SideEffect { controller.openLockedChapter = openLockedChapter }
     val menuBounds = remember { ReaderMenuBounds() }
     // Before the notices are collected, so it holds the screen's messages by the time the first one comes
     ReaderMessages(state.menuVisible, menuBounds)

@@ -188,6 +188,7 @@ internal fun StripViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
                                 placement = ChapterTransitionPlacement.WEBTOON,
                                 onRetry = ::requestTransitionChapterLoad,
                                 onSignIn = signIn,
+                                onOpenLockedChapter = openLockedChapter,
                             )
                         }
                     }

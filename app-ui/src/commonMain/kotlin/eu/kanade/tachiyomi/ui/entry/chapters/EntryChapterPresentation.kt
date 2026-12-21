@@ -13,15 +13,17 @@ import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentSet
+import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.isLockedAt
+import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
-import tachiyomi.domain.entry.service.VersionedChapter
 import tachiyomi.domain.entry.service.versionedForReading
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
@@ -36,6 +38,8 @@ data class EntryChapterPresentation(
     val progress: EntryChapterProgress,
     /** Whether any chapter, filtered out or not, is filler, which offers its filter. */
     val hasFiller: Boolean,
+    /** Whether any chapter, filtered out or not, is locked at its source, which offers its filter. */
+    val hasLocked: Boolean,
     /** Whether any chapter has a still or summary, which offers the switch that hides them. */
     val hasPreviews: Boolean,
     /** The shape most of the chapters' stills have, which frames every row's still; null when most don't say. */
@@ -141,6 +145,8 @@ internal fun buildChapterPresentation(
     scanlatorFilterState: EntryScanlatorFilterStateResult,
     hideMissingChapters: Boolean,
     downloadedOnly: Boolean,
+    /** The time the chapters' locks are read at, so a scheduled chapter whose time has come reads as open. */
+    now: Long,
 ): EntryChapterPresentation {
     val scanlatorFilteredChapters = when (scanlatorFilterState) {
         is EntryScanlatorFilterStateResult.Available -> {
@@ -161,21 +167,27 @@ internal fun buildChapterPresentation(
         is EntryScanlatorFilterStateResult.Inapplicable -> chapters
     }
     val progress = if (reading.kind == MergeKind.VERSIONS) {
-        // A versions merge counts each chapter once, read when any title's copy is
+        // A versions merge counts each chapter once, read when any title's copy is and locked when every copy is
         val versioned = scanlatorFilteredChapters.map(EntryChapterList.Item::chapter)
             .versionedForReading(entry, memberIds, reading)
         EntryChapterProgress(
             totalCount = versioned.size,
-            unreadChapterIds = versioned.filterNot(VersionedChapter::read).mapTo(hashSetOf()) { it.shown.id },
+            unreadChapterIds = versioned.filterNot { chapter ->
+                chapter.read ||
+                    chapter.versions.all { it.isLockedAt(now) }
+            }
+                .mapTo(hashSetOf()) { it.shown.id },
         )
     } else {
         EntryChapterProgress(
             totalCount = scanlatorFilteredChapters.size,
-            unreadChapterIds = scanlatorFilteredChapters.filterNot { it.chapter.read }
+            unreadChapterIds = scanlatorFilteredChapters.filterNot { it.chapter.read || it.chapter.isLockedAt(now) }
                 .mapTo(hashSetOf()) { it.chapter.id },
         )
     }
     val hasFiller = chapters.any { it.chapter.kind == ChapterKind.FILLER }
+    // An active filter keeps its row, so it can be turned off once the chapters it kept out have opened
+    val hasLocked = entry.lockedFilter != TriState.DISABLED || chapters.any { !it.chapter.access.isOpen }
     val hasPreviews = chapters.any { it.chapter.previewUrl != null || it.chapter.summary != null }
     val previewSlotAspectRatio = chapters.map(EntryChapterList.Item::chapter)
         .filter { it.previewUrl != null }
@@ -183,7 +195,7 @@ internal fun buildChapterPresentation(
         .eachCount()
         .maxByOrNull { it.value }
         ?.key
-    val filteredChapters = scanlatorFilteredChapters.applyFilters(entry, reading, downloadedOnly)
+    val filteredChapters = scanlatorFilteredChapters.applyFilters(entry, reading, downloadedOnly, now)
     val itemByChapterId = filteredChapters.associateBy { it.chapter.id }
     val result = childListFeature.displayList(
         EntryChildListRequest(
@@ -207,6 +219,7 @@ internal fun buildChapterPresentation(
             hasReadChapters = chapters.any { it.chapter.read },
             progress = progress,
             hasFiller = hasFiller,
+            hasLocked = hasLocked,
             hasPreviews = hasPreviews,
             previewSlotAspectRatio = previewSlotAspectRatio,
             versionRows = emptyMap(),
@@ -335,6 +348,7 @@ internal fun buildChapterPresentation(
         hasReadChapters = chapters.any { it.chapter.read },
         progress = progress,
         hasFiller = hasFiller,
+        hasLocked = hasLocked,
         hasPreviews = hasPreviews,
         previewSlotAspectRatio = previewSlotAspectRatio,
         versionRows = versionRows,
@@ -369,8 +383,9 @@ internal fun List<EntryChapterList.Item>.applyFilters(
     entry: Entry,
     reading: MergedReading,
     downloadedOnly: Boolean,
+    now: Long,
 ): List<EntryChapterList.Item> {
-    val filters = EntryChapterFilters(entry, downloadedOnly)
+    val filters = EntryChapterFilters(entry, downloadedOnly, now)
     if (!filters.active) return this
     val isLocalEntry = entry.source == LOCAL_SOURCE_ID
     val downloadedIds = if (isLocalEntry) {

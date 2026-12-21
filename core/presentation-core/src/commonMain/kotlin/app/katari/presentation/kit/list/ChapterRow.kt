@@ -24,6 +24,8 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
+import app.katari.icons.materialsymbols.rounded.Lock
+import app.katari.icons.materialsymbols.rounded.LockClock
 import app.katari.icons.materialsymbols.rounded.MusicNote
 import app.katari.icons.materialsymbols.roundedfilled.Bookmark
 import app.katari.icons.materialsymbols.roundedfilled.Circle
@@ -69,6 +71,10 @@ import androidx.compose.ui.semantics.selected as selectedState
  * row ends in a chip counting the [copies] that unfold under it, each a row one [depth] in, and the details of a copy
  * from another title than expected end with its [origin].
  *
+ * A chapter its source keeps locked has a [lock]: its details start with what the lock says, such as "Unlocks in 9
+ * days", and a lock takes [trailing]'s place, since it can't be downloaded or played. A source's [note] on the chapter,
+ * such as its price, gets a line of its own under the details.
+ *
  * [workMarks] follow the details, one for each kind of background work done or under way on the chapter, such as its
  * translation. A chapter that [hasMusic] plays music under its pages, which a note after the title tells, in view
  * however long the title runs.
@@ -111,6 +117,8 @@ fun ChapterRow(
     copies: ChapterCopies? = null,
     workMarks: List<ChapterWorkMark> = emptyList(),
     hasMusic: Boolean = false,
+    lock: ChapterLock? = null,
+    note: String? = null,
 ) {
     val spacing = KatariTheme.spacing
     val inset = if (LocalRowDensity.current == RowDensity.Compact) LocalRowInset.current else spacing.contentInset
@@ -142,7 +150,12 @@ fun ChapterRow(
                         horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ChapterMarks(unread = read == false, bookmark = bookmark, unreadLabel = unreadLabel)
+                        // A locked chapter isn't counted as unread, so it isn't marked as one
+                        ChapterMarks(
+                            unread = read == false && lock == null,
+                            bookmark = bookmark,
+                            unreadLabel = unreadLabel,
+                        )
                         Text(
                             text = title,
                             modifier = Modifier.weight(1f, fill = false),
@@ -169,7 +182,17 @@ fun ChapterRow(
                         scanlator = scanlator,
                         origin = origin,
                         workMarks = workMarks,
+                        lock = lock,
                     )
+                    if (note != null) {
+                        Text(
+                            text = note,
+                            role = TextRole.Supporting,
+                            tone = if (read == true) ContentTone.Disabled else ContentTone.Secondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                     if (progressFraction != null) {
                         LinearProgressIndicator(
                             modifier = Modifier
@@ -191,7 +214,7 @@ fun ChapterRow(
                 },
                 trailing = {
                     if (
-                        onInfoClick != null || trailing != null || copies != null ||
+                        onInfoClick != null || trailing != null || lock != null || copies != null ||
                         LocalRowHoverActions.current?.shown == true
                     ) {
                         RowTrailing {
@@ -204,7 +227,16 @@ fun ChapterRow(
                                     onClick = onInfoClick,
                                 )
                             }
-                            trailing?.invoke()
+                            if (lock != null) {
+                                IconButton(
+                                    icon = lock.icon,
+                                    contentDescription = lock.state,
+                                    onClick = onClick,
+                                    enabled = enabled,
+                                )
+                            } else {
+                                trailing?.invoke()
+                            }
                         }
                     }
                 },
@@ -245,7 +277,7 @@ fun ChapterMarks(
     }
 }
 
-/** The details line of a chapter: its [kind] as a tag, then the rest joined by dots. */
+/** The details line of a chapter: its [lock] and [kind] as a tag, then the rest joined by dots. */
 @Composable
 internal fun ChapterDetails(
     read: Boolean,
@@ -256,26 +288,41 @@ internal fun ChapterDetails(
     scanlator: String?,
     origin: String? = null,
     workMarks: List<ChapterWorkMark> = emptyList(),
+    lock: ChapterLock? = null,
 ) {
     val parts = listOfNotNull(
-        date?.let { it to false },
-        duration?.let { it to false },
-        progress?.let { it to true },
-        scanlator?.let { it to false },
-        origin?.let { it to false },
+        lock?.let { it.state to DetailEmphasis.Lock },
+        date?.let { it to DetailEmphasis.None },
+        duration?.let { it to DetailEmphasis.None },
+        progress?.let { it to DetailEmphasis.Hint },
+        scanlator?.let { it to DetailEmphasis.None },
+        origin?.let { it to DetailEmphasis.None },
     )
     if (parts.isEmpty() && kind == null && workMarks.isEmpty()) return
     val dimmed = ContentTone.Disabled.color()
+    val warning = ContentTone.Warning.color()
     val text = buildAnnotatedString {
-        parts.forEachIndexed { index, (part, isHint) ->
+        parts.forEachIndexed { index, (part, emphasis) ->
             if (index > 0) append(DETAIL_SEPARATOR)
-            if (isHint) withStyle(SpanStyle(color = dimmed)) { append(part) } else append(part)
+            when (emphasis) {
+                DetailEmphasis.None -> append(part)
+                DetailEmphasis.Hint -> withStyle(SpanStyle(color = dimmed)) { append(part) }
+                DetailEmphasis.Lock -> withStyle(SpanStyle(color = warning)) { append(part) }
+            }
         }
     }
     Row(
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (lock != null) {
+            Icon(
+                imageVector = lock.icon,
+                contentDescription = null,
+                modifier = Modifier.size(TextRole.Supporting.lineHeight - KatariTheme.spacing.xxs),
+                tone = ContentTone.Warning,
+            )
+        }
         if (kind != null) Badge(text = kind, tone = BadgeTone.Tertiary)
         if (text.isNotEmpty()) {
             Text(
@@ -290,6 +337,26 @@ internal fun ChapterDetails(
         }
         ChapterWorkMarks(workMarks)
     }
+}
+
+/** How a details line part stands out: not at all, dimmed as a [Hint], or toned as a chapter's [Lock]. */
+private enum class DetailEmphasis {
+    None,
+    Hint,
+    Lock,
+}
+
+/**
+ * A chapter's lock at its source: [state] says it, such as "Locked" or "Unlocks in 9 days", and a lock that opens at a
+ * set time is [scheduled].
+ */
+@Immutable
+data class ChapterLock(
+    val state: String,
+    val scheduled: Boolean,
+) {
+    val icon: ImageVector
+        get() = if (scheduled) MaterialSymbols.Rounded.LockClock else MaterialSymbols.Rounded.Lock
 }
 
 /** Background work done or under way on a chapter, such as its translation, as [ChapterWorkMarks] shows it. */

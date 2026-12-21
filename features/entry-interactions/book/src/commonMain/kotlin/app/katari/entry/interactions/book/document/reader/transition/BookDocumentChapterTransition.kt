@@ -17,6 +17,7 @@ import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionIt
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadState
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadingIndicator
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionUiModel
+import app.katari.entry.viewer.chrome.ui.transition.lockedTransitionChild
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.groupId
@@ -34,6 +35,22 @@ internal val LocalBookDocumentChapterTransitionMode = staticCompositionLocalOf {
 
 /** Titles of the reader's chapter groups, provided around the reader surface like the transition mode. */
 internal val LocalBookDocumentChapterGroupTitles = staticCompositionLocalOf { emptyMap<ChapterGroupId, String>() }
+
+/**
+ * The chapters locked at their source after a chapter, by its ID, before the next one reading reaches, provided around
+ * the reader surface like the transition mode.
+ */
+internal val LocalBookDocumentLockedChapters = staticCompositionLocalOf<
+    (
+        Long,
+    ) -> List<EntryChapter>,
+    > { { emptyList() } }
+
+/**
+ * Opens the page at its source of a chapter locked there, where the reader's host has a web view, provided around the
+ * reader like the transition mode.
+ */
+internal val LocalBookDocumentOpenLockedChapter = staticCompositionLocalOf<((EntryChapter) -> Unit)?> { null }
 
 /** Whether the entry being read is completed, provided around the reader surface like the transition mode. */
 internal val LocalBookDocumentEntryCompleted = staticCompositionLocalOf { false }
@@ -80,9 +97,16 @@ internal fun BookDocumentChapterTransition(
 ) {
     val displayMode = LocalBookDocumentChapterTransitionMode.current
     val isPreparing = loadState is BookDocumentChapterLoadState.Loading
-    val chapterGap = boundaryChapterGap(transition)
+    val lockedAfter = LocalBookDocumentLockedChapters.current
+    // Reading skips the locked chapters between the two, which follow the earlier of them
+    val skippedLocked = when (direction) {
+        EntryChildDirection.NEXT -> transition.to?.let { lockedAfter(transition.from.id) }
+        EntryChildDirection.PREVIOUS -> transition.to?.let { lockedAfter(it.id) }
+    }.orEmpty()
+    // The locked chapters between them are counted apart, as skipped for their lock rather than missing
+    val chapterGap = (boundaryChapterGap(transition) - skippedLocked.size).coerceAtLeast(0)
 
-    if (rendersCompactHiddenBoundary(displayMode, transition, loadState, chapterGap)) {
+    if (rendersCompactHiddenBoundary(displayMode, transition, loadState, chapterGap + skippedLocked.size)) {
         if (isPreparing) {
             Box(modifier = modifier, contentAlignment = Alignment.Center) {
                 ReaderEntryChildTransitionLoadingIndicator(
@@ -123,6 +147,7 @@ internal fun BookDocumentChapterTransition(
             bottomChild = current,
             fallbackLabel = stringResource(MR.strings.transition_no_previous),
             missingChildCount = chapterGap,
+            skippedLockedCount = skippedLocked.size,
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = sharedLoadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.TOP,
@@ -135,6 +160,10 @@ internal fun BookDocumentChapterTransition(
             bottomChild = destination,
             fallbackLabel = stringResource(MR.strings.transition_no_next),
             missingChildCount = chapterGap,
+            skippedLockedCount = skippedLocked.size,
+            lockedNext = lockedAfter(transition.from.id).firstOrNull()
+                ?.takeIf { transition.to == null }
+                ?.let { lockedTransitionChild(it, LocalBookDocumentOpenLockedChapter.current) },
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = sharedLoadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.BOTTOM,

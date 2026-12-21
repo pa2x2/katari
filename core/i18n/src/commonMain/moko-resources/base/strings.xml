@@ -59,6 +59,7 @@
     <string name="action_filter_unread">Unread</string>
     <string name="action_filter_unwatched">Unwatched</string>
     <string name="action_filter_unseen">Unseen</string>
+    <string name="action_filter_locked">Locked</string>
     <string name="action_filter_interval_custom">Customized update frequency</string>
     <string name="action_filter_own_new_chapter_choice">Own download or translate choice</string>
     <!-- reserved for #4048 -->
@@ -2860,6 +2861,13 @@
     <string name="chapter_previews_and_summaries">Previews and summaries</string>
     <string name="chapter_kind_filler">Filler</string>
     <string name="chapter_kind_extra">Extra</string>
+    <!-- A chapter or episode its source keeps locked, such as one bought on the site -->
+    <string name="chapter_locked">Locked</string>
+    <!-- %1$s is a time later today, such as "6:00 PM" -->
+    <string name="chapter_unlocks_at">Unlocks at %1$s</string>
+    <!-- %1$s is a date, such as "12/30/26" -->
+    <string name="chapter_unlocks_on">Unlocks %1$s</string>
+    <string name="chapter_locked_hint">Unlock it on its site, then come back to it.</string>
     <string name="action_read_chapter">Read</string>
     <string name="show_chapter_number">Chapter number</string>
     <string name="show_episode_number">Episode number</string>

@@ -1,6 +1,7 @@
 package tachiyomi.domain.entry.model
 
 import app.katari.core.common.extensions.EMPTY
+import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import kotlinx.serialization.json.JsonObject
 
@@ -31,6 +32,10 @@ data class EntryChapter(
     val dateText: String?,
     /** Whether some of the chapter's pages play music, as its source says. */
     val hasMusic: Boolean,
+    /** Whether the chapter can be read now, as its source last said; see [isLockedAt]. */
+    val access: ChapterAccess,
+    /** A short note its source shows with the chapter, such as its price; null for none. */
+    val note: String?,
 ) {
     val isRecognizedNumber: Boolean
         get() = chapterNumber >= 0f
@@ -58,6 +63,8 @@ data class EntryChapter(
             groupPosition = other.groupPosition,
             dateText = other.dateText,
             hasMusic = other.hasMusic,
+            access = other.access,
+            note = other.note,
         )
     }
 
@@ -83,9 +90,29 @@ data class EntryChapter(
             groupPosition = null,
             dateText = null,
             hasMusic = false,
+            access = ChapterAccess.Open,
+            note = null,
         )
     }
 }
+
+/**
+ * Whether the chapter can't be opened at [now], in epoch milliseconds: locked, or scheduled to unlock after it. Such a
+ * chapter stays out of unread counts, Continue and downloads; a scheduled one reads as open from its time on, before a
+ * refresh confirms it.
+ */
+fun EntryChapter.isLockedAt(now: Long): Boolean = access.isLockedAt(now)
+
+/**
+ * Whether its source last said the chapter is open, a scheduled time aside: until a refresh finds a locked chapter
+ * open, it isn't new.
+ */
+val ChapterAccess.isOpen: Boolean
+    get() = this == ChapterAccess.Open || this == ChapterAccess.Unlocked
+
+/** See [EntryChapter.isLockedAt]. */
+fun ChapterAccess.isLockedAt(now: Long): Boolean =
+    this == ChapterAccess.Locked || (this is ChapterAccess.Scheduled && unlockAt > now)
 
 /**
  * A still's shape as a source or a backup gives it, made one a chapter keeps: null when it isn't a shape at all, and

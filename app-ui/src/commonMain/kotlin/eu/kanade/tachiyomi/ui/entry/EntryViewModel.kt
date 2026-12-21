@@ -33,6 +33,7 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.presentation.entry.EntryMergeListActions
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
+import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
@@ -66,6 +67,7 @@ import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
@@ -94,6 +96,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
@@ -111,6 +114,8 @@ import tachiyomi.domain.library.update.model.EntryUpdateOutcome
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 @AssistedInject
 class EntryViewModel(
@@ -272,6 +277,7 @@ class EntryViewModel(
         observeMemberFailures()
         observeScanlatorFilter()
         observeContinueTarget()
+        observeUnlocks()
         observeExpandedMembers()
         observeChapterGroups()
         observeOlderChapters()
@@ -388,6 +394,23 @@ class EntryViewModel(
         }
     }
 
+    /** Reads the chapters' locks again when a scheduled chapter's time comes, so it shows and counts as open. */
+    private fun observeUnlocks() {
+        gatedScope.launchIO {
+            mutableState
+                .filterIsInstance<State.Success>()
+                .map { it.nextUnlockAt }
+                .distinctUntilChanged()
+                .collectLatest { unlockAt ->
+                    if (unlockAt == null) return@collectLatest
+                    delay((unlockAt - Clock.System.now().toEpochMilliseconds()).milliseconds)
+                    updateSuccessState {
+                        it.copy(lockTime = Clock.System.now().toEpochMilliseconds()).rebuildChapterPresentation()
+                    }
+                }
+        }
+    }
+
     private fun observeContinueTarget() {
         gatedScope.launchIO {
             mutableState
@@ -402,6 +425,7 @@ class EntryViewModel(
                                 bookmark = item.chapter.bookmark,
                                 kind = item.chapter.kind,
                                 isDownloaded = item.isDownloaded,
+                                locked = item.chapter.isLockedAt(successState.lockTime),
                             )
                         },
                     )
@@ -815,6 +839,7 @@ class EntryViewModel(
         val bookmark: Boolean,
         val kind: ChapterKind,
         val isDownloaded: Boolean,
+        val locked: Boolean,
     )
 
     sealed interface State {
@@ -871,6 +896,8 @@ class EntryViewModel(
             /** Null once every chapter list is complete. */
             val olderChapters: OlderChaptersStatus? = null,
             val groupExpansion: SectionExpansion<ChapterGroupId> = SectionExpansion(),
+            /** The time the chapters' locks are read at, moved on when a scheduled chapter's time comes. */
+            val lockTime: Long = Clock.System.now().toEpochMilliseconds(),
             private val chapterPresentation: EntryChapterPresentation = buildChapterPresentation(
                 entry = entry,
                 chapters = chapters,
@@ -889,6 +916,7 @@ class EntryViewModel(
                 scanlatorFilterState = scanlatorFilterState,
                 hideMissingChapters = hideMissingChapters,
                 downloadedOnly = downloadedOnly,
+                now = lockTime,
             ),
         ) : State {
             fun containsChapter(download: EntryDownloadStatus): Boolean =
@@ -955,6 +983,9 @@ class EntryViewModel(
 
             val hasFiller: Boolean
                 get() = chapterPresentation.hasFiller
+
+            val hasLockedChapters: Boolean
+                get() = chapterPresentation.hasLocked
 
             val hasChapterPreviews: Boolean
                 get() = chapterPresentation.hasPreviews
@@ -1031,9 +1062,16 @@ class EntryViewModel(
                         scanlatorFilterState = scanlatorFilterState,
                         hideMissingChapters = hideMissingChapters,
                         downloadedOnly = downloadedOnly,
+                        now = lockTime,
                     ),
                 )
             }
+
+            /** When the next scheduled chapter opens; null when none is waiting to. */
+            val nextUnlockAt: Long?
+                get() = chapters.mapNotNull { (it.chapter.access as? ChapterAccess.Scheduled)?.unlockAt }
+                    .filter { it > lockTime }
+                    .minOrNull()
 
             val childListApplicable: Boolean
                 get() = childListFeature.isApplicable(entry.type)

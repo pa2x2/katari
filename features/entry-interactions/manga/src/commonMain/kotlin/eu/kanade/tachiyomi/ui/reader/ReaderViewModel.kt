@@ -49,6 +49,7 @@ import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
@@ -154,6 +155,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.EntryCustomCoverWriter
+import tachiyomi.domain.entry.service.readingPastLocks
 import tachiyomi.domain.entry.service.sortedForReading
 import tachiyomi.domain.entry.service.withoutDuplicateNumbers
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -166,6 +168,7 @@ import java.io.File
 import java.io.InputStream
 import java.time.Instant
 import kotlin.getValue
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -177,6 +180,8 @@ internal class ReaderViewModel(
     private val appContext: PlatformContext,
     private val sourceManager: SourceManager,
     private val webViewFeature: EntryWebViewFeature,
+    /** Takes an end page to the page at its source of a next chapter locked there. */
+    internal val childUnlocking: EntryChildUnlocking,
     private val mangaReaderSettings: MangaReaderSettings,
     private val getEntry: GetEntry,
     private val getEntryWithChapters: GetEntryWithChapters,
@@ -505,12 +510,14 @@ internal class ReaderViewModel(
                     this
                 }
             }
-            .map { chapter ->
+            .readingPastLocks(Clock.System.now().toEpochMilliseconds()) { it.id == chapterId }
+            .map { (chapter, lockedAfter) ->
                 ReaderChapter(
                     chapter = chapter.toReaderChapter(),
                     manga = mangaById[chapter.entryId],
                     group = chapter.groupKey?.let { ReaderChapterGroup(it, groupTitles[chapter.groupId] ?: it) },
                     openingTime = sessionReport.openingTime,
+                    lockedAfter = lockedAfter,
                 ).apply {
                     requestedPage = progressByChapterId[chapter.id]?.resumePageIndex?.toInt() ?: 0
                 }

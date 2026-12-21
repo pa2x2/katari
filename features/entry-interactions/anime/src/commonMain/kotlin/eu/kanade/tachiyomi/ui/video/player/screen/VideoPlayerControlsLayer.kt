@@ -7,6 +7,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.player.tools.PlayerTool
+import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
@@ -74,6 +77,12 @@ internal fun VideoPlayerControlsLayer(
         }
     }
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
+    val openLockedEpisode = rememberChildUnlocking(
+        unlocking = viewModel.childUnlocking,
+        openWebView = { page: EntryChildWebViewResolution.Available ->
+            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, page, current.entryTitle)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+    )
     VideoPlayerTimelineHoverEffect(ui)
     val toggleLock = {
         actions.endSpeedBoost()
@@ -162,6 +171,7 @@ internal fun VideoPlayerControlsLayer(
             onDismissEpisodes = actions.dismissEpisodes,
             onMemberToggled = viewModel::toggleMemberExpanded,
             onGroupToggled = viewModel::toggleGroupExpanded,
+            onOpenLockedEpisode = openLockedEpisode,
             onEpisodeSelected = { episode: EntryChapter ->
                 if (episode.id != current.chapterId) {
                     actions.endSpeedBoost()

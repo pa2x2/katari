@@ -20,10 +20,12 @@ import tachiyomi.core.common.preference.SourcePreferenceProfile
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.update.model.LibraryUpdateProgress
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
+import kotlin.time.Clock
 
 /**
  * The [LibraryUpdateQueue] as one [LibraryUpdateWorkChain]: a new update goes behind every other, so profiles update
@@ -38,6 +40,7 @@ class WorkChainLibraryUpdateQueue(
     private val selectionFile: LibraryUpdateSelectionFile,
     private val profileDatabase: ProfileDatabase,
     private val activeProfileProvider: ActiveProfileProvider,
+    private val chapterRepository: EntryChapterRepository,
 ) : LibraryUpdateQueue {
     override val isOffered: Boolean = true
 
@@ -56,14 +59,7 @@ class WorkChainLibraryUpdateQueue(
     }
 
     override suspend fun startSelection(entryIds: Collection<Long>): LibraryUpdateStart {
-        val profileId = activeProfileProvider.activeProfileId
-        // Checked before writing the selection, which a large library makes worth skipping.
-        if (chain.currentUpdates().any { it.profileId == profileId }) return LibraryUpdateStart.AlreadyQueued
-        val selectionName = selectionFile.write(entryIds)
-        return enqueue(LibraryUpdateInput(profileId = profileId, selectionName = selectionName))
-            .also { start ->
-                if (start == LibraryUpdateStart.AlreadyQueued) selectionFile.delete(selectionName)
-            }
+        return enqueueSelection(activeProfileProvider.activeProfileId, entryIds)
     }
 
     override suspend fun startSkippedOfLatest(): LibraryUpdateStart {
@@ -75,6 +71,17 @@ class WorkChainLibraryUpdateQueue(
             logcat(LogPriority.INFO) {
                 "Skipping automatic library update of profile $profileId, one is already queued"
             }
+        }
+    }
+
+    override suspend fun startUnlockCheck(profileId: Long) {
+        val entryIds = chapterRepository.getEntryIdsUnlockedSinceChecked(
+            profileId = profileId,
+            now = Clock.System.now().toEpochMilliseconds(),
+        )
+        if (entryIds.isEmpty()) return
+        if (enqueueSelection(profileId, entryIds) == LibraryUpdateStart.AlreadyQueued) {
+            logcat(LogPriority.INFO) { "Skipping unlock check of profile $profileId, an update is already queued" }
         }
     }
 
@@ -127,6 +134,16 @@ class WorkChainLibraryUpdateQueue(
                 updates.filter { it.id != running }.minByOrNull(ChainedLibraryUpdate::queuedAt)?.profileId
             }
             .distinctUntilChanged()
+    }
+
+    private suspend fun enqueueSelection(profileId: Long, entryIds: Collection<Long>): LibraryUpdateStart {
+        // Checked before writing the selection, which a large library makes worth skipping.
+        if (chain.currentUpdates().any { it.profileId == profileId }) return LibraryUpdateStart.AlreadyQueued
+        val selectionName = selectionFile.write(entryIds)
+        return enqueue(LibraryUpdateInput(profileId = profileId, selectionName = selectionName))
+            .also { start ->
+                if (start == LibraryUpdateStart.AlreadyQueued) selectionFile.delete(selectionName)
+            }
     }
 
     private suspend fun enqueue(input: LibraryUpdateInput): LibraryUpdateStart = enqueueLock.withLock {

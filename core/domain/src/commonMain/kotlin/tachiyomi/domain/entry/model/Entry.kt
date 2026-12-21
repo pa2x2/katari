@@ -89,6 +89,9 @@ data class Entry(
     val fillerFilterRaw: Long
         get() = chapterFlags and CHAPTER_FILLER_MASK
 
+    val lockedFilterRaw: Long
+        get() = chapterFlags and CHAPTER_LOCKED_MASK
+
     val showsChapterPreviews: Boolean
         get() = showsChapterPreviews(chapterFlags)
 
@@ -103,6 +106,9 @@ data class Entry(
 
     val fillerFilter: TriState
         get() = chapterFilter(fillerFilterRaw, show = CHAPTER_SHOW_FILLER, hide = CHAPTER_SHOW_NOT_FILLER)
+
+    val lockedFilter: TriState
+        get() = chapterFilter(lockedFilterRaw, show = CHAPTER_SHOW_LOCKED, hide = CHAPTER_SHOW_NOT_LOCKED)
 
     fun sortDescending(): Boolean {
         return chapterFlags and CHAPTER_SORT_DIR_MASK == CHAPTER_SORT_DESC
@@ -145,6 +151,10 @@ data class Entry(
         const val CHAPTER_HIDE_PREVIEWS = 0x00001000L
 
         fun showsChapterPreviews(chapterFlags: Long): Boolean = chapterFlags and CHAPTER_HIDE_PREVIEWS == 0L
+
+        const val CHAPTER_SHOW_LOCKED = 0x00002000L
+        const val CHAPTER_SHOW_NOT_LOCKED = 0x00004000L
+        const val CHAPTER_LOCKED_MASK = 0x00006000L
 
         const val CHAPTER_DISPLAY_NAME = 0x00000000L
         const val CHAPTER_DISPLAY_NUMBER = 0x00100000L

@@ -53,6 +53,8 @@ fun EntryChapterSettingsDialog(
     onBookmarkedFilterChanged: (TriState) -> Unit,
     /** Null when no chapter of the entry is filler, which hides the row. */
     onFillerFilterChanged: ((TriState) -> Unit)?,
+    /** Null when no chapter of the entry is locked at its source, which hides the row. */
+    onLockedFilterChanged: ((TriState) -> Unit)?,
     scanlatorFilterActive: Boolean,
     onScanlatorFilterClicked: (() -> Unit)?,
     onSortModeChanged: (Long) -> Unit,
@@ -113,6 +115,8 @@ fun EntryChapterSettingsDialog(
                     fillerFilter = filters?.filler ?: TriState.DISABLED,
                     onFillerFilterChanged = onFillerFilterChanged,
                     fillerLabel = presentation.fillerChildLabel,
+                    lockedFilter = filters?.locked ?: TriState.DISABLED,
+                    onLockedFilterChanged = onLockedFilterChanged,
                     scanlatorFilterActive = scanlatorFilterActive,
                     onScanlatorFilterClicked = onScanlatorFilterClicked,
                     scanlatorLabel = presentation.scanlatorLabel,
@@ -159,6 +163,8 @@ private fun ColumnScope.FilterPage(
     fillerFilter: TriState,
     onFillerFilterChanged: ((TriState) -> Unit)?,
     fillerLabel: dev.icerock.moko.resources.StringResource,
+    lockedFilter: TriState,
+    onLockedFilterChanged: ((TriState) -> Unit)?,
     scanlatorFilterActive: Boolean,
     onScanlatorFilterClicked: (() -> Unit)?,
     scanlatorLabel: dev.icerock.moko.resources.StringResource,
@@ -192,6 +198,15 @@ private fun ColumnScope.FilterPage(
                     title = stringResource(fillerLabel),
                     state = fillerFilter,
                     onStateChange = onFillerFilterChanged,
+                )
+            }
+        }
+        if (onLockedFilterChanged != null) {
+            row {
+                TriStateRow(
+                    title = stringResource(MR.strings.action_filter_locked),
+                    state = lockedFilter,
+                    onStateChange = onLockedFilterChanged,
                 )
             }
         }

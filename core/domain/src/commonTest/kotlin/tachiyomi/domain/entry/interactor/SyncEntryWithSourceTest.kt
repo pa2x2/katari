@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.interactor
 
+import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryMedia
@@ -218,6 +219,39 @@ class SyncEntryWithSourceTest {
         insertedChapters.captured.associate { it.url to it.dateFetch } shouldBe mapOf("/3" to 1000L, "/1" to 900L)
         result.insertedChapters.map(EntryChapter::url) shouldBe listOf("/3")
         updatedEntries.last().dateAdded shouldBe 900L
+    }
+
+    @Test
+    fun `a chapter that opens at its source reaches updates, and a new locked one waits until it opens`() = runTest {
+        val stored = listOf(
+            chapter(id = 1L, url = "/1", name = "Chapter 1", chapterNumber = 1.0, sourceOrder = 1L, read = true),
+            chapter(id = 2L, url = "/2", name = "Chapter 2", chapterNumber = 2.0).copy(access = ChapterAccess.Locked),
+        )
+        val updated = slot<List<EntryChapter>>()
+        val inserted = slot<List<EntryChapter>>()
+        val repository = chapterRepository(stored, updated = updated, inserted = inserted)
+        coEvery { repository.getChaptersByEntryIdAwait(1L, true) } answers {
+            stored + inserted.captured.mapIndexed { index, chapter -> chapter.copy(id = 10L + index) }
+        }
+
+        val result = sync(
+            source = TestSource(
+                chapters = listOf(
+                    sourceChapter(url = "/3", name = "Chapter 3", chapterNumber = 3.0)
+                        .apply { access = ChapterAccess.Locked },
+                    sourceChapter(url = "/2", name = "Chapter 2", chapterNumber = 2.0),
+                    sourceChapter(url = "/1", name = "Chapter 1", chapterNumber = 1.0),
+                ),
+            ),
+            repository = repository,
+            now = { 1000L },
+        )(
+            entry().copy(favorite = true, dateAdded = 900L),
+            fetchDetails = false,
+        )
+
+        result.insertedChapters.map(EntryChapter::url) shouldBe listOf("/2")
+        updated.captured.single { it.id == 2L }.dateFetch shouldBe 1000L
     }
 
     @Test

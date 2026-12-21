@@ -12,11 +12,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.anime.state.durationMs
 import app.katari.entry.interactions.anime.state.positionMs
+import app.katari.entry.viewer.chrome.ui.lock.chapterLock
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredroundedfilled.ViewList
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.scrollToItemInMiddle
+import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.ChapterRow
 import app.katari.presentation.kit.list.CollapsibleRowGroupHeader
 import app.katari.presentation.kit.list.CollapsibleRowGroupSubheader
@@ -35,6 +37,7 @@ import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import kotlin.time.Clock
 
 @Composable
 internal fun VideoPlayerEpisodesDrawer(
@@ -48,11 +51,15 @@ internal fun VideoPlayerEpisodesDrawer(
     playbackStateByEpisodeId: Map<Long, EntryProgressState>,
     sourceAvailable: Boolean,
     onEpisodeClick: (EntryChapter) -> Unit,
+    /** Opens the page of an episode locked at its source; null where there's no web view, leaving its row disabled. */
+    onLockedEpisodeClick: ((EntryChapter) -> Unit)?,
     onMemberClick: (Long) -> Unit,
     onGroupClick: (ChapterGroupId) -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Locks are read as of the list given, which the player rebuilds as episodes change
+    val lockTime = remember(episodeListItems) { Clock.System.now().toEpochMilliseconds() }
     val shownItems = remember(episodeListItems, expandedMemberIds, expandedGroupIds) {
         episodeListItems.withoutCollapsedSections(expandedMemberIds, expandedGroupIds)
     }
@@ -94,7 +101,9 @@ internal fun VideoPlayerEpisodesDrawer(
                 openingEpisodeId = openingEpisodeId,
                 playbackStateByEpisodeId = playbackStateByEpisodeId,
                 sourceAvailable = sourceAvailable,
+                lockTime = lockTime,
                 onEpisodeClick = onEpisodeClick,
+                onLockedEpisodeClick = onLockedEpisodeClick,
                 onMemberClick = onMemberClick,
                 onGroupClick = onGroupClick,
             )
@@ -110,7 +119,9 @@ private fun LazyListScope.videoPlayerEpisodeItems(
     openingEpisodeId: Long?,
     playbackStateByEpisodeId: Map<Long, EntryProgressState>,
     sourceAvailable: Boolean,
+    lockTime: Long,
     onEpisodeClick: (EntryChapter) -> Unit,
+    onLockedEpisodeClick: ((EntryChapter) -> Unit)?,
     onMemberClick: (Long) -> Unit,
     onGroupClick: (ChapterGroupId) -> Unit,
 ) {
@@ -173,12 +184,15 @@ private fun LazyListScope.videoPlayerEpisodeItems(
                     selected = selected,
                     inSelectedCard = inCurrentCard[index],
                 ) {
+                    val lock = chapterLock(episode.access, lockTime).takeUnless { selected }
+                    val onClick = if (lock == null) onEpisodeClick else onLockedEpisodeClick
                     VideoPlayerEpisodeRow(
                         episode = episode,
                         playbackState = playbackStateByEpisodeId[episode.id],
                         opening = episode.id == openingEpisodeId,
-                        enabled = openingEpisodeId == null,
-                        onClick = { onEpisodeClick(episode) },
+                        enabled = openingEpisodeId == null && onClick != null,
+                        lock = lock,
+                        onClick = { onClick?.invoke(episode) },
                     )
                 }
             }
@@ -231,6 +245,7 @@ private fun VideoPlayerEpisodeRow(
     playbackState: EntryProgressState?,
     opening: Boolean,
     enabled: Boolean,
+    lock: ChapterLock?,
     onClick: () -> Unit,
 ) {
     val progress = playbackState.episodeProgress()
@@ -244,6 +259,8 @@ private fun VideoPlayerEpisodeRow(
         },
         progressFraction = progress?.fraction,
         enabled = enabled,
+        lock = lock,
+        note = episode.note,
         trailing = if (opening) {
             {
                 LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall), tone = ContentTone.Primary)

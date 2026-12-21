@@ -92,4 +92,13 @@ interface EntryChapterRepository {
     fun subscribeRenamedChapters(): Flow<List<RenamedChapter>>
 
     suspend fun removeRenamedChapters(ids: Collection<Long>)
+
+    /**
+     * When the library's chapters that are scheduled at their source open, in milliseconds since the epoch, by profile;
+     * emitted again as chapters and the library change.
+     */
+    fun subscribeLibraryUnlockTimes(): Flow<Map<Long, List<Long>>>
+
+    /** [profileId]'s series with a scheduled chapter that opened by [now] and that weren't checked since it did. */
+    suspend fun getEntryIdsUnlockedSinceChecked(profileId: Long, now: Long): List<Long>
 }

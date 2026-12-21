@@ -8,9 +8,11 @@ import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import tachiyomi.data.MemoColumnAdapter
+import tachiyomi.data.entry.chapterAccess
 import tachiyomi.data.entry.toColumn
 import tachiyomi.data.entry.toEntryContentRating
 import tachiyomi.data.entry.toEntryReadingMode
+import tachiyomi.data.entry.unlockAtColumn
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryStatus
@@ -149,6 +151,10 @@ class BackupChapter(
     @ProtoNumber(20) var scanlators: List<String> = emptyList(),
     /** The [previewUrl] still's width divided by its height; null when its source didn't say. */
     @ProtoNumber(21) var previewAspectRatio: Float? = null,
+    /** Whether it can be read now, in `chapters.access`'s codes, with [unlockAt] for a scheduled one. */
+    @ProtoNumber(22) var access: Long = 0,
+    @ProtoNumber(23) var unlockAt: Long? = null,
+    @ProtoNumber(24) var note: String? = null,
 ) {
     fun toEntryChapter(entryId: Long): tachiyomi.domain.entry.model.EntryChapter {
         return tachiyomi.domain.entry.model.EntryChapter.create().copy(
@@ -171,6 +177,8 @@ class BackupChapter(
             groupKey = groupKey,
             dateText = dateText,
             hasMusic = hasMusic,
+            access = chapterAccess(access, unlockAt),
+            note = note,
         )
     }
 }
@@ -341,6 +349,9 @@ fun tachiyomi.domain.entry.model.EntryChapter.toBackupChapter(): BackupChapter {
         dateText = dateText,
         hasMusic = hasMusic,
         scanlators = scanlators,
+        access = access.toColumn(),
+        unlockAt = access.unlockAtColumn,
+        note = note,
     )
 }
 

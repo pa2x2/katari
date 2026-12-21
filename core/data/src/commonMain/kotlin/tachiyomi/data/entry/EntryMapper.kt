@@ -137,6 +137,9 @@ object EntryMapper {
             hasMusic = chapter.has_music,
             scanlators = chapter.scanlators,
             previewAspectRatio = chapter.preview_aspect_ratio,
+            access = chapter.access,
+            unlockAt = chapter.unlock_at,
+            note = chapter.note,
         )
     }
 
@@ -162,6 +165,9 @@ object EntryMapper {
         hasMusic: Boolean,
         scanlators: List<String>,
         previewAspectRatio: Float?,
+        access: Long,
+        unlockAt: Long?,
+        note: String?,
     ): EntryChapter = EntryChapter(
         id = id,
         entryId = entryId,
@@ -183,5 +189,7 @@ object EntryMapper {
         groupPosition = groupPosition?.toInt(),
         dateText = dateText,
         hasMusic = hasMusic,
+        access = chapterAccess(access, unlockAt),
+        note = note,
     )
 }

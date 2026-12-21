@@ -15,10 +15,12 @@ import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionIt
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadState
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadingIndicator
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionUiModel
+import app.katari.entry.viewer.chrome.ui.transition.lockedTransitionChild
 import app.katari.presentation.kit.content.ReadingMetrics
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.service.calculateChapterGap
 import tachiyomi.i18n.*
@@ -62,6 +64,7 @@ internal fun ChapterTransition(
     onRetry: (() -> Unit)?,
     displayMode: ChapterTransitionMode,
     placement: ChapterTransitionPlacement,
+    onOpenLockedChapter: ((EntryChapter) -> Unit)?,
 ) {
     val current = transition.from.chapter.toDomainChapter()
     val destination = transition.to?.chapter?.toDomainChapter()
@@ -81,7 +84,15 @@ internal fun ChapterTransition(
     }
     val destinationGroupTitle = transition.to?.let { to -> transition.from.enteredGroupTitle(to) }
     val entryCompleted = transition.from.manga?.status == EntryStatus.COMPLETED
-    val gapCount = when {
+    // Reading skips the locked chapters between the two, which follow the earlier of them
+    val skippedLocked = when (transition.direction) {
+        EntryChildDirection.NEXT -> transition.to?.let { transition.from.lockedAfter }
+        EntryChildDirection.PREVIOUS -> transition.to?.lockedAfter
+    }.orEmpty()
+    val lockedNext = transition.from.lockedAfter.firstOrNull()
+        ?.takeIf { transition.direction == EntryChildDirection.NEXT && transition.to == null }
+        ?.let { locked -> lockedTransitionChild(locked, onOpenLockedChapter) }
+    val numberedGap = when {
         // Numbering may restart in the next volume, so only chapters of one group are compared
         destinationGroupTitle != null -> 0
         transition.direction == EntryChildDirection.PREVIOUS -> calculateChapterGap(
@@ -93,8 +104,10 @@ internal fun ChapterTransition(
             current?.chapterNumber ?: -1.0,
         )
     }
+    // The locked chapters between them are counted apart, as skipped for their lock rather than missing
+    val gapCount = (numberedGap - skippedLocked.size).coerceAtLeast(0)
 
-    if (rendersCompactTransitionLoading(displayMode, transition.to != null, loadState, gapCount)) {
+    if (rendersCompactTransitionLoading(displayMode, transition.to != null, loadState, gapCount + skippedLocked.size)) {
         ChapterTransitionLoadingIndicator(placement = placement)
         return
     }
@@ -107,6 +120,7 @@ internal fun ChapterTransition(
             bottomChild = currentItem,
             fallbackLabel = stringResource(MR.strings.transition_no_previous),
             missingChildCount = gapCount,
+            skippedLockedCount = skippedLocked.size,
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = loadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.TOP,
@@ -119,6 +133,8 @@ internal fun ChapterTransition(
             bottomChild = destinationItem,
             fallbackLabel = stringResource(MR.strings.transition_no_next),
             missingChildCount = gapCount,
+            skippedLockedCount = skippedLocked.size,
+            lockedNext = lockedNext,
             destinationGroupTitle = destinationGroupTitle,
             destinationLoadState = loadState,
             destinationSlot = ReaderEntryChildTransitionDestinationSlot.BOTTOM,

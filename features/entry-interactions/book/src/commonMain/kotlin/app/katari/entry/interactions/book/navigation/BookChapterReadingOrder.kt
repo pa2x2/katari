@@ -2,15 +2,23 @@ package app.katari.entry.interactions.book.navigation
 
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.service.ReadableChapter
 
 /**
- * Stable reading order for one BOOK entry, with constant-time chapter positioning.
+ * Stable reading order for one BOOK entry, with constant-time chapter positioning. It holds the chapters reading
+ * reaches; the ones locked at their source between them are kept beside them, so a chapter's end can say it skips them.
  *
  * The document reader observes locations on the main thread, so finding an adjacent chapter or
  * activating a chapter must not repeatedly walk a large catalogue.
  */
-internal class BookChapterReadingOrder(chapters: List<EntryChapter>) {
-    val chapters = chapters.toList()
+internal class BookChapterReadingOrder(readable: List<ReadableChapter>) {
+    val chapters = readable.map(ReadableChapter::chapter)
+
+    private val lockedAfterByChapterId = readable.filter { it.lockedAfter.isNotEmpty() }
+        .associate { it.chapter.id to it.lockedAfter }
+
+    /** The chapters locked at their source between [chapterId] and the next one reading reaches. */
+    fun lockedAfter(chapterId: Long): List<EntryChapter> = lockedAfterByChapterId[chapterId].orEmpty()
 
     private val indicesByChapterId = buildMap(chapters.size) {
         chapters.forEachIndexed { index, chapter ->

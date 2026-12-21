@@ -50,6 +50,8 @@ fun SEntryChapter.toDomainChapter(
         groupKey = group,
         dateText = dateText?.ifBlank { null },
         hasMusic = hasMusic,
+        access = access,
+        note = note?.trim()?.ifEmpty { null },
     )
 }
 
@@ -67,6 +69,8 @@ fun EntryChapter.toSEntryChapter(): SEntryChapter {
         it.group = groupKey
         it.dateText = dateText
         it.hasMusic = hasMusic
+        it.access = access
+        it.note = note
         it.memo = memo
     }
 }
@@ -87,6 +91,8 @@ fun EntryChapter.copyFrom(sourceChapter: SEntryChapter, sourceOrder: Long): Entr
         groupKey = sourceChapter.group,
         dateText = sourceChapter.dateText?.ifBlank { null },
         hasMusic = sourceChapter.hasMusic,
+        access = sourceChapter.access,
+        note = sourceChapter.note?.trim()?.ifEmpty { null },
     )
 }
 

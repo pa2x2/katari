@@ -20,16 +20,21 @@ import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.viewer.chrome.ui.lock.chapterLock
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.Info
+import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.roundedfilled.CheckCircle
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemCard
+import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.MarkerLine
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonCut
@@ -43,9 +48,11 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import kotlin.time.Clock
 
 data class ReaderEntryChildTransitionItem(
     val name: String,
@@ -62,6 +69,31 @@ sealed interface ReaderEntryChildTransitionLoadState {
     data class Failed(val message: String, val onSignIn: (() -> Unit)? = null) : ReaderEntryChildTransitionLoadState
 }
 
+/** The next child when it, and every one after it, is locked at its source, so reading can't go on to it. */
+data class ReaderEntryChildTransitionLockedChild(
+    val name: String,
+    val lock: ChapterLock,
+    /** Opens its page at the source, where it can be unlocked; null where the app has no web view. */
+    val onOpenInWebView: (() -> Unit)?,
+)
+
+/**
+ * [chapter], locked at its source, as an end page names it, with [onOpenInWebView] opening its page; null when its lock
+ * has opened by now.
+ */
+@Composable
+fun lockedTransitionChild(
+    chapter: EntryChapter,
+    onOpenInWebView: ((EntryChapter) -> Unit)?,
+): ReaderEntryChildTransitionLockedChild? {
+    val lock = chapterLock(chapter.access, now = Clock.System.now().toEpochMilliseconds()) ?: return null
+    return ReaderEntryChildTransitionLockedChild(
+        name = chapter.name,
+        lock = lock,
+        onOpenInWebView = onOpenInWebView?.let { open -> { open(chapter) } },
+    )
+}
+
 enum class ReaderEntryChildTransitionDestinationSlot {
     TOP,
     BOTTOM,
@@ -75,6 +107,10 @@ data class ReaderEntryChildTransitionUiModel(
     val bottomChild: ReaderEntryChildTransitionItem?,
     val fallbackLabel: String,
     val missingChildCount: Int = 0,
+    /** The children locked at their source between this one and the destination, which reading skips. */
+    val skippedLockedCount: Int = 0,
+    /** Shown in place of a destination when the next child is locked; null when there is none or it can be read. */
+    val lockedNext: ReaderEntryChildTransitionLockedChild? = null,
     /** Names the group the destination opens, such as a new volume, when it isn't the current child's. */
     val destinationGroupTitle: String? = null,
     val destinationLoadState: ReaderEntryChildTransitionLoadState,
@@ -86,7 +122,8 @@ data class ReaderEntryChildTransitionUiModel(
 /**
  * Format-neutral boundary content for manga chapters, BOOK children, and episodes. It takes its colours from the
  * surrounding theme, so a reader that themes its pages with ReadingPaletteTheme gets a boundary matching them. After
- * the last child, Pon dozes above the note that there is no next one.
+ * the last child, Pon dozes above the note that there is no next one; when the next one is locked at its source, it is
+ * named with what its lock says and a way to its page instead.
  */
 @Composable
 fun ReaderEntryChildTransition(
@@ -111,12 +148,14 @@ fun ReaderEntryChildTransition(
             }
 
             model.bottomChild?.let { child ->
-                if (model.missingChildCount > 0) {
-                    ChildGapWarning(gapCount = model.missingChildCount)
-                } else {
+                if (model.skippedLockedCount > 0) LockedSkipNotice(count = model.skippedLockedCount)
+                if (model.missingChildCount > 0) ChildGapWarning(gapCount = model.missingChildCount)
+                if (model.skippedLockedCount == 0 && model.missingChildCount == 0) {
                     MarkerLine(text = model.destinationGroupTitle)
                 }
                 TransitionChild(header = model.bottomLabel, child = child, prominent = true)
+            } ?: model.lockedNext?.let { locked ->
+                LockedChild(header = model.bottomLabel, child = locked)
             } ?: run {
                 // Past the last child: Pon dozes until more comes, or is delighted at a completed entry read to its end
                 if (model.destinationSlot == ReaderEntryChildTransitionDestinationSlot.BOTTOM) {
@@ -180,6 +219,62 @@ private fun ChildGapWarning(gapCount: Int) {
             text = pluralStringResource(MR.plurals.missing_chapters_warning, count = gapCount, gapCount),
             role = TextRole.Body,
         )
+    }
+}
+
+@Composable
+private fun LockedSkipNotice(count: Int) {
+    OutlinedNoticeRow {
+        Icon(MaterialSymbols.Rounded.Lock, contentDescription = null, tone = ContentTone.Warning)
+        Text(
+            text = pluralStringResource(MR.plurals.locked_chapters_skipped, count = count, count),
+            role = TextRole.Body,
+        )
+    }
+}
+
+@Composable
+private fun LockedChild(header: String, child: ReaderEntryChildTransitionLockedChild) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = header,
+                modifier = Modifier.padding(bottom = KatariTheme.spacing.xxs),
+                role = TextRole.Label,
+                tone = ContentTone.Secondary,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = child.name,
+                role = TextRole.ScreenTitle,
+                maxLines = 5,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+            Row(
+                modifier = Modifier.padding(top = KatariTheme.spacing.xxs),
+                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = child.lock.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(KatariTheme.sizes.iconSmall),
+                    tone = ContentTone.Warning,
+                )
+                Text(text = child.lock.state, role = TextRole.Body, tone = ContentTone.Warning)
+            }
+        }
+        child.onOpenInWebView?.let {
+            Button(
+                label = stringResource(MR.strings.action_open_in_web_view),
+                onClick = it,
+                style = ButtonStyle.Tonal,
+            )
+        }
     }
 }
 

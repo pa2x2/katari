@@ -88,6 +88,7 @@ import eu.kanade.presentation.entry.components.chapterSelectionActions
 import eu.kanade.presentation.entry.components.continueMergeNote
 import eu.kanade.presentation.entry.components.entryChapterDate
 import eu.kanade.presentation.entry.components.entryChapterKindLabel
+import eu.kanade.presentation.entry.components.entryChapterLock
 import eu.kanade.presentation.entry.components.entryChapterPreview
 import eu.kanade.presentation.entry.components.entryChapterTitle
 import eu.kanade.presentation.entry.components.olderChaptersItem
@@ -122,6 +123,8 @@ fun EntryScreen(
     chapterSwipeEndAction: LibraryPreferences.ChapterSwipeAction,
     navigateUp: () -> Unit,
     onChapterClicked: ((EntryChapter) -> Unit)?,
+    /** Opens a chapter's page at its source, such as to unlock it there; null where the app has no web view. */
+    onChapterWebViewClicked: ((EntryChapterList.Item) -> Unit)?,
     onDownloadChapter: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
     chapterWork: EntryChapterWorkUi,
@@ -198,8 +201,10 @@ fun EntryScreen(
             EntryChapterSheet(
                 entry = state.entry,
                 item = item,
+                lockTime = state.lockTime,
                 onDismissRequest = { previewSheetChapterId = null },
                 onOpen = onChapterClicked?.let { open -> { open(item.chapter) } },
+                onOpenInWebView = onChapterWebViewClicked?.let { open -> { open(item) } },
             )
         }
     }
@@ -682,6 +687,7 @@ private fun EntryScreenSmallImpl(
                             chapters = listItem,
                             versionRows = state.versionRows,
                             previewSlotAspectRatio = state.chapterPreviewSlotAspectRatio,
+                            lockTime = state.lockTime,
                             childProgressLabels = state.childProgressLabels,
                             readChapterDurations = activity.readChapterDurations,
                             highlightedChapterId = highlightedChapterId,
@@ -1029,6 +1035,7 @@ fun EntryScreenLargeImpl(
                                     chapters = listItem,
                                     versionRows = state.versionRows,
                                     previewSlotAspectRatio = state.chapterPreviewSlotAspectRatio,
+                                    lockTime = state.lockTime,
                                     childProgressLabels = state.childProgressLabels,
                                     readChapterDurations = activity.readChapterDurations,
                                     highlightedChapterId = highlightedChapterId,
@@ -1164,6 +1171,8 @@ private fun LazyListScope.sharedChapterItems(
     chapters: List<EntryChapterList>,
     versionRows: Map<Long, EntryChapterVersionRow>,
     previewSlotAspectRatio: Float?,
+    /** The time the chapters' locks are read at; a locked chapter opens its sheet rather than itself. */
+    lockTime: Long,
     childProgressLabels: Map<Long, EntryChildProgressLabel>,
     readChapterDurations: Map<Long, Long>,
     highlightedChapterId: Long?,
@@ -1270,6 +1279,12 @@ private fun LazyListScope.sharedChapterItems(
                 val versionRow = versionRows[item.id]
                 // An unfolded copy opens itself; selecting stays with the chapters' own rows
                 val unfolded = versionRow?.unfolded == true
+                val lock = entryChapterLock(item.chapter, lockTime)
+                val onOpen = if (lock != null) {
+                    { _: EntryChapter -> onChapterPreviewClicked(item) }
+                } else {
+                    onChapterClicked
+                }
                 EntryChapterListItem(
                     title = entryChapterTitle(entry, item.chapter),
                     date = entryChapterDate(item.chapter),
@@ -1305,19 +1320,19 @@ private fun LazyListScope.sharedChapterItems(
                     },
                     onClick = {
                         if (unfolded) {
-                            if (!isAnyChapterSelected) onChapterClicked?.invoke(item.chapter)
+                            if (!isAnyChapterSelected) onOpen?.invoke(item.chapter)
                         } else {
                             onChapterItemClick(
                                 chapterItem = item,
                                 isAnyChapterSelected = isAnyChapterSelected,
                                 onToggleSelection = { onChapterSelected(item, !item.selected, false) },
-                                onChapterClicked = onChapterClicked,
+                                onChapterClicked = onOpen,
                             )
                         }
                     },
                     onToggleSelection = { if (!unfolded) onChapterSelected(item, !item.selected, false) },
                     onSelectRange = { if (!unfolded) onChapterSelected(item, true, true) },
-                    onOpen = onChapterClicked?.let { open -> { open(item.chapter) } },
+                    onOpen = onOpen?.let { open -> { open(item.chapter) } },
                     onDownloadClick = if (onDownloadChapter != null) {
                         { onDownloadChapter(listOf(item), it) }
                     } else {
@@ -1339,6 +1354,8 @@ private fun LazyListScope.sharedChapterItems(
                         ChapterCopies(row.otherCount, row.expanded) { mergeListActions.onToggleCopies(item.id) }
                     },
                     depth = if (unfolded) 1 else 0,
+                    lock = lock,
+                    note = item.chapter.note,
                 )
             }
         }

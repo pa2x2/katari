@@ -293,6 +293,7 @@ internal class StripViewer(
     internal fun requestTransitionChapterLoad(chapter: ReaderChapter) = controller.requestTransitionChapterLoad(chapter)
 
     internal val signIn get() = controller.signIn
+    internal val openLockedChapter get() = controller.openLockedChapter
 
     internal val downloadManager get() = viewModel.downloadManager
 

@@ -29,6 +29,12 @@ interface LibraryUpdateQueue {
     /** Queues the automatic update of [profileId], unless that profile already has an update running or waiting. */
     suspend fun startAutomatic(profileId: Long)
 
+    /**
+     * Queues a check of [profileId]'s library series with a chapter scheduled at its source that opened since they were
+     * last checked, unless none did or that profile already has an update running or waiting.
+     */
+    suspend fun startUnlockCheck(profileId: Long)
+
     /** Stops the update of the active profile, running or waiting; the next one in the queue goes ahead. */
     suspend fun stop()
 

@@ -115,6 +115,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 previousDetails = before?.details,
                 previousHasMusic = before?.hasMusic,
                 previousPreviewShape = before?.previewShape,
+                previousAvailability = before?.availability,
                 renamedFrom = previous?.renamedFrom ?: renamed?.payload?.url,
             )
         }
@@ -130,8 +131,8 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
 
     /**
      * The record of the chapter [row] of [entryKey], with its marks as [read] and [bookmark]. Details the row holds
-     * only stand-ins for are [previousDetails], [previousHasMusic] and [previousPreviewShape]: stand-ins would replace the
-     * source's details on every device that creates the chapter from the record.
+     * only stand-ins for are [previousDetails], [previousHasMusic], [previousPreviewShape] and [previousAvailability]:
+     * stand-ins would replace the source's details on every device that creates the chapter from the record.
      */
     internal fun payload(
         row: ChapterRow,
@@ -141,6 +142,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         previousDetails: ChapterDetails?,
         previousHasMusic: Boolean?,
         previousPreviewShape: ChapterPreviewShape?,
+        previousAvailability: ChapterAvailability?,
         renamedFrom: String?,
     ) = ChapterPayload(
         entryKey = entryKey,
@@ -178,6 +180,11 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         } else {
             ChapterPreviewShape(row.preview_aspect_ratio)
         },
+        availability = if (row.placeholder_details) {
+            previousAvailability
+        } else {
+            ChapterAvailability(access = row.access, unlockAt = row.unlock_at, note = row.note)
+        },
     )
 
     /**
@@ -208,6 +215,9 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
             previewShape = fieldOfNewer(serializer, local, incoming) { it.previewShape }
                 ?: local.previewShape
                 ?: incoming.previewShape,
+            availability = fieldOfNewer(serializer, local, incoming) { it.availability }
+                ?: local.availability
+                ?: incoming.availability,
         )
     }
 
@@ -269,6 +279,9 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 groupKey = details?.group?.key,
                 dateText = details?.dateText,
                 hasMusic = payload.hasMusic ?: false,
+                access = payload.availability?.access ?: 0,
+                unlockAt = payload.availability?.unlockAt,
+                note = payload.availability?.note,
             ).awaitAsOne().also { if (details == null) queries.notePlaceholderChapterDetails(it) }
         } else {
             written?.let {
@@ -281,8 +294,21 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                     groupKey = it.group?.key,
                     dateText = it.dateText,
                     hasMusic = payload.hasMusic ?: false,
+                    access = payload.availability?.access ?: 0,
+                    unlockAt = payload.availability?.unlockAt,
+                    note = payload.availability?.note,
                     chapterId = existing,
                 ).await()
+            }
+            if (written == null) {
+                payload.availability?.let {
+                    queries.updateChapterAccess(
+                        access = it.access,
+                        unlockAt = it.unlockAt,
+                        note = it.note,
+                        chapterId = existing,
+                    )
+                }
             }
             val wasRead = queries.chapterRead(existing).awaitAsOne()
             queries.updateChapterMarks(

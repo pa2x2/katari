@@ -172,6 +172,9 @@ class EntryChapterRepositoryImpl(
                 groupPosition = chapter.groupPosition?.toLong(),
                 dateText = chapter.dateText,
                 hasMusic = chapter.hasMusic,
+                access = chapter.access.toColumn(),
+                unlockAt = chapter.access.unlockAtColumn,
+                note = chapter.note,
             ).awaitAsOne()
         }
     }
@@ -285,6 +288,9 @@ class EntryChapterRepositoryImpl(
             groupPosition = chapter.groupPosition?.toLong(),
             dateText = chapter.dateText,
             hasMusic = chapter.hasMusic,
+            access = chapter.access.toColumn(),
+            unlockAt = chapter.access.unlockAtColumn,
+            note = chapter.note,
         ).awaitAsOne()
         return chapter.copy(id = id)
     }
@@ -324,6 +330,9 @@ class EntryChapterRepositoryImpl(
             groupPosition = chapter.groupPosition?.toLong(),
             dateText = chapter.dateText,
             hasMusic = chapter.hasMusic,
+            access = chapter.access.toColumn(),
+            unlockAt = chapter.access.unlockAtColumn,
+            note = chapter.note,
             chapterId = chapterId,
         )
         updateChapter(chapter, chapterId)
@@ -355,5 +364,14 @@ class EntryChapterRepositoryImpl(
         handler.await(inTransaction = true) {
             ids.distinct().chunkedForSqlQuery().forEach { chunk -> chapters_renamedQueries.remove(chunk) }
         }
+    }
+
+    override fun subscribeLibraryUnlockTimes(): Flow<Map<Long, List<Long>>> {
+        return handler.subscribeToList { chaptersQueries.libraryUnlockTimes() }
+            .map { rows -> rows.groupBy(keySelector = { it.profile_id }, valueTransform = { it.unlock_at }) }
+    }
+
+    override suspend fun getEntryIdsUnlockedSinceChecked(profileId: Long, now: Long): List<Long> {
+        return handler.awaitList { chaptersQueries.entriesUnlockedSinceChecked(profileId, now) }
     }
 }

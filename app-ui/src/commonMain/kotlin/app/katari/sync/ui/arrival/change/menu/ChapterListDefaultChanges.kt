@@ -31,6 +31,9 @@ internal fun chapterListDefaultChanges(changes: List<KeyChange>): List<ChangePar
         ChapterFilter(MR.strings.chapter_kind_filler, LibraryPreferences::filterChapterByFiller) {
             Entry.chapterFilter(it, Entry.CHAPTER_SHOW_FILLER, Entry.CHAPTER_SHOW_NOT_FILLER)
         },
+        ChapterFilter(MR.strings.action_filter_locked, LibraryPreferences::filterChapterByLocked) {
+            Entry.chapterFilter(it, Entry.CHAPTER_SHOW_LOCKED, Entry.CHAPTER_SHOW_NOT_LOCKED)
+        },
     )
     val filtered = changes.flatMap { change ->
         filters.mapNotNull { filter ->

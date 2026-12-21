@@ -61,6 +61,7 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
             "default_chapter_filter_by_downloaded",
             "default_chapter_filter_by_bookmarked",
             "default_chapter_filter_by_filler",
+            "default_chapter_filter_by_locked",
             "default_chapter_show_previews",
             "default_chapter_sort_by_source_or_number",
             "default_chapter_display_by_name_or_number",

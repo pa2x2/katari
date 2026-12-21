@@ -26,6 +26,7 @@ import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
@@ -94,6 +95,7 @@ object MangaReaderBindings {
         appContext: PlatformContext,
         sourceManager: SourceManager,
         webViewFeature: EntryWebViewFeature,
+        childUnlocking: EntryChildUnlocking,
         mangaReaderSettings: MangaReaderSettings,
         getEntry: GetEntry,
         getEntryWithChapters: GetEntryWithChapters,
@@ -139,6 +141,7 @@ object MangaReaderBindings {
             appContext = appContext,
             sourceManager = sourceManager,
             webViewFeature = webViewFeature,
+            childUnlocking = childUnlocking,
             mangaReaderSettings = mangaReaderSettings,
             getEntry = getEntry,
             getEntryWithChapters = getEntryWithChapters,

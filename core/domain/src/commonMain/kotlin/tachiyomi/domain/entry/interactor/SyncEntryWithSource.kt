@@ -14,6 +14,7 @@ import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.ChapterListWalk
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryChapterListWalkRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -318,16 +319,17 @@ class SyncEntryWithSource(
         val olderChaptersPending = locked.olderChaptersPending
         if (olderChaptersPending) chapterListWalkScheduler.schedule(restart = false)
 
-        val visibleChapterIds = if (insertedChapters.isEmpty()) {
+        val visibleChapterIds = if (insertedChapters.isEmpty() && saved.opened.isEmpty()) {
             emptySet()
         } else {
             entryChapterRepository.getChaptersByEntryIdAwait(entry.id, applyScanlatorFilter = true)
                 .mapTo(mutableSetOf(), EntryChapter::id)
         }
-        // Back catalogue listed for the first time is no new release to report
+        // Back catalogue listed for the first time is no new release to report, and a locked chapter is none until it
+        // opens
         val reportableInsertedChapters = insertedChapters.filter {
-            it.id in visibleChapterIds && it.url !in saved.backCatalogueUrls
-        }
+            it.id in visibleChapterIds && it.url !in saved.backCatalogueUrls && it.access.isOpen
+        } + saved.opened.filter { it.id in visibleChapterIds }
 
         val hasChapterChanges =
             insertedChapters.isNotEmpty() || saved.updatedCount > 0 || chaptersToRemove.isNotEmpty()

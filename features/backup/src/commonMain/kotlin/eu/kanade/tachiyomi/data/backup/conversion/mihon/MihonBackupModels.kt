@@ -168,6 +168,11 @@ internal class MihonChapter(
     @ProtoNumber(13) val memo: ByteArray = JsonObjectEmptyBytes,
     /** Each scanlator, which tachiyomix 1.7 sources list; a backup from before has only [scanlator]. */
     @ProtoNumber(16) val scanlators: List<String> = emptyList(),
+    /** Whether tachiyomix 1.7 sources say it can be read now, in the codes `chapters.access` keeps too. */
+    @ProtoNumber(18) val contentAccess: Int = 0,
+    @ProtoNumber(19) val note: String? = null,
+    /** A scheduled chapter's unlock time, in epoch milliseconds. */
+    @ProtoNumber(20) val unlockAt: Long? = null,
     /** The chapter's still, which tachiyomix 1.7 sources give. */
     @ProtoNumber(21) val thumbnailUrl: String? = null,
     /** Its width divided by its height; 1, Mihon's default, also where the source didn't say. */

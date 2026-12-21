@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.isLockedAt
+import kotlin.time.Clock
 
 internal class EntryDownloadInteractionDispatch(
     private val processors: Map<EntryType, EntryDownloadProcessor>,
@@ -89,13 +91,13 @@ internal class EntryDownloadInteractionDispatch(
 
     override suspend fun queue(entry: Entry, chapters: List<EntryChapter>, autoStart: Boolean) {
         val processor = processors.requireProcessor("download", entry.type)
-        processor.queue(entry, chapters, autoStart)
+        processor.queue(entry, chapters.withoutLocked(), autoStart)
         if (autoStart) paused.value = false
     }
 
     override suspend fun download(entry: Entry, chapters: List<EntryChapter>, startNow: Boolean) {
         val processor = processors.requireProcessor("download", entry.type)
-        processor.download(entry, chapters, startNow)
+        processor.download(entry, chapters.withoutLocked(), startNow)
         paused.value = false
     }
 
@@ -106,7 +108,7 @@ internal class EntryDownloadInteractionDispatch(
         startNow: Boolean,
     ) {
         val processor = optionsProcessors.requireProcessor("download options", entry.type)
-        processor.downloadWithOptions(entry, chapters, selection, startNow)
+        processor.downloadWithOptions(entry, chapters.withoutLocked(), selection, startNow)
         paused.value = false
     }
 
@@ -125,7 +127,8 @@ internal class EntryDownloadInteractionDispatch(
         candidates: List<EntryChapter>?,
     ): List<EntryChapter> {
         val processor = bulkCandidateProcessors.requireProcessor("bulk download candidates", entry.type)
-        return processor.resolveBulkDownloadCandidatePool(entry, candidates)
+        // Before a bulk action counts its chapters, so a locked one doesn't take an open one's place
+        return processor.resolveBulkDownloadCandidatePool(entry, candidates).withoutLocked()
     }
 
     override suspend fun delete(entry: Entry, chapters: List<EntryChapter>) {
@@ -204,4 +207,10 @@ internal class EntryDownloadInteractionDispatch(
     override fun cancelQueuedDownload(entryType: EntryType, chapterId: Long): EntryDownloadStatus? {
         return processors[entryType]?.cancelQueuedDownload(chapterId)
     }
+}
+
+/** Every way of queuing downloads comes here: a locked chapter can't be downloaded until it opens. */
+private fun List<EntryChapter>.withoutLocked(): List<EntryChapter> {
+    val now = Clock.System.now().toEpochMilliseconds()
+    return filterNot { it.isLockedAt(now) }
 }

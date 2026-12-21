@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
 import app.katari.entry.interactions.manga.download.DownloadCache
+import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.entry.model.Entry
@@ -47,6 +48,8 @@ internal fun Chapter.toEntryChapter(): EntryChapter {
         groupPosition = null,
         dateText = null,
         hasMusic = false,
+        access = ChapterAccess.Open,
+        note = null,
     )
 }
 

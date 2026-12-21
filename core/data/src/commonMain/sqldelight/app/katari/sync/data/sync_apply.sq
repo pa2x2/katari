@@ -175,7 +175,8 @@ WHERE entry_id = :entryId;
 insertChapter:
 INSERT INTO chapters(
     entry_id, url, name, read, bookmark, chapter_number, scanlators, date_upload, date_fetch, source_order, memo,
-    summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music
+    summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at,
+    note
 )
 VALUES (
     :entryId, :url, :name, :read, :bookmark, :chapterNumber, :scanlators, :dateUpload,
@@ -199,7 +200,10 @@ VALUES (
     :groupKey,
     (SELECT position FROM chapter_groups WHERE entry_id = :entryId AND group_key IS :groupKey),
     :dateText,
-    :hasMusic
+    :hasMusic,
+    :access,
+    :unlockAt,
+    :note
 )
 RETURNING _id;
 
@@ -231,12 +235,24 @@ fillChapterDetails {
             SELECT position FROM chapter_groups WHERE entry_id = chapters.entry_id AND group_key IS :groupKey
         ),
         date_text = :dateText,
-        has_music = :hasMusic
+        has_music = :hasMusic,
+        access = :access,
+        unlock_at = :unlockAt,
+        note = :note
     WHERE _id = :chapterId;
 
     DELETE FROM chapters_placeholder_details
     WHERE chapter_id = :chapterId;
 }
+
+-- Unlike its other details, whether a chapter can be read changes after it's found, so another device's refresh that
+-- opens it opens it here too.
+updateChapterAccess:
+UPDATE chapters
+SET access = :access,
+    unlock_at = :unlockAt,
+    note = :note
+WHERE _id = :chapterId;
 
 -- The time the chapter was found is the one every device agrees on, when the record has one.
 updateChapterMarks:

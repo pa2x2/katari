@@ -100,6 +100,18 @@ class EntryChapterDisplaySettings(
         }
     }
 
+    fun setLockedFilter(filter: TriState) {
+        setFlags { flags ->
+            flags.setLockedFilter(
+                when (filter) {
+                    TriState.DISABLED -> Entry.SHOW_ALL
+                    TriState.ENABLED_IS -> Entry.CHAPTER_SHOW_LOCKED
+                    TriState.ENABLED_NOT -> Entry.CHAPTER_SHOW_NOT_LOCKED
+                },
+            )
+        }
+    }
+
     fun setShowChapterPreviews(show: Boolean) {
         setFlags { flags -> flags.setShowChapterPreviews(show) }
     }
@@ -177,6 +189,10 @@ private fun Long.setBookmarkFilter(flag: Long): Long {
 
 private fun Long.setFillerFilter(flag: Long): Long {
     return this and Entry.CHAPTER_FILLER_MASK.inv() or flag
+}
+
+private fun Long.setLockedFilter(flag: Long): Long {
+    return this and Entry.CHAPTER_LOCKED_MASK.inv() or flag
 }
 
 private fun Long.setShowChapterPreviews(show: Boolean): Long {

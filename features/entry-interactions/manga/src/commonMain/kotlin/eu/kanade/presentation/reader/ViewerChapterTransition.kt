@@ -9,6 +9,7 @@ import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildTransition
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadState
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -26,6 +27,8 @@ internal fun ViewerChapterTransition(
     placement: ChapterTransitionPlacement,
     onRetry: (ReaderChapter) -> Unit,
     onSignIn: ((EntrySignInPage) -> Unit)?,
+    /** Opens the page at its source of a chapter locked there; null where the reader's host has no web view. */
+    onOpenLockedChapter: ((EntryChapter) -> Unit)?,
 ) {
     val goingToChapterDownloaded = remember(transition) {
         val toChapter = transition.to
@@ -75,5 +78,6 @@ internal fun ViewerChapterTransition(
         onRetry = onRetryAction,
         displayMode = displayMode,
         placement = placement,
+        onOpenLockedChapter = onOpenLockedChapter,
     )
 }
