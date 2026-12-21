@@ -1,0 +1,35 @@
+tools/baseline-profile/src/main/AndroidManifest.xml
+  s_6b182874bbe0dd::t_42951c93687346 1-13
+tools/baseline-profile/src/main/kotlin/app/katari/baselineprofile/BaselineProfileGenerator.kt
+  s_6b182874bbe0dd::t_82ac3a84485488 6,10-11,25-29,31,33-34,36-37,39-46
+tools/baseline-profile/src/main/kotlin/app/katari/baselineprofile/StartupProfileGenerator.kt
+  s_6b182874bbe0dd::t_a73ac84978c8bb 6,8-9,23-32
+tools/baseline-profile/src/main/kotlin/app/katari/baselineprofile/UiDeviceActions.kt
+  s_6b182874bbe0dd::t_da3ca3944f6aac 1-9
+tools/baseline-profile/src/main/kotlin/app/katari/baselineprofile/library/CoverServer.kt
+  s_6b182874bbe0dd::t_553759aa476158 1-93
+tools/baseline-profile/src/main/kotlin/app/katari/baselineprofile/library/SampleLibrary.kt
+  s_6b182874bbe0dd::t_399913d6e5a418 1-60
+tools/baseline-profile/src/main/kotlin/app/katari/baselineprofile/library/SampleLibraryBackup.kt
+  s_6b182874bbe0dd::t_8b812b64cb99ae 1-226
+tools/baseline-profile/src/main/kotlin/app/katari/baselineprofile/library/ProtoMessage.kt
+  s_6b182874bbe0dd::t_9b0f7dfb0aac27 1-53
+tools/baseline-profile/src/main/kotlin/app/katari/baselineprofile/library/SampleLibraryProvider.kt
+  s_6b182874bbe0dd::t_cd8c14988304b0 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7bd897f81fee8536383c1b5a2410d4ab40d72f42",
+  "prompts": {},
+  "sessions": {
+    "s_6b182874bbe0dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56c7042a-a737-43e3-ac40-fc347b04a010",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
