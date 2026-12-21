@@ -59,8 +59,10 @@ data class Entry(
 
     val expectedNextUpdate: Instant?
         get() = nextUpdate
-            // Neither a finished title nor one with nothing released has a schedule to predict
-            .takeIf { status != EntryStatus.COMPLETED && status != EntryStatus.UPCOMING }
+            // A finished title, one with nothing released and one its source stopped releasing have no schedule to predict
+            .takeIf {
+                status != EntryStatus.COMPLETED && status != EntryStatus.UPCOMING && status != EntryStatus.DROPPED
+            }
             ?.let { Instant.fromEpochMilliseconds(it) }
 
     val sorting: Long

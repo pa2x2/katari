@@ -1,68 +1,12 @@
 package tachiyomi.core.metadata.comicinfo
 
-import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.entry.SEntry
 import kotlinx.serialization.Serializable
 import nl.adaptivity.xmlutil.serialization.XmlElement
 import nl.adaptivity.xmlutil.serialization.XmlSerialName
 import nl.adaptivity.xmlutil.serialization.XmlValue
 
 const val COMIC_INFO_FILE = "ComicInfo.xml"
-
-fun SManga.getComicInfo() = ComicInfo(
-    series = ComicInfo.Series(title),
-    summary = description?.let { ComicInfo.Summary(it) },
-    writer = author?.let { ComicInfo.Writer(it) },
-    penciller = artist?.let { ComicInfo.Penciller(it) },
-    genre = genre?.let { ComicInfo.Genre(it) },
-    publishingStatus = ComicInfo.PublishingStatusTachiyomi(
-        ComicInfoPublishingStatus.toComicInfoValue(status.toLong()),
-    ),
-    title = null,
-    number = null,
-    web = null,
-    translator = null,
-    inker = null,
-    colorist = null,
-    letterer = null,
-    coverArtist = null,
-    tags = null,
-    year = null,
-    month = null,
-    day = null,
-    categories = null,
-    source = null,
-)
-
-fun SManga.copyFromComicInfo(comicInfo: ComicInfo) {
-    comicInfo.series?.let { title = it.value }
-    comicInfo.writer?.let { author = it.value }
-    comicInfo.summary?.let { description = it.value }
-
-    listOfNotNull(
-        comicInfo.genre?.value,
-        comicInfo.tags?.value,
-        comicInfo.categories?.value,
-    )
-        .distinct()
-        .joinToString(", ") { it.trim() }
-        .takeIf { it.isNotEmpty() }
-        ?.let { genre = it }
-
-    listOfNotNull(
-        comicInfo.penciller?.value,
-        comicInfo.inker?.value,
-        comicInfo.colorist?.value,
-        comicInfo.letterer?.value,
-        comicInfo.coverArtist?.value,
-    )
-        .flatMap { it.split(", ") }
-        .distinct()
-        .joinToString(", ") { it.trim() }
-        .takeIf { it.isNotEmpty() }
-        ?.let { artist = it }
-
-    status = ComicInfoPublishingStatus.toSMangaValue(comicInfo.publishingStatus?.value)
-}
 
 // https://anansi-project.github.io/docs/comicinfo/schemas/v2.0
 @Suppress("UNUSED")
@@ -182,26 +126,28 @@ data class ComicInfo(
 
 enum class ComicInfoPublishingStatus(
     val comicInfoValue: String,
-    val sMangaModelValue: Int,
+    val entryStatus: Int,
 ) {
-    ONGOING("Ongoing", SManga.ONGOING),
-    COMPLETED("Completed", SManga.COMPLETED),
-    LICENSED("Licensed", SManga.LICENSED),
-    PUBLISHING_FINISHED("Publishing finished", SManga.PUBLISHING_FINISHED),
-    CANCELLED("Cancelled", SManga.CANCELLED),
-    ON_HIATUS("On hiatus", SManga.ON_HIATUS),
-    UNKNOWN("Unknown", SManga.UNKNOWN),
+    ONGOING("Ongoing", SEntry.ONGOING),
+    COMPLETED("Completed", SEntry.COMPLETED),
+    LICENSED("Licensed", SEntry.LICENSED),
+    PUBLISHING_FINISHED("Publishing finished", SEntry.PUBLISHING_FINISHED),
+    CANCELLED("Cancelled", SEntry.CANCELLED),
+    ON_HIATUS("On hiatus", SEntry.ON_HIATUS),
+    UPCOMING("Upcoming", SEntry.UPCOMING),
+    DROPPED("Dropped", SEntry.DROPPED),
+    UNKNOWN("Unknown", SEntry.UNKNOWN),
     ;
 
     companion object {
-        fun toComicInfoValue(value: Long): String {
-            return entries.firstOrNull { it.sMangaModelValue == value.toInt() }?.comicInfoValue
+        fun toComicInfoValue(entryStatus: Int): String {
+            return entries.firstOrNull { it.entryStatus == entryStatus }?.comicInfoValue
                 ?: UNKNOWN.comicInfoValue
         }
 
-        fun toSMangaValue(value: String?): Int {
-            return entries.firstOrNull { it.comicInfoValue == value }?.sMangaModelValue
-                ?: UNKNOWN.sMangaModelValue
+        fun toEntryStatus(comicInfoValue: String?): Int {
+            return entries.firstOrNull { it.comicInfoValue == comicInfoValue }?.entryStatus
+                ?: UNKNOWN.entryStatus
         }
     }
 }

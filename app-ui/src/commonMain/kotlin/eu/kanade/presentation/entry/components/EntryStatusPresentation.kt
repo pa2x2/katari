@@ -9,6 +9,7 @@ import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.DoneAll
 import app.katari.icons.materialsymbols.rounded.Schedule
+import app.katari.icons.materialsymbols.rounded.UpdateDisabled
 import app.katari.icons.materialsymbols.rounded.Verified
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import tachiyomi.domain.entry.model.EntryStatus
@@ -48,6 +49,10 @@ fun EntryStatus.presentation(): EntryStatusPresentation = when (this) {
     EntryStatus.UPCOMING -> EntryStatusPresentation(
         MaterialSymbols.AutoMirroredRounded.EventUpcoming,
         stringResource(MR.strings.not_yet_released),
+    )
+    EntryStatus.DROPPED -> EntryStatusPresentation(
+        MaterialSymbols.Rounded.UpdateDisabled,
+        stringResource(MR.strings.dropped_by_source),
     )
     else -> EntryStatusPresentation(
         MaterialSymbols.AutoMirroredRounded.Help,

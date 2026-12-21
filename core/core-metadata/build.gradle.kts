@@ -20,7 +20,6 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(projects.sources.entrySourceApi)
-                implementation(projects.sources.sourceApi)
 
                 implementation(libs.bundles.serialization)
             }

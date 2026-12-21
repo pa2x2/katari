@@ -12,6 +12,7 @@ enum class EntryStatus(val value: Int) {
     CANCELLED(5),
     ON_HIATUS(6),
     UPCOMING(7),
+    DROPPED(8),
     ;
 
     companion object {
