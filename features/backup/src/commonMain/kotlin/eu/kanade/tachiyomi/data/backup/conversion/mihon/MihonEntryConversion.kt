@@ -33,6 +33,7 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     memo = memo.validMemo(),
     nextUpdate = nextUpdate,
     contentRating = contentRating?.toLong(),
+    suggestedReadingMode = readingMode?.toLong(),
     type = EntryType.MANGA,
 )
 

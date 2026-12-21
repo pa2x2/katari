@@ -180,6 +180,7 @@ class SyncEntryWithSource(
                 thumbnailUrl = thumbnailUrl ?: entry.thumbnailUrl,
                 backgroundUrl = networkEntry.backgroundUrl?.takeIf { it.isNotBlank() } ?: entry.backgroundUrl,
                 contentRating = networkEntry.contentRating ?: entry.contentRating,
+                suggestedReadingMode = networkEntry.readingMode ?: entry.suggestedReadingMode,
                 coverLastModified = coverLastModified ?: entry.coverLastModified,
                 updateStrategy = networkEntry.updateStrategy ?: entry.updateStrategy,
                 initialized = true,

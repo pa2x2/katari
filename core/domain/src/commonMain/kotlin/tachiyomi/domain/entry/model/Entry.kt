@@ -3,6 +3,7 @@ package tachiyomi.domain.entry.model
 import androidx.compose.runtime.Immutable
 import app.katari.core.common.extensions.EMPTY
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.Serializable
@@ -51,6 +52,8 @@ data class Entry(
     val backgroundUrl: String? = null,
     /** The age the source says the title is meant for, null when unknown; a refresh that sends none keeps it. */
     val contentRating: EntryContentRating? = null,
+    /** How the source says the title is read, null when unknown or mixed; a refresh that sends none keeps it. */
+    val suggestedReadingMode: EntryReadingMode? = null,
 ) : JavaSerializable {
 
     val displayTitle: String

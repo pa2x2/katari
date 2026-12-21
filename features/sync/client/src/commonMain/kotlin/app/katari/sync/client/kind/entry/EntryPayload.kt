@@ -50,6 +50,12 @@ data class EntryPayload(
      * know ratings.
      */
     @ProtoNumber(18) val contentRating: Int? = null,
+    /**
+     * The source's suggested reading mode, by `EntryReadingMode`'s order (0 right to left, 1 left to right, 2 long
+     * strip). Outside [metadata] for the same reason as [contentRating]; null when unknown or when the writing device
+     * didn't know suggestions.
+     */
+    @ProtoNumber(19) val suggestedReadingMode: Int? = null,
 )
 
 /**

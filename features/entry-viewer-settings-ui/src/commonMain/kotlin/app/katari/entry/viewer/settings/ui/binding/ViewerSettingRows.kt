@@ -40,9 +40,9 @@ fun ViewerSettingToggleRow(
 }
 
 /**
- * Chips for [values] of [binding] in a viewer's settings, where a pick is the open entry's own value. The chip of the
- * value without one is tagged "default". A value [enabled] turns down can't be picked, such as a filter this device
- * can't run, which [supportingText] then explains.
+ * Chips for [values] of [binding] in a viewer's settings, where a pick is the open entry's own value, tagged as
+ * [choiceTag] says. A value [enabled] turns down can't be picked, such as a filter this device can't run, which
+ * [supportingText] then explains.
  */
 @Composable
 fun <T> ViewerSettingChipsRow(
@@ -62,13 +62,19 @@ fun <T> ViewerSettingChipsRow(
                 selected = state.effectiveValue == value,
                 onClick = { scope.launch { binding.updateEntry(value) } },
                 enabled = enabled(value),
-                tag = state.defaultTag(value),
+                tag = state.choiceTag(value),
             )
         }
     }
 }
 
-/** "default" for the chip of [value] when it is the value without the entry's own, which the row's reset returns to. */
+/**
+ * The tag of [value]'s chip or tile: "default" for the profile's value, and "source" for the one the series' source
+ * suggests in its place, which the row's reset then returns to.
+ */
 @Composable
-fun <T> ResolvedViewerSetting<T>.defaultTag(value: T): String? =
-    if (value == profileDefault) stringResource(MR.strings.viewer_setting_default_tag) else null
+fun <T> ResolvedViewerSetting<T>.choiceTag(value: T): String? = when (value) {
+    profileDefault -> stringResource(MR.strings.viewer_setting_default_tag)
+    suggestedValue -> stringResource(MR.strings.viewer_setting_source_tag)
+    else -> null
+}

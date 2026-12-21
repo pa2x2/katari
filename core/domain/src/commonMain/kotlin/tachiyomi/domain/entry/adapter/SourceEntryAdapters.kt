@@ -18,6 +18,7 @@ fun SEntry.toEntry(sourceId: Long): Entry {
         thumbnailUrl = thumbnailUrl,
         backgroundUrl = backgroundUrl?.ifBlank { null },
         contentRating = contentRating,
+        suggestedReadingMode = readingMode,
         updateStrategy = updateStrategy ?: EntryUpdateStrategy.ALWAYS_UPDATE,
         initialized = initialized,
         memo = memo,

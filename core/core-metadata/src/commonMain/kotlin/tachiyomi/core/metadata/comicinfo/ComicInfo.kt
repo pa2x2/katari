@@ -1,5 +1,6 @@
 package tachiyomi.core.metadata.comicinfo
 
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.SEntry
 import kotlinx.serialization.Serializable
 import nl.adaptivity.xmlutil.serialization.XmlElement
@@ -27,6 +28,7 @@ data class ComicInfo(
     val genre: Genre?,
     val tags: Tags?,
     val web: Web?,
+    val manga: Manga?,
     val year: Year?,
     val month: Month?,
     val day: Day?,
@@ -98,6 +100,11 @@ data class ComicInfo(
     @XmlSerialName("Web", "", "")
     data class Web(@XmlValue(true) val value: String = "")
 
+    /** Whether the book is manga; only "YesAndRightToLeft" also says how it reads. */
+    @Serializable
+    @XmlSerialName("Manga", "", "")
+    data class Manga(@XmlValue(true) val value: String = "")
+
     @Serializable
     @XmlSerialName("Year", "", "")
     data class Year(@XmlValue(true) val value: Int = -1)
@@ -123,6 +130,16 @@ data class ComicInfo(
     @XmlSerialName("SourceMihon", "http://www.w3.org/2001/XMLSchema", "mh")
     data class SourceMihon(@XmlValue(true) val value: String = "")
 }
+
+/** The reading mode [ComicInfo.Manga] says: right to left for "YesAndRightToLeft"; "Yes" leaves the direction open. */
+fun ComicInfo.Manga.toEntryReadingMode(): EntryReadingMode? =
+    EntryReadingMode.RIGHT_TO_LEFT.takeIf { value == COMIC_INFO_MANGA_RIGHT_TO_LEFT }
+
+/** The [ComicInfo.Manga] value for [mode]; only right to left has one. */
+fun EntryReadingMode.toComicInfoManga(): ComicInfo.Manga? =
+    ComicInfo.Manga(COMIC_INFO_MANGA_RIGHT_TO_LEFT).takeIf { this == EntryReadingMode.RIGHT_TO_LEFT }
+
+private const val COMIC_INFO_MANGA_RIGHT_TO_LEFT = "YesAndRightToLeft"
 
 enum class ComicInfoPublishingStatus(
     val comicInfoValue: String,

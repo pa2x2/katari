@@ -1,6 +1,7 @@
 package tachiyomi.source.local
 
 import app.katari.core.common.extensions.EMPTY
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import eu.kanade.tachiyomi.source.entry.SEntry
@@ -16,6 +17,7 @@ internal data class LocalEntryMetadata(
     var status: Int = SEntry.UNKNOWN,
     var description: String? = null,
     var genre: List<String>? = null,
+    var readingMode: EntryReadingMode? = null,
     var updateStrategy: EntryUpdateStrategy = EntryUpdateStrategy.ALWAYS_UPDATE,
     var initialized: Boolean = false,
     var memo: JsonObject = JsonObject.EMPTY,
@@ -27,6 +29,7 @@ internal data class LocalEntryMetadata(
         it.author = author
         it.description = description
         it.genre = genre
+        it.readingMode = readingMode
         it.status = status
         it.thumbnailUrl = thumbnailUrl
         it.updateStrategy = updateStrategy
@@ -47,6 +50,7 @@ internal fun SEntry.toLocalEntryMetadata(): LocalEntryMetadata {
         status = status,
         description = description,
         genre = genre,
+        readingMode = readingMode,
         updateStrategy = updateStrategy ?: EntryUpdateStrategy.ALWAYS_UPDATE,
         initialized = initialized,
         memo = memo,

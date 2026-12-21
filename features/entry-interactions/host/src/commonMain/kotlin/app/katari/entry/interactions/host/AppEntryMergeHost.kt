@@ -345,6 +345,7 @@ internal class AppEntryMergeHost(
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
+                suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
             )
             entriesQueries.updateNetworkEntry(
                 profileId = profileId,
@@ -366,6 +367,7 @@ internal class AppEntryMergeHost(
                 mergedBySource = entry.mergedBySource,
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
+                suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
             )
             return entriesQueries.getEntryByUrlAndSource(
                 profileId = profileId,

@@ -3,6 +3,7 @@ package app.katari.entry.interactions.manga.download
 import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.core.metadata.comicinfo.ComicInfoPublishingStatus
 import tachiyomi.core.metadata.comicinfo.comicInfoDateOf
+import tachiyomi.core.metadata.comicinfo.toComicInfoManga
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -24,6 +25,7 @@ internal fun createComicInfo(
             }
         },
         web = ComicInfo.Web(chapter.url.trim()),
+        manga = entry.suggestedReadingMode?.toComicInfoManga(),
         summary = entry.description?.let { ComicInfo.Summary(it) },
         writer = entry.author?.let { ComicInfo.Writer(it) },
         penciller = entry.artist?.let { ComicInfo.Penciller(it) },

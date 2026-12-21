@@ -51,6 +51,7 @@ class ComicInfoXmlTest {
             genre = ComicInfo.Genre("Fantasy, Comedy, Adventure"),
             tags = null,
             web = ComicInfo.Web("/pepper-carrot-ja/6"),
+            manga = null,
             year = ComicInfo.Year(2015),
             month = ComicInfo.Month(3),
             day = ComicInfo.Day(28),

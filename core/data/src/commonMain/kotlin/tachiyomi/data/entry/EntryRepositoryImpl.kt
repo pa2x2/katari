@@ -6,6 +6,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,6 +54,11 @@ class EntryRepositoryImpl(
         return handler.awaitOneOrNull {
             entriesQueries.getEntryById(id, profileId, EntryMapper::mapEntry)
         }
+    }
+
+    override fun observeSuggestedReadingMode(seriesId: Long): Flow<EntryReadingMode?> {
+        return handler.subscribeToOneOrNull { entriesQueries.getSuggestedReadingMode(seriesId) }
+            .map { it?.suggested_reading_mode?.toEntryReadingMode() }
     }
 
     override suspend fun getSourceMergeRoot(entryId: Long, profileId: Long): Entry? {
@@ -363,6 +369,7 @@ class EntryRepositoryImpl(
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
+                suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
             ).awaitAsOne()
         }
     }
@@ -451,6 +458,7 @@ class EntryRepositoryImpl(
             downloadTitle = entry.downloadTitle,
             backgroundUrl = entry.backgroundUrl,
             contentRating = entry.contentRating?.toColumn(),
+            suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
         )
         entriesQueries.updateNetworkEntry(
             profileId = profileId,
@@ -472,6 +480,7 @@ class EntryRepositoryImpl(
             mergedBySource = entry.mergedBySource,
             backgroundUrl = entry.backgroundUrl,
             contentRating = entry.contentRating?.toColumn(),
+            suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
         )
         return entriesQueries.getEntryByUrlAndSource(
             profileId = profileId,
@@ -530,6 +539,7 @@ class EntryRepositoryImpl(
                 thumbnailUrl = entry.thumbnailUrl,
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
+                suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
                 lastUpdate = entry.lastUpdate,
                 nextUpdate = entry.nextUpdate,
                 initialized = entry.initialized,
@@ -608,6 +618,7 @@ class EntryRepositoryImpl(
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
+                suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
                 entryId = entry.id,
                 profileId = profileId,
             ) > 0L

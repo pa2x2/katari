@@ -846,8 +846,12 @@
     <string name="setting_overridden">Changed for this series</string>
     <!-- The button at the end of such a setting's row, which drops the series' own value -->
     <string name="setting_override_reset">Use your default</string>
+    <!-- The same button where the series' source suggests a value, which dropping the series' own value returns to -->
+    <string name="setting_override_reset_suggestion">Use the source\'s suggestion</string>
     <!-- After the choice that is the person's own default in a viewer's settings, as in "Long strip · default" -->
     <string name="viewer_setting_default_tag">default</string>
+    <!-- After the choice a series' source suggests in a viewer's settings, which the series opens in until the person picks one, as in "Long strip · source" -->
+    <string name="viewer_setting_source_tag">source</string>
     <string name="viewer_settings_reset">Reset settings for this series</string>
     <string name="viewer_settings_reset_done">Settings for %s reset</string>
     <string name="viewer_settings_reset_done_untitled">Settings for this series reset</string>

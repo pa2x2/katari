@@ -36,6 +36,7 @@ CREATE TABLE entries (
     download_title TEXT,
     background_url TEXT,
     content_rating INTEGER,
+    suggested_reading_mode INTEGER,
     FOREIGN KEY (profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
 );
 
@@ -56,6 +57,28 @@ getEntryByIdAcrossProfiles:
 SELECT *
 FROM entries
 WHERE _id = :id;
+
+-- The series' own suggestion, or where the series is a merge's main title, the first in the merge's order of its other
+-- titles that has one
+getSuggestedReadingMode:
+SELECT coalesce(
+    Series.suggested_reading_mode,
+    (
+        SELECT Member.suggested_reading_mode
+        FROM merged_entries Membership
+        JOIN merged_entries Sibling
+            ON Sibling.profile_id = Membership.profile_id
+            AND Sibling.target_entry_id = Membership.target_entry_id
+        JOIN entries Member ON Member._id = Sibling.entry_id
+        WHERE Membership.profile_id = Series.profile_id
+        AND Membership.entry_id = Series._id
+        AND Member.suggested_reading_mode IS NOT NULL
+        ORDER BY Sibling.position
+        LIMIT 1
+    )
+) AS suggested_reading_mode
+FROM entries Series
+WHERE Series._id = :seriesId;
 
 getEntriesByIds:
 SELECT *
@@ -281,14 +304,14 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url, content_rating
+    background_url, content_rating, suggested_reading_mode
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl, :contentRating
+    :backgroundUrl, :contentRating, :suggestedReadingMode
 );
 
 insertReturningId:
@@ -297,14 +320,14 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url, content_rating
+    background_url, content_rating, suggested_reading_mode
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl, :contentRating
+    :backgroundUrl, :contentRating, :suggestedReadingMode
 )
 RETURNING _id;
 
@@ -322,6 +345,7 @@ UPDATE entries SET
     thumbnail_url = coalesce(:thumbnailUrl, thumbnail_url),
     background_url = coalesce(:backgroundUrl, background_url),
     content_rating = coalesce(:contentRating, content_rating),
+    suggested_reading_mode = coalesce(:suggestedReadingMode, suggested_reading_mode),
     favorite = coalesce(:favorite, favorite),
     last_update = coalesce(:lastUpdate, last_update),
     next_update = coalesce(:nextUpdate, next_update),
@@ -360,6 +384,7 @@ updateFromSourceSync {
         thumbnail_url = :thumbnailUrl,
         background_url = :backgroundUrl,
         content_rating = :contentRating,
+        suggested_reading_mode = :suggestedReadingMode,
         last_update = :lastUpdate,
         next_update = :nextUpdate,
         initialized = :initialized,
@@ -414,14 +439,14 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     memo, type, library_pinned, merged_by_source, download_title,
-    background_url, content_rating
+    background_url, content_rating, suggested_reading_mode
 )
 SELECT
     :profileId, :source, :url, :title, NULL, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl, :contentRating
+    :backgroundUrl, :contentRating, :suggestedReadingMode
 WHERE NOT EXISTS(
     SELECT 0 FROM entries
     WHERE profile_id = :profileId
@@ -442,6 +467,10 @@ SET
     status = CASE WHEN :updateDetails THEN :status ELSE status END,
     background_url = CASE WHEN :updateDetails THEN coalesce(:backgroundUrl, background_url) ELSE background_url END,
     content_rating = CASE WHEN :updateDetails THEN coalesce(:contentRating, content_rating) ELSE content_rating END,
+    suggested_reading_mode = CASE
+        WHEN :updateDetails THEN coalesce(:suggestedReadingMode, suggested_reading_mode)
+        ELSE suggested_reading_mode
+    END,
     update_strategy = CASE WHEN :updateDetails THEN :updateStrategy ELSE update_strategy END,
     initialized = :updateDetails,
     memo = :memo,

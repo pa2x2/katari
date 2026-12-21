@@ -109,6 +109,8 @@ internal class MihonManga(
     @ProtoNumber(113) val nextUpdate: Long = 0,
     /** Since tachiyomix 1.7: 0 Everyone to 3 Adults, the order `entries.content_rating` stores; null when unknown. */
     @ProtoNumber(117) val contentRating: Int? = null,
+    /** Since tachiyomix 1.7: 0 right to left, 1 left to right, 2 long strip, the codes Katari stores too. */
+    @ProtoNumber(119) val readingMode: Int? = null,
     /** On a TachiyomiSY or Komikku merged entry, its members and itself. */
     @ProtoNumber(600) val mergedEntries: List<MihonMergeReference> = emptyList(),
     /** TachiyomiSY's and Komikku's search metadata for sources such as E-Hentai; only that it's there is read. */

@@ -408,6 +408,7 @@ private suspend fun Database.updateEntry(profileId: Long, entry: Entry) {
         thumbnailUrl = entry.thumbnailUrl,
         backgroundUrl = entry.backgroundUrl,
         contentRating = entry.contentRating?.toColumn(),
+        suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
         favorite = entry.favorite,
         lastUpdate = entry.lastUpdate,
         nextUpdate = entry.nextUpdate,

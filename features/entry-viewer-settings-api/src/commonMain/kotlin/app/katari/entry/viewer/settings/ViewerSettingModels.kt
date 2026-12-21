@@ -13,6 +13,9 @@ enum class ViewerSettingScope {
 enum class ViewerSettingSource {
     PROCESSOR_DEFAULT,
     PROFILE,
+
+    /** What the series' source suggests, which the series takes while it has no value of its own. */
+    SUGGESTION,
     ENTRY,
 }
 
@@ -45,9 +48,14 @@ data class ResolvedViewerSetting<T>(
     val entryOverride: T?,
     val invalidProfileValue: Boolean = false,
     val invalidEntryOverride: Boolean = false,
+    /** What the series' source suggests, null when it suggests nothing or the setting follows no suggestion. */
+    val suggestedValue: T? = null,
 ) {
-    /** The value without the entry's own: the profile's, or the processor's default where the profile sets none. */
+    /** The profile's value, or the processor's default where the profile sets none. */
     val profileDefault: T get() = profileValue ?: processorDefault
+
+    /** The value without the entry's own, which dropping it returns to: the suggestion, else [profileDefault]. */
+    val entryDefault: T get() = suggestedValue ?: profileDefault
 }
 
 interface ViewerSettingCodec<T> {
@@ -62,6 +70,12 @@ class ViewerSettingDefinition<T>(
     val profilePreference: Preference<T>,
     val codec: ViewerSettingCodec<T>,
     val validate: (T) -> Boolean = { true },
+    /**
+     * The value a series takes from its source's suggestions while it has none of its own, given the profile's value
+     * so a suggestion can follow the person's own choice; null for a setting that follows no suggestion, or where the
+     * series' source suggests nothing for it.
+     */
+    val suggest: ((suggestions: SourceSuggestions, profileDefault: T) -> T?)? = null,
 ) {
     init {
         require(validate(processorDefault)) { "Invalid processor default for $id" }

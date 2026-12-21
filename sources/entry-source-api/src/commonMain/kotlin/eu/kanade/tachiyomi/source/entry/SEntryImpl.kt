@@ -30,6 +30,8 @@ class SEntryImpl : SEntry {
 
     override var contentRating: EntryContentRating? = null
 
+    override var readingMode: EntryReadingMode? = null
+
     override var updateStrategy: EntryUpdateStrategy? = null
 
     override var initialized: Boolean = false

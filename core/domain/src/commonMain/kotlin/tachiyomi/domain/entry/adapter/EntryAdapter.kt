@@ -18,6 +18,7 @@ fun Entry.toSEntry(): SEntry {
         it.thumbnailUrl = thumbnailUrl
         it.backgroundUrl = backgroundUrl
         it.contentRating = contentRating
+        it.readingMode = suggestedReadingMode
         it.updateStrategy = updateStrategy
         it.initialized = initialized
         it.memo = memo

@@ -45,6 +45,7 @@ class ComicInfoDateTest {
         genre = null,
         tags = null,
         web = null,
+        manga = null,
         year = year,
         month = month,
         day = day,

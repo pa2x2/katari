@@ -2,6 +2,8 @@ package tachiyomi.source.local.metadata
 
 import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.core.metadata.comicinfo.ComicInfoPublishingStatus
+import tachiyomi.core.metadata.comicinfo.toComicInfoManga
+import tachiyomi.core.metadata.comicinfo.toEntryReadingMode
 import tachiyomi.core.metadata.comicinfo.uploadDateMillis
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
@@ -16,6 +18,7 @@ internal fun LocalEntryMetadata.getComicInfo() = ComicInfo(
     title = null,
     number = null,
     web = null,
+    manga = readingMode?.toComicInfoManga(),
     translator = null,
     inker = null,
     colorist = null,
@@ -58,6 +61,8 @@ internal fun LocalEntryMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
         .joinToString(", ") { it.trim() }
         .takeIf { it.isNotEmpty() }
         ?.let { artist = it }
+
+    comicInfo.manga?.toEntryReadingMode()?.let { readingMode = it }
 
     status = ComicInfoPublishingStatus.toEntryStatus(comicInfo.publishingStatus?.value)
 }

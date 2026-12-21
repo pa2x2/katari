@@ -18,6 +18,7 @@ internal fun mangaReaderReadingDefinitions(
             key = MangaReaderSettings.READING_MODE_KEY,
             preference = preferences.defaultReadingMode,
             validate = { value -> ReadingMode.entries.any { it.flagValue == value } },
+            suggest = ::suggestedReadingMode,
         ),
         orientation = entryInt(
             key = MangaReaderSettings.ORIENTATION_KEY,

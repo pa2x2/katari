@@ -10,6 +10,7 @@ import kotlinx.serialization.protobuf.ProtoNumber
 import tachiyomi.data.MemoColumnAdapter
 import tachiyomi.data.entry.toColumn
 import tachiyomi.data.entry.toEntryContentRating
+import tachiyomi.data.entry.toEntryReadingMode
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryStatus
@@ -74,6 +75,8 @@ class BackupEntry(
     @ProtoNumber(50) var expandedChapterGroups: List<String> = emptyList(),
     /** The source's content rating as `entries.content_rating` stores it; null when unknown. */
     @ProtoNumber(51) var contentRating: Long? = null,
+    /** The source's suggested reading mode as `entries.suggested_reading_mode` stores it; null when unknown. */
+    @ProtoNumber(52) var suggestedReadingMode: Long? = null,
     @ProtoNumber(100) var type: EntryType = EntryType.MANGA,
 ) {
     fun toEntry(): Entry {
@@ -106,6 +109,7 @@ class BackupEntry(
             downloadTitle = downloadTitle,
             backgroundUrl = backgroundUrl,
             contentRating = contentRating?.toEntryContentRating(),
+            suggestedReadingMode = suggestedReadingMode?.toEntryReadingMode(),
         )
     }
 }
@@ -304,6 +308,7 @@ fun Entry.toBackupEntry(): BackupEntry {
         downloadTitle = downloadTitle,
         backgroundUrl = backgroundUrl,
         contentRating = contentRating?.toColumn(),
+        suggestedReadingMode = suggestedReadingMode?.toColumn(),
     )
 }
 
