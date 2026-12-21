@@ -1,5 +1,19 @@
 # Desktop Changelog
 
+## [1.11.1] - 2026-12-21
+
+### Performance
+
+- **Library:** A large library opens faster.
+- **Updates:** *Updates* opens faster with a large library.
+
+### Fixed
+
+- **Feeds:** The count of new items at the top of a feed goes away once one of them is on screen, instead of when you reach the top.
+- **Comic & Book readers:** The *Book* page turn follows slanted swipes like level ones.
+- **Video player:** An episode keeps loading or playing when its source's extension updates.
+- **Downloads:** An episode download carries on when its source's extension updates.
+
 ## [1.11.0] - 2026-12-19
 
 ### Added
@@ -951,7 +965,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.11.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.11.1...HEAD
+[1.11.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.11.1
 [1.11.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.11.0
 [1.10.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.10.0
 [1.9.2]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.9.2

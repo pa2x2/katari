@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.14.1] - 2026-12-21
+
+### Performance
+
+- **Library:** A large library opens faster.
+- **Updates:** *Updates* opens faster with a large library.
+
+### Fixed
+
+- **Feeds:** The count of new items at the top of a feed goes away once one of them is on screen, instead of when you reach the top.
+- **Comic & Book readers:** The *Book* page turn follows slanted swipes like level ones.
+- **Video player:** The skip button shows while the controls are locked.
+- **Video player:** The brightness set in the player no longer applies to the loading and error screens.
+- **Video player:** An episode keeps loading or playing when its source's extension updates.
+- **Downloads:** An episode download carries on when its source's extension updates.
+
 ## [3.14.0] - 2026-12-19
 
 ### Added
@@ -1847,7 +1863,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.14.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.14.1...HEAD
+[3.14.1]: https://github.com/pa2x2/katari/releases/tag/v3.14.1
 [3.14.0]: https://github.com/pa2x2/katari/releases/tag/v3.14.0
 [3.13.1]: https://github.com/pa2x2/katari/releases/tag/v3.13.1
 [3.13.0]: https://github.com/pa2x2/katari/releases/tag/v3.13.0
