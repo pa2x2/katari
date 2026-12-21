@@ -96,6 +96,33 @@ AND (
 )
 ORDER BY entry_id, _id;
 
+getContinueAvailabilityCandidatesByEntryIds:
+-- Enough of getContinueCandidatesByEntryIds to tell whether Continue has a chapter in a title without filters: every
+-- chapter with progress among them, and of the unread ones without any, which only their place in the list tells apart,
+-- just the first
+SELECT *
+FROM chapters
+WHERE _id IN (
+    SELECT chapter_id
+    FROM entry_progress_state
+    WHERE entry_id IN :entryIds
+    AND completed = 0
+    UNION ALL
+    SELECT _id
+    FROM chapters AS unread
+    WHERE entry_id IN :entryIds
+    AND read = 0
+    AND EXISTS (SELECT 1 FROM entry_progress_state WHERE entry_progress_state.chapter_id = unread._id)
+    UNION ALL
+    SELECT min(_id)
+    FROM chapters AS unread
+    WHERE entry_id IN :entryIds
+    AND read = 0
+    AND NOT EXISTS (SELECT 1 FROM entry_progress_state WHERE entry_progress_state.chapter_id = unread._id)
+    GROUP BY entry_id
+)
+ORDER BY entry_id, _id;
+
 chapterTableInvalidation:
 SELECT _id
 FROM chapters

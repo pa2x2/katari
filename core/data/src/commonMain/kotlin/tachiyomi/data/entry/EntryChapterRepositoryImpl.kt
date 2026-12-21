@@ -93,6 +93,14 @@ class EntryChapterRepositoryImpl(
         }
     }
 
+    override suspend fun getContinueAvailabilityCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter> {
+        return entryIds.distinct().chunkedForSqlQuery().flatMap { chunk ->
+            handler.awaitList {
+                chaptersQueries.getContinueAvailabilityCandidatesByEntryIds(chunk, EntryMapper::mapChapter)
+            }
+        }
+    }
+
     override suspend fun getChaptersByEntryIdAwait(entryId: Long, applyScanlatorFilter: Boolean): List<EntryChapter> {
         return handler.awaitList {
             chaptersQueries.getChaptersByEntryId(
