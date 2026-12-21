@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.source.model.UnifiedStubSource
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
@@ -113,7 +114,7 @@ internal class ChapterLoader(
         val localSource = chapterUnifiedSource as? LocalSource
         val isDownloaded = downloadManager.isChapterDownloaded(
             dbChapter.name,
-            dbChapter.scanlator,
+            dbChapter.scanlators.joinedScanlators(),
             dbChapter.url,
             chapterManga.downloadFolderTitle,
             chapterManga.source,

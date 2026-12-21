@@ -228,7 +228,6 @@ class EntryProgressRepositoryImpl(
             entryId = null,
             url = null,
             name = null,
-            scanlator = null,
             read = state.completed,
             bookmark = null,
             chapterNumber = null,

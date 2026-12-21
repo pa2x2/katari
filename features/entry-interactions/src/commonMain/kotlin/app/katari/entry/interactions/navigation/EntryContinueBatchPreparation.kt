@@ -93,7 +93,7 @@ internal class DefaultEntryContinueBatchPreparation(
         val narrowedChapters = chapterRepository.getContinueAvailabilityCandidatesByEntryIds(narrowedOwnerIds)
         val chaptersByEntryId = (
             chapterRepository.getContinueCandidatesByEntryIds(candidateOwnerIds) +
-                chapterRepository.getChaptersByEntryIdsAwait(versionOwnerIds) +
+                chapterRepository.getChaptersByEntryIdsAwait(versionOwnerIds, applyScanlatorFilter = true) +
                 narrowedChapters
             )
             .groupBy(EntryChapter::entryId)

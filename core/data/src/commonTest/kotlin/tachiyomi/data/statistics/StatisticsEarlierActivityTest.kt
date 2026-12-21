@@ -8,14 +8,8 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.statistics.model.StatisticsEarlierActivity
 
 class StatisticsEarlierActivityTest {
@@ -63,16 +57,7 @@ class StatisticsEarlierActivityTest {
         try {
             Database.Schema.awaitCreate(driver)
             driver.await(null, "PRAGMA foreign_keys = ON", 0)
-            val database = Database(
-                driver = driver,
-                entriesAdapter = Entries.Adapter(
-                    genreAdapter = StringListColumnAdapter,
-                    update_strategyAdapter = UpdateStrategyColumnAdapter,
-                    memoAdapter = MemoColumnAdapter,
-                ),
-                chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-                historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-            )
+            val database = createDatabase(driver)
             block(driver, StatisticsRepositoryImpl(AndroidDatabaseHandler(db = database, driver = driver)))
         } finally {
             driver.close()

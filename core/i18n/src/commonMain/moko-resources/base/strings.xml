@@ -2899,6 +2899,8 @@
     <string name="no_translators_found">No translators found</string>
     <string name="no_release_groups_found">No release groups found</string>
     <string name="no_scanlators_found">No scanlators found</string>
+    <!-- Under an excluded scanlator, translator or release group that no chapter of the title is credited to -->
+    <string name="scanlator_not_credited">No chapter is credited this way now</string>
 
     <string name="unread">Unread</string>
     <string name="completed">Completed</string>

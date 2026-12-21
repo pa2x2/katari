@@ -15,14 +15,8 @@ import kotlinx.coroutines.withTimeout
 import org.junit.jupiter.api.Test
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.entry.model.EntryChapter
 
 class EntryChapterBatchObservationTest {
@@ -82,7 +76,6 @@ class EntryChapterBatchObservationTest {
             entryId = null,
             url = null,
             name = null,
-            scanlator = null,
             read = true,
             bookmark = null,
             chapterNumber = null,
@@ -138,16 +131,7 @@ class EntryChapterBatchObservationTest {
     }
 
     private fun database(driver: JdbcSqliteDriver): Database {
-        return Database(
-            driver = driver,
-            entriesAdapter = Entries.Adapter(
-                genreAdapter = StringListColumnAdapter,
-                update_strategyAdapter = UpdateStrategyColumnAdapter,
-                memoAdapter = MemoColumnAdapter,
-            ),
-            chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-            historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-        )
+        return createDatabase(driver)
     }
 
     private class FixedProfileProvider(

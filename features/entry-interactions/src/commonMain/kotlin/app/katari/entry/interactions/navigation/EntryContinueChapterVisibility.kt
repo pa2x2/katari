@@ -13,6 +13,7 @@ import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 /**
  * Narrows what Continue picks from to the chapters the entry's list shows, so neither saved progress nor the first
  * unread chapter can land on one the list's filters hide. Every Continue path, single or batched, passes through here.
+ * The chapters excluded scanlators hide don't reach it: the repository reads Continue's chapters without them.
  */
 internal class EntryContinueChapterVisibility(
     private val libraryPreferences: LibraryPreferences,

@@ -18,7 +18,8 @@ interface EntryChapterRepository {
     fun getChapterCountsByEntryIds(entryIds: List<Long>): Flow<Map<Long, EntryChapterCounts>>
 
     /**
-     * The chapters of [entryIds] that Continue can land on: the unread ones, and the read ones with unfinished progress.
+     * The chapters of [entryIds] that Continue can land on: the unread ones, and the read ones with unfinished progress,
+     * that no excluded scanlators hide.
      */
     suspend fun getContinueCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter>
 
@@ -30,8 +31,14 @@ interface EntryChapterRepository {
 
     suspend fun getChaptersByEntryIdAwait(entryId: Long, applyScanlatorFilter: Boolean = false): List<EntryChapter>
 
-    /** Every chapter of [entryIds], excluded scanlators included, in each entry's [getChaptersByEntryIdAwait] order. */
-    suspend fun getChaptersByEntryIdsAwait(entryIds: Collection<Long>): List<EntryChapter>
+    /**
+     * Every chapter of [entryIds], or with [applyScanlatorFilter] those no excluded scanlators hide, in each entry's
+     * [getChaptersByEntryIdAwait] order.
+     */
+    suspend fun getChaptersByEntryIdsAwait(
+        entryIds: Collection<Long>,
+        applyScanlatorFilter: Boolean = false,
+    ): List<EntryChapter>
 
     /** The chapters of [entryIds] first fetched at or after [since], each entry's newest first as its source lists them. */
     suspend fun getChaptersFetchedSince(entryIds: Collection<Long>, since: Long): List<EntryChapter>
@@ -78,10 +85,6 @@ interface EntryChapterRepository {
         afterUpdates: suspend () -> Unit = {},
         afterInserts: suspend (List<EntryChapter>) -> Unit = {},
     ): List<EntryChapter>
-
-    suspend fun getScanlatorsByEntryId(entryId: Long): List<String>
-
-    fun getScanlatorsByEntryIdAsFlow(entryId: Long): Flow<List<String>>
 
     suspend fun getChapterByUrlAndEntryId(url: String, entryId: Long): EntryChapter?
 

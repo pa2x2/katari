@@ -7,7 +7,7 @@ SELECT
     coalesce(entries.download_title, entries.title) AS entryDownloadTitle,
     chapters._id AS chapterId,
     chapters.name AS chapterName,
-    chapters.scanlator,
+    chapters.scanlators,
     chapter_groups.title AS chapterGroupTitle,
     chapters.url AS chapterUrl,
     chapters.read,
@@ -42,18 +42,15 @@ SELECT
     entries.thumbnail_url AS thumbnailUrl,
     entries.cover_last_modified AS coverLastModified,
     chapters.date_upload AS dateUpload,
-    chapters.date_fetch AS datefetch,
-    excluded_scanlators.scanlator AS excludedScanlator
+    chapters.date_fetch AS datefetch
 FROM entries JOIN chapters
 ON entries._id = chapters.entry_id
 LEFT JOIN chapter_groups
 ON chapter_groups.entry_id = chapters.entry_id
 AND chapter_groups.group_key = chapters.group_key
-LEFT JOIN excluded_scanlators
-ON entries._id = excluded_scanlators.entry_id
-AND chapters.scanlator = excluded_scanlators.scanlator
 WHERE favorite = 1
 AND date_fetch > date_added
+AND NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
 ORDER BY date_fetch DESC;
 
 getRecentUpdates:
@@ -61,7 +58,6 @@ SELECT *
 FROM updatesView
 WHERE profile_id = :profileId
 AND dateUpload > :after
-AND excludedScanlator IS NULL
 ORDER BY datefetch DESC
 LIMIT :limit;
 
@@ -93,7 +89,6 @@ SELECT U.*, coalesce((
 FROM updatesView U
 WHERE U.profile_id = :profileId
 AND U.dateUpload > :after
-AND U.excludedScanlator IS NULL
 ORDER BY U.datefetch DESC;
 
 getUpdatesByReadStatus:
@@ -102,6 +97,5 @@ FROM updatesView
 WHERE profile_id = :profileId
 AND read = :read
 AND dateUpload > :after
-AND excludedScanlator IS NULL
 ORDER BY datefetch DESC
 LIMIT :limit;

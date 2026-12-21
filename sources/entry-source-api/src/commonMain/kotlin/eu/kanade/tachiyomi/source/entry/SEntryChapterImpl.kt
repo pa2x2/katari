@@ -18,7 +18,14 @@ class SEntryChapterImpl : SEntryChapter {
 
     override var chapterNumber: Double = (-1).toDouble()
 
-    override var scanlator: String? = null
+    // Backed by scanlators, so a source that sets only scanlator still fills the list
+    override var scanlator: String?
+        get() = scanlators.joinToString().ifEmpty { null }
+        set(value) {
+            scanlators = listOfNotNull(value?.trim()?.ifEmpty { null })
+        }
+
+    override var scanlators: List<String> = emptyList()
 
     override var summary: String? = null
 

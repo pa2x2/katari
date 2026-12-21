@@ -174,11 +174,11 @@ WHERE entry_id = :entryId;
 -- isn't taken for a new release. Its group's place is copied from the group's row, which addChapterGroup writes first.
 insertChapter:
 INSERT INTO chapters(
-    entry_id, url, name, read, bookmark, chapter_number, scanlator, date_upload, date_fetch, source_order, memo,
+    entry_id, url, name, read, bookmark, chapter_number, scanlators, date_upload, date_fetch, source_order, memo,
     summary, preview_url, kind, group_key, group_position, date_text, has_music
 )
 VALUES (
-    :entryId, :url, :name, :read, :bookmark, :chapterNumber, :scanlator, :dateUpload,
+    :entryId, :url, :name, :read, :bookmark, :chapterNumber, :scanlators, :dateUpload,
     CASE
         WHEN :dateFetch > 0 THEN :dateFetch
         ELSE coalesce(

@@ -1,0 +1,18 @@
+-- The chapters an entry's excluded scanlators hide: those every credited scanlator of which is excluded. A chapter
+-- without scanlators is never hidden, and a joint one still shows while one of its scanlators is kept. Callers match
+-- both columns and the CROSS JOIN keeps the exclusions first, so a chapter of an entry without any is never read again
+-- and the filter costs about what a join on one scanlator did. A hidden chapter is listed once per exclusion.
+CREATE VIEW excludedChapters AS
+SELECT Excluding.entry_id AS entryId, C._id AS chapterId
+FROM excluded_scanlators Excluding
+CROSS JOIN chapters C
+WHERE C.entry_id = Excluding.entry_id
+AND json_array_length(C.scanlators) > 0
+AND NOT EXISTS (
+    -- The chapter is joined again because a correlated table can't be json_each's argument
+    SELECT 1
+    FROM chapters Credited
+    JOIN json_each(Credited.scanlators) S
+    WHERE Credited._id = C._id
+    AND S.value NOT IN (SELECT ES.scanlator FROM excluded_scanlators ES WHERE ES.entry_id = C.entry_id)
+);

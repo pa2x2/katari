@@ -30,6 +30,6 @@ fun interface EntryMissingChildGapInteraction {
 }
 
 interface EntryScanlatorFilterInteraction {
-    fun scanlatorFor(entry: Entry, chapter: EntryChapter): String?
+    fun scanlatorsFor(entry: Entry, chapter: EntryChapter): List<String>
     fun normalizeScanlator(entry: Entry, scanlator: String): String?
 }

@@ -40,10 +40,10 @@ private fun JsonObject.toChapter(position: Int, group: String?, page: ChapterPag
         chapter.url = text("path")!!
         chapter.name = text("name")?.trim()?.takeIf(String::isNotEmpty) ?: "Chapter $position"
         chapter.chapterNumber = number() ?: -1.0
-        chapter.scanlator = when (val scanlator = get("scanlator")) {
-            is JsonArray -> scanlator.mapNotNull { it.asText() }.joinToString(", ")
-            else -> scanlator.asText()
-        }?.takeIf(String::isNotBlank)
+        chapter.scanlators = when (val scanlator = get("scanlator")) {
+            is JsonArray -> scanlator.mapNotNull { it.asText() }
+            else -> listOfNotNull(scanlator.asText())
+        }.filter(String::isNotBlank)
         lnReaderReleaseTime(get("releaseTime"))?.let {
             chapter.dateUpload = it.date
             chapter.dateText = it.text

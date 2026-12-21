@@ -3,6 +3,7 @@ package tachiyomi.data.updates
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.model.EntryCover
+import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.updates.model.UpdatesFeedRow
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 
@@ -16,7 +17,7 @@ object UpdatesMapper {
         entryDownloadTitle: String,
         chapterId: Long,
         chapterName: String,
-        scanlator: String?,
+        scanlators: List<String>,
         chapterGroupTitle: String?,
         chapterUrl: String,
         read: Boolean,
@@ -29,7 +30,6 @@ object UpdatesMapper {
         coverLastModified: Long,
         dateUpload: Long,
         dateFetch: Long,
-        excludedScanlator: String?,
     ): UpdatesWithRelations = UpdatesWithRelations(
         entryId = entryId,
         entryType = EntryType.valueOf(entryType.uppercase()),
@@ -37,7 +37,7 @@ object UpdatesMapper {
         entryDownloadTitle = entryDownloadTitle,
         chapterId = chapterId,
         chapterName = chapterName,
-        scanlator = scanlator,
+        scanlator = scanlators.joinedScanlators(),
         chapterGroupTitle = chapterGroupTitle,
         chapterUrl = chapterUrl,
         read = read,
@@ -64,7 +64,7 @@ object UpdatesMapper {
         entryDownloadTitle: String,
         chapterId: Long,
         chapterName: String,
-        scanlator: String?,
+        scanlators: List<String>,
         chapterGroupTitle: String?,
         chapterUrl: String,
         read: Boolean,
@@ -77,13 +77,12 @@ object UpdatesMapper {
         coverLastModified: Long,
         dateUpload: Long,
         dateFetch: Long,
-        excludedScanlator: String?,
         categoryIds: String,
     ): UpdatesFeedRow = UpdatesFeedRow(
         update = mapUpdatesWithRelations(
-            profileId, entryId, entryType, entryTitle, entryDownloadTitle, chapterId, chapterName, scanlator,
+            profileId, entryId, entryType, entryTitle, entryDownloadTitle, chapterId, chapterName, scanlators,
             chapterGroupTitle, chapterUrl, read, bookmark, started, progressPosition, source, favorite, thumbnailUrl,
-            coverLastModified, dateUpload, dateFetch, excludedScanlator,
+            coverLastModified, dateUpload, dateFetch,
         ),
         categoryIds = categoryIds
             .takeIf { it.isNotEmpty() }

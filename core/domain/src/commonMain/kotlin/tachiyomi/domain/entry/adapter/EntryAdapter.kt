@@ -38,7 +38,7 @@ fun SEntryChapter.toDomainChapter(
         name = name.ifBlank { url },
         dateUpload = dateUpload,
         chapterNumber = chapterNumber,
-        scanlator = scanlator?.ifBlank { null },
+        scanlators = creditedScanlators(),
         sourceOrder = sourceOrder,
         dateFetch = dateFetch,
         memo = memo,
@@ -57,7 +57,7 @@ fun EntryChapter.toSEntryChapter(): SEntryChapter {
         it.name = name
         it.dateUpload = dateUpload
         it.chapterNumber = chapterNumber
-        it.scanlator = scanlator
+        it.scanlators = scanlators
         it.summary = summary
         it.previewUrl = previewUrl
         it.kind = kind
@@ -75,7 +75,7 @@ fun EntryChapter.copyFrom(sourceChapter: SEntryChapter, sourceOrder: Long): Entr
         dateUpload = sourceChapter.dateUpload,
         chapterNumber = sourceChapter.chapterNumber,
         sourceOrder = sourceOrder,
-        scanlator = sourceChapter.scanlator?.ifBlank { null },
+        scanlators = sourceChapter.creditedScanlators(),
         memo = sourceChapter.memo,
         summary = sourceChapter.summary?.ifBlank { null },
         previewUrl = sourceChapter.previewUrl?.ifBlank { null },
@@ -85,3 +85,7 @@ fun EntryChapter.copyFrom(sourceChapter: SEntryChapter, sourceOrder: Long): Entr
         hasMusic = sourceChapter.hasMusic,
     )
 }
+
+/** The chapter's scanlators as stored: trimmed, without blanks or repeats. */
+private fun SEntryChapter.creditedScanlators(): List<String> =
+    scanlators.map(String::trim).filter(String::isNotEmpty).distinct()

@@ -8,14 +8,8 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.data.entry.EntryMapper
 
 class MergedEntryOwnDataTest {
@@ -73,16 +67,7 @@ class MergedEntryOwnDataTest {
             )
             driver.await(null, "INSERT INTO entry_update_modes(entry_id, mode) VALUES (1, 'never')", 0)
             block(
-                Database(
-                    driver = driver,
-                    entriesAdapter = Entries.Adapter(
-                        genreAdapter = StringListColumnAdapter,
-                        update_strategyAdapter = UpdateStrategyColumnAdapter,
-                        memoAdapter = MemoColumnAdapter,
-                    ),
-                    chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-                    historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-                ),
+                createDatabase(driver),
             )
         } finally {
             driver.close()

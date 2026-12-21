@@ -12,7 +12,7 @@ internal fun Chapter.toSChapter(): SChapter {
         it.name = name
         it.date_upload = dateUpload
         it.chapter_number = chapterNumber.toFloat()
-        it.scanlator = scanlator
+        it.scanlators = scanlators
         it.memo = memo
     }
 }
@@ -22,7 +22,7 @@ internal fun Chapter.toDbChapter(): DbChapter = ChapterImpl().also {
     it.manga_id = mangaId
     it.url = url
     it.name = name
-    it.scanlator = scanlator
+    it.scanlators = scanlators
     it.read = read
     it.bookmark = bookmark
     it.date_fetch = dateFetch

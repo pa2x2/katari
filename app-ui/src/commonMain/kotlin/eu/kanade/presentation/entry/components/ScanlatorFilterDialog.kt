@@ -25,8 +25,10 @@ fun ScanlatorFilterDialog(
     onDismissRequest: () -> Unit,
     onConfirm: (Set<String>) -> Unit,
 ) {
-    val sortedAvailableScanlators = remember(availableScanlators) {
-        availableScanlators.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it })
+    // An exclusion no chapter credits on its own, such as a joint credit saved before chapters listed their
+    // scanlators, is listed too, so it can be cleared
+    val sortedAvailableScanlators = remember(availableScanlators, excludedScanlators) {
+        (availableScanlators + excludedScanlators).sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it })
     }
     val mutableExcludedScanlators = remember(excludedScanlators) { excludedScanlators.toMutableStateList() }
     val hasScanlators = sortedAvailableScanlators.isNotEmpty()
@@ -62,6 +64,7 @@ fun ScanlatorFilterDialog(
         val isExcluded = scanlator in mutableExcludedScanlators
         TriStateRow(
             title = scanlator,
+            subtitle = stringResource(MR.strings.scanlator_not_credited).takeIf { scanlator !in availableScanlators },
             state = if (isExcluded) TriState.ENABLED_NOT else TriState.DISABLED,
             onStateChange = {
                 if (isExcluded) {

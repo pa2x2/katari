@@ -9,6 +9,7 @@ import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildTransition
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadState
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.source.local.LocalSource
@@ -34,7 +35,7 @@ internal fun ViewerChapterTransition(
             toManga.source == LocalSource.ID -> true
             else -> downloadManager.isChapterDownloaded(
                 chapterName = toChapter.chapter.name,
-                chapterScanlator = toChapter.chapter.scanlator,
+                chapterScanlator = toChapter.chapter.scanlators.joinedScanlators(),
                 chapterUrl = toChapter.chapter.url,
                 mangaTitle = toManga.downloadFolderTitle,
                 sourceId = toManga.source,

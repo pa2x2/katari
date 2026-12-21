@@ -144,6 +144,7 @@ import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
@@ -741,7 +742,7 @@ internal class ReaderViewModel(
             val dbChapter = chapter.chapter
             val isDownloaded = downloadManager.isChapterDownloaded(
                 dbChapter.name,
-                dbChapter.scanlator,
+                dbChapter.scanlators.joinedScanlators(),
                 dbChapter.url,
                 chapterManga.downloadFolderTitle,
                 chapterManga.source,

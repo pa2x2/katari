@@ -36,7 +36,22 @@ interface SChapter : Serializable {
 
     var chapter_number: Float
 
+    @Deprecated("Provide SChapter.scanlators instead")
     var scanlator: String?
+
+    /**
+     * Scanlators of the chapter, in the order the source credits them.
+     *
+     * Implementations built before tachiyomix 1.7 keep only [scanlator], so by default the list is that one name.
+     *
+     * @since tachiyomix 1.7
+     */
+    @Suppress("DEPRECATION")
+    var scanlators: List<String>
+        get() = listOfNotNull(scanlator?.trim()?.ifEmpty { null })
+        set(value) {
+            scanlator = value.joinToString().ifEmpty { null }
+        }
 
     var date_upload: Long
 
@@ -58,7 +73,7 @@ interface SChapter : Serializable {
         url = other.url
         date_upload = other.date_upload
         chapter_number = other.chapter_number
-        scanlator = other.scanlator
+        scanlators = other.scanlators
         memo = other.memo
         thumbnail = other.thumbnail
         hasMusic = other.hasMusic

@@ -61,7 +61,7 @@ internal data class LocalEntryChapterMetadata(
     var url: String,
     var name: String,
     var chapterNumber: Double = -1.0,
-    var scanlator: String? = null,
+    var scanlators: List<String> = emptyList(),
     var dateUpload: Long = 0,
     var memo: JsonObject = JsonObject.EMPTY,
 ) {
@@ -70,7 +70,7 @@ internal data class LocalEntryChapterMetadata(
         it.name = name
         it.dateUpload = dateUpload
         it.chapterNumber = chapterNumber
-        it.scanlator = scanlator
+        it.scanlators = scanlators
         it.memo = memo
     }
 }

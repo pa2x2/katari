@@ -47,7 +47,7 @@ class EntryChapterRepositoryImpl(
 
     override fun getChaptersByEntryIds(entryIds: List<Long>): Flow<List<EntryChapter>> {
         return observeByEntryIds(entryIds) { entryIdChunk ->
-            chaptersQueries.getChaptersByEntryIds(entryIdChunk, EntryMapper::mapChapter)
+            chaptersQueries.getChaptersByEntryIds(entryIdChunk, 0, EntryMapper::mapChapter)
         }
     }
 
@@ -111,9 +111,14 @@ class EntryChapterRepositoryImpl(
         }
     }
 
-    override suspend fun getChaptersByEntryIdsAwait(entryIds: Collection<Long>): List<EntryChapter> {
+    override suspend fun getChaptersByEntryIdsAwait(
+        entryIds: Collection<Long>,
+        applyScanlatorFilter: Boolean,
+    ): List<EntryChapter> {
         return entryIds.distinct().chunkedForSqlQuery().flatMap { chunk ->
-            handler.awaitList { chaptersQueries.getChaptersByEntryIds(chunk, EntryMapper::mapChapter) }
+            handler.awaitList {
+                chaptersQueries.getChaptersByEntryIds(chunk, applyScanlatorFilter.toLong(), EntryMapper::mapChapter)
+            }
         }
     }
 
@@ -151,7 +156,7 @@ class EntryChapterRepositoryImpl(
                 entryId = chapter.entryId,
                 url = chapter.url,
                 name = chapter.name,
-                scanlator = chapter.scanlator,
+                scanlators = chapter.scanlators,
                 read = chapter.read,
                 bookmark = chapter.bookmark,
                 chapterNumber = chapter.chapterNumber,
@@ -263,7 +268,7 @@ class EntryChapterRepositoryImpl(
             entryId = chapter.entryId,
             url = chapter.url,
             name = chapter.name,
-            scanlator = chapter.scanlator,
+            scanlators = chapter.scanlators,
             read = chapter.read,
             bookmark = chapter.bookmark,
             chapterNumber = chapter.chapterNumber,
@@ -287,7 +292,6 @@ class EntryChapterRepositoryImpl(
             entryId = chapter.entryId,
             url = chapter.url,
             name = chapter.name,
-            scanlator = chapter.scanlator,
             read = chapter.read,
             bookmark = chapter.bookmark,
             chapterNumber = chapter.chapterNumber,
@@ -305,8 +309,11 @@ class EntryChapterRepositoryImpl(
      * manga reader's legacy chapter) can't wipe them.
      */
     private suspend fun Database.updateChapterFromSource(chapter: EntryChapter, chapterId: Long) {
-        updateChapter(chapter, chapterId)
+        // Before updateChapter, which would otherwise record a new name and URL as a rename of their own
         chaptersQueries.updateSourceMetadata(
+            name = chapter.name,
+            url = chapter.url,
+            scanlators = chapter.scanlators,
             summary = chapter.summary,
             previewUrl = chapter.previewUrl,
             kind = chapter.kind.code.toLong(),
@@ -316,18 +323,7 @@ class EntryChapterRepositoryImpl(
             hasMusic = chapter.hasMusic,
             chapterId = chapterId,
         )
-    }
-
-    override suspend fun getScanlatorsByEntryId(entryId: Long): List<String> {
-        return handler.awaitList {
-            chaptersQueries.getScanlatorsByEntryId(entryId) { it.orEmpty() }
-        }
-    }
-
-    override fun getScanlatorsByEntryIdAsFlow(entryId: Long): Flow<List<String>> {
-        return handler.subscribeToList {
-            chaptersQueries.getScanlatorsByEntryId(entryId) { it.orEmpty() }
-        }
+        updateChapter(chapter, chapterId)
     }
 
     override suspend fun getChapterByUrlAndEntryId(url: String, entryId: Long): EntryChapter? {
@@ -338,14 +334,14 @@ class EntryChapterRepositoryImpl(
 
     override fun subscribeRenamedChapters(): Flow<List<RenamedChapter>> {
         return handler.subscribeToList {
-            chapters_renamedQueries.pending { id, chapterId, entryId, profileId, name, scanlator, url ->
+            chapters_renamedQueries.pending { id, chapterId, entryId, profileId, name, scanlators, url ->
                 RenamedChapter(
                     id = id,
                     chapterId = chapterId,
                     entryId = entryId,
                     profileId = profileId,
                     formerName = name,
-                    formerScanlator = scanlator,
+                    formerScanlators = scanlators,
                     formerUrl = url,
                 )
             }

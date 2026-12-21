@@ -87,6 +87,7 @@ private fun MihonChapter.toBackupChapter(): BackupChapter = BackupChapter(
     url = url,
     name = name,
     scanlator = scanlator,
+    scanlators = scanlators,
     read = read,
     bookmark = bookmark,
     lastPageRead = lastPageRead,

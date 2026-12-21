@@ -17,7 +17,15 @@ class SChapterImpl : SChapter {
 
     override var chapter_number: Float = -1f
 
-    override var scanlator: String? = null
+    // Backed by scanlators, so an extension that edits only scanlator on a chapter the app passed in still updates them
+    @Deprecated("Provide SChapter.scanlators instead")
+    override var scanlator: String?
+        get() = scanlators.joinToString().ifEmpty { null }
+        set(value) {
+            scanlators = listOfNotNull(value?.trim()?.ifEmpty { null })
+        }
+
+    override var scanlators: List<String> = emptyList()
 
     override var date_upload: Long = 0
 

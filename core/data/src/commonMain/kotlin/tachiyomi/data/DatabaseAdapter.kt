@@ -1,8 +1,11 @@
 package tachiyomi.data
 
 import app.cash.sqldelight.ColumnAdapter
+import app.cash.sqldelight.db.SqlDriver
 import app.katari.core.common.extensions.JsonObjectEmpty
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import java.util.Date
@@ -23,6 +26,18 @@ object StringListColumnAdapter : ColumnAdapter<List<String>, String> {
         separator = LIST_OF_STRINGS_SEPARATOR,
     )
 }
+
+/** A list kept as a JSON array, for values such as scanlator names that may contain the separator of a joined list. */
+object JsonStringListColumnAdapter : ColumnAdapter<List<String>, String> {
+    private val serializer = ListSerializer(String.serializer())
+
+    override fun decode(databaseValue: String): List<String> =
+        if (databaseValue == EMPTY_JSON_ARRAY) emptyList() else Json.decodeFromString(serializer, databaseValue)
+
+    override fun encode(value: List<String>): String = Json.encodeToString(serializer, value)
+}
+
+private const val EMPTY_JSON_ARRAY = "[]"
 
 object UpdateStrategyColumnAdapter : ColumnAdapter<EntryUpdateStrategy, Long> {
     override fun decode(databaseValue: Long): EntryUpdateStrategy =
@@ -47,3 +62,19 @@ internal fun decodeStoredJsonObject(text: String): JsonObject {
 }
 
 private const val EMPTY_JSON_OBJECT = "{}"
+
+/** The app's database, with the column adapter each of its typed columns declares. */
+fun createDatabase(driver: SqlDriver): Database = Database(
+    driver = driver,
+    entriesAdapter = Entries.Adapter(
+        genreAdapter = StringListColumnAdapter,
+        update_strategyAdapter = UpdateStrategyColumnAdapter,
+        memoAdapter = MemoColumnAdapter,
+    ),
+    chaptersAdapter = Chapters.Adapter(
+        memoAdapter = MemoColumnAdapter,
+        scanlatorsAdapter = JsonStringListColumnAdapter,
+    ),
+    chapters_renamedAdapter = Chapters_renamed.Adapter(scanlatorsAdapter = JsonStringListColumnAdapter),
+    historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
+)

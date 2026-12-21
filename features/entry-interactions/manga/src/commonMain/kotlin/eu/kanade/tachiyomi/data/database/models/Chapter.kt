@@ -37,7 +37,7 @@ internal fun Chapter.toDomainChapter(): DomainChapter? {
         name = name,
         dateUpload = date_upload,
         chapterNumber = chapter_number.toDouble(),
-        scanlator = scanlator,
+        scanlators = scanlators,
         memo = memo,
     )
 }

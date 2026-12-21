@@ -12,7 +12,8 @@ data class EntryChapter(
     val read: Boolean,
     val bookmark: Boolean,
     val chapterNumber: Double,
-    val scanlator: String?,
+    /** Each scanlator credited for the chapter, in its source's order; empty when unknown. */
+    val scanlators: List<String>,
     val dateUpload: Long,
     val dateFetch: Long,
     val sourceOrder: Long,
@@ -32,13 +33,20 @@ data class EntryChapter(
     val isRecognizedNumber: Boolean
         get() = chapterNumber >= 0f
 
+    /**
+     * The [scanlators] as one name, as a chapter credited them before it could list them: what the chapter's rows show
+     * and part of the name its download is kept under. Null when there are none.
+     */
+    val scanlator: String?
+        get() = scanlators.joinedScanlators()
+
     fun copyFrom(other: EntryChapter): EntryChapter {
         return copy(
             name = other.name,
             url = other.url,
             dateUpload = other.dateUpload,
             chapterNumber = other.chapterNumber,
-            scanlator = other.scanlator?.ifBlank { null },
+            scanlators = other.scanlators,
             memo = other.memo,
             summary = other.summary,
             previewUrl = other.previewUrl,
@@ -59,7 +67,7 @@ data class EntryChapter(
             read = false,
             bookmark = false,
             chapterNumber = -1.0,
-            scanlator = null,
+            scanlators = emptyList(),
             dateUpload = -1,
             dateFetch = 0,
             sourceOrder = 0,
@@ -74,6 +82,9 @@ data class EntryChapter(
         )
     }
 }
+
+/** Scanlators joined into one name, the way sources credited several before they could list them. */
+fun List<String>.joinedScanlators(): String? = joinToString().ifEmpty { null }
 
 val EntryChapter.progressResourceKey: String
     get() = url.ifBlank { "legacy-chapter:$id" }

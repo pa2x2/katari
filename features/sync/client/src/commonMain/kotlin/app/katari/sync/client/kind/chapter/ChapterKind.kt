@@ -23,6 +23,7 @@ import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.data.ChapterRow
 import kotlinx.serialization.json.JsonObject
+import tachiyomi.domain.entry.model.joinedScanlators
 
 /**
  * Chapters, keyed by their entry's key and URL. Local ref: `[chapters._id]`.
@@ -147,7 +148,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         metadata = ChapterMetadata(
             name = row.name,
             number = row.chapter_number,
-            scanlator = row.scanlator,
+            scanlator = row.scanlators.joinedScanlators(),
             dateUpload = row.date_upload,
         ),
         dateFetch = row.date_fetch,
@@ -169,6 +170,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         },
         renamedFrom = renamedFrom,
         hasMusic = if (row.placeholder_details) previousHasMusic else row.has_music,
+        scanlators = ChapterScanlators(row.scanlators),
     )
 
     /**
@@ -193,6 +195,9 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 ?: local.renamedFrom
                 ?: incoming.renamedFrom,
             hasMusic = fieldOfNewer(serializer, local, incoming) { it.hasMusic } ?: local.hasMusic ?: incoming.hasMusic,
+            scanlators = fieldOfNewer(serializer, local, incoming) { it.scanlators }
+                ?: local.scanlators
+                ?: incoming.scanlators,
         )
     }
 
@@ -241,7 +246,8 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 read = payload.read.value,
                 bookmark = payload.bookmark.value,
                 chapterNumber = metadata.number,
-                scanlator = metadata.scanlator,
+                scanlators = payload.scanlators?.names
+                    ?: listOfNotNull(metadata.scanlator?.takeIf(String::isNotBlank)),
                 dateUpload = metadata.dateUpload,
                 dateFetch = payload.dateFetch,
                 sourceOrder = place ?: queries.placeAfterChapters(entryId).awaitAsOne(),

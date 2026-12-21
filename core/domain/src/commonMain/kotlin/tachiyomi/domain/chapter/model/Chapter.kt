@@ -2,6 +2,7 @@ package tachiyomi.domain.chapter.model
 
 import app.katari.core.common.extensions.EMPTY
 import kotlinx.serialization.json.JsonObject
+import tachiyomi.domain.entry.model.joinedScanlators
 
 data class Chapter(
     val id: Long,
@@ -14,11 +15,14 @@ data class Chapter(
     val name: String,
     val dateUpload: Long,
     val chapterNumber: Double,
-    val scanlator: String?,
+    val scanlators: List<String>,
     val memo: JsonObject,
 ) {
     val isRecognizedNumber: Boolean
         get() = chapterNumber >= 0f
+
+    val scanlator: String?
+        get() = scanlators.joinedScanlators()
 
     fun copyFrom(other: Chapter): Chapter {
         return copy(
@@ -26,7 +30,7 @@ data class Chapter(
             url = other.url,
             dateUpload = other.dateUpload,
             chapterNumber = other.chapterNumber,
-            scanlator = other.scanlator?.ifBlank { null },
+            scanlators = other.scanlators,
         )
     }
 
@@ -42,7 +46,7 @@ data class Chapter(
             name = "",
             dateUpload = -1,
             chapterNumber = -1.0,
-            scanlator = null,
+            scanlators = emptyList(),
             memo = JsonObject.EMPTY,
         )
     }

@@ -202,6 +202,7 @@ fun TriStateRow(
     state: TriState,
     onStateChange: ((TriState) -> Unit)?,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     enabled: Boolean = true,
 ) {
     val stateText = stringResource(
@@ -217,6 +218,7 @@ fun TriStateRow(
         modifier = modifier
             .dialogSelectionFill(state != TriState.DISABLED)
             .semantics { stateDescription = stateText },
+        subtitle = subtitle,
         // An X box rather than Material's dash, so "excluded" does not read as "partly selected".
         leading = {
             Icon(

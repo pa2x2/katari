@@ -70,6 +70,9 @@ internal fun LocalEntryMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
 internal fun LocalEntryChapterMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
     comicInfo.title?.let { name = it.value }
     comicInfo.number?.value?.toDoubleOrNull()?.let { chapterNumber = it }
-    comicInfo.translator?.let { scanlator = it.value }
+    // ComicInfo separates the people in a credit with commas
+    comicInfo.translator?.let { translator ->
+        scanlators = translator.value.split(',').map(String::trim).filter(String::isNotEmpty)
+    }
     comicInfo.uploadDateMillis()?.let { dateUpload = it }
 }

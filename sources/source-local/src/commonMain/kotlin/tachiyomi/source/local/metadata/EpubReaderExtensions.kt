@@ -29,9 +29,9 @@ internal fun EpubReader.fillMetadata(entry: LocalEntryMetadata, chapter: LocalEn
     title?.text()?.let { chapter.name = it }
 
     if (publisher != null) {
-        chapter.scanlator = publisher.text()
+        chapter.scanlators = listOf(publisher.text())
     } else if (creator != null) {
-        chapter.scanlator = creator.text()
+        chapter.scanlators = listOf(creator.text())
     }
 
     if (date != null) {

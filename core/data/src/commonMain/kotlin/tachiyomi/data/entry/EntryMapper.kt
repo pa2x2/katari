@@ -124,7 +124,6 @@ object EntryMapper {
             read = chapter.read,
             bookmark = chapter.bookmark,
             chapterNumber = chapter.chapter_number,
-            scanlator = chapter.scanlator,
             dateUpload = chapter.date_upload,
             dateFetch = chapter.date_fetch,
             sourceOrder = chapter.source_order,
@@ -136,6 +135,7 @@ object EntryMapper {
             groupPosition = chapter.group_position,
             dateText = chapter.date_text,
             hasMusic = chapter.has_music,
+            scanlators = chapter.scanlators,
         )
     }
 
@@ -148,7 +148,6 @@ object EntryMapper {
         read: Boolean,
         bookmark: Boolean,
         chapterNumber: Double,
-        scanlator: String?,
         dateUpload: Long,
         dateFetch: Long,
         sourceOrder: Long,
@@ -160,12 +159,13 @@ object EntryMapper {
         groupPosition: Long?,
         dateText: String?,
         hasMusic: Boolean,
+        scanlators: List<String>,
     ): EntryChapter = EntryChapter(
         id = id,
         entryId = entryId,
         url = url,
         name = name,
-        scanlator = scanlator,
+        scanlators = scanlators,
         read = read,
         bookmark = bookmark,
         chapterNumber = chapterNumber,

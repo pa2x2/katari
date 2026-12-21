@@ -11,14 +11,8 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryProgressState
@@ -44,16 +38,7 @@ class EntryChapterSourceSyncTest {
                 sql = "INSERT INTO chapters(_id, entry_id, url, name) VALUES (2, 1, '/a', 'A'), (3, 1, '/b', 'B')",
                 parameters = 0,
             )
-            val database = Database(
-                driver = driver,
-                entriesAdapter = Entries.Adapter(
-                    genreAdapter = StringListColumnAdapter,
-                    update_strategyAdapter = UpdateStrategyColumnAdapter,
-                    memoAdapter = MemoColumnAdapter,
-                ),
-                chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-                historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-            )
+            val database = createDatabase(driver)
             val handler = AndroidDatabaseHandler(db = database, driver = driver)
             val chapters = EntryChapterRepositoryImpl(handler, mockk(relaxed = true))
             val progress = EntryProgressRepositoryImpl(handler)

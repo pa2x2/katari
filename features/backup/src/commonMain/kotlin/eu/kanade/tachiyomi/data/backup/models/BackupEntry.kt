@@ -125,6 +125,7 @@ data class BackupEntryFeatureState(
 class BackupChapter(
     @ProtoNumber(1) var url: String,
     @ProtoNumber(2) var name: String,
+    /** [scanlators] joined into one name, still written for releases that read only this field. */
     @ProtoNumber(3) var scanlator: String? = null,
     @ProtoNumber(4) var read: Boolean = false,
     @ProtoNumber(5) var bookmark: Boolean = false,
@@ -144,6 +145,7 @@ class BackupChapter(
     @ProtoNumber(17) var groupKey: String? = null,
     @ProtoNumber(18) var dateText: String? = null,
     @ProtoNumber(19) var hasMusic: Boolean = false,
+    @ProtoNumber(20) var scanlators: List<String> = emptyList(),
 ) {
     fun toEntryChapter(entryId: Long): tachiyomi.domain.entry.model.EntryChapter {
         return tachiyomi.domain.entry.model.EntryChapter.create().copy(
@@ -151,7 +153,8 @@ class BackupChapter(
             url = url,
             name = name,
             chapterNumber = chapterNumber,
-            scanlator = scanlator,
+            // A backup made before chapters listed their scanlators has only the one name
+            scanlators = scanlators.ifEmpty { listOfNotNull(scanlator?.takeIf(String::isNotBlank)) },
             read = read,
             bookmark = bookmark,
             dateFetch = dateFetch,
@@ -332,6 +335,7 @@ fun tachiyomi.domain.entry.model.EntryChapter.toBackupChapter(): BackupChapter {
         groupKey = groupKey,
         dateText = dateText,
         hasMusic = hasMusic,
+        scanlators = scanlators,
     )
 }
 

@@ -25,8 +25,23 @@ interface SEntryChapter {
     /** Parsed child number, or `-1.0` when unknown. */
     var chapterNumber: Double
 
-    /** Scanlator, release group, or another provider attribution, when known. */
+    /**
+     * Scanlator, release group, or another provider attribution, when known: the [scanlators] joined into one name.
+     * Kept for chapters implemented before SDK 5.2; set [scanlators] instead.
+     */
     var scanlator: String?
+
+    /**
+     * Each scanlator, translator or release group credited for the chapter, in the source's order; empty when unknown.
+     *
+     * Chapters implemented before SDK 5.2 keep only [scanlator], so by default the list is that one name, and setting
+     * it joins the names into it.
+     */
+    var scanlators: List<String>
+        get() = listOfNotNull(scanlator?.trim()?.ifEmpty { null })
+        set(value) {
+            scanlator = value.joinToString().ifEmpty { null }
+        }
 
     /** Short synopsis of this chapter or episode, when the source has one. */
     var summary: String?
@@ -68,7 +83,7 @@ interface SEntryChapter {
         url = other.url
         dateUpload = other.dateUpload
         chapterNumber = other.chapterNumber
-        scanlator = other.scanlator
+        scanlators = other.scanlators
         summary = other.summary
         previewUrl = other.previewUrl
         kind = other.kind
@@ -84,7 +99,7 @@ interface SEntryChapter {
         it.name = name
         it.dateUpload = dateUpload
         it.chapterNumber = chapterNumber
-        it.scanlator = scanlator
+        it.scanlators = scanlators
         it.summary = summary
         it.previewUrl = previewUrl
         it.kind = kind

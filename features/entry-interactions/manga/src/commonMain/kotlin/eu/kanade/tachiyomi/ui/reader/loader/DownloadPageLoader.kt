@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.joinedScanlators
 
 /**
  * Loader used to load a chapter from the downloaded chapters, which are read as the archive or the folder they were
@@ -29,7 +30,7 @@ internal class DownloadPageLoader(
         val dbChapter = chapter.chapter
         val chapterPath = downloadProvider.findChapterDir(
             dbChapter.name,
-            dbChapter.scanlator,
+            dbChapter.scanlators.joinedScanlators(),
             dbChapter.url,
             manga.downloadFolderTitle,
             source,

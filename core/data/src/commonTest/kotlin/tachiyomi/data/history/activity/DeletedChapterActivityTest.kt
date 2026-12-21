@@ -7,14 +7,8 @@ import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 
 class DeletedChapterActivityTest {
 
@@ -45,16 +39,7 @@ class DeletedChapterActivityTest {
                 "DELETE FROM chapters WHERE _id = 12",
                 "DELETE FROM chapters WHERE _id = 13",
             ).forEach { driver.await(null, it, 0) }
-            val database = Database(
-                driver = driver,
-                entriesAdapter = Entries.Adapter(
-                    genreAdapter = StringListColumnAdapter,
-                    update_strategyAdapter = UpdateStrategyColumnAdapter,
-                    memoAdapter = MemoColumnAdapter,
-                ),
-                chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-                historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-            )
+            val database = createDatabase(driver)
 
             database.activityQueries.getActivitySegmentsByEntryIds(listOf(1L)).awaitAsList().map {
                 listOf(it.chapter_id, it.local_date, it.started_at, it.ended_at, it.duration)

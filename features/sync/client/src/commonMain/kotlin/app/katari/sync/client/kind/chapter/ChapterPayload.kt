@@ -11,7 +11,7 @@ import kotlinx.serialization.protobuf.ProtoNumber
  * another device create the row in its place, as its own refresh would list it, and show it as read, or in Updates,
  * before it refreshes the entry; its next refresh overrides them, but not [dateFetch].
  *
- * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom] and [hasMusic] came after the first release
+ * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom], [hasMusic] and [scanlators] came after the first release
  * with sync, so they are top-level fields, which an older device keeps as they are when it rewrites the record
  * ([app.katari.sync.client.payload.UnknownFields]).
  */
@@ -47,6 +47,8 @@ data class ChapterPayload(
      * rewrites without the fields it doesn't know.
      */
     @ProtoNumber(11) val hasMusic: Boolean? = null,
+    /** Null when the device that wrote the record knew only [ChapterMetadata.scanlator], the names joined into one. */
+    @ProtoNumber(12) val scanlators: ChapterScanlators? = null,
 ) {
     val isMarkedRead: Boolean
         get() = read.value && markedReadAt == read.at
@@ -56,6 +58,7 @@ data class ChapterPayload(
 data class ChapterMetadata(
     @ProtoNumber(1) val name: String,
     @ProtoNumber(2) val number: Double,
+    /** [ChapterPayload.scanlators] joined into one name, for devices on releases that know only this. */
     @ProtoNumber(3) val scanlator: String? = null,
     /** Epoch milliseconds. */
     @ProtoNumber(4) val dateUpload: Long = 0,
@@ -77,6 +80,12 @@ data class ChapterDetails(
     @ProtoNumber(5) val group: ChapterGroup? = null,
     /** The release time as the source shows it, when it gave no date. */
     @ProtoNumber(6) val dateText: String? = null,
+)
+
+/** Each scanlator credited for a chapter, in its source's order; a message of its own so none can be told from unknown. */
+@Serializable
+data class ChapterScanlators(
+    @ProtoNumber(1) val names: List<String> = emptyList(),
 )
 
 /** One of an entry's groups of chapters, such as a season or volume, as the source lists them. */

@@ -449,7 +449,6 @@ private suspend fun Database.updateChild(child: EntryChapter) {
         entryId = child.entryId,
         url = child.url,
         name = child.name,
-        scanlator = child.scanlator,
         read = child.read,
         bookmark = child.bookmark,
         chapterNumber = child.chapterNumber,
