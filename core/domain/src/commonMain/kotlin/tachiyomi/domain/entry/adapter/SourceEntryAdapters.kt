@@ -17,6 +17,7 @@ fun SEntry.toEntry(sourceId: Long): Entry {
         status = EntryStatus.from(status),
         thumbnailUrl = thumbnailUrl,
         backgroundUrl = backgroundUrl?.ifBlank { null },
+        contentRating = contentRating,
         updateStrategy = updateStrategy ?: EntryUpdateStrategy.ALWAYS_UPDATE,
         initialized = initialized,
         memo = memo,

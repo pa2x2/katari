@@ -35,6 +35,7 @@ CREATE TABLE entries (
     -- Set when the entry is first stored and never changed, so its download folder stays where it is.
     download_title TEXT,
     background_url TEXT,
+    content_rating INTEGER,
     FOREIGN KEY (profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
 );
 
@@ -77,13 +78,6 @@ SELECT *
 FROM entries
 WHERE profile_id = :profileId
 AND favorite = 1;
-
-getNonFavoriteIds:
-SELECT _id
-FROM entries
-WHERE profile_id = :profileId
-AND favorite = 0
-AND _id IN :entryIds;
 
 getReadEntriesNotInLibrary:
 SELECT *
@@ -287,14 +281,14 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url
+    background_url, content_rating
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl
+    :backgroundUrl, :contentRating
 );
 
 insertReturningId:
@@ -303,14 +297,14 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url
+    background_url, content_rating
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl
+    :backgroundUrl, :contentRating
 )
 RETURNING _id;
 
@@ -327,6 +321,7 @@ UPDATE entries SET
     status = coalesce(:status, status),
     thumbnail_url = coalesce(:thumbnailUrl, thumbnail_url),
     background_url = coalesce(:backgroundUrl, background_url),
+    content_rating = coalesce(:contentRating, content_rating),
     favorite = coalesce(:favorite, favorite),
     last_update = coalesce(:lastUpdate, last_update),
     next_update = coalesce(:nextUpdate, next_update),
@@ -364,6 +359,7 @@ updateFromSourceSync {
         status = :status,
         thumbnail_url = :thumbnailUrl,
         background_url = :backgroundUrl,
+        content_rating = :contentRating,
         last_update = :lastUpdate,
         next_update = :nextUpdate,
         initialized = :initialized,
@@ -418,14 +414,14 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     memo, type, library_pinned, merged_by_source, download_title,
-    background_url
+    background_url, content_rating
 )
 SELECT
     :profileId, :source, :url, :title, NULL, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl
+    :backgroundUrl, :contentRating
 WHERE NOT EXISTS(
     SELECT 0 FROM entries
     WHERE profile_id = :profileId
@@ -445,6 +441,7 @@ SET
     genre = CASE WHEN :updateDetails THEN :genre ELSE genre END,
     status = CASE WHEN :updateDetails THEN :status ELSE status END,
     background_url = CASE WHEN :updateDetails THEN coalesce(:backgroundUrl, background_url) ELSE background_url END,
+    content_rating = CASE WHEN :updateDetails THEN coalesce(:contentRating, content_rating) ELSE content_rating END,
     update_strategy = CASE WHEN :updateDetails THEN :updateStrategy ELSE update_strategy END,
     initialized = :updateDetails,
     memo = :memo,

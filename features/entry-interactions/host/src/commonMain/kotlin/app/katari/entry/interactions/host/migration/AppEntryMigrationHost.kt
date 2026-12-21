@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.entry.EntryMapper
+import tachiyomi.data.entry.toColumn
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -406,6 +407,7 @@ private suspend fun Database.updateEntry(profileId: Long, entry: Entry) {
         status = entry.status.value.toLong(),
         thumbnailUrl = entry.thumbnailUrl,
         backgroundUrl = entry.backgroundUrl,
+        contentRating = entry.contentRating?.toColumn(),
         favorite = entry.favorite,
         lastUpdate = entry.lastUpdate,
         nextUpdate = entry.nextUpdate,

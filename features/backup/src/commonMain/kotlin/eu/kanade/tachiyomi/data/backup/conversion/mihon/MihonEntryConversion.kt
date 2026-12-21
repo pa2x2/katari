@@ -32,6 +32,7 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     initialized = initialized,
     memo = memo.validMemo(),
     nextUpdate = nextUpdate,
+    contentRating = contentRating?.toLong(),
     type = EntryType.MANGA,
 )
 

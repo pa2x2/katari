@@ -13,6 +13,7 @@ import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.entry.components.mergedSourceNames
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.getDisplayNameForEntryInfo
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -133,7 +134,8 @@ class EntryMembers(
         }
         val membersById = editor?.entries.orEmpty().associateBy { it.entry.id }
         val members = memberIds.mapNotNull { memberId -> membersById[memberId]?.entry ?: entry(memberId) }
-        val sources = members.ifEmpty { listOf(entry) }
+        val shown = members.ifEmpty { listOf(entry) }
+        val sources = shown
             .map(Entry::source)
             .distinct()
             .map(sourceManager::getDisplayInfo)
@@ -145,6 +147,7 @@ class EntryMembers(
             sourceSearchQuery = sources.singleOrNull()?.librarySearchQuery() ?: sourceName,
             isMultiSource = sources.size > 1,
             isSourceMissing = sources.any(SourceDisplayInfo::isMissing),
+            contentRating = shown.mapNotNull(Entry::contentRating).maxOrNull(),
             memberIds = memberIds,
             memberTitleById = members.associate { it.id to it.displayTitle },
             memberSourceNameById = if (sources.size > 1) {
@@ -219,6 +222,8 @@ data class EntryMembersPresentation(
     val isMultiSource: Boolean,
     /** Whether any member's source is missing, not just the visible entry's. */
     val isSourceMissing: Boolean,
+    /** The highest rating the shown members' sources gave; null while none gave one. */
+    val contentRating: EntryContentRating?,
     val memberIds: ImmutableList<Long>,
     val memberTitleById: Map<Long, String>,
     val memberSourceNameById: Map<Long, String>,

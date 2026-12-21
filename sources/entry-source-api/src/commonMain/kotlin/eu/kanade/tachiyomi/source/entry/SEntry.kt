@@ -39,6 +39,16 @@ interface SEntry {
      */
     var backgroundUrl: String?
 
+    /**
+     * The age the entry is meant for, `null` when the source doesn't know. A details refresh that leaves it null
+     * keeps the rating the host already has.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
+     */
+    var contentRating: EntryContentRating?
+        get() = null
+        set(_) {}
+
     /** Optional strategy controlling future library metadata updates. */
     var updateStrategy: EntryUpdateStrategy?
 
@@ -77,6 +87,7 @@ interface SEntry {
         it.status = status
         it.thumbnailUrl = thumbnailUrl
         it.backgroundUrl = backgroundUrl
+        it.contentRating = contentRating
         it.updateStrategy = updateStrategy
         it.initialized = initialized
         it.memo = memo

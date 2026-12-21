@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Brush
 import app.katari.icons.materialsymbols.rounded.Person
+import app.katari.icons.materialsymbols.rounded.Shield
 import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.content.EntryMetrics
 import app.katari.presentation.kit.content.Icon
@@ -40,6 +41,7 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.tachiyomi.data.coil.SourceImage
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.i18n.*
@@ -52,6 +54,7 @@ fun EntryInfoBox(
     coverAbove: Boolean,
     appBarPadding: Dp,
     entry: Entry,
+    contentRating: EntryContentRating?,
     sourceName: String,
     isStubSource: Boolean,
     titleCount: Int,
@@ -89,6 +92,7 @@ fun EntryInfoBox(
                 EntryAndSourceTitlesSmall(
                     appBarPadding = appBarPadding,
                     entry = entry,
+                    contentRating = contentRating,
                     sourceName = sourceName,
                     isStubSource = isStubSource,
                     titleCount = titleCount,
@@ -102,6 +106,7 @@ fun EntryInfoBox(
                 EntryAndSourceTitlesLarge(
                     appBarPadding = appBarPadding,
                     entry = entry,
+                    contentRating = contentRating,
                     sourceName = sourceName,
                     isStubSource = isStubSource,
                     titleCount = titleCount,
@@ -120,6 +125,7 @@ fun EntryInfoBox(
 private fun EntryAndSourceTitlesLarge(
     appBarPadding: Dp,
     entry: Entry,
+    contentRating: EntryContentRating?,
     sourceName: String,
     isStubSource: Boolean,
     titleCount: Int,
@@ -153,6 +159,7 @@ private fun EntryAndSourceTitlesLarge(
             author = entry.author,
             artist = entry.artist,
             status = entry.status,
+            contentRating = contentRating,
             sourceName = sourceName,
             isStubSource = isStubSource,
             titleCount = titleCount,
@@ -168,6 +175,7 @@ private fun EntryAndSourceTitlesLarge(
 private fun EntryAndSourceTitlesSmall(
     appBarPadding: Dp,
     entry: Entry,
+    contentRating: EntryContentRating?,
     sourceName: String,
     isStubSource: Boolean,
     titleCount: Int,
@@ -210,6 +218,7 @@ private fun EntryAndSourceTitlesSmall(
                 author = entry.author,
                 artist = entry.artist,
                 status = entry.status,
+                contentRating = contentRating,
                 sourceName = sourceName,
                 isStubSource = isStubSource,
                 titleCount = titleCount,
@@ -227,6 +236,7 @@ private fun ColumnScope.EntryContentInfo(
     author: String?,
     artist: String?,
     status: EntryStatus,
+    contentRating: EntryContentRating?,
     sourceName: String,
     isStubSource: Boolean,
     titleCount: Int,
@@ -324,6 +334,26 @@ private fun ColumnScope.EntryContentInfo(
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
         )
+    }
+
+    if (contentRating != null) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.Shield,
+                contentDescription = null,
+                modifier = Modifier.size(KatariTheme.sizes.iconSmall),
+                tone = ContentTone.Secondary,
+            )
+            Text(
+                text = contentRating.label(),
+                role = TextRole.Body,
+                tone = ContentTone.Secondary,
+                maxLines = 1,
+            )
+        }
     }
 }
 

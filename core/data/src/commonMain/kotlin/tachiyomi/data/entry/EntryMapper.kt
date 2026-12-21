@@ -43,6 +43,7 @@ object EntryMapper {
             mergedBySource = entry.merged_by_source,
             downloadTitle = entry.download_title,
             backgroundUrl = entry.background_url,
+            contentRating = entry.content_rating,
         )
     }
 
@@ -77,6 +78,7 @@ object EntryMapper {
         mergedBySource: Boolean,
         downloadTitle: String?,
         backgroundUrl: String?,
+        contentRating: Long?,
     ): Entry = Entry(
         id = id,
         source = source,
@@ -107,6 +109,7 @@ object EntryMapper {
         mergedBySource = mergedBySource,
         downloadTitle = downloadTitle,
         backgroundUrl = backgroundUrl,
+        contentRating = contentRating?.toEntryContentRating(),
     )
 
     fun mapChapter(chapter: Chapters): EntryChapter {

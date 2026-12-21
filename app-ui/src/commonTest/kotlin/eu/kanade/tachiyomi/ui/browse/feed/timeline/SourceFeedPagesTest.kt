@@ -3,11 +3,13 @@ package eu.kanade.tachiyomi.ui.browse.feed.timeline
 import androidx.lifecycle.ViewModelStore
 import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.feed.EntryFeedAnchor
 import eu.kanade.tachiyomi.source.entry.feed.EntryFeedAnchorLostException
 import eu.kanade.tachiyomi.source.entry.feed.EntryFeedDirection
 import eu.kanade.tachiyomi.ui.base.viewmodel.createViewModel
+import eu.kanade.tachiyomi.ui.browse.feed.FeedItemFilter
 import eu.kanade.tachiyomi.ui.browse.feed.FeedItemSource
 import eu.kanade.tachiyomi.ui.browse.feed.FeedUse
 import eu.kanade.tachiyomi.ui.browse.feed.FeedViewModel
@@ -74,7 +76,7 @@ class SourceFeedPagesTest {
         FeedViewModel(
             feedId = TEST_FEED_ID,
             browseFeedService = feedService(SourcePreferences(FakePreferenceStore(), testJson)),
-            hideInLibraryItems = false,
+            filter = FeedItemFilter(hideInLibraryItems = false, highestContentRating = EntryContentRating.ADULTS),
             source = RefItems,
             pages = SourceFeedPages(load = feed::page),
             use = FeedUse(),
@@ -122,9 +124,9 @@ private object RefItems : FeedItemSource<FeedItemRef> {
 
     override fun itemRef(item: FeedItemRef): FeedItemRef = item
 
-    override fun isItemInLibrary(item: FeedItemRef): Boolean = false
+    override fun isShown(item: FeedItemRef, filter: FeedItemFilter): Boolean = true
 
-    override suspend fun filterNonLibraryRefs(refs: List<FeedItemRef>): List<FeedItemRef> = refs
+    override suspend fun filterShownRefs(refs: List<FeedItemRef>, filter: FeedItemFilter): List<FeedItemRef> = refs
 }
 
 private fun ref(id: Long) = FeedItemRef(id, EntryType.MANGA, key = id.toString(), cursor = "cursor-$id")

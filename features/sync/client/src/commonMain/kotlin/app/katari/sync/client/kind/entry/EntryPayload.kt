@@ -44,6 +44,12 @@ data class EntryPayload(
     @ProtoNumber(16) val returned: Stamped<Boolean> = Stamped(false, Stamped.UNKNOWN_EDIT),
     /** Set when the source makes the entry of other titles of its own; null for any other entry. */
     @ProtoNumber(17) val sourceMerge: EntrySourceMerge? = null,
+    /**
+     * The source's content rating, by `EntryContentRating`'s order (0 Everyone to 3 Adults). Outside [metadata], which
+     * devices that don't know it rewrite without it; null when unknown or when the device that wrote the record didn't
+     * know ratings.
+     */
+    @ProtoNumber(18) val contentRating: Int? = null,
 )
 
 /**

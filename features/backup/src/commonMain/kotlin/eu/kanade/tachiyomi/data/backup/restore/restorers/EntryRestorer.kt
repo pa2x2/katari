@@ -341,6 +341,7 @@ internal fun Entry.restoredOnto(dbEntry: Entry): Entry {
         status = details.status,
         thumbnailUrl = details.thumbnailUrl,
         backgroundUrl = details.backgroundUrl ?: dbEntry.backgroundUrl ?: backgroundUrl,
+        contentRating = details.contentRating ?: dbEntry.contentRating ?: contentRating,
         coverLastModified = details.coverLastModified,
         updateStrategy = details.updateStrategy,
         initialized = initialized || dbEntry.initialized,

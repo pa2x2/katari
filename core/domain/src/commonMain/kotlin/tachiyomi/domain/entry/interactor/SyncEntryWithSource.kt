@@ -179,6 +179,7 @@ class SyncEntryWithSource(
                 status = tachiyomi.domain.entry.model.EntryStatus.from(networkEntry.status),
                 thumbnailUrl = thumbnailUrl ?: entry.thumbnailUrl,
                 backgroundUrl = networkEntry.backgroundUrl?.takeIf { it.isNotBlank() } ?: entry.backgroundUrl,
+                contentRating = networkEntry.contentRating ?: entry.contentRating,
                 coverLastModified = coverLastModified ?: entry.coverLastModified,
                 updateStrategy = networkEntry.updateStrategy ?: entry.updateStrategy,
                 initialized = true,

@@ -28,6 +28,8 @@ class SEntryImpl : SEntry {
 
     override var backgroundUrl: String? = null
 
+    override var contentRating: EntryContentRating? = null
+
     override var updateStrategy: EntryUpdateStrategy? = null
 
     override var initialized: Boolean = false

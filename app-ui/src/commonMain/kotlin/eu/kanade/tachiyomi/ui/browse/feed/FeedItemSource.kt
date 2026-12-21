@@ -12,7 +12,8 @@ interface FeedItemSource<T : Any> {
 
     fun itemRef(item: T): FeedItemRef
 
-    fun isItemInLibrary(item: T): Boolean
+    fun isShown(item: T, filter: FeedItemFilter): Boolean
 
-    suspend fun filterNonLibraryRefs(refs: List<FeedItemRef>): List<FeedItemRef>
+    /** The [refs] a feed shows under [filter], judged by what is stored for them now. */
+    suspend fun filterShownRefs(refs: List<FeedItemRef>, filter: FeedItemFilter): List<FeedItemRef>
 }

@@ -34,6 +34,7 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.presentation.entry.EntryMergeListActions
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.tachiyomi.source.entry.ChapterKind
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterDisplaySettings
@@ -295,6 +296,7 @@ class EntryViewModel(
                             sourceSearchQuery = mergePresentation.sourceSearchQuery,
                             isMultiSource = mergePresentation.isMultiSource,
                             isSourceMissing = mergePresentation.isSourceMissing,
+                            contentRating = mergePresentation.contentRating,
                             memberIds = mergePresentation.memberIds,
                             memberTitleById = mergePresentation.memberTitleById,
                             memberSourceNameById = mergePresentation.memberSourceNameById,
@@ -353,6 +355,7 @@ class EntryViewModel(
                     sourceSearchQuery = mergePresentation.sourceSearchQuery,
                     isMultiSource = mergePresentation.isMultiSource,
                     isSourceMissing = mergePresentation.isSourceMissing,
+                    contentRating = mergePresentation.contentRating,
                     memberIds = mergePresentation.memberIds,
                     memberTitleById = mergePresentation.memberTitleById,
                     memberSourceNameById = mergePresentation.memberSourceNameById,
@@ -830,6 +833,8 @@ class EntryViewModel(
             val sourceSearchQuery: String,
             val isMultiSource: Boolean,
             val isSourceMissing: Boolean,
+            /** The highest rating among the titles shown. */
+            val contentRating: EntryContentRating?,
             val memberIds: ImmutableList<Long>,
             val memberTitleById: Map<Long, String>,
             val memberSourceNameById: Map<Long, String>,

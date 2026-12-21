@@ -66,8 +66,6 @@ interface EntryRepository {
 
     suspend fun getFavorites(): List<Entry>
 
-    suspend fun getNonFavoriteIds(entryIds: List<Long>): List<Long>
-
     suspend fun getFavoritesByProfile(profileId: Long): List<Entry>
 
     suspend fun getAllEntriesByProfile(profileId: Long): List<Entry>

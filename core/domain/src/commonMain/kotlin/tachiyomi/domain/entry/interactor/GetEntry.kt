@@ -47,10 +47,6 @@ class GetEntry(
         return entryRepository.getEntriesByIdsAsFlow(entryIds)
     }
 
-    suspend fun awaitNonFavoriteIds(entryIds: List<Long>): List<Long> {
-        return entryRepository.getNonFavoriteIds(entryIds)
-    }
-
     fun subscribe(url: String, sourceId: Long, type: EntryType): Flow<Entry?> {
         return entryRepository.getEntryByUrlAndSourceIdAsFlow(url, sourceId, type)
     }

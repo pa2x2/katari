@@ -142,6 +142,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 } else {
                     previous?.sourceMerge
                 },
+                contentRating = row.content_rating?.toInt() ?: previous?.contentRating,
             )
         }
     }
@@ -170,8 +171,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         chapterFlags = latest(local.chapterFlags, incoming.chapterFlags),
         metadata = fieldOfNewer(serializer, local, incoming) { it.metadata },
         customCover = latest(local.customCover, incoming.customCover),
-        // A record from a device that doesn't know the name or the details, or holds only stand-ins for the details,
-        // never takes them away
+        // A record from a device that doesn't know the name, the details or the rating, or holds only stand-ins for the
+        // details, never takes them away
         sourceName = fieldOfNewer(serializer, local, incoming) { it.sourceName }
             ?: local.sourceName
             ?: incoming.sourceName,
@@ -181,6 +182,9 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         sourceMerge = fieldOfNewer(serializer, local, incoming) { it.sourceMerge }
             ?: local.sourceMerge
             ?: incoming.sourceMerge,
+        contentRating = fieldOfNewer(serializer, local, incoming) { it.contentRating }
+            ?: local.contentRating
+            ?: incoming.contentRating,
     )
 
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
@@ -232,6 +236,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 status = metadata.status,
                 thumbnailUrl = metadata.thumbnailUrl,
                 backgroundUrl = metadata.backgroundUrl,
+                contentRating = payload.contentRating?.toLong(),
                 favorite = favorite,
                 dateAdded = payload.dateAdded.value,
                 displayName = payload.displayName.value,

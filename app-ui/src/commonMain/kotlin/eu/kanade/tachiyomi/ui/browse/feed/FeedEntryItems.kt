@@ -57,19 +57,14 @@ class FeedEntryItems(
 
     override fun itemRef(item: FeedListItem): FeedItemRef = item.ref
 
-    override fun isItemInLibrary(item: FeedListItem): Boolean = item.entry.favorite
-
-    override suspend fun filterNonLibraryRefs(refs: List<FeedItemRef>): List<FeedItemRef> {
-        val nonFavoriteIds = buildSet {
-            refs.map { it.id }
-                .distinct()
-                .chunked(MAX_NON_FAVORITE_LOOKUP_SIZE)
-                .forEach { chunk -> addAll(getEntry.awaitNonFavoriteIds(chunk)) }
-        }
-        return refs.filter { it.id in nonFavoriteIds }
+    override fun isShown(item: FeedListItem, filter: FeedItemFilter): Boolean = when (val listed = item.entry) {
+        is CatalogListItem.EntryItem -> filter.shows(listed.entry)
     }
 
-    companion object {
-        private const val MAX_NON_FAVORITE_LOOKUP_SIZE = 900
+    override suspend fun filterShownRefs(refs: List<FeedItemRef>, filter: FeedItemFilter): List<FeedItemRef> {
+        val shownIds = getEntry.await(refs.map { it.id })
+            .filter(filter::shows)
+            .mapTo(HashSet(), Entry::id)
+        return refs.filter { it.id in shownIds }
     }
 }

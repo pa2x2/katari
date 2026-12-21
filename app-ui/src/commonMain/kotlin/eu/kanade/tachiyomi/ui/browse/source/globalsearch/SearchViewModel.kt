@@ -74,6 +74,7 @@ abstract class SearchViewModel(
 
     private val enabledLanguages = SourceLanguages(preferences.enabledLanguages.get())
     private val disabledSources = preferences.disabledSources.get()
+    private val highestContentRating = preferences.highestContentRating.get()
     protected val pinnedSources = preferences.pinnedSources.get()
 
     private var lastQuery: String? = null
@@ -193,6 +194,7 @@ abstract class SearchViewModel(
                         }
                             .let(::filterSearchResults)
                             .let { networkToLocalEntry(it) }
+                            .filter { it.isRatedWithin(highestContentRating) }
 
                         updateItem(source, SearchItemResult.Success(titles), generation)
                     } catch (e: Exception) {

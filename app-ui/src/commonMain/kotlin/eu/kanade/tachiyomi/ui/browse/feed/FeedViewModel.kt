@@ -38,7 +38,7 @@ class FeedViewModel<T : Any> internal constructor(
     private val feedId: String,
     private val chronological: Boolean = true,
     private val browseFeedService: BrowseFeedService,
-    private val hideInLibraryItems: Boolean,
+    private val filter: FeedItemFilter,
     private val source: FeedItemSource<T>,
     private val pages: FeedPages<T>,
     /** The tab's use, which holds back positions other devices move to while the person is using the feeds. */
@@ -136,7 +136,7 @@ class FeedViewModel<T : Any> internal constructor(
 
             if (!followsElsewhere) {
                 launchLoad {
-                    if (hideInLibraryItems) {
+                    if (filter.leavesOutAny) {
                         normalizeTimeline()
                     }
 
@@ -247,7 +247,7 @@ class FeedViewModel<T : Any> internal constructor(
     }
 
     private fun acceptVisibleItems(items: List<T>): List<FeedItemRef> {
-        val visibleItems = if (hideInLibraryItems) items.filterNot(source::isItemInLibrary) else items
+        val visibleItems = if (filter.leavesOutAny) items.filter { source.isShown(it, filter) } else items
         itemStore.seedAll(visibleItems)
         return visibleItems.map(source::itemRef)
     }
@@ -257,7 +257,7 @@ class FeedViewModel<T : Any> internal constructor(
         if (refs.isEmpty()) return
 
         val anchor = currentSavedAnchor
-        val keptRefs = source.filterNonLibraryRefs(refs)
+        val keptRefs = source.filterShownRefs(refs, filter)
 
         val normalizedAnchor = anchor.takeIf {
             it.resolvedItem() == null || it.resolvedItem() in keptRefs

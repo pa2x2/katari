@@ -2,6 +2,7 @@ package tachiyomi.domain.entry.model
 
 import androidx.compose.runtime.Immutable
 import app.katari.core.common.extensions.EMPTY
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.Serializable
@@ -48,6 +49,8 @@ data class Entry(
     val downloadTitle: String? = null,
     /** Wide art from the source; a refresh that sends none keeps it. */
     val backgroundUrl: String? = null,
+    /** The age the source says the title is meant for, null when unknown; a refresh that sends none keeps it. */
+    val contentRating: EntryContentRating? = null,
 ) : JavaSerializable {
 
     val displayTitle: String
@@ -101,6 +104,9 @@ data class Entry(
     fun sortDescending(): Boolean {
         return chapterFlags and CHAPTER_SORT_DIR_MASK == CHAPTER_SORT_DESC
     }
+
+    /** Whether lists limited to [highest] show this entry. One whose source gave no rating is shown. */
+    fun isRatedWithin(highest: EntryContentRating): Boolean = contentRating == null || contentRating <= highest
 
     companion object {
         // Generic filter that does not filter anything

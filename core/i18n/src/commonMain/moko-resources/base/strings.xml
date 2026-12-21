@@ -1094,6 +1094,7 @@
     <string name="profile_lock_unavailable">Profile lock isn\'t available</string>
 
     <string name="pref_allowed_content_warnings">Allowed content warnings</string>
+    <string name="pref_highest_content_rating">Highest content rating</string>
     <string name="pref_apply_content_warnings_to_installed">Also apply to installed extensions</string>
     <string name="pref_apply_content_warnings_to_installed_summary">When off, extensions you already installed keep loading and updating regardless of their warning</string>
     <string name="content_warnings_info">Installed extensions this blocks stay listed without their sources; others are hidden. Unofficial or wrongly flagged extensions can still show 18+ content.</string>
@@ -2749,6 +2750,10 @@
     <string name="on_hiatus">On hiatus</string>
     <string name="not_yet_released">Not yet released</string>
     <string name="dropped_by_source">Dropped by source</string>
+    <string name="content_rating_everyone">Everyone</string>
+    <string name="content_rating_teen">Teen</string>
+    <string name="content_rating_mature">Mature</string>
+    <string name="content_rating_adults">Adults</string>
     <string name="add_to_library">Add to library</string>
     <string name="in_library">In library</string>
     <!-- missing confirm menu after Compose rewrite #7901 -->

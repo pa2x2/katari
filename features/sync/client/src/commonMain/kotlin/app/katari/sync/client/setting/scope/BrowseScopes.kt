@@ -10,6 +10,7 @@ internal val BrowseScopes = PreferenceScopeTable(SettingsArea.BROWSE) {
         "pref_display_mode_catalogue",
         "incognito_extensions",
         "browse_hide_in_library_items",
+        "highest_content_rating",
         "pref_migration_sorting",
         "pref_migration_direction",
         "migration_sources",

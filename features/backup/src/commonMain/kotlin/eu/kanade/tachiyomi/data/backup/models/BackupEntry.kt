@@ -8,6 +8,8 @@ import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import tachiyomi.data.MemoColumnAdapter
+import tachiyomi.data.entry.toColumn
+import tachiyomi.data.entry.toEntryContentRating
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryStatus
@@ -70,6 +72,8 @@ class BackupEntry(
     @ProtoNumber(49) var chapterGroups: List<BackupChapterGroup> = emptyList(),
     /** Keys of the chapter groups the chapter list shows open; the empty key is the chapters in no group. */
     @ProtoNumber(50) var expandedChapterGroups: List<String> = emptyList(),
+    /** The source's content rating as `entries.content_rating` stores it; null when unknown. */
+    @ProtoNumber(51) var contentRating: Long? = null,
     @ProtoNumber(100) var type: EntryType = EntryType.MANGA,
 ) {
     fun toEntry(): Entry {
@@ -101,6 +105,7 @@ class BackupEntry(
             mergedBySource = mergedBySource,
             downloadTitle = downloadTitle,
             backgroundUrl = backgroundUrl,
+            contentRating = contentRating?.toEntryContentRating(),
         )
     }
 }
@@ -298,6 +303,7 @@ fun Entry.toBackupEntry(): BackupEntry {
         mergedBySource = mergedBySource,
         downloadTitle = downloadTitle,
         backgroundUrl = backgroundUrl,
+        contentRating = contentRating?.toColumn(),
     )
 }
 

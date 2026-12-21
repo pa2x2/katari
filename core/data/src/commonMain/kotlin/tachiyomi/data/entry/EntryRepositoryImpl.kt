@@ -176,13 +176,6 @@ class EntryRepositoryImpl(
         }
     }
 
-    override suspend fun getNonFavoriteIds(entryIds: List<Long>): List<Long> {
-        if (entryIds.isEmpty()) return emptyList()
-        return handler.await {
-            entriesQueries.getNonFavoriteIds(profileProvider.activeProfileId, entryIds).awaitAsList()
-        }
-    }
-
     override suspend fun getFavoritesByProfile(profileId: Long): List<Entry> {
         return handler.awaitList {
             entriesQueries.getFavorites(profileId, EntryMapper::mapEntry)
@@ -369,6 +362,7 @@ class EntryRepositoryImpl(
                 mergedBySource = entry.mergedBySource,
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
+                contentRating = entry.contentRating?.toColumn(),
             ).awaitAsOne()
         }
     }
@@ -456,6 +450,7 @@ class EntryRepositoryImpl(
             mergedBySource = entry.mergedBySource,
             downloadTitle = entry.downloadTitle,
             backgroundUrl = entry.backgroundUrl,
+            contentRating = entry.contentRating?.toColumn(),
         )
         entriesQueries.updateNetworkEntry(
             profileId = profileId,
@@ -476,6 +471,7 @@ class EntryRepositoryImpl(
             updateDetails = entry.initialized,
             mergedBySource = entry.mergedBySource,
             backgroundUrl = entry.backgroundUrl,
+            contentRating = entry.contentRating?.toColumn(),
         )
         return entriesQueries.getEntryByUrlAndSource(
             profileId = profileId,
@@ -533,6 +529,7 @@ class EntryRepositoryImpl(
                 status = entry.status.value.toLong(),
                 thumbnailUrl = entry.thumbnailUrl,
                 backgroundUrl = entry.backgroundUrl,
+                contentRating = entry.contentRating?.toColumn(),
                 lastUpdate = entry.lastUpdate,
                 nextUpdate = entry.nextUpdate,
                 initialized = entry.initialized,
@@ -610,6 +607,7 @@ class EntryRepositoryImpl(
                 mergedBySource = entry.mergedBySource,
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
+                contentRating = entry.contentRating?.toColumn(),
                 entryId = entry.id,
                 profileId = profileId,
             ) > 0L
