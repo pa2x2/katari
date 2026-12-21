@@ -1,0 +1,39 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/advanced/ClearDatabaseScreen.kt
+  s_6b182874bbe0dd::t_96d297e2968263 196-199,203
+core/data/src/commonMain/kotlin/tachiyomi/data/source/SourceRepositoryImpl.kt
+  s_7d0d28c02d1808::t_45bcc11fc399a3 54-58,60-61,66
+core/data/src/commonMain/sqldelight/tachiyomi/data/entries.sq
+  s_7d0d28c02d1808::t_9cc1b6fb2f3761 206-210,212-213,218
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/repository/EntryRepository.kt
+  s_7d0d28c02d1808::t_6be549a4138468 75
+core/domain/src/commonMain/kotlin/tachiyomi/domain/source/interactor/GetSourcesWithNonLibraryEntries.kt
+  s_7d0d28c02d1808::t_29ed1f04396610 4,7-9,14-15,23-36
+core/domain/src/commonMain/kotlin/tachiyomi/domain/source/model/SourceWithCount.kt
+  s_7d0d28c02d1808::t_de9849879e7462 3,6,14-16
+core/domain/src/commonMain/kotlin/tachiyomi/domain/source/repository/SourceRepository.kt
+  s_7d0d28c02d1808::t_e50a974bf1c826 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "79f26db8747b97f721a8f93ab245f23814c69d40",
+  "prompts": {},
+  "sessions": {
+    "s_6b182874bbe0dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56c7042a-a737-43e3-ac40-fc347b04a010",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_7d0d28c02d1808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "112f60fe-f0be-4fc1-b6ba-2287418e5576",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
