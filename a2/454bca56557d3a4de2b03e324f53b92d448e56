@@ -1,0 +1,25 @@
+features/entry-interactions/anime/src/androidMain/kotlin/eu/kanade/tachiyomi/ui/video/player/brightness/WindowBrightness.kt
+  s_f7169666c25683::t_42309665fe0018 19-22,37-40,45,50,53,57,63,65-68,72-74,77-79,82,102-111
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/brightness/VideoPlayerBrightness.kt
+  s_f7169666c25683::t_01ac0ae4b007b8 19-25
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/screen/VideoPlayerWatchScreen.kt
+  s_f7169666c25683::t_c53ebd1cd2417f 10,289-293
+features/entry-interactions/anime/src/desktopMain/kotlin/eu/kanade/tachiyomi/ui/video/player/brightness/PlayerOwnBrightness.kt
+  s_f7169666c25683::t_b69a6136e23ad8 28-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a2454bca56557d3a4de2b03e324f53b92d448e56",
+  "prompts": {},
+  "sessions": {
+    "s_f7169666c25683": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7c61506c-9f2e-4e45-a3be-b436cac9f08a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
