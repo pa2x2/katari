@@ -1,0 +1,33 @@
+core/data/src/commonMain/kotlin/tachiyomi/data/entry/EntryRepositoryImpl.kt
+  s_6b182874bbe0dd::t_1a719a819c9003 65-68
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/repository/EntryRepository.kt
+  s_6b182874bbe0dd::t_46bf3c4ec655f3 26-29
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloadStore.kt
+  s_6b182874bbe0dd::t_1ac1529d3ad1cd 68-71
+features/entry-interactions/anime/src/commonTest/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloadStoreTest.kt
+  s_6b182874bbe0dd::t_86e0d2d243af2f 33-34,59
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/download/BookDownloadStore.kt
+  s_6b182874bbe0dd::t_72207f99a5f48e 67-69
+features/entry-interactions/book/src/commonTest/kotlin/app/katari/entry/interactions/book/download/BookDownloadStoreTest.kt
+  s_6b182874bbe0dd::t_8e18e2775ed1f3 31
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/download/DownloadStoreTest.kt
+  s_6b182874bbe0dd::t_9f9e71b03126f0 43-44,63,77
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/DownloadStore.kt
+  s_6b182874bbe0dd::t_190b08d91ac482 95-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a0fab1c254da911969d9a109a96be6e5971a567e",
+  "prompts": {},
+  "sessions": {
+    "s_6b182874bbe0dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "56c7042a-a737-43e3-ac40-fc347b04a010",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
