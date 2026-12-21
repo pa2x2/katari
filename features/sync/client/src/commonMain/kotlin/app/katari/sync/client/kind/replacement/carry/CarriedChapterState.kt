@@ -131,6 +131,7 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
             read = Stamped(row.read, Stamped.UNKNOWN_EDIT),
             bookmark = Stamped(row.bookmark, Stamped.UNKNOWN_EDIT),
             previousDetails = null,
+            previousHasMusic = null,
             renamedFrom = null,
         )
     }

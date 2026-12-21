@@ -22,6 +22,18 @@ interface SChapter : Serializable {
         get() = null
         set(_) {}
 
+    /**
+     * Whether the chapter has background music.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays `false`.
+     *
+     * @see Page.musicKey
+     * @since tachiyomix 1.7
+     */
+    var hasMusic: Boolean
+        get() = false
+        set(_) {}
+
     var chapter_number: Float
 
     var scanlator: String?
@@ -49,6 +61,7 @@ interface SChapter : Serializable {
         scanlator = other.scanlator
         memo = other.memo
         thumbnail = other.thumbnail
+        hasMusic = other.hasMusic
     }
 
     /**

@@ -1,7 +1,5 @@
 package app.katari.entry.interactions.manga.download
 
-import app.katari.core.image.decode.isImageFile
-import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
 import app.katari.entry.interactions.manga.download.model.DownloadState
@@ -28,8 +26,6 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.source.service.SourceManager
-import tachiyomi.i18n.*
-import tachiyomi.i18n.platform.stringResource
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -38,7 +34,6 @@ import java.util.concurrent.ConcurrentHashMap
  * downloaded chapters.
  */
 internal class DownloadManager(
-    private val context: PlatformContext,
     private val provider: DownloadProvider,
     private val cache: DownloadCache,
     private val sourceManager: SourceManager,
@@ -193,25 +188,6 @@ internal class DownloadManager(
             downloads.map { queueById[it.chapter.id] ?: it } + queue.filter { it.chapter.id !in chapterIds }
         }
         startDownloads()
-    }
-
-    /** The page images of a chapter downloaded as a folder, in page order. */
-    fun pageFiles(source: UnifiedSource, manga: Entry, chapter: EntryChapter): List<StorageFile> {
-        val chapterDir = provider.findChapterDir(
-            chapter.name,
-            chapter.scanlator,
-            chapter.url,
-            manga.downloadFolderTitle,
-            source,
-        )
-        val files = chapterDir?.listFiles().orEmpty()
-            .filter { it.isFile && isImageFile(it.name) { it.openInputStream() } }
-
-        if (files.isEmpty()) {
-            throw Exception(context.stringResource(MR.strings.page_list_empty_error))
-        }
-
-        return files.sortedBy { it.name }
     }
 
     /**

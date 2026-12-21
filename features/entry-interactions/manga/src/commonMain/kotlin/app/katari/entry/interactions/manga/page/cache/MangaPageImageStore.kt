@@ -7,6 +7,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runInterruptible
 import logcat.LogPriority
 import okhttp3.Response
+import okio.BufferedSource
 import okio.buffer
 import okio.sink
 import tachiyomi.core.common.util.system.logcat
@@ -42,23 +43,29 @@ internal class MangaPageImageStore(
         force: Boolean,
         onFetch: () -> Unit,
         fetch: suspend () -> Response,
+    ): File = getOrPutFrom(imageUrl, force, onFetch) { fetch().body.source() }
+
+    /** The file stored under [key], written from what [open] reads first if there is none or [force] is set. */
+    suspend fun getOrPutFrom(
+        key: String,
+        force: Boolean,
+        onFetch: () -> Unit,
+        open: suspend () -> BufferedSource,
     ): File {
-        return entryLocks.withLock("image:$imageUrl") {
-            if (!force) getCommitted(imageUrl)?.let { return@withLock it }
+        return entryLocks.withLock("image:$key") {
+            if (!force) getCommitted(key)?.let { return@withLock it }
             onFetch()
-            val response = fetch()
+            val source = open()
             val coroutineContext = currentCoroutineContext()
             runInterruptible {
-                response.use {
-                    beginWrite(imageUrl).use { stagingWrite ->
+                source.use { input ->
+                    beginWrite(key).use { stagingWrite ->
                         val buffer = ByteArray(DOWNLOAD_COPY_BUFFER_SIZE)
-                        response.body.source().use { input ->
-                            while (true) {
-                                coroutineContext.ensureActive()
-                                val bytesRead = input.read(buffer)
-                                if (bytesRead == -1) break
-                                stagingWrite.write(buffer, bytesRead)
-                            }
+                        while (true) {
+                            coroutineContext.ensureActive()
+                            val bytesRead = input.read(buffer)
+                            if (bytesRead == -1) break
+                            stagingWrite.write(buffer, bytesRead)
                         }
                         coroutineContext.ensureActive()
                         stagingWrite.commit()

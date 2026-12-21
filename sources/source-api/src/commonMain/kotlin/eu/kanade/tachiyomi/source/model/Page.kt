@@ -15,6 +15,19 @@ open class Page(
     @Transient var uri: Uri? = null, // Deprecated but can't be deleted due to extensions
 ) : ProgressListener {
 
+    /**
+     * Key of the music playing while this page is shown, turned into a request with
+     * [musicRequest][eu.kanade.tachiyomi.source.online.HttpSource.musicRequest] right before it's played or
+     * downloaded. It must stay valid as long as the page list is cached, so it can't be a url that expires.
+     *
+     * Consecutive pages with the same key are one track; a different key starts a new one. `null` for no
+     * music, which stops the track playing when the page is shown.
+     *
+     * @see SChapter.hasMusic
+     * @since tachiyomix 1.7
+     */
+    var musicKey: String? = null
+
     val number: Int
         get() = index + 1
 

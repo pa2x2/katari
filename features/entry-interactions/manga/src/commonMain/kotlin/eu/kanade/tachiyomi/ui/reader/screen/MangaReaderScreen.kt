@@ -270,6 +270,7 @@ private fun AppBars(
     val showAutoScrollToggle = autoScrollFeatureEnabled.effectiveValue && viewer?.supportsAutoScroll() == true
 
     val textState by viewModel.textSession.state.collectAsState()
+    val music by viewModel.chapterMusic.state.collectAsState()
     val upscalingPreset by settings.pictureEnhancement.preset.state.collectAsState()
     val upscalingPage by viewModel.pageEnhancement.enhancingPage.collectAsState()
     val verticalNavigatorModes by settings.verticalNavigator.state.collectAsState()
@@ -327,6 +328,9 @@ private fun AppBars(
         showAutoScrollToggle = showAutoScrollToggle,
         autoScrollActive = controller.isAutoScrollRunning,
         onClickAutoScroll = controller::toggleAutoScroll,
+        musicOffered = music.offered,
+        musicOn = music.on,
+        onClickMusic = viewModel.chapterMusic::toggle,
         onClickChapterNavigation = viewModel::openChapterNavigationDialog,
         textTranslationActive = textState.active,
         onClickTextTranslation = { controller.textInteraction.setActive(!textState.active) }

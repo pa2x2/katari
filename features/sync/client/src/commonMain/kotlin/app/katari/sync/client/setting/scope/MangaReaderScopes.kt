@@ -32,6 +32,8 @@ internal val MangaReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "webtoon_disable_zoom_out",
         "reader_auto_scroll",
         "reader_auto_scroll_speed",
+        "reader_chapter_music",
+        "reader_music_volume",
         "reader_page_text_translation_overlay",
         "pref_grayscale",
         "pref_inverted_colors",

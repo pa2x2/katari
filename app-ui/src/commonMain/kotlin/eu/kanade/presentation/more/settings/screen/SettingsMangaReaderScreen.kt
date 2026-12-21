@@ -50,6 +50,17 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                     .associate { it.flagValue to stringResource(it.stringRes) },
                 title = stringResource(MR.strings.pref_viewer_type),
             ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = settings.profilePreference(settingBinder, settings.reading.chapterMusic),
+                title = stringResource(MR.strings.pref_chapter_music),
+                subtitle = stringResource(MR.strings.pref_chapter_music_summary),
+            ),
+            Preference.PreferenceItem.SliderPreference(
+                preference = settings.profilePreference(settingBinder, settings.reading.musicVolume),
+                title = stringResource(MR.strings.pref_music_volume),
+                valueText = { stringResource(MR.strings.percent, it) },
+                valueRange = 0..100 step 5,
+            ),
             Preference.PreferenceItem.ListPreference(
                 preference = settings.profilePreference(settingBinder, settings.display.doubleTapAnimSpeed),
                 entries = mapOf(

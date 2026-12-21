@@ -29,6 +29,7 @@ data class EntryReaderNavigationRow<T>(
     val bookmark: Boolean = false,
     val progressLabel: EntryChildProgressLabel? = null,
     val depth: Int = 0,
+    val hasMusic: Boolean = false,
 )
 
 /** Shared table-of-contents surface for built-in readers. */
@@ -71,6 +72,7 @@ fun <T> EntryReaderNavigationSheet(
                         progress = row.progressLabel?.resolve(currentPlatformContext()),
                         selected = selected,
                         depth = row.depth,
+                        hasMusic = row.hasMusic,
                         trailing = if (selected) {
                             {
                                 Icon(

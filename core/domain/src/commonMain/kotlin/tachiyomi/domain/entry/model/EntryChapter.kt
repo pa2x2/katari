@@ -26,6 +26,8 @@ data class EntryChapter(
     val groupPosition: Int?,
     /** The release time as the source shows it, when it couldn't give a date; [dateUpload] is then an estimate. */
     val dateText: String?,
+    /** Whether some of the chapter's pages play music, as its source says. */
+    val hasMusic: Boolean,
 ) {
     val isRecognizedNumber: Boolean
         get() = chapterNumber >= 0f
@@ -44,6 +46,7 @@ data class EntryChapter(
             groupKey = other.groupKey,
             groupPosition = other.groupPosition,
             dateText = other.dateText,
+            hasMusic = other.hasMusic,
         )
     }
 
@@ -67,6 +70,7 @@ data class EntryChapter(
             groupKey = null,
             groupPosition = null,
             dateText = null,
+            hasMusic = false,
         )
     }
 }

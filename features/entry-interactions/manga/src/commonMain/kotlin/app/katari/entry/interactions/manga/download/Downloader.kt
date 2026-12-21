@@ -12,6 +12,8 @@ import app.katari.entry.interactions.download.EntryDownloadSetting
 import app.katari.entry.interactions.manga.download.model.DownloadState
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import app.katari.entry.interactions.manga.download.model.MangaDownloadPage
+import app.katari.entry.interactions.manga.download.music.ChapterMusicDownload
+import app.katari.entry.interactions.manga.download.music.ChapterMusicManifest
 import app.katari.entry.interactions.runtime.EntryPageImageCache
 import app.katari.platform.presentation.platformPresentation
 import eu.kanade.tachiyomi.network.HttpException
@@ -508,6 +510,7 @@ internal class Downloader(
                         index,
                         page.url,
                         page.imageUrl,
+                        page.musicKey,
                     )
                 }
                 download.pages = reIndexedPages
@@ -534,6 +537,13 @@ internal class Downloader(
                 download.status = DownloadState.ERROR
                 return
             }
+
+            ChapterMusicDownload.write(
+                pages = pageList,
+                pageName = { page -> pageFileName(page, download) },
+                source = download.source.requireEntryImageSource(),
+                dir = tmpDir,
+            )
 
             createComicInfoFile(
                 tmpDir,
@@ -572,8 +582,7 @@ internal class Downloader(
             page.imageUrl = download.source.requireEntryImageSource().getImageUrl(page.toEntryImagePage())
         }
 
-        val digitCount = (download.pages?.size ?: 0).toString().length.coerceAtLeast(3)
-        val filename = "%0${digitCount}d".format(Locale.ENGLISH, page.number)
+        val filename = pageFileName(page, download)
 
         // Try to find the image file
         val imageFile = tmpDir.listFiles()?.firstOrNull {
@@ -602,6 +611,12 @@ internal class Downloader(
             page.progress = 0
             reportError(download = download)
         }
+    }
+
+    /** The name of [page]'s image file without its extension, zero-padded so the files sort in reading order. */
+    private fun pageFileName(page: MangaDownloadPage, download: MangaDownload): String {
+        val digitCount = (download.pages?.size ?: 0).toString().length.coerceAtLeast(3)
+        return "%0${digitCount}d".format(Locale.ENGLISH, page.number)
     }
 
     private fun reportError(
@@ -744,6 +759,7 @@ internal class Downloader(
             val fileName = it.name.orEmpty()
             when {
                 fileName in listOf(COMIC_INFO_FILE, NOMEDIA_FILE) -> false
+                ChapterMusicManifest.isChapterMusicFile(fileName) -> false
                 fileName.endsWith(".tmp") -> false
                 // Only count the first split page and not the others
                 fileName.contains("__") && !fileName.substringAfter("__").startsWith("001.") -> false

@@ -28,6 +28,8 @@ class SEntryChapterImpl : SEntryChapter {
 
     override var group: String? = null
 
+    override var hasMusic: Boolean = false
+
     override var dateText: String? = null
 
     override var memo: JsonObject = JsonObject.EMPTY

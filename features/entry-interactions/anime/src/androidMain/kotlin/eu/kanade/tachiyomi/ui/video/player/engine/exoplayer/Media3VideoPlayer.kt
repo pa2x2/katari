@@ -65,6 +65,9 @@ internal class Media3VideoPlayer(
      */
     private var lengthWhileReloaded: Long? = null
 
+    /** The [setVolume] level; Media3 holds its amplitude. */
+    private var volumeLevel = 1f
+
     private val media3Listener = object : Player.Listener {
         override fun onPositionDiscontinuity(
             oldPosition: Player.PositionInfo,
@@ -156,7 +159,10 @@ internal class Media3VideoPlayer(
 
     override fun setSpeed(speed: Float) = command { setPlaybackSpeed(speed) }
 
-    override fun setVolume(volume: Float) = command { this.volume = volume }
+    override fun setVolume(volume: Float) = command {
+        volumeLevel = volume
+        this.volume = VideoPlayer.volumeAmplitude(volume)
+    }
 
     override fun setVolumeBoost(percent: Int) {
         (player as? VolumeBoost)?.setVolumeBoost(percent)
@@ -246,7 +252,7 @@ internal class Media3VideoPlayer(
             playWhenReady = player.playWhenReady,
             isPlaying = player.isPlaying,
             speed = player.playbackParameters.speed,
-            volume = player.volume,
+            volume = volumeLevel,
             videoSize = player.videoSize
                 .takeIf { it.width > 0 && it.height > 0 }
                 ?.let { VideoSize(it.width, it.height, it.pixelWidthHeightRatio) },

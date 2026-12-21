@@ -95,4 +95,5 @@ private fun MihonChapter.toBackupChapter(): BackupChapter = BackupChapter(
     chapterNumber = chapterNumber.toDouble(),
     sourceOrder = sourceOrder,
     memo = memo.validMemo(),
+    hasMusic = hasMusic,
 )

@@ -21,6 +21,7 @@ fun Page.asEntryImagePage(): EntryImagePage =
         index = index,
         url = url,
         imageUrl = imageUrl,
+        musicKey = musicKey,
     )
 
 fun EntryImagePage.toLegacyPage(): Page =
@@ -28,7 +29,7 @@ fun EntryImagePage.toLegacyPage(): Page =
         index = index,
         url = url,
         imageUrl = imageUrl,
-    )
+    ).also { it.musicKey = musicKey }
 
 fun EntryImagePage.toLegacyPage(progress: ProgressListener?): Page {
     if (progress == null) {
@@ -39,5 +40,5 @@ fun EntryImagePage.toLegacyPage(progress: ProgressListener?): Page {
             super.update(bytesRead, contentLength, done)
             progress.update(bytesRead, contentLength, done)
         }
-    }
+    }.also { it.musicKey = musicKey }
 }

@@ -165,6 +165,7 @@ class EntryChapterRepositoryImpl(
                 groupKey = chapter.groupKey,
                 groupPosition = chapter.groupPosition?.toLong(),
                 dateText = chapter.dateText,
+                hasMusic = chapter.hasMusic,
             ).awaitAsOne()
         }
     }
@@ -276,6 +277,7 @@ class EntryChapterRepositoryImpl(
             groupKey = chapter.groupKey,
             groupPosition = chapter.groupPosition?.toLong(),
             dateText = chapter.dateText,
+            hasMusic = chapter.hasMusic,
         ).awaitAsOne()
         return chapter.copy(id = id)
     }
@@ -311,6 +313,7 @@ class EntryChapterRepositoryImpl(
             groupKey = chapter.groupKey,
             groupPosition = chapter.groupPosition?.toLong(),
             dateText = chapter.dateText,
+            hasMusic = chapter.hasMusic,
             chapterId = chapterId,
         )
     }

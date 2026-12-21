@@ -175,7 +175,7 @@ WHERE entry_id = :entryId;
 insertChapter:
 INSERT INTO chapters(
     entry_id, url, name, read, bookmark, chapter_number, scanlator, date_upload, date_fetch, source_order, memo,
-    summary, preview_url, kind, group_key, group_position, date_text
+    summary, preview_url, kind, group_key, group_position, date_text, has_music
 )
 VALUES (
     :entryId, :url, :name, :read, :bookmark, :chapterNumber, :scanlator, :dateUpload,
@@ -197,7 +197,8 @@ VALUES (
     :kind,
     :groupKey,
     (SELECT position FROM chapter_groups WHERE entry_id = :entryId AND group_key IS :groupKey),
-    :dateText
+    :dateText,
+    :hasMusic
 )
 RETURNING _id;
 
@@ -227,7 +228,8 @@ fillChapterDetails {
         group_position = (
             SELECT position FROM chapter_groups WHERE entry_id = chapters.entry_id AND group_key IS :groupKey
         ),
-        date_text = :dateText
+        date_text = :dateText,
+        has_music = :hasMusic
     WHERE _id = :chapterId;
 
     DELETE FROM chapters_placeholder_details

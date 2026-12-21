@@ -208,6 +208,7 @@ internal class MangaReaderController(
     }
 
     fun onResumed() {
+        viewModel.chapterMusic.setActive(true)
         viewModel.textSession.resume()
         viewModel.textTranslation.onResume()
         viewModel.startReadTimer()
@@ -232,6 +233,7 @@ internal class MangaReaderController(
 
     fun onStopped() {
         viewModel.textTranslationSpeech.stopPlayback()
+        viewModel.chapterMusic.setActive(false)
     }
 
     /** Called when the reader's window closes for good. */
@@ -311,6 +313,12 @@ internal class MangaReaderController(
         viewModel.onPageSelected(page, facing)
         textInteraction.refreshSurfaces()
     }
+
+    /**
+     * Called from viewers when another page decides the chapter music: the page at the top of a strip, the page read
+     * first of those a pager shows, or none for a chapter transition.
+     */
+    fun onMusicPageShown(page: ReaderPage?) = viewModel.chapterMusic.show(page)
 
     /** Called from viewers when a page view starts or stops showing an image. */
     fun onPageTextSurfacesChanged() {

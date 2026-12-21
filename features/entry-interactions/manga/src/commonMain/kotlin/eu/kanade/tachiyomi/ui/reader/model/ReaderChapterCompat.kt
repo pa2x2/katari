@@ -45,6 +45,7 @@ internal fun Chapter.toEntryChapter(): EntryChapter {
         groupKey = null,
         groupPosition = null,
         dateText = null,
+        hasMusic = false,
     )
 }
 

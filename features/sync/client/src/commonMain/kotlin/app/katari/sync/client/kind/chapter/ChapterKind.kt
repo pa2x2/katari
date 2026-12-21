@@ -112,6 +112,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 read = stamps.field(3, row.read, before?.read),
                 bookmark = stamps.field(4, row.bookmark, before?.bookmark),
                 previousDetails = before?.details,
+                previousHasMusic = before?.hasMusic,
                 renamedFrom = previous?.renamedFrom ?: renamed?.payload?.url,
             )
         }
@@ -127,8 +128,8 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
 
     /**
      * The record of the chapter [row] of [entryKey], with its marks as [read] and [bookmark]. Details the row holds
-     * only stand-ins for are [previousDetails]: stand-ins would replace the source's details on every device that
-     * creates the chapter from the record.
+     * only stand-ins for are [previousDetails] and [previousHasMusic]: stand-ins would replace the source's details on
+     * every device that creates the chapter from the record.
      */
     internal fun payload(
         row: ChapterRow,
@@ -136,6 +137,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         read: Stamped<Boolean>,
         bookmark: Stamped<Boolean>,
         previousDetails: ChapterDetails?,
+        previousHasMusic: Boolean?,
         renamedFrom: String?,
     ) = ChapterPayload(
         entryKey = entryKey,
@@ -166,6 +168,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
             )
         },
         renamedFrom = renamedFrom,
+        hasMusic = if (row.placeholder_details) previousHasMusic else row.has_music,
     )
 
     /**
@@ -189,6 +192,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
             renamedFrom = fieldOfNewer(serializer, local, incoming) { it.renamedFrom }
                 ?: local.renamedFrom
                 ?: incoming.renamedFrom,
+            hasMusic = fieldOfNewer(serializer, local, incoming) { it.hasMusic } ?: local.hasMusic ?: incoming.hasMusic,
         )
     }
 
@@ -247,6 +251,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 kind = details?.kind ?: 0,
                 groupKey = details?.group?.key,
                 dateText = details?.dateText,
+                hasMusic = payload.hasMusic ?: false,
             ).awaitAsOne().also { if (details == null) queries.notePlaceholderChapterDetails(it) }
         } else {
             written?.let {
@@ -257,6 +262,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                     kind = it.kind,
                     groupKey = it.group?.key,
                     dateText = it.dateText,
+                    hasMusic = payload.hasMusic ?: false,
                     chapterId = existing,
                 ).await()
             }

@@ -11,8 +11,8 @@ import kotlinx.serialization.protobuf.ProtoNumber
  * another device create the row in its place, as its own refresh would list it, and show it as read, or in Updates,
  * before it refreshes the entry; its next refresh overrides them, but not [dateFetch].
  *
- * [dateFetch], [sourceOrder], [markedReadAt], [details] and [renamedFrom] came after the first release with sync, so
- * they are top-level fields, which an older device keeps as they are when it rewrites the record
+ * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom] and [hasMusic] came after the first release
+ * with sync, so they are top-level fields, which an older device keeps as they are when it rewrites the record
  * ([app.katari.sync.client.payload.UnknownFields]).
  */
 @Serializable
@@ -41,6 +41,12 @@ data class ChapterPayload(
      * there renames its row rather than adding the chapter again; null for a chapter no refresh renamed.
      */
     @ProtoNumber(10) val renamedFrom: String? = null,
+    /**
+     * Whether some of the chapter's pages play music, as its source says; null when the device that wrote the record
+     * didn't know, or held only stand-ins for [details]. Outside [details], which a device on an earlier release
+     * rewrites without the fields it doesn't know.
+     */
+    @ProtoNumber(11) val hasMusic: Boolean? = null,
 ) {
     val isMarkedRead: Boolean
         get() = read.value && markedReadAt == read.at

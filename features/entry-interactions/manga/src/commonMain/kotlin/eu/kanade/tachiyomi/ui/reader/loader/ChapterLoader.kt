@@ -126,15 +126,15 @@ internal class ChapterLoader(
                 chapter,
                 chapterManga,
                 chapterUnifiedSource,
-                downloadManager,
                 downloadProvider,
+                pageStore,
             )
             localSource != null -> {
                 try {
                     localSource.getFormat(chapter.chapter.url).let { format ->
                         when (format) {
                             is Format.Directory -> DirectoryPageLoader(format.file)
-                            is Format.Archive -> ArchivePageLoader(archives.open(format.file))
+                            is Format.Archive -> ArchivePageLoader(archives.open(format.file), format.file, pageStore)
                             is Format.Epub -> EpubPageLoader(archives.openEpub(format.file))
                         }
                     }

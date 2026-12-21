@@ -44,6 +44,16 @@ interface SEntryChapter {
     var group: String?
 
     /**
+     * Whether the chapter plays music while it is read: the [EntryImagePage.musicKey] of some of its pages. Lets the
+     * host mark the chapter before its pages are loaded.
+     *
+     * Chapters implemented before SDK 5.2 have nowhere to keep it, so by default it stays `false`.
+     */
+    var hasMusic: Boolean
+        get() = false
+        set(_) {}
+
+    /**
      * Extra metadata associated with the chapter.
      *
      * The JSON object is not visible to users and is intended for internal or
@@ -63,6 +73,7 @@ interface SEntryChapter {
         previewUrl = other.previewUrl
         kind = other.kind
         group = other.group
+        hasMusic = other.hasMusic
         dateText = other.dateText
         memo = other.memo
     }
@@ -78,6 +89,7 @@ interface SEntryChapter {
         it.previewUrl = previewUrl
         it.kind = kind
         it.group = group
+        it.hasMusic = hasMusic
         it.dateText = dateText
         it.memo = memo
     }

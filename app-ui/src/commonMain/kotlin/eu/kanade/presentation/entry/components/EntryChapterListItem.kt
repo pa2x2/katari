@@ -61,6 +61,7 @@ fun EntryChapterListItem(
     origin: String? = null,
     copies: ChapterCopies? = null,
     depth: Int = 0,
+    hasMusic: Boolean = false,
 ) {
     val start = swipeAction(
         action = chapterSwipeStartAction,
@@ -115,6 +116,7 @@ fun EntryChapterListItem(
             copies = copies,
             onLongClick = onLongClick,
             workMarks = chapterWorkMarks(work),
+            hasMusic = hasMusic,
             trailing = {
                 EntryChapterDownloadIndicator(
                     enabled = downloadIndicatorEnabled,

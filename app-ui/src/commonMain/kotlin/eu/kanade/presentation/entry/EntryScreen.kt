@@ -1282,6 +1282,7 @@ private fun LazyListScope.sharedChapterItems(
                     onPreviewClick = { onChapterPreviewClicked(item) },
                     read = item.chapter.read,
                     bookmark = item.chapter.bookmark,
+                    hasMusic = item.chapter.hasMusic,
                     selected = item.selected,
                     downloadIndicatorEnabled = !isAnyChapterSelected && onDownloadChapter != null,
                     downloadStateProvider = { item.downloadState },

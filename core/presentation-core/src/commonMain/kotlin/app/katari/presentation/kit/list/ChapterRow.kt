@@ -29,6 +29,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
+import app.katari.icons.materialsymbols.rounded.MusicNote
 import app.katari.icons.materialsymbols.roundedfilled.Bookmark
 import app.katari.icons.materialsymbols.roundedfilled.Circle
 import app.katari.presentation.kit.button.IconButton
@@ -69,7 +70,8 @@ import androidx.compose.ui.semantics.selected as selectedState
  * from another title than expected end with its [origin].
  *
  * [workMarks] follow the details, one for each kind of background work done or under way on the chapter, such as its
- * translation.
+ * translation. A chapter that [hasMusic] plays music under its pages, which a note after the title tells, in view
+ * however long the title runs.
  *
  * Chapter lists on screens run edge to edge, so the row takes the content inset there; inside a sheet it takes the
  * sheet's row inset. [depth] indents the nested entries of a table of contents. A row that isn't [enabled] is dimmed and
@@ -106,6 +108,7 @@ fun ChapterRow(
     origin: String? = null,
     copies: ChapterCopies? = null,
     workMarks: List<ChapterWorkMark> = emptyList(),
+    hasMusic: Boolean = false,
 ) {
     val spacing = KatariTheme.spacing
     val inset = if (LocalRowDensity.current == RowDensity.Compact) LocalRowInset.current else spacing.contentInset
@@ -138,11 +141,20 @@ fun ChapterRow(
                     ChapterMarks(unread = read == false, bookmark = bookmark, unreadLabel = unreadLabel)
                     Text(
                         text = title,
+                        modifier = Modifier.weight(1f, fill = false),
                         role = TextRole.Body,
                         tone = if (read == true) ContentTone.Disabled else ContentTone.Inherit,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (hasMusic) {
+                        Icon(
+                            imageVector = MaterialSymbols.Rounded.MusicNote,
+                            contentDescription = stringResource(MR.strings.pref_chapter_music),
+                            modifier = Modifier.size(TextRole.Body.lineHeight - spacing.xxs),
+                            tone = if (read == true) ContentTone.Disabled else ContentTone.Secondary,
+                        )
+                    }
                 }
                 ChapterDetails(
                     read = read == true,

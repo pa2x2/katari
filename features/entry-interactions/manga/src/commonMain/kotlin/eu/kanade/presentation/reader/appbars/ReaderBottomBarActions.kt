@@ -15,6 +15,8 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ViewList
 import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.icons.materialsymbols.rounded.Crop
+import app.katari.icons.materialsymbols.rounded.MusicNote
+import app.katari.icons.materialsymbols.rounded.MusicOff
 import app.katari.icons.materialsymbols.rounded.PlayArrow
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.rounded.Translate
@@ -39,6 +41,10 @@ fun ReaderChromeBottomBarScope.ReaderBottomBarActions(
     showAutoScrollToggle: Boolean,
     autoScrollActive: Boolean,
     onClickAutoScroll: () -> Unit,
+    /** Whether the chapter on screen has music, which brings in its button. */
+    musicOffered: Boolean,
+    musicOn: Boolean,
+    onClickMusic: () -> Unit,
     onClickChapterNavigation: () -> Unit,
     textTranslationActive: Boolean,
     /** Null where the platform has no text features, which leaves out their button. */
@@ -78,6 +84,17 @@ fun ReaderChromeBottomBarScope.ReaderBottomBarActions(
             icon = if (autoScrollActive) MaterialSymbols.RoundedFilled.Pause else MaterialSymbols.Rounded.PlayArrow,
             contentDescription = stringResource(MR.strings.pref_auto_scroll),
             onClick = onClickAutoScroll,
+        )
+    }
+
+    if (musicOffered) {
+        val musicState = stringResource(if (musicOn) MR.strings.on else MR.strings.off)
+        ReaderChromeBottomBarAction(
+            icon = if (musicOn) MaterialSymbols.Rounded.MusicNote else MaterialSymbols.Rounded.MusicOff,
+            contentDescription = stringResource(MR.strings.pref_chapter_music),
+            onClick = onClickMusic,
+            modifier = Modifier.semantics { stateDescription = musicState },
+            tone = if (musicOn) ContentTone.Primary else ContentTone.Inherit,
         )
     }
 

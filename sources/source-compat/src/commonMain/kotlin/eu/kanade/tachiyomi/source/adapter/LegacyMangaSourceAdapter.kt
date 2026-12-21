@@ -224,6 +224,9 @@ open class LegacyMangaWebViewCatalogueSourceAdapter(
         progress: ProgressListener?,
         existingSize: Long,
     ): Response = runExtensionCode { httpSource.getImage(page.toLegacyPage(progress), existingSize) }
+
+    override suspend fun getMusic(page: EntryImagePage): Response =
+        runExtensionCode { httpSource.getMusic(page.toLegacyPage()) }
 }
 
 internal open class LegacyMangaRelatedWebViewCatalogueSourceAdapter(
@@ -314,6 +317,9 @@ open class LegacyMangaWebViewConfigurableCatalogueSourceAdapter(
         progress: ProgressListener?,
         existingSize: Long,
     ): Response = runExtensionCode { httpSource.getImage(page.toLegacyPage(progress), existingSize) }
+
+    override suspend fun getMusic(page: EntryImagePage): Response =
+        runExtensionCode { httpSource.getMusic(page.toLegacyPage()) }
 }
 
 internal open class LegacyMangaRelatedWebViewConfigurableCatalogueSourceAdapter(
@@ -458,6 +464,7 @@ private fun SChapter.toSEntryChapter(): SEntryChapter = SEntryChapter.create().a
     it.chapterNumber = chapter_number.toDouble()
     it.scanlator = scanlator
     it.previewUrl = thumbnail?.url
+    it.hasMusic = hasMusic
     it.memo = memo
 }
 
@@ -468,5 +475,6 @@ private fun SEntryChapter.toSChapter(): SChapter = SChapter.create().also {
     it.chapter_number = chapterNumber.toFloat()
     it.scanlator = scanlator
     it.thumbnail = previewUrl?.let { url -> SChapter.Thumbnail(url) }
+    it.hasMusic = hasMusic
     it.memo = memo
 }

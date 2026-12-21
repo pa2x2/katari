@@ -135,6 +135,7 @@ object EntryMapper {
             groupKey = chapter.group_key,
             groupPosition = chapter.group_position,
             dateText = chapter.date_text,
+            hasMusic = chapter.has_music,
         )
     }
 
@@ -158,6 +159,7 @@ object EntryMapper {
         groupKey: String?,
         groupPosition: Long?,
         dateText: String?,
+        hasMusic: Boolean,
     ): EntryChapter = EntryChapter(
         id = id,
         entryId = entryId,
@@ -177,5 +179,6 @@ object EntryMapper {
         groupKey = groupKey,
         groupPosition = groupPosition?.toInt(),
         dateText = dateText,
+        hasMusic = hasMusic,
     )
 }

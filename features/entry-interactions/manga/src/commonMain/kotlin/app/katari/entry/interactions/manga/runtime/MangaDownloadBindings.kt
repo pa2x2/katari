@@ -92,7 +92,6 @@ object MangaDownloadBindings {
     @Provides
     @SingleIn(AppScope::class)
     internal fun downloadManager(
-        context: PlatformContext,
         provider: DownloadProvider,
         cache: DownloadCache,
         sourceManager: SourceManager,
@@ -102,7 +101,6 @@ object MangaDownloadBindings {
         workController: EntryDownloadWorkController,
         @AppCoroutineScope scope: CoroutineScope,
     ): DownloadManager = DownloadManager(
-        context = context,
         provider = provider,
         cache = cache,
         sourceManager = sourceManager,

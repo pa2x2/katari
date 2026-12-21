@@ -4,22 +4,27 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingTiles
+import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
+import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.control.ChoiceIconPicture
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupScope
+import app.katari.presentation.kit.list.SliderRow
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
+import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The comic's Reading tab: how its pages follow each other, and how one chapter leads to the next. [sharedRows], the
- * readers' shared settings for the tab, end its last group.
+ * The comic's Reading tab: how its pages follow each other, how one chapter leads to the next, and the music chapters
+ * play. [sharedRows], the readers' shared settings for the tab, end its last group.
  */
 @Composable
 internal fun ColumnScope.ReadingSettingsPage(
@@ -67,6 +72,30 @@ internal fun ColumnScope.ReadingSettingsPage(
     )
 
     RowGroup {
+        row {
+            ViewerSettingToggleRow(
+                title = stringResource(MR.strings.pref_chapter_music),
+                binding = settings.chapterMusic,
+                subtitle = stringResource(MR.strings.pref_chapter_music_summary),
+            )
+        }
+        row { MusicVolumeRow(screenModel) }
         sharedRows()
     }
+}
+
+@Composable
+private fun MusicVolumeRow(screenModel: ReaderSettingsScreenModel) {
+    val settings = screenModel.settings
+    val scope = rememberCoroutineScope()
+    val volume by settings.musicVolume.state.collectAsState()
+    SliderRow(
+        title = stringResource(MR.strings.pref_music_volume),
+        value = volume.effectiveValue,
+        valueRange = 0..100,
+        steps = 19,
+        valueText = stringResource(MR.strings.percent, volume.effectiveValue),
+        onValueChange = { value -> scope.launch { settings.musicVolume.updateEntry(value) } },
+        setting = settings.musicVolume.definition.profilePreference,
+    )
 }

@@ -37,6 +37,8 @@ internal class MangaReaderSettingsBindings private constructor(
     val skipFiltered: ViewerSettingBinding<Boolean> get() = binding(definitions.reading.skipFiltered)
     val skipDuplicate: ViewerSettingBinding<Boolean> get() = binding(definitions.reading.skipDuplicate)
     val folderPerManga: ViewerSettingBinding<Boolean> get() = binding(definitions.reading.folderPerManga)
+    val chapterMusic: ViewerSettingBinding<Boolean> get() = binding(definitions.reading.chapterMusic)
+    val musicVolume: ViewerSettingBinding<Int> get() = binding(definitions.reading.musicVolume)
 
     val pageTextTranslationOverlay: ViewerSettingBinding<Boolean>
         get() = binding(definitions.pageText.translationOverlay)

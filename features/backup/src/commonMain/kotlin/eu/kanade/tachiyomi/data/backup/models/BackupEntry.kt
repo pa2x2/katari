@@ -143,6 +143,7 @@ class BackupChapter(
     /** Key of one of the entry's [BackupEntry.chapterGroups]. */
     @ProtoNumber(17) var groupKey: String? = null,
     @ProtoNumber(18) var dateText: String? = null,
+    @ProtoNumber(19) var hasMusic: Boolean = false,
 ) {
     fun toEntryChapter(entryId: Long): tachiyomi.domain.entry.model.EntryChapter {
         return tachiyomi.domain.entry.model.EntryChapter.create().copy(
@@ -162,6 +163,7 @@ class BackupChapter(
             kind = ChapterKind.fromCode(kind),
             groupKey = groupKey,
             dateText = dateText,
+            hasMusic = hasMusic,
         )
     }
 }
@@ -329,6 +331,7 @@ fun tachiyomi.domain.entry.model.EntryChapter.toBackupChapter(): BackupChapter {
         kind = kind.code,
         groupKey = groupKey,
         dateText = dateText,
+        hasMusic = hasMusic,
     )
 }
 

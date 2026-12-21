@@ -25,6 +25,7 @@ data class EntryReaderNavigationPresentation(
         read = chapter.read,
         bookmark = chapter.bookmark,
         progressLabel = progressLabels[chapter.id],
+        hasMusic = chapter.hasMusic,
     )
 }
 

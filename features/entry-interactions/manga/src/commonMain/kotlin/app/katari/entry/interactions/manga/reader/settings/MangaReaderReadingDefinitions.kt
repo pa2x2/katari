@@ -42,5 +42,7 @@ internal fun mangaReaderReadingDefinitions(
         skipFiltered = profileBoolean("skip_filtered", preferences.skipFiltered),
         skipDuplicate = profileBoolean("skip_duplicate", preferences.skipDupe),
         folderPerManga = profileBoolean("folder_per_manga", preferences.folderPerManga),
+        chapterMusic = entryBoolean("chapter_music", preferences.chapterMusic),
+        musicVolume = entryInt("music_volume", preferences.musicVolume, validate = { it in 0..100 }),
     )
 }

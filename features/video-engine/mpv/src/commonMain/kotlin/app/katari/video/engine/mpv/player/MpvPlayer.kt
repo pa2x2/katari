@@ -689,6 +689,8 @@ internal class MpvPlayer(
     }
 
     private inner class Host : MpvSessionHost {
+        override val showsPictures = role != VideoPlayerRole.Music
+
         override fun beforeCreate(): Boolean {
             val proxy = try {
                 StreamProxy(
@@ -727,6 +729,7 @@ internal class MpvPlayer(
             when (role) {
                 VideoPlayerRole.SeekPreview -> setSeekPreviewOptions(client)
                 VideoPlayerRole.Feed -> setFeedOptions(client)
+                VideoPlayerRole.Music -> setMusicOptions(client)
                 is VideoPlayerRole.Watched -> Unit
             }
         }

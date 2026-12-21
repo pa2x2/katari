@@ -19,6 +19,8 @@ import app.katari.entry.interactions.manga.download.model.MangaDownload
 import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
 import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEnhancement
+import app.katari.entry.interactions.manga.reader.music.ReaderChapterMusic
+import app.katari.entry.interactions.manga.reader.music.ReaderMusicFocus
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.manga.reader.stored.MangaReaderStoredResults
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
@@ -66,6 +68,7 @@ import app.katari.translation.api.host.TranslationHostActionResult
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.tts.api.TtsFeature
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
+import app.katari.video.engine.spi.VideoEngine
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
 import eu.kanade.tachiyomi.source.model.Page
@@ -207,6 +210,8 @@ internal class ReaderViewModel(
     private val pageImageExport: ReaderImageExport,
     private val progressOffers: EntryProgressOffers,
     internal val sessionReport: ReadingSessionReport,
+    videoEngine: VideoEngine,
+    musicFocus: ReaderMusicFocus,
 ) : ViewModel() {
 
     private val navigationPresenter = EntryReaderNavigationPresenter(getEntryWithChapters, childListFeature)
@@ -282,6 +287,14 @@ internal class ReaderViewModel(
         translation = textTranslation.hostCoordinator.controller.state,
         scope = viewModelScope,
         onFailure = { eventChannel.trySend(Event.TranslationSpeechFailed(it)) },
+    )
+
+    val chapterMusic = ReaderChapterMusic(
+        engine = videoEngine,
+        focus = musicFocus,
+        settings = settingsBindings.filterNotNull(),
+        speaking = textTranslationSpeech.state.map { it.phase != null },
+        scope = viewModelScope,
     )
 
     /** Whether the series' new chapters are translated in the background, as the languages sheet sets it. */
@@ -542,6 +555,7 @@ internal class ReaderViewModel(
         saveChapterProgress()
         deletePendingChapters()
         textTranslationSpeech.close()
+        chapterMusic.close()
         textTranslation.close()
         val currentChapters = state.value.viewerChapters
         if (currentChapters != null) {
@@ -1090,7 +1104,7 @@ internal class ReaderViewModel(
      */
     fun getMangaReadingMode(resolveDefault: Boolean = true): Int {
         val state = state.value
-        return if (resolveDefault) state.effectiveReadingMode else state.readingModeOverride
+        return if (resolveDefault) state.effectiveReadingMode else state.seriesReadingMode
     }
 
     private var readingModeJob: Job? = null
@@ -1126,7 +1140,7 @@ internal class ReaderViewModel(
      */
     fun getMangaOrientation(resolveDefault: Boolean = true): Int {
         val state = state.value
-        return if (resolveDefault) state.effectiveOrientation else state.orientationOverride
+        return if (resolveDefault) state.effectiveOrientation else state.seriesOrientation
     }
 
     private var orientationJob: Job? = null
@@ -1177,9 +1191,9 @@ internal class ReaderViewModel(
             it.copy(
                 manga = entry,
                 effectiveReadingMode = readingMode.effectiveValue,
-                readingModeOverride = readingMode.overrideOrDefault(ReadingMode.DEFAULT.flagValue),
+                seriesReadingMode = readingMode.seriesValueOrDefault(ReadingMode.DEFAULT.flagValue),
                 effectiveOrientation = orientation.effectiveValue,
-                orientationOverride = orientation.overrideOrDefault(ReaderOrientation.DEFAULT.flagValue),
+                seriesOrientation = orientation.seriesValueOrDefault(ReaderOrientation.DEFAULT.flagValue),
             )
         }
 
@@ -1206,7 +1220,7 @@ internal class ReaderViewModel(
         mutableState.update {
             it.copy(
                 effectiveReadingMode = setting.effectiveValue,
-                readingModeOverride = setting.overrideOrDefault(ReadingMode.DEFAULT.flagValue),
+                seriesReadingMode = setting.seriesValueOrDefault(ReadingMode.DEFAULT.flagValue),
             )
         }
     }
@@ -1215,13 +1229,16 @@ internal class ReaderViewModel(
         mutableState.update {
             it.copy(
                 effectiveOrientation = setting.effectiveValue,
-                orientationOverride = setting.overrideOrDefault(ReaderOrientation.DEFAULT.flagValue),
+                seriesOrientation = setting.seriesValueOrDefault(ReaderOrientation.DEFAULT.flagValue),
             )
         }
     }
 
-    private fun ResolvedViewerSetting<Int>.overrideOrDefault(default: Int): Int {
-        return if (source == ViewerSettingSource.ENTRY) entryOverride ?: default else default
+    /** The series' own value or its source's suggestion, which the reader's buttons show, else [default]. */
+    private fun ResolvedViewerSetting<Int>.seriesValueOrDefault(default: Int): Int = when (source) {
+        ViewerSettingSource.ENTRY -> entryOverride ?: default
+        ViewerSettingSource.SUGGESTION -> effectiveValue
+        ViewerSettingSource.PROCESSOR_DEFAULT, ViewerSettingSource.PROFILE -> default
     }
 
     /** Switches between drawing translations over pages and translating tapped text, for this manga. */
@@ -1438,9 +1455,9 @@ internal class ReaderViewModel(
         /** The pager shows two pages at once where they pair, so pairing can be shifted. */
         val showsTwoPages: Boolean = false,
         val effectiveReadingMode: Int = ReadingMode.RIGHT_TO_LEFT.flagValue,
-        val readingModeOverride: Int = ReadingMode.DEFAULT.flagValue,
+        val seriesReadingMode: Int = ReadingMode.DEFAULT.flagValue,
         val effectiveOrientation: Int = ReaderOrientation.FREE.flagValue,
-        val orientationOverride: Int = ReaderOrientation.DEFAULT.flagValue,
+        val seriesOrientation: Int = ReaderOrientation.DEFAULT.flagValue,
 
         val dialog: Dialog? = null,
         val menuVisible: Boolean = false,

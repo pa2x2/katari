@@ -166,6 +166,8 @@ internal class MihonChapter(
     @ProtoNumber(9) val chapterNumber: Float = 0F,
     @ProtoNumber(10) val sourceOrder: Long = 0,
     @ProtoNumber(13) val memo: ByteArray = JsonObjectEmptyBytes,
+    /** Whether the chapter plays music, which tachiyomix 1.7 sources say. */
+    @ProtoNumber(25) val hasMusic: Boolean = false,
     /** What Suwayomi's clients kept for the chapter. */
     @ProtoNumber(9000) val suwayomiMeta: Map<String, String> = emptyMap(),
 )
