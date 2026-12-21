@@ -64,10 +64,9 @@ internal class BookDownloadStore(
             }
             .sortedBy(BookDownloadObject::order)
         val entriesByProfile = objects
-            .map(BookDownloadObject::profileId)
-            .distinct()
-            .associateWith { profileId ->
-                runCatching { entryRepository.getAllEntriesByProfile(profileId) }
+            .groupBy(BookDownloadObject::profileId, BookDownloadObject::entryId)
+            .mapValues { (profileId, entryIds) ->
+                runCatching { entryRepository.getEntriesByIds(entryIds, profileId) }
                     .getOrDefault(emptyList())
                     .associateBy(Entry::id)
             }

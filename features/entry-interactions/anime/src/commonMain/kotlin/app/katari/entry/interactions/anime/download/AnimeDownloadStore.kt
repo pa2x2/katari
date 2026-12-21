@@ -65,10 +65,10 @@ internal class AnimeDownloadStore(
             .sortedBy(AnimeDownloadObject::order)
 
         val entriesByProfile = objects
-            .mapNotNull(AnimeDownloadObject::profileId)
-            .distinct()
-            .associateWith { profileId ->
-                runCatching { entryRepository.getAllEntriesByProfile(profileId) }
+            .mapNotNull { stored -> stored.profileId?.let { it to stored.animeId } }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (profileId, entryIds) ->
+                runCatching { entryRepository.getEntriesByIds(entryIds, profileId) }
                     .getOrDefault(emptyList())
                     .associateBy(Entry::id)
             }

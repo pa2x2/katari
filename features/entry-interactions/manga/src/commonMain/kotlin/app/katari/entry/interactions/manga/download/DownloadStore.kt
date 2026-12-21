@@ -92,10 +92,10 @@ internal class DownloadStore(
             .sortedBy { it.order }
 
         val entriesByProfile = objs
-            .mapNotNull(DownloadObject::profileId)
-            .distinct()
-            .associateWith { profileId ->
-                entryRepository.getAllEntriesByProfile(profileId).associateBy(Entry::id)
+            .mapNotNull { stored -> stored.profileId?.let { it to stored.mangaId } }
+            .groupBy({ it.first }, { it.second })
+            .mapValues { (profileId, entryIds) ->
+                entryRepository.getEntriesByIds(entryIds, profileId).associateBy(Entry::id)
             }
         val legacyEntries = mutableMapOf<Long, Entry?>()
         val downloads = objs.mapNotNull { stored ->

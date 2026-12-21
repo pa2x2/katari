@@ -16,7 +16,9 @@ SELECT
         WHEN chapters.read != 0 OR EXISTS (
             SELECT 1
             FROM entry_progress_state
-            WHERE entry_progress_state.entry_id = chapters.entry_id
+            -- The unary + keeps the lookup on the chapter's index: by (entry_id, locator_kind), the totals index would
+            -- walk every progress row of the title for each update
+            WHERE +entry_progress_state.entry_id = chapters.entry_id
             AND entry_progress_state.chapter_id = chapters._id
             AND (
                 entry_progress_state.completed != 0
@@ -30,7 +32,7 @@ SELECT
     coalesce((
         SELECT max(entry_progress_state.position)
         FROM entry_progress_state
-        WHERE entry_progress_state.entry_id = chapters.entry_id
+        WHERE +entry_progress_state.entry_id = chapters.entry_id
         AND entry_progress_state.chapter_id = chapters._id
         AND entry_progress_state.locator_kind = 'page'
         AND entry_progress_state.completed = 0
@@ -64,23 +66,28 @@ ORDER BY datefetch DESC
 LIMIT :limit;
 
 -- The categories of an entry merged with others are those of every member, as in the library. An entry in no
--- category gets an empty list rather than NULL, which the generated code can't take.
+-- category gets an empty list rather than NULL, which the generated code can't take. The entry's own categories and
+-- its members' are looked up apart: matched by either in one condition, every category link of the profile is read
+-- for each update.
 getFeedUpdates:
 SELECT U.*, coalesce((
-    SELECT group_concat(DISTINCT EC.category_id)
-    FROM entries_categories EC
-    WHERE EC.profile_id = U.profile_id
-    AND (
-        EC.entry_id = U.entryId
-        OR EC.entry_id IN (
-            SELECT MEMBER.entry_id
-            FROM merged_entries OWNER
-            JOIN merged_entries MEMBER
-            ON MEMBER.profile_id = OWNER.profile_id
-            AND MEMBER.target_entry_id = OWNER.target_entry_id
-            WHERE OWNER.profile_id = U.profile_id
-            AND OWNER.entry_id = U.entryId
-        )
+    SELECT group_concat(DISTINCT category_id)
+    FROM (
+        SELECT EC.category_id
+        FROM entries_categories EC
+        WHERE EC.profile_id = U.profile_id
+        AND EC.entry_id = U.entryId
+        UNION ALL
+        SELECT EC.category_id
+        FROM merged_entries OWNER
+        JOIN merged_entries MEMBER
+        ON MEMBER.profile_id = OWNER.profile_id
+        AND MEMBER.target_entry_id = OWNER.target_entry_id
+        JOIN entries_categories EC
+        ON EC.profile_id = MEMBER.profile_id
+        AND EC.entry_id = MEMBER.entry_id
+        WHERE OWNER.profile_id = U.profile_id
+        AND OWNER.entry_id = U.entryId
     )
 ), '') AS categoryIds
 FROM updatesView U
