@@ -12,6 +12,7 @@ import app.katari.entry.viewer.settings.ui.tap.ReaderTapZoneSettings
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.RowGroupScope
 import app.katari.presentation.kit.list.SliderRow
 import app.katari.presentation.kit.list.ToggleRow
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
@@ -21,10 +22,13 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The comic's Controls tab: what taps and gestures do in the reading mode in use, the actions a long tap offers and
- * the vertical chapter navigator.
+ * the vertical chapter navigator. [sharedRows], the panel's own rows for the tab, end its group.
  */
 @Composable
-internal fun ColumnScope.ControlsSettingsPage(screenModel: ReaderSettingsScreenModel) {
+internal fun ColumnScope.ControlsSettingsPage(
+    screenModel: ReaderSettingsScreenModel,
+    sharedRows: RowGroupScope.() -> Unit,
+) {
     val settings = screenModel.settings
     val effectiveReadingMode by screenModel.effectiveReadingMode.collectAsState()
     val strip = effectiveReadingMode.type == ReadingMode.ViewerType.Webtoon
@@ -67,6 +71,7 @@ internal fun ColumnScope.ControlsSettingsPage(screenModel: ReaderSettingsScreenM
             }
             row { VerticalNavigatorHeightRow(screenModel) }
         }
+        sharedRows()
     }
 }
 

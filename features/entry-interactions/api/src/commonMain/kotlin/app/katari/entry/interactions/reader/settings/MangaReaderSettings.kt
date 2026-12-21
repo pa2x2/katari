@@ -1,13 +1,16 @@
 package app.katari.entry.interactions.reader.settings
 
 import androidx.compose.ui.graphics.BlendMode
+import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
 import app.katari.entry.viewer.settings.ViewerSettingsProvider
 import app.katari.entry.viewer.settings.shared.ReaderCapabilityId
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingId
 import app.katari.entry.viewer.settings.shared.StandardReaderCapabilities
 import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
+import app.katari.entry.viewer.settings.tools.ViewerToolLayout
 import dev.icerock.moko.resources.StringResource
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 
 /**
@@ -39,6 +42,9 @@ interface MangaReaderSettings : ViewerSettingsProvider {
             StandardReaderSharedSettingIds.NextChapterPreparation to reading.prepareNextChapter,
             StandardReaderSharedSettingIds.EInkScreen to display.eInkScreen,
         )
+
+    /** Where the reader shows each of its tools, for every series and reading mode. */
+    val toolLayout: Preference<ViewerToolLayout<MangaReaderTool>>
 
     enum class TappingInvertMode(
         val titleRes: StringResource,

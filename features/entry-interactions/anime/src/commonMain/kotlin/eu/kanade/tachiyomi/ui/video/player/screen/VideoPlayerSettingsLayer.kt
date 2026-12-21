@@ -85,6 +85,7 @@ internal fun VideoPlayerSettingsLayer(
     introTimes: VideoPlayerIntroTimesState?,
     chapters: List<VideoPlayerChapter>,
     onSeek: (Long) -> Unit,
+    onArrangeTools: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     // An Undo after Reset saves the progress of the player playing then, which the reset may have replaced
@@ -254,6 +255,10 @@ internal fun VideoPlayerSettingsLayer(
             onOpenDefaultSettings = {
                 actions.dismissSettings()
                 host.onOpenDefaultSettings()
+            },
+            onArrangeTools = {
+                actions.dismissSettings()
+                onArrangeTools()
             },
             onReset = {
                 actions.endSpeedBoost()

@@ -105,6 +105,8 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     onSelectAudioTrack: (String) -> Unit,
     onApplySource: (PlaybackSelection, VideoPlayerSubtitleSelection?) -> Unit,
     onOpenDefaultSettings: () -> Unit,
+    /** Starts arranging the player's tools on its bars, from a row ending the Playback tab. */
+    onArrangeTools: () -> Unit,
     onReset: () -> Unit,
     onPreviewSourceSelection: (PlaybackSelection) -> Unit,
     onOpenSubtitleSettings: () -> Unit,
@@ -305,6 +307,12 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                                 onClick = { page = VideoPlayerSettingsPage.Chapters },
                             )
                         }
+                    }
+                    row {
+                        SettingsRow(
+                            title = stringResource(MR.strings.viewer_tools_arrange),
+                            onClick = onArrangeTools,
+                        )
                     }
                 }
             }

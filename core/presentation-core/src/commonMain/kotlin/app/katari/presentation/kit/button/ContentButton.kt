@@ -9,13 +9,14 @@ import app.katari.presentation.kit.theme.KatariTheme
 /**
  * A borderless button around content the other buttons cannot hold, such as an icon with a label over video, an
  * animated indicator or a two-line choice. It shows only its press feedback, rounded to a pill; size and padding
- * belong to [content].
+ * belong to [content]. [onLongClick] gives a long press a second action.
  */
 @Composable
 fun ContentButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    onLongClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     Surface(
@@ -24,6 +25,7 @@ fun ContentButton(
         container = SurfaceContainer.None,
         shape = KatariTheme.shapes.full,
         enabled = enabled,
+        onLongClick = onLongClick,
         content = content,
     )
 }

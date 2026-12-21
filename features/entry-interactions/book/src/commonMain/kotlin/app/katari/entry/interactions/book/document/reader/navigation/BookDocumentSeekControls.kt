@@ -19,11 +19,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.book.document.reader.BookDocumentReaderState
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.interactions.reader.tools.BookReaderTool
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
-import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBarScope
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageNavigatorType
 import app.katari.entry.viewer.chrome.ui.position.ReaderPositionNavigator
 import app.katari.entry.viewer.chrome.ui.position.ReaderReturnPositionBar
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.surface.Pill
@@ -37,7 +39,7 @@ import tachiyomi.presentation.core.i18n.stringResource as sharedStringResource
 
 /**
  * The reader's bottom panel: the slider, with a local preview draft committed only on release or explicit input, over
- * the reader's [actions]. The section label follows the slider's thumb above the panel.
+ * the row of its [tools] placed there. The section label follows the slider's thumb above the panel.
  */
 @Composable
 internal fun BookDocumentSeekControls(
@@ -47,12 +49,13 @@ internal fun BookDocumentSeekControls(
     jumpHistory: BookDocumentJumpHistory,
     onNavigate: (BookDocumentNavigationTarget) -> Unit,
     onReturn: () -> Unit,
-    actions: @Composable ReaderChromeBottomBarScope.() -> Unit,
+    tools: ViewerToolsState<BookReaderTool>,
+    toolItems: List<ViewerToolItem<BookReaderTool>>,
 ) {
     val snapshot = seekState.snapshot?.takeIf { it.paged == (mode != BookDocumentReadingMode.SCROLL) }
     if (snapshot == null) {
         // The tools stay while there is no position to seek, such as before the chapter is laid out
-        ReaderChromeBottomBar(content = actions)
+        ReaderChromeBottomBar(tools, toolItems)
         return
     }
     var draft by remember(snapshot.section.key, snapshot.pagePositions, mode) { mutableStateOf<Float?>(null) }
@@ -137,6 +140,8 @@ internal fun BookDocumentSeekControls(
         0f
     }
     ReaderChromeBottomBar(
+        tools = tools,
+        toolItems = toolItems,
         attached = {
             // One child of the panel's spaced column, so no gap opens above the label while there are no overlays
             Column(
@@ -148,7 +153,6 @@ internal fun BookDocumentSeekControls(
             }
         },
         position = navigator,
-        content = actions,
     )
     if (inputVisible) {
         BookDocumentPositionDialog(snapshot, onGo = commit, onDismiss = { inputVisible = false })

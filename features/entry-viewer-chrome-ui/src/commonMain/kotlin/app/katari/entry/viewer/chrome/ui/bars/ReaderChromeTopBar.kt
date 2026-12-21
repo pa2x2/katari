@@ -1,28 +1,41 @@
 package app.katari.entry.viewer.chrome.ui.bars
 
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.entry.viewer.chrome.ui.tools.ViewerTopTools
+import app.katari.entry.viewer.chrome.ui.tools.viewerToolPlace
+import app.katari.entry.viewer.settings.tools.ViewerToolPlace
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.ViewerPanel
 import app.katari.presentation.kit.navigation.ViewerPanelBackdrop
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 
-/** A reader's top panel: the entry's title over [subtitle] (see [viewerSubtitle]), with feature-owned actions. */
+/**
+ * A reader's top panel: the entry's title over [subtitle] (see [viewerSubtitle]), with the reader's [tools] placed
+ * there, which an arranging drop anywhere on the panel joins. While arranging, up does what Back does: it drops the
+ * changes rather than leaving the reader.
+ */
 @Composable
-fun ReaderChromeTopBar(
+fun <T : Enum<T>> ReaderChromeTopBar(
     title: String?,
     navigateUp: () -> Unit,
+    tools: ViewerToolsState<T>,
+    toolItems: List<ViewerToolItem<T>>,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    actions: @Composable RowScope.() -> Unit = {},
 ) {
-    ViewerPanel(edge = ViewerPanelEdge.Top, backdrop = ViewerPanelBackdrop.Pages, modifier = modifier) {
+    ViewerPanel(
+        edge = ViewerPanelEdge.Top,
+        backdrop = ViewerPanelBackdrop.Pages,
+        modifier = modifier.viewerToolPlace(tools, ViewerToolPlace.TopBar),
+    ) {
         AppBar(
             title = title,
             subtitle = subtitle,
-            navigateUp = navigateUp,
-            actions = actions,
+            navigateUp = if (tools.arranging) tools::cancelArranging else navigateUp,
+            actions = { ViewerTopTools(tools, toolItems) },
         )
     }
 }
