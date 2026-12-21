@@ -175,7 +175,7 @@ WHERE entry_id = :entryId;
 insertChapter:
 INSERT INTO chapters(
     entry_id, url, name, read, bookmark, chapter_number, scanlators, date_upload, date_fetch, source_order, memo,
-    summary, preview_url, kind, group_key, group_position, date_text, has_music
+    summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music
 )
 VALUES (
     :entryId, :url, :name, :read, :bookmark, :chapterNumber, :scanlators, :dateUpload,
@@ -194,6 +194,7 @@ VALUES (
     :memo,
     :summary,
     :previewUrl,
+    :previewAspectRatio,
     :kind,
     :groupKey,
     (SELECT position FROM chapter_groups WHERE entry_id = :entryId AND group_key IS :groupKey),
@@ -223,6 +224,7 @@ fillChapterDetails {
     SET memo = :memo,
         summary = :summary,
         preview_url = :previewUrl,
+        preview_aspect_ratio = :previewAspectRatio,
         kind = :kind,
         group_key = :groupKey,
         group_position = (

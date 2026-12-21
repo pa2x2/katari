@@ -11,9 +11,9 @@ import kotlinx.serialization.protobuf.ProtoNumber
  * another device create the row in its place, as its own refresh would list it, and show it as read, or in Updates,
  * before it refreshes the entry; its next refresh overrides them, but not [dateFetch].
  *
- * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom], [hasMusic] and [scanlators] came after the first release
- * with sync, so they are top-level fields, which an older device keeps as they are when it rewrites the record
- * ([app.katari.sync.client.payload.UnknownFields]).
+ * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom], [hasMusic], [scanlators] and [previewShape] came
+ * after the first release with sync, so they are top-level fields, which an older device keeps as they are when it
+ * rewrites the record ([app.katari.sync.client.payload.UnknownFields]).
  */
 @Serializable
 data class ChapterPayload(
@@ -49,6 +49,11 @@ data class ChapterPayload(
     @ProtoNumber(11) val hasMusic: Boolean? = null,
     /** Null when the device that wrote the record knew only [ChapterMetadata.scanlator], the names joined into one. */
     @ProtoNumber(12) val scanlators: ChapterScanlators? = null,
+    /**
+     * Null when the device that wrote the record didn't know still shapes, or held only stand-ins for [details], whose
+     * [ChapterDetails.previewUrl] it is the shape of.
+     */
+    @ProtoNumber(13) val previewShape: ChapterPreviewShape? = null,
 ) {
     val isMarkedRead: Boolean
         get() = read.value && markedReadAt == read.at
@@ -86,6 +91,13 @@ data class ChapterDetails(
 @Serializable
 data class ChapterScanlators(
     @ProtoNumber(1) val names: List<String> = emptyList(),
+)
+
+/** The shape of a chapter's still; a message of its own so a still of unknown shape can be told from an older device. */
+@Serializable
+data class ChapterPreviewShape(
+    /** Width divided by height; null when the source didn't say. */
+    @ProtoNumber(1) val aspectRatio: Float? = null,
 )
 
 /** One of an entry's groups of chapters, such as a season or volume, as the source lists them. */

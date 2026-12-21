@@ -11,6 +11,7 @@ SELECT
     chapter_groups.title AS chapterGroupTitle,
     chapters.url AS chapterUrl,
     chapters.preview_url AS chapterPreviewUrl,
+    chapters.preview_aspect_ratio AS chapterPreviewAspectRatio,
     chapters.read,
     chapters.bookmark,
     CASE

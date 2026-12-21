@@ -31,6 +31,8 @@ class SEntryChapterImpl : SEntryChapter {
 
     override var previewUrl: String? = null
 
+    override var previewAspectRatio: Float? = null
+
     override var kind: ChapterKind = ChapterKind.REGULAR
 
     override var group: String? = null

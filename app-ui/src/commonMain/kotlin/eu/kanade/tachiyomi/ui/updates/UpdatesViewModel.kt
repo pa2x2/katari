@@ -375,6 +375,7 @@ class UpdatesViewModel(
                         },
                         visibleCoverData = entry?.asEntryCover() ?: updateWithRelations.coverData,
                         chapterPreviewUrl = updateWithRelations.chapterPreviewUrl.takeIf { row.showsChapterPreviews },
+                        chapterPreviewAspectRatio = updateWithRelations.chapterPreviewAspectRatio,
                         downloadAvailable = entryDownloadActionFeature.individualAvailability(
                             downloadActionRequest(update.entryType, update.sourceId),
                         ) == EntryDownloadActionAvailability.Available,
@@ -394,6 +395,7 @@ class UpdatesViewModel(
             memberTitle = memberTitle,
             visibleCoverData = visibleCoverData,
             chapterPreviewUrl = chapterPreviewUrl,
+            chapterPreviewAspectRatio = chapterPreviewAspectRatio,
             downloadStateProvider = { downloadStatus.state },
             downloadProgressProvider = { downloadProgress[chapterId] ?: 0 },
             downloadAvailable = downloadAvailable,
@@ -410,6 +412,7 @@ class UpdatesViewModel(
         val memberTitle: String?,
         val visibleCoverData: EntryCover,
         val chapterPreviewUrl: String?,
+        val chapterPreviewAspectRatio: Float?,
         val downloadAvailable: Boolean,
     )
 
@@ -789,6 +792,8 @@ data class UpdatesItem(
     val visibleCoverData: EntryCover,
     /** The chapter's still; null when its source gave none or the series shown hides chapter previews. */
     val chapterPreviewUrl: String?,
+    /** The still's width divided by its height; null when its source didn't say. */
+    val chapterPreviewAspectRatio: Float?,
     val downloadStateProvider: () -> EntryDownloadState,
     val downloadProgressProvider: () -> Int,
     val downloadAvailable: Boolean = true,

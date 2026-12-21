@@ -41,6 +41,7 @@ internal fun Chapter.toEntryChapter(): EntryChapter {
         // The legacy chapter doesn't carry them; repository state writes leave the stored ones alone
         summary = null,
         previewUrl = null,
+        previewAspectRatio = null,
         kind = ChapterKind.REGULAR,
         groupKey = null,
         groupPosition = null,

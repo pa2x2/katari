@@ -14,6 +14,7 @@ import tachiyomi.data.entry.toEntryReadingMode
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryStatus
+import tachiyomi.domain.entry.model.chapterPreviewAspectRatio
 
 @Serializable
 class BackupEntry(
@@ -146,6 +147,8 @@ class BackupChapter(
     @ProtoNumber(18) var dateText: String? = null,
     @ProtoNumber(19) var hasMusic: Boolean = false,
     @ProtoNumber(20) var scanlators: List<String> = emptyList(),
+    /** The [previewUrl] still's width divided by its height; null when its source didn't say. */
+    @ProtoNumber(21) var previewAspectRatio: Float? = null,
 ) {
     fun toEntryChapter(entryId: Long): tachiyomi.domain.entry.model.EntryChapter {
         return tachiyomi.domain.entry.model.EntryChapter.create().copy(
@@ -163,6 +166,7 @@ class BackupChapter(
             memo = MemoColumnAdapter.decode(memo),
             summary = summary,
             previewUrl = previewUrl,
+            previewAspectRatio = chapterPreviewAspectRatio(previewAspectRatio),
             kind = ChapterKind.fromCode(kind),
             groupKey = groupKey,
             dateText = dateText,
@@ -331,6 +335,7 @@ fun tachiyomi.domain.entry.model.EntryChapter.toBackupChapter(): BackupChapter {
         memo = MemoColumnAdapter.encode(memo),
         summary = summary,
         previewUrl = previewUrl,
+        previewAspectRatio = previewAspectRatio,
         kind = kind.code,
         groupKey = groupKey,
         dateText = dateText,

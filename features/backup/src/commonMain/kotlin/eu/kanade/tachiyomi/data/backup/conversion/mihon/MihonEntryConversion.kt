@@ -96,5 +96,8 @@ private fun MihonChapter.toBackupChapter(): BackupChapter = BackupChapter(
     chapterNumber = chapterNumber.toDouble(),
     sourceOrder = sourceOrder,
     memo = memo.validMemo(),
+    previewUrl = thumbnailUrl?.takeIf(String::isNotBlank),
+    // None sends 1:1 on purpose, so it is taken for the shape a source didn't say, as the extensions' own is
+    previewAspectRatio = thumbnailAspectRatio.takeIf { thumbnailUrl != null && it != 1.0 }?.toFloat(),
     hasMusic = hasMusic,
 )

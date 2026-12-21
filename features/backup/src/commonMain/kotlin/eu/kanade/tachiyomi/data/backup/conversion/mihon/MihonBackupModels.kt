@@ -168,6 +168,10 @@ internal class MihonChapter(
     @ProtoNumber(13) val memo: ByteArray = JsonObjectEmptyBytes,
     /** Each scanlator, which tachiyomix 1.7 sources list; a backup from before has only [scanlator]. */
     @ProtoNumber(16) val scanlators: List<String> = emptyList(),
+    /** The chapter's still, which tachiyomix 1.7 sources give. */
+    @ProtoNumber(21) val thumbnailUrl: String? = null,
+    /** Its width divided by its height; 1, Mihon's default, also where the source didn't say. */
+    @ProtoNumber(22) val thumbnailAspectRatio: Double = 1.0,
     /** Whether the chapter plays music, which tachiyomix 1.7 sources say. */
     @ProtoNumber(25) val hasMusic: Boolean = false,
     /** What Suwayomi's clients kept for the chapter. */

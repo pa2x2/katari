@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryStatus
+import tachiyomi.domain.entry.model.chapterPreviewAspectRatio
 
 fun Entry.toSEntry(): SEntry {
     return SEntry.create().also {
@@ -44,6 +45,7 @@ fun SEntryChapter.toDomainChapter(
         memo = memo,
         summary = summary?.ifBlank { null },
         previewUrl = previewUrl?.ifBlank { null },
+        previewAspectRatio = chapterPreviewAspectRatio(previewAspectRatio),
         kind = kind,
         groupKey = group,
         dateText = dateText?.ifBlank { null },
@@ -60,6 +62,7 @@ fun EntryChapter.toSEntryChapter(): SEntryChapter {
         it.scanlators = scanlators
         it.summary = summary
         it.previewUrl = previewUrl
+        it.previewAspectRatio = previewAspectRatio
         it.kind = kind
         it.group = groupKey
         it.dateText = dateText
@@ -79,6 +82,7 @@ fun EntryChapter.copyFrom(sourceChapter: SEntryChapter, sourceOrder: Long): Entr
         memo = sourceChapter.memo,
         summary = sourceChapter.summary?.ifBlank { null },
         previewUrl = sourceChapter.previewUrl?.ifBlank { null },
+        previewAspectRatio = chapterPreviewAspectRatio(sourceChapter.previewAspectRatio),
         kind = sourceChapter.kind,
         groupKey = sourceChapter.group,
         dateText = sourceChapter.dateText?.ifBlank { null },

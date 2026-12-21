@@ -136,6 +136,7 @@ object EntryMapper {
             dateText = chapter.date_text,
             hasMusic = chapter.has_music,
             scanlators = chapter.scanlators,
+            previewAspectRatio = chapter.preview_aspect_ratio,
         )
     }
 
@@ -160,6 +161,7 @@ object EntryMapper {
         dateText: String?,
         hasMusic: Boolean,
         scanlators: List<String>,
+        previewAspectRatio: Float?,
     ): EntryChapter = EntryChapter(
         id = id,
         entryId = entryId,
@@ -175,6 +177,7 @@ object EntryMapper {
         memo = memo,
         summary = summary,
         previewUrl = previewUrl,
+        previewAspectRatio = previewAspectRatio,
         kind = ChapterKind.fromCode(kind.toInt()),
         groupKey = groupKey,
         groupPosition = groupPosition?.toInt(),

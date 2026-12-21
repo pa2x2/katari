@@ -5,9 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -58,6 +58,10 @@ import androidx.compose.ui.semantics.selected as selectedState
  * to tap there, so it puts an info button before [trailing] that calls [onPreviewClick] instead: otherwise a summary
  * longer than two lines could never be read in full.
  *
+ * The still is as tall as the row's lines, its width following [previewAspectRatio], the still's own shape. Every row of
+ * a list takes [previewSlotAspectRatio], the shape most of the list's stills have, so their titles line up; a still of
+ * another shape shows whole inside that frame. Null, where most stills' sources didn't say, frames them at 16:9.
+ *
  * In a [SwipeActionsRow] worked with a mouse, the swipe actions show as buttons first among the trailing controls
  * while the pointer is over the row.
  *
@@ -93,6 +97,8 @@ fun ChapterRow(
     kind: String? = null,
     summary: String? = null,
     preview: (@Composable (Modifier) -> Unit)? = null,
+    previewAspectRatio: Float? = null,
+    previewSlotAspectRatio: Float? = null,
     onPreviewClick: (() -> Unit)? = null,
     unreadLabel: String = stringResource(MR.strings.action_filter_unseen),
     selected: Boolean = false,
@@ -125,7 +131,9 @@ fun ChapterRow(
                             onClick = onPreviewClick,
                             modifier = Modifier
                                 .padding(end = spacing.xs)
-                                .width(LibraryMetrics.rowStill.width),
+                                .height(LibraryMetrics.rowStill.height),
+                            aspectRatio = previewAspectRatio,
+                            frameAspectRatio = previewSlotAspectRatio,
                         )
                     }
                 },

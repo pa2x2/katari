@@ -22,6 +22,7 @@ object UpdatesMapper {
         chapterGroupTitle: String?,
         chapterUrl: String,
         chapterPreviewUrl: String?,
+        chapterPreviewAspectRatio: Float?,
         read: Boolean,
         bookmark: Boolean,
         started: Long,
@@ -43,6 +44,7 @@ object UpdatesMapper {
         chapterGroupTitle = chapterGroupTitle,
         chapterUrl = chapterUrl,
         chapterPreviewUrl = chapterPreviewUrl,
+        chapterPreviewAspectRatio = chapterPreviewAspectRatio,
         read = read,
         bookmark = bookmark,
         started = started != 0L,
@@ -71,6 +73,7 @@ object UpdatesMapper {
         chapterGroupTitle: String?,
         chapterUrl: String,
         chapterPreviewUrl: String?,
+        chapterPreviewAspectRatio: Float?,
         read: Boolean,
         bookmark: Boolean,
         started: Long,
@@ -86,7 +89,8 @@ object UpdatesMapper {
     ): UpdatesFeedRow = UpdatesFeedRow(
         update = mapUpdatesWithRelations(
             profileId, entryId, entryType, entryTitle, entryDownloadTitle, chapterId, chapterName, scanlators,
-            chapterGroupTitle, chapterUrl, chapterPreviewUrl, read, bookmark, started, progressPosition, source,
+            chapterGroupTitle, chapterUrl, chapterPreviewUrl, chapterPreviewAspectRatio, read, bookmark, started,
+            progressPosition, source,
             favorite, thumbnailUrl, coverLastModified, dateUpload, dateFetch,
         ),
         categoryIds = categoryIds

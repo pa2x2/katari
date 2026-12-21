@@ -49,6 +49,17 @@ interface SEntryChapter {
     /** Still or preview image URL for this chapter or episode, loaded with the source's headers. */
     var previewUrl: String?
 
+    /**
+     * The shape of the [previewUrl] still, its width divided by its height, such as `5f / 7f`; null when unknown, which
+     * the host shows in a 16:9 frame. Lets the host lay the still out before it loads. The host holds it between `0.5`
+     * and `2.0`.
+     *
+     * Chapters implemented before SDK 5.2 have nowhere to keep it, so by default it stays null.
+     */
+    var previewAspectRatio: Float?
+        get() = null
+        set(_) {}
+
     /** Whether this chapter belongs to the main story; [ChapterKind.REGULAR] unless the source knows otherwise. */
     var kind: ChapterKind
 
@@ -86,6 +97,7 @@ interface SEntryChapter {
         scanlators = other.scanlators
         summary = other.summary
         previewUrl = other.previewUrl
+        previewAspectRatio = other.previewAspectRatio
         kind = other.kind
         group = other.group
         hasMusic = other.hasMusic
@@ -102,6 +114,7 @@ interface SEntryChapter {
         it.scanlators = scanlators
         it.summary = summary
         it.previewUrl = previewUrl
+        it.previewAspectRatio = previewAspectRatio
         it.kind = kind
         it.group = group
         it.hasMusic = hasMusic

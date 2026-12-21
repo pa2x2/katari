@@ -114,6 +114,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 bookmark = stamps.field(4, row.bookmark, before?.bookmark),
                 previousDetails = before?.details,
                 previousHasMusic = before?.hasMusic,
+                previousPreviewShape = before?.previewShape,
                 renamedFrom = previous?.renamedFrom ?: renamed?.payload?.url,
             )
         }
@@ -129,8 +130,8 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
 
     /**
      * The record of the chapter [row] of [entryKey], with its marks as [read] and [bookmark]. Details the row holds
-     * only stand-ins for are [previousDetails] and [previousHasMusic]: stand-ins would replace the source's details on
-     * every device that creates the chapter from the record.
+     * only stand-ins for are [previousDetails], [previousHasMusic] and [previousPreviewShape]: stand-ins would replace the
+     * source's details on every device that creates the chapter from the record.
      */
     internal fun payload(
         row: ChapterRow,
@@ -139,6 +140,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         bookmark: Stamped<Boolean>,
         previousDetails: ChapterDetails?,
         previousHasMusic: Boolean?,
+        previousPreviewShape: ChapterPreviewShape?,
         renamedFrom: String?,
     ) = ChapterPayload(
         entryKey = entryKey,
@@ -171,6 +173,11 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         renamedFrom = renamedFrom,
         hasMusic = if (row.placeholder_details) previousHasMusic else row.has_music,
         scanlators = ChapterScanlators(row.scanlators),
+        previewShape = if (row.placeholder_details) {
+            previousPreviewShape
+        } else {
+            ChapterPreviewShape(row.preview_aspect_ratio)
+        },
     )
 
     /**
@@ -198,6 +205,9 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
             scanlators = fieldOfNewer(serializer, local, incoming) { it.scanlators }
                 ?: local.scanlators
                 ?: incoming.scanlators,
+            previewShape = fieldOfNewer(serializer, local, incoming) { it.previewShape }
+                ?: local.previewShape
+                ?: incoming.previewShape,
         )
     }
 
@@ -254,6 +264,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 memo = details?.memo ?: JsonObject.EMPTY,
                 summary = details?.summary,
                 previewUrl = details?.previewUrl,
+                previewAspectRatio = payload.previewShape?.aspectRatio,
                 kind = details?.kind ?: 0,
                 groupKey = details?.group?.key,
                 dateText = details?.dateText,
@@ -265,6 +276,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                     memo = it.memo,
                     summary = it.summary,
                     previewUrl = it.previewUrl,
+                    previewAspectRatio = payload.previewShape?.aspectRatio,
                     kind = it.kind,
                     groupKey = it.group?.key,
                     dateText = it.dateText,

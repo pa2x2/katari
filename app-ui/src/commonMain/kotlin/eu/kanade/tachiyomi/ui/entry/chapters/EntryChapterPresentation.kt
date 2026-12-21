@@ -38,6 +38,8 @@ data class EntryChapterPresentation(
     val hasFiller: Boolean,
     /** Whether any chapter has a still or summary, which offers the switch that hides them. */
     val hasPreviews: Boolean,
+    /** The shape most of the chapters' stills have, which frames every row's still; null when most don't say. */
+    val previewSlotAspectRatio: Float?,
     /** In a versions merge, each listed copy's place among its chapter's copies, by chapter ID. */
     val versionRows: Map<Long, EntryChapterVersionRow>,
     private val rawIndexByChapterId: Map<Long, Int>,
@@ -175,6 +177,12 @@ internal fun buildChapterPresentation(
     }
     val hasFiller = chapters.any { it.chapter.kind == ChapterKind.FILLER }
     val hasPreviews = chapters.any { it.chapter.previewUrl != null || it.chapter.summary != null }
+    val previewSlotAspectRatio = chapters.map(EntryChapterList.Item::chapter)
+        .filter { it.previewUrl != null }
+        .groupingBy(EntryChapter::previewAspectRatio)
+        .eachCount()
+        .maxByOrNull { it.value }
+        ?.key
     val filteredChapters = scanlatorFilteredChapters.applyFilters(entry, reading, downloadedOnly)
     val itemByChapterId = filteredChapters.associateBy { it.chapter.id }
     val result = childListFeature.displayList(
@@ -200,6 +208,7 @@ internal fun buildChapterPresentation(
             progress = progress,
             hasFiller = hasFiller,
             hasPreviews = hasPreviews,
+            previewSlotAspectRatio = previewSlotAspectRatio,
             versionRows = emptyMap(),
             rawIndexByChapterId = chapters.indexByChapterId(),
             processedIndexByChapterId = emptyMap(),
@@ -327,6 +336,7 @@ internal fun buildChapterPresentation(
         progress = progress,
         hasFiller = hasFiller,
         hasPreviews = hasPreviews,
+        previewSlotAspectRatio = previewSlotAspectRatio,
         versionRows = versionRows,
         rawIndexByChapterId = chapters.indexByChapterId(),
         processedIndexByChapterId = processedChapters.indexByChapterId(),

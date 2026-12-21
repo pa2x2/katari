@@ -33,5 +33,6 @@ fun EntryChapterSheet(
         scanlator = item.chapter.scanlator?.takeIf { it.isNotBlank() },
         summary = item.chapter.summary,
         preview = entryChapterPreview(item),
+        previewAspectRatio = item.chapter.previewAspectRatio,
     )
 }

@@ -160,6 +160,7 @@ internal fun UnifiedUpdatesUiItem(
         ),
         onClickCover = { onClickCover(item) }.takeIf { !selectionMode },
         preview = chapterPreview(sourceId = update.sourceId, url = item.chapterPreviewUrl),
+        previewAspectRatio = item.chapterPreviewAspectRatio,
         subtitle = { tone ->
             if (!nested) update.entryType.InlineEntryTypeIndicator()
             ChapterMarks(

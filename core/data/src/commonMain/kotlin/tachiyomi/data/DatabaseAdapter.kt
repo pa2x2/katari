@@ -15,6 +15,11 @@ object DateColumnAdapter : ColumnAdapter<Date, Long> {
     override fun encode(value: Date): Long = value.time
 }
 
+object FloatColumnAdapter : ColumnAdapter<Float, Double> {
+    override fun decode(databaseValue: Double): Float = databaseValue.toFloat()
+    override fun encode(value: Float): Double = value.toDouble()
+}
+
 private const val LIST_OF_STRINGS_SEPARATOR = ", "
 object StringListColumnAdapter : ColumnAdapter<List<String>, String> {
     override fun decode(databaseValue: String) = if (databaseValue.isEmpty()) {
@@ -74,6 +79,7 @@ fun createDatabase(driver: SqlDriver): Database = Database(
     chaptersAdapter = Chapters.Adapter(
         memoAdapter = MemoColumnAdapter,
         scanlatorsAdapter = JsonStringListColumnAdapter,
+        preview_aspect_ratioAdapter = FloatColumnAdapter,
     ),
     chapters_renamedAdapter = Chapters_renamed.Adapter(scanlatorsAdapter = JsonStringListColumnAdapter),
     historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),

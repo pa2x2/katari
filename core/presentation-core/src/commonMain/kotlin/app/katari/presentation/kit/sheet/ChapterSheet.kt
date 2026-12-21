@@ -1,28 +1,38 @@
 package app.katari.presentation.kit.sheet
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.min
 import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.list.ChapterDetails
 import app.katari.presentation.kit.list.ChapterPreview
+import app.katari.presentation.kit.list.UNKNOWN_STILL_ASPECT_RATIO
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.window.currentWindowLayout
+import kotlin.math.max
 
 /**
  * What a source says about one chapter or episode, opened from its row's still or info button: the [preview], its
  * [title] and details line as in the row, the whole [summary], and [action], such as Play, at the bottom. The still
- * goes across the top, or beside the text in a sheet wide enough for two columns.
+ * goes across the top, or beside the text in a sheet wide enough for two columns or in a short window, where under the
+ * still the text would be pushed out of the sheet.
+ *
+ * The still shows whole, in its own shape, [previewAspectRatio]: as wide as its column, or a taller one centred at a
+ * square's height, and never past half the window's height. A still of unknown shape fills a 16:9 frame.
  *
  * @param preview draws the still with the modifier it is given, which sizes and clips it.
  */
@@ -38,6 +48,7 @@ fun ChapterSheet(
     scanlator: String? = null,
     summary: String? = null,
     preview: (@Composable (Modifier) -> Unit)? = null,
+    previewAspectRatio: Float? = null,
 ) {
     val spacing = KatariTheme.spacing
     Sheet(onDismissRequest = onDismissRequest, modifier = modifier) {
@@ -54,12 +65,14 @@ fun ChapterSheet(
             ) {
                 when {
                     preview == null -> text(Modifier)
-                    LocalSheetColumns.current > 1 -> Row(horizontalArrangement = Arrangement.spacedBy(spacing.l)) {
-                        ChapterPreview(preview = preview, onClick = null, modifier = Modifier.weight(1f))
+                    LocalSheetColumns.current > 1 || currentWindowLayout().isShort -> Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.l),
+                    ) {
+                        SheetStill(preview, previewAspectRatio, Modifier.weight(1f))
                         text(Modifier.weight(1f))
                     }
                     else -> {
-                        ChapterPreview(preview = preview, onClick = null, modifier = Modifier.fillMaxWidth())
+                        SheetStill(preview, previewAspectRatio, Modifier.fillMaxWidth())
                         text(Modifier)
                     }
                 }
@@ -68,6 +81,28 @@ fun ChapterSheet(
         }
     }
 }
+
+@Composable
+private fun SheetStill(
+    preview: @Composable (Modifier) -> Unit,
+    aspectRatio: Float?,
+    modifier: Modifier,
+) {
+    val frame = aspectRatio ?: UNKNOWN_STILL_ASPECT_RATIO
+    val windowHeight = currentWindowLayout().size.height
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        ChapterPreview(
+            preview = preview,
+            onClick = null,
+            modifier = Modifier.height(min(maxWidth / max(frame, 1f), windowHeight * STILL_MAX_WINDOW_SHARE)),
+            aspectRatio = aspectRatio,
+            frameAspectRatio = frame,
+        )
+    }
+}
+
+/** How much of the window's height the still may take, so a tall still leaves room in the sheet for its text. */
+private const val STILL_MAX_WINDOW_SHARE = 0.5f
 
 /** The chapter's title, ending with the sheet's close button, over its details line and summary. */
 @Composable

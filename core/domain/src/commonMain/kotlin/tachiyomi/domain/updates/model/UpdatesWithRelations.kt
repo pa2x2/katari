@@ -17,6 +17,8 @@ data class UpdatesWithRelations(
     val chapterUrl: String,
     /** The chapter's still from its source, such as an episode's frame; null when the source gave none. */
     val chapterPreviewUrl: String?,
+    /** The still's width divided by its height; null when its source didn't say. */
+    val chapterPreviewAspectRatio: Float?,
     val read: Boolean,
     val bookmark: Boolean,
     val started: Boolean,

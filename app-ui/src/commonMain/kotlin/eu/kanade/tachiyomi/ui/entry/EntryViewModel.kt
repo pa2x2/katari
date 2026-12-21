@@ -959,6 +959,9 @@ class EntryViewModel(
             val hasChapterPreviews: Boolean
                 get() = chapterPresentation.hasPreviews
 
+            val chapterPreviewSlotAspectRatio: Float?
+                get() = chapterPresentation.previewSlotAspectRatio
+
             /** The chapter the continue action opens, if there is one. */
             val continueTargetChapter: EntryChapter?
                 get() = continueTargetChapterId?.let { id -> chapters.firstOrNull { it.chapter.id == id }?.chapter }

@@ -20,6 +20,8 @@ data class EntryChapter(
     val memo: JsonObject,
     val summary: String?,
     val previewUrl: String?,
+    /** The [previewUrl] still's width divided by its height, held between 1:2 and 2:1; null when its source didn't say. */
+    val previewAspectRatio: Float?,
     val kind: ChapterKind,
     /** Key of the entry's [EntryChapterGroup] this chapter belongs to; null when it belongs to none. */
     val groupKey: String?,
@@ -50,6 +52,7 @@ data class EntryChapter(
             memo = other.memo,
             summary = other.summary,
             previewUrl = other.previewUrl,
+            previewAspectRatio = other.previewAspectRatio,
             kind = other.kind,
             groupKey = other.groupKey,
             groupPosition = other.groupPosition,
@@ -74,6 +77,7 @@ data class EntryChapter(
             memo = JsonObject.EMPTY,
             summary = null,
             previewUrl = null,
+            previewAspectRatio = null,
             kind = ChapterKind.REGULAR,
             groupKey = null,
             groupPosition = null,
@@ -82,6 +86,16 @@ data class EntryChapter(
         )
     }
 }
+
+/**
+ * A still's shape as a source or a backup gives it, made one a chapter keeps: null when it isn't a shape at all, and
+ * held between 1:2 and 2:1, past which a row's still would be a sliver or a strip.
+ */
+fun chapterPreviewAspectRatio(ratio: Float?): Float? =
+    ratio?.takeIf { it.isFinite() && it > 0f }?.coerceIn(MIN_PREVIEW_ASPECT_RATIO, MAX_PREVIEW_ASPECT_RATIO)
+
+private const val MIN_PREVIEW_ASPECT_RATIO = 0.5f
+private const val MAX_PREVIEW_ASPECT_RATIO = 2f
 
 /** Scanlators joined into one name, the way sources credited several before they could list them. */
 fun List<String>.joinedScanlators(): String? = joinToString().ifEmpty { null }

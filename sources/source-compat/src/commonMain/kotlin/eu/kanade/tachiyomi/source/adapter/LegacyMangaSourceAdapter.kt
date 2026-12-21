@@ -464,6 +464,8 @@ private fun SChapter.toSEntryChapter(): SEntryChapter = SEntryChapter.create().a
     it.chapterNumber = chapter_number.toDouble()
     it.scanlators = scanlators
     it.previewUrl = thumbnail?.url
+    // 1:1 is also what a tachiyomix extension leaves when it doesn't know the shape, and none sends it on purpose
+    it.previewAspectRatio = thumbnail?.aspectRatio?.takeIf { ratio -> ratio != 1.0 }?.toFloat()
     it.hasMusic = hasMusic
     it.memo = memo
 }
@@ -474,7 +476,7 @@ private fun SEntryChapter.toSChapter(): SChapter = SChapter.create().also {
     it.date_upload = dateUpload
     it.chapter_number = chapterNumber.toFloat()
     it.scanlators = scanlators
-    it.thumbnail = previewUrl?.let { url -> SChapter.Thumbnail(url) }
+    it.thumbnail = previewUrl?.let { url -> SChapter.Thumbnail(url, previewAspectRatio?.toDouble() ?: 1.0) }
     it.hasMusic = hasMusic
     it.memo = memo
 }
