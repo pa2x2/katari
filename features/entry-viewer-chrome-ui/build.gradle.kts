@@ -23,6 +23,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
+                api(projects.features.entryViewerSettingsApi)
                 implementation(projects.core.domain)
                 implementation(projects.core.i18n)
                 implementation(projects.core.platform)

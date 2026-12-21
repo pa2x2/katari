@@ -64,12 +64,13 @@ internal fun BookDocumentReaderTextPage(
 
 /**
  * The book reader's Controls tab: what turns its pages and the menu over selected text, each where [deviceControls]
- * says the platform has it.
+ * says the platform has it. [sharedRows], the panel's own rows for the tab, end its group.
  */
 @Composable
 internal fun BookDocumentReaderControlsPage(
     bindings: BookDocumentReaderSettingBindings,
     deviceControls: ViewerDeviceControls,
+    sharedRows: RowGroupScope.() -> Unit,
 ) {
     val mode by bindings.readingMode.state.collectAsState()
     val turnsPages = mode.effectiveValue != BookDocumentReadingMode.SCROLL
@@ -84,6 +85,7 @@ internal fun BookDocumentReaderControlsPage(
                 )
             }
         }
+        sharedRows()
     }
 }
 

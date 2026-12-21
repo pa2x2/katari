@@ -1,3 +1,59 @@
--- The age a title is meant for, from its source (EntryContentRating's order: 0 Everyone to 3 Adults), kept when a
--- refresh sends none.
-ALTER TABLE entries ADD COLUMN content_rating INTEGER;
+DROP VIEW IF EXISTS updatesView;
+CREATE VIEW updatesView AS
+SELECT
+    entries.profile_id,
+    entries._id AS entryId,
+    entries.type AS entryType,
+    entries.title AS entryTitle,
+    coalesce(entries.download_title, entries.title) AS entryDownloadTitle,
+    chapters._id AS chapterId,
+    chapters.name AS chapterName,
+    chapters.scanlator,
+    chapter_groups.title AS chapterGroupTitle,
+    chapters.url AS chapterUrl,
+    chapters.preview_url AS chapterPreviewUrl,
+    chapters.read,
+    chapters.bookmark,
+    CASE
+        WHEN chapters.read != 0 OR EXISTS (
+            SELECT 1
+            FROM entry_progress_state
+            -- The unary + keeps the lookup on the chapter's index: by (entry_id, locator_kind), the totals index would
+            -- walk every progress row of the title for each update
+            WHERE +entry_progress_state.entry_id = chapters.entry_id
+            AND entry_progress_state.chapter_id = chapters._id
+            AND (
+                entry_progress_state.completed != 0
+                OR coalesce(entry_progress_state.position, 0) > 0
+                OR coalesce(entry_progress_state.progression, 0) > 0
+                OR coalesce(entry_progress_state.total_progression, 0) > 0
+            )
+        ) THEN 1
+        ELSE 0
+    END AS started,
+    coalesce((
+        SELECT max(entry_progress_state.position)
+        FROM entry_progress_state
+        WHERE +entry_progress_state.entry_id = chapters.entry_id
+        AND entry_progress_state.chapter_id = chapters._id
+        AND entry_progress_state.locator_kind = 'page'
+        AND entry_progress_state.completed = 0
+    ), 0) AS progressPosition,
+    entries.source,
+    entries.favorite,
+    entries.thumbnail_url AS thumbnailUrl,
+    entries.cover_last_modified AS coverLastModified,
+    chapters.date_upload AS dateUpload,
+    chapters.date_fetch AS datefetch,
+    excluded_scanlators.scanlator AS excludedScanlator
+FROM entries JOIN chapters
+ON entries._id = chapters.entry_id
+LEFT JOIN chapter_groups
+ON chapter_groups.entry_id = chapters.entry_id
+AND chapter_groups.group_key = chapters.group_key
+LEFT JOIN excluded_scanlators
+ON entries._id = excluded_scanlators.entry_id
+AND chapters.scanlator = excluded_scanlators.scanlator
+WHERE favorite = 1
+AND date_fetch > date_added
+ORDER BY date_fetch DESC;

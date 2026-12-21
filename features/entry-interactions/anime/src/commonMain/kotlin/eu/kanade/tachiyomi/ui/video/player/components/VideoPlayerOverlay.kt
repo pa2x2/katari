@@ -14,7 +14,6 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,9 +40,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
-import app.katari.entry.interactions.source.EntryChildWebViewAction
-import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.player.tools.PlayerTool
 import app.katari.entry.viewer.chrome.ui.pointer.LocalMediaControlHover
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolDragPreview
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingPanel
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingScrim
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.presentation.kit.navigation.ViewerPanelArea
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.progress.LoadingIndicator
@@ -62,7 +65,6 @@ import eu.kanade.tachiyomi.ui.video.player.posture.currentVideoPlayerPosture
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
-import tachiyomi.domain.entry.model.PictureFraming
 
 private const val OVERLAY_BARS_SLIDE_MILLIS = 190
 private val overlayBarsSlideAnimationSpec = tween<IntOffset>(OVERLAY_BARS_SLIDE_MILLIS)
@@ -96,9 +98,6 @@ internal fun VideoPlayerOverlay(
     /** The episode being opened over this one; Previous, Next and the episode list wait until it plays or fails. */
     openingEpisodeId: Long?,
     seekStepSeconds: Int,
-    playbackSpeedLabel: String,
-    picture: PictureFraming,
-    showSubtitles: Boolean,
     seekFeedbackState: VideoPlayerSeekFeedbackState?,
     seekPreviewState: VideoPlayerSeekPreviewState?,
     seekPreviewPicture: (@Composable (Modifier) -> Unit)?,
@@ -108,24 +107,13 @@ internal fun VideoPlayerOverlay(
     onSeekFeedbackDismissed: () -> Unit,
     onSideGestureFeedbackDismissed: () -> Unit,
     onBack: () -> Unit,
-    showPictureInPictureButton: Boolean,
-    onEnterPictureInPicture: () -> Unit,
-    /** Locks or unlocks the controls; null where they can't be locked. */
-    onToggleLock: (() -> Unit)?,
-    onOpenSettings: () -> Unit,
-    onOpenSpeed: () -> Unit,
-    onOpenSubtitles: () -> Unit,
-    onRotate: (() -> Unit)?,
-    onTogglePicture: () -> Unit,
-    childWebView: EntryChildWebViewResolution.Available?,
-    childWebViewActions: List<EntryChildWebViewAction>,
-    onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
-    onOpenEpisodes: () -> Unit,
+    /** Unlocks the controls; null where they can't be locked. */
+    onUnlock: (() -> Unit)?,
+    /** The player's tools, which its bars and menu place, and arranging them, which keeps the controls up. */
+    tools: ViewerToolsState<PlayerTool>,
+    toolItems: List<ViewerToolItem<PlayerTool>>,
     /** The volume button and slider, where the controls set the volume. */
     volume: (@Composable () -> Unit)?,
-    /** Whether the window is in full screen, where it has one, for the full-screen button. */
-    fullScreen: Boolean?,
-    onToggleFullScreen: () -> Unit,
     onDismissEpisodes: () -> Unit,
     onEpisodeSelected: (EntryChapter) -> Unit,
     onMemberToggled: (Long) -> Unit,
@@ -167,15 +155,17 @@ internal fun VideoPlayerOverlay(
     timelineHoverMs: Long?,
     modifier: Modifier = Modifier,
 ) {
-    val chromeVisible = visible && !hideChromeForSeekFeedback && !locked
+    val arranging = tools.arranging
+    val chromeVisible = (arranging || (visible && !hideChromeForSeekFeedback)) && !locked
     // The end screen keeps the top bar for leaving or opening settings; its own Play replaces the transport controls.
     val topBarVisible = chromeVisible || (endScreenVisible && !locked)
-    val transportVisible = chromeVisible && !endScreenVisible
+    val transportVisible = chromeVisible && (arranging || !endScreenVisible)
     val lockedChromeVisible = visible && !hideChromeForSeekFeedback && locked
     // A marker's first seconds, or its countdown, show the button by itself; after that it comes and goes with the
     // controls, Unlock included, as the lock guards against stray touches, not against skipping. It gives way while
     // the bar previews a frame, which floats where the button sits.
     val skipVisible = skipOffer != null &&
+        !arranging &&
         !endScreenVisible &&
         !hideChromeForSeekFeedback &&
         !isScrubbing &&
@@ -194,11 +184,14 @@ internal fun VideoPlayerOverlay(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
+        // Under the bars and the arranging panel, over the picture, so arranging leaves the video's gestures alone
+        ViewerToolsArrangingScrim(tools, modifier = Modifier.zIndex(1f))
         Box(modifier = controlsArea.zIndex(1f)) {
             VideoPlayerControls(
                 posture = posture,
                 topBarVisible = topBarVisible,
                 transportVisible = transportVisible,
+                centreVisible = transportVisible && !arranging,
                 lockedChromeVisible = lockedChromeVisible,
                 skipVisible = skipVisible,
                 skipOffer = skipOffer,
@@ -212,13 +205,8 @@ internal fun VideoPlayerOverlay(
                         videoTitle = videoTitle,
                         episodeName = episodeName,
                         onBack = onBack,
-                        showPictureInPictureButton = showPictureInPictureButton,
-                        onEnterPictureInPicture = onEnterPictureInPicture,
-                        onToggleLock = onToggleLock,
-                        onOpenSettings = onOpenSettings,
-                        childWebView = childWebView,
-                        childWebViewActions = childWebViewActions,
-                        onChildWebViewAction = onChildWebViewAction,
+                        tools = tools,
+                        toolItems = toolItems,
                     )
                 },
                 bottomPanel = { onPanelPlaced ->
@@ -271,6 +259,7 @@ internal fun VideoPlayerOverlay(
                         tools = { transport ->
                             VideoPlayerTimelineToolbar(
                                 transport = transport,
+                                volume = volume,
                                 chapter = partAt(displayedPositionMs)?.let { playing ->
                                     { slot ->
                                         VideoPlayerChapterLabel(
@@ -280,17 +269,8 @@ internal fun VideoPlayerOverlay(
                                         )
                                     }
                                 },
-                                playbackSpeedLabel = playbackSpeedLabel,
-                                picture = picture,
-                                showSubtitles = showSubtitles,
-                                onOpenSpeed = onOpenSpeed,
-                                onOpenSubtitles = onOpenSubtitles,
-                                onRotate = onRotate,
-                                onTogglePicture = onTogglePicture,
-                                onOpenEpisodes = onOpenEpisodes,
-                                volume = volume,
-                                fullScreen = fullScreen,
-                                onToggleFullScreen = onToggleFullScreen,
+                                tools = tools,
+                                toolItems = toolItems,
                             )
                         },
                         onPanelPlaced = onPanelPlaced,
@@ -306,13 +286,22 @@ internal fun VideoPlayerOverlay(
                         onSeekForward = onSeekForward,
                     )
                 },
+                arrangingPanel = {
+                    ViewerToolsArrangingPanel(
+                        tools,
+                        toolItems,
+                        Modifier
+                            .align(Alignment.Center)
+                            .padding(KatariTheme.spacing.m),
+                    )
+                },
                 locked = {
                     // Only controls that can be locked are ever locked.
-                    onToggleLock?.let { unlock ->
+                    onUnlock?.let { unlock ->
                         VideoPlayerLockedOverlay(
                             onUnlock = unlock,
-                            showPictureInPictureButton = showPictureInPictureButton,
-                            childWebView = childWebView,
+                            tools = tools,
+                            toolItems = toolItems,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -363,6 +352,8 @@ internal fun VideoPlayerOverlay(
                 modifier = controlsArea.zIndex(3f),
             )
         }
+
+        ViewerToolDragPreview(tools, modifier = Modifier.zIndex(4f))
     }
 }
 
@@ -375,6 +366,7 @@ private fun BoxScope.VideoPlayerControls(
     posture: VideoPlayerPosture,
     topBarVisible: Boolean,
     transportVisible: Boolean,
+    centreVisible: Boolean,
     lockedChromeVisible: Boolean,
     skipVisible: Boolean,
     skipOffer: VideoPlayerSkipOffer?,
@@ -387,6 +379,8 @@ private fun BoxScope.VideoPlayerControls(
     /** The bottom panel, given where to report where it is. */
     bottomPanel: @Composable (onPanelPlaced: (LayoutCoordinates) -> Unit) -> Unit,
     centre: @Composable () -> Unit,
+    /** The arranging panel, between the bars while the tools are arranged. */
+    arrangingPanel: @Composable BoxScope.() -> Unit,
     locked: @Composable () -> Unit,
 ) {
     val controlHover = remember { MutableInteractionSource() }
@@ -448,14 +442,15 @@ private fun BoxScope.VideoPlayerControls(
             }
 
             // Half-open on a table the centre buttons sit between the bars rather than over the picture
-            if (posture is VideoPlayerPosture.Tabletop) {
-                VideoPlayerCentreButtons(
-                    visible = transportVisible,
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    centre = centre,
-                )
-            } else {
-                Spacer(modifier = Modifier.weight(1f))
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                if (posture is VideoPlayerPosture.Tabletop) {
+                    VideoPlayerCentreButtons(
+                        visible = centreVisible,
+                        modifier = Modifier.fillMaxSize(),
+                        centre = centre,
+                    )
+                }
+                arrangingPanel()
             }
 
             AnimatedVisibility(
@@ -513,7 +508,7 @@ private fun BoxScope.VideoPlayerControls(
 
         if (posture !is VideoPlayerPosture.Tabletop) {
             VideoPlayerCentreButtons(
-                visible = transportVisible,
+                visible = centreVisible,
                 modifier = when (posture) {
                     is VideoPlayerPosture.Book -> Modifier.align(Alignment.CenterStart).width(posture.startHalfWidth)
                     else -> Modifier.align(Alignment.Center)

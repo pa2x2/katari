@@ -2163,6 +2163,14 @@
     <string name="pref_startup_screen">Application startup screen</string>
     <string name="home_navigation_overflow">Overflow</string>
     <string name="home_navigation_drop_here">Drop items here</string>
+    <string name="viewer_tools_arrange">Arrange tools</string>
+    <string name="viewer_tools_top_bar">Top bar</string>
+    <string name="viewer_tools_bottom_row">Bottom row</string>
+    <string name="viewer_tools_in_menu">In the menu</string>
+    <string name="viewer_tools_not_shown">Not shown</string>
+    <string name="viewer_tools_show_names">Show tool names</string>
+    <string name="viewer_tools_settings_stays">Settings stays in a bar, so you can always reach it.</string>
+    <string name="viewer_tools_past_row">Dimmed tools don't fit this screen's row, so they show in the menu.</string>
     <string name="home_navigation_startup_tab">Startup tab</string>
     <string name="home_navigation_discard_title">Discard navigation changes?</string>
     <string name="home_navigation_discard_message">Your saved navigation will stay unchanged.</string>
@@ -3935,6 +3943,7 @@
     <string name="sync_setting_translator_target">Translator target language</string>
     <string name="color_filter_color">Color filter color</string>
     <string name="sync_setting_saved_colors">Saved colours</string>
+    <string name="sync_setting_viewer_tools">%1$s tools</string>
     <string name="sync_device_syncs_too">%1$s syncs it too</string>
     <string name="sync_device_syncs">%1$s syncs it</string>
     <string name="sync_device_keeps_own">%1$s keeps its own</string>

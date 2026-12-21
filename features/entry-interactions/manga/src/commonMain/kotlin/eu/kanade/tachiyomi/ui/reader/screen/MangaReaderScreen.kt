@@ -28,6 +28,7 @@ import app.katari.entry.interactions.reader.eink.eInkRefreshRows
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntrySignInPage
@@ -36,17 +37,21 @@ import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.presentation.kit.dialog.ProgressDialog
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.reader.ReaderChapterNavigationSheet
 import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderPageActionsDialog
 import eu.kanade.presentation.reader.ReaderPageActionsMenu
 import eu.kanade.presentation.reader.appbars.ReaderAppBars
 import eu.kanade.presentation.reader.appbars.ReaderMenuBounds
+import eu.kanade.presentation.reader.appbars.mangaReaderToolItems
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.MangaReaderSettingsPanel
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
@@ -56,6 +61,7 @@ import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupLoadingScreen
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupState
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * Everything the reader draws over the pages: the startup screens, the page number, the colour and brightness
@@ -120,11 +126,14 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         )
     }
 
+    val toolLayout by viewModel.toolLayout.collectAsState()
+    val tools = rememberViewerToolsState(MangaReaderTool.catalogue, toolLayout, viewModel.toolLayout::set)
+
     Box(modifier = Modifier.fillMaxSize()) {
         PageNumber(controller, settings, state)
         ContentOverlay(settings, state)
         EInkRefreshHost(controller.eInkRefresh)
-        AppBars(controller, host, settings, state, effectiveReadingMode, menuBounds)
+        AppBars(controller, host, settings, state, effectiveReadingMode, tools, menuBounds)
         host.textLayer?.invoke(state.menuVisible, menuBounds)
         // Under the controls while they show, which cover where it sits
         val offer = state.progressOffer
@@ -147,6 +156,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
             title = state.manga?.displayTitle,
             onDismissRequest = viewModel::closeDialog,
             onOpenDefaultSettings = host.onOpenDefaultSettings,
+            onArrangeTools = tools::startArranging,
             onShowMenus = { controller.setMenuVisibility(true) },
             onHideMenus = { controller.setMenuVisibility(false) },
             screenModel = settingsScreenModel,
@@ -256,6 +266,7 @@ private fun AppBars(
     settings: MangaReaderSettingsBindings,
     state: ReaderViewModel.State,
     effectiveReadingMode: ReadingMode,
+    tools: ViewerToolsState<MangaReaderTool>,
     menuBounds: ReaderMenuBounds,
 ) {
     val viewModel = controller.viewModel
@@ -278,6 +289,36 @@ private fun AppBars(
     val verticalNavigatorOnLeft by settings.verticalNavigatorOnLeft.state.collectAsState()
     val verticalNavigatorHeight by settings.verticalNavigatorHeight.state.collectAsState()
 
+    val toolItems = mangaReaderToolItems(
+        bookmarked = state.bookmarked,
+        onToggleBookmarked = viewModel::toggleChapterBookmark,
+        readingMode = ReadingMode.fromPreference(viewModel.getMangaReadingMode(resolveDefault = false)),
+        onClickReadingMode = { viewModel.openSettingsDialog(ReaderSettingsSection.Reading) },
+        orientation = ReaderOrientation.fromPreference(viewModel.getMangaOrientation(resolveDefault = false)),
+        onClickOrientation = { viewModel.openSettingsDialog(ReaderSettingsSection.Screen) },
+        showOrientation = currentWindowLayout().honoursOrientationRequests,
+        cropEnabled = cropEnabled,
+        onClickCropBorder = controller::toggleCropBorders,
+        autoScrollAvailable = showAutoScrollToggle,
+        autoScrollActive = controller.isAutoScrollRunning,
+        onClickAutoScroll = controller::toggleAutoScroll,
+        musicOffered = music.offered,
+        musicOn = music.on,
+        onClickMusic = viewModel.chapterMusic::toggle,
+        onClickChapterNavigation = viewModel::openChapterNavigationDialog,
+        textTranslationActive = textState.active,
+        onClickTextTranslation = { controller.textInteraction.setActive(!textState.active) }
+            .takeIf { host.textLayer != null },
+        upscalingActive = upscalingPreset.effectiveValue.isNotEmpty(),
+        upscalingPage = upscalingPage,
+        onClickUpscaling = viewModel::openImageEnhancementSettings,
+        onClickSettings = { viewModel.openSettingsDialog() },
+        onShiftPages = viewer?.takeIf { state.showsTwoPages }?.let { it::shiftPages },
+        childWebView = controller.chapterWebView,
+        webViewActions = host.webViewActions,
+        onChildWebViewAction = host.onOpenWebView,
+    )
+
     val mangaTitle = state.manga?.displayTitle
     val chapter = state.currentChapter?.chapter
     ReaderAppBars(
@@ -292,12 +333,8 @@ private fun AppBars(
         ),
         navigateUp = host.onNavigateUp,
         onClickTopAppBar = host.onOpenEntry,
-        bookmarked = state.bookmarked,
-        onToggleBookmarked = viewModel::toggleChapterBookmark,
-        childWebView = controller.chapterWebView,
-        onChildWebViewAction = host.onOpenWebView,
-        webViewActions = host.webViewActions,
-        onShiftPages = viewer?.takeIf { state.showsTwoPages }?.let { it::shiftPages },
+        tools = tools,
+        toolItems = toolItems,
 
         chapterNavigatorType = when {
             !verticalNavigator && effectiveReadingMode == ReadingMode.RIGHT_TO_LEFT ->
@@ -318,27 +355,6 @@ private fun AppBars(
         returnPositionAvailable = viewModel.jumpHistory.returnTarget != null,
         onReturnToPreviousPosition = controller::returnToPreviousPosition,
         onDismissReturnPosition = viewModel.jumpHistory::dismiss,
-
-        readingMode = ReadingMode.fromPreference(viewModel.getMangaReadingMode(resolveDefault = false)),
-        onClickReadingMode = { viewModel.openSettingsDialog(ReaderSettingsSection.Reading) },
-        orientation = ReaderOrientation.fromPreference(viewModel.getMangaOrientation(resolveDefault = false)),
-        onClickOrientation = { viewModel.openSettingsDialog(ReaderSettingsSection.Screen) },
-        cropEnabled = cropEnabled,
-        onClickCropBorder = controller::toggleCropBorders,
-        showAutoScrollToggle = showAutoScrollToggle,
-        autoScrollActive = controller.isAutoScrollRunning,
-        onClickAutoScroll = controller::toggleAutoScroll,
-        musicOffered = music.offered,
-        musicOn = music.on,
-        onClickMusic = viewModel.chapterMusic::toggle,
-        onClickChapterNavigation = viewModel::openChapterNavigationDialog,
-        textTranslationActive = textState.active,
-        onClickTextTranslation = { controller.textInteraction.setActive(!textState.active) }
-            .takeIf { host.textLayer != null },
-        upscalingActive = upscalingPreset.effectiveValue.isNotEmpty(),
-        upscalingPage = upscalingPage,
-        onClickUpscaling = viewModel::openImageEnhancementSettings,
-        onClickSettings = { viewModel.openSettingsDialog() },
         menuBounds = menuBounds,
     )
 }

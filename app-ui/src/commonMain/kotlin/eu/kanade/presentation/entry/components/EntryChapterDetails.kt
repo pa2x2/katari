@@ -45,10 +45,12 @@ fun entryChapterKindLabel(item: EntryChapterList.Item): String? {
     }
 }
 
-/** Draws the chapter's still from its source, which may only serve it with its own headers; null without one. */
-fun entryChapterPreview(item: EntryChapterList.Item): (@Composable (Modifier) -> Unit)? {
-    val url = item.chapter.previewUrl ?: return null
-    val sourceId = item.entry.source
+fun entryChapterPreview(item: EntryChapterList.Item): (@Composable (Modifier) -> Unit)? =
+    chapterPreview(sourceId = item.entry.source, url = item.chapter.previewUrl)
+
+/** Draws a chapter's still from its source, which may only serve it with its own headers; null without one. */
+fun chapterPreview(sourceId: Long, url: String?): (@Composable (Modifier) -> Unit)? {
+    if (url == null) return null
     return { modifier ->
         AsyncImage(
             model = SourceImage(sourceId, url),

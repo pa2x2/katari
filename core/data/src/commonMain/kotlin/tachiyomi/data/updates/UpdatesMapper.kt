@@ -2,6 +2,7 @@ package tachiyomi.data.updates
 
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryCover
 import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.updates.model.UpdatesFeedRow
@@ -20,6 +21,7 @@ object UpdatesMapper {
         scanlators: List<String>,
         chapterGroupTitle: String?,
         chapterUrl: String,
+        chapterPreviewUrl: String?,
         read: Boolean,
         bookmark: Boolean,
         started: Long,
@@ -40,6 +42,7 @@ object UpdatesMapper {
         scanlator = scanlators.joinedScanlators(),
         chapterGroupTitle = chapterGroupTitle,
         chapterUrl = chapterUrl,
+        chapterPreviewUrl = chapterPreviewUrl,
         read = read,
         bookmark = bookmark,
         started = started != 0L,
@@ -67,6 +70,7 @@ object UpdatesMapper {
         scanlators: List<String>,
         chapterGroupTitle: String?,
         chapterUrl: String,
+        chapterPreviewUrl: String?,
         read: Boolean,
         bookmark: Boolean,
         started: Long,
@@ -78,16 +82,18 @@ object UpdatesMapper {
         dateUpload: Long,
         dateFetch: Long,
         categoryIds: String,
+        visibleChapterFlags: Long,
     ): UpdatesFeedRow = UpdatesFeedRow(
         update = mapUpdatesWithRelations(
             profileId, entryId, entryType, entryTitle, entryDownloadTitle, chapterId, chapterName, scanlators,
-            chapterGroupTitle, chapterUrl, read, bookmark, started, progressPosition, source, favorite, thumbnailUrl,
-            coverLastModified, dateUpload, dateFetch,
+            chapterGroupTitle, chapterUrl, chapterPreviewUrl, read, bookmark, started, progressPosition, source,
+            favorite, thumbnailUrl, coverLastModified, dateUpload, dateFetch,
         ),
         categoryIds = categoryIds
             .takeIf { it.isNotEmpty() }
             ?.split(',')
             ?.mapTo(mutableSetOf()) { it.toLong() }
             ?: setOf(Category.UNCATEGORIZED_ID),
+        showsChapterPreviews = Entry.showsChapterPreviews(visibleChapterFlags),
     )
 }

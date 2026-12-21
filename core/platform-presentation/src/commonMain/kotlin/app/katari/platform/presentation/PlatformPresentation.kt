@@ -99,6 +99,7 @@ data class PlatformPresentation(
     val triStateChipHint: StringResource,
     /** Says how a destination is picked up in the navigation editor: pressed and held, or dragged. */
     val navigationEditorInstructions: StringResource,
+    val viewerToolsArrangingInstructions: StringResource,
     /** Takes the destination's name. */
     val navigationDestinationMoveHint: StringResource,
     val autoScrollSummary: StringResource,

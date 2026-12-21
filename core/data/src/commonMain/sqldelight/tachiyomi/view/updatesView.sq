@@ -10,6 +10,7 @@ SELECT
     chapters.scanlators,
     chapter_groups.title AS chapterGroupTitle,
     chapters.url AS chapterUrl,
+    chapters.preview_url AS chapterPreviewUrl,
     chapters.read,
     chapters.bookmark,
     CASE
@@ -64,7 +65,8 @@ LIMIT :limit;
 -- The categories of an entry merged with others are those of every member, as in the library. An entry in no
 -- category gets an empty list rather than NULL, which the generated code can't take. The entry's own categories and
 -- its members' are looked up apart: matched by either in one condition, every category link of the profile is read
--- for each update.
+-- for each update. An update shows under the series its entry is merged into, so the chapter flags that decide how its
+-- row looks are that series'.
 getFeedUpdates:
 SELECT U.*, coalesce((
     SELECT group_concat(DISTINCT category_id)
@@ -85,7 +87,18 @@ SELECT U.*, coalesce((
         WHERE OWNER.profile_id = U.profile_id
         AND OWNER.entry_id = U.entryId
     )
-), '') AS categoryIds
+), '') AS categoryIds, coalesce((
+    SELECT TARGET.chapter_flags
+    FROM merged_entries MEMBER
+    JOIN entries TARGET
+    ON TARGET._id = MEMBER.target_entry_id
+    WHERE MEMBER.profile_id = U.profile_id
+    AND MEMBER.entry_id = U.entryId
+), (
+    SELECT chapter_flags
+    FROM entries
+    WHERE _id = U.entryId
+)) AS visibleChapterFlags
 FROM updatesView U
 WHERE U.profile_id = :profileId
 AND U.dateUpload > :after

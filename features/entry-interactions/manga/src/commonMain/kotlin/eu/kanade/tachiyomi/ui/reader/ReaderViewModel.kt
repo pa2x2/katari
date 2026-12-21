@@ -47,6 +47,7 @@ import app.katari.entry.interactions.reader.preparation.ReaderChapterPreparation
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
@@ -58,6 +59,7 @@ import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.ViewerSettingSource
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
+import app.katari.entry.viewer.settings.tools.ViewerToolLayout
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
@@ -130,6 +132,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import logcat.LogPriority
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.storage.StorageFileNames
 import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.lang.launchIO
@@ -230,6 +233,8 @@ internal class ReaderViewModel(
         }
 
     val jumpHistory = MangaReaderJumpHistory()
+
+    val toolLayout: Preference<ViewerToolLayout<MangaReaderTool>> get() = mangaReaderSettings.toolLayout
 
     val sourcesInitialized: StateFlow<Boolean> = sourceManager.isInitialized
 

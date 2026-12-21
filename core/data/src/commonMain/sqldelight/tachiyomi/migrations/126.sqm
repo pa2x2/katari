@@ -1,0 +1,136 @@
+-- A chapter credits a list of scanlators, kept as a JSON array. A stored name becomes the list's one element, so a joint
+-- credit like "A, B" stays one name until its source lists the scanlators. The views and the rename trigger read the
+-- column, so they are dropped for the change and made again.
+DROP VIEW IF EXISTS updatesView;
+DROP VIEW IF EXISTS libraryView;
+DROP TRIGGER IF EXISTS chapters_renamed_record;
+
+ALTER TABLE chapters ADD COLUMN scanlators TEXT NOT NULL DEFAULT '[]';
+UPDATE chapters SET scanlators = json_array(scanlator) WHERE trim(scanlator) != '';
+ALTER TABLE chapters DROP COLUMN scanlator;
+
+ALTER TABLE chapters_renamed ADD COLUMN scanlators TEXT NOT NULL DEFAULT '[]';
+UPDATE chapters_renamed SET scanlators = json_array(scanlator) WHERE trim(scanlator) != '';
+ALTER TABLE chapters_renamed DROP COLUMN scanlator;
+
+CREATE INDEX excluded_scanlators_entry_scanlator_index ON excluded_scanlators(entry_id, scanlator);
+
+CREATE TRIGGER chapters_renamed_record
+AFTER UPDATE OF name, scanlators, url ON chapters
+FOR EACH ROW
+WHEN old.name IS NOT new.name OR old.scanlators IS NOT new.scanlators OR old.url IS NOT new.url
+BEGIN
+    INSERT INTO chapters_renamed(chapter_id, name, scanlators, url)
+    VALUES (old._id, old.name, old.scanlators, old.url);
+END;
+
+-- The chapters an entry's excluded scanlators hide: those every credited scanlator of which is excluded. A chapter
+-- without scanlators is never hidden, and a joint one still shows while one of its scanlators is kept. Callers match
+-- both columns and the CROSS JOIN keeps the exclusions first, so a chapter of an entry without any is never read again
+-- and the filter costs about what a join on one scanlator did. A hidden chapter is listed once per exclusion.
+CREATE VIEW excludedChapters AS
+SELECT Excluding.entry_id AS entryId, C._id AS chapterId
+FROM excluded_scanlators Excluding
+CROSS JOIN chapters C
+WHERE C.entry_id = Excluding.entry_id
+AND json_array_length(C.scanlators) > 0
+AND NOT EXISTS (
+    -- The chapter is joined again because a correlated table can't be json_each's argument
+    SELECT 1
+    FROM chapters Credited
+    JOIN json_each(Credited.scanlators) S
+    WHERE Credited._id = C._id
+    AND S.value NOT IN (SELECT ES.scanlator FROM excluded_scanlators ES WHERE ES.entry_id = C.entry_id)
+);
+
+CREATE VIEW updatesView AS
+SELECT
+    entries.profile_id,
+    entries._id AS entryId,
+    entries.type AS entryType,
+    entries.title AS entryTitle,
+    coalesce(entries.download_title, entries.title) AS entryDownloadTitle,
+    chapters._id AS chapterId,
+    chapters.name AS chapterName,
+    chapters.scanlators,
+    chapter_groups.title AS chapterGroupTitle,
+    chapters.url AS chapterUrl,
+    chapters.preview_url AS chapterPreviewUrl,
+    chapters.read,
+    chapters.bookmark,
+    CASE
+        WHEN chapters.read != 0 OR EXISTS (
+            SELECT 1
+            FROM entry_progress_state
+            -- The unary + keeps the lookup on the chapter's index: by (entry_id, locator_kind), the totals index would
+            -- walk every progress row of the title for each update
+            WHERE +entry_progress_state.entry_id = chapters.entry_id
+            AND entry_progress_state.chapter_id = chapters._id
+            AND (
+                entry_progress_state.completed != 0
+                OR coalesce(entry_progress_state.position, 0) > 0
+                OR coalesce(entry_progress_state.progression, 0) > 0
+                OR coalesce(entry_progress_state.total_progression, 0) > 0
+            )
+        ) THEN 1
+        ELSE 0
+    END AS started,
+    coalesce((
+        SELECT max(entry_progress_state.position)
+        FROM entry_progress_state
+        WHERE +entry_progress_state.entry_id = chapters.entry_id
+        AND entry_progress_state.chapter_id = chapters._id
+        AND entry_progress_state.locator_kind = 'page'
+        AND entry_progress_state.completed = 0
+    ), 0) AS progressPosition,
+    entries.source,
+    entries.favorite,
+    entries.thumbnail_url AS thumbnailUrl,
+    entries.cover_last_modified AS coverLastModified,
+    chapters.date_upload AS dateUpload,
+    chapters.date_fetch AS datefetch
+FROM entries JOIN chapters
+ON entries._id = chapters.entry_id
+LEFT JOIN chapter_groups
+ON chapter_groups.entry_id = chapters.entry_id
+AND chapter_groups.group_key = chapters.group_key
+WHERE favorite = 1
+AND date_fetch > date_added
+AND NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
+ORDER BY date_fetch DESC;
+
+CREATE VIEW libraryView AS
+SELECT
+    ENT.*,
+    coalesce(C.total, 0) AS totalCount,
+    coalesce(C.readCount, 0) AS readCount,
+    coalesce(C.latestUpload, 0) AS latestUpload,
+    coalesce(C.fetchedAt, 0) AS chapterFetchedAt,
+    coalesce(C.lastRead, 0) AS lastRead,
+    coalesce(C.bookmarkCount, 0) AS bookmarkCount,
+    coalesce(EC.categories, '0') AS categories
+FROM entries ENT
+LEFT JOIN (
+    SELECT
+        chapters.entry_id,
+        count(*) AS total,
+        sum(read) AS readCount,
+        coalesce(max(chapters.date_upload), 0) AS latestUpload,
+        coalesce(max(history.last_read), 0) AS lastRead,
+        coalesce(max(chapters.date_fetch), 0) AS fetchedAt,
+        sum(chapters.bookmark) AS bookmarkCount
+    FROM chapters
+    LEFT JOIN history
+    ON chapters._id = history.chapter_id
+    WHERE NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
+    GROUP BY chapters.entry_id
+) AS C
+ON ENT._id = C.entry_id
+LEFT JOIN (
+    SELECT profile_id, entry_id, group_concat(category_id) AS categories
+    FROM entries_categories
+    GROUP BY profile_id, entry_id
+) AS EC
+ON EC.profile_id = ENT.profile_id
+AND EC.entry_id = ENT._id
+WHERE ENT.favorite = 1;

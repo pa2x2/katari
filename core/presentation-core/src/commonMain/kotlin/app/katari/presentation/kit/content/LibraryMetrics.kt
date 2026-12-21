@@ -18,6 +18,12 @@ object LibraryMetrics {
     /** A row's cover slot in a list that mixes landscape and book covers, as tall as [rowCover]. */
     val rowWideCoverSlot: DpSize = DpSize(72.dp, 56.dp)
 
+    /**
+     * A chapter's 16:9 still where it leads a row, such as on an entry's chapter list, or in place of the cover on an
+     * update that has one.
+     */
+    val rowStill: DpSize = DpSize(112.dp, 63.dp)
+
     /** Preferred width of a list row in the horizontally scrolling shelf of pinned entries. */
     val pinnedShelfRowWidth: Dp = 280.dp
 

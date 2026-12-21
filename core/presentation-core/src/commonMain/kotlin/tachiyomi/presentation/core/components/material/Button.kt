@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.presentation.core.util.animateElevation
 import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
@@ -104,7 +105,8 @@ internal fun Button(
 
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        // A right-click does what a long press does, as on an icon button
+        modifier = modifier.then(if (onLongClick != null) Modifier.secondaryClick(enabled, onLongClick) else Modifier),
         onLongClick = onLongClick,
         shape = shape,
         color = containerColor,

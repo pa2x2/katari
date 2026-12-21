@@ -39,12 +39,17 @@ import kotlin.math.cos
 
 /** [icon] with its separate shapes, such as a sparkle's stars, shrinking and growing in turn while it shows. */
 @Composable
-internal fun TwinklingIcon(icon: ImageVector, contentDescription: String?, tone: ContentTone) {
+internal fun TwinklingIcon(
+    icon: ImageVector,
+    contentDescription: String?,
+    tone: ContentTone,
+    modifier: Modifier = Modifier,
+) {
     val color = tone.color(fallback = LocalContentColor.current)
     val shapes = remember(icon) { icon.shapes() }
     val twinkle = rememberTwinkle()
     Box(
-        Modifier
+        modifier
             .size(KatariTheme.sizes.icon)
             .then(
                 if (contentDescription != null) {
