@@ -1,0 +1,49 @@
+.agents/skills/ui-kit/components.md
+  s_067a229450d1ef::t_612e2b2307c451 86,189
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryChapterDetails.kt
+  s_067a229450d1ef::t_ff438d1ab6430b 48-53
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesBaseUiItem.kt
+  s_067a229450d1ef::t_7756b107ab125f 7,16,18,31-33,46,55-85,88-89
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesUiItem.kt
+  s_067a229450d1ef::t_c907d473d37225 25,162
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/updates/UpdatesViewModel.kt
+  s_067a229450d1ef::t_92280073719857 377,396,412,790-791
+core/data/src/commonMain/kotlin/tachiyomi/data/updates/UpdatesMapper.kt
+  s_067a229450d1ef::t_c7e040c3d782dc 5,23,45,73,86,90-91,98
+core/data/src/commonMain/sqldelight/tachiyomi/migrations/122.sqm
+  s_067a229450d1ef::t_11471183c150ce 1-59
+core/data/src/commonMain/sqldelight/tachiyomi/view/updatesView.sq
+  s_067a229450d1ef::t_3eb22932c75b5e 13,72-73,94-105
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/model/Entry.kt
+  s_067a229450d1ef::t_5481f37e7e9383 87,138-139
+core/domain/src/commonMain/kotlin/tachiyomi/domain/updates/model/UpdatesFeed.kt
+  s_067a229450d1ef::t_bc345602540c30 13-17,21
+core/domain/src/commonMain/kotlin/tachiyomi/domain/updates/model/UpdatesWithRelations.kt
+  s_067a229450d1ef::t_030802f519b69f 18-19
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/LibraryMetrics.kt
+  s_067a229450d1ef::t_f555416cf768be 21-26
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ChapterPreview.kt
+  s_067a229450d1ef::t_074c31fcdba562 1-72
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ChapterRow.kt
+  s_067a229450d1ef::t_5359e416c97895 34,39,109-151,153-187,190-195
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/CoverRow.kt
+  s_067a229450d1ef::t_8d9a47b976586c 21,27-29,31,39-41,52,58-86,89-103,112
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/SelectionFill.kt
+  s_067a229450d1ef::t_1ffbd9b5376485 6-9,11-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "36a5030273f22eed5441aade97e55ac7045f0942",
+  "prompts": {},
+  "sessions": {
+    "s_067a229450d1ef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e504d955-1d39-4b51-8ad1-328df5b4449b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
