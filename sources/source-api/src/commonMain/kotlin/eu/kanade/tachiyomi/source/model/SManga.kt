@@ -13,6 +13,17 @@ interface SManga : Serializable {
 
     var thumbnail_url: String?
 
+    /**
+     * URL of the manga's banner image, a wide image shown in headers or detailed views.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays `null`.
+     *
+     * @since tachiyomix 1.7
+     */
+    var banner: String?
+        get() = null
+        set(_) {}
+
     var artist: String?
 
     var author: String?
@@ -21,7 +32,22 @@ interface SManga : Serializable {
 
     var description: String?
 
+    @Deprecated("Provide SManga.genres instead")
     var genre: String?
+
+    /**
+     * Genres of the manga.
+     *
+     * Its getter keeps the JVM signature of the `getGenres()` helper extensions built against tachiyomix 1.6 call.
+     *
+     * @since tachiyomix 1.7
+     */
+    @Suppress("DEPRECATION")
+    var genres: List<String>
+        get() = genre.orEmpty().split(", ").map { it.trim() }.filterNot { it.isBlank() }.distinct()
+        set(value) {
+            genre = value.joinToString().ifEmpty { null }
+        }
 
     var update_strategy: UpdateStrategy
 
@@ -40,20 +66,16 @@ interface SManga : Serializable {
      */
     var memo: JsonObject
 
-    fun getGenres(): List<String>? {
-        if (genre.isNullOrBlank()) return null
-        return genre?.split(", ")?.map { it.trim() }?.filterNot { it.isBlank() }?.distinct()
-    }
-
     fun copy() = create().also {
         it.url = url
         it.title = title
         it.artist = artist
         it.author = author
         it.description = description
-        it.genre = genre
+        it.genres = genres
         it.status = status
         it.thumbnail_url = thumbnail_url
+        it.banner = banner
         it.update_strategy = update_strategy
         it.initialized = initialized
         it.memo = memo

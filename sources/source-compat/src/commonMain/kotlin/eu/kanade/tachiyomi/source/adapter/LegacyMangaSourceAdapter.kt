@@ -40,6 +40,8 @@ import eu.kanade.tachiyomi.source.toEntryUpdateStrategy
 import eu.kanade.tachiyomi.source.toLegacyPage
 import eu.kanade.tachiyomi.source.toLegacyUpdateStrategy
 import eu.kanade.tachiyomi.source.withLegacyFilterValues
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.Headers
@@ -106,6 +108,8 @@ open class LegacyMangaSourceAdapter(
         require(entry.type == EntryType.MANGA) {
             "Legacy manga source only supports manga entries"
         }
+        // Sources built on Keiyoushi's library reject a call that asks for nothing
+        if (!fetchDetails && !fetchChapters) return EntryRefresh(entry = entry, chapters = existingChapters)
         val manga = entry.toSManga()
         return runExtensionCode {
             val update = source.getMangaUpdate(
@@ -114,21 +118,26 @@ open class LegacyMangaSourceAdapter(
                 fetchDetails = fetchDetails,
                 fetchChapters = fetchChapters,
             )
-            val chapters = if (fetchChapters) {
-                update.chapters.map { chapter ->
-                    if (source is HttpSource) {
-                        @Suppress("DEPRECATION")
-                        source.prepareNewChapter(chapter, manga)
+            // Since tachiyomix 1.7 each part is a request the source makes only when it is read
+            coroutineScope {
+                val chapters = if (fetchChapters) {
+                    async {
+                        update.chapters().map { chapter ->
+                            if (source is HttpSource) {
+                                @Suppress("DEPRECATION")
+                                source.prepareNewChapter(chapter, manga)
+                            }
+                            chapter.toSEntryChapter()
+                        }
                     }
-                    chapter.toSEntryChapter()
+                } else {
+                    null
                 }
-            } else {
-                existingChapters
+                EntryRefresh(
+                    entry = if (fetchDetails) update.manga().toSEntry(fallback = entry) else entry,
+                    chapters = chapters?.await() ?: existingChapters,
+                )
             }
-            EntryRefresh(
-                entry = if (fetchDetails) update.manga.toSEntry(fallback = entry) else entry,
-                chapters = chapters,
-            )
         }
     }
 
@@ -409,9 +418,10 @@ private fun SManga.toSEntry(fallback: SEntry?): SEntry = SEntry.create().also {
     it.artist = artist
     it.author = author
     it.description = description
-    it.genre = getGenres()
+    it.genre = genres.ifEmpty { null }
     it.status = status
     it.thumbnailUrl = thumbnail_url
+    it.backgroundUrl = banner
     it.updateStrategy = update_strategy.toEntryUpdateStrategy()
     it.initialized = initialized
     it.memo = memo
@@ -432,9 +442,10 @@ private fun SEntry.toSManga(): SManga = SManga.create().also {
     it.artist = artist
     it.author = author
     it.description = description
-    it.genre = genre?.joinToString(", ")
+    it.genres = genre.orEmpty()
     it.status = status
     it.thumbnail_url = thumbnailUrl
+    it.banner = backgroundUrl
     it.update_strategy = updateStrategy?.toLegacyUpdateStrategy() ?: UpdateStrategy.ALWAYS_UPDATE
     it.initialized = initialized
     it.memo = memo
@@ -446,6 +457,7 @@ private fun SChapter.toSEntryChapter(): SEntryChapter = SEntryChapter.create().a
     it.dateUpload = date_upload
     it.chapterNumber = chapter_number.toDouble()
     it.scanlator = scanlator
+    it.previewUrl = thumbnail?.url
     it.memo = memo
 }
 
@@ -455,5 +467,6 @@ private fun SEntryChapter.toSChapter(): SChapter = SChapter.create().also {
     it.date_upload = dateUpload
     it.chapter_number = chapterNumber.toFloat()
     it.scanlator = scanlator
+    it.thumbnail = previewUrl?.let { url -> SChapter.Thumbnail(url) }
     it.memo = memo
 }

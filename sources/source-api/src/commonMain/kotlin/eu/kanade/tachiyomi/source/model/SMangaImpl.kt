@@ -13,6 +13,8 @@ class SMangaImpl : SManga {
 
     override var thumbnail_url: String? = null
 
+    override var banner: String? = null
+
     override var artist: String? = null
 
     override var author: String? = null
@@ -21,7 +23,14 @@ class SMangaImpl : SManga {
 
     override var description: String? = null
 
-    override var genre: String? = null
+    @Deprecated("Provide SManga.genres instead")
+    override var genre: String?
+        get() = genres.joinToString().ifEmpty { null }
+        set(value) {
+            genres = value.orEmpty().split(", ").map { it.trim() }.filterNot { it.isBlank() }.distinct()
+        }
+
+    override var genres: List<String> = emptyList()
 
     override var update_strategy: UpdateStrategy = UpdateStrategy.ALWAYS_UPDATE
 
