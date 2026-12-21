@@ -39,6 +39,7 @@ import eu.kanade.domain.source.model.FeedItemRef
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.feedRows
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.newRowCount
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveContent
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItem
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItemKey
@@ -234,11 +235,13 @@ internal fun EntryImmersiveFeedContent(
                     state = timelineState,
                     viewModel = timelineModel,
                     rowCount = pages.size,
+                    newRowCount = pages.newRowCount(timelineState.newItems),
                     viewportKey = pagerState,
                     viewport = {
                         FeedViewport(
                             canScrollBackward = pagerState.canScrollBackward,
                             totalItemsCount = pagerState.pageCount,
+                            firstVisibleRow = pagerState.currentPage,
                         )
                     },
                     onScrollToNewest = { coroutineScope.launch { pagerState.scrollToPage(0) } },

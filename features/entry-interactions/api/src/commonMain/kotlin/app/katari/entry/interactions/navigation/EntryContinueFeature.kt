@@ -4,7 +4,6 @@ import app.katari.core.platform.PlatformContext
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.EntryProgressState
 
 /** Feature-owned gate for finding and opening the next child of an Entry. */
 interface EntryContinueFeature {
@@ -16,27 +15,14 @@ interface EntryContinueFeature {
         return entries.associate { entry -> entry.id to nextTarget(entry) }
     }
 
+    /**
+     * Whether [nextTarget] would find a child for each of [entries] of an applicable type, by ID, without working out
+     * which: cheaper than [nextTargets] for many entries.
+     */
+    suspend fun canContinue(entries: List<Entry>): Map<Long, Boolean>
+
     /** Opens the next child of [entry]. Call it on the main thread, which [EntryOpenFeature.open] needs. */
     suspend fun continueEntry(context: PlatformContext, entry: Entry): EntryContinueResult
-}
-
-interface SeededEntryContinueBatchFeature {
-    suspend fun nextTargets(
-        entries: List<Entry>,
-        seed: EntryContinueBatchSeed,
-    ): Map<Long, EntryContinueTargetResult>
-}
-
-/** Progress a batch has already read: every progress state of each of [completeOwnerIds], and of no other entry. */
-data class EntryContinueBatchSeed(
-    val completeOwnerIds: Set<Long>,
-    val progressStates: List<EntryProgressState>,
-) {
-    init {
-        require(progressStates.all { it.entryId in completeOwnerIds }) {
-            "Seeded Continue progress must belong to complete owners"
-        }
-    }
 }
 
 sealed interface EntryContinueTargetResult {

@@ -59,10 +59,12 @@ class DefaultSourceManager(
                     val localSource = localSource()
                     val allSources = extensionSources + (localSource.id to localSource)
 
-                    sourcesMap.clear()
+                    // Replaced in place: a source asked for meanwhile is never missing, only old or new
                     sourcesMap.putAll(allSources)
+                    sourcesMap.keys.retainAll(allSources.keys)
 
                     _sources.value = allSources.values.toList()
+                    extensionManager.closeRetiredSources(allSources.values)
 
                     extensionSources.values.forEach { source ->
                         registerStubSource(source)

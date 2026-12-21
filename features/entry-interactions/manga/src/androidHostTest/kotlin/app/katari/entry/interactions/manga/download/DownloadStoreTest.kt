@@ -40,8 +40,8 @@ class DownloadStoreTest {
         val first = download(firstEntry, chapterId = 11L)
         val second = download(secondEntry, chapterId = 22L)
         store().addAll(listOf(second, first))
-        coEvery { entryRepository.getAllEntriesByProfile(10L) } returns listOf(firstEntry)
-        coEvery { entryRepository.getAllEntriesByProfile(20L) } returns listOf(secondEntry)
+        coEvery { entryRepository.getEntriesByIds(any(), 10L) } returns listOf(firstEntry)
+        coEvery { entryRepository.getEntriesByIds(any(), 20L) } returns listOf(secondEntry)
         coEvery { chapterRepository.getChapterById(11L) } returns first.chapter
         coEvery { chapterRepository.getChapterById(22L) } returns second.chapter
 
@@ -60,7 +60,7 @@ class DownloadStoreTest {
         backend.data["wrong-source"] =
             """{"mangaId":5,"chapterId":6,"order":1,"profileId":10,"sourceId":99}"""
         coEvery { entryRepository.getEntryById(entry.id) } returns entry
-        coEvery { entryRepository.getAllEntriesByProfile(entry.profileId) } returns listOf(entry)
+        coEvery { entryRepository.getEntriesByIds(any(), entry.profileId) } returns listOf(entry)
         coEvery { chapterRepository.getChapterById(chapter.id) } returns chapter
 
         val restored = store().restore()
@@ -74,7 +74,7 @@ class DownloadStoreTest {
         val entry = manga(id = 1L, profileId = 10L)
         val queued = download(entry, chapterId = 11L)
         store().addAll(listOf(queued))
-        coEvery { entryRepository.getAllEntriesByProfile(10L) } returns listOf(entry)
+        coEvery { entryRepository.getEntriesByIds(any(), 10L) } returns listOf(entry)
         coEvery { chapterRepository.getChapterById(11L) } returns queued.chapter
         sourcesInitialized.value = false
 

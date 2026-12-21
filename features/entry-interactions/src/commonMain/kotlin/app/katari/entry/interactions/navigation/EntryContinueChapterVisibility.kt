@@ -23,7 +23,7 @@ internal class EntryContinueChapterVisibility(
      * chapters. [owners] are the entries the chapters belong to.
      */
     fun shown(listOwner: Entry, owners: List<Entry>, input: EntryContinuePreparedInput): EntryContinuePreparedInput {
-        val filters = EntryChapterFilters(listOwner, libraryPreferences.downloadedOnly.get())
+        val filters = filters(listOwner)
         if (!filters.active) return input
         val downloadedIds = if (filters.downloaded != TriState.DISABLED) {
             downloadedChapterIds(owners, input.chapters)
@@ -37,6 +37,11 @@ internal class EntryContinueChapterVisibility(
             progressStates = input.progressStates.filter { it.chapterId == null || it.chapterId in chapterIds },
         )
     }
+
+    /** Whether [listOwner]'s list shows every chapter, so [shown] leaves its input as it is. */
+    fun showsEveryChapter(listOwner: Entry): Boolean = !filters(listOwner).active
+
+    private fun filters(listOwner: Entry) = EntryChapterFilters(listOwner, libraryPreferences.downloadedOnly.get())
 
     private fun downloadedChapterIds(owners: List<Entry>, chapters: List<EntryChapter>): Set<Long> {
         val ownerById = owners.associateBy(Entry::id)

@@ -30,8 +30,8 @@ class AnimeDownloadStoreTest {
         val second = download(profileOneEntry, episodeId = 11L, quality = VideoDownloadQualityMode.DATA_SAVING)
         store().addAll(listOf(first, second))
 
-        coEvery { entryRepository.getAllEntriesByProfile(10L) } returns listOf(profileOneEntry)
-        coEvery { entryRepository.getAllEntriesByProfile(20L) } returns listOf(profileTwoEntry)
+        coEvery { entryRepository.getEntriesByIds(any(), 10L) } returns listOf(profileOneEntry)
+        coEvery { entryRepository.getEntriesByIds(any(), 20L) } returns listOf(profileTwoEntry)
         coEvery { chapterRepository.getChapterById(11L) } returns second.episode
         coEvery { chapterRepository.getChapterById(22L) } returns first.episode
 
@@ -56,7 +56,7 @@ class AnimeDownloadStoreTest {
         backend.data["malformed"] = "{not json"
         backend.data["wrong type"] = 3L
 
-        coEvery { entryRepository.getAllEntriesByProfile(10L) } returns listOf(entry)
+        coEvery { entryRepository.getEntriesByIds(any(), 10L) } returns listOf(entry)
         coEvery { chapterRepository.getChapterById(1L) } returns valid.episode
         coEvery { chapterRepository.getChapterById(2L) } returns null
 

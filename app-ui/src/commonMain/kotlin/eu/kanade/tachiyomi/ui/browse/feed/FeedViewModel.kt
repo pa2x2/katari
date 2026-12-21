@@ -202,6 +202,11 @@ class FeedViewModel<T : Any> internal constructor(
         }
     }
 
+    /** New items are on screen, so the chip that jumps to them stays away until more arrive above them. */
+    fun newItemsShown() {
+        state.update { it.copy(newItemsShownTop = it.itemRefs.firstOrNull()) }
+    }
+
     fun itemState(ref: FeedItemRef): StateFlow<T?> {
         return itemStore.stateOf(ref)
     }
@@ -424,6 +429,8 @@ class FeedViewModel<T : Any> internal constructor(
         /** Pages are loading toward a position another device moved to, which this device hasn't loaded yet. */
         val catchingUp: Boolean = false,
         val refreshedAt: Long? = null,
+        /** The newest item when new items were last on screen, which the chip waits for items above; null before then. */
+        val newItemsShownTop: FeedItemRef? = null,
     ) {
         /** New items waiting above the "seen before" line, for the chip that jumps to them. */
         val newItemCount: Int

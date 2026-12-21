@@ -39,12 +39,16 @@ internal class AniyomiPlayback(private val source: AnimeSource) : AutoCloseable 
 
     private val sourceHeaders get() = (source as? AnimeHttpSource)?.headers
 
-    suspend fun media(episode: SEntryChapter, selection: PlaybackSelection): EntryMedia {
+    // Set once the source is unloaded, after which nothing it lists can play: its loopback server is stopped
+    @Volatile
+    private var closed = false
+
+    suspend fun media(episode: SEntryChapter, selection: PlaybackSelection): EntryMedia = answering {
         val servers = cachedOrListed(episode)
         val pick = servers.open(selection.serverKey, EAGER_SERVERS_DEADLINE_MS)
         val videos = pick?.videos.orEmpty()
         val streams = streamsOf(videos, sourceHeaders, ::isDeferred).map { it.onLoopbackServer() }
-        return EntryMedia.Playback(
+        EntryMedia.Playback(
             PlaybackDescriptor(
                 selection = PlaybackSelection(
                     serverKey = pick?.server?.key?.takeIf { servers.showsServers },
@@ -60,16 +64,23 @@ internal class AniyomiPlayback(private val source: AnimeSource) : AutoCloseable 
         )
     }
 
-    suspend fun resolve(episode: SEntryChapter, stream: VideoStream): VideoStream {
+    suspend fun resolve(episode: SEntryChapter, stream: VideoStream): VideoStream = answering {
         val video = cached(episode)?.video(stream.key)
             ?: cachedOrListed(episode).also { val _ = it.open(null, EAGER_SERVERS_DEADLINE_MS) }.video(stream.key)
             ?: throw IOException("Stream '${stream.key}' is no longer listed")
-        return withLink(video).toVideoStream(stream.key, sourceHeaders).onLoopbackServer()
+        withLink(video).toVideoStream(stream.key, sourceHeaders).onLoopbackServer()
     }
 
     override fun close() {
+        closed = true
         scope.cancel()
         loopbackServer.close()
+    }
+
+    /** [answer], failed when the source is unloaded before or while it is made, as its links may lead nowhere. */
+    private inline fun <T> answering(answer: () -> T): T {
+        if (closed) throw IOException("Source ${source.name} was unloaded")
+        return answer().also { if (closed) throw IOException("Source ${source.name} was unloaded") }
     }
 
     private fun isDeferred(video: Video): Boolean = video.linkOnLib14Page || (resolvesVideos && !video.initialized)

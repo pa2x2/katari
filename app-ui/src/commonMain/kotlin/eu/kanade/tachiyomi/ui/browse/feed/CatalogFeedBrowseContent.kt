@@ -41,6 +41,7 @@ import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.feedRows
+import eu.kanade.tachiyomi.ui.browse.feed.timeline.newRowCount
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
@@ -415,16 +416,19 @@ fun CatalogFeedBrowseContent(
             state = state,
             viewModel = viewModel,
             rowCount = rows.size,
+            newRowCount = rows.newRowCount(state.newItems),
             viewportKey = displayMode,
             viewport = {
                 when (displayMode) {
                     LibraryDisplayMode.List -> FeedViewport(
                         canScrollBackward = listState.canScrollBackward,
                         totalItemsCount = listState.layoutInfo.totalItemsCount,
+                        firstVisibleRow = listState.firstVisibleItemIndex,
                     )
                     else -> FeedViewport(
                         canScrollBackward = gridState.canScrollBackward,
                         totalItemsCount = gridState.layoutInfo.totalItemsCount,
+                        firstVisibleRow = gridState.firstVisibleItemIndex,
                     )
                 }
             },

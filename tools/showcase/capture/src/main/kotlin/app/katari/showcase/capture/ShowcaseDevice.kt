@@ -441,20 +441,43 @@ internal object ShowcaseDevice {
     }
 
     /**
-     * Clears every notification through the shade, as demo mode doesn't hide notification icons from the status bar of
-     * the screenshots that follow. The shade closes once it is empty, so whether it worked is read from the notification
-     * service instead: [posted] is text of a notification that is gone once they are cleared.
+     * Takes every notification a person could clear off the device, as demo mode doesn't hide notification icons from
+     * the status bar of the screenshots that follow. [posted] is text of one of them, which is waited for so that a
+     * notification still on its way stays out of the screenshots too.
+     *
+     * The notification service's shell commands cancel nothing, but snooze, which takes a notification away as clearing
+     * does. The shade's Clear all is no way to do it: on Android 37.2 the shade at times opened over the notifications
+     * just posted without its footer, Clear all included, and kept it hidden.
      */
     fun clearNotifications(posted: String) {
-        device.openNotification()
-        tap(By.text("Clear all"))
         val deadline = SystemClock.uptimeMillis() + CLEAR_NOTIFICATIONS_TIMEOUT_MS
-        while (shell("dumpsys notification --noredact").contains(posted)) {
+        // Only among the posted ones: the service holds a notification back a moment after it's sent, and the dump
+        // shows it then, before there is anything to snooze.
+        var shown = postedNotifications()
+        while (shown.values.none { posted in it }) {
+            if (SystemClock.uptimeMillis() > deadline) fail("No notification says $posted")
+            SystemClock.sleep(500)
+            shown = postedNotifications()
+        }
+        val cleared = shown.filterValues(::isClearable)
+        for (key in cleared.keys) shell("cmd notification snooze --for $NOTIFICATION_SNOOZE_MS $key")
+        while (notificationKeys().any(cleared::containsKey)) {
             if (SystemClock.uptimeMillis() > deadline) fail("The notifications could not be cleared")
             SystemClock.sleep(500)
         }
-        // Back would reach the app if the shade had already closed.
-        shell("cmd statusbar collapse")
+    }
+
+    private fun notificationKeys(): List<String> =
+        shell("cmd notification list").lines().map(String::trim).filter(String::isNotEmpty)
+
+    /** The record of each posted notification, by its key. */
+    private fun postedNotifications(): Map<String, String> =
+        notificationKeys().associateWith { shell("cmd notification get $it") }
+
+    /** Whether Clear all would remove the notification [record] describes: one that is ongoing or asks to stay is left. */
+    private fun isClearable(record: String): Boolean {
+        val flags = NOTIFICATION_FLAGS.find(record)?.groupValues?.get(1) ?: return false
+        return flags.split('|').none { it == "ONGOING_EVENT" || it == "NO_CLEAR" }
     }
 
     fun awaitGone(selector: BySelector, timeoutMs: Long = TIMEOUT_MS) {
@@ -597,8 +620,12 @@ internal object ShowcaseDevice {
     private const val TIMEOUT_MS = 30_000L
     private const val CLEAR_NOTIFICATIONS_TIMEOUT_MS = 10_000L
 
+    // Longer than any run: the clock moves back to the showcase moment before every scene, so it never gets there.
+    private const val NOTIFICATION_SNOOZE_MS = 7 * 24 * 3_600_000L
+    private val NOTIFICATION_FLAGS = Regex("""^\s*flags=(\S*)""", RegexOption.MULTILINE)
+
     // The kit's test tag on the home dock.
-    private const val FLOATING_DOCK = "floating_dock"
+    const val FLOATING_DOCK = "floating_dock"
 
     // Fractions of the screen's height a scroll drags between, and the 5 ms steps it takes, as fast as a scroll by
     // UiAutomator's default speed.

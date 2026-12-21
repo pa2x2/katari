@@ -6,6 +6,7 @@ import app.katari.entry.interactions.anime.runtime.requireAnime
 import app.katari.entry.interactions.anime.stream.OFF_SUBTITLE_KEY
 import app.katari.entry.interactions.anime.stream.automaticSubtitle
 import app.katari.entry.interactions.anime.stream.playableCandidates
+import app.katari.entry.interactions.anime.stream.retryingOnReplacement
 import app.katari.entry.interactions.anime.stream.savedSubtitle
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
 import app.katari.entry.interactions.anime.stream.streamDisplayLabel
@@ -164,19 +165,21 @@ internal class AnimeDownloadProcessor(
         val preferences = downloadPreferences(entry).let { saved -> selection?.let(saved::picked) ?: saved }
         val source = sourceManager.get(entry.source)
             ?: return entryDownloadOptions(context, preferences, listingFailed = true)
-        val media = runCatching {
-            source.getMedia(
-                chapter.toSEntryChapter(),
-                PlaybackSelection(
-                    dubKey = preferences.dubKey,
-                    serverKey = preferences.serverKey,
-                    streamKey = preferences.streamKey,
-                ),
-            )
-        }.getOrNull()
-        val playback = (media as? EntryMedia.Playback)?.descriptor
-            ?: return entryDownloadOptions(context, preferences, listingFailed = true)
-        val streams = playableCandidates(source, playback.streams)
+        val listed = sourceManager.retryingOnReplacement(source, failed = { it == null }) { asked ->
+            val media = runCatching {
+                asked.getMedia(
+                    chapter.toSEntryChapter(),
+                    PlaybackSelection(
+                        dubKey = preferences.dubKey,
+                        serverKey = preferences.serverKey,
+                        streamKey = preferences.streamKey,
+                    ),
+                )
+            }.getOrNull()
+            (media as? EntryMedia.Playback)?.descriptor?.let { asked to it }
+        } ?: return entryDownloadOptions(context, preferences, listingFailed = true)
+        val (listedBy, playback) = listed
+        val streams = playableCandidates(listedBy, playback.streams)
         // Subtitles and audio tracks belong to a stream; offer the ones of the stream a download would pick. A stream
         // that still has to be resolved shows only the tracks its source listed up front.
         val downloadStream = rankDownloadStreams(preferences, streams, playback.selection.streamKey).firstOrNull()

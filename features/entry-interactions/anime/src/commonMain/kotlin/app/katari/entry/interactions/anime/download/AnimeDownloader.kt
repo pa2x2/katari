@@ -26,6 +26,7 @@ import app.katari.entry.interactions.anime.stream.pickPreferredSourceQuality
 import app.katari.entry.interactions.anime.stream.playableCandidates
 import app.katari.entry.interactions.anime.stream.rankStreams
 import app.katari.entry.interactions.anime.stream.resolveDeferredStream
+import app.katari.entry.interactions.anime.stream.retryingOnReplacement
 import app.katari.entry.interactions.anime.stream.savedSubtitle
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
 import app.katari.entry.interactions.anime.stream.streamDisplayLabel
@@ -35,6 +36,7 @@ import app.katari.video.engine.spi.tracks.subtitleChoiceKey
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
+import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.VideoAudioTrack
 import eu.kanade.tachiyomi.source.entry.VideoRequest
 import eu.kanade.tachiyomi.source.entry.VideoStream
@@ -83,7 +85,12 @@ internal class AnimeDownloader(
         sourceManager.awaitInitialized()
         val source = sourceManager.get(download.anime.source)
             ?: return AnimeDownloadFailure(AnimeDownloadFailure.Reason.SOURCE_NOT_FOUND)
+        return sourceManager.retryingOnReplacement(source, failed = { it != null }) { asked ->
+            downloadFrom(asked, download)
+        }
+    }
 
+    private suspend fun downloadFrom(source: UnifiedSource, download: AnimeDownload): AnimeDownloadFailure? {
         val selectedDubKey = download.preferences.dubKey
         val requestedSelection = PlaybackSelection(
             dubKey = selectedDubKey,

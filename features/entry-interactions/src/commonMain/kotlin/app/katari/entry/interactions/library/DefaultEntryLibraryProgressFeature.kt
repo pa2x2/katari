@@ -1,13 +1,10 @@
 package app.katari.entry.interactions.library
 
-import app.katari.entry.interactions.navigation.EntryContinueBatchSeed
 import app.katari.entry.interactions.navigation.EntryContinueFeature
-import app.katari.entry.interactions.navigation.EntryContinueTargetResult
-import app.katari.entry.interactions.navigation.SeededEntryContinueBatchFeature
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapterCounts
-import tachiyomi.domain.entry.model.EntryProgressState
+import tachiyomi.domain.entry.model.EntryChapterProgressSummary
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.service.EntryLibraryContinueTarget
 import tachiyomi.domain.entry.service.EntryLibraryProgressMember
@@ -25,44 +22,28 @@ internal class DefaultEntryLibraryProgressFeature(
     override suspend fun calculateBatch(
         members: List<EntryLibraryProgressMember>,
     ): Map<Long, EntryLibraryProgressResolution> {
-        val progressStates = entryProgressRepository
-            .getByEntryIds(members.mapTo(mutableSetOf()) { it.entry.id })
-        val progressByEntryId = progressStates
-            .groupBy(EntryProgressState::entryId)
-        val entries = members.map(EntryLibraryProgressMember::entry)
-        val continueTargets = if (continueFeature is SeededEntryContinueBatchFeature) {
-            continueFeature.nextTargets(
-                entries = entries,
-                seed = EntryContinueBatchSeed(
-                    completeOwnerIds = entries.mapTo(mutableSetOf(), Entry::id),
-                    progressStates = progressStates,
-                ),
-            )
-        } else {
-            continueFeature.nextTargets(entries)
-        }
+        val entries = members.map(EntryLibraryProgressMember::entry).filter { isApplicable(it.type) }
+        val progressByEntryId = entryProgressRepository
+            .getChapterProgressSummaries(entries.mapTo(mutableSetOf(), Entry::id))
+        val canContinueByEntryId = continueFeature.canContinue(entries.filter { it.type in types.continueTarget })
 
-        return buildMap {
-            members.forEach { member ->
-                val entry = member.entry
-                if (!isApplicable(entry.type)) {
-                    put(entry.id, EntryLibraryProgressResolution.Inapplicable(entry.type))
-                } else {
-                    val evidence = interaction.evidence(
-                        entry = entry,
-                        progressStates = progressByEntryId[entry.id].orEmpty(),
-                    )
-                    val continueTarget = if (entry.type in types.continueTarget) {
-                        (continueTargets[entry.id] ?: continueFeature.nextTarget(entry))
-                            .toLibraryTarget(entry.type)
-                    } else {
-                        EntryLibraryContinueTarget.Inapplicable
-                    }
-                    put(
-                        entry.id,
-                        buildResolution(entry, member.chapterCounts, member.lastRead, evidence, continueTarget),
-                    )
+        return members.associate { member ->
+            val entry = member.entry
+            entry.id to if (!isApplicable(entry.type)) {
+                EntryLibraryProgressResolution.Inapplicable(entry.type)
+            } else {
+                val evidence = interaction.evidence(
+                    entry = entry,
+                    progress = progressByEntryId[entry.id] ?: EntryChapterProgressSummary.None,
+                )
+                val continueTarget = when {
+                    entry.type !in types.continueTarget -> EntryLibraryContinueTarget.Inapplicable
+                    canContinueByEntryId[entry.id] ?: error(
+                        "Library progress selected Continue for ${entry.type}, but Continue doesn't apply to it",
+                    ) -> EntryLibraryContinueTarget.Available
+                    else -> EntryLibraryContinueTarget.NoNext
                 }
+                buildResolution(entry, member.chapterCounts, member.lastRead, evidence, continueTarget)
             }
         }
     }
@@ -88,16 +69,6 @@ internal class DefaultEntryLibraryProgressFeature(
         )
     }
 
-    private fun EntryContinueTargetResult.toLibraryTarget(entryType: EntryType): EntryLibraryContinueTarget {
-        return when (this) {
-            is EntryContinueTargetResult.Available -> EntryLibraryContinueTarget.Available(chapter.id)
-            EntryContinueTargetResult.NoNext -> EntryLibraryContinueTarget.NoNext
-            EntryContinueTargetResult.Inapplicable -> error(
-                "Library progress selected Continue for $entryType, but Continue returned inapplicable",
-            )
-        }
-    }
-
     override fun merge(
         entryType: EntryType,
         members: List<EntryLibraryProgressSummary>,
@@ -108,11 +79,9 @@ internal class DefaultEntryLibraryProgressFeature(
         val inProgress = members.firstOrNull { it.inProgressItemId != null }
         val continueTarget = when {
             entryType !in types.continueTarget -> EntryLibraryContinueTarget.Inapplicable
-            else -> members.asSequence()
-                .map(EntryLibraryProgressSummary::continueTarget)
-                .filterIsInstance<EntryLibraryContinueTarget.Available>()
-                .firstOrNull()
-                ?: EntryLibraryContinueTarget.NoNext
+            members.any { it.continueTarget == EntryLibraryContinueTarget.Available } ->
+                EntryLibraryContinueTarget.Available
+            else -> EntryLibraryContinueTarget.NoNext
         }
         val bookmarkCount = if (entryType in types.bookmark) {
             members.sumOf { member ->

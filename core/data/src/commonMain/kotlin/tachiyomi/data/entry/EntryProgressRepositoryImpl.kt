@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.query.chunkedForSqlQuery
+import tachiyomi.domain.entry.model.EntryChapterProgressSummary
+import tachiyomi.domain.entry.model.EntryProgressKindTotals
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 
@@ -38,6 +40,50 @@ class EntryProgressRepositoryImpl(
         return entryIds.sorted().chunkedForSqlQuery().flatMap { chunk ->
             handler.awaitList {
                 entry_progress_stateQueries.getByEntryIds(chunk, EntryProgressStateMapper::mapState)
+            }
+        }
+    }
+
+    override suspend fun getChapterProgressSummaries(entryIds: Set<Long>): Map<Long, EntryChapterProgressSummary> {
+        if (entryIds.isEmpty()) return emptyMap()
+        val chunks = entryIds.sorted().chunkedForSqlQuery()
+        val unfinished = chunks.flatMap { chunk ->
+            handler.awaitList {
+                entry_progress_stateQueries.getUnfinishedChapterProgressByEntryIds(
+                    chunk,
+                    EntryProgressStateMapper::mapState,
+                )
+            }
+        }.groupBy(EntryProgressState::entryId)
+        val totals = chunks.flatMap { chunk ->
+            handler.awaitList {
+                entry_progress_stateQueries.getChapterProgressTotalsByEntryIds(chunk) {
+                        entryId,
+                        locatorKind,
+                        maxPosition,
+                        anyLocator,
+                        lastLocatorUpdatedAt,
+                        lastCompletionUpdatedAt,
+                    ->
+                    entryId to EntryProgressKindTotals(
+                        locatorKind = locatorKind,
+                        maxPosition = maxPosition,
+                        anyLocator = anyLocator,
+                        lastLocatorUpdatedAt = lastLocatorUpdatedAt,
+                        lastCompletionUpdatedAt = lastCompletionUpdatedAt,
+                    )
+                }
+            }
+        }.groupBy({ it.first }, { it.second })
+        return totals.mapValues { (entryId, kindTotals) ->
+            EntryChapterProgressSummary(unfinished = unfinished[entryId].orEmpty(), totals = kindTotals)
+        }
+    }
+
+    override suspend fun getByChapterIds(chapterIds: Collection<Long>): List<EntryProgressState> {
+        return chapterIds.distinct().chunkedForSqlQuery().flatMap { chunk ->
+            handler.awaitList {
+                entry_progress_stateQueries.getByChapterIds(chunk, EntryProgressStateMapper::mapState)
             }
         }
     }

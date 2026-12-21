@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.anime.state
 
 import kotlinx.serialization.json.JsonObject
+import tachiyomi.domain.entry.model.EntryProgressKindTotals
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryProgressState
 
@@ -21,6 +22,12 @@ internal val EntryProgressState.hasPartialAnimeProgress: Boolean
 
 internal val EntryProgressState.lastWatchedAt: Long
     get() = maxOf(locatorUpdatedAt, completionUpdatedAt)
+
+internal val EntryProgressKindTotals.maxPositionMs: Long
+    get() = maxPosition.takeIf { locatorKind == ANIME_PROGRESS_LOCATOR_KIND } ?: 0L
+
+internal val EntryProgressKindTotals.lastWatchedAt: Long
+    get() = maxOf(lastLocatorUpdatedAt, lastCompletionUpdatedAt)
 
 internal fun animeProgressState(
     entryId: Long,

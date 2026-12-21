@@ -1,9 +1,11 @@
 -- What a device picked up after another one should check first (D052): the entry its Resume continues.
+-- CROSS JOIN keeps history first, read newest first by its last-read index until a row of the profile turns up.
+-- Joined from the profile's entries instead, it sorted the history of every chapter they have.
 lastReadEntry:
 SELECT chapters.entry_id
 FROM history
-JOIN chapters ON chapters._id = history.chapter_id
-JOIN entries ON entries._id = chapters.entry_id
+CROSS JOIN chapters ON chapters._id = history.chapter_id
+CROSS JOIN entries ON entries._id = chapters.entry_id
 WHERE entries.profile_id = :profileId
 ORDER BY history.last_read DESC
 LIMIT 1;

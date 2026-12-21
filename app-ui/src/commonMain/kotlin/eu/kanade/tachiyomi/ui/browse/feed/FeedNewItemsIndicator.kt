@@ -16,15 +16,17 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 
 /**
- * The chip that jumps to the feed's new items, and the reader reaching the newest item: that marks them viewed, which
- * clears the chip. [rowCount] is the number of rows the viewport lays out for the current state; until it does, the
- * viewport still describes the previous rows.
+ * The chip that jumps to the feed's new items, which goes away once any of them is on screen, and the reader reaching
+ * the newest item: that marks them viewed. [rowCount] is the number of rows the viewport lays out for the current
+ * state, [newRowCount] how many of them are above the seen line; until it lays them out, the viewport still describes
+ * the previous rows.
  */
 @Composable
 internal fun FeedNewItemsIndicator(
     state: FeedViewModel.State,
     viewModel: FeedViewModel<*>,
     rowCount: Int,
+    newRowCount: Int,
     viewportKey: Any?,
     viewport: () -> FeedViewport,
     onScrollToNewest: () -> Unit,
@@ -36,6 +38,15 @@ internal fun FeedNewItemsIndicator(
         snapshotFlow(viewport)
             .first { it.totalItemsCount >= rowCount && !it.canScrollBackward }
         viewModel.markNewItemsViewed()
+    }
+
+    val newestItem = state.itemRefs.firstOrNull()
+    LaunchedEffect(viewportKey, newestItem, state.newItemsShownTop, rowCount, newRowCount) {
+        if (newRowCount == 0 || state.newItemsShownTop == newestItem) return@LaunchedEffect
+
+        snapshotFlow(viewport)
+            .first { it.totalItemsCount >= rowCount && it.firstVisibleRow < newRowCount }
+        viewModel.newItemsShown()
     }
 
     // Reading the viewport directly would recompose on every scrolled frame through layout info.
@@ -55,12 +66,16 @@ internal fun shouldShowNewItemsChip(
     state: FeedViewModel.State,
     canScrollBackward: Boolean,
 ): Boolean {
-    return state.newItemCount > 0 && !state.isRefreshing && canScrollBackward
+    return state.newItemCount > 0 &&
+        !state.isRefreshing &&
+        canScrollBackward &&
+        state.newItemsShownTop != state.itemRefs.firstOrNull()
 }
 
 internal data class FeedViewport(
     val canScrollBackward: Boolean,
     val totalItemsCount: Int,
+    val firstVisibleRow: Int,
 )
 
 @Composable

@@ -12,10 +12,12 @@ import tachiyomi.domain.entry.service.mergedByMember
 internal interface EntryContinueBatchPreparation {
     suspend fun prepare(entries: List<Entry>): Map<Long, EntryContinuePreparedInput>
 
-    suspend fun prepare(
-        entries: List<Entry>,
-        seed: EntryContinueBatchSeed,
-    ): Map<Long, EntryContinuePreparedInput> = prepare(entries)
+    /**
+     * Like [prepare], except that an entry read title after title whose list shows every chapter gets only the chapters
+     * [EntryChapterRepository.getContinueAvailabilityCandidatesByEntryIds] gives and their progress. Continue finds a
+     * chapter in that input exactly when it finds one in [prepare]'s, but not necessarily the same one.
+     */
+    suspend fun prepareAvailability(entries: List<Entry>): Map<Long, EntryContinuePreparedInput>
 }
 
 internal data class EntryContinuePreparedInput(
@@ -31,25 +33,22 @@ internal class DefaultEntryContinueBatchPreparation(
     private val chapterVisibility: EntryContinueChapterVisibility,
 ) : EntryContinueBatchPreparation {
     override suspend fun prepare(entries: List<Entry>): Map<Long, EntryContinuePreparedInput> {
-        return prepareWithSeed(entries, seed = null)
+        return prepareByProfile(entries, availabilityOnly = false)
     }
 
-    override suspend fun prepare(
-        entries: List<Entry>,
-        seed: EntryContinueBatchSeed,
-    ): Map<Long, EntryContinuePreparedInput> {
-        return prepareWithSeed(entries, seed)
+    override suspend fun prepareAvailability(entries: List<Entry>): Map<Long, EntryContinuePreparedInput> {
+        return prepareByProfile(entries, availabilityOnly = true)
     }
 
-    private suspend fun prepareWithSeed(
+    private suspend fun prepareByProfile(
         entries: List<Entry>,
-        seed: EntryContinueBatchSeed?,
+        availabilityOnly: Boolean,
     ): Map<Long, EntryContinuePreparedInput> {
         return buildMap {
             entries.distinctBy(Entry::id)
                 .groupBy(Entry::profileId)
                 .forEach { (profileId, profileEntries) ->
-                    putAll(prepareProfile(profileId, profileEntries, seed))
+                    putAll(prepareProfile(profileId, profileEntries, availabilityOnly))
                 }
         }
     }
@@ -57,7 +56,7 @@ internal class DefaultEntryContinueBatchPreparation(
     private suspend fun prepareProfile(
         profileId: Long,
         entries: List<Entry>,
-        seed: EntryContinueBatchSeed?,
+        availabilityOnly: Boolean,
     ): Map<Long, EntryContinuePreparedInput> {
         val ownershipByEntryId = childOwnership.resolveChildOwnership(
             profileId = profileId,
@@ -66,26 +65,46 @@ internal class DefaultEntryContinueBatchPreparation(
         val ownersByEntryId = entries.associate { entry ->
             entry.id to ownershipByEntryId[entry.id]?.orderedOwners.orEmpty().ifEmpty { listOf(entry) }
         }
-        val ownerIds = ownersByEntryId.values.flatten().map(Entry::id).distinct()
         val mergeKindByEntryId = entries.associate { entry ->
             entry.id to (ownershipByEntryId[entry.id]?.mergeKind ?: MergeKind.PARTS)
         }
+        val listOwnerByEntryId = entries.associate { entry ->
+            val visibleEntryId = ownershipByEntryId[entry.id]?.visibleEntryId ?: entry.id
+            entry.id to if (visibleEntryId == entry.id) {
+                entry
+            } else {
+                ownersByEntryId.getValue(entry.id).find { it.id == visibleEntryId } ?: entry
+            }
+        }
+        fun ownerIdsOf(selected: List<Entry>) = selected.flatMapTo(mutableSetOf()) { entry ->
+            ownersByEntryId.getValue(entry.id).map(Entry::id)
+        }
+
         // A versions merge goes on after the last chapter read in any title, so it needs the read chapters too
-        val versionOwnerIds = entries.filter { mergeKindByEntryId[it.id] == MergeKind.VERSIONS }
-            .flatMap { ownersByEntryId.getValue(it.id) }
-            .mapTo(mutableSetOf(), Entry::id)
+        val versionOwnerIds = ownerIdsOf(entries.filter { mergeKindByEntryId[it.id] == MergeKind.VERSIONS })
+        val (narrowedEntries, fullEntries) = entries.partition { entry ->
+            availabilityOnly &&
+                mergeKindByEntryId[entry.id] == MergeKind.PARTS &&
+                chapterVisibility.showsEveryChapter(listOwnerByEntryId.getValue(entry.id))
+        }
+        val candidateOwnerIds = ownerIdsOf(fullEntries) - versionOwnerIds
+        val narrowedOwnerIds = ownerIdsOf(narrowedEntries) - candidateOwnerIds - versionOwnerIds
+
+        val narrowedChapters = chapterRepository.getContinueAvailabilityCandidatesByEntryIds(narrowedOwnerIds)
         val chaptersByEntryId = (
-            chapterRepository.getContinueCandidatesByEntryIds(ownerIds - versionOwnerIds) +
-                chapterRepository.getChaptersByEntryIdsAwait(versionOwnerIds)
+            chapterRepository.getContinueCandidatesByEntryIds(candidateOwnerIds) +
+                chapterRepository.getChaptersByEntryIdsAwait(versionOwnerIds) +
+                narrowedChapters
             )
             .groupBy(EntryChapter::entryId)
-        val completeOwnerIds = seed?.completeOwnerIds.orEmpty()
         // An owner with nothing Continue can land on needs no progress
-        val loadedProgressEntryIds = ownerIds.filterTo(mutableSetOf()) {
-            it !in completeOwnerIds && it in chaptersByEntryId
+        val fullProgressOwnerIds = (candidateOwnerIds + versionOwnerIds).filterTo(mutableSetOf()) {
+            it in chaptersByEntryId
         }
-        val progressByEntryId = seed.orEmptyProgressFor(ownerIds)
-            .plus(progressRepository.getByEntryIds(loadedProgressEntryIds))
+        val progressByEntryId = (
+            progressRepository.getByEntryIds(fullProgressOwnerIds) +
+                progressRepository.getByChapterIds(narrowedChapters.map(EntryChapter::id))
+            )
             .groupBy(EntryProgressState::entryId)
 
         return entries.associate { entry ->
@@ -96,19 +115,11 @@ internal class DefaultEntryContinueBatchPreparation(
             val progressStates = chapters.map(EntryChapter::entryId)
                 .distinct()
                 .flatMap { ownerId -> progressByEntryId[ownerId].orEmpty() }
-            val visibleEntryId = ownershipByEntryId[entry.id]?.visibleEntryId ?: entry.id
-            val listOwner = if (visibleEntryId == entry.id) entry else owners.find { it.id == visibleEntryId } ?: entry
             entry.id to chapterVisibility.shown(
-                listOwner = listOwner,
+                listOwner = listOwnerByEntryId.getValue(entry.id),
                 owners = owners,
                 input = EntryContinuePreparedInput(chapters, progressStates, mergeKindByEntryId.getValue(entry.id)),
             )
         }
     }
-}
-
-private fun EntryContinueBatchSeed?.orEmptyProgressFor(ownerIds: List<Long>): List<EntryProgressState> {
-    if (this == null) return emptyList()
-    val ownerIdSet = ownerIds.toSet()
-    return progressStates.filter { it.entryId in ownerIdSet }
 }

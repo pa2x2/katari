@@ -19,6 +19,7 @@ import app.katari.entry.interactions.anime.onlinesubtitle.SubtitleTargetLookup
 import app.katari.entry.interactions.anime.state.resumePositionMs
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
 import app.katari.entry.interactions.anime.stream.isAdded
+import app.katari.entry.interactions.anime.stream.servedOnDevice
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
 import app.katari.entry.interactions.anime.stream.streamDisplayLabel
 import app.katari.entry.interactions.child.EntryChildListFeature
@@ -43,6 +44,7 @@ import app.katari.subtitlesearch.api.SubtitleSearch
 import app.katari.video.engine.spi.loading.resolvedRequest
 import eu.kanade.tachiyomi.source.entry.PlaybackDescriptor
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
+import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.VideoPlaybackOption
 import eu.kanade.tachiyomi.source.entry.VideoStream
 import eu.kanade.tachiyomi.source.entry.VideoSubtitle
@@ -76,6 +78,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -317,6 +320,14 @@ internal class VideoPlayerViewModel(
                 .flatMapLatest { chapterId -> addedSubtitles.of(chapterId).map { chapterId to it } }
                 .collect { (chapterId, added) -> showAdded(chapterId, added.map(AddedSubtitleTrack::subtitle)) }
         }
+        // What an updated extension's old sources answered no longer holds, as its links may lead to their own servers.
+        viewModelScope.launch {
+            resolveVideoStream.sourceReplacements.collect {
+                clearSelectionResultCache()
+                nextChapterPreload = null
+                resolvedStreams.clear()
+            }
+        }
     }
 
     /**
@@ -409,6 +420,15 @@ internal class VideoPlayerViewModel(
         loadJob = viewModelScope.launch {
             resolvePlayback(initial = true)
         }
+    }
+
+    /**
+     * Returns once an update replaced the source instance [playing]'s stream needs: a stream served on this device
+     * stops with the instance that listed it. Never returns for any other stream.
+     */
+    suspend fun awaitStreamSourceReplaced(playing: State.Ready) {
+        val source = playing.streamSource?.takeIf { playing.stream.servedOnDevice } ?: awaitCancellation()
+        resolveVideoStream.awaitReplacement(source)
     }
 
     fun retryCurrentPlayback(positionMs: Long) {
@@ -1553,6 +1573,7 @@ internal class VideoPlayerViewModel(
             streamLabel = playback.currentStreamLabel,
             streamUrl = playback.currentStream.resolvedRequest.url,
             stream = playback.currentStream,
+            streamSource = result.source,
             playback = playback,
             picture = picture,
             resumePositionMs = resumePositionMs,
@@ -1768,6 +1789,8 @@ internal class VideoPlayerViewModel(
             val streamLabel: String,
             val streamUrl: String,
             val stream: VideoStream,
+            /** The source instance [stream] came from; null for a downloaded file. */
+            val streamSource: UnifiedSource?,
             val playback: VideoPlaybackUiState,
             /** The series' upscaling, scaling filter and sharpening. */
             val picture: PictureEnhancementBindings,
