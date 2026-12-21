@@ -6,6 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.player.tools.PlayerTool
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -22,6 +24,7 @@ import eu.kanade.tachiyomi.ui.video.player.markers.partNameAt
 import eu.kanade.tachiyomi.ui.video.player.markers.skippable
 import eu.kanade.tachiyomi.ui.video.player.picture.toggled
 import eu.kanade.tachiyomi.ui.video.player.rotatedVideoPlayerOrientation
+import eu.kanade.tachiyomi.ui.video.player.tools.videoPlayerToolItems
 import tachiyomi.domain.entry.model.EntryChapter
 
 /**
@@ -48,6 +51,7 @@ internal fun VideoPlayerControlsLayer(
     skipOffer: VideoPlayerSkipOffer?,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
+    tools: ViewerToolsState<PlayerTool>,
 ) {
     val windowLayout = currentWindowLayout()
     // The chapters cover every marker; without them the markers alone cut the timeline.
@@ -71,6 +75,42 @@ internal fun VideoPlayerControlsLayer(
     }
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
     VideoPlayerTimelineHoverEffect(ui)
+    val toggleLock = {
+        actions.endSpeedBoost()
+        host.visit.controlsLocked = !host.visit.controlsLocked
+        ui.controlsVisible = true
+        ui.settingsVisible = false
+        ui.episodesDrawerVisible = false
+        ui.isScrubbing = false
+        ui.registerControllerInteraction(true)
+    }.takeIf { host.locksControls }
+    val toolItems = videoPlayerToolItems(
+        onLock = toggleLock,
+        onEnterPictureInPicture = host.pictureInPicture::enterFromControls.takeIf { host.pictureInPicture.showsButton },
+        onOpenSettings = { actions.openSettings(null) },
+        playbackSpeedLabel = current.playback.sessionPlaybackSpeed.label,
+        onOpenSpeed = { actions.openSettings(VideoPlayerSettingsSection.Speed) },
+        subtitlesAvailable = current.playback.hasSubtitleSelection,
+        onOpenSubtitles = { actions.openSettings(VideoPlayerSettingsSection.Subtitles) },
+        onRotate = {
+            host.visit.orientationOverride =
+                rotatedVideoPlayerOrientation(windowLayout.size.width > windowLayout.size.height)
+            ui.registerControllerInteraction(true)
+        }.takeIf { host.orientation != null && windowLayout.honoursOrientationRequests },
+        picture = current.playback.pictureFraming,
+        onTogglePicture = {
+            viewModel.setPictureFraming(current.playback.pictureFraming.toggled())
+            ui.registerControllerInteraction(true)
+        },
+        onOpenEpisodes = actions.openEpisodes,
+        fullScreen = host.fullScreen?.isFullScreen,
+        onToggleFullScreen = actions.toggleFullScreen,
+        childWebView = current.childWebView,
+        webViewActions = host.webViewActions,
+        onChildWebViewAction = { action, resolution ->
+            host.onOpenWebView(action, resolution, current.entryTitle)
+        },
+    )
     if (shown) {
         VideoPlayerOverlay(
             visible = ui.controlsVisible,
@@ -97,9 +137,6 @@ internal fun VideoPlayerControlsLayer(
             hasNextEpisode = current.nextChapterId != null,
             openingEpisodeId = (current.episodeChange as? VideoPlayerViewModel.EpisodeChange.Loading)?.episodeId,
             seekStepSeconds = seekStepSeconds,
-            playbackSpeedLabel = current.playback.sessionPlaybackSpeed.label,
-            picture = current.playback.pictureFraming,
-            showSubtitles = current.playback.hasSubtitleSelection,
             seekFeedbackState = ui.seekFeedbackState,
             seekPreviewState = seekPreview.state,
             seekPreviewPicture = seekPreview.player?.let { player ->
@@ -116,44 +153,12 @@ internal fun VideoPlayerControlsLayer(
                 ui.sideGestureFeedbackState = null
             },
             onBack = host.onClose,
-            showPictureInPictureButton = host.pictureInPicture.showsButton,
-            onEnterPictureInPicture = host.pictureInPicture::enterFromControls,
-            onToggleLock = {
-                actions.endSpeedBoost()
-                host.visit.controlsLocked = !host.visit.controlsLocked
-                ui.controlsVisible = true
-                ui.settingsVisible = false
-                ui.episodesDrawerVisible = false
-                ui.isScrubbing = false
-                ui.registerControllerInteraction(true)
-            }.takeIf { host.locksControls },
-            onOpenSettings = { actions.openSettings(null) },
-            onOpenSpeed = { actions.openSettings(VideoPlayerSettingsSection.Speed) },
-            onOpenSubtitles = { actions.openSettings(VideoPlayerSettingsSection.Subtitles) },
-            onRotate = {
-                host.visit.orientationOverride =
-                    rotatedVideoPlayerOrientation(windowLayout.size.width > windowLayout.size.height)
-                ui.registerControllerInteraction(true)
-            }.takeIf { host.orientation != null && windowLayout.honoursOrientationRequests },
-            onTogglePicture = {
-                viewModel.setPictureFraming(current.playback.pictureFraming.toggled())
-                ui.registerControllerInteraction(true)
-            },
-            childWebView = current.childWebView,
-            childWebViewActions = host.webViewActions,
-            onChildWebViewAction = { action, resolution ->
-                host.onOpenWebView(
-                    action,
-                    resolution,
-                    current.entryTitle,
-                )
-            },
-            onOpenEpisodes = actions.openEpisodes,
+            onUnlock = toggleLock,
+            tools = tools,
+            toolItems = toolItems,
             volume = host.volumeControl?.let { control ->
                 { VideoPlayerVolumeButton(control, host.playback.player) { ui.registerControllerInteraction(true) } }
             },
-            fullScreen = host.fullScreen?.isFullScreen,
-            onToggleFullScreen = actions.toggleFullScreen,
             onDismissEpisodes = actions.dismissEpisodes,
             onMemberToggled = viewModel::toggleMemberExpanded,
             onGroupToggled = viewModel::toggleGroupExpanded,

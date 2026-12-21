@@ -20,12 +20,15 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.LegacyPageTransitionsConversion
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
+import app.katari.entry.interactions.reader.tools.BookReaderTool
 import app.katari.entry.viewer.settings.ViewerSettingCodecs
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
 import app.katari.entry.viewer.settings.ViewerSettingId
 import app.katari.entry.viewer.settings.ViewerSettingScope
 import app.katari.entry.viewer.settings.ViewerSettingsCategory
 import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
+import app.katari.entry.viewer.settings.tools.ViewerToolLayout
+import tachiyomi.core.common.preference.Preference
 
 internal class BookDocumentReaderSettingsProvider(
     preferences: BookDocumentReaderPreferences,
@@ -36,6 +39,8 @@ internal class BookDocumentReaderSettingsProvider(
     override val id = BookDocumentReaderSettings.SURFACE_ID
     override val category = ViewerSettingsCategory.READER
     override val displayName = "Book reader"
+
+    override val toolLayout: Preference<ViewerToolLayout<BookReaderTool>> = preferences.toolLayout
 
     override val readingModeSetting = ViewerSettingDefinition(
         id = ViewerSettingId(id, BookDocumentReaderPreferences.READING_MODE_KEY),

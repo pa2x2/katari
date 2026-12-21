@@ -30,6 +30,7 @@ internal fun MangaReaderSettingsPanel(
     title: String?,
     onDismissRequest: () -> Unit,
     onOpenDefaultSettings: () -> Unit,
+    onArrangeTools: () -> Unit,
     onShowMenus: () -> Unit,
     onHideMenus: () -> Unit,
     screenModel: ReaderSettingsScreenModel,
@@ -62,6 +63,11 @@ internal fun MangaReaderSettingsPanel(
             onShowMenus()
             onOpenDefaultSettings()
         },
+        onArrangeTools = {
+            onDismissRequest()
+            onShowMenus()
+            onArrangeTools()
+        },
         onSectionShown = { section ->
             // The colour filters show on the whole page, without the bars over it
             if (section == ReaderSettingsSection.Appearance) onHideMenus() else onShowMenus()
@@ -70,7 +76,7 @@ internal fun MangaReaderSettingsPanel(
         when (section) {
             ReaderSettingsSection.Reading -> ReadingSettingsPage(screenModel, sharedRows)
             ReaderSettingsSection.Appearance -> AppearanceSettingsPage(screenModel, showsImageEnhancement)
-            ReaderSettingsSection.Controls -> ControlsSettingsPage(screenModel)
+            ReaderSettingsSection.Controls -> ControlsSettingsPage(screenModel, sharedRows)
             ReaderSettingsSection.Screen -> ScreenSettingsPage(
                 screenModel,
                 deviceControls,

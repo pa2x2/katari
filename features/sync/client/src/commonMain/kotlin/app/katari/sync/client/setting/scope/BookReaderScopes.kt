@@ -13,6 +13,7 @@ internal val BookReaderScopes = PreferenceScopeTable(SettingsArea.READERS) {
         "book_document_reader_page_turn",
         "book_document_reader_theme_mode",
         "book_document_reader_saved_colors",
+        "book_document_reader_tool_layout",
         "book_document_reader_text_rules",
         "book_document_reader_publisher_styles",
         "book_document_reader_font",

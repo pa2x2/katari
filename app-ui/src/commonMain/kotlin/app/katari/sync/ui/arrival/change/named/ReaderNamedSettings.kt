@@ -6,6 +6,8 @@ import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
+import app.katari.entry.interactions.reader.tools.BookReaderTool
+import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.platform.presentation.platformPresentation
 import app.katari.profiles.core.ProfileStore
 import app.katari.sync.ui.arrival.change.listChange
@@ -15,8 +17,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The readers' settings changed only in the reader, read through the definitions the readers this platform has give
- * Settings: the manga reader's colour filter, long press and image enhancement, the book reader's saved colours, text
- * rules and publisher styles.
+ * Settings: the manga reader's colour filter, long press, image enhancement and tools, the book reader's saved colours,
+ * text rules, tools and publisher styles.
  */
 internal fun readerNamedSettings(
     viewerSettings: EntryViewerSettingsFeature,
@@ -86,6 +88,15 @@ private fun mangaReader(
             profileStore.stringPreference(manga.display.pictureEnhancement.preset.profilePreference),
             enhancement,
         ),
+        toolLayoutSetting(
+            MR.strings.pref_manga_reader,
+            profileStore.objectPreference(
+                manga.toolLayout,
+                MangaReaderTool.catalogue::encode,
+                MangaReaderTool.catalogue::decode,
+            ),
+            MangaReaderTool::title,
+        ),
         // A platform that can't long press offers no such setting, so it has no name for it either
         platformPresentation.pageActionsOnLongPressLabel?.let { label ->
             switchSetting(label, profileStore.booleanPreference(manga.reading.readWithLongTap.profilePreference))
@@ -130,6 +141,15 @@ private fun bookReader(book: BookDocumentReaderSettings, profileStore: ProfileSt
             ),
         )
     },
+    toolLayoutSetting(
+        MR.strings.book_reader,
+        profileStore.objectPreference(
+            book.toolLayout,
+            BookReaderTool.catalogue::encode,
+            BookReaderTool.catalogue::decode,
+        ),
+        BookReaderTool::title,
+    ),
     switchSetting(
         MR.strings.book_document_reader_publisher_styles,
         profileStore.booleanPreference(book.publisherStylesSetting.profilePreference),

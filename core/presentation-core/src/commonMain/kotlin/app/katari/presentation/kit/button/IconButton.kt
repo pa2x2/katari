@@ -22,6 +22,7 @@ import app.katari.presentation.kit.content.SpinningIcon
 import app.katari.presentation.kit.content.TwinklingIcon
 import app.katari.presentation.kit.content.progressReading
 import app.katari.presentation.kit.feedback.HoverTooltip
+import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -51,7 +52,7 @@ enum class IconButtonSize { Standard, Large }
  * ([progressReading]).
  *
  * [onLongClick] gives a long press a second action, such as sync's status icon syncing at once where a tap opens the
- * Sync page; [onLongClickLabel] names it to accessibility services.
+ * Sync page, which a right-click does too; [onLongClickLabel] names it to accessibility services.
  *
  * With [repeatWhileHeld], [onClick] acts as soon as the button is pressed, and again and again while it is held, faster
  * the longer it is, for a button that steps a value, such as the player's subtitle timing. It takes no [onLongClick].
@@ -83,6 +84,7 @@ fun IconButton(
         IconButtonSize.Standard -> modifier
         IconButtonSize.Large -> modifier.size(KatariTheme.sizes.touchTargetLarge)
     }.then(if (repeatWhileHeld) Modifier.repeatWhileHeld(enabled, pressSource, onClick) else Modifier)
+        .then(if (onLongClick != null) Modifier.secondaryClick(enabled, onLongClick) else Modifier)
     // Squares off while pressed
     val shapes = IconButtonDefaults.shapes()
     val toneDimmed = !enabled && tone != ContentTone.Inherit && tone != ContentTone.Original

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,12 +25,23 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolDragPreview
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingPanel
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingScrim
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.stableNavigationBars
 
-/** Animated reader chrome shared by processor-owned reader implementations. */
+/**
+ * Animated reader chrome shared by processor-owned reader implementations. While its [tools] are arranged, the bars
+ * stay up over shaded pages, with the arranging panel between them.
+ */
 @Composable
-fun ReaderChrome(
+fun <T : Enum<T>> ReaderChrome(
     visible: Boolean,
+    tools: ViewerToolsState<T>,
+    toolItems: List<ViewerToolItem<T>>,
     topBar: @Composable () -> Unit,
     bottomBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -44,7 +56,7 @@ fun ReaderChrome(
     val contentSlide = readerBarsSlideSpec<Int>()
     val navigationBarHeight = WindowInsets.stableNavigationBars.getBottom(LocalDensity.current)
     val chromeTransition = updateTransition(
-        targetState = visible,
+        targetState = visible || tools.arranging,
         label = "readerChrome",
     )
     val persistentBottomContentOffset by chromeTransition.animateInt(
@@ -59,6 +71,7 @@ fun ReaderChrome(
     }
 
     Box(modifier = modifier.fillMaxHeight()) {
+        ViewerToolsArrangingScrim(tools)
         Column(modifier = Modifier.fillMaxHeight()) {
             if (retainBars) {
                 ReaderChromeRetainedBar(chromeTransition, fromTop = true, content = topBar)
@@ -75,8 +88,16 @@ fun ReaderChrome(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
-                content = middleContent,
-            )
+            ) {
+                middleContent()
+                ViewerToolsArrangingPanel(
+                    tools,
+                    toolItems,
+                    Modifier
+                        .align(Alignment.Center)
+                        .padding(KatariTheme.spacing.m),
+                )
+            }
 
             if (retainBars) {
                 ReaderChromeRetainedBar(
@@ -107,5 +128,6 @@ fun ReaderChrome(
         ) {
             persistentBottomContent()
         }
+        ViewerToolDragPreview(tools)
     }
 }

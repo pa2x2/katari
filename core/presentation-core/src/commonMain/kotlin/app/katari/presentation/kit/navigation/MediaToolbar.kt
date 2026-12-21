@@ -25,11 +25,24 @@ import app.katari.presentation.kit.theme.KatariTheme
  * narrow window, and the leading ones share what is left; a button left no room is left out. A slot that [fills
  * leftover room][mediaToolbarSlot], such as the name of the chapter playing, takes only what the buttons leave once
  * each shows its label, and is left out when that is narrower than it can be.
+ *
+ * [onButtonRoom] hears, each time the row is measured, how many buttons without their labels fit beside the ones always
+ * shown, for a toolbar whose caller picks which of its tools to put in it, such as a player whose tools are arranged.
+ * While [keepsEveryButton], as while those tools are being arranged, no button is left out: the ones not always shown
+ * share what room is left, each narrower than it would be, so every one stays in reach.
  */
 @Composable
-fun MediaToolbar(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun MediaToolbar(
+    modifier: Modifier = Modifier,
+    onButtonRoom: ((Int) -> Unit)? = null,
+    keepsEveryButton: Boolean = false,
+    content: @Composable () -> Unit,
+) {
     val gap = KatariTheme.spacing.xs
-    val measurePolicy = remember(gap) { MediaToolbarMeasurePolicy(gap) }
+    val button = KatariTheme.sizes.touchTargetLarge
+    val measurePolicy = remember(gap, button, onButtonRoom, keepsEveryButton) {
+        MediaToolbarMeasurePolicy(gap, button, onButtonRoom, keepsEveryButton)
+    }
     Layout(content = content, modifier = modifier.fillMaxWidth(), measurePolicy = measurePolicy)
 }
 
@@ -38,7 +51,12 @@ fun MediaToolbar(modifier: Modifier = Modifier, content: @Composable () -> Unit)
  * fills leftover room whole, so a toolbar as wide as its content, such as one in a pill, shows them all where the
  * window has room.
  */
-private class MediaToolbarMeasurePolicy(private val gap: Dp) : MeasurePolicy {
+private class MediaToolbarMeasurePolicy(
+    private val gap: Dp,
+    private val button: Dp,
+    private val onButtonRoom: ((Int) -> Unit)?,
+    private val keepsEveryButton: Boolean,
+) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val gapPx = gap.roundToPx()
         val slots = measurables.map { it.layoutId as? ToolbarSlot ?: ToolbarSlot.Leading }
@@ -48,6 +66,11 @@ private class MediaToolbarMeasurePolicy(private val gap: Dp) : MeasurePolicy {
         }.toMutableList()
         val gaps = gapPx * (measurables.size - 1).coerceAtLeast(0)
         val rowWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else widths.sum() + gaps
+        onButtonRoom?.let { report ->
+            val kept = slots.indices.filter { slots[it].alwaysShown }
+            val free = rowWidth - kept.sumOf { widths[it] + gapPx }
+            report(((free + gapPx) / (button.roundToPx() + gapPx)).coerceAtLeast(0))
+        }
         slots.indices
             .filter { slots[it].labelDropOrder != null }
             .sortedBy { slots[it].labelDropOrder }
@@ -56,6 +79,14 @@ private class MediaToolbarMeasurePolicy(private val gap: Dp) : MeasurePolicy {
                     widths[index] = measurables[index].minIntrinsicWidth(constraints.maxHeight)
                 }
             }
+        if (keepsEveryButton) {
+            val sharing = slots.indices.filter { !slots[it].alwaysShown && !slots[it].fillsLeftover }
+            val room = rowWidth - gaps - slots.indices.filter { slots[it].alwaysShown }.sumOf { widths[it] }
+            if (sharing.isNotEmpty() && sharing.sumOf { widths[it] } > room) {
+                val share = (room / sharing.size).coerceAtLeast(0)
+                sharing.forEach { widths[it] = widths[it].coerceAtMost(share) }
+            }
+        }
 
         var remaining = (rowWidth - gaps).coerceAtLeast(0)
         val placeables = arrayOfNulls<Placeable>(measurables.size)
