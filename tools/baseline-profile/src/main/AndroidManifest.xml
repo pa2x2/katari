@@ -1,1 +1,13 @@
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- CoverServer listens on the loopback address -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application>
+        <provider
+            android:name="app.katari.baselineprofile.library.SampleLibraryProvider"
+            android:authorities="app.katari.baselineprofile.samplelibrary"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
