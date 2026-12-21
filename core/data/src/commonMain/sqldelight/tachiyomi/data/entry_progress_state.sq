@@ -33,6 +33,12 @@ CREATE TABLE entry_progress_state(
 CREATE INDEX idx_entry_progress_state_entry_id ON entry_progress_state(entry_id);
 CREATE INDEX idx_entry_progress_state_chapter_id ON entry_progress_state(chapter_id);
 CREATE INDEX idx_entry_progress_state_locator_updated_at ON entry_progress_state(locator_updated_at);
+-- Covers getChapterProgressTotalsByEntryIds in its grouping order, so the library's per-title totals read this index in
+-- sequence instead of every progress row scattered through the table.
+CREATE INDEX idx_entry_progress_state_chapter_totals ON entry_progress_state(
+    entry_id, locator_kind, position, extent, progression, total_progression, extensions, locator_updated_at,
+    completion_updated_at
+) WHERE chapter_id IS NOT NULL;
 
 CREATE TRIGGER detach_entry_progress_state_chapter
 BEFORE DELETE ON chapters
