@@ -23,6 +23,10 @@ interface EntryRepository {
         return entryIds.distinct().sorted().mapNotNull { getEntryById(it) }
     }
 
+    suspend fun getEntriesByIds(entryIds: List<Long>, profileId: Long): List<Entry> {
+        return entryIds.distinct().sorted().mapNotNull { getEntryById(it, profileId) }
+    }
+
     fun getEntryByIdAsFlow(id: Long): Flow<Entry>
 
     fun getEntriesByIdsAsFlow(entryIds: List<Long>): Flow<List<Entry>> {

@@ -28,7 +28,7 @@ class BookDownloadStoreTest {
                 """{"profileId":7,"entryId":1,"chapterId":11,"sourceId":99,"order":1}"""
         }
         val entryRepository = mockk<EntryRepository> {
-            coEvery { getAllEntriesByProfile(entry.profileId) } returns listOf(entry)
+            coEvery { getEntriesByIds(any(), entry.profileId) } returns listOf(entry)
         }
         val chapterRepository = mockk<EntryChapterRepository> {
             coEvery { getChapterById(chapter.id) } returns chapter
