@@ -16,7 +16,9 @@ SELECT
         WHEN chapters.read != 0 OR EXISTS (
             SELECT 1
             FROM entry_progress_state
-            WHERE entry_progress_state.entry_id = chapters.entry_id
+            -- The unary + keeps the lookup on the chapter's index: by (entry_id, locator_kind), the totals index would
+            -- walk every progress row of the title for each update
+            WHERE +entry_progress_state.entry_id = chapters.entry_id
             AND entry_progress_state.chapter_id = chapters._id
             AND (
                 entry_progress_state.completed != 0
@@ -30,7 +32,7 @@ SELECT
     coalesce((
         SELECT max(entry_progress_state.position)
         FROM entry_progress_state
-        WHERE entry_progress_state.entry_id = chapters.entry_id
+        WHERE +entry_progress_state.entry_id = chapters.entry_id
         AND entry_progress_state.chapter_id = chapters._id
         AND entry_progress_state.locator_kind = 'page'
         AND entry_progress_state.completed = 0
