@@ -1,0 +1,51 @@
+app-ui/src/commonMain/kotlin/app/katari/ui/di/AppPreferenceBindings.kt
+  s_7d0d28c02d1808::t_35fc22b0b520ba 39,133-154
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/CategoryPreferencesCleanupMigration.kt
+  s_7d0d28c02d1808::t_67486d4fcf12d8 20
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/DownloadCategoriesPerProfileMigration.kt
+  s_7d0d28c02d1808::t_2e641bb7fb6d73 1-39
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/Migrations.kt
+  s_7d0d28c02d1808::t_6af6885c423779 32
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/DownloadSettingsGraph.kt
+  s_7d0d28c02d1808::t_8068b6b5b59461 8,17
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsDownloadScreen.kt
+  s_7d0d28c02d1808::t_4a4b38905329b5 22,42,62,67,106,133,142,146,156,161-162,206
+core/domain/src/commonMain/kotlin/tachiyomi/domain/category/interactor/DeleteCategory.kt
+  s_7d0d28c02d1808::t_29fe20a0db0115 9,18,41
+core/domain/src/commonMain/kotlin/tachiyomi/domain/download/service/DownloadCategoryPreferences.kt
+  s_7d0d28c02d1808::t_08b968458b5191 1-43
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/restore/BackupRestorer.kt
+  s_7d0d28c02d1808::t_396d9f9dd3ba1c 47,322-324
+features/backup/src/commonMain/kotlin/eu/kanade/tachiyomi/data/backup/restore/restorers/PreferenceRestorer.kt
+  s_7d0d28c02d1808::t_f1eb820a2dab62 33,128-129,183-184,187,194-203
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/DefaultEntryDownloadLifecycleFeature.kt
+  s_7d0d28c02d1808::t_a3d32a6516beb4 3,7,24,210-211
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryAutomaticDownloadBindings.kt
+  s_7d0d28c02d1808::t_dec9398dc26bcd 4,29,33
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryAutomaticDownloadPolicy.kt
+  s_7d0d28c02d1808::t_35a263c4a33940 4,6,17,45-47
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadBindings.kt
+  s_7d0d28c02d1808::t_f3f2ab6ccccaa5 20,126,136
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/newchapters/DefaultEntryNewChaptersFeature.kt
+  s_7d0d28c02d1808::t_29e9994cab699b 6,16,29,35,38-39
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/newchapters/EntryNewChaptersBindings.kt
+  s_7d0d28c02d1808::t_33698b770ca6e1 6,28,36
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/DownloadScopes.kt
+  s_7d0d28c02d1808::t_a9b5aef990f4ff 4-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "74c350c664281b4e7897bcabd29340fd72f16258",
+  "prompts": {},
+  "sessions": {
+    "s_7d0d28c02d1808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "112f60fe-f0be-4fc1-b6ba-2287418e5576",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
