@@ -1,0 +1,25 @@
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/entry/EntrySync.kt
+  s_4564c3bb85706e::t_9261dcd21f5e5a 15,21,25-27
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryScreen.kt
+  s_4564c3bb85706e::t_862ceb06cae466 359
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitleScreen.kt
+  s_4564c3bb85706e::t_1b9118cdf08e98 130
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/mainaction/EntryMainAction.kt
+  s_4564c3bb85706e::t_3881e735905a41 20-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "23dc0717cfdf27fd9f270b03a87b2e0e49d16c81",
+  "prompts": {},
+  "sessions": {
+    "s_4564c3bb85706e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebb75e91-29af-4b40-984d-471b3919b9b2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
