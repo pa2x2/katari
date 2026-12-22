@@ -34,6 +34,9 @@ import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.HorizontalDivider
+import app.katari.presentation.kit.surface.OnContainerFill
+import app.katari.presentation.kit.surface.OnSelectionFill
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -82,7 +85,9 @@ fun DropdownMenu(
             CompositionLocalProvider(LocalDismissMenu provides onDismissRequest) {
                 // A menu opened over selectable text, such as a reader's, would otherwise give the text's selection
                 // its items, which it can't place: they are in the popup's own window, and a press on one crashes
-                DisableSelection { KeyboardShortcutLayer { content() } }
+                DisableSelection {
+                    KeyboardShortcutLayer { OnContainerFill(SurfaceContainer.High) { content() } }
+                }
             }
         }
     }
@@ -131,17 +136,19 @@ private fun MenuItem(
     val dismissMenu = LocalDismissMenu.current
     MaterialDropdownMenuItem(
         text = {
-            if (supportingLabel == null) {
-                Text(label)
-            } else {
-                Column {
-                    Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        supportingLabel,
-                        role = TextRole.Supporting,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+            OnSelectionFill(selected) {
+                if (supportingLabel == null) {
+                    Text(label)
+                } else {
+                    Column {
+                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            supportingLabel,
+                            role = TextRole.Supporting,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         },
@@ -153,8 +160,9 @@ private fun MenuItem(
             .padding(horizontal = KatariTheme.spacing.xs)
             .clip(KatariTheme.shapes.small)
             .then(if (selected) Modifier.background(KatariTheme.colors.selected) else Modifier),
-        leadingIcon = leading ?: icon?.let { { Icon(imageVector = it, contentDescription = null) } },
-        trailingIcon = trailing,
+        leadingIcon = (leading ?: icon?.let { { Icon(imageVector = it, contentDescription = null) } })
+            ?.let { { OnSelectionFill(selected, it) } },
+        trailingIcon = trailing?.let { { OnSelectionFill(selected, it) } },
         enabled = enabled,
     )
 }

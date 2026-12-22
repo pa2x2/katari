@@ -18,10 +18,13 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.surface.currentFill
 import app.katari.presentation.kit.surface.currentSurfaceContainer
 import app.katari.presentation.kit.surface.holdsMediaContent
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariColors
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.readableOn
 import tachiyomi.presentation.core.components.material.ButtonColors
 import tachiyomi.presentation.core.components.material.Button as ForkedButton
 import tachiyomi.presentation.core.components.material.ButtonDefaults as ForkedButtonDefaults
@@ -77,7 +80,7 @@ fun Button(
         } else {
             null
         },
-        colors = buttonColors(style, destructive, currentSurfaceContainer().holdsMediaContent, colors),
+        colors = buttonColors(style, destructive, currentSurfaceContainer().holdsMediaContent, currentFill(), colors),
         contentPadding = if (size == ButtonSize.Small) {
             SmallButtonPadding
         } else {
@@ -85,7 +88,7 @@ fun Button(
         },
     ) {
         if (loading) {
-            LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall))
+            LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall), tone = ContentTone.Inherit)
             Spacer(Modifier.width(KatariTheme.spacing.s))
         } else if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(KatariTheme.sizes.iconSmall))
@@ -103,6 +106,7 @@ private fun buttonColors(
     style: ButtonStyle,
     destructive: Boolean,
     onMedia: Boolean,
+    fill: Color,
     colors: KatariColors,
 ): ButtonColors {
     val (container, content) = when (style) {
@@ -113,9 +117,9 @@ private fun buttonColors(
             colors.secondaryContainer to colors.onSecondaryContainer
         }
         ButtonStyle.Outlined, ButtonStyle.Text -> Color.Transparent to when {
-            destructive -> colors.error
+            destructive -> colors.error.readableOn(fill)
             onMedia -> colors.onMedia
-            else -> colors.primary
+            else -> colors.primary.readableOn(fill)
         }
     }
     return ButtonColors(

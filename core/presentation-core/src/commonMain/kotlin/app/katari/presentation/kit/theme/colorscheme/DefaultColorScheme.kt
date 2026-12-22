@@ -16,8 +16,8 @@ internal object DefaultColorScheme : BaseColorScheme() {
         primaryContainer = Color(0xFF6A3A20),
         onPrimaryContainer = Color(0xFFFFDBC9),
         inversePrimary = Color(0xFF24407A),
-        secondary = Color(0xFFE8A27C), // Unread badge
-        onSecondary = Color(0xFF4A2210), // Unread badge text
+        secondary = Color(0xFFABC0EE), // Unread badge
+        onSecondary = Color(0xFF142A54), // Unread badge text
         secondaryContainer = Color(0xFF3A5590),
         onSecondaryContainer = Color(0xFFDCE4F6),
         tertiary = Color(0xFFA6D49C), // Downloaded badge

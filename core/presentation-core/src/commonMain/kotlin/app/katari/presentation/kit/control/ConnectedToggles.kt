@@ -1,5 +1,6 @@
 package app.katari.presentation.kit.control
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,8 +26,10 @@ import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
+import app.katari.presentation.kit.layout.animateScrollToItemInMiddle
 import app.katari.presentation.kit.list.LocalInRowGroup
 import app.katari.presentation.kit.list.LocalRowGroupContainer
+import app.katari.presentation.kit.navigation.fadeScrolledEdges
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -47,11 +50,11 @@ fun <T> ConnectedToggleRow(
     val listState = rememberLazyListState()
     val selectedIndex = options.indexOfFirst(selected)
     LaunchedEffect(selectedIndex) {
-        if (selectedIndex >= 0) listState.animateScrollToItem(selectedIndex)
+        if (selectedIndex >= 0) listState.animateScrollToItemInMiddle(selectedIndex)
     }
-    HorizontalScrollbarFrame(listState, modifier) { rowModifier ->
+    HorizontalScrollbarFrame(listState, modifier, ownMargin = KatariTheme.spacing.xs) { rowModifier ->
         LazyRow(
-            modifier = rowModifier,
+            modifier = rowModifier.fadeScrolledEdges(listState, Orientation.Horizontal),
             state = listState,
             contentPadding = PaddingValues(horizontal = KatariTheme.spacing.l),
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),

@@ -37,12 +37,15 @@ import app.katari.presentation.kit.content.TonedText
 import app.katari.presentation.kit.content.progressReading
 import app.katari.presentation.kit.content.tonedString
 import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.surface.OnSelectionFill
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
+import app.katari.presentation.kit.surface.colors
 import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.DimmedContent
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.theme.UndimmedContent
 import tachiyomi.core.common.preference.Preference
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -70,6 +73,9 @@ import kotlin.math.roundToInt
  *
  * [below] sits under the title and subtitle, as wide as they are; [belowUnderTrailing] runs it on under the controls to
  * the row's end, such as a bar that rows with and without an arrow line up by.
+ *
+ * [chosen] fills the row in a dialog, for the option picked there. A row that isn't [enabled] is dimmed but for its
+ * [subtitle], which says why.
  */
 @Composable
 fun SettingsRow(
@@ -95,11 +101,13 @@ fun SettingsRow(
     expanded: Boolean? = null,
     opensPage: Boolean = false,
     belowUnderTrailing: Boolean = false,
+    chosen: Boolean = false,
 ) {
     val mark = rememberRowSettingMark(setting, title, LocalRowDensity.current.titleRole, titleSuffix)
     RowFrame(
         modifier = modifier.then(mark.rowModifier),
         indent = if (nested) LogoSize.Row.side(KatariTheme.sizes) + KatariTheme.spacing.l else KatariTheme.sizes.none,
+        chosen = chosen,
         enabled = enabled,
         role = role,
         onClick = onClick,
@@ -120,32 +128,8 @@ fun SettingsRow(
             words = {
                 CompositionLocalProvider(LocalTabularFigures provides showsProgress) {
                     RowTitle(title, mark.titleSuffix, if (showsProgress) readAs(progressReading(title)) else Modifier)
-                    if (subtitleState != null) {
-                        val spans = listOfNotNull(
-                            subtitle?.takeIf { it.isNotBlank() }?.let { TonedSpan(it, subtitleTone) },
-                            subtitleState.copy(text = "\u25CF\u00A0${subtitleState.text}", keepWhole = true),
-                        )
-                        TonedText(
-                            spans = spans,
-                            modifier = if (showsProgress) {
-                                readAs(progressReading(tonedString(spans, SUBTITLE_STATE_SEPARATOR).text))
-                            } else {
-                                Modifier
-                            },
-                            role = TextRole.Supporting,
-                            separator = SUBTITLE_STATE_SEPARATOR,
-                            maxLines = subtitleMaxLines,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    } else if (!subtitle.isNullOrBlank()) {
-                        Text(
-                            subtitle,
-                            modifier = if (showsProgress) readAs(progressReading(subtitle)) else Modifier,
-                            role = TextRole.Supporting,
-                            tone = subtitleTone,
-                            maxLines = subtitleMaxLines,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                    UndimmedContent {
+                        RowSubtitle(subtitle, subtitleTone, subtitleState, subtitleMaxLines, showsProgress)
                     }
                 }
             },
@@ -183,6 +167,43 @@ fun SettingsRow(
     }
 }
 
+@Composable
+private fun RowSubtitle(
+    subtitle: String?,
+    tone: ContentTone,
+    state: TonedSpan?,
+    maxLines: Int,
+    showsProgress: Boolean,
+) {
+    if (state != null) {
+        val spans = listOfNotNull(
+            subtitle?.takeIf { it.isNotBlank() }?.let { TonedSpan(it, tone) },
+            state.copy(text = "\u25CF\u00A0${state.text}", keepWhole = true),
+        )
+        TonedText(
+            spans = spans,
+            modifier = if (showsProgress) {
+                readAs(progressReading(tonedString(spans, SUBTITLE_STATE_SEPARATOR).text))
+            } else {
+                Modifier
+            },
+            role = TextRole.Supporting,
+            separator = SUBTITLE_STATE_SEPARATOR,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+        )
+    } else if (!subtitle.isNullOrBlank()) {
+        Text(
+            subtitle,
+            modifier = if (showsProgress) readAs(progressReading(subtitle)) else Modifier,
+            role = TextRole.Supporting,
+            tone = tone,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 /**
  * The controls at a row's end, such as an indicator before a switch, set apart by one gap so no caller lays them out
  * on its own.
@@ -201,6 +222,7 @@ internal fun RowTrailing(content: @Composable () -> Unit) {
 internal fun RowFrame(
     modifier: Modifier,
     indent: Dp = KatariTheme.sizes.none,
+    chosen: Boolean = false,
     enabled: Boolean,
     role: Role?,
     onClick: (() -> Unit)?,
@@ -210,17 +232,30 @@ internal fun RowFrame(
     val density = LocalRowDensity.current
     val clickable = onClick != null || onLongClick != null
     val inDialog = LocalInDialog.current
-    val bleed = if (inDialog) KatariTheme.spacing.m else KatariTheme.sizes.none
+    // Outside a dialog the row group or the row's control shows what is chosen
+    val filled = chosen && inDialog
+    val cell = LocalRowCell.current
+    // A dialog's rows reach into its margin with rounded corners, except in a card of several columns, whose lines
+    // bound the cell
+    val reachesIntoMargin = inDialog && cell == null
+    val bleed = if (reachesIntoMargin) KatariTheme.spacing.m else KatariTheme.sizes.none
     Box(
         modifier = Modifier
             .then(
-                if (inDialog) {
+                if (reachesIntoMargin) {
                     Modifier
                         .padding(vertical = KatariTheme.spacing.xxs / 2)
                         .bleed(bleed)
                         .clip(KatariTheme.shapes.medium)
                 } else {
                     Modifier
+                },
+            )
+            .then(
+                when {
+                    !filled -> Modifier
+                    cell == null -> Modifier.background(SurfaceContainer.Selected)
+                    else -> Modifier.fillRowCell(cell, SurfaceContainer.Selected.colors(KatariTheme.colors).first)
                 },
             )
             .then(modifier)
@@ -240,11 +275,7 @@ internal fun RowFrame(
             .padding(horizontal = LocalRowInset.current + bleed, vertical = density.verticalPadding)
             .padding(start = indent),
     ) {
-        if (enabled) {
-            content()
-        } else {
-            CompositionLocalProvider(LocalContentColor provides KatariTheme.colors.disabledContent) { content() }
-        }
+        OnSelectionFill(filled) { DimmedContent(dimmed = !enabled, content) }
     }
 }
 
@@ -307,11 +338,6 @@ internal fun RowTitle(title: String, suffix: (@Composable () -> Unit)? = null, m
 private class TitleLayout {
     var result: TextLayoutResult? = null
 }
-
-/** Fills a choice row while it is chosen, when it sits in a dialog; elsewhere its row group or control shows that. */
-@Composable
-internal fun Modifier.dialogSelectionFill(selected: Boolean): Modifier =
-    if (selected && LocalInDialog.current) background(SurfaceContainer.Selected) else this
 
 // Widens the element by [horizontal] on each side without taking more room in its parent.
 private fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, constraints ->

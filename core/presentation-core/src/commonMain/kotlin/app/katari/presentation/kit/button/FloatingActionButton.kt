@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import androidx.compose.material3.SmallFloatingActionButton as MaterialSmallFloatingActionButton
 
@@ -33,7 +34,7 @@ fun FloatingActionButton(
         text = { Text(label) },
         icon = {
             if (loading) {
-                LoadingIndicator(Modifier.size(KatariTheme.sizes.icon))
+                LoadingIndicator(Modifier.size(KatariTheme.sizes.icon), tone = ContentTone.Inherit)
             } else {
                 Icon(icon, contentDescription = null)
             }
@@ -41,6 +42,8 @@ fun FloatingActionButton(
         onClick = onClick,
         modifier = modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
         expanded = expanded,
+        containerColor = KatariTheme.colors.secondaryContainer,
+        contentColor = KatariTheme.colors.onSecondaryContainer,
     )
 }
 
@@ -59,6 +62,8 @@ fun SmallFloatingActionButton(
     MaterialSmallFloatingActionButton(
         onClick = onClick,
         modifier = modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
+        containerColor = KatariTheme.colors.secondaryContainer,
+        contentColor = KatariTheme.colors.onSecondaryContainer,
     ) {
         Icon(icon, contentDescription = contentDescription)
     }

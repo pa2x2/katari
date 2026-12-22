@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +33,8 @@ fun ChoiceTile(
     val shape = KatariTheme.shapes.medium
     Surface(
         modifier = modifier
+            // The highlight of the press and hover below is drawn outside the surface's own clip
+            .clip(shape)
             .clickCursor()
             .then(
                 if (onLongClick == null) {

@@ -35,6 +35,7 @@ import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.surface.OnContainerFill
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
@@ -67,23 +68,8 @@ fun FilterChip(
         selected = selected,
         onClick = onClick,
         label = {
-            if (tag == null && count == null) {
-                ChipLabel(label)
-            } else {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ChipLabel(label)
-                    tag?.let { Badge(text = it, tone = BadgeTone.Muted) }
-                    count?.let {
-                        Badge(
-                            text = it.toString(),
-                            modifier = Modifier.clearAndSetSemantics {},
-                            tone = BadgeTone.Primary,
-                        )
-                    }
-                }
+            OnContainerFill(if (selected) SurfaceContainer.Selected else SurfaceContainer.None) {
+                FilterChipLabel(label, tag, count)
             }
         },
         modifier = modifier,
@@ -98,6 +84,28 @@ fun FilterChip(
             else -> null
         },
     )
+}
+
+@Composable
+private fun FilterChipLabel(label: String, tag: String?, count: Int?) {
+    if (tag == null && count == null) {
+        ChipLabel(label)
+        return
+    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ChipLabel(label)
+        tag?.let { Badge(text = it, tone = BadgeTone.Muted) }
+        count?.let {
+            Badge(
+                text = it.toString(),
+                modifier = Modifier.clearAndSetSemantics {},
+                tone = BadgeTone.Primary,
+            )
+        }
+    }
 }
 
 /**

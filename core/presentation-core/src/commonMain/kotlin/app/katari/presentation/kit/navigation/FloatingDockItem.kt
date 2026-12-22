@@ -35,15 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.KatariSizes
 import app.katari.presentation.kit.theme.KatariSpacing
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 
 /** The items of a [FloatingDock], laid out along its [DockPlacement]; [FloatingDockItem] fills either. */
 sealed interface DockScope
@@ -110,13 +106,7 @@ fun DockScope.FloatingDockItem(
                         enter = fadeIn() + expandHorizontally(),
                         exit = fadeOut() + shrinkHorizontally(),
                     ) {
-                        Text(
-                            text = label,
-                            modifier = Modifier.padding(start = KatariTheme.spacing.s),
-                            role = TextRole.Label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        FittingDockLabel(label, startGap = KatariTheme.spacing.s)
                     }
                 }
                 is SideDockScope -> Column(
@@ -132,15 +122,10 @@ fun DockScope.FloatingDockItem(
                         enter = fadeIn() + expandVertically(),
                         exit = fadeOut() + shrinkVertically(),
                     ) {
-                        Text(
-                            text = label,
-                            modifier = Modifier
-                                .padding(horizontal = KatariTheme.spacing.xs)
-                                .padding(top = KatariTheme.spacing.xs),
-                            role = TextRole.Label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
+                        FittingDockLabel(
+                            label = label,
+                            modifier = Modifier.padding(horizontal = KatariTheme.spacing.xs),
+                            topGap = KatariTheme.spacing.xs,
                         )
                     }
                 }
@@ -169,5 +154,5 @@ fun DockScope.FloatingDockItem(
 private val DockItemPadding = 14.dp
 private val DockMenuGap = KatariSpacing.xs
 
-/** Wide enough for a short label such as "Library" under the icon; longer ones end in an ellipsis. */
-internal val SideDockItemWidth: Dp = KatariSizes.touchTarget + KatariSpacing.l
+/** Wide enough for the English labels under the icon, such as "Updates"; see [FittingDockLabel] for longer ones. */
+internal val SideDockItemWidth: Dp = KatariSizes.touchTarget + KatariSpacing.xxl

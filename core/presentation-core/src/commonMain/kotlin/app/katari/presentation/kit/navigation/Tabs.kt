@@ -37,10 +37,10 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
+import app.katari.presentation.kit.layout.animateScrollToItemInMiddle
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
@@ -83,11 +83,11 @@ internal fun TabRow(
         LocalTabBringsItselfIntoView provides true,
     ) {
         val scrollState = rememberScrollState()
-        HorizontalScrollbarFrame(scrollState, modifier) { rowModifier ->
+        HorizontalScrollbarFrame(scrollState, modifier, ownMargin = padding.calculateBottomPadding()) { rowModifier ->
             Row(
                 modifier = rowModifier
                     .selectableGroup()
-                    .fadeScrolledEdges(scrollState, Orientation.Horizontal, TabEdgeFade)
+                    .fadeScrolledEdges(scrollState, Orientation.Horizontal)
                     .horizontalScroll(scrollState)
                     .then(
                         if (onTabsWidth == null) {
@@ -129,15 +129,11 @@ fun PillTabRow(
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(selectedIndex) {
-        if (selectedIndex !in 0..<count) return@LaunchedEffect
-        val layout = listState.layoutInfo
-        val itemSize = layout.visibleItemsInfo.firstOrNull { it.index == selectedIndex }?.size ?: 0
-        val viewport = layout.viewportEndOffset - layout.viewportStartOffset
-        listState.animateScrollToItem(selectedIndex, scrollOffset = -(viewport - itemSize) / 2)
+        if (selectedIndex in 0..<count) listState.animateScrollToItemInMiddle(selectedIndex)
     }
-    HorizontalScrollbarFrame(listState, modifier) { rowModifier ->
+    HorizontalScrollbarFrame(listState, modifier, ownMargin = TabRowPadding.calculateBottomPadding()) { rowModifier ->
         LazyRow(
-            modifier = rowModifier.selectableGroup().fadeScrolledEdges(listState, Orientation.Horizontal, TabEdgeFade),
+            modifier = rowModifier.selectableGroup().fadeScrolledEdges(listState, Orientation.Horizontal),
             state = listState,
             contentPadding = TabRowPadding,
             horizontalArrangement = Arrangement.spacedBy(TabGap),
@@ -177,7 +173,7 @@ private fun TabPill(
     var size by remember { mutableStateOf(IntSize.Zero) }
     if (bringsIntoView) {
         // Clear of the faded edge, so a tab brought into view isn't left half faded beside more tabs
-        val margin = with(LocalDensity.current) { TabEdgeFade.toPx() }
+        val margin = with(LocalDensity.current) { ScrolledEdgeFade.toPx() }
         LaunchedEffect(selected) {
             if (!selected) return@LaunchedEffect
             val measured = snapshotFlow { size }.first { it != IntSize.Zero }
@@ -200,7 +196,7 @@ private fun TabPill(
                 role = Role.Tab
                 this.selected = selected
             },
-        container = if (selected) SurfaceContainer.Primary else LocalTabContainer.current,
+        container = if (selected) SurfaceContainer.Selected else LocalTabContainer.current,
         shape = KatariTheme.shapes.full,
     ) {
         Row(
@@ -239,5 +235,3 @@ private val TabHeight = 36.dp
 private val TabSidePadding = 10.dp
 
 private val TabGap = 4.dp
-
-private val TabEdgeFade = 40.dp

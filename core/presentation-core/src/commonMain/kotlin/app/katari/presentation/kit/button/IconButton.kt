@@ -13,10 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import app.katari.presentation.kit.content.BadgedBox
 import app.katari.presentation.kit.content.Icon
-import app.katari.presentation.kit.content.NotificationBadge
 import app.katari.presentation.kit.content.Spin
 import app.katari.presentation.kit.content.SpinningIcon
 import app.katari.presentation.kit.content.TwinklingIcon
@@ -83,7 +80,8 @@ fun IconButton(
     val sizedModifier = when (size) {
         IconButtonSize.Standard -> modifier
         IconButtonSize.Large -> modifier.size(KatariTheme.sizes.touchTargetLarge)
-    }.then(if (repeatWhileHeld) Modifier.repeatWhileHeld(enabled, pressSource, onClick) else Modifier)
+    }.then(if (badge != null) Modifier.badgeSemantics(badge) else Modifier)
+        .then(if (repeatWhileHeld) Modifier.repeatWhileHeld(enabled, pressSource, onClick) else Modifier)
         .then(if (onLongClick != null) Modifier.secondaryClick(enabled, onLongClick) else Modifier)
     // Squares off while pressed
     val shapes = IconButtonDefaults.shapes()
@@ -95,85 +93,73 @@ fun IconButton(
         val glyph: @Composable () -> Unit = {
             if (twinkle) TwinklingIcon(icon, spoken, iconTone) else SpinningIcon(icon, spoken, spin, arrows, iconTone)
         }
-        val toned: @Composable () -> Unit = {
-            when {
-                badge is ButtonBadge.Count && badge.count > 0 ->
-                    BadgedBox(badge = { NotificationBadge(count = badge.count) }) {
-                        glyph()
-                    }
-                badge is ButtonBadge.New -> BadgedBox(
-                    badge = { NotificationBadge(Modifier.semantics { this.contentDescription = badge.description }) },
-                ) {
-                    glyph()
-                }
-                else -> glyph()
-            }
-        }
         if (toneDimmed) {
-            CompositionLocalProvider(LocalContentColor provides KatariTheme.colors.disabled(tone.color()), toned)
+            CompositionLocalProvider(LocalContentColor provides KatariTheme.colors.disabled(tone.color()), glyph)
         } else {
-            toned()
+            glyph()
         }
     }
     HoverTooltip(contentDescription, shortcut = shortcut) {
-        if (onLongClick != null) {
-            // Material's icon buttons take no long press, so one that has it is the kit's fork of them
-            val interactionSource = remember { MutableInteractionSource() }
-            LongPressIconButton(
-                onClick = onClick,
-                onLongClick = onLongClick,
-                onLongClickLabel = onLongClickLabel,
-                shape = pressMorphShape(interactionSource),
-                colors = when (style) {
-                    IconButtonStyle.Standard -> IconButtonDefaults.iconButtonColors()
-                    IconButtonStyle.Filled -> IconButtonDefaults.filledIconButtonColors()
-                    IconButtonStyle.Tonal -> IconButtonDefaults.filledTonalIconButtonColors()
-                    IconButtonStyle.Outlined -> IconButtonDefaults.outlinedIconButtonColors()
-                },
-                border = if (style == IconButtonStyle.Outlined) {
-                    IconButtonDefaults.outlinedIconButtonBorder(enabled)
-                } else {
-                    null
-                },
-                interactionSource = interactionSource,
-                modifier = sizedModifier,
-                enabled = enabled,
-                content = content,
-            )
-        } else {
-            when (style) {
-                IconButtonStyle.Standard -> androidx.compose.material3.IconButton(
+        BadgedButton(badge) {
+            if (onLongClick != null) {
+                // Material's icon buttons take no long press, so one that has it is the kit's fork of them
+                val interactionSource = remember { MutableInteractionSource() }
+                LongPressIconButton(
                     onClick = onClick,
-                    shapes = shapes,
+                    onLongClick = onLongClick,
+                    onLongClickLabel = onLongClickLabel,
+                    shape = pressMorphShape(interactionSource),
+                    colors = when (style) {
+                        IconButtonStyle.Standard -> IconButtonDefaults.iconButtonColors()
+                        IconButtonStyle.Filled -> IconButtonDefaults.filledIconButtonColors()
+                        IconButtonStyle.Tonal -> IconButtonDefaults.filledTonalIconButtonColors()
+                        IconButtonStyle.Outlined -> IconButtonDefaults.outlinedIconButtonColors()
+                    },
+                    border = if (style == IconButtonStyle.Outlined) {
+                        IconButtonDefaults.outlinedIconButtonBorder(enabled)
+                    } else {
+                        null
+                    },
+                    interactionSource = interactionSource,
                     modifier = sizedModifier,
                     enabled = enabled,
-                    interactionSource = pressSource,
                     content = content,
                 )
-                IconButtonStyle.Filled -> FilledIconButton(
-                    onClick = onClick,
-                    shapes = shapes,
-                    modifier = sizedModifier,
-                    enabled = enabled,
-                    interactionSource = pressSource,
-                    content = content,
-                )
-                IconButtonStyle.Tonal -> FilledTonalIconButton(
-                    onClick = onClick,
-                    shapes = shapes,
-                    modifier = sizedModifier,
-                    enabled = enabled,
-                    interactionSource = pressSource,
-                    content = content,
-                )
-                IconButtonStyle.Outlined -> OutlinedIconButton(
-                    onClick = onClick,
-                    shapes = shapes,
-                    modifier = sizedModifier,
-                    enabled = enabled,
-                    interactionSource = pressSource,
-                    content = content,
-                )
+            } else {
+                when (style) {
+                    IconButtonStyle.Standard -> androidx.compose.material3.IconButton(
+                        onClick = onClick,
+                        shapes = shapes,
+                        modifier = sizedModifier,
+                        enabled = enabled,
+                        interactionSource = pressSource,
+                        content = content,
+                    )
+                    IconButtonStyle.Filled -> FilledIconButton(
+                        onClick = onClick,
+                        shapes = shapes,
+                        modifier = sizedModifier,
+                        enabled = enabled,
+                        interactionSource = pressSource,
+                        content = content,
+                    )
+                    IconButtonStyle.Tonal -> FilledTonalIconButton(
+                        onClick = onClick,
+                        shapes = shapes,
+                        modifier = sizedModifier,
+                        enabled = enabled,
+                        interactionSource = pressSource,
+                        content = content,
+                    )
+                    IconButtonStyle.Outlined -> OutlinedIconButton(
+                        onClick = onClick,
+                        shapes = shapes,
+                        modifier = sizedModifier,
+                        enabled = enabled,
+                        interactionSource = pressSource,
+                        content = content,
+                    )
+                }
             }
         }
     }

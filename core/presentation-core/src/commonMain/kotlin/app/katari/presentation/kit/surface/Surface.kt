@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.theme.KatariColors
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
+import app.katari.presentation.kit.theme.LocalContentDimmed
 import app.katari.presentation.kit.theme.LocalKatariColors
 import tachiyomi.presentation.core.components.material.Surface as ForkedSurface
 
@@ -38,7 +39,14 @@ enum class SurfaceContainer {
     SecondaryContainer,
     TertiaryContainer,
     ErrorContainer,
+    SuccessContainer,
     WarningContainer,
+
+    /** Behind what can't be used, such as an engine whose server is gone. */
+    UnavailableContainer,
+
+    /** Behind what is switched off or can't be used right now, with disabled content. */
+    Disabled,
     Inverse,
     Selected,
 
@@ -156,6 +164,11 @@ private val LocalSurfaceContainer = staticCompositionLocalOf { SurfaceContainer.
 @Composable
 internal fun currentSurfaceContainer(): SurfaceContainer = LocalSurfaceContainer.current
 
+/** The fill behind the content composed here, which content with a colour of its own must read on. */
+@Composable
+@ReadOnlyComposable
+internal fun currentFill(): Color = LocalSurfaceContainer.current.colors(KatariTheme.colors).first
+
 /**
  * Whether this container holds content in the media colours, which stay the same in either theme because what is
  * behind them, video, pages or a dimmed screen, does too. The theme's accents don't read there.
@@ -183,11 +196,15 @@ private fun ProvideSurfaceContainer(
     colors: KatariColors,
     content: @Composable () -> Unit,
 ) {
-    val values = buildList {
-        if (container != SurfaceContainer.None) add(LocalSurfaceContainer provides container)
-        if (colors !== KatariTheme.colors) add(LocalKatariColors provides colors)
-    }
-    if (values.isEmpty()) content() else CompositionLocalProvider(*values.toTypedArray(), content = content)
+    val filled = container != SurfaceContainer.None
+    // Provided even without a fill, so content keeps its state when a fill comes and goes, such as a selected row's
+    CompositionLocalProvider(
+        LocalSurfaceContainer provides if (filled) container else LocalSurfaceContainer.current,
+        LocalKatariColors provides colors,
+        // A fill sets its content's colour anew, so a menu opened from a disabled row isn't dimmed with it
+        LocalContentDimmed provides (LocalContentDimmed.current && !filled),
+        content = content,
+    )
 }
 
 /**
@@ -239,7 +256,10 @@ internal fun SurfaceContainer.colors(colors: KatariColors): Pair<Color, Color> =
     SurfaceContainer.SecondaryContainer -> colors.secondaryContainer to colors.onSecondaryContainer
     SurfaceContainer.TertiaryContainer -> colors.tertiaryContainer to colors.onTertiaryContainer
     SurfaceContainer.ErrorContainer -> colors.errorContainer to colors.onErrorContainer
+    SurfaceContainer.SuccessContainer -> colors.successContainer to colors.onSuccessContainer
     SurfaceContainer.WarningContainer -> colors.warningContainer to colors.onWarningContainer
+    SurfaceContainer.UnavailableContainer -> colors.unavailableContainer to colors.onUnavailableContainer
+    SurfaceContainer.Disabled -> colors.disabledContainer to colors.disabledContent
     SurfaceContainer.Inverse -> colors.inverseSurface to colors.inverseOnSurface
     SurfaceContainer.Selected -> colors.selected to colors.onSecondaryContainer
     SurfaceContainer.MediaScrim -> colors.mediaScrim to colors.onMedia

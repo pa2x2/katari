@@ -150,7 +150,8 @@ fun ChoiceRow(
 ) {
     SettingsRow(
         title = title,
-        modifier = modifier.dialogSelectionFill(selected),
+        modifier = modifier,
+        chosen = selected,
         subtitle = subtitle,
         leading = {
             RadioButton(selected, onClick = null, enabled = enabled)
@@ -182,7 +183,8 @@ fun CheckRow(
 ) {
     SettingsRow(
         title = title,
-        modifier = modifier.dialogSelectionFill(checked),
+        modifier = modifier,
+        chosen = checked,
         subtitle = subtitle,
         leading = {
             Checkbox(checked, onCheckedChange = null, enabled = enabled)
@@ -214,9 +216,8 @@ fun TriStateRow(
     val interactive = enabled && onStateChange != null
     SettingsRow(
         title = title,
-        modifier = modifier
-            .dialogSelectionFill(state != TriState.DISABLED)
-            .semantics { stateDescription = stateText },
+        modifier = modifier.semantics { stateDescription = stateText },
+        chosen = state != TriState.DISABLED,
         // An X box rather than Material's dash, so "excluded" does not read as "partly selected".
         leading = {
             Icon(

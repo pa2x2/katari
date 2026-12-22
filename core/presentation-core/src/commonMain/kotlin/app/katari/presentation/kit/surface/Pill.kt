@@ -63,12 +63,14 @@ fun StatusPill(
     Surface(
         modifier = modifier,
         container = when (tone) {
-            StatusTone.Ready -> SurfaceContainer.TertiaryContainer
+            StatusTone.Ready -> SurfaceContainer.SuccessContainer
             StatusTone.Checking -> SurfaceContainer.Highest
             StatusTone.ActionRequired -> SurfaceContainer.SecondaryContainer
-            StatusTone.Unavailable -> SurfaceContainer.ErrorContainer
+            StatusTone.Unavailable -> SurfaceContainer.UnavailableContainer
         },
         shape = KatariTheme.shapes.full,
+        // Monochrome has no other colour around to set the red and the green against
+        outlined = tone == StatusTone.Unavailable && KatariTheme.colors.isMonochrome,
     ) {
         Text(
             text = text,

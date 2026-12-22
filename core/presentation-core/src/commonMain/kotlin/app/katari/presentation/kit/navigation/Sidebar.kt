@@ -45,6 +45,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.surface.HorizontalDivider
+import app.katari.presentation.kit.surface.OnSelectionFill
 import app.katari.presentation.kit.surface.VerticalDivider
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariSizes
@@ -188,7 +189,7 @@ fun SidebarScope.SidebarSubItem(
         label = label,
         icon = icon,
         height = sidebarSubItemHeight(),
-        indent = KatariTheme.spacing.m + KatariTheme.spacing.s,
+        indent = KatariTheme.spacing.m + KatariTheme.sizes.icon,
         iconGap = KatariTheme.spacing.s,
         modifier = modifier,
         trailing = trailing,
@@ -229,15 +230,17 @@ private fun SidebarScope.SidebarRow(
         CompositionLocalProvider(
             LocalContentColor provides if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
         ) {
-            icon()
-            Text(
-                text = label,
-                modifier = Modifier.weight(1f),
-                role = TextRole.Label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            trailing?.invoke()
+            OnSelectionFill(selected) {
+                icon()
+                Text(
+                    text = label,
+                    modifier = Modifier.weight(1f),
+                    role = TextRole.Label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                trailing?.invoke()
+            }
         }
     }
 }

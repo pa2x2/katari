@@ -51,7 +51,7 @@ fun ResumeButton(
         Surface(
             onClick = onClick,
             modifier = Modifier.size(size.button),
-            container = SurfaceContainer.PrimaryContainer,
+            container = SurfaceContainer.SecondaryContainer,
             shape = shape,
         ) {
             Box(contentAlignment = Alignment.Center) {

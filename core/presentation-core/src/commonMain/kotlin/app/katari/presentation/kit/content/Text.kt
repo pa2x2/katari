@@ -57,7 +57,7 @@ fun Text(
     androidx.compose.material3.Text(
         text = text,
         modifier = modifier,
-        color = tone.color(fallback = role?.defaultColor(KatariTheme.colors) ?: Color.Unspecified),
+        color = tone.color(fallback = role?.defaultColor() ?: Color.Unspecified),
         textAlign = textAlign,
         overflow = overflow,
         softWrap = softWrap,
@@ -86,7 +86,7 @@ fun Text(
     androidx.compose.material3.Text(
         text = text,
         modifier = modifier,
-        color = tone.color(fallback = role?.defaultColor(KatariTheme.colors) ?: Color.Unspecified),
+        color = tone.color(fallback = role?.defaultColor() ?: Color.Unspecified),
         textAlign = textAlign,
         overflow = overflow,
         softWrap = softWrap,
