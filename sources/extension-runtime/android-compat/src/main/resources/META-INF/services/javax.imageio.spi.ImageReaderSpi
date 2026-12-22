@@ -1,0 +1,3 @@
+app.katari.extension.compat.image.AvifImageReaderSpi
+app.katari.extension.compat.image.HeifImageReaderSpi
+app.katari.extension.compat.image.JxlImageReaderSpi

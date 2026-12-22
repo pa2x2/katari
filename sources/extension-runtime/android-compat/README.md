@@ -72,6 +72,9 @@ and limited to what extensions use:
   lookup by id throws `NotFoundException`, and themes resolve no styles.
 - `android/graphics/ColorMatrix`, `ColorFilter` and `ColorMatrixColorFilter`, which `Canvas` applies when it draws a
   bitmap.
+- `app.katari.extension.compat.image`: ImageIO plugins over the app's own image code, through which `BitmapFactory`
+  reads AVIF, HEIF and JPEG XL and `Bitmap.compress` writes WebP. An image larger than WebP holds is written as PNG,
+  where Android's `compress` returns false.
 - `androidx/core/content/ContextCompat`, which Katari's Android app ships, so extensions call it without bundling it:
   `getMainExecutor`.
 - `android/webkit/CookieManager`: AOSP's class with an implementation after Android's WebView one, over the app's own
@@ -138,6 +141,7 @@ Katari changed these copied files; everything else is as Suwayomi has it.
   looper, delegates to `prepareEnvironmentMainLooper`, which the host, being that environment, calls.
 - Logging through `android.util.Log` instead of SLF4J or kotlin-logging: `android/util/Log.java`,
   `android/support/multidex/MultiDex.java`, `dalvik/system/CloseGuard.java`, `service/ServiceSupport.kt`.
+- `android/graphics/Bitmap.java`: `compress` passes its quality on for WebP too.
 - `android/graphics/BitmapFactory.java` returns null for data it can't decode, as Android does, instead of throwing.
 - Java 21 constructs the build's Java 17 target lacks: `android/util/LruCache.java`, `android/graphics/Canvas.java`.
 - `@Deprecated` on members whose Javadoc deprecates them (`android/content/Intent.java`,
