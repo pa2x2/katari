@@ -143,7 +143,7 @@ fun PillTabRow(
     }
 }
 
-/** [count] follows the title, such as the number of entries in a category. */
+/** One tab of a [TabRow] or a [PillTabRow]. [count] follows the title, such as the number of entries in a category. */
 @Composable
 fun Tab(
     title: String,

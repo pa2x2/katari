@@ -128,11 +128,12 @@ internal val RowGroupPosition.hasSliceBelow: Boolean
     get() = this == RowGroupPosition.First || this == RowGroupPosition.Middle
 
 /**
- * One row's slice of a row group card. The rows inside keep their own padding against the card's edge rather than the
- * screen's. [selected] fills the slice, such as the open category in a two-pane settings list, and [inSelectedCard]
- * marks every slice of the card that holds such a row, whose frame then takes the accent. A row that [continuesAbove]
- * belongs to the row above it, such as one update of an expanded group, so no divider separates them. A [lifted] row is
- * held out of the card, such as while it is dragged to a new place: it becomes a raised card of its own.
+ * One row's slice of a row group card, the card that groups rows of a lazy list, typically a `RowList`. The rows inside
+ * keep their own padding against the card's edge rather than the screen's. [selected] fills the slice, such as the open
+ * category in a two-pane settings list, and [inSelectedCard] marks every slice of the card that holds such a row, whose
+ * frame then takes the accent. A row that [continuesAbove] belongs to the row above it, such as one update of an
+ * expanded group, so no divider separates them. A [lifted] row is held out of the card, such as while it is dragged to
+ * a new place: it becomes a raised card of its own.
  */
 @Composable
 fun RowGroupItem(

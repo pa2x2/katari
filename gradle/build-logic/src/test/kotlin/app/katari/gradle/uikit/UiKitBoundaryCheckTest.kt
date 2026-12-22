@@ -83,13 +83,16 @@ class UiKitBoundaryCheckTest {
         assertEquals(listOf(1, 2), check("app-ui/src/commonMain/kotlin/stats/StatisticsMetrics.kt", code))
         val engine = "features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/A.kt"
         assertEquals(listOf(2), check(engine, code))
-        assertEquals(emptyList<Int>(), check("core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/A.kt", code))
+        assertEquals(
+            emptyList<Int>(),
+            check("core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/A.kt", code),
+        )
         assertEquals(emptyList<Int>(), check("app/src/test/java/ScreenTest.kt", code))
     }
 
     private fun check(path: String, code: String): List<Int> = withKotlinParser { parser ->
-        // Without an index, the check also says it is missing
-        checkUiKit(parser, listOf(SourceText(path, code.trimIndent())), index = null)
+        // With no kit beside it, the check also reports the components the gallery's rule names
+        checkUiKit(parser, listOf(SourceText(path, code.trimIndent())))
             .filter { it.relativePath == path }
             .mapNotNull { it.lineNumber }
     }

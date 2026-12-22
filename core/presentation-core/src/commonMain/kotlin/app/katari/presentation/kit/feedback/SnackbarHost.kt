@@ -25,9 +25,10 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Material's own `Snackbar(snackbarData)` with a Material Symbols close button that indefinite snackbars always get, so
- * it has to restate that overload's margin and action color, which the slot-based `Snackbar` leaves out. Every
- * snackbar can be swiped away sideways, which dismisses it as its close button would.
+ * A scaffold's snackbars; one opened with `MascotSnackbarVisuals` shows Pon's face, for a result worth one, such as a
+ * finished library update. Each is Material's own `Snackbar(snackbarData)` with a Material Symbols close button that
+ * indefinite snackbars always get, so it has to restate that overload's margin and action color, which the slot-based
+ * `Snackbar` leaves out. Every snackbar can be swiped away sideways, which dismisses it as its close button would.
  */
 @Composable
 fun SnackbarHost(

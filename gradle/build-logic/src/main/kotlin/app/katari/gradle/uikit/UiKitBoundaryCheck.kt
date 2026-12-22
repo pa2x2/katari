@@ -10,8 +10,8 @@ import java.io.File
 /*
  * presentation-core is the UI kit. Most of what separates it from the apps' screens is enforced by the compiler: its
  * Material components, colours and shapes aren't visible outside it. This check covers what the compiler can't:
- * platform calls and typed-in values that belong to the kit, and that every kit component can be found in the ui-kit
- * skill's index and seen in the gallery. What a rendered result looks like is for review, not for a rule.
+ * platform calls and typed-in values that belong to the kit, and that every kit component can be found by its doc
+ * comment and seen in the gallery. What a rendered result looks like is for review, not for a rule.
  */
 
 internal data class UiKitFinding(val relativePath: String, val lineNumber: Int?, val reason: String)
@@ -31,9 +31,7 @@ abstract class UiKitBoundaryCheck : WorkAction<UiKitBoundaryCheck.Parameters> {
             .filter { it.isFile && it.extension == "kt" }
             .map { it.toSource(root) }
             .toList()
-        // The index lives in a hidden directory, which the walk above skips
-        val index = root.resolve(UI_KIT_COMPONENT_INDEX).takeIf(File::isFile)?.toSource(root)
-        report(withKotlinParser { parser -> checkUiKit(parser, sources, index) })
+        report(withKotlinParser { parser -> checkUiKit(parser, sources) })
     }
 
     private fun report(findings: List<UiKitFinding>) {
@@ -61,7 +59,7 @@ abstract class UiKitBoundaryCheck : WorkAction<UiKitBoundaryCheck.Parameters> {
     }
 }
 
-internal fun checkUiKit(parser: KotlinParser, sources: List<SourceText>, index: SourceText?): List<UiKitFinding> {
+internal fun checkUiKit(parser: KotlinParser, sources: List<SourceText>): List<UiKitFinding> {
     val screens = sources
         // Every name and value the rules know comes from Compose or the window library, so a file that writes
         // neither package can't use one; skipping it saves parsing most of the repository
@@ -70,7 +68,8 @@ internal fun checkUiKit(parser: KotlinParser, sources: List<SourceText>, index: 
         .flatMap { checkKitOnlyNames(it) + checkLiterals(it) }
     val kit = sources.filter { it.relativePath.isKitSource() }.map(parser::parse)
     val stories = sources.filter { it.relativePath.startsWith(UI_KIT_STORIES) }.map(parser::parse)
-    return screens + checkUiKitComponentIndex(kit, index) + checkUiKitStories(stories, kit, index)
+    val components = kit.kitComponents()
+    return screens + checkUiKitDocComments(components) + checkUiKitStories(stories, kit, components)
 }
 
 private val WINDOW_AND_COMPOSE = listOf("androidx.compose.", "androidx.window.")

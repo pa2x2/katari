@@ -16,7 +16,8 @@ import app.katari.presentation.kit.theme.KatariTheme
 /**
  * A dashboard's headline tiles, such as `DashboardTile`s with the time spent and the streak: all in one line where each
  * gets at least [TileMinWidth], two to a line otherwise. The tiles of a line share its width and height, so a short
- * last line's tile takes the whole line. Each tile is handed the modifier that sizes it.
+ * last line's tile takes the whole line. Each tile is handed the modifier that sizes it. Use it instead of a row of
+ * weighted tiles.
  */
 @Composable
 fun DashboardTiles(tiles: List<@Composable (Modifier) -> Unit>, modifier: Modifier = Modifier) {

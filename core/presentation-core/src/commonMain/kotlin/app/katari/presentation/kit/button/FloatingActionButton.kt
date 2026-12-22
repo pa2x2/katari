@@ -23,10 +23,10 @@ import app.katari.presentation.kit.theme.KatariTheme
 import androidx.compose.material3.SmallFloatingActionButton as MaterialSmallFloatingActionButton
 
 /**
- * The screen's floating action; collapses to its icon when not [expanded], such as while the list scrolls. It
+ * The screen's main action, floating. It collapses to its icon when not [expanded], such as while the list scrolls. It
  * animates out of and back into the screen's end corner as [visible] changes, such as when it applies only to a
- * selection. [loading] shows the wait indicator in place of [icon] while what the action opens is still being
- * checked; the action works meanwhile.
+ * selection. [loading] shows the wait indicator in place of [icon] while what the action opens is still being checked;
+ * the action works meanwhile.
  */
 @Composable
 fun FloatingActionButton(
@@ -86,7 +86,8 @@ fun SmallFloatingActionButton(
 
 /**
  * A floating holder beside the screen's main action for a control that draws its own states, such as a download button
- * whose ring fills while it runs. It animates in and out like [FloatingActionButton].
+ * whose ring fills while it runs. It animates in and out like [FloatingActionButton]. A plain icon action is a
+ * [SmallFloatingActionButton].
  */
 @Composable
 fun FloatingControl(

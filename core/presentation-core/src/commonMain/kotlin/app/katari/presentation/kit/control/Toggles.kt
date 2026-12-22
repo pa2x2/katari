@@ -30,6 +30,7 @@ fun Switch(
     )
 }
 
+/** A bare checkbox, for where no row brings one. An item of a set where any number can be picked is a `CheckRow`. */
 @Composable
 fun Checkbox(
     checked: Boolean,
@@ -40,6 +41,10 @@ fun Checkbox(
     androidx.compose.material3.Checkbox(checked, onCheckedChange, modifier, enabled)
 }
 
+/**
+ * A bare checkbox with a third state, for where no row brings one. A filter that includes, excludes or ignores is a
+ * `TriStateRow`.
+ */
 @Composable
 fun TriStateCheckbox(
     state: ToggleableState,
@@ -50,6 +55,9 @@ fun TriStateCheckbox(
     androidx.compose.material3.TriStateCheckbox(state, onClick, modifier, enabled)
 }
 
+/**
+ * A bare radio button, for where no row brings one. An option of a set where only one can be chosen is a `ChoiceRow`.
+ */
 @Composable
 fun RadioButton(
     selected: Boolean,

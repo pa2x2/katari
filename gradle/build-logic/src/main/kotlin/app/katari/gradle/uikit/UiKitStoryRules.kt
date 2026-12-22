@@ -10,8 +10,8 @@ import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
 /*
  * The UI kit's gallery is where people and agents look at a component before using or changing it, and where a change
- * to one is checked in every theme and text size. So each composable the components index names needs a story there,
- * unless it draws nothing by itself. A story names what it shows in the arguments of its `specimens(…)` or `window(…)`
+ * to one is checked in every theme and text size. So each of the kit's public composables needs a story there, unless it
+ * draws nothing by itself. A story names what it shows in the arguments of its `specimens(…)` or `window(…)`
  * call, after its id and title, and its file has to use what it names, itself or through another kit component, as a
  * dialog's buttons are.
  */
@@ -21,13 +21,11 @@ internal const val UI_KIT_STORIES = "tools/ui-kit-gallery/src/main/kotlin/app/ka
 internal fun checkUiKitStories(
     stories: List<ParsedSource>,
     kit: List<ParsedSource>,
-    index: SourceText?,
+    components: List<KitComponent>,
 ): List<UiKitFinding> {
-    // The index's own rules report a missing one
-    val indexed = index?.indexedComponents()?.distinctBy { it.name } ?: return emptyList()
     val named = stories.flatMap { file -> file.namedComponents().map { file to it } }
     val shown = named.map { (_, component) -> component.name }.toSet()
-    val untold = indexed
+    val untold = components
         .filter { it.name !in shown && it.name !in DRAWS_NOTHING }
         .map { component ->
             UiKitFinding(
@@ -51,23 +49,25 @@ internal fun checkUiKitStories(
             )
         }
     val needless = DRAWS_NOTHING
-        .filter { name -> name in shown || indexed.none { it.name == name } }
+        .filter { name -> name in shown || components.none { it.name == name } }
         .map { name ->
             UiKitFinding(
                 "gradle/build-logic/src/main/kotlin/app/katari/gradle/uikit/UiKitStoryRules.kt",
                 null,
-                "$name is in DRAWS_NOTHING but has a story or is no longer in the components index",
+                "$name is in DRAWS_NOTHING but has a story or is no longer a public kit composable",
             )
         }
     return untold + unused + needless
 }
 
-private fun ParsedSource.namedComponents(): List<IndexedName> =
+private class NamedComponent(val name: String, val relativePath: String, val lineNumber: Int)
+
+private fun ParsedSource.namedComponents(): List<NamedComponent> =
     PsiTreeUtil.findChildrenOfType(kt, KtCallExpression::class.java)
         .filter { it.calleeExpression?.text in STORY_CALLS }
         .flatMap { story -> story.valueArguments.drop(ID_AND_TITLE) }
         .mapNotNull { it.getArgumentExpression() as? KtStringTemplateExpression }
-        .map { IndexedName(it.text.trim('"').substringAfterLast('.'), relativePath, lineOf(it)) }
+        .map { NamedComponent(it.text.trim('"').substringAfterLast('.'), relativePath, lineOf(it)) }
 
 private fun KtElement.usedNames(): Set<String> =
     PsiTreeUtil.findChildrenOfType(this, KtNameReferenceExpression::class.java)

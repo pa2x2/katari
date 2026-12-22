@@ -10,11 +10,11 @@ import androidx.compose.ui.unit.IntSize
 
 /**
  * Gives [LocalWindowLayout] to [content] from its window: its size, and the fold the platform reports crossing it.
- * Nested calls reuse the outer layout, so a theme applied
- * inside another stays cheap. [content] waits for the window to have a size: Compose on desktop composes a window's
- * content as it attaches it, before it reads the window's size, and screens laid out for no size would open in the
- * compact layout and change to the window's own on its first frames, its dock moving from the bottom to the side.
- * It also gives the window's last press, for surfaces that open beside what opened them.
+ * Nested calls reuse the outer layout, so a theme applied inside another stays cheap. [content] waits for the window to
+ * have a size: Compose on desktop composes a window's content as it attaches it, before it reads the window's size, and
+ * screens laid out for no size would open in the compact layout and change to the window's own on its first frames, its
+ * dock moving from the bottom to the side. It also gives the window's last press, for surfaces that open beside what
+ * opened them. The theme brings it, so screens don't add it.
  */
 @Composable
 fun ProvideWindowLayout(wideLayoutsAllowed: Boolean, content: @Composable () -> Unit) {

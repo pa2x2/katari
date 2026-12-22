@@ -47,10 +47,11 @@ import androidx.compose.material3.DropdownMenu as MaterialDropdownMenu
 import androidx.compose.material3.DropdownMenuItem as MaterialDropdownMenuItem
 
 /**
- * Every app menu has the same width, so menus opened from neighbouring buttons line up, until an item needs more, as
- * large text or a shortcut's keys do. [wide] gives that room at once to menus whose items carry their own actions,
- * such as saved presets that can each be edited and deleted. Picking an
- * item closes the menu, so callers only act on the pick; check and radio items keep it open to set several.
+ * A menu of items, such as [DropdownMenuItem]s, opened from a button. Every app menu has the same width, so menus
+ * opened from neighbouring buttons line up, until an item needs more, as large text or a shortcut's keys do. [wide]
+ * gives that room at once to menus whose items carry their own actions, such as saved presets that can each be edited
+ * and deleted. Picking an item closes the menu, so callers only act on the pick; check and radio items keep it open to
+ * set several.
  */
 @Composable
 fun DropdownMenu(
@@ -195,6 +196,7 @@ fun CheckMenuItem(
     )
 }
 
+/** One option of a set where only one can be chosen, such as a sort order, marked while [selected]. */
 @Composable
 fun RadioMenuItem(
     label: String,

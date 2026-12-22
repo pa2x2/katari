@@ -106,8 +106,8 @@ class PluginSpotless : Plugin<Project> {
             }
             val uiKitBoundaryCheck = tasks.register<UiKitBoundaryCheckTask>("checkUiKitBoundaries") {
                 description =
-                    "Checks that screens leave to presentation-core what the compiler can't keep in it, " +
-                    "that the ui-kit skill's index names every kit component, and that each has a story in the gallery."
+                    "Checks that screens leave to presentation-core what the compiler can't keep in it, and " +
+                    "that every kit component has a doc comment to be found by and a story in the gallery."
                 group = "verification"
                 repositoryRoot.set(layout.projectDirectory)
                 kotlinParserClasspath.from(kotlinParser())

@@ -71,9 +71,8 @@ jobs:
           while IFS= read -r path; do
             case "$path" in
               "") ;;
-              # Read by the app checks from outside any module: the README's extension table, the ui-kit skill's component
-              # index and the JDK version.
-              README.md | .agents/skills/ui-kit/components.md | .github/.java-version)
+              # Read by the app checks from outside any module: the README's extension table and the JDK version.
+              README.md | .github/.java-version)
                 gradle=true
                 ;;
               .github/workflows/checks.yml | .github/workflows/app-checks.yml | .github/actions/setup-gradle/*)

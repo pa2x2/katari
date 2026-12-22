@@ -27,8 +27,8 @@ import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.progress.CircularProgressIndicator
 
 /**
- * The pull brings down Pon's head on a disc: surprised while pulled, looking hard in a spinning ring while the refresh
- * runs.
+ * A screen's pull to refresh. The pull brings down Pon's head on a disc: surprised while pulled, looking hard in a
+ * spinning ring while the refresh runs.
  *
  * The pull is a touch gesture only. Every screen that offers it also shows a [RefreshButton] or [refreshAppBarAction]
  * running the same refresh, which is how a mouse or keyboard reaches it and what owns F5.

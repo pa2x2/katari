@@ -13,6 +13,7 @@ import app.katari.presentation.kit.theme.KatariTheme
  * Another way on, set between row group cards as a text button lined up with their edge, such as typing a code instead
  * of scanning it, or opening in a browser the page a [RowGroupNote] above it explains. [menu] holds the `DropdownMenu`
  * the button opens, if any, such as Keep all mine's choices, so it opens at the button rather than at the cards' edge.
+ * Use it instead of a button padded to the cards by hand.
  */
 @Composable
 fun RowGroupAction(

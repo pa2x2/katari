@@ -17,8 +17,9 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
- * One choice of a setting shown as a picture of it, such as a schematic of a layout, beside the setting's other choices.
- * [onLongClick] offers more for the choice, such as editing it.
+ * One choice of a setting shown as a picture of it, such as a schematic of a layout, beside the setting's other
+ * choices. [onLongClick] offers more for the choice, such as editing it. A picture over its name is a
+ * [PictureChoiceTile].
  */
 @Composable
 fun ChoiceTile(

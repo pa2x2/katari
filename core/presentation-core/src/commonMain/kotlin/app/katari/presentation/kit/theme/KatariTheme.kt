@@ -33,6 +33,7 @@ import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import tachiyomi.presentation.core.util.collectAsState
 
+/** The app's theme, in the colours and fonts the user chose. An app or a window puts it at its root; screens don't. */
 @Composable
 fun KatariTheme(content: @Composable () -> Unit) = KatariTheme(appTheme = null, amoled = null, content)
 
@@ -78,6 +79,7 @@ internal fun KatariTheme(dark: Boolean, content: @Composable () -> Unit) {
     )
 }
 
+/** The app's default theme for a `@Preview`, which has no user's choices to read. */
 @Composable
 fun KatariPreviewTheme(
     isAmoled: Boolean = false,

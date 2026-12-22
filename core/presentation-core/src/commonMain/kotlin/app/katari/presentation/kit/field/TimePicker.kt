@@ -21,6 +21,10 @@ class TimePickerState internal constructor(internal val material: androidx.compo
     val minute: Int get() = material.minute
 }
 
+/**
+ * The state of a [TimePicker] that starts at [initialHour], from 0 to 23, and [initialMinute], on a 24-hour clock or
+ * one with AM and PM.
+ */
 @Composable
 fun rememberTimePickerState(initialHour: Int, initialMinute: Int, is24Hour: Boolean): TimePickerState {
     val state = androidx.compose.material3.rememberTimePickerState(

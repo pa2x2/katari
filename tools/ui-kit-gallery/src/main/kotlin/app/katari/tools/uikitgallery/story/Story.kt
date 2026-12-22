@@ -4,8 +4,7 @@ import androidx.compose.runtime.Composable
 
 /**
  * One page of the gallery: a component, or a few that belong together, in the states worth looking at. [shows] names
- * the kit composables on it as the ui-kit skill's component index does; `checkUiKitBoundaries` fails while one that
- * draws something is on no page.
+ * the kit composables on it; `checkUiKitBoundaries` fails while one that draws something is on no page.
  */
 class Story(
     /** Names the capture's files and picks the story on the command line, such as `button-styles`. */

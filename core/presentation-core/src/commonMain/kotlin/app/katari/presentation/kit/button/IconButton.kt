@@ -35,15 +35,18 @@ enum class IconButtonStyle { Standard, Filled, Tonal, Outlined }
 enum class IconButtonSize { Standard, Large }
 
 /**
+ * An icon button. In a window worked with a mouse, hovering it shows [contentDescription] as its tooltip, with the keys
+ * of [shortcut], the shortcut that does what the button does, unless the button already sits in a tooltip, such as an
+ * app bar action's.
+ *
+ * [badge] pins a mark to the icon: a count of what waits behind the button, such as filters that are on, or a dot for
+ * something new to look at, such as settings another device changed.
+ *
  * [spin] turns the icon for as long as the work it stands for runs, the way the icon's arrows point. With [arrows],
  * drawn over [icon], only they turn, such as sync's arrows inside its still cloud. An icon of separate stars shows its
  * work with [twinkle] instead, which glints them in turn, such as the reader's upscaling sparkle while a page upscales.
  *
  * Disabled, the icon dims whatever its [tone], such as Previous and Next over a video while another episode opens.
- *
- * In a window worked with a mouse, hovering the button shows [contentDescription] as its tooltip, with the keys of
- * [shortcut], the shortcut that does what the button does, unless the button already sits in a tooltip, such as an app
- * bar action's.
  *
  * [showsProgress] marks a [contentDescription] that follows work under way, such as sync's status icon with a sync's
  * percent: the tooltip shows every change, while accessibility services read it as it was moments ago

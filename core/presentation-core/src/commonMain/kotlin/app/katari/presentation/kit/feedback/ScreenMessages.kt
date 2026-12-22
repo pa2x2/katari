@@ -89,7 +89,10 @@ class ScreenMessages internal constructor(
 
 private class ShownMessage(val message: String, val long: Boolean, val action: MessageAction?)
 
-/** The messages of the screen or sheet the caller is on. */
+/**
+ * The messages of the screen or sheet the caller is on. They show as snackbars, or as toasts where nothing on screen
+ * shows messages.
+ */
 @Composable
 fun rememberScreenMessages(): ScreenMessages {
     val provided = LocalScreenMessages.current

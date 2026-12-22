@@ -61,6 +61,10 @@ enum class BadgeTone {
     Neutral,
 }
 
+/**
+ * A short label or count on a small fill, such as a language on a list row or a cover's unread count, led by an
+ * optional [icon].
+ */
 @Composable
 fun Badge(
     text: String,

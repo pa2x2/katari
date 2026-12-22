@@ -43,9 +43,10 @@ sealed interface PageArt {
 }
 
 /**
- * A full screen that explains something and asks to accept it, such as onboarding or a crash report. [content] runs the
- * full width below the heading, so it lays out its parts in row group cards like any other page. An alternative action
- * sits between rejecting and accepting, for a third way on such as fixing the cause elsewhere.
+ * A full screen that explains something and asks to accept it, such as onboarding or a crash report, headed by its
+ * [art]: an icon, or Pon for a page that speaks for Katari itself. [content] runs the full width below the heading, so
+ * it lays out its parts in row group cards like any other page. An alternative action sits between rejecting and
+ * accepting, for a third way on such as fixing the cause elsewhere.
  */
 @Composable
 fun InfoScreen(

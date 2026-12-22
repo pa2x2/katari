@@ -37,20 +37,23 @@ import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.launch
 
 /**
- * A scrolling list of rows, such as row group cards, history or sources. However wide the window, the rows stay in a
- * column at most [RowListMaxWidth] wide, so a row's buttons stay near the name they act on; the list still scrolls
- * from anywhere across its width. A screen of rows gets a frame that wide (`ScreenFrame.Rows`); in a wider frame the
- * column keeps to the frame's start edge, under the title. The list keeps clear of the screen's side room itself, so
- * [contentPadding] only adds to it, such as the room under the app bar. With [wrapGroups], a list of row groups whose frame holds two
- * columns of rows fills its width instead: the rows `rowGroupItems` adds wrap into lines across each group's card, while
- * group headers and anything else span the width; in a sheet with two columns of rows its groups always wrap into
- * both. Every list shows a scroll indicator at its edge while it scrolls;
- * [fastScroll] makes that a draggable thumb for long lists, starting [fastScrollTopPadding] down, which a list whose
- * first row runs under a transparent app bar sets to the bar's height. In a window worked with a mouse, every list
- * shows a scrollbar from [fastScrollTopPadding] down instead.
+ * A scrolling list of rows, such as row group cards, history or sources; use it instead of a `LazyColumn`. However wide
+ * the window, the rows stay in a column at most [RowListMaxWidth] wide, so a row's buttons stay near the name they act
+ * on; the list still scrolls from anywhere across its width. A screen of rows gets a frame that wide
+ * (`ScreenFrame.Rows`); in a wider frame the column keeps to the frame's start edge, under the title. The list keeps
+ * clear of the screen's side room itself, so [contentPadding] only adds to it, such as the room under the app bar. With
+ * [wrapGroups], a list of row groups whose frame holds two columns of rows fills its width instead: the rows
+ * `rowGroupItems` adds wrap into lines across each group's card, while group headers and anything else span the width;
+ * in a sheet with two columns of rows its groups always wrap into both. Every list shows a scroll indicator at its edge
+ * while it scrolls; [fastScroll] makes that a draggable thumb for long lists, starting [fastScrollTopPadding] down,
+ * which a list whose first row runs under a transparent app bar sets to the bar's height. In a window worked with a
+ * mouse, every list shows a scrollbar from [fastScrollTopPadding] down instead.
  *
  * [currentRow] is a row of the row group the list starts with that it scrolls to the middle of the view when it opens,
  * such as the chapter being read in a table of contents; where the group's rows wrap into lines, that row's line.
+ *
+ * In its scope, [RowListScope.stickyRowGroupHeader] keeps a header at the top while its rows scroll, and
+ * [RowListScope.stickySearchField] a search field filtering them.
  */
 @Composable
 fun RowList(

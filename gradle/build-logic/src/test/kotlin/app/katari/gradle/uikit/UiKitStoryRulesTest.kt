@@ -7,7 +7,6 @@ class UiKitStoryRulesTest {
 
     @Test
     fun `a component a story names but never draws is reported, one drawn by another component is not`() {
-        val index = SourceText(UI_KIT_COMPONENT_INDEX, "| Dialogs | `Dialog`, `DialogActions`, `VolumeControl` | |")
         val findings = withKotlinParser { parser ->
             val kit = parser.parse(
                 SourceText("Kit.kt", "fun Dialog() { DialogFrame() }\nprivate fun DialogFrame() { DialogActions() }"),
@@ -23,7 +22,7 @@ class UiKitStoryRulesTest {
                     """.trimIndent(),
                 ),
             )
-            checkUiKitStories(listOf(story), listOf(kit), index)
+            checkUiKitStories(listOf(story), listOf(kit), listOf(kit).kitComponents())
         }
 
         assertEquals(listOf(2), findings.filter { it.relativePath == "Stories.kt" }.map { it.lineNumber })

@@ -99,7 +99,7 @@ fun DashboardCardFooter(
 /**
  * One headline figure of a dashboard on a tile of its own, such as the time spent in a row of tiles above Statistics'
  * sections. It matches a [DashboardCard]'s fill and shape but leaves the side margin to the row it sits in. With
- * [onClick] it opens what the figure counts, such as a month's recap.
+ * [onClick] it opens what the figure counts, such as a month's recap. `DashboardTiles` lays out a row of them.
  */
 @Composable
 fun DashboardTile(

@@ -55,6 +55,7 @@ fun Pill(
 /** The state of an engine, model or service, such as Ready or Setup required. */
 enum class StatusTone { Ready, Checking, ActionRequired, Unavailable }
 
+/** The status of something as a toned label, such as whether a translation engine is ready. */
 @Composable
 fun StatusPill(
     text: String,

@@ -26,13 +26,14 @@ import app.katari.presentation.kit.theme.TextRole
 enum class NoticeTone { Info, Warning }
 
 /**
- * A notice that sits among a screen's or sheet's cards, inset like them, such as an extension no store updates any
- * more or a source paused for library updates. [icon] replaces the tone's own icon, such as a check mark on Info for
- * work that finished well. [onClick] makes the whole card the way to resolve it, such as granting a permission;
- * [actionLabel] instead puts one action at its end, such as Resume. [dismissLabel] puts a way to put the notice off
- * before that action, such as Not now on the Library's suggestion to install missing extensions. The actions stay
- * beside the text while it keeps a readable line, and go under it where they would squeeze it. [progress] (0..1) adds
- * a bar under the text for work the notice follows, such as a restore.
+ * A notice or warning that sits among a screen's or sheet's cards, inset like them, such as an extension no store
+ * updates any more or a source paused for library updates. [icon] replaces the tone's own icon, such as a check mark on
+ * Info for work that finished well. [onClick] makes the whole card the way to resolve it, such as granting a
+ * permission; [actionLabel] instead puts one action at its end, such as Resume. [dismissLabel] puts a way to put the
+ * notice off before that action, such as Not now on the Library's suggestion to install missing extensions. The actions
+ * stay beside the text while it keeps a readable line, and go under it where they would squeeze it. [progress] (0..1)
+ * adds a bar under the text for work the notice follows, such as a restore. Use it instead of a card with an icon of
+ * your own.
  */
 @Composable
 fun NoticeCard(

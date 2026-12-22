@@ -1,6 +1,6 @@
 ---
 name: ui-kit
-description: How Katari UI is built from the presentation-core kit — finding the kit component for a job in its components index before writing any, picking text, colour and emphasis by role, containers by job, and adding to the kit when it lacks something. Use whenever work in Katari writes or changes Compose UI (a screen, sheet, dialog, menu, row, card, control or any composable, including a bug fix inside one), adds to `presentation-core`, or when `checkUiKitBoundaries` reports a violation.
+description: How Katari UI is built from the presentation-core kit — finding the kit component for a job by its doc comment before writing any, picking text, colour and emphasis by role, containers by job, and adding to the kit when it lacks something. Use whenever work in Katari writes or changes Compose UI (a screen, sheet, dialog, menu, row, card, control or any composable, including a bug fix inside one), adds to `presentation-core`, or when `checkUiKitBoundaries` reports a violation.
 ---
 
 # UI kit
@@ -8,7 +8,7 @@ description: How Katari UI is built from the presentation-core kit — finding t
 `presentation-core` is the UI kit (`app.katari.presentation.kit`). Three owners share the UI, and each thing belongs to one of them:
 
 - **The kit** owns whatever has to change with the window, the theme or the input device, and whatever two features share: bars, how lists scroll and are framed and grouped, sheets, dialogs, menus, rows, buttons, anything pressable, and the scales for colour, text, spacing and size.
-- **A feature** owns what it shows and how that is arranged inside a kit container, including drawings only it has, such as the statistics charts. What only one feature uses lives with that feature, built from kit parts, with the sizes of its own drawings in one `…Metrics.kt` file. It moves to the kit when a second feature needs it.
+- **A feature** owns what it shows and how that is arranged inside a kit container, including drawings only it has, such as the statistics charts. What only one feature uses lives with that feature, built from kit parts, with the sizes of its own drawings in one `…Metrics.kt` file. When a second feature needs it, it moves to the kit, or to `features/entry-ui` when it is about library entries, such as their covers, badges and categories.
 - **A rendering engine** (book typesetting, manga pages, the video picture) lays out what it shows from its content and the reader's settings. Its toolbars, sheets and menus are screens like any other.
 
 So a screen's structure (bars, list frames, headers, sections, where the main action sits) comes from the highest-level kit component made for that job. Putting that structure together again from smaller kit parts bypasses the kit, even when every part is the kit's.
@@ -17,12 +17,18 @@ For window sizes, panes, lists, grids and folding, also follow the `adaptive-lay
 
 ## 1. Find the component before writing UI
 
-1. **Look the job up in [components.md](components.md)**, the index of every public kit composable by the job it does. Search it by what the UI does (warning, figures, banner, choice, wait, empty), not by the name you would give the component: the kit's name is often a different one (`DashboardTiles`, not `TileRow`; `NoticeCard`, not `WarningBanner`).
+1. **Search the kit's doc comments for the job.** Every public kit composable has one that says what it does, where it is used and what to use instead. Search by what the UI does (warning, figures, banner, choice, wait, empty) and by two or three other words for it, not by the name you would give the component: the kit's name is often a different one (`DashboardTiles`, not `TileRow`; `NoticeCard`, not `WarningBanner`).
+
+   ```sh
+   grep -rniE '^ */?\*.*(warning|notice|problem)' core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit
+   ```
+
+   Then read the whole comment of each likely one. What shows an entry's covers, such as a cover grid's cells or the category dialog, is in `features/entry-ui`.
 2. **See it in the gallery** (`tools/ui-kit-gallery`), which shows every component in its states. Its story under `stories/`, found by the component's name, is also how to call it. `./gradlew :tools:ui-kit-gallery:capture -Pstories=<story id>` draws it into the tool's `build/captures` without a display, in light and dark, with large text and right to left, worked by touch and with a mouse; `:run` opens it in a window.
 3. **Open an existing screen of the same kind** (another settings screen, sheet, picker, dashboard) and follow how it uses the kit.
 4. **Write only content and behaviour outside the kit.** A local composable that maps a domain value onto a kit component's parameters is fine, such as an engine status turned into a `StatusPill`'s text and tone, and so is one that arranges what only this feature shows. One that rebuilds a frame, row, tile, banner or button the kit has is not.
-5. **A component you find elsewhere in the app is not precedent.** Check it against the index; if it duplicates a kit component, use the kit one (and replace the duplicate when the change touches it).
-6. **Only when no index row fits, add to the kit** (section 3). Say in your reply which index rows you considered and why none fits.
+5. **A component you find elsewhere in the app is not precedent.** Check it against the kit; if it duplicates a kit component, use the kit one (and replace the duplicate when the change touches it).
+6. **Only when no component fits, add to the kit** (section 3). Say in your reply which components you considered and why none fits.
 
 ## 2. Picking what the kit offers
 
@@ -43,9 +49,8 @@ When two features need something the kit lacks, or it has to follow the window, 
 
 - Parameters say what something is, not how it looks: enums such as `ButtonStyle` or `StatusTone`, never colour, shape or text-style parameters.
 - Values that come from data, such as user-picked or document colours, go through the narrow content APIs in `kit/content` and `kit/theme`.
-- Name the component after its job, with a doc comment that says the job and gives an example of where it is used: agents find components by that description.
-- Add a row for it to [components.md](components.md) in the same change. `checkUiKitBoundaries` fails while a public kit composable is missing from the index, or while the index names one that no longer exists.
-- Give it a story in the gallery (`tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories`), in every state it has, named in the story's list of what it shows. A new state or variant of a component goes in its story too. Capture the story and look at the pictures: text cut off, colours that don't read and edges that don't line up show there first. For a change that may reach other components, run `:tools:ui-kit-gallery:captureBefore` ahead of it and `compareCaptures` after it, which lists the pictures that changed and puts the changed parts in `build/captures-changed`. `checkUiKitBoundaries` fails while an indexed component has no story; one that draws nothing by itself goes in `DRAWS_NOTHING` in `UiKitStoryRules.kt` instead.
+- Name the component after its job, with a doc comment that starts with the job in the words someone would search for, gives an example of where it is used, and names the component to use instead where another is easily meant. Components are only found by it, so `checkUiKitBoundaries` fails while a public kit composable has none.
+- Give it a story in the gallery (`tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories`), in every state it has, named in the story's list of what it shows. A new state or variant of a component goes in its story too. Capture the story and look at the pictures: text cut off, colours that don't read and edges that don't line up show there first. For a change that may reach other components, run `:tools:ui-kit-gallery:captureBefore` ahead of it and `compareCaptures` after it, which lists the pictures that changed and puts the changed parts in `build/captures-changed`. `checkUiKitBoundaries` fails while a component has no story; one that draws nothing by itself goes in `DRAWS_NOTHING` in `UiKitStoryRules.kt` instead.
 - Replace the local copies the new component stands for in the same change, so they don't stay around as precedent.
 
 ## Enforcement
@@ -59,4 +64,4 @@ The directories of the rendering engines, listed in `UiKitBoundaryCheck.kt`, may
 
 Look for the rest yourself when you review UI work: corner shapes, shadows and alphas a screen picks, and structure the kit already has.
 
-Inside the kit, it checks that [components.md](components.md) names every public kit composable and nothing else, and that each of them has a story in the gallery.
+Inside the kit, it checks that every public composable has a doc comment and a story in the gallery.

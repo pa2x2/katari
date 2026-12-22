@@ -87,7 +87,7 @@ class StepperInput(
 /**
  * A value adjusted one meaningful step at a time, such as a text size. Tapping the value edits it as [input] types it;
  * while editing, the tabbed sheet it sits in stops paging so a swipe over the keyboard cannot switch tabs, and the row
- * it sits in, buttons included, stays in view above the keyboard.
+ * it sits in, buttons included, stays in view above the keyboard. A setting stepped this way is a `StepperRow`.
  */
 @Composable
 fun Stepper(
