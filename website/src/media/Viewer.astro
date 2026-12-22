@@ -43,7 +43,7 @@
   };
 
   for (const shot of document.querySelectorAll<HTMLElement>("[data-zoom]")) {
-    shot.addEventListener("click", (event) => {
+    const open = (event: MouseEvent) => {
       opener = shot;
       // A click from a pointer counts its presses; one from the keyboard (Enter or Space) counts none.
       openedWithPointer = event.detail > 0;
@@ -52,7 +52,10 @@
       previous.hidden = next.hidden = shots.length < 2;
       show(shots.indexOf(shot));
       viewer.showModal();
-    });
+    };
+    shot.addEventListener("click", open);
+    // The caption carries the sign that the shot opens larger, so pressing it opens the shot too.
+    shot.closest("figure")?.querySelector("figcaption")?.addEventListener("click", open);
   }
 
   // Closing returns focus to the shot that opened the viewer, which then shows its focus ring. A keyboard user needs

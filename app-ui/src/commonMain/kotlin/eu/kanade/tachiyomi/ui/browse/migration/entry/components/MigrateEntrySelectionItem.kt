@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.TriStateCheckbox
@@ -18,7 +19,6 @@ import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.CoverRowSlot
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.components.presentation
-import eu.kanade.presentation.entry.components.toGridCoverType
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import tachiyomi.domain.entry.model.Entry

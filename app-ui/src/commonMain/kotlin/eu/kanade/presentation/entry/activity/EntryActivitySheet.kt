@@ -50,6 +50,7 @@ import java.time.format.FormatStyle
 @Composable
 fun EntryActivitySheet(
     summary: EntryActivitySummary,
+    isSingleTitle: Boolean,
     progress: EntryChapterProgress,
     consumedUnitLabel: StringResource?,
     paceMillis: Long?,
@@ -68,6 +69,7 @@ fun EntryActivitySheet(
             SheetHeader(title = stringResource(MR.strings.entry_activity_title))
             EntryActivityDetails(
                 summary = summary,
+                isSingleTitle = isSingleTitle,
                 progress = progress,
                 consumedUnitLabel = consumedUnitLabel,
                 paceMillis = paceMillis,
@@ -83,6 +85,7 @@ fun EntryActivitySheet(
 @Composable
 private fun EntryActivityDetails(
     summary: EntryActivitySummary,
+    isSingleTitle: Boolean,
     progress: EntryChapterProgress,
     consumedUnitLabel: StringResource?,
     paceMillis: Long?,
@@ -109,13 +112,13 @@ private fun EntryActivityDetails(
                 }
             },
         )
-        if (consumedUnitLabel != null && progress.totalCount > 0) {
+        if (!isSingleTitle && consumedUnitLabel != null && progress.totalCount > 0) {
             ConsumedProgress(progress, consumedUnitLabel)
         }
         if (summary.monthlyDurations.isNotEmpty()) {
             MonthlyActivity(summary = summary, formatDuration = formatDuration)
         }
-        val facts = activityFacts(summary, paceMillis, formatDuration)
+        val facts = activityFacts(summary, isSingleTitle, paceMillis, formatDuration)
         if (facts.isNotEmpty()) {
             FactLines(facts)
         }
@@ -169,18 +172,20 @@ private fun ConsumedProgress(progress: EntryChapterProgress, consumedUnitLabel: 
 @Composable
 private fun activityFacts(
     summary: EntryActivitySummary,
+    isSingleTitle: Boolean,
     paceMillis: Long?,
     formatDuration: (Long) -> String,
 ): List<Figure> {
     val numbers = remember { NumberFormat.getIntegerInstance() }
     return listOfNotNull(
         summary.lastRead?.let { lastRead ->
+            val time = relativeTimeSpanString(lastRead.atEpochMillis)
             Figure(
-                value = stringResource(
-                    MR.strings.list_pair,
-                    lastRead.chapterName,
-                    relativeTimeSpanString(lastRead.atEpochMillis),
-                ),
+                value = if (isSingleTitle) {
+                    time
+                } else {
+                    stringResource(MR.strings.list_pair, lastRead.chapterName, time)
+                },
                 label = stringResource(MR.strings.entry_activity_last_opened),
             )
         },
@@ -198,7 +203,7 @@ private fun activityFacts(
                 label = stringResource(MR.strings.statistics_sessions),
             )
         },
-        paceMillis?.let {
+        paceMillis?.takeUnless { isSingleTitle }?.let {
             Figure(
                 value = stringResource(MR.strings.entry_activity_chapter_pace, formatDuration(it)),
                 label = stringResource(MR.strings.entry_activity_pace),

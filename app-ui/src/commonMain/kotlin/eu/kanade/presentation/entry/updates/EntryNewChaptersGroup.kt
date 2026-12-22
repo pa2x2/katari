@@ -7,11 +7,11 @@ import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import app.katari.entry.interactions.newchapters.EntryNewChapters
 import app.katari.entry.interactions.newchapters.statusLabel
 import app.katari.entry.interactions.newchapters.statusWarns
+import app.katari.presentation.core.library.visualName
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.theme.ContentTone
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import tachiyomi.domain.category.model.Category

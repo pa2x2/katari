@@ -28,6 +28,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 internal fun VideoPlayerTopBar(
     videoTitle: String,
     episodeName: String,
+    onOpenTitle: () -> Unit,
     onBack: () -> Unit,
     tools: ViewerToolsState<PlayerTool>,
     toolItems: List<ViewerToolItem<PlayerTool>>,
@@ -42,6 +43,7 @@ internal fun VideoPlayerTopBar(
             VideoPlayerHeading(
                 videoTitle = videoTitle,
                 episodeName = episodeName,
+                onOpenTitle = onOpenTitle.takeUnless { tools.arranging },
                 // While arranging, back drops the changes, as Back does, rather than leave the player
                 onBack = if (tools.arranging) tools::cancelArranging else onBack,
                 modifier = Modifier.weight(1f),

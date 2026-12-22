@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,14 +43,15 @@ import app.katari.presentation.kit.theme.KatariTheme
 /**
  * Shared reader seek control; callers define the position units and commit policy. A horizontal one sits in a reader's
  * bottom panel, which frames it; a vertical one stands at the window's edge as a tall panel of its own.
+ * One without sections, as a title that is always one chapter, passes no [onNextSection] or [onPreviousSection].
  * [sliderModifier] reaches the slider, such as to follow where its thumb is.
  */
 @Composable
 fun ReaderPositionNavigator(
     type: ReaderPageNavigatorType,
-    onNextSection: () -> Unit,
+    onNextSection: (() -> Unit)?,
     nextSectionEnabled: Boolean,
-    onPreviousSection: () -> Unit,
+    onPreviousSection: (() -> Unit)?,
     previousSectionEnabled: Boolean,
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
@@ -144,9 +146,9 @@ private fun HorizontalReaderPageNavigator(
     isRtl: Boolean,
     onPositionClick: (() -> Unit)?,
     track: PositionTrack,
-    onNextSection: () -> Unit,
+    onNextSection: (() -> Unit)?,
     nextSectionEnabled: Boolean,
-    onPreviousSection: () -> Unit,
+    onPreviousSection: (() -> Unit)?,
     previousSectionEnabled: Boolean,
     currentLabel: String,
     totalLabel: String,
@@ -235,9 +237,9 @@ private fun HorizontalReaderPageNavigator(
 @Composable
 private fun VerticalReaderPageNavigator(
     track: PositionTrack,
-    onNextSection: () -> Unit,
+    onNextSection: (() -> Unit)?,
     nextSectionEnabled: Boolean,
-    onPreviousSection: () -> Unit,
+    onPreviousSection: (() -> Unit)?,
     previousSectionEnabled: Boolean,
     currentLabel: String,
     totalLabel: String,
@@ -295,11 +297,16 @@ private fun VerticalReaderPageNavigator(
 @Composable
 private fun SectionButton(
     enabled: Boolean,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     icon: ImageVector,
     description: String,
     modifier: Modifier = Modifier,
 ) {
+    if (onClick == null) {
+        // Keeps the position clear of the bar's edge
+        Spacer(modifier.size(KatariTheme.spacing.m))
+        return
+    }
     IconButton(
         icon = icon,
         contentDescription = description,

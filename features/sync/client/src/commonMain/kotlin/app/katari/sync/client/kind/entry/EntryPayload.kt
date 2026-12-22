@@ -67,6 +67,13 @@ data class EntryPayload(
      */
     @ProtoNumber(21) val language: String? = null,
     @ProtoNumber(22) val originalLanguage: String? = null,
+    /**
+     * Whether the source says the entry is always one chapter; null when the writing device didn't know such entries.
+     * Outside [metadata], where a device that doesn't know the field would drop it.
+     */
+    @ProtoNumber(30) val singleChapter: Boolean? = null,
+    /** The source's length as `entries.length` stores it, such as `888000ms` or `9p`; null when unknown. */
+    @ProtoNumber(31) val length: String? = null,
 )
 
 /**

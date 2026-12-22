@@ -41,6 +41,7 @@ import app.katari.entry.interactions.source.EntrySourceSettingsResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.subtitlesearch.api.SubtitleSearch
 import app.katari.video.engine.spi.loading.resolvedRequest
 import eu.kanade.tachiyomi.source.entry.PlaybackDescriptor
@@ -167,6 +168,7 @@ internal class VideoPlayerViewModel(
     subtitleSearch: SubtitleSearch,
     subtitleTargets: SubtitleTargetLookup,
     internal val sessionReport: ReadingSessionReport,
+    singleTitles: ViewedSingleTitles,
     private val persistenceScope: CoroutineScope,
     private val resolveDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val persistenceDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -175,6 +177,8 @@ internal class VideoPlayerViewModel(
 
     private val mutableState = MutableStateFlow<State>(State.Loading())
     val state = mutableState.asStateFlow()
+
+    val singleTitle = singleTitles.start(viewModelScope)
 
     /** Counts the watched player's requests for its stream as the session's waits on its source. */
     val streamRequests: Interceptor = sessionReport.sourceWait.interceptor()
@@ -269,7 +273,10 @@ internal class VideoPlayerViewModel(
     var playbackPersistence: Job? = null
         private set
     private val preferencesMutex = Mutex()
-    private var visibleEntryId: Long = INVALID_ID
+
+    /** The title the player was opened for, as the library shows it. */
+    var visibleEntryId: Long = INVALID_ID
+        private set
     private var ownerEntryId: Long = INVALID_ID
     private var chapterId: Long = INVALID_ID
     private var bypassMerge: Boolean = false
@@ -403,12 +410,13 @@ internal class VideoPlayerViewModel(
             val member = runCatching { entryRepository.getEntryById(chapter?.entryId ?: ownerEntryId) }.getOrNull()
             member?.let { sessionReport.sourceKnown(it.source) }
             val visible = runCatching { entryRepository.getEntryById(entryId) }.getOrNull()
+            val single = visible != null && singleTitle.open(visible)
             loadingSourceName = member?.let(sourceNames::of)
             val heading = headingTitles(visible = visible, member = member)
             loadingState = State.Loading(
                 title = heading.title,
                 memberTitle = heading.memberTitle,
-                episodeName = chapter?.name,
+                episodeName = chapter?.name?.takeUnless { single },
                 episodeNumber = chapter?.numberLabel,
             )
             if (mutableState.value is State.Loading) mutableState.value = loadingState
@@ -1577,7 +1585,7 @@ internal class VideoPlayerViewModel(
             childWebView = childWebView,
             entryTitle = heading.title.orEmpty(),
             memberTitle = heading.memberTitle,
-            chapterName = result.chapter.name,
+            episodeName = result.chapter.name.takeIf { singleTitle.title.value == null },
             streamLabel = playback.currentStreamLabel,
             streamUrl = playback.currentStream.resolvedRequest.url,
             stream = playback.currentStream,
@@ -1757,9 +1765,9 @@ internal class VideoPlayerViewModel(
 
     sealed interface State {
         /**
-         * [title] and [episodeName] are null until the episode being opened has been read, and [episodeNumber] is
-         * negative while unknown, as an [EntryChapter]'s is. [step] says what the
-         * player waits for; once the source has listed them, [choices] are its other dubs, servers, streams and
+         * [title] and [episodeName] are null until the episode being opened has been read, the second for good when
+         * the title is always one episode, and [episodeNumber] is negative while unknown, as an [EntryChapter]'s is.
+         * [step] says what the player waits for; once the source has listed them, [choices] are its other dubs, servers, streams and
          * qualities, which the viewer may switch to instead of waiting, and [failedServerKeys] the servers that
          * failed so far.
          */
@@ -1795,7 +1803,8 @@ internal class VideoPlayerViewModel(
             val entryTitle: String,
             /** The merged member the episode comes from, when its title isn't [entryTitle]. */
             val memberTitle: String?,
-            val chapterName: String,
+            /** Null for a title that is always one episode, whose only episode has no name worth showing. */
+            val episodeName: String?,
             val streamLabel: String,
             val streamUrl: String,
             val stream: VideoStream,
@@ -1827,6 +1836,10 @@ internal class VideoPlayerViewModel(
 
             val canPlayNext: Boolean
                 get() = nextChapterId != null && episodeChange !is EpisodeChange.Loading
+
+            /** Whether there are other episodes to list, which a title that is always one episode never has. */
+            val listsEpisodes: Boolean
+                get() = episodeName != null
         }
 
         /**

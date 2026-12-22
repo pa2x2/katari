@@ -11,6 +11,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Delete
+import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
@@ -25,7 +26,6 @@ import app.katari.presentation.kit.theme.KatariPreviewTheme
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.InlineEntryTypeIndicator
-import eu.kanade.presentation.entry.components.EntryCover
 import eu.kanade.presentation.entry.historySubtitle
 import eu.kanade.presentation.history.HistoryUiItem
 import tachiyomi.i18n.*
@@ -101,14 +101,7 @@ fun HistoryListItem(
             item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
 
             Text(
-                text = historyItem.entryType.historySubtitle(
-                    childName = historyItem.history.chapterName,
-                    childNumber = historyItem.history.chapterNumberLabel,
-                    consumedAt = historyItem.history.readAt,
-                    consumedDuration = historyItem.history.readDuration,
-                    childGroupTitle = historyItem.history.chapterGroupTitle,
-                    timeFormatter = timeFormatter,
-                ),
+                text = historyItem.history.historySubtitle(timeFormatter),
                 modifier = Modifier.weight(weight = 1f, fill = false),
                 role = TextRole.Supporting,
                 tone = ContentTone.Disabled,

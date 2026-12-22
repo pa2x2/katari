@@ -60,7 +60,7 @@ const Frame = enlarged ? "button" : "div";
           alt={alt}
           formats={["avif"]}
           fallbackFormat="webp"
-          widths={upright ? [320, 480, 720] : [640, 960, 1280]}
+          widths={upright ? [320, 480, 720, 1080] : [640, 960, 1280]}
           sizes={sizes}
           loading={eager ? "eager" : "lazy"}
         />
@@ -68,7 +68,18 @@ const Frame = enlarged ? "button" : "div";
     }
     {enlarged && <span class="visually-hidden" data-pagefind-ignore>Enlarge</span>}
   </Frame>
-  {caption && <figcaption class="caption-box hung">{caption}</figcaption>}
+  {
+    caption && (
+      <figcaption class="caption-box hung">
+        {caption}
+        {enlarged && (
+          <svg class="enlarge" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />
+          </svg>
+        )}
+      </figcaption>
+    )
+  }
 </figure>
 
 <style>
@@ -94,9 +105,9 @@ const Frame = enlarged ? "button" : "div";
     display: flex;
     align-items: center;
     height: 1.7rem;
-    font-family: var(--body);
+    font-family: var(--ui);
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1;
   }
 
@@ -136,8 +147,19 @@ const Frame = enlarged ? "button" : "div";
     font-weight: 500;
   }
 
-  button.frame {
+  button.frame,
+  button.frame + figcaption {
     cursor: zoom-in;
+  }
+
+  /* Says that the screenshot opens larger, on the caption so that it covers nothing the screenshot shows. */
+  .enlarge {
+    width: 0.8em;
+    margin-left: 0.3em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    vertical-align: -0.05em;
   }
 
   .frame :global(img),

@@ -24,6 +24,8 @@ fun EntryChapterSheet(
     chapter: EntryChapter,
     lockTime: Long,
     showLanguage: Boolean,
+    /** Whether [chapter] is all there is of [entry], which then names it. */
+    isSingleTitle: Boolean,
     onDismissRequest: () -> Unit,
     onOpen: (() -> Unit)?,
     onOpenInWebView: (() -> Unit)?,
@@ -32,7 +34,7 @@ fun EntryChapterSheet(
     val lock = entryChapterLock(chapter, lockTime)
     val open = if (lock != null) onOpenInWebView else onOpen
     ChapterSheet(
-        title = entryChapterTitle(entry, chapter),
+        title = if (isSingleTitle) entry.displayTitle else entryChapterTitle(entry, chapter),
         onDismissRequest = onDismissRequest,
         action = DialogAction(
             label = stringResource(

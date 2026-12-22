@@ -48,22 +48,28 @@ import eu.kanade.presentation.entry.components.EntryBottomActionMenu
 import eu.kanade.presentation.entry.components.EntryChapterHeader
 import eu.kanade.presentation.entry.components.EntryChapterSheet
 import eu.kanade.presentation.entry.components.EntryContinueActions
+import eu.kanade.presentation.entry.components.EntryHeaderText
 import eu.kanade.presentation.entry.components.EntryInfoBox
 import eu.kanade.presentation.entry.components.EntryToolbar
 import eu.kanade.presentation.entry.components.MergeVersionList
 import eu.kanade.presentation.entry.components.MergedEntryRow
 import eu.kanade.presentation.entry.components.continueMergeNote
 import eu.kanade.presentation.entry.components.olderChaptersItem
+import eu.kanade.presentation.entry.components.presentation
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
 import eu.kanade.presentation.entry.components.preview.SharedEntryPreviewSection
 import eu.kanade.presentation.entry.layout.EntryTab
 import eu.kanade.presentation.entry.layout.EntryTabs
 import eu.kanade.presentation.entry.layout.rememberEntryTabsState
+import eu.kanade.presentation.entry.single.SingleTitlePages
+import eu.kanade.presentation.entry.single.SingleTitleScreen
 import eu.kanade.presentation.entry.updates.EntryUpdatesLabel
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
+import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
 import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewState
+import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesUi
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.EntryChapter
@@ -100,7 +106,8 @@ fun EntryScreen(
     onFilterButtonClicked: () -> Unit,
     onLanguagesClicked: () -> Unit,
     onRefresh: () -> Unit,
-    onContinueReading: (() -> Unit)?,
+    mainAction: EntryMainAction?,
+    onMainAction: (EntryMainAction) -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -151,6 +158,10 @@ fun EntryScreen(
     onPreviewPageLoad: (Int) -> Unit,
     onPreviewPageClick: ((Long, Int) -> Unit)?,
     onOlderChaptersRetry: () -> Unit,
+
+    // For a title that is always one chapter
+    onStartOver: () -> Unit,
+    relatedEntries: RelatedEntriesUi?,
 ) {
     val textClipboard = LocalAppUiGraph.current.textClipboard
     var previewSheetChapterId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -166,6 +177,7 @@ fun EntryScreen(
                 chapter = item.chapter,
                 lockTime = state.lockTime,
                 showLanguage = state.languages.showsSeveral,
+                isSingleTitle = false,
                 onDismissRequest = { previewSheetChapterId = null },
                 onOpen = onChapterClicked?.let { open -> { open(item.chapter) } },
                 onOpenInWebView = onChapterWebViewClicked?.let { open -> { open(item) } },
@@ -176,6 +188,51 @@ fun EntryScreen(
         if (it.isNotEmpty()) {
             textClipboard.copy(it, it)
         }
+    }
+
+    if (state.isSingleTitle) {
+        SingleTitleScreen(
+            state = state,
+            snackbarHostState = snackbarHostState,
+            activity = activity.summary,
+            onActivityClicked = onActivityClicked,
+            sync = sync,
+            navigateUp = navigateUp,
+            mainAction = mainAction,
+            onMainAction = onMainAction,
+            onStartOver = onStartOver,
+            onDownload = onDownloadChapter,
+            downloadProgressProvider = downloadProgressProvider,
+            chapterWork = chapterWork,
+            onAddToLibraryClicked = onAddToLibraryClicked,
+            onWebViewClicked = onWebViewClicked,
+            onWebViewLongClicked = onWebViewLongClicked,
+            onDuplicatesClicked = onDuplicatesClicked,
+            onTagSearch = onTagSearch,
+            onCopyTagToClipboard = onCopyTagToClipboard,
+            onRefresh = onRefresh,
+            onSearch = onSearch,
+            onSourceClicked = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSearch),
+            onOtherNamesClicked = onOtherNamesClicked,
+            onCoverClicked = onCoverClicked,
+            onShareClicked = onShareClicked,
+            onEditCategoryClicked = onEditCategoryClicked,
+            onEditDisplayNameClicked = onEditDisplayNameClicked,
+            onEditNotesClicked = onEditNotesClicked,
+            onMergeWithClicked = onMergeWithClicked,
+            onMigrateClicked = onMigrateClicked,
+            onMarkAsReadClicked = onMultiMarkAsReadClicked,
+            pages = SingleTitlePages(
+                state = entryPreviewState,
+                size = entryPreviewSize,
+                onLoad = { onPreviewExpandedChange(true) },
+                onRetry = onPreviewRetry,
+                onPageLoad = onPreviewPageLoad,
+                onPageClick = onPreviewPageClick,
+            ).takeIf { entryPreviewEnabled },
+            relatedEntries = relatedEntries,
+        )
+        return
     }
 
     val twoPanes = currentWindowLayout().usesTwoPanes
@@ -280,41 +337,36 @@ fun EntryScreen(
         },
         snackbarHostState = snackbarHostState,
         floatingActionButton = {
-            onContinueReading?.let { continueAction ->
-                // Shown once progress is known, so it doesn't offer to start what is already being read.
-                val isFABVisible = state.hasUnreadChapters && !isAnySelected && state.childProgressLoaded
-                val targetListIndex = state.chapterListIndex(state.continueTargetChapterId)
-                    ?.plus(rowsBeforeChapters)
-                    ?.takeIf { twoPanes || tabs.current == EntryTab.Chapters }
-                EntryContinueActions(
-                    listState = chapterListState,
-                    continueTargetListIndex = targetListIndex,
-                    topOcclusionPx = if (twoPanes) topBarHeight else 0,
-                    bottomOcclusionPx = { if (twoPanes) 0f else tabs.chaptersHiddenBelowPx },
-                    scrollList = { scroll ->
-                        if (twoPanes) chapterListState.scroll() else tabs.scrollChapters(scroll)
-                    },
-                    isReading = state.hasStartedReading,
-                    targetChapter = state.continueTargetChapter,
-                    entryType = state.entry.type,
-                    visible = isFABVisible,
-                    onTargetReached = {
-                        highlightedChapterId = state.continueTargetChapterId
-                        chapterHighlightGeneration++
-                    },
-                    onContinueReading = continueAction,
-                    handOffNote = sync.handOffNote,
-                    mergeNote = continueMergeNote(
-                        kind = state.mergeKind,
-                        target = state.continueTargetChapter,
-                        readingMemberId = state.readingMemberId,
-                        memberIds = state.memberIds,
-                        readMemberIds = state.readMemberIds,
-                        memberNameById = state.memberNameById,
-                        memberTitleById = state.memberTitleById,
-                    ),
-                )
-            }
+            val targetListIndex = state.chapterListIndex(state.continueTargetChapterId)
+                ?.plus(rowsBeforeChapters)
+                ?.takeIf { twoPanes || tabs.current == EntryTab.Chapters }
+            EntryContinueActions(
+                listState = chapterListState,
+                continueTargetListIndex = targetListIndex,
+                topOcclusionPx = if (twoPanes) topBarHeight else 0,
+                bottomOcclusionPx = { if (twoPanes) 0f else tabs.chaptersHiddenBelowPx },
+                scrollList = { scroll ->
+                    if (twoPanes) chapterListState.scroll() else tabs.scrollChapters(scroll)
+                },
+                action = mainAction.takeIf { !isAnySelected },
+                targetChapter = state.continueTargetChapter,
+                entryType = state.entry.type,
+                onTargetReached = {
+                    highlightedChapterId = state.continueTargetChapterId
+                    chapterHighlightGeneration++
+                },
+                onAction = onMainAction,
+                handOffNote = sync.handOffNote,
+                mergeNote = continueMergeNote(
+                    kind = state.mergeKind,
+                    target = state.continueTargetChapter,
+                    readingMemberId = state.readingMemberId,
+                    memberIds = state.memberIds,
+                    readMemberIds = state.readMemberIds,
+                    memberNameById = state.memberNameById,
+                    memberTitleById = state.memberTitleById,
+                ),
+            )
         },
     ) { contentPadding ->
         val header: @Composable FramedColumnScope.() -> Unit = {
@@ -322,17 +374,22 @@ fun EntryScreen(
                 appBarPadding = contentPadding.calculateTopPadding(),
                 backdropBleed = columnInset,
                 entry = state.entry,
-                contentRating = state.contentRating,
-                sourceName = state.sourceName,
-                isStubSource = state.isSourceMissing,
-                titleCount = state.memberIds.size,
                 onCoverClick = onCoverClicked,
-                onSourceClick = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSearch),
-                onTitlesClick = onTitlesClicked,
-                onOtherNamesClick = onOtherNamesClicked,
-                doSearch = onSearch,
                 modifier = Modifier.onSizeChanged { titleBottom = it.height },
-            )
+            ) {
+                EntryHeaderText(
+                    entry = state.entry,
+                    facts = listOf(state.entry.status.presentation().label),
+                    sourceName = state.sourceName,
+                    isSourceMissing = state.isSourceMissing,
+                    contentRating = state.contentRating,
+                    onSourceClick = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSearch),
+                    onOtherNamesClick = onOtherNamesClicked,
+                    onSearch = onSearch,
+                    titleCount = state.memberIds.size,
+                    onTitlesClick = onTitlesClicked,
+                )
+            }
             state.mergedEntry?.let { mergedEntry ->
                 MergedEntryRow(
                     mergedEntry = mergedEntry,

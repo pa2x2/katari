@@ -32,12 +32,21 @@ data class EntryChildListRequest(
         shown.isNotEmpty() || allChapters.none { it.entryId == memberId }
 }
 
+/** Where a child was left part way through. */
 sealed interface EntryChildProgressLabel {
-    data class Text(val value: String) : EntryChildProgressLabel
+    /** How far through the child that is, 0..1; null where it isn't known. */
+    val fraction: Float?
+
+    /** [durationMs] is null until the child was played with a known length. */
+    data class Playback(val positionMs: Long, val durationMs: Long?) : EntryChildProgressLabel {
+        override val fraction: Float?
+            get() = durationMs?.let { (positionMs.toFloat() / it).coerceIn(0f, 1f) }
+    }
 
     data class Resource(
         val resource: StringResource,
         val args: List<Any> = emptyList(),
+        override val fraction: Float? = null,
     ) : EntryChildProgressLabel
 }
 

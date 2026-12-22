@@ -19,11 +19,12 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | What a full-screen viewer shows in place of its picture while it has none, such as the player's loading or problem screen | `ViewerStandIn` | Follows the theme as `ViewerPanel` does; the media content colours inside are its own, so controls shared with the picture's overlays read on it |
 | Controls along a full-screen viewer's side, such as a reader's side slider, lined up with its panels | `Modifier.viewerSidesPadding` | The larger side inset on both sides, as `ViewerPanel` keeps |
 | The screen's main action, floating | `FloatingActionButton`, `SmallFloatingActionButton` | The small one is a secondary jump stacked above the main one; `loading` shows the wait indicator in place of the icon while what the action opens is still being checked |
+| A control with states of its own beside the floating action, such as download beside Resume | `FloatingControl` | Holds the control, such as a `DownloadIndicator`; a plain icon action is a `SmallFloatingActionButton` |
 | A prompt and its actions raised from the bottom edge, such as unsaved changes | `BottomActionBar` | Its contents line up with the screen's frame. A screen's main actions go in `Scaffold(actions)` instead |
 | Actions on a selection | `SelectionActionBar`, `SelectionAction` | Raised from the bottom in narrow windows, floating from Medium |
 | A screen with no app bar names itself to the window | `ReportScreenTitle` | App bars report their own title |
 | A screen whose whole content is empty | `EmptyScreen` | Pon, a message and optional actions; its `EmptyReason` says whether nothing was added, nothing happened lately or nothing matched, and Pon shows it |
-| A screen still loading | `LoadingScreen` | `message` names the step it waits on, `progress` adds a bar, `action` offers a way past the wait; the indicator never moves. `onMedia` over video or artwork |
+| A screen still loading | `LoadingScreen`, `LoadingSubject` | `message` names the step it waits on, `progress` adds a bar, `action` offers a way past the wait, `subject` shows what is being opened, such as a film's cover and title; the indicator never moves. `onMedia` over video or artwork |
 | A full screen saying what was opened can't be shown | `ProblemScreen` | `ProblemCard` for a problem inside content that keeps showing |
 | A screen's content, under its bars, saying something failed, such as a source that can't be reached | `ProblemContent` | Pon's error pose, an optional heading, the message and actions, the first one main. Never an `EmptyScreen` for a failure |
 | A full screen that explains something and asks to accept it, such as a crash report | `InfoScreen` | Headed by a `PageArt`: an icon, or Pon for a page that speaks for Katari itself, such as the crash report |
@@ -233,6 +234,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Katari's mascot in a one-off spot, such as a greeting on a guide's page or beside the Katari name | `Pon` | A `PonPose` in a `PonCut` (whole, bust); a `PonFace` for a head in a small spot. Empty and problem screens already draw Pon, so a screen picks one of those instead. Never over content |
 | Katari's mascot standing on the row group under a heading, such as below the logo on About and More | `PonOnRows` | Place it as the list item just before the group: the group's card covers Pon below the shoulders |
 | Badges, such as on a list row | `Badge`, `BadgeGroup` | |
+| A badge that marks without a count, such as a film not watched yet on its library cover | `DotBadge` | As tall as the badges beside it |
 | Badges along the top of a cover, such as a library cover's unread count and entry type | `CoverBadges` | End badges move below the start ones when both don't fit |
 | A count or dot pinned to an icon or navigation item | `NotificationBadge`, `BadgedBox` | |
 | Key caps for a shortcut, such as Ctrl and F | `ShortcutKeyCaps` | |
@@ -247,6 +249,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | How much covers grow in the current window | `entryCoverScale` | Multiply phone-size metrics by it |
 | What artwork from data shows while it loads | `rememberArtworkPlaceholder` | |
 | Artwork laid faintly behind a header | `ArtworkBackdrop` | |
+| Landscape artwork leading a page at its full width, such as a film's still above its title | `LeadArtwork` | `LeadArtworkPlace.UnderAppBar` runs it edge to edge under a transparent app bar, `Card` keeps it in the content; `progress` shows how far the person got |
 | An engine's or provider's artwork on a tile | `ArtworkTile` | |
 | A logo from data, such as a source's icon | `LogoFrame` | |
 | The first letter of a name standing in for a missing icon | `LetterTile` | |

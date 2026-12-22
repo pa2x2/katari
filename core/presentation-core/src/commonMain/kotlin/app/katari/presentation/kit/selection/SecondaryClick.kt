@@ -45,6 +45,18 @@ internal fun Modifier.secondaryClick(enabled: Boolean, onClick: () -> Unit): Mod
         }
 }
 
+/**
+ * Makes a right-click on a list's item do what its press and hold does, such as opening the actions of a title in a
+ * source's list. In [SelectableItems] a right-click opens the item's menu instead, so this leaves it alone there.
+ */
+@Composable
+internal fun Modifier.secondaryClickAsLongClick(onLongClick: (() -> Unit)?): Modifier =
+    if (onLongClick == null || LocalSelectableItems.current != null) {
+        this
+    } else {
+        secondaryClick(enabled = true, onClick = onLongClick)
+    }
+
 /** Where a control that takes its own right-clicks sits, so the item around it leaves those to it. */
 internal class SecondaryClickClaim {
     var coordinates: LayoutCoordinates? = null

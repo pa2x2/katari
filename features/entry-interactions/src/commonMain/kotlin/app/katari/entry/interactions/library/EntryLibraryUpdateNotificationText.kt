@@ -4,11 +4,13 @@ import app.katari.entry.interactions.presentation.EntryUpdateNotificationVocabul
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.numberLabel
 
+/** @param numbered whether chapters may be told by their numbers rather than only counted. */
 internal fun EntryUpdateNotificationVocabulary.describeLibraryUpdate(
     children: List<EntryChapter>,
+    numbered: Boolean,
 ): EntryLibraryUpdateNotificationText {
     val displayableNumbers = children.asSequence()
-        .filter(numberPolicy::admits)
+        .filter { numbered && numberPolicy.admits(it) }
         .sortedBy(EntryChapter::chapterNumber)
         .mapNotNull(EntryChapter::numberLabel)
         .distinct()

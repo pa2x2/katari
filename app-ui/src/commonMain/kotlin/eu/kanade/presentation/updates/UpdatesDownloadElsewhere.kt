@@ -13,9 +13,14 @@ import tachiyomi.domain.updates.model.UpdateItem
 internal fun updatesDownloadElsewhere(items: List<UpdatesItem>): DownloadElsewhereRequest.Chapters? {
     val downloadable = items.filter { it.downloadAvailable && it.update is UpdateItem.EntryUpdate }
     if (downloadable.isEmpty()) return null
+    val requests = downloadable.map { item ->
+        val update = (item.update as UpdateItem.EntryUpdate).update
+        val name = if (update.isSingleTitle) item.visibleEntryTitle else update.chapterName
+        ChapterToRequest(update.entryId, update.chapterUrl, name)
+    }
     val updates = downloadable.map { (it.update as UpdateItem.EntryUpdate).update }
     return chaptersElsewhere(
-        chapters = updates.map { ChapterToRequest(it.entryId, it.chapterUrl, it.chapterName) },
+        chapters = requests,
         sourceId = updates.mapTo(mutableSetOf()) { it.sourceId }.singleOrNull(),
         entryTitle = downloadable.mapTo(mutableSetOf()) { it.visibleEntryTitle }.singleOrNull(),
         presentation = updates.mapTo(mutableSetOf()) { it.entryType }.singleOrNull().entryTypePresentation(),

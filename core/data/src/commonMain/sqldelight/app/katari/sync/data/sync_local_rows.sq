@@ -45,6 +45,8 @@ SELECT
     Entry.alternative_titles,
     Entry.language,
     Entry.original_language,
+    Entry.single_chapter,
+    Entry.length,
     Entry.memo,
     Entry.update_strategy,
     EXISTS (SELECT 1 FROM entries_placeholder_details WHERE entry_id = Entry._id) AS placeholder_details,

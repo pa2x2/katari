@@ -35,6 +35,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.interactions.source.rememberEntrySignIn
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
@@ -80,6 +81,7 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
 private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHost) {
     val viewModel = controller.viewModel
     val state by viewModel.state.collectAsState()
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
     val messages = rememberScreenMessages()
     val signIn = rememberEntrySignIn(
         openWebView = { signIn: EntrySignInPage ->
@@ -114,6 +116,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         is ReaderStartupState.Failed -> {
             ReaderStartupErrorScreen(
                 failure = startup,
+                singleTitle = singleTitle?.displayTitle,
                 onRetry = viewModel::retryInitialChapter,
                 onClose = host.onClose,
                 onSignIn = signIn,
@@ -150,7 +153,11 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         if (offer != null && !state.menuVisible) {
             ProgressOfferNote(
                 deviceName = offer.deviceName,
-                place = stringResource(MR.strings.sync_handoff_position_page, offer.chapterName, offer.pageIndex + 1),
+                place = if (singleTitle == null) {
+                    stringResource(MR.strings.sync_handoff_position_page, offer.chapterName, offer.pageIndex + 1)
+                } else {
+                    stringResource(MR.strings.chapter_progress, offer.pageIndex + 1)
+                },
                 onGoThere = controller::goToProgressOffer,
                 onDismiss = viewModel::dismissProgressOffer,
                 modifier = Modifier
@@ -178,6 +185,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         )
     }
 
+    ViewedSingleTitleRequests(viewModel.singleTitle, host.onOpenEntry, host.onOpenRelated)
     val onDismissRequest = viewModel::closeDialog
     when (val dialog = state.dialog) {
         is ReaderViewModel.Dialog.Loading -> ProgressDialog(message = stringResource(MR.strings.loading))
@@ -299,7 +307,11 @@ private fun AppBars(
     val verticalNavigatorOnLeft by settings.verticalNavigatorOnLeft.state.collectAsState()
     val verticalNavigatorHeight by settings.verticalNavigatorHeight.state.collectAsState()
 
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
+    val isSeries = singleTitle == null
     val toolItems = mangaReaderToolItems(
+        singleTitle = singleTitle,
+        onToggleLibrary = viewModel.singleTitle::toggleLibrary,
         bookmarked = state.bookmarked,
         onToggleBookmarked = viewModel::toggleChapterBookmark,
         readingMode = ReadingMode.fromPreference(viewModel.getMangaReadingMode(resolveDefault = false)),
@@ -337,7 +349,7 @@ private fun AppBars(
         mangaTitle = mangaTitle,
         chapterTitle = viewerSubtitle(
             title = mangaTitle,
-            name = chapter?.name,
+            name = chapter?.name?.takeIf { isSeries },
             number = chapter?.numberLabel,
             numberLabel = MR.strings.display_mode_chapter,
         ),
@@ -354,9 +366,9 @@ private fun AppBars(
             else -> ChapterNavigatorType.VERTICAL_RIGHT
         },
         verticalNavigatorHeight = verticalNavigatorHeight.effectiveValue / 100f,
-        onNextChapter = controller::loadNextChapter,
+        onNextChapter = controller::loadNextChapter.takeIf { isSeries },
         enabledNext = state.viewerChapters?.next != null,
-        onPreviousChapter = controller::loadPreviousChapter,
+        onPreviousChapter = controller::loadPreviousChapter.takeIf { isSeries },
         enabledPrevious = state.viewerChapters?.previous != null,
         currentPage = state.currentPage,
         totalPages = state.totalPages,

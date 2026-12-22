@@ -16,9 +16,11 @@ const posterImage = await getImage({ src: poster, width: 540, format: "webp" });
 // The browser's own controls would cover the bottom of the clip, so the whole frame plays and pauses it instead.
 ---
 
-<figure class="shot clip" style={`--aspect: ${aspectOf(poster, "phone")}`}>
+<figure class="shot clip" style={`--clip-aspect: ${aspectOf(poster, "phone")}`}>
   <button class="frame panel-frame" type="button" aria-label={`Play: ${label}`} data-label={label}>
-    <video src={src} poster={posterImage.src} muted loop playsinline preload="none" aria-hidden="true"></video>
+    <span class="clip-window">
+      <video src={src} poster={posterImage.src} muted loop playsinline preload="none" aria-hidden="true"></video>
+    </span>
     <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" /></svg>
   </button>
   <figcaption class="caption-box hung">{caption}</figcaption>
@@ -91,10 +93,14 @@ const posterImage = await getImage({ src: poster, width: 540, format: "webp" });
     opacity: 0;
   }
 
+  .clip-window {
+    display: block;
+  }
+
   video {
     display: block;
     width: 100%;
-    aspect-ratio: var(--aspect);
+    aspect-ratio: var(--clip-aspect);
   }
 
 </style>

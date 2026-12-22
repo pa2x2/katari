@@ -1,0 +1,162 @@
+package eu.kanade.presentation.entry.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
+import app.katari.icons.materialsymbols.roundedfilled.Warning
+import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
+import tachiyomi.domain.entry.model.Entry
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.clickableNoIndication
+
+/**
+ * The lines heading an entry's page: its title, other names, people, a line of [facts] ending in its source, and its
+ * age rating. A line it knows nothing for is left out. A merged entry's source is its main title's, followed by how
+ * many of its [titleCount] titles are left.
+ *
+ * @param facts what the entry is in a few words, such as a series' status or a film's length.
+ */
+@Composable
+internal fun EntryHeaderText(
+    entry: Entry,
+    facts: List<String>,
+    sourceName: String,
+    isSourceMissing: Boolean,
+    contentRating: EntryContentRating?,
+    onSourceClick: () -> Unit,
+    onOtherNamesClick: () -> Unit,
+    onSearch: (query: String, global: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    titleCount: Int = 1,
+    onTitlesClick: (() -> Unit)? = null,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
+        EntryTitle(entry.displayTitle, onSearch = { onSearch(it, true) })
+        if (entry.otherNames.isNotEmpty()) {
+            OtherNamesLink(names = entry.otherNames, onClick = onOtherNamesClick)
+        }
+        EntryPeople(entry, onSearch = { onSearch(it, true) })
+        FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+            facts.forEach { fact ->
+                Text(text = "$fact · ", role = TextRole.Body, tone = ContentTone.Secondary)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                EntrySourceName(
+                    name = sourceName,
+                    isMissing = isSourceMissing,
+                    onClick = onSourceClick,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (titleCount > 1 && onTitlesClick != null) MoreTitlesLink(titleCount, onTitlesClick)
+            }
+        }
+        if (contentRating != null) {
+            Text(text = contentRating.label(), role = TextRole.Body, tone = ContentTone.Secondary, maxLines = 1)
+        }
+    }
+}
+
+/** The title: a tap searches every source for it, press and hold copies it. */
+@Composable
+private fun EntryTitle(title: String, onSearch: (String) -> Unit) {
+    val textClipboard = LocalAppUiGraph.current.textClipboard
+    Text(
+        text = title.ifBlank { stringResource(MR.strings.unknown_title) },
+        role = TextRole.DetailTitle,
+        modifier = Modifier.clickableNoIndication(
+            onLongClick = { if (title.isNotBlank()) textClipboard.copy(title, title) },
+            onClick = { if (title.isNotBlank()) onSearch(title) },
+        ),
+    )
+}
+
+/**
+ * The author and artist on one line while they fit, each cut to a line of its own otherwise, since About names them in
+ * full. Pressing one searches for them, and holding one copies the name.
+ */
+@Composable
+private fun EntryPeople(entry: Entry, onSearch: (String) -> Unit) {
+    val textClipboard = LocalAppUiGraph.current.textClipboard
+    val people = listOfNotNull(entry.author, entry.artist).filter(String::isNotBlank).distinct()
+    if (people.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
+        people.forEachIndexed { index, name ->
+            Text(
+                text = if (index < people.lastIndex) "$name," else name,
+                role = TextRole.Body,
+                tone = ContentTone.Secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.clickableNoIndication(
+                    onLongClick = { textClipboard.copy(name, name) },
+                    onClick = { onSearch(name) },
+                ),
+            )
+        }
+    }
+}
+
+/** The source the entry comes from; one that [isMissing] is marked, and its tap offers what to do about it. */
+@Composable
+private fun EntrySourceName(name: String, isMissing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (isMissing) {
+            Icon(
+                imageVector = MaterialSymbols.RoundedFilled.Warning,
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(end = KatariTheme.spacing.xs)
+                    .size(KatariTheme.sizes.iconSmall),
+                tone = ContentTone.Error,
+            )
+        }
+        Text(
+            text = name,
+            modifier = Modifier.clickableNoIndication(onClick = onClick),
+            role = TextRole.Body,
+            tone = ContentTone.Secondary,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+    }
+}
+
+/** How many titles a merged entry holds besides the one whose source is named before it, opening the list of them. */
+@Composable
+private fun MoreTitlesLink(titleCount: Int, onClick: () -> Unit) {
+    val titles = pluralStringResource(MR.plurals.merge_target_titles, titleCount, titleCount)
+    Row(
+        modifier = Modifier
+            .clickableNoIndication(onClick = onClick)
+            .padding(start = KatariTheme.spacing.xs)
+            .clearAndSetSemantics { contentDescription = titles },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = "+${titleCount - 1}", role = TextRole.Body, tone = ContentTone.Primary, maxLines = 1)
+        Icon(
+            imageVector = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
+            contentDescription = null,
+            modifier = Modifier.size(KatariTheme.sizes.iconSmall),
+            tone = ContentTone.Primary,
+        )
+    }
+}

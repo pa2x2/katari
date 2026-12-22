@@ -1,5 +1,6 @@
 package app.katari.presentation.kit.progress
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -8,8 +9,8 @@ import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
- * A progress bar; without [progress] it runs indeterminately. [progress] is 0..1. [onContainer] marks a bar on a
- * filled container, as for [CircularProgressIndicator].
+ * A progress bar as wide as the room it is given; without [progress] it runs indeterminately. [progress] is 0..1.
+ * [onContainer] marks a bar on a filled container, as for [CircularProgressIndicator].
  */
 @Composable
 fun LinearProgressIndicator(
@@ -17,18 +18,20 @@ fun LinearProgressIndicator(
     progress: (() -> Float)? = null,
     onContainer: Boolean = false,
 ) {
+    // Material's bar is otherwise 240 dp, which stops part way across anything wider than a phone
+    val filling = modifier.fillMaxWidth()
     if (progress == null) {
-        androidx.compose.material3.LinearProgressIndicator(modifier)
+        androidx.compose.material3.LinearProgressIndicator(filling)
     } else if (onContainer) {
         androidx.compose.material3.LinearProgressIndicator(
             progress = progress,
-            modifier = modifier,
+            modifier = filling,
             trackColor = KatariTheme.colors.primary.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
             gapSize = KatariTheme.sizes.none,
             drawStopIndicator = {},
         )
     } else {
-        androidx.compose.material3.LinearProgressIndicator(progress = progress, modifier = modifier)
+        androidx.compose.material3.LinearProgressIndicator(progress = progress, modifier = filling)
     }
 }
 

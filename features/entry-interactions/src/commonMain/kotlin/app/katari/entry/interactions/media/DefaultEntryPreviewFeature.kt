@@ -47,20 +47,20 @@ internal class DefaultEntryPreviewFeature(
     override fun availability(context: EntryPreviewContext): EntryPreviewAvailability {
         val processor = interaction.processor(context.entry.type)
             ?: return EntryPreviewAvailability.Inapplicable(context.entry.type)
-        val config = config(context.entry.type)
+        val config = config(context.entry.type).shownIn(context)
         return availability(context, processor, config)
     }
 
     override fun availabilityChanges(context: EntryPreviewContext): Flow<EntryPreviewAvailability> {
         if (!isApplicable(context.entry.type)) return flowOf(EntryPreviewAvailability.Inapplicable(context.entry.type))
-        return configChanges(context.entry.type).map { config -> availability(context, config) }
+        return configChanges(context.entry.type).map { config -> availability(context, config.shownIn(context)) }
     }
 
     override suspend fun load(request: EntryPreviewLoadRequest): EntryPreviewLoadResult {
         val entry = request.previewContext.entry
         val processor = interaction.processor(entry.type)
             ?: return EntryPreviewLoadResult.Inapplicable(entry.type)
-        val config = config(entry.type)
+        val config = config(entry.type).shownIn(request.previewContext)
         contextUnavailableReason(processor, request.previewContext.source, config)?.let { reason ->
             return EntryPreviewLoadResult.ContextuallyUnavailable(reason)
         }
@@ -123,6 +123,9 @@ internal class DefaultEntryPreviewFeature(
     override fun release(handle: EntryPreviewHandle) {
         interaction.release(handle)
     }
+
+    private fun EntryPreviewConfig.shownIn(context: EntryPreviewContext): EntryPreviewConfig =
+        if (context.alwaysShown) copy(enabled = true) else this
 
     private fun config(type: EntryType): EntryPreviewConfig =
         if (type in configuredTypes) {

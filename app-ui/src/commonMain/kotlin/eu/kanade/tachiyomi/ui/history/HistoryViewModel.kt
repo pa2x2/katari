@@ -225,6 +225,7 @@ class HistoryViewModel(
                     chapter = chapter,
                     lockTime = now,
                     showLanguage = inSeveralLanguages.isNotEmpty(),
+                    isSingleTitle = item.history.isSingleTitle,
                 ),
             )
             return EntryOpenResult.Opened
@@ -298,6 +299,7 @@ class HistoryViewModel(
             val chapter: EntryChapter,
             val lockTime: Long,
             val showLanguage: Boolean,
+            val isSingleTitle: Boolean,
         ) : Dialog
     }
 

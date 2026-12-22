@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.player.tools.PlayerTool
@@ -14,7 +15,6 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
-import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerBarReach
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsSection
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerVolumeButton
@@ -94,7 +94,10 @@ internal fun VideoPlayerControlsLayer(
         ui.isScrubbing = false
         ui.registerControllerInteraction(true)
     }.takeIf { host.locksControls }
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
     val toolItems = videoPlayerToolItems(
+        singleTitle = singleTitle,
+        onToggleLibrary = viewModel.singleTitle::toggleLibrary,
         onLock = toggleLock,
         onEnterPictureInPicture = host.pictureInPicture::enterFromControls.takeIf { host.pictureInPicture.showsButton },
         onOpenSettings = { actions.openSettings(null) },
@@ -112,6 +115,7 @@ internal fun VideoPlayerControlsLayer(
             viewModel.setPictureFraming(current.playback.pictureFraming.toggled())
             ui.registerControllerInteraction(true)
         },
+        listsEpisodes = current.listsEpisodes,
         onOpenEpisodes = actions.openEpisodes,
         fullScreen = host.fullScreen?.isFullScreen,
         onToggleFullScreen = actions.toggleFullScreen,
@@ -130,9 +134,10 @@ internal fun VideoPlayerControlsLayer(
             episodeName = videoPlayerEpisodeLine(
                 current.entryTitle,
                 current.memberTitle,
-                current.chapterName,
+                current.episodeName,
                 current.childWindow.current.numberLabel,
             ),
+            onOpenTitle = host.onOpenEntry,
             playbackSnapshot = ui.playbackSnapshot,
             displayedPositionMs = displayedPositionMs,
             isScrubbing = ui.isScrubbing,
@@ -213,7 +218,7 @@ internal fun VideoPlayerControlsLayer(
             onPointerOverControlsChange = { over: Boolean ->
                 ui.pointerOverControls = over
             }.takeIf { hovers },
-            onBarReachChange = { reach: VideoPlayerBarReach -> ui.barReach = reach }.takeIf { hovers },
+            onBarReachChange = { reach -> ui.barReach = reach },
             onBottomControlsChange = { controls -> ui.bottomControls = controls },
             onTimelineHover = { positionMs: Long? -> ui.timelinePointerMs = positionMs }.takeIf { hovers },
             timelineHoverMs = ui.timelineHoverMs,

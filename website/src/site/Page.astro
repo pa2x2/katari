@@ -1,6 +1,7 @@
 ---
-import "@fontsource/murecho/latin-800.css";
 import "@fontsource/murecho/500.css";
+import "@fontsource/murecho/latin-700.css";
+import "@fontsource/murecho/800.css";
 import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
 import "./global.css";
@@ -43,8 +44,29 @@ const { title, description, section } = Astro.props;
     <slot name="head" />
   </head>
   <body>
+    <a class="skip" href="#content">Skip to content</a>
     <Header section={section} />
     <slot />
     <Footer />
   </body>
 </html>
+
+<style>
+  /* The first stop of the Tab key, out of sight until it is reached. */
+  .skip {
+    position: fixed;
+    top: 0.6rem;
+    left: var(--gutter);
+    z-index: 20;
+    padding: 0.4rem 1rem;
+    border: var(--frame) solid var(--line);
+    background: var(--bg);
+    color: var(--text-strong);
+    font-family: var(--ui);
+    font-weight: 700;
+  }
+
+  .skip:not(:focus) {
+    clip-path: inset(50%);
+  }
+</style>

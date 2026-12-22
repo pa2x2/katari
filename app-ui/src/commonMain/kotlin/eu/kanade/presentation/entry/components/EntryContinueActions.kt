@@ -13,8 +13,6 @@ import androidx.compose.ui.Alignment
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
-import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
-import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.button.SmallFloatingActionButton
 import app.katari.presentation.kit.chip.FloatingNote
 import app.katari.presentation.kit.feedback.Tooltip
@@ -22,6 +20,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.handoff.HandOffNote
 import app.katari.sync.ui.handoff.ResumeHandOffNote
 import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.service.MergeKind
@@ -38,17 +37,18 @@ fun EntryContinueActions(
     bottomOcclusionPx: () -> Float,
     /** Runs what moves the list, making room for it first. */
     scrollList: suspend (scroll: suspend LazyListState.() -> Unit) -> Unit,
-    isReading: Boolean,
+    /** The main button's action; null hides it and everything stacked over it. */
+    action: EntryMainAction?,
     targetChapter: EntryChapter?,
     entryType: EntryType,
-    visible: Boolean,
     onTargetReached: () -> Unit,
-    onContinueReading: () -> Unit,
+    onAction: (EntryMainAction) -> Unit,
     handOffNote: HandOffNote? = null,
     /** Where the chapter it continues with comes from in a merge, when that isn't where reading was. */
     mergeNote: String? = null,
 ) {
     val scope = rememberCoroutineScope()
+    val visible = action != null
     val currentBottomOcclusionPx by rememberUpdatedState(bottomOcclusionPx)
     val targetPosition by remember(listState, continueTargetListIndex, topOcclusionPx) {
         derivedStateOf {
@@ -112,12 +112,11 @@ fun EntryContinueActions(
             ResumeHandOffNote(handOffNote)
         }
 
-        FloatingActionButton(
-            label = continueLabel(isReading, targetChapter, entryType),
-            icon = MaterialSymbols.RoundedFilled.PlayArrow,
-            onClick = onContinueReading,
+        EntryMainActionButton(
+            action = action,
+            onClick = onAction,
+            openLabel = { continueLabel(it == EntryMainAction.Resume, targetChapter, entryType) },
             expanded = listState.shouldExpandFAB(),
-            visible = visible,
             loading = handOffNote == HandOffNote.Checking,
         )
     }

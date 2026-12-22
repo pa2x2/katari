@@ -7,6 +7,7 @@ import tachiyomi.i18n.*
 
 /** The book reader's tools, which a profile arranges across its bars and menu. Stored by name: never rename one. */
 enum class BookReaderTool(val title: StringResource) {
+    Library(MR.strings.add_to_library),
     Bookmark(MR.strings.action_bookmark),
     Search(MR.strings.action_search),
     ReadingMode(MR.strings.pref_category_reading_mode),
@@ -20,7 +21,7 @@ enum class BookReaderTool(val title: StringResource) {
     companion object {
         val catalogue = ViewerToolCatalogue(
             default = ViewerToolLayout(
-                topBar = listOf(Bookmark, Search),
+                topBar = listOf(Library, Bookmark, Search),
                 bottomRow = listOf(ReadingMode, TableOfContents, Settings),
                 menu = listOf(OpenInWebView, OpenInBrowser, Share),
                 notShown = emptyList(),

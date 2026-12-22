@@ -53,6 +53,15 @@ enum class PreviewSizeUi {
     MEDIUM,
     LARGE,
     EXTRA_LARGE,
+    ;
+
+    internal val tileWidth: Dp
+        get() = when (this) {
+            SMALL -> EntryMetrics.previewTileSmall
+            MEDIUM -> EntryMetrics.previewTileMedium
+            LARGE -> EntryMetrics.previewTileLarge
+            EXTRA_LARGE -> EntryMetrics.previewTileExtraLarge
+        }
 }
 
 private val PreviewGridSpacing = KatariTheme.spacing.m
@@ -61,14 +70,7 @@ internal fun previewGridColumnCount(
     size: PreviewSizeUi,
     availableWidth: Dp,
 ): Int {
-    val preferredTileWidth = when (size) {
-        PreviewSizeUi.SMALL -> EntryMetrics.previewTileSmall
-        PreviewSizeUi.MEDIUM -> EntryMetrics.previewTileMedium
-        PreviewSizeUi.LARGE -> EntryMetrics.previewTileLarge
-        PreviewSizeUi.EXTRA_LARGE -> EntryMetrics.previewTileExtraLarge
-    }
-
-    return ((availableWidth + PreviewGridSpacing) / (preferredTileWidth + PreviewGridSpacing))
+    return ((availableWidth + PreviewGridSpacing) / (size.tileWidth + PreviewGridSpacing))
         .toInt()
         .coerceAtLeast(1)
 }
@@ -109,8 +111,9 @@ internal fun PreviewGrid(
     }
 }
 
+/** One page of a preview, loaded once it shows; a tap opens the entry there. */
 @Composable
-private fun EntryPreviewTile(
+internal fun EntryPreviewTile(
     previewPage: PreviewPage,
     chapterId: Long?,
     onPageLoad: (Int) -> Unit,

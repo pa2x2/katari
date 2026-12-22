@@ -3,6 +3,7 @@ package tachiyomi.domain.entry.model
 import androidx.compose.runtime.Immutable
 import app.katari.core.common.extensions.EMPTY
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
+import eu.kanade.tachiyomi.source.entry.EntryLength
 import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
@@ -64,6 +65,10 @@ data class Entry(
     val language: String? = null,
     /** The language the title was first published in; null when unknown. */
     val originalLanguage: String? = null,
+    /** The source says the title is always one chapter; one stored with more is a series all the same. */
+    val singleChapter: Boolean = false,
+    /** How long the source says a [singleChapter] title is; a refresh that sends none keeps it. */
+    val length: EntryLength? = null,
 ) : JavaSerializable {
 
     val displayTitle: String

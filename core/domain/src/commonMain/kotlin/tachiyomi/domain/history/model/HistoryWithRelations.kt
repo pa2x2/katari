@@ -22,6 +22,8 @@ data class HistoryWithRelations(
     val chapterGroupTitle: ChapterGroupTitle? = null,
     val readAt: Date?,
     val readDuration: Long,
+    /** Whether the entry is always one chapter, whose [chapterName] then says nothing. */
+    val isSingleTitle: Boolean,
     val coverData: EntryCover,
 ) {
     val chapterNumberLabel: String?

@@ -41,6 +41,8 @@ CREATE TABLE entries (
     -- the language its source says it is in, and the one it was first published in, as tags
     language TEXT,
     original_language TEXT,
+    single_chapter INTEGER AS Boolean NOT NULL DEFAULT 0,
+    length TEXT,
     FOREIGN KEY (profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
 );
 
@@ -309,7 +311,7 @@ INSERT INTO entries(
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
     background_url, content_rating, suggested_reading_mode, alternative_titles, language,
-    original_language
+    original_language, single_chapter, length
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
@@ -317,7 +319,7 @@ VALUES (
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
     :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language,
-    :originalLanguage
+    :originalLanguage, :singleChapter, :length
 );
 
 insertReturningId:
@@ -327,7 +329,7 @@ INSERT INTO entries(
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
     background_url, content_rating, suggested_reading_mode, alternative_titles, language,
-    original_language
+    original_language, single_chapter, length
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
@@ -335,7 +337,7 @@ VALUES (
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
     :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language,
-    :originalLanguage
+    :originalLanguage, :singleChapter, :length
 )
 RETURNING _id;
 
@@ -357,6 +359,8 @@ UPDATE entries SET
     alternative_titles = coalesce(:alternativeTitles, alternative_titles),
     language = coalesce(:language, language),
     original_language = coalesce(:originalLanguage, original_language),
+    single_chapter = coalesce(:singleChapter, single_chapter),
+    length = coalesce(:length, length),
     favorite = coalesce(:favorite, favorite),
     last_update = coalesce(:lastUpdate, last_update),
     next_update = coalesce(:nextUpdate, next_update),
@@ -399,6 +403,8 @@ updateFromSourceSync {
         alternative_titles = :alternativeTitles,
         language = :language,
         original_language = :originalLanguage,
+        single_chapter = :singleChapter,
+        length = :length,
         last_update = :lastUpdate,
         next_update = :nextUpdate,
         initialized = :initialized,
@@ -454,7 +460,7 @@ INSERT INTO entries(
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     memo, type, library_pinned, merged_by_source, download_title,
     background_url, content_rating, suggested_reading_mode, alternative_titles, language,
-    original_language
+    original_language, single_chapter, length
 )
 SELECT
     :profileId, :source, :url, :title, NULL, :artist, :author, :description, :genre,
@@ -462,7 +468,7 @@ SELECT
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
     :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language,
-    :originalLanguage
+    :originalLanguage, :singleChapter, :length
 WHERE NOT EXISTS(
     SELECT 0 FROM entries
     WHERE profile_id = :profileId
@@ -490,6 +496,9 @@ SET
     alternative_titles = CASE WHEN :updateDetails THEN :alternativeTitles ELSE alternative_titles END,
     language = CASE WHEN :updateDetails THEN :language ELSE language END,
     original_language = CASE WHEN :updateDetails THEN :originalLanguage ELSE original_language END,
+    -- A listing may leave out what only the details say, so it sets these but never clears them.
+    single_chapter = CASE WHEN :updateDetails OR :singleChapter THEN :singleChapter ELSE single_chapter END,
+    length = coalesce(:length, length),
     update_strategy = CASE WHEN :updateDetails THEN :updateStrategy ELSE update_strategy END,
     initialized = :updateDetails,
     memo = :memo,
@@ -505,6 +514,21 @@ AND source = :source
 AND url = :url
 AND type = :type
 AND favorite = 0;
+
+-- A title in the library otherwise keeps what it has until its own refresh. One added before its source said this would
+-- go on opening as a series until then.
+markListedAsSingleChapter:
+UPDATE entries
+SET
+    single_chapter = 1,
+    length = coalesce(:length, length)
+WHERE profile_id = :profileId
+AND source = :source
+AND url = :url
+AND type = :type
+AND favorite = 1
+AND (single_chapter = 0 OR length IS NOT coalesce(:length, length))
+AND (SELECT count(*) FROM chapters WHERE chapters.entry_id = entries._id) <= 1;
 
 beginNetworkEntryPersistence:
 SAVEPOINT network_entry_persistence;

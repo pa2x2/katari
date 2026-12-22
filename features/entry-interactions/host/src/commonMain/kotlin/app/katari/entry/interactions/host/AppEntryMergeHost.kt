@@ -349,6 +349,8 @@ internal class AppEntryMergeHost(
                 alternativeTitles = entry.alternativeTitles,
                 language = entry.language,
                 originalLanguage = entry.originalLanguage,
+                singleChapter = entry.singleChapter,
+                length = entry.length?.toColumn(),
             )
             entriesQueries.updateNetworkEntry(
                 profileId = profileId,
@@ -374,6 +376,8 @@ internal class AppEntryMergeHost(
                 alternativeTitles = entry.alternativeTitles,
                 language = entry.language,
                 originalLanguage = entry.originalLanguage,
+                singleChapter = entry.singleChapter,
+                length = entry.length?.toColumn(),
             )
             return entriesQueries.getEntryByUrlAndSource(
                 profileId = profileId,

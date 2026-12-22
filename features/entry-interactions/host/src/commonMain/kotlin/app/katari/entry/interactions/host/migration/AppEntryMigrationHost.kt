@@ -412,6 +412,8 @@ private suspend fun Database.updateEntry(profileId: Long, entry: Entry) {
         alternativeTitles = entry.alternativeTitles,
         language = entry.language,
         originalLanguage = entry.originalLanguage,
+        singleChapter = entry.singleChapter,
+        length = entry.length?.toColumn(),
         favorite = entry.favorite,
         lastUpdate = entry.lastUpdate,
         nextUpdate = entry.nextUpdate,

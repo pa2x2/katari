@@ -78,7 +78,8 @@ data class EntryDownloadQueueItem(
     val identity: EntryDownloadIdentity,
     val state: EntryDownloadState,
     val title: String,
-    val subtitle: String,
+    /** The chapter's name; null for a title that is always one chapter. */
+    val subtitle: String?,
     val dateUpload: Long,
     val chapterNumber: Double,
     val progress: Int,

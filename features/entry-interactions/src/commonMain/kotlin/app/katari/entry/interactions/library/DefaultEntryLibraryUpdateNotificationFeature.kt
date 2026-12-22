@@ -120,11 +120,13 @@ internal class DefaultEntryLibraryUpdateNotificationFeature(
                 add(EntryLibraryUpdateNotificationAction.DOWNLOAD)
             }
         }
+        // Merged with others, a title that is always one chapter is a series as any other
+        val isSingleTitle = visibleEntry.singleChapter && children.size == 1
         val titleNames = updates.map { it.entry.displayTitle }.distinct()
         return EntryLibraryUpdateNotificationItem(
             visibleEntry = visibleEntry,
             updates = updates,
-            description = vocabulary.describeLibraryUpdate(children),
+            description = vocabulary.describeLibraryUpdate(children, numbered = !isSingleTitle),
             titles = EntryLibraryUpdateNotificationText.StringText(
                 MR.strings.in_entry,
                 listOf(titleNames.joinToString(", ")),
@@ -133,7 +135,7 @@ internal class DefaultEntryLibraryUpdateNotificationFeature(
             destination = destination,
             actions = actions,
             markConsumedLabel = presentation.markAsConsumedLabel,
-            viewChildrenLabel = vocabulary.viewChildrenLabel,
+            viewChildrenLabel = if (isSingleTitle) MR.strings.action_details else vocabulary.viewChildrenLabel,
         )
     }
 }

@@ -46,13 +46,14 @@ WHERE _id = :entryId;
 insertEntry:
 INSERT INTO entries(
     profile_id, source, url, type, title, author, artist, description, genre, status, thumbnail_url, background_url,
-    content_rating, suggested_reading_mode, alternative_titles, language, original_language, favorite, date_added,
-    display_name, notes, library_pinned, viewer, chapter_flags, memo, update_strategy
+    content_rating, suggested_reading_mode, alternative_titles, language, original_language, single_chapter, length,
+    favorite, date_added, display_name, notes, library_pinned, viewer, chapter_flags, memo, update_strategy
 )
 VALUES (
     :profileId, :source, :url, :type, :title, :author, :artist, :description, :genre, :status, :thumbnailUrl,
-    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language, :originalLanguage, :favorite,
-    :dateAdded, :displayName, :notes, :libraryPinned, :viewer, :chapterFlags, :memo, :updateStrategy
+    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language, :originalLanguage,
+    :singleChapter, :length, :favorite, :dateAdded, :displayName, :notes, :libraryPinned, :viewer, :chapterFlags, :memo,
+    :updateStrategy
 )
 RETURNING _id;
 

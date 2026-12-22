@@ -147,6 +147,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 alternativeTitles = row.alternative_titles.ifEmpty { previous?.alternativeTitles.orEmpty() },
                 language = row.language ?: previous?.language,
                 originalLanguage = row.original_language ?: previous?.originalLanguage,
+                singleChapter = row.single_chapter,
+                length = row.length ?: previous?.length,
             )
         }
     }
@@ -176,7 +178,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         metadata = fieldOfNewer(serializer, local, incoming) { it.metadata },
         customCover = latest(local.customCover, incoming.customCover),
         // A record from a device that doesn't know the name, the details, the rating, the suggested reading mode, the
-        // other names or the languages, or holds only stand-ins for the details, never takes them away
+        // other names, the languages or the length, or holds only stand-ins for the details, never takes them away
         sourceName = fieldOfNewer(serializer, local, incoming) { it.sourceName }
             ?: local.sourceName
             ?: incoming.sourceName,
@@ -198,6 +200,10 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         originalLanguage = fieldOfNewer(serializer, local, incoming) { it.originalLanguage }
             ?: local.originalLanguage
             ?: incoming.originalLanguage,
+        singleChapter = fieldOfNewer(serializer, local, incoming) { it.singleChapter }
+            ?: local.singleChapter
+            ?: incoming.singleChapter,
+        length = fieldOfNewer(serializer, local, incoming) { it.length } ?: local.length ?: incoming.length,
     )
 
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
@@ -254,6 +260,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 alternativeTitles = payload.alternativeTitles,
                 language = payload.language,
                 originalLanguage = payload.originalLanguage,
+                singleChapter = payload.singleChapter ?: false,
+                length = payload.length,
                 favorite = favorite,
                 dateAdded = payload.dateAdded.value,
                 displayName = payload.displayName.value,

@@ -41,11 +41,16 @@ class EntryChapterMarks(
     fun markRead(chapters: List<EntryChapter>, read: Boolean) {
         selection.setAll(false)
         if (chapters.isEmpty()) return
-        scope.launchIO {
-            chapters.groupBy { it.entryId }.forEach { (memberEntryId, memberChapters) ->
-                val entry = entryRepository.getEntryById(memberEntryId) ?: return@forEach
-                val _ = entryConsumptionFeature.setConsumed(entry, memberChapters, read)
-            }
+        scope.launchIO { setRead(chapters, read) }
+    }
+
+    /** Forgets how far [chapter] got, so it opens from its beginning. */
+    suspend fun startOver(chapter: EntryChapter) = setRead(listOf(chapter), read = false)
+
+    private suspend fun setRead(chapters: List<EntryChapter>, read: Boolean) {
+        chapters.groupBy { it.entryId }.forEach { (memberEntryId, memberChapters) ->
+            val entry = entryRepository.getEntryById(memberEntryId) ?: return@forEach
+            val _ = entryConsumptionFeature.setConsumed(entry, memberChapters, read)
         }
     }
 

@@ -1,14 +1,14 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
 import androidx.compose.runtime.Composable
+import app.katari.presentation.core.library.ChangeCategoryDialog
+import app.katari.presentation.core.library.RemoveFromLibraryDialog
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.browse.components.BrowseEntryPreviewSheet
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
-import eu.kanade.presentation.browse.components.RemoveMangaDialog
-import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
@@ -43,10 +43,10 @@ internal fun Screen.FeedCatalogActionDialogs(
         is CatalogViewModel.Dialog.LibraryActionChooser -> Unit
         CatalogViewModel.Dialog.CheckingDuplicates -> DuplicateDetectionLoadingDialog()
         is CatalogViewModel.Dialog.RemoveEntry -> {
-            RemoveMangaDialog(
+            RemoveFromLibraryDialog(
                 onDismissRequest = onDismissRequest,
                 onConfirm = { viewModel.changeFavorite(dialog.entry) },
-                mangaToRemove = dialog.entry,
+                entry = dialog.entry,
             )
         }
         is CatalogViewModel.Dialog.DuplicateEntry -> {

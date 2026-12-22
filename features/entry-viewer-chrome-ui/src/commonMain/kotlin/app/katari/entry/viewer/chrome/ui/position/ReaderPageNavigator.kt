@@ -17,9 +17,9 @@ enum class ReaderPageNavigatorType {
 @Composable
 fun ReaderPageNavigator(
     type: ReaderPageNavigatorType,
-    onNextSection: () -> Unit,
+    onNextSection: (() -> Unit)?,
     nextSectionEnabled: Boolean,
-    onPreviousSection: () -> Unit,
+    onPreviousSection: (() -> Unit)?,
     previousSectionEnabled: Boolean,
     currentPage: Int,
     totalPages: Int,

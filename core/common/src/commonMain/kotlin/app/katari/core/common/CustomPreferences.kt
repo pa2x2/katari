@@ -17,6 +17,8 @@ class CustomPreferences(
         const val HOME_SCREEN_NAVIGATION_DRAFT_KEY = "home_screen_navigation_draft"
         const val BROWSE_LONG_PRESS_ACTION_KEY = "browse_long_press_action"
         const val BROWSE_LONG_PRESS_ACTION_OVERRIDES_KEY = "browse_long_press_action_overrides"
+        const val SINGLE_TITLE_OPENING_KEY = "single_title_opening"
+        const val SINGLE_TITLE_OPENING_OVERRIDES_KEY = "single_title_opening_overrides"
 
         val profileKeys = setOf(
             HOME_SCREEN_STARTUP_TAB_KEY,
@@ -91,12 +93,36 @@ class CustomPreferences(
         browseLongPressActionOverrides.set(browseLongPressActionOverrides.get() - sourceId)
     }
 
+    val singleTitleOpening: Preference<SingleTitleOpening> = preferenceStore.getEnum(
+        SINGLE_TITLE_OPENING_KEY,
+        SingleTitleOpening.CONTENT,
+    )
+
+    val singleTitleOpeningOverrides: Preference<Map<Long, SingleTitleOpening>> = preferenceStore.getObjectFromString(
+        SINGLE_TITLE_OPENING_OVERRIDES_KEY,
+        emptyMap(),
+        serializer = { it.toSingleTitleOpeningOverridesPreferenceValue() },
+        deserializer = { it.toSingleTitleOpeningOverrides() },
+    )
+
+    fun singleTitleOpening(sourceId: Long): SingleTitleOpening =
+        singleTitleOpeningOverrides.get()[sourceId] ?: singleTitleOpening.get()
+
+    /** Null follows the profile's choice. */
+    fun setSingleTitleOpeningOverride(sourceId: Long, opening: SingleTitleOpening?) {
+        val others = singleTitleOpeningOverrides.get() - sourceId
+        singleTitleOpeningOverrides.set(if (opening == null) others else others + (sourceId to opening))
+    }
+
     enum class BrowseLongPressAction {
         LIBRARY_ACTION,
         PREVIEW,
         IMMERSIVE,
 
-        /** Opens the series of a feed's release, which a tap reads; skipped for an item that is the series itself. */
+        /**
+         * Opens the details page of an item whose tap opens its content: the series of a feed's release, or a title that
+         * is always one chapter. Skipped where a tap opens the details itself.
+         */
         OPEN_SERIES,
     }
 }

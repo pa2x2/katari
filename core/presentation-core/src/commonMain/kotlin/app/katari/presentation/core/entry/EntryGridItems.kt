@@ -1,4 +1,4 @@
-package eu.kanade.presentation.library.components
+package app.katari.presentation.core.entry
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -25,7 +25,6 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.entry.components.EntryCover
 import tachiyomi.i18n.*
 import tachiyomi.domain.entry.model.EntryCover as EntryCoverModel
 

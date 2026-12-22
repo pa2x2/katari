@@ -118,6 +118,7 @@ internal class BookDocumentReaderController(
     var pendingHiddenText by mutableStateOf<String?>(null)
         private set
     val sessionReport get() = retainedSessions.report
+    val singleTitle = dependencies.singleTitles.start(scope)
 
     var pendingRemoteResourceConsent by mutableStateOf<PendingBookRemoteResourceConsent?>(null)
         private set
@@ -530,6 +531,7 @@ internal class BookDocumentReaderController(
             .associate { ChapterGroupId(it.entryId, it.key) to it.heading }
         readerState = BookDocumentReaderState(
             entryTitle = session.entry.displayTitle,
+            singleTitle = singleTitle.open(session.entry),
             readingOrder = readingOrder,
             currentChapterId = session.chapter.id,
             window = window,

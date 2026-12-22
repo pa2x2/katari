@@ -1,3 +1,131 @@
--- The age a title is meant for, from its source (EntryContentRating's order: 0 Everyone to 3 Adults), kept when a
--- refresh sends none.
-ALTER TABLE entries ADD COLUMN content_rating INTEGER;
+-- Whether the source says a title is always one chapter, such as a film or a gallery, and how long it is: a duration as
+-- 888000ms or a page count as 9p.
+ALTER TABLE entries ADD COLUMN single_chapter INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE entries ADD COLUMN length TEXT;
+
+-- The flag holds only while at most one chapter is stored, whatever the source says.
+CREATE TRIGGER single_chapter_ends_with_second_chapter
+AFTER INSERT ON chapters
+WHEN (SELECT single_chapter FROM entries WHERE _id = new.entry_id) = 1
+    AND (SELECT count(*) FROM chapters WHERE entry_id = new.entry_id) > 1
+BEGIN
+    UPDATE entries SET single_chapter = 0 WHERE _id = new.entry_id;
+END;
+
+CREATE TRIGGER single_chapter_refused_with_more_chapters
+AFTER UPDATE OF single_chapter ON entries
+WHEN new.single_chapter = 1
+    AND (SELECT count(*) FROM chapters WHERE entry_id = new._id) > 1
+BEGIN
+    UPDATE entries SET single_chapter = 0 WHERE _id = new._id;
+END;
+
+DROP VIEW IF EXISTS historyView;
+CREATE VIEW historyView AS
+SELECT
+    ENT.profile_id,
+    history._id AS id,
+    ENT._id AS entryId,
+    ENT.type,
+    chapters._id AS chapterId,
+    ENT.title,
+    ENT.thumbnail_url AS thumbnailUrl,
+    ENT.source,
+    ENT.favorite,
+    ENT.cover_last_modified,
+    chapters.name AS chapterName,
+    chapters.chapter_number AS chapterNumber,
+    chapter_groups.title AS chapterGroupTitle,
+    history.last_read AS readAt,
+    history.time_read AS readDuration,
+    max_last_read.last_read AS maxReadAt,
+    max_last_read.chapter_id AS maxReadAtChapterId,
+    -- Merged with others, a title that is always one chapter is a series as any other
+    ENT.single_chapter != 0 AND NOT EXISTS (
+        SELECT 1
+        FROM merged_entries
+        WHERE merged_entries.profile_id = ENT.profile_id
+        AND merged_entries.entry_id = ENT._id
+    ) AS isSingleTitle
+FROM history
+CROSS JOIN chapters
+ON chapters._id = history.chapter_id
+CROSS JOIN entries ENT
+ON ENT._id = chapters.entry_id
+LEFT JOIN chapter_groups
+ON chapter_groups.entry_id = chapters.entry_id
+AND chapter_groups.group_key = chapters.group_key
+JOIN (
+    SELECT chapters.entry_id, chapters._id AS chapter_id, MAX(history.last_read) AS last_read
+    FROM history CROSS JOIN chapters
+    ON chapters._id = history.chapter_id
+    GROUP BY chapters.entry_id
+) AS max_last_read
+ON chapters.entry_id = max_last_read.entry_id;
+
+DROP VIEW IF EXISTS updatesView;
+CREATE VIEW updatesView AS
+SELECT
+    entries.profile_id,
+    entries._id AS entryId,
+    entries.type AS entryType,
+    entries.title AS entryTitle,
+    coalesce(entries.download_title, entries.title) AS entryDownloadTitle,
+    chapters._id AS chapterId,
+    chapters.name AS chapterName,
+    chapters.scanlator,
+    chapter_groups.title AS chapterGroupTitle,
+    chapters.url AS chapterUrl,
+    chapters.preview_url AS chapterPreviewUrl,
+    chapters.read,
+    chapters.bookmark,
+    CASE
+        WHEN chapters.read != 0 OR EXISTS (
+            SELECT 1
+            FROM entry_progress_state
+            -- The unary + keeps the lookup on the chapter's index: by (entry_id, locator_kind), the totals index would
+            -- walk every progress row of the title for each update
+            WHERE +entry_progress_state.entry_id = chapters.entry_id
+            AND entry_progress_state.chapter_id = chapters._id
+            AND (
+                entry_progress_state.completed != 0
+                OR coalesce(entry_progress_state.position, 0) > 0
+                OR coalesce(entry_progress_state.progression, 0) > 0
+                OR coalesce(entry_progress_state.total_progression, 0) > 0
+            )
+        ) THEN 1
+        ELSE 0
+    END AS started,
+    coalesce((
+        SELECT max(entry_progress_state.position)
+        FROM entry_progress_state
+        WHERE +entry_progress_state.entry_id = chapters.entry_id
+        AND entry_progress_state.chapter_id = chapters._id
+        AND entry_progress_state.locator_kind = 'page'
+        AND entry_progress_state.completed = 0
+    ), 0) AS progressPosition,
+    entries.source,
+    entries.favorite,
+    entries.thumbnail_url AS thumbnailUrl,
+    entries.cover_last_modified AS coverLastModified,
+    chapters.date_upload AS dateUpload,
+    chapters.date_fetch AS datefetch,
+    excluded_scanlators.scanlator AS excludedScanlator,
+    -- Merged with others, a title that is always one chapter is a series as any other
+    entries.single_chapter != 0 AND NOT EXISTS (
+        SELECT 1
+        FROM merged_entries
+        WHERE merged_entries.profile_id = entries.profile_id
+        AND merged_entries.entry_id = entries._id
+    ) AS isSingleTitle
+FROM entries JOIN chapters
+ON entries._id = chapters.entry_id
+LEFT JOIN chapter_groups
+ON chapter_groups.entry_id = chapters.entry_id
+AND chapter_groups.group_key = chapters.group_key
+LEFT JOIN excluded_scanlators
+ON entries._id = excluded_scanlators.entry_id
+AND chapters.scanlator = excluded_scanlators.scanlator
+WHERE favorite = 1
+AND date_fetch > date_added
+ORDER BY date_fetch DESC;

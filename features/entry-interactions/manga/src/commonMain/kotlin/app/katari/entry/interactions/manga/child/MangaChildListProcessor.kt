@@ -6,6 +6,7 @@ import app.katari.entry.interactions.child.EntryChildListRow
 import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.EntryChildProgressRequest
 import app.katari.entry.interactions.manga.state.hasPartialMangaProgress
+import app.katari.entry.interactions.manga.state.pageCount
 import app.katari.entry.interactions.manga.state.pageIndex
 import app.katari.entry.interactions.runtime.EntryChildListProcessor
 import app.katari.entry.interactions.runtime.EntryChildProgressProcessor
@@ -94,6 +95,8 @@ internal class MangaChildListProcessor(
                 chapter.id to EntryChildProgressLabel.Resource(
                     resource = MR.strings.chapter_progress,
                     args = listOf(progress.pageIndex + 1),
+                    fraction = progress.pageCount.takeIf { it > 0L }
+                        ?.let { ((progress.pageIndex + 1).toFloat() / it).coerceAtMost(1f) },
                 )
             }.toMap()
         }

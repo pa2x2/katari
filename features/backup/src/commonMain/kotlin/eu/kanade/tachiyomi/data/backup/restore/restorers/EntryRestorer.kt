@@ -340,6 +340,8 @@ internal fun Entry.restoredOnto(dbEntry: Entry): Entry {
         },
         language = details.language ?: dbEntry.language ?: language,
         originalLanguage = details.originalLanguage ?: dbEntry.originalLanguage ?: originalLanguage,
+        singleChapter = details.singleChapter,
+        length = details.length ?: dbEntry.length ?: length,
         coverLastModified = details.coverLastModified,
         updateStrategy = details.updateStrategy,
         initialized = initialized || dbEntry.initialized,

@@ -11,6 +11,7 @@ import app.katari.entry.interactions.download.EntryDownloadStatus
 import app.katari.entry.interactions.manga.download.model.DownloadState
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.nameOf
 
 internal fun List<MangaDownload>.toMangaEntryDownloadQueueGroups(): List<EntryDownloadQueueGroup> {
     return groupBy { it.source.id }
@@ -45,7 +46,7 @@ internal fun MangaDownload.toEntryDownloadQueueItem(): EntryDownloadQueueItem {
         identity = EntryDownloadIdentity.from(entry, chapter),
         state = statusSnapshot.toEntryDownloadState(),
         title = entry.title,
-        subtitle = chapter.name,
+        subtitle = entry.nameOf(chapter),
         dateUpload = chapter.dateUpload,
         chapterNumber = chapter.chapterNumber,
         progress = progressSnapshot,

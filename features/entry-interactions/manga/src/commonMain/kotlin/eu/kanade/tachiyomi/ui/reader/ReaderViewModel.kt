@@ -54,6 +54,7 @@ import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.entry.viewer.settings.ResolvedViewerSetting
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
@@ -224,7 +225,10 @@ internal class ReaderViewModel(
     internal val sessionReport: ReadingSessionReport,
     videoEngine: VideoEngine,
     musicFocus: ReaderMusicFocus,
+    singleTitles: ViewedSingleTitles,
 ) : ViewModel() {
+
+    val singleTitle = singleTitles.start(viewModelScope)
 
     private val navigationPresenter = EntryReaderNavigationPresenter(getEntryWithChapters, childListFeature)
 
@@ -605,6 +609,7 @@ internal class ReaderViewModel(
                             canRetry = false,
                         )
                     sessionReport.sourceKnown(entry.source)
+                    val _ = singleTitle.open(entry)
                     if (!sourceManager.isInitialized.value) showStartupStep(ReaderStartupStep.LoadingExtensions)
                     sourceManager.isInitialized.first { it }
                     installViewerSettingBindings(entry)

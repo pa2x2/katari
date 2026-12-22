@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.player.tools.PlayerTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
@@ -42,6 +43,7 @@ import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettings
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsContent
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsSection
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSingleTitleEndScreen
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSwitchingOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoSubtitleEditorOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerSafeContentPadding
@@ -56,7 +58,6 @@ import eu.kanade.tachiyomi.ui.video.player.pip.VideoPlayerPictureInPictureScene
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.playback.capturePlaybackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.playback.coerceToPlaybackDuration
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import eu.kanade.tachiyomi.ui.video.player.posture.VideoPlayerPosture
 import eu.kanade.tachiyomi.ui.video.player.posture.currentVideoPlayerPosture
 import eu.kanade.tachiyomi.ui.video.player.rotatedVideoPlayerOrientation
@@ -128,11 +129,16 @@ internal fun VideoPlayerWatchScreen(
     val hidePlayerChrome = (shouldHideChromeForSeekFeedback && !controlsPinned) || isInPictureInPictureMode
     val nextEpisodeAvailable = current.nextChapterId != null
     val episodeOpening = current.episodeChange is VideoPlayerViewModel.EpisodeChange.Loading
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
+    val hasEndScreen = when {
+        nextEpisodeAvailable -> !isInPictureInPictureMode || pictureInPicture.drawsOwnWindow
+        // A picture-in-picture window has no room for what a finished title offers
+        else -> singleTitle != null && !isInPictureInPictureMode
+    }
     val endScreenVisible = ui.playbackSnapshot.playbackEnded &&
-        nextEpisodeAvailable &&
+        hasEndScreen &&
         !nextEpisode.endScreenDismissed &&
         !episodeOpening &&
-        (!isInPictureInPictureMode || pictureInPicture.drawsOwnWindow) &&
         !ui.subtitleEditorVisible
     val heldPlaybackSpeed = current.playback.sessionPlaybackSpeed.held.takeIf { temporarySpeedBoostActive }
     val effectivePlaybackSpeed = heldPlaybackSpeed ?: current.playback.sessionPlaybackSpeed
@@ -319,8 +325,8 @@ internal fun VideoPlayerWatchScreen(
         mediaControls.attach(
             player = currentPlayer,
             metadata = VideoMetadata(
-                title = current.chapterName,
-                series = current.entryTitle,
+                title = current.episodeName ?: current.entryTitle,
+                series = current.entryTitle.takeIf { current.episodeName != null },
                 episodePreviewUrl = current.childWindow.current.previewUrl,
                 cover = current.entry.asEntryCover(),
             ),
@@ -469,10 +475,12 @@ internal fun VideoPlayerWatchScreen(
             registerControllerInteraction(false)
         },
         openEpisodes = {
-            temporarySpeedBoostActive = false
-            ui.settingsVisible = false
-            ui.episodesDrawerVisible = true
-            registerControllerInteraction(true)
+            if (current.listsEpisodes) {
+                temporarySpeedBoostActive = false
+                ui.settingsVisible = false
+                ui.episodesDrawerVisible = true
+                registerControllerInteraction(true)
+            }
         },
         dismissEpisodes = dismissEpisodes,
         skip = skip,
@@ -568,7 +576,7 @@ internal fun VideoPlayerWatchScreen(
                     title = videoPlayerWindowTitle(
                         current.entryTitle,
                         current.memberTitle,
-                        current.chapterName,
+                        current.episodeName,
                         current.childWindow.current.numberLabel,
                     ),
                     endScreenVisible = endScreenVisible,
@@ -596,6 +604,16 @@ internal fun VideoPlayerWatchScreen(
                         )
                     },
                 ),
+            )
+        } else if (singleTitle != null) {
+            VideoPlayerSingleTitleEndScreen(
+                visible = endScreenVisible,
+                single = viewModel.singleTitle,
+                onWatchAgain = { togglePlayback(false) },
+                onDismiss = { nextEpisode.endScreenDismissed = true },
+                // On a table the bar is on the other half
+                topBarReach = ui.barReach?.top?.takeUnless { controlsPinned } ?: 0,
+                modifier = pictureArea,
             )
         } else {
             nextEpisode.EndScreen(
@@ -647,11 +665,13 @@ internal fun VideoPlayerWatchScreen(
         progressOffer?.takeIf { !isInPictureInPictureMode && !inOwnWindow }?.let { offer ->
             ProgressOfferNote(
                 deviceName = offer.deviceName,
-                place = stringResource(
-                    MR.strings.list_pair,
-                    offer.episodeName,
-                    formatPlaybackTimestamp(offer.positionMs),
-                ),
+                place = formatPlaybackTimestamp(offer.positionMs).let { time ->
+                    if (current.listsEpisodes) {
+                        stringResource(MR.strings.list_pair, offer.episodeName, time)
+                    } else {
+                        time
+                    }
+                },
                 onGoThere = { viewModel.goToProgressOffer()?.let(seekToPosition) },
                 onDismiss = viewModel.progressOffers::dismiss,
                 // At the top, clear of the controls and subtitles at the bottom

@@ -108,7 +108,7 @@ internal class StripViewer(
             // reader is parked on turns into pages instead of waiting for another scroll
             ChapterTransitionMode.HIDDEN -> false
         }
-        items = stripItems(chapters, forceTransition)
+        items = stripItems(chapters, forceTransition, singleTitle = singleTitle.title.value != null)
         if (laidOut) return
         // The strip keeps its place by the keys of the slots shown; only the first chapter decides where it starts
         val pages = chapters.current.pages ?: return
@@ -294,6 +294,10 @@ internal class StripViewer(
 
     internal val signIn get() = controller.signIn
     internal val openLockedChapter get() = controller.openLockedChapter
+
+    internal val singleTitle get() = viewModel.singleTitle
+
+    internal fun openFirstPage() = controller.moveToPageIndex(0)
 
     internal val downloadManager get() = viewModel.downloadManager
 

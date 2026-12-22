@@ -12,6 +12,7 @@ import tachiyomi.data.MemoColumnAdapter
 import tachiyomi.data.entry.chapterAccess
 import tachiyomi.data.entry.toColumn
 import tachiyomi.data.entry.toEntryContentRating
+import tachiyomi.data.entry.toEntryLength
 import tachiyomi.data.entry.toEntryReadingMode
 import tachiyomi.data.entry.unlockAtColumn
 import tachiyomi.domain.entry.model.ChapterNumber
@@ -87,6 +88,9 @@ class BackupEntry(
     /** The language the source says the title is in, and the one it was first published in, as tags. */
     @ProtoNumber(54) var language: String? = null,
     @ProtoNumber(55) var originalLanguage: String? = null,
+    @ProtoNumber(60) var singleChapter: Boolean = false,
+    /** The source's length as `entries.length` stores it; null when unknown. */
+    @ProtoNumber(61) var length: String? = null,
     @ProtoNumber(100) var type: EntryType = EntryType.MANGA,
 ) {
     fun toEntry(): Entry {
@@ -123,6 +127,8 @@ class BackupEntry(
             alternativeTitles = alternativeTitles,
             language = statedLanguage(language),
             originalLanguage = statedLanguage(originalLanguage),
+            singleChapter = singleChapter,
+            length = length?.toEntryLength(),
         )
     }
 }
@@ -346,6 +352,8 @@ fun Entry.toBackupEntry(): BackupEntry {
         alternativeTitles = alternativeTitles,
         language = language,
         originalLanguage = originalLanguage,
+        singleChapter = singleChapter,
+        length = length?.toColumn(),
     )
 }
 

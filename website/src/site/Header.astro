@@ -25,6 +25,7 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
       <img class="logo" src="/katari.svg" alt="Katari" width="32" height="32" />
       <span class="name" aria-hidden="true">Katari</span>
     </a>
+    <a class="button download" href="/download/">Download</a>
     <nav aria-label="Site">
       <button class="menu" type="button" aria-expanded="false" aria-controls="site-links">
         <span class="visually-hidden">Menu</span>
@@ -49,7 +50,6 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
     </nav>
     <SiteSearch section={section === "home" ? "Home" : section && manual(section).name} />
     <div class="theme-in-header"><ThemeSwitch /></div>
-    <a class="button download" href="/download/">Download</a>
   </div>
 </header>
 
@@ -116,10 +116,6 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
     text-decoration: none;
   }
 
-  nav {
-    margin-left: auto;
-  }
-
   ul {
     display: flex;
     gap: 1.5rem;
@@ -130,7 +126,8 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
 
   ul a {
     color: var(--text-muted);
-    font-weight: 600;
+    font-family: var(--ui);
+    font-weight: 700;
     text-decoration: none;
   }
 
@@ -140,7 +137,7 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
 
   ul a[aria-current] {
     color: var(--text-strong);
-    text-decoration: underline 3px var(--text-strong);
+    text-decoration: underline 3px var(--here);
     text-underline-offset: 0.45em;
   }
 
@@ -159,9 +156,11 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
     stroke-linecap: round;
   }
 
+  /* Stands before the links rather than at the end: while the page's own download buttons hide it, its space joins the
+     empty middle of the row instead of leaving a hole at the edge. */
   .download {
+    margin-left: auto;
     padding: 0.4rem 1rem;
-    box-shadow: 3px 3px 0 var(--line);
   }
 
   /* A page with its own download buttons usually opens on them, so the header's stays hidden until the script has
@@ -188,19 +187,13 @@ const links: { label: string; href: string; section?: SiteSection; external?: bo
       display: block;
     }
 
-    /* Download, search and the menu button gather at the right, search beside the menu: while the page's own
-       download buttons hide the header's, its space stays empty further left instead of stranding the search. */
-    .download {
-      margin-left: auto;
-    }
-
+    /* Search stands beside the menu button. */
     .inner :global(.site-search) {
       order: 1;
     }
 
     nav {
       order: 2;
-      margin-left: 0;
     }
 
     .inner {

@@ -8,7 +8,6 @@ import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.EntryChildProgressRequest
 import app.katari.entry.interactions.runtime.EntryChildListProcessor
 import app.katari.entry.interactions.runtime.EntryChildProgressProcessor
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
@@ -57,14 +56,10 @@ internal class AnimeChildListProcessor(
                 val playbackState = playbackStateByChapterId[episode.id] ?: return@mapNotNull null
                 if (!playbackState.hasPartialAnimeProgress) return@mapNotNull null
 
-                val position = formatPlaybackTimestamp(playbackState.positionMs)
-                val label = if (playbackState.durationMs > 0L) {
-                    EntryChildProgressLabel.Text("$position / ${formatPlaybackTimestamp(playbackState.durationMs)}")
-                } else {
-                    EntryChildProgressLabel.Text(position)
-                }
-
-                episode.id to label
+                episode.id to EntryChildProgressLabel.Playback(
+                    positionMs = playbackState.positionMs,
+                    durationMs = playbackState.durationMs.takeIf { it > 0L },
+                )
             }.toMap()
         }
     }

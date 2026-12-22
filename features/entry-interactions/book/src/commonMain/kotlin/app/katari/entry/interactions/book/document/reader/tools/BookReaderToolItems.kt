@@ -7,12 +7,14 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolState
+import app.katari.entry.viewer.chrome.ui.tools.libraryToolItem
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ViewList
 import app.katari.icons.materialsymbols.rounded.Bookmark
 import app.katari.icons.materialsymbols.rounded.Search
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.roundedfilled.Bookmark
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -21,11 +23,16 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 internal fun bookReaderToolItems(
+    /** The title being read while it is always one chapter; null for a series. */
+    singleTitle: Entry?,
+    onToggleLibrary: () -> Unit,
     bookmarked: Boolean,
     onToggleBookmark: () -> Unit,
     onOpenSearch: () -> Unit,
     readingMode: BookDocumentReadingMode,
     onClickReadingMode: () -> Unit,
+    /** Whether there are chapters or parts of one to list. */
+    hasContents: Boolean,
     onClickTableOfContents: () -> Unit,
     onClickSettings: () -> Unit,
     childWebView: EntryChildWebViewResolution.Available?,
@@ -33,6 +40,7 @@ internal fun bookReaderToolItems(
     webViewActions: List<EntryChildWebViewAction>,
     onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
 ): List<ViewerToolItem<BookReaderTool>> = buildList {
+    add(libraryToolItem(BookReaderTool.Library, singleTitle, onToggleLibrary))
     add(
         ViewerToolItem(
             tool = BookReaderTool.Bookmark,
@@ -65,6 +73,7 @@ internal fun bookReaderToolItems(
             icon = MaterialSymbols.AutoMirroredRounded.ViewList,
             name = stringResource(BookReaderTool.TableOfContents.title),
             onClick = onClickTableOfContents,
+            available = hasContents,
         ),
     )
     add(

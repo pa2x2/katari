@@ -22,6 +22,8 @@ data class UpdatesWithRelations(
     val chapterPreviewUrl: String?,
     /** The still's width divided by its height; null when its source didn't say. */
     val chapterPreviewAspectRatio: Float?,
+    /** Whether the entry is always one chapter, whose [chapterName] then says nothing. */
+    val isSingleTitle: Boolean,
     val read: Boolean,
     val bookmark: Boolean,
     val started: Boolean,

@@ -16,7 +16,6 @@ import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import eu.kanade.presentation.entry.EntryMergeListActions
 import eu.kanade.presentation.entry.EntryScreenItem
-import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.ChapterGroupHeader
@@ -209,13 +208,7 @@ internal fun LazyListScope.entryChapterRows(
                     onChapterSwipe = {
                         onChapterSwipe(item, it)
                     },
-                    workProvider = {
-                        chapterWork.kinds.map { kind ->
-                            ChapterRowWork(kind.presentation, kind.statuses[item.id]) { action ->
-                                kind.onAction(listOf(item), action)
-                            }
-                        }
-                    },
+                    workProvider = { chapterWork.rowWork(item) },
                     downloadElsewhere = if (onDownloadChapter != null) entryChaptersElsewhere(listOf(item)) else null,
                     origin = versionRow?.sourceName,
                     copies = versionRow?.takeIf { it.otherCount > 0 }?.let { row ->

@@ -21,6 +21,7 @@ internal fun BookDocumentReaderTopBar(
     onCloseSearch: () -> Unit,
     tools: ViewerToolsState<BookReaderTool>,
     toolItems: List<ViewerToolItem<BookReaderTool>>,
+    onOpenEntry: () -> Unit,
     onClose: () -> Unit,
 ) {
     if (search.query != null) {
@@ -35,9 +36,10 @@ internal fun BookDocumentReaderTopBar(
     val chapter = state.window.current
     ReaderChromeTopBar(
         title = state.entryTitle,
+        onOpenTitle = onOpenEntry,
         subtitle = viewerSubtitle(
             title = state.entryTitle,
-            name = chapter.name,
+            name = chapter.name.takeUnless { state.singleTitle },
             number = chapter.numberLabel,
             numberLabel = MR.strings.display_mode_chapter,
         ),

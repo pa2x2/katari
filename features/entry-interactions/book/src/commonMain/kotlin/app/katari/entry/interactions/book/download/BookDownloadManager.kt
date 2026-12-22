@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 
@@ -268,7 +269,7 @@ internal class BookDownloadManager(
                 entryType = EntryType.BOOK,
                 entryIdentity = EntryDownloadEntryIdentity.from(download.entry),
                 title = download.entry.title,
-                subtitle = download.chapter.name,
+                subtitle = download.entry.nameOf(download.chapter),
                 message = download.failure?.toEntryDownloadMessage()
                     ?: EntryDownloadMessage.Resource(MR.strings.download_notifier_unknown_error),
             ),

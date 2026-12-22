@@ -48,6 +48,8 @@ object EntryMapper {
             alternativeTitles = entry.alternative_titles,
             language = entry.language,
             originalLanguage = entry.original_language,
+            singleChapter = entry.single_chapter,
+            length = entry.length,
         )
     }
 
@@ -87,6 +89,8 @@ object EntryMapper {
         alternativeTitles: List<String>,
         language: String?,
         originalLanguage: String?,
+        singleChapter: Boolean,
+        length: String?,
     ): Entry = Entry(
         id = id,
         source = source,
@@ -122,6 +126,8 @@ object EntryMapper {
         alternativeTitles = alternativeTitles,
         language = language,
         originalLanguage = originalLanguage,
+        singleChapter = singleChapter,
+        length = length?.toEntryLength(),
     )
 
     fun mapChapter(chapter: Chapters): EntryChapter {

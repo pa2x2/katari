@@ -9,7 +9,9 @@ import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.state.EntryConsumptionFeature
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.util.SourceErrorMessages
+import eu.kanade.tachiyomi.ui.entry.open.GetEntryTapTarget
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdateIntervalAvailability
+import tachiyomi.domain.entry.interactor.GetEntry
 
 /** Graph services the entry screen reads outside a view model. */
 interface EntryScreenGraph {
@@ -19,6 +21,8 @@ interface EntryScreenGraph {
     val entryDownloadActionFeature: EntryDownloadActionFeature
     val entryOpenFeature: EntryOpenFeature
     val entryRelatedEntriesFeature: EntryRelatedEntriesFeature
+    val getEntry: GetEntry
+    val getEntryTapTarget: GetEntryTapTarget
     val entryWebViewFeature: EntryWebViewFeature
     val uiPreferences: UiPreferences
     val sourceErrorMessages: SourceErrorMessages

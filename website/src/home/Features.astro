@@ -1,0 +1,35 @@
+---
+/**
+ * The four chapters one under the other, each opening on a panel with its name, its first feature and its Japanese
+ * word lettered over the screentone. The page scrolls through them as through any other; only a feature's own
+ * screenshots move sideways, and only where a window is too narrow to lay them out as panels.
+ */
+import { chapters } from "./chapters.ts";
+import FeatureSection from "./FeatureSection.astro";
+---
+
+{
+  chapters.map((chapter) => (
+    <section class="chapter" id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
+      {chapter.features.map((feature, index) => (
+        <FeatureSection feature={feature} opens={index === 0 ? chapter : undefined} mirrored={index % 2 === 1} />
+      ))}
+    </section>
+  ))
+}
+
+<style>
+  .chapter {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 5rem var(--gutter) 0;
+    scroll-margin-top: -3.5rem;
+  }
+
+  @media (max-width: 60rem) {
+    .chapter {
+      padding-top: 3rem;
+      scroll-margin-top: -1.75rem;
+    }
+  }
+</style>

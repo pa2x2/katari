@@ -173,20 +173,27 @@ internal fun UnifiedUpdatesUiItem(
                 role = chapterRole,
             )
             item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
-            val subtitleText = when (update) {
+            val chapterText = when (update) {
                 is UpdateItem.EntryUpdate ->
-                    update.update.chapterGroupTitle
-                        ?.let { "${chapterGroupTitle(it)} · ${update.update.chapterName}" }
-                        ?: update.update.chapterName
+                    listOfNotNull(
+                        update.update.chapterGroupTitle?.let {
+                            chapterGroupTitle(it)
+                        },
+                        update.update.chapterName,
+                    )
+                        .joinToString(" · ")
+                        .takeUnless { update.update.isSingleTitle }
             }
-            Text(
-                text = subtitleText,
-                modifier = Modifier.weight(weight = 1f, fill = false),
-                role = chapterRole,
-                tone = tone,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (chapterText != null) {
+                Text(
+                    text = chapterText,
+                    modifier = Modifier.weight(weight = 1f, fill = false),
+                    role = chapterRole,
+                    tone = tone,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             ChapterWorkMarks(chapterWorkMarks(work), role = chapterRole)
 
             val readProgress = update.update.progressPosition

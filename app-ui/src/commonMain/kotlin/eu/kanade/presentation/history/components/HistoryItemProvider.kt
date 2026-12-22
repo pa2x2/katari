@@ -28,6 +28,7 @@ internal class HistoryItemProvider : PreviewParameterProvider<HistoryUiItem> {
         chapterNumber = 10.2,
         readAt = Date(1697247357L),
         readDuration = 123L,
+        isSingleTitle = false,
         coverData = cover,
     )
 
@@ -41,6 +42,7 @@ internal class HistoryItemProvider : PreviewParameterProvider<HistoryUiItem> {
         chapterNumber = 1.0,
         readAt = Date(1697247357L),
         readDuration = 456L,
+        isSingleTitle = false,
         coverData = cover,
     )
 

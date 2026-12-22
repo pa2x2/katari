@@ -113,6 +113,7 @@ data object HistoryTab : Tab {
                     chapter = dialog.chapter,
                     lockTime = dialog.lockTime,
                     showLanguage = dialog.showLanguage,
+                    isSingleTitle = dialog.isSingleTitle,
                     onDismissRequest = onDismissRequest,
                     onOpen = null,
                     onOpenInWebView = openChapterPage?.let { open ->

@@ -12,11 +12,10 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.lang.toTimestampString
-import tachiyomi.domain.entry.model.ChapterGroupTitle
+import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
-import java.util.Date
 import kotlin.time.Duration.Companion.milliseconds
 import eu.kanade.presentation.util.toDurationString as durationToString
 
@@ -47,59 +46,37 @@ fun EntryType.InlineEntryTypeIndicator(
     )
 }
 
-/**
- * [childNumber] is the number as shown, null for a child without one. [childGroupTitle], such as a volume, leads the
- * line when the child belongs to a group.
- */
+/** The chapter and when it was read; its group, such as a volume, leads the line when it belongs to one. */
 @Composable
-fun EntryType.historySubtitle(
-    childName: String,
-    childNumber: String?,
-    consumedAt: Date?,
-    consumedDuration: Long,
-    childGroupTitle: ChapterGroupTitle?,
-    timeFormatter: DateTimeFormatter,
-): String {
-    val subtitle = when (val presentation = entryTypePresentation().historySubtitle) {
+fun HistoryWithRelations.historySubtitle(timeFormatter: DateTimeFormatter): String {
+    val name = chapterName.takeUnless { isSingleTitle }
+    val time = readAt?.toTimestampString(timeFormatter)?.takeIf(String::isNotBlank)
+    val subtitle = when (val presentation = entryType.entryTypePresentation().historySubtitle) {
         EntryHistorySubtitlePresentation.NameTimestampAndDuration -> {
-            val context = currentPlatformContext()
-            buildString {
-                append(childName)
-                consumedAt?.toTimestampString(timeFormatter)?.takeIf(String::isNotBlank)?.let {
-                    append(" • ")
-                    append(it)
-                }
-                if (consumedDuration > 0L) {
-                    append(" • ")
-                    append(
-                        consumedDuration.milliseconds.durationToString(
-                            context = context,
-                            fallback = stringResource(MR.strings.not_applicable),
-                        ),
-                    )
-                }
-            }
-        }
-        is EntryHistorySubtitlePresentation.NumberAndTimestamp -> {
-            if (childNumber != null) {
-                stringResource(
-                    presentation.label,
-                    childNumber,
-                    consumedAt?.toTimestampString(timeFormatter) ?: "",
+            val duration = if (readDuration > 0L) {
+                readDuration.milliseconds.durationToString(
+                    context = currentPlatformContext(),
+                    fallback = stringResource(MR.strings.not_applicable),
                 )
             } else {
-                consumedAt?.toTimestampString(timeFormatter) ?: ""
+                null
             }
+            listOfNotNull(name, time, duration).joinToString(" • ")
         }
-        EntryHistorySubtitlePresentation.NameAndTimestamp -> buildString {
-            append(childName)
-            consumedAt?.toTimestampString(timeFormatter)?.takeIf(String::isNotBlank)?.let {
-                append(" • ")
-                append(it)
-            }
+        is EntryHistorySubtitlePresentation.NumberAndTimestamp -> {
+            chapterNumberLabel
+                ?.takeUnless { isSingleTitle }
+                ?.let { stringResource(presentation.label, it, time.orEmpty()) }
+                ?: time.orEmpty()
         }
+        EntryHistorySubtitlePresentation.NameAndTimestamp -> listOfNotNull(name, time).joinToString(" • ")
     }
-    return childGroupTitle?.let { "${chapterGroupTitle(it)} · $subtitle" } ?: subtitle
+    return listOfNotNull(
+        chapterGroupTitle?.takeUnless {
+            isSingleTitle
+        }?.let { chapterGroupTitle(it) },
+        subtitle,
+    ).joinToString(" · ")
 }
 
 @Composable

@@ -192,6 +192,8 @@ class SyncEntryWithSource(
                 initialized = true,
                 memo = networkEntry.memo,
                 mergedBySource = if (mergedKindSettled) entry.mergedBySource else networkEntry.merged,
+                singleChapter = networkEntry.singleChapter,
+                length = networkEntry.length ?: entry.length,
             )
         } else {
             entry

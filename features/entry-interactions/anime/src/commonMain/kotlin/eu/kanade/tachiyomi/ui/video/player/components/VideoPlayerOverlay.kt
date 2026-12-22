@@ -83,6 +83,7 @@ internal fun VideoPlayerOverlay(
     locked: Boolean,
     videoTitle: String,
     episodeName: String,
+    onOpenTitle: () -> Unit,
     playbackSnapshot: VideoPlayerPlaybackSnapshot,
     displayedPositionMs: Long,
     isScrubbing: Boolean,
@@ -145,8 +146,8 @@ internal fun VideoPlayerOverlay(
      * them don't count. Null where nothing hovers, as on touch screens.
      */
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
-    /** How far the bars reach in, each time they are laid out anew; null where nothing hovers, as on touch screens. */
-    onBarReachChange: ((VideoPlayerBarReach) -> Unit)?,
+    /** How far the bars reach in, each time they are laid out anew. */
+    onBarReachChange: (VideoPlayerBarReach) -> Unit,
     /**
      * Where the controls along the bottom are in the window, each time they move, as while they slide in or out: the
      * bottom panel and the skip button over its end, empty once neither shows.
@@ -206,6 +207,7 @@ internal fun VideoPlayerOverlay(
                     VideoPlayerTopBar(
                         videoTitle = videoTitle,
                         episodeName = episodeName,
+                        onOpenTitle = onOpenTitle,
                         onBack = onBack,
                         tools = tools,
                         toolItems = toolItems,
@@ -376,7 +378,7 @@ private fun BoxScope.VideoPlayerControls(
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
-    onBarReachChange: ((VideoPlayerBarReach) -> Unit)?,
+    onBarReachChange: (VideoPlayerBarReach) -> Unit,
     onBottomControlsChange: (List<Rect>) -> Unit,
     topBar: @Composable () -> Unit,
     /** The bottom panel, given where to report where it is. */
@@ -414,7 +416,7 @@ private fun BoxScope.VideoPlayerControls(
     )
     LaunchedEffect(topBarHeight, bottomBarHeight) {
         if (topBarHeight > 0 && bottomBarHeight > 0) {
-            onBarReachChange?.invoke(VideoPlayerBarReach(top = topBarHeight, bottom = bottomBarHeight))
+            onBarReachChange(VideoPlayerBarReach(top = topBarHeight, bottom = bottomBarHeight))
         }
     }
     CompositionLocalProvider(

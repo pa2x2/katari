@@ -1,47 +1,57 @@
--- A chapter's number as its source writes it, such as 12a, beside the decimal it's sorted and counted by.
-ALTER TABLE chapters ADD COLUMN number_text TEXT;
+-- Whether a chapter can be read now and the note its source shows with it. Locked chapters stay out of the library's
+-- counts and Updates until they open.
+ALTER TABLE chapters ADD COLUMN access INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE chapters ADD COLUMN unlock_at INTEGER;
+ALTER TABLE chapters ADD COLUMN note TEXT;
 
--- Numbers stored from tachiyomi sources went through a float, so 12.1 is stored as 12.100000381. They are now read as
--- the source wrote them, and merged entries and renamed chapters are matched by equal numbers.
-UPDATE chapters SET chapter_number = round(chapter_number, 3) WHERE chapter_number != round(chapter_number, 3);
+CREATE INDEX idx_chapters_locked ON chapters(entry_id, _id) WHERE access >= 2;
 
-DROP VIEW IF EXISTS historyView;
-CREATE VIEW historyView AS
+-- The chapters a reader can't open now: locked, or scheduled to unlock later. They stay out of unread counts and
+-- Continue until they open; a scheduled one counts from its unlock time on, before a refresh confirms it. Callers match
+-- both columns, as with excludedChapters. access >= 2 lets idx_chapters_locked answer it.
+CREATE VIEW lockedChapters AS
+SELECT entry_id AS entryId, _id AS chapterId
+FROM chapters
+WHERE access >= 2
+AND (access = 2 OR unlock_at > CAST(strftime('%s', 'now') AS INTEGER) * 1000);
+
+DROP VIEW IF EXISTS libraryView;
+CREATE VIEW libraryView AS
 SELECT
-    ENT.profile_id,
-    history._id AS id,
-    ENT._id AS entryId,
-    ENT.type,
-    chapters._id AS chapterId,
-    ENT.title,
-    ENT.thumbnail_url AS thumbnailUrl,
-    ENT.source,
-    ENT.favorite,
-    ENT.cover_last_modified,
-    chapters.name AS chapterName,
-    chapters.chapter_number AS chapterNumber,
-    chapters.number_text AS chapterNumberText,
-    chapter_groups.group_key AS chapterGroupKey,
-    chapter_groups.title AS chapterGroupTitle,
-    history.last_read AS readAt,
-    history.time_read AS readDuration,
-    max_last_read.last_read AS maxReadAt,
-    max_last_read.chapter_id AS maxReadAtChapterId
-FROM history
-CROSS JOIN chapters
-ON chapters._id = history.chapter_id
-CROSS JOIN entries ENT
-ON ENT._id = chapters.entry_id
-LEFT JOIN chapter_groups
-ON chapter_groups.entry_id = chapters.entry_id
-AND chapter_groups.group_key = chapters.group_key
-JOIN (
-    SELECT chapters.entry_id, chapters._id AS chapter_id, MAX(history.last_read) AS last_read
-    FROM history CROSS JOIN chapters
+    ENT.*,
+    coalesce(C.total, 0) AS totalCount,
+    coalesce(C.readCount, 0) AS readCount,
+    coalesce(C.latestUpload, 0) AS latestUpload,
+    coalesce(C.fetchedAt, 0) AS chapterFetchedAt,
+    coalesce(C.lastRead, 0) AS lastRead,
+    coalesce(C.bookmarkCount, 0) AS bookmarkCount,
+    coalesce(EC.categories, '0') AS categories
+FROM entries ENT
+LEFT JOIN (
+    SELECT
+        chapters.entry_id,
+        count(*) AS total,
+        sum(read) AS readCount,
+        coalesce(max(chapters.date_upload), 0) AS latestUpload,
+        coalesce(max(history.last_read), 0) AS lastRead,
+        coalesce(max(chapters.date_fetch), 0) AS fetchedAt,
+        sum(chapters.bookmark) AS bookmarkCount
+    FROM chapters
+    LEFT JOIN history
     ON chapters._id = history.chapter_id
+    WHERE NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
+    AND NOT EXISTS (SELECT 1 FROM lockedChapters L WHERE L.entryId = chapters.entry_id AND L.chapterId = chapters._id)
     GROUP BY chapters.entry_id
-) AS max_last_read
-ON chapters.entry_id = max_last_read.entry_id;
+) AS C
+ON ENT._id = C.entry_id
+LEFT JOIN (
+    SELECT profile_id, entry_id, group_concat(category_id) AS categories
+    FROM entries_categories
+    GROUP BY profile_id, entry_id
+) AS EC
+ON EC.profile_id = ENT.profile_id
+AND EC.entry_id = ENT._id
+WHERE ENT.favorite = 1;
 
 DROP VIEW IF EXISTS updatesView;
 CREATE VIEW updatesView AS
@@ -54,7 +64,6 @@ SELECT
     chapters._id AS chapterId,
     chapters.name AS chapterName,
     chapters.scanlators,
-    chapter_groups.group_key AS chapterGroupKey,
     chapter_groups.title AS chapterGroupTitle,
     chapters.url AS chapterUrl,
     chapters.preview_url AS chapterPreviewUrl,
