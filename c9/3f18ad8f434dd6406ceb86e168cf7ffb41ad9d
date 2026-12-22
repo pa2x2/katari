@@ -1,0 +1,19 @@
+tools/showcase/capture/src/main/kotlin/app/katari/showcase/capture/library/EntryScenes.kt
+  s_c8ad67505cb430::t_9e2dbf4ee4e617 8,11,26-30,43-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c93f18ad8f434dd6406ceb86e168cf7ffb41ad9d",
+  "prompts": {},
+  "sessions": {
+    "s_c8ad67505cb430": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9f5a6aef-3185-4047-8e5e-2f2f18dce3d8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
