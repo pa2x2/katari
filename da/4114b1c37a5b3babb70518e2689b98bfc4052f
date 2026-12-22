@@ -1,0 +1,163 @@
+.agents/skills/ui-kit/components.md
+  s_7d66755106e99b::t_249e31f1a07614 22
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/BringOverScreen.kt
+  s_4564c3bb85706e::t_de6fd3bd52c3cc 142
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/firstsync/FirstSyncScreen.kt
+  s_4564c3bb85706e::t_e484f6425e618c 71
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/EmptyLibraryScreen.kt
+  s_4564c3bb85706e::t_19151591715224 60
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/onboarding/FinishStep.kt
+  s_4564c3bb85706e::t_0da7a640dbf397 94
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/onboarding/PermissionStep.kt
+  s_4564c3bb85706e::t_71c09669f85679 111
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsDataScreen.kt
+  s_4564c3bb85706e::t_e5341d87f87eb9 175,181
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/textrecognition/presentation/TextRecognitionPlayground.kt
+  s_4564c3bb85706e::t_db237e10dcc34b 74
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/widget/draft/SettingsDraftSaveBar.kt
+  s_4564c3bb85706e::t_d4e7304397e847 13,32-38
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/recap/story/RecapStoryChrome.kt
+  s_4564c3bb85706e::t_28b787531ec984 132
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogSearchButton.kt
+  s_4564c3bb85706e::t_9038eaa850cca0 40,47
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/browse/filter/date/DateEditorFooter.kt
+  s_4564c3bb85706e::t_e4bfd9ac41b59e 84
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_7d66755106e99b::t_cfb0e7a5624b54 1213
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/Button.kt
+  s_4564c3bb85706e::t_3aa653adff9af2 16,33-37,105
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/DownloadIndicator.kt
+  s_4564c3bb85706e::t_11450d50f21e97 42,47-48,115-135,374,438,506,512
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/FloatingActionButton.kt
+  s_4564c3bb85706e::t_6f0f6a30a3e0f3 12,44-47,68-71
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/IconButton.kt
+  s_4564c3bb85706e::t_e4044b4c501bc1 22,84-85,188,191,196
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/PageActions.kt
+  s_4564c3bb85706e::t_61e0db07366a27 17,33
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/SharedButtons.kt
+  s_4564c3bb85706e::t_b40dabe8ee5bc0 3-5,9,16-18,20-25,33,37,41,46-59
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/StackedActionButton.kt
+  s_4564c3bb85706e::t_2fdfc9d7ca8e89 49-50,73-78
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/chip/Chips.kt
+  s_4564c3bb85706e::t_2276f65e5d03f5 15,29,39-40,203-213,268,341-344
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/CalendarDayCell.kt
+  s_4564c3bb85706e::t_f776359262c460 12,54-57,69-71
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/LeadFigure.kt
+  s_4564c3bb85706e::t_67868cb57599be 11-12,30-51,54-75
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/LinkText.kt
+  s_4564c3bb85706e::t_78c895ad48db71 9,25-34
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/Text.kt
+  s_4564c3bb85706e::t_9bbfff10a73eb6 33-34,48,51-61,70
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/WholeWords.kt
+  s_4564c3bb85706e::t_bd9de14a6da45c 1-37
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/ConnectedSegments.kt
+  s_4564c3bb85706e::t_ed07a75c206c84 1-70
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/ConnectedToggles.kt
+  s_4564c3bb85706e::t_0b2c8b5ca03a99 10-11,21,28,76-78,88,91,97,105-108,120,126,128,130-133,136-137,155-156,167-179
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/OptionLabel.kt
+  s_4564c3bb85706e::t_61bbe1b041e5b3 1-102
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/PictureChoiceTile.kt
+  s_4564c3bb85706e::t_faa3ea4a8567fa 21,62-69
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/SegmentedButtons.kt
+  s_4564c3bb85706e::t_a9c70643a5a91f 14-15,29,38,40,42-43,64,72,76,92,100
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/dialog/Dialog.kt
+  s_4564c3bb85706e::t_0b1a7bddcab5f0 70,196,201,274,276
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/dialog/DialogActions.kt
+  s_4564c3bb85706e::t_6f907b753f6afd 4,14-15,19-21,49,60-61,63-68,80,84,93
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/InfoScreen.kt
+  s_4564c3bb85706e::t_907bbe92e2895f 107-108
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/Problem.kt
+  s_4564c3bb85706e::t_701b2452a692bf 24,159,161,224
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/StatusStrip.kt
+  s_4564c3bb85706e::t_2636b2a413c41d 86
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/DatePicker.kt
+  s_4564c3bb85706e::t_29398469d5f2ac 3-5,8,10-12,14,16,18-19,38,40-42,48-54,60-61,71,73-75,77-97,100-102
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/FittingPicker.kt
+  s_4564c3bb85706e::t_fa564f00cd4fcc 1-32
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/PickerCell.kt
+  s_4564c3bb85706e::t_783104e3657a1c 15,54
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/TimePicker.kt
+  s_4564c3bb85706e::t_b864b58d6700d7 4-5,8,11,26,29-44,57,60-63
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ChapterPreview.kt
+  s_4564c3bb85706e::t_541fb27c3e739c 15,40-44
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/CollapsibleRowGroupHeader.kt
+  s_4564c3bb85706e::t_6599c341056f7e 190-197
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ColorChoiceRow.kt
+  s_4564c3bb85706e::t_76d46d328f26aa 6-7,15,17,23,64,80,83-93,102
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/NumberChoiceRow.kt
+  s_4564c3bb85706e::t_999a664288044e 5-6,18,39,155,158-167,176,198-200
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/PositionChoiceRow.kt
+  s_4564c3bb85706e::t_f9d035149c0719 5-6,14,16,27,82,85-95,104,121-124
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/RowGroup.kt
+  s_4564c3bb85706e::t_fa6e6e2100c619 251-259
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/SettingsRow.kt
+  s_4564c3bb85706e::t_6a118a95725a22 290,298-304
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ThemeChoiceRow.kt
+  s_4564c3bb85706e::t_73fb10bd657ca6 55,58-59,64-68
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/TrailingControlsLayout.kt
+  s_4564c3bb85706e::t_f4780a5cdb3cda 39,54,120-123
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ValueRows.kt
+  s_4564c3bb85706e::t_6c950e81efd910 24,26,63,67
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/menu/DropdownMenu.kt
+  s_4564c3bb85706e::t_98c146dd75e5e0 35,163
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/menu/MenuPill.kt
+  s_4564c3bb85706e::t_d10eae366f749e 16,39
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/BottomActionBar.kt
+  s_4564c3bb85706e::t_edd2759cdef2e3 4,15-17,21,56-85
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/FittingDockLabel.kt
+  s_4564c3bb85706e::t_43801fcb9eba41 16,58
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/FloatingDockItem.kt
+  s_4564c3bb85706e::t_8e98377189a618 40,76
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/ScreenActions.kt
+  s_4564c3bb85706e::t_92a4b96b4351d5 15,44-53,57,71
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/SelectionActionBar.kt
+  s_4564c3bb85706e::t_93b24f49aabfcd 39,41,48,50,55,123,140-144,162,172,196,220-238,275,301
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/Sidebar.kt
+  s_4564c3bb85706e::t_fea520732a93b4 47,219,292
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pointer/TouchMargin.kt
+  s_4564c3bb85706e::t_d8c569b30a74e6 1-18
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/progress/SegmentedRing.kt
+  s_4564c3bb85706e::t_9dc394146d352f 22,24,52-53
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/DashboardCard.kt
+  s_4564c3bb85706e::t_7e29680037ecbb 20,54-70,142-163,168
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/InfoTile.kt
+  s_4564c3bb85706e::t_6886636315c575 12,14,28-30,35,37-38,40-60,77,93,99-105,124,132
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/NoticeCard.kt
+  s_4564c3bb85706e::t_a21cc681f4b509 5,57
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/OverlayCountdownPill.kt
+  s_4564c3bb85706e::t_dfab9efe375617 22,51,65
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/Pill.kt
+  s_4564c3bb85706e::t_ec9a706cfc75dd 9,39
+features/translation/providers/libretranslate/src/androidMain/kotlin/app/katari/translation/provider/libretranslate/offline/setup/OfflineTranslatorSetupActivity.kt
+  s_4564c3bb85706e::t_455c05d332e91b 197
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/DashboardStories.kt
+  s_4564c3bb85706e::t_c52fa94a977024 117-121
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/FieldStories.kt
+  s_4564c3bb85706e::t_1bb81d54c77014 130
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/NavigationStories.kt
+  s_4564c3bb85706e::t_d84aa44bd7016d 61,180-183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "da4114b1c37a5b3babb70518e2689b98bfc4052f",
+  "prompts": {},
+  "sessions": {
+    "s_4564c3bb85706e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebb75e91-29af-4b40-984d-471b3919b9b2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_7d66755106e99b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5063961-4161-429b-9372-9ecf4ff1afd6",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
