@@ -1,0 +1,53 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/CatalogContent.kt
+  s_e8b56610b2605c::t_894ff09ccfd000 16,18,48,57,164-165,463-471
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/BrowseBadges.kt
+  s_e8b56610b2605c::t_f83e8dd3c25358 4,7,9-10,12,23-52,54-55
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/GlobalSearchCardRow.kt
+  s_e8b56610b2605c::t_ce83b452f9f83a 12,23,43,51,54,64,67,73,75,77-78
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/GlobalSearchItemCardRow.kt
+  s_e8b56610b2605c::t_1c06710e2b6118 12,43-45,56,69,79
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitleRelated.kt
+  s_e8b56610b2605c::t_1a9f2fddd24e8b 43,88
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/LibraryBadges.kt
+  s_e8b56610b2605c::t_53321c86de78f6 13,93,102-104
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/LibraryDisplaySettings.kt
+  s_e8b56610b2605c::t_97a17fda5b8cae 14
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/settings/LibraryDisplayPage.kt
+  s_e8b56610b2605c::t_6af5e64f9dfbfc 61
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsLibraryScreen.kt
+  s_e8b56610b2605c::t_bb678478963fd9 234-237
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogScreen.kt
+  s_e8b56610b2605c::t_aead499b6c0606 55,240
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/CatalogFeedBrowseContent.kt
+  s_e8b56610b2605c::t_063f6246310c29 285,292,321,364
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/feed/CatalogFeedItems.kt
+  s_e8b56610b2605c::t_7bd3afb2b755a0 10-11,13-14,16,25,32-33,36-49,58,63,79,94,99,114,129,134,149,163,165-167
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/related/RelatedEntriesContent.kt
+  s_e8b56610b2605c::t_89303c4508a9c7 18,42,67,77,110,114,136-138,142,153,174,189,205,218,226
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/related/RelatedEntriesUi.kt
+  s_e8b56610b2605c::t_1136e97a1fec62 8,11-12,25,53,57-60
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryItemPreferenceFlows.kt
+  s_e8b56610b2605c::t_e43242e605defd 71,73-78
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/service/LibraryPreferences.kt
+  s_e8b56610b2605c::t_d93cbbf1227ecc 161-162
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_e8b56610b2605c::t_d6d848c52c4c95 180
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/LibraryScopes.kt
+  s_e8b56610b2605c::t_11b603bd661c24 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eed8a488d3f36edc8c1e1eae97261d64fe317793",
+  "prompts": {},
+  "sessions": {
+    "s_e8b56610b2605c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72438810-9fd8-485d-ac1c-19576db50bf8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
