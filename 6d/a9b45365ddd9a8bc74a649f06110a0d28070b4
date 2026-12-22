@@ -1,0 +1,35 @@
+app-ui/src/commonMain/kotlin/app/katari/ui/host/AppUiRoot.kt
+  s_46fdde4073d4f0::t_469f1887bf052f 24-26,31-42,54
+app/src/main/java/eu/kanade/tachiyomi/crash/CrashActivity.kt
+  s_46fdde4073d4f0::t_00dc5c46299edb 5,7-8,12,22-33
+desktop/src/main/kotlin/app/katari/desktop/Main.kt
+  s_46fdde4073d4f0::t_019207ef9cae28 7,20,123-133,150,153-154,160
+desktop/src/main/kotlin/app/katari/desktop/crash/CrashReportWindow.kt
+  s_46fdde4073d4f0::t_093b36adc01978 5-10,18-20,23-34
+desktop/src/main/kotlin/app/katari/desktop/crash/RelaunchCrashPresenter.kt
+  s_46fdde4073d4f0::t_fa7c8eb922e027 9,16-18,24-25,27
+desktop/src/main/kotlin/app/katari/desktop/window/AppWindowFrame.kt
+  s_46fdde4073d4f0::t_d9630f883d134e 1-87
+desktop/src/main/kotlin/app/katari/desktop/window/KatariWindow.kt
+  s_46fdde4073d4f0::t_7f7209dccc594b 33-41,53-54,63-64,66-69,71-73,77,79,81,85,102-119,126-130
+desktop/src/main/kotlin/app/katari/desktop/window/RememberedWindowState.kt
+  s_46fdde4073d4f0::t_5df4c66bda08b0 17,25,28,50-53
+desktop/src/main/kotlin/app/katari/desktop/window/RestoresFloatingBounds.kt
+  s_46fdde4073d4f0::t_b925dd6f51b5de 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6da9b45365ddd9a8bc74a649f06110a0d28070b4",
+  "prompts": {},
+  "sessions": {
+    "s_46fdde4073d4f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b22d6831-e966-482d-bbc3-9649d819bdf7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
