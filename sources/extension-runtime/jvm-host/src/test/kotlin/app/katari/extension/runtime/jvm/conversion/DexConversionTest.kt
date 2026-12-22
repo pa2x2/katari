@@ -1,12 +1,5 @@
 package app.katari.extension.runtime.jvm.conversion
 
-import com.android.dx.cf.direct.DirectClassFile
-import com.android.dx.cf.direct.StdAttributeFactory
-import com.android.dx.command.dexer.DxContext
-import com.android.dx.dex.DexOptions
-import com.android.dx.dex.cf.CfOptions
-import com.android.dx.dex.cf.CfTranslator
-import com.android.dx.dex.file.DexFile
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -17,10 +10,7 @@ import org.objectweb.asm.Opcodes
 import java.lang.invoke.MethodHandles
 import java.lang.invoke.MethodType
 import java.net.URLClassLoader
-import java.nio.file.Files
 import java.nio.file.Path
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 class DexConversionTest {
 
@@ -70,23 +60,8 @@ class DexConversionTest {
         }
     }
 
-    private fun apkOf(vararg classes: Pair<String, ByteArray>): Path {
-        val options = DexOptions().apply { minSdkVersion = MIN_SDK }
-        val dex = DexFile(options)
-        val context = DxContext()
-        for ((name, bytes) in classes) {
-            val classFile = DirectClassFile(bytes, "$name.class", true)
-            classFile.setAttributeFactory(StdAttributeFactory.THE_ONE)
-            dex.add(CfTranslator.translate(context, classFile, bytes, CfOptions(), options, dex))
-        }
-        val apk = directory.resolve("extension.apk")
-        ZipOutputStream(Files.newOutputStream(apk)).use { out ->
-            out.putNextEntry(ZipEntry("classes.dex"))
-            out.write(dex.toDex(null, false))
-            out.closeEntry()
-        }
-        return apk
-    }
+    private fun apkOf(vararg classes: Pair<String, ByteArray>): Path =
+        directory.resolve("extension.apk").also { writeDexedApk(it, classes.asList()) }
 
     /** `abstract class Browser { abstract fun name(): String }` */
     private fun browserClass(): Pair<String, ByteArray> = BROWSER to classBytes(BROWSER, Opcodes.ACC_ABSTRACT, OBJECT) {
@@ -243,6 +218,5 @@ class DexConversionTest {
         const val OBJECT = "java/lang/Object"
         const val INSTANCE = "INSTANCE"
         const val NAME_DESCRIPTOR = "()Ljava/lang/String;"
-        const val MIN_SDK = 26
     }
 }
