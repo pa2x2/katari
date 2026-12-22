@@ -2,6 +2,7 @@ package app.katari.entry.interactions.book.reader.failure
 
 import app.katari.entry.interactions.book.processor.BookReaderRequest
 import dev.zacsweers.metro.Inject
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 
@@ -20,6 +21,6 @@ internal class BookReaderChapterHeadingLoader(
     suspend fun load(request: BookReaderRequest): BookReaderChapterHeading? {
         val entry = entryRepository.getEntryById(request.entryId) ?: return null
         val chapter = entryChapterRepository.getChapterById(request.chapterId)
-        return BookReaderChapterHeading(bookTitle = entry.displayTitle, chapterName = chapter?.name)
+        return BookReaderChapterHeading(bookTitle = entry.displayTitle, chapterName = chapter?.let(entry::nameOf))
     }
 }

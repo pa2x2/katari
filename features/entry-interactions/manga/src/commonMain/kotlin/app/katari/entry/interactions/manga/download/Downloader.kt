@@ -74,6 +74,7 @@ import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -614,7 +615,7 @@ internal class Downloader(
                 entryType = EntryType.MANGA,
                 entryIdentity = download?.entry?.let(EntryDownloadEntryIdentity::from),
                 title = download?.entry?.title,
-                subtitle = download?.chapter?.name,
+                subtitle = download?.let { it.entry.nameOf(it.chapter) },
                 message = message,
             ),
         )

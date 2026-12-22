@@ -296,6 +296,7 @@ class EntryScreen(
         if (showActivitySheet && activitySummary != null) {
             EntryActivitySheet(
                 summary = activitySummary,
+                isSingleTitle = successState.isSingleTitle,
                 progress = successState.chapterProgress,
                 consumedUnitLabel = activityViewModel.consumedUnitLabel,
                 paceMillis = activityState.catchUp.typicalChapterMillis,

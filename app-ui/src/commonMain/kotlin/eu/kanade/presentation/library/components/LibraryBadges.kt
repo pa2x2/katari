@@ -9,11 +9,14 @@ import app.katari.icons.materialsymbols.rounded.Folder
 import app.katari.presentation.core.entry.LengthBadge
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
+import app.katari.presentation.kit.content.DotBadge
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import eu.kanade.presentation.browse.components.CatalogTypeBadge
 import eu.kanade.presentation.entry.components.EntryActionIcons
+import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.library.model.LibraryItem
+import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 internal fun DownloadsBadge(count: Int) {
@@ -79,11 +82,22 @@ internal fun EntryTypeBadge(entryType: EntryType) {
     CatalogTypeBadge(entryType = entryType)
 }
 
-/** Progress badges: the unread count leads, downloads follow with their own glyph so the two never read alike. */
+/**
+ * Progress badges: the unread count, or a dot on a title that is always one chapter, leads; downloads follow with their own
+ * glyph so the two never read alike.
+ */
 @Composable
 internal fun LibraryItemProgressBadges(item: LibraryItem, settings: LibraryDisplaySettings) {
     if (settings.unreadBadge) {
-        item.unconsumedCount?.let { UnreadBadge(count = it) }
+        val unread = item.unconsumedCount ?: 0L
+        if (item.isSingleTitle && unread > 0) {
+            DotBadge(
+                contentDescription = stringResource(item.entry.type.entryTypePresentation().unconsumedIndicatorLabel),
+                tone = BadgeTone.Primary,
+            )
+        } else {
+            UnreadBadge(count = unread)
+        }
     }
     if (settings.downloadBadge) {
         DownloadsBadge(count = item.downloadCount)

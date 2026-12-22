@@ -32,6 +32,7 @@ object UpdatesMapper {
         dateUpload: Long,
         dateFetch: Long,
         excludedScanlator: String?,
+        isSingleTitle: Boolean,
     ): UpdatesWithRelations = UpdatesWithRelations(
         entryId = entryId,
         entryType = EntryType.valueOf(entryType.uppercase()),
@@ -43,6 +44,7 @@ object UpdatesMapper {
         chapterGroupTitle = chapterGroupTitle,
         chapterUrl = chapterUrl,
         chapterPreviewUrl = chapterPreviewUrl,
+        isSingleTitle = isSingleTitle,
         read = read,
         bookmark = bookmark,
         started = started != 0L,
@@ -82,13 +84,14 @@ object UpdatesMapper {
         dateUpload: Long,
         dateFetch: Long,
         excludedScanlator: String?,
+        isSingleTitle: Boolean,
         categoryIds: String,
         visibleChapterFlags: Long,
     ): UpdatesFeedRow = UpdatesFeedRow(
         update = mapUpdatesWithRelations(
             profileId, entryId, entryType, entryTitle, entryDownloadTitle, chapterId, chapterName, scanlator,
             chapterGroupTitle, chapterUrl, chapterPreviewUrl, read, bookmark, started, progressPosition, source,
-            favorite, thumbnailUrl, coverLastModified, dateUpload, dateFetch, excludedScanlator,
+            favorite, thumbnailUrl, coverLastModified, dateUpload, dateFetch, excludedScanlator, isSingleTitle,
         ),
         categoryIds = categoryIds
             .takeIf { it.isNotEmpty() }

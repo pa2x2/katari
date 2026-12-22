@@ -98,14 +98,7 @@ fun HistoryListItem(
             historyItem.entryType.InlineEntryTypeIndicator()
 
             Text(
-                text = historyItem.entryType.historySubtitle(
-                    childName = historyItem.history.chapterName,
-                    childNumber = historyItem.history.chapterNumber,
-                    consumedAt = historyItem.history.readAt,
-                    consumedDuration = historyItem.history.readDuration,
-                    childGroupTitle = historyItem.history.chapterGroupTitle,
-                    timeFormatter = timeFormatter,
-                ),
+                text = historyItem.history.historySubtitle(timeFormatter),
                 modifier = Modifier.weight(weight = 1f, fill = false),
                 role = TextRole.Supporting,
                 tone = ContentTone.Disabled,

@@ -12,6 +12,7 @@ import app.katari.entry.interactions.download.EntryDownloadQueueItem
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadStatus
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 
@@ -44,7 +45,7 @@ internal fun BookDownload.toEntryDownloadQueueItem(): EntryDownloadQueueItem {
         identity = EntryDownloadIdentity.from(entry, chapter),
         state = statusSnapshot.toEntryDownloadState(),
         title = entry.title,
-        subtitle = chapter.name,
+        subtitle = entry.nameOf(chapter),
         dateUpload = chapter.dateUpload,
         chapterNumber = chapter.chapterNumber,
         progress = progressSnapshot,

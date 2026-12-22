@@ -94,7 +94,7 @@ class PostedChapterWorkNotifications(
         body = when {
             waiting != null -> context.stringResource(presentation.waitingLabel(waiting))
             chapter != null && !securityPreferences.hideNotificationContent.get() ->
-                "${chapter.entryTitle} · ${chapter.chapterName}"
+                listOfNotNull(chapter.entryTitle, chapter.chapterName).joinToString(" · ")
             else -> null
         },
         // While the run waits it is still under way, so it shows progress of an unknown amount rather than none.
