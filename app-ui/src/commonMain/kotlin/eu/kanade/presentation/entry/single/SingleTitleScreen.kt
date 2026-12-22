@@ -172,8 +172,8 @@ internal fun SingleTitleScreen(
                 EntryAbout(
                     entry = entry,
                     activity = activity,
-                    onTagSearch = onTagSearch,
-                    onCopyTagToClipboard = onCopyTagToClipboard,
+                    onSearch = onTagSearch,
+                    onCopy = onCopyTagToClipboard,
                     onEditNotes = onEditNotesClicked,
                     // They stand on the page itself
                     onRelatedEntriesClicked = null,

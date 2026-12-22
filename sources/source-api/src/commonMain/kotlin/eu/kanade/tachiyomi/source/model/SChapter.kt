@@ -64,6 +64,17 @@ interface SChapter : Serializable {
         set(_) {}
 
     /**
+     * Statistics of the chapter at the source.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep them, so by default it stays empty.
+     *
+     * @since tachiyomix 1.7
+     */
+    var stats: Stats
+        get() = Stats()
+        set(_) {}
+
+    /**
      * Volume number in string format.
      *
      * Typically validated using the pattern:
@@ -170,6 +181,7 @@ interface SChapter : Serializable {
         hasMusic = other.hasMusic
         contentAccess = other.contentAccess
         note = other.note
+        stats = other.stats
     }
 
     /**
@@ -198,6 +210,16 @@ interface SChapter : Serializable {
         /** Locked, and unlocks on its own at [unlockAt]. */
         data class Scheduled(val unlockAt: Instant) : ContentAccess
     }
+
+    /**
+     * @property views Total number of views, `null` if unknown.
+     * @property likes Total number of likes, `null` if unknown.
+     * @since tachiyomix 1.7
+     */
+    data class Stats(
+        val views: Long? = null,
+        val likes: Long? = null,
+    )
 
     companion object {
         fun create(): SChapter {

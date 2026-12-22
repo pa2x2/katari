@@ -38,6 +38,14 @@ class SMangaImpl : SManga {
 
     override var genres: List<String> = emptyList()
 
+    override var rating: SManga.Rating? = null
+
+    override var stats: SManga.Stats = SManga.Stats()
+
+    override var externalLinks: List<SManga.ExternalLink> = emptyList()
+
+    override var extraInfo: List<SManga.ExtraInfo> = emptyList()
+
     override var update_strategy: UpdateStrategy = UpdateStrategy.ALWAYS_UPDATE
 
     override var initialized: Boolean = false

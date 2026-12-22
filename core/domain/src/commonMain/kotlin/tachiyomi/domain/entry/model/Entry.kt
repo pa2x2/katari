@@ -3,7 +3,11 @@ package tachiyomi.domain.entry.model
 import androidx.compose.runtime.Immutable
 import app.katari.core.common.extensions.EMPTY
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
+import eu.kanade.tachiyomi.source.entry.EntryCounts
+import eu.kanade.tachiyomi.source.entry.EntryFact
 import eu.kanade.tachiyomi.source.entry.EntryLength
+import eu.kanade.tachiyomi.source.entry.EntryLink
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
@@ -69,6 +73,14 @@ data class Entry(
     val singleChapter: Boolean = false,
     /** How long the source says a [singleChapter] title is; a refresh that sends none keeps it. */
     val length: EntryLength? = null,
+    /** What the source's users think of the title, its score within 0 to 100; null when it has none. */
+    val rating: EntryRating? = null,
+    /** How many people read, like and follow the title at its source. Each refresh replaces them. */
+    val counts: EntryCounts = EntryCounts(),
+    /** What else its source says about the title, none of it blank; each refresh replaces them. */
+    val facts: List<EntryFact> = emptyList(),
+    /** Its pages on other sites, all web addresses with a label; each refresh replaces them. */
+    val links: List<EntryLink> = emptyList(),
 ) : JavaSerializable {
 
     val displayTitle: String

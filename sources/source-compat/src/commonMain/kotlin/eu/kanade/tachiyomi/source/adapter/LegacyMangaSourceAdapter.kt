@@ -7,16 +7,21 @@ import eu.kanade.tachiyomi.source.PreferenceScreen
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.asEntryImagePage
 import eu.kanade.tachiyomi.source.entry.ChapterAccess
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.ChapterNumberRecognitionSource
 import eu.kanade.tachiyomi.source.entry.ChapterWebViewSource
 import eu.kanade.tachiyomi.source.entry.ConfigurableSource
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
+import eu.kanade.tachiyomi.source.entry.EntryCounts
+import eu.kanade.tachiyomi.source.entry.EntryFact
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryImagePage
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientationProvider
+import eu.kanade.tachiyomi.source.entry.EntryLink
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryPageResult
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryRefresh
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
@@ -439,6 +444,10 @@ private fun SManga.toSEntry(fallback: SEntry?): SEntry = SEntry.create().also {
     it.status = status
     it.thumbnailUrl = thumbnail_url
     it.backgroundUrl = banner
+    it.rating = rating?.let { rating -> EntryRating(rating.score, rating.votes) }
+    it.counts = stats.let { stats -> EntryCounts(stats.views, stats.likes, stats.followers) }
+    it.facts = extraInfo.map { info -> EntryFact(info.label, info.value) }
+    it.links = externalLinks.map { link -> EntryLink(link.label, link.url, link.language) }
     it.updateStrategy = update_strategy.toEntryUpdateStrategy()
     it.initialized = initialized
     it.memo = memo
@@ -466,6 +475,10 @@ private fun SEntry.toSManga(): SManga = SManga.create().also {
     it.status = status
     it.thumbnail_url = thumbnailUrl
     it.banner = backgroundUrl
+    it.rating = rating?.let { rating -> SManga.Rating(rating.score, rating.votes) }
+    it.stats = counts.let { counts -> SManga.Stats(counts.views, counts.likes, counts.followers) }
+    it.extraInfo = facts.map { fact -> SManga.ExtraInfo(fact.label, fact.value) }
+    it.externalLinks = links.map { link -> SManga.ExternalLink(link.label, link.url, link.language) }
     it.update_strategy = updateStrategy?.toLegacyUpdateStrategy() ?: UpdateStrategy.ALWAYS_UPDATE
     it.initialized = initialized
     it.memo = memo
@@ -485,6 +498,7 @@ private fun SChapter.toSEntryChapter(): SEntryChapter = SEntryChapter.create().a
     it.hasMusic = hasMusic
     it.access = contentAccess.toChapterAccess()
     it.note = note
+    it.counts = stats.let { stats -> ChapterCounts(stats.views, stats.likes) }
     it.memo = memo
 }
 
@@ -500,6 +514,7 @@ private fun SEntryChapter.toSChapter(): SChapter = SChapter.create().also {
     it.hasMusic = hasMusic
     it.contentAccess = access.toContentAccess()
     it.note = note
+    it.stats = counts.let { counts -> SChapter.Stats(counts.views, counts.likes) }
     it.memo = memo
 }
 

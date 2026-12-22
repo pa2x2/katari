@@ -20,6 +20,8 @@ class SChapterImpl : SChapter {
 
     override var note: String? = null
 
+    override var stats: SChapter.Stats = SChapter.Stats()
+
     override var volume: String? = ChapterNumberText.UNKNOWN
 
     // Backed by number, so an extension that edits only chapter_number on a chapter the app passed in still updates it

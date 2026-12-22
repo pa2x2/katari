@@ -315,7 +315,7 @@ internal fun Modifier.dialogSelectionFill(selected: Boolean): Modifier =
     if (selected && LocalInDialog.current) background(SurfaceContainer.Selected) else this
 
 // Widens the element by [horizontal] on each side without taking more room in its parent.
-private fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, constraints ->
+internal fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, constraints ->
     val extra = horizontal.roundToPx() * 2
     val placeable = measurable.measure(constraints.offset(horizontal = extra))
     layout((placeable.width - extra).coerceAtLeast(0), placeable.height) {

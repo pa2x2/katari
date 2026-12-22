@@ -416,8 +416,8 @@ fun EntryScreen(
             EntryAbout(
                 entry = state.entry,
                 activity = activity.summary,
-                onTagSearch = onTagSearch,
-                onCopyTagToClipboard = onCopyTagToClipboard,
+                onSearch = onTagSearch,
+                onCopy = onCopyTagToClipboard,
                 onEditNotes = onEditNotesClicked,
                 onRelatedEntriesClicked = onRelatedEntriesClicked,
                 onActivityClicked = onActivityClicked,

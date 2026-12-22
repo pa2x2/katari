@@ -30,6 +30,10 @@ fun SEntry.toEntry(sourceId: Long): Entry {
         mergedBySource = merged,
         singleChapter = singleChapter,
         length = length,
+        rating = rating?.asStored(),
+        counts = counts.asStored(),
+        facts = facts.storedFacts(),
+        links = links.storedLinks(),
     )
 }
 

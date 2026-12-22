@@ -54,6 +54,8 @@ class SEntryChapterImpl : SEntryChapter {
 
     override var note: String? = null
 
+    override var counts: ChapterCounts = ChapterCounts()
+
     override var dateText: String? = null
 
     override var memo: JsonObject = JsonObject.EMPTY

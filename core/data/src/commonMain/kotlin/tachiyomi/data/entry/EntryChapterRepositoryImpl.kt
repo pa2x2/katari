@@ -177,6 +177,8 @@ class EntryChapterRepositoryImpl(
                 note = chapter.note,
                 numberText = chapter.numberText,
                 language = chapter.language,
+                views = chapter.counts.views,
+                likes = chapter.counts.likes,
             ).awaitAsOne()
         }
     }
@@ -238,6 +240,12 @@ class EntryChapterRepositoryImpl(
         }
     }
 
+    override suspend fun updateCounts(chapters: List<EntryChapter>) {
+        handler.await(inTransaction = true) {
+            chapters.forEach { chaptersQueries.updateCounts(it.counts.views, it.counts.likes, it.id) }
+        }
+    }
+
     override suspend fun applySourceSync(
         removedIds: List<Long>,
         updated: List<EntryChapter>,
@@ -295,6 +303,8 @@ class EntryChapterRepositoryImpl(
             note = chapter.note,
             numberText = chapter.numberText,
             language = chapter.language,
+            views = chapter.counts.views,
+            likes = chapter.counts.likes,
         ).awaitAsOne()
         return chapter.copy(id = id)
     }
@@ -339,6 +349,8 @@ class EntryChapterRepositoryImpl(
             note = chapter.note,
             numberText = chapter.numberText,
             language = chapter.language,
+            views = chapter.counts.views,
+            likes = chapter.counts.likes,
             chapterId = chapterId,
         )
         updateChapter(chapter, chapterId)

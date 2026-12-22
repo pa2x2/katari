@@ -5,6 +5,8 @@ import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
 import eu.kanade.tachiyomi.data.backup.models.BackupSource
 import eu.kanade.tachiyomi.data.backup.models.BackupSourcePreferences
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.source.entry.EntryLink
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
@@ -109,13 +111,24 @@ internal class MihonManga(
     @ProtoNumber(113) val nextUpdate: Long = 0,
     /** Since tachiyomix 1.7. */
     @ProtoNumber(114) val altTitles: List<String> = emptyList(),
+    /** Since tachiyomix 1.7. */
+    @ProtoNumber(115) val banner: String? = null,
     /** Since tachiyomix 1.7, as [originalLanguage] is: the title's language as a tag. */
     @ProtoNumber(116) val language: String? = null,
     /** Since tachiyomix 1.7: 0 Everyone to 3 Adults, the order `entries.content_rating` stores; null when unknown. */
     @ProtoNumber(117) val contentRating: Int? = null,
+    /** Since tachiyomix 1.7: its source's rating from 0 to 100, with [votes]. */
+    @ProtoNumber(118) val score: Int? = null,
     /** Since tachiyomix 1.7: 0 right to left, 1 left to right, 2 long strip, the codes Katari stores too. */
     @ProtoNumber(119) val readingMode: Int? = null,
+    @ProtoNumber(120) val votes: Int? = null,
     @ProtoNumber(121) val originalLanguage: String? = null,
+    /** Since tachiyomix 1.7, as the counts and [extraInfo] are. */
+    @ProtoNumber(122) val externalLinks: List<EntryLink> = emptyList(),
+    @ProtoNumber(124) val views: Long? = null,
+    @ProtoNumber(125) val likes: Long? = null,
+    @ProtoNumber(126) val followers: Long? = null,
+    @ProtoNumber(127) val extraInfo: List<EntryFact> = emptyList(),
     /** On a TachiyomiSY or Komikku merged entry, its members and itself. */
     @ProtoNumber(600) val mergedEntries: List<MihonMergeReference> = emptyList(),
     /** TachiyomiSY's and Komikku's search metadata for sources such as E-Hentai; only that it's there is read. */
@@ -187,6 +200,9 @@ internal class MihonChapter(
     @ProtoNumber(21) val thumbnailUrl: String? = null,
     /** Its width divided by its height; 1, Mihon's default, also where the source didn't say. */
     @ProtoNumber(22) val thumbnailAspectRatio: Double = 1.0,
+    /** How many people read and like the chapter, which tachiyomix 1.7 sources say. */
+    @ProtoNumber(23) val views: Long? = null,
+    @ProtoNumber(24) val likes: Long? = null,
     /** Whether the chapter plays music, which tachiyomix 1.7 sources say. */
     @ProtoNumber(25) val hasMusic: Boolean = false,
     /** What Suwayomi's clients kept for the chapter. */

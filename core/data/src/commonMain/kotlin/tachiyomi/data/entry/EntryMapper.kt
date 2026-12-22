@@ -1,6 +1,11 @@
 package tachiyomi.data.entry
 
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.ChapterKind
+import eu.kanade.tachiyomi.source.entry.EntryCounts
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.source.entry.EntryLink
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.json.JsonObject
@@ -50,6 +55,13 @@ object EntryMapper {
             originalLanguage = entry.original_language,
             singleChapter = entry.single_chapter,
             length = entry.length,
+            ratingScore = entry.rating_score,
+            ratingVotes = entry.rating_votes,
+            views = entry.views,
+            likes = entry.likes,
+            followers = entry.followers,
+            facts = entry.facts,
+            links = entry.links,
         )
     }
 
@@ -91,6 +103,13 @@ object EntryMapper {
         originalLanguage: String?,
         singleChapter: Boolean,
         length: String?,
+        ratingScore: Long?,
+        ratingVotes: Long?,
+        views: Long?,
+        likes: Long?,
+        followers: Long?,
+        facts: List<EntryFact>,
+        links: List<EntryLink>,
     ): Entry = Entry(
         id = id,
         source = source,
@@ -128,6 +147,10 @@ object EntryMapper {
         originalLanguage = originalLanguage,
         singleChapter = singleChapter,
         length = length?.toEntryLength(),
+        rating = ratingScore?.let { EntryRating(it.toInt(), ratingVotes?.toInt()) },
+        counts = EntryCounts(views, likes, followers),
+        facts = facts,
+        links = links,
     )
 
     fun mapChapter(chapter: Chapters): EntryChapter {
@@ -157,6 +180,8 @@ object EntryMapper {
             note = chapter.note,
             numberText = chapter.number_text,
             language = chapter.language,
+            views = chapter.views,
+            likes = chapter.likes,
         )
     }
 
@@ -187,6 +212,8 @@ object EntryMapper {
         note: String?,
         numberText: String?,
         language: String?,
+        views: Long?,
+        likes: Long?,
     ): EntryChapter = EntryChapter(
         id = id,
         entryId = entryId,
@@ -212,5 +239,6 @@ object EntryMapper {
         hasMusic = hasMusic,
         access = chapterAccess(access, unlockAt),
         note = note,
+        counts = ChapterCounts(views, likes),
     )
 }

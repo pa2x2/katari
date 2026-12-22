@@ -38,6 +38,14 @@ class SEntryImpl : SEntry {
 
     override var readingMode: EntryReadingMode? = null
 
+    override var rating: EntryRating? = null
+
+    override var counts: EntryCounts = EntryCounts()
+
+    override var facts: List<EntryFact> = emptyList()
+
+    override var links: List<EntryLink> = emptyList()
+
     override var updateStrategy: EntryUpdateStrategy? = null
 
     override var initialized: Boolean = false

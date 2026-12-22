@@ -5,10 +5,13 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.sheet.ChapterSheet
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.util.compactCount
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -56,5 +59,14 @@ fun EntryChapterSheet(
         previewAspectRatio = chapter.previewAspectRatio,
         lock = lock,
         note = chapter.note,
+        counts = chapterCountsText(chapter.counts),
     )
 }
+
+@Composable
+private fun chapterCountsText(counts: ChapterCounts): String? = listOf(
+    MR.plurals.view_count to counts.views,
+    MR.plurals.like_count to counts.likes,
+).mapNotNull { (text, count) ->
+    count?.let { pluralStringResource(text, it.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), compactCount(it)) }
+}.joinToString(" • ").ifEmpty { null }

@@ -4,6 +4,9 @@ import app.katari.sync.client.payload.SourceMemo
 import app.katari.sync.client.payload.SourceReference
 import app.katari.sync.client.payload.Stamped
 import app.katari.sync.client.payload.SyncedFile
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.source.entry.EntryLink
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 
@@ -67,6 +70,15 @@ data class EntryPayload(
      */
     @ProtoNumber(21) val language: String? = null,
     @ProtoNumber(22) val originalLanguage: String? = null,
+    /**
+     * What the source's users think of the entry, what else the source says about it and its pages on other sites, whose
+     * fields are numbered in the order the SDK declares them. Outside [metadata] for the same reason as [contentRating];
+     * null or empty when there are none or when the writing device didn't know them. The source's counts of its readers
+     * don't travel, since they change by the hour and every refresh brings them.
+     */
+    @ProtoNumber(23) val rating: EntryRating? = null,
+    @ProtoNumber(24) val facts: List<EntryFact> = emptyList(),
+    @ProtoNumber(25) val links: List<EntryLink> = emptyList(),
     /**
      * Whether the source says the entry is always one chapter; null when the writing device didn't know such entries.
      * Outside [metadata], where a device that doesn't know the field would drop it.

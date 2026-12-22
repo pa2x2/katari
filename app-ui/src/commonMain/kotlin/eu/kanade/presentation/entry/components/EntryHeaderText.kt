@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
+import app.katari.icons.materialsymbols.roundedfilled.Star
 import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
@@ -22,6 +23,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -30,8 +32,8 @@ import tachiyomi.presentation.core.util.clickableNoIndication
 
 /**
  * The lines heading an entry's page: its title, other names, people, a line of [facts] ending in its source, and its
- * age rating. A line it knows nothing for is left out. A merged entry's source is its main title's, followed by how
- * many of its [titleCount] titles are left.
+ * rating beside its age rating. A line it knows nothing for is left out. A merged entry's source is its main title's,
+ * followed by how many of its [titleCount] titles are left.
  *
  * @param facts what the entry is in a few words, such as a series' status or a film's length.
  */
@@ -69,9 +71,7 @@ internal fun EntryHeaderText(
                 if (titleCount > 1 && onTitlesClick != null) MoreTitlesLink(titleCount, onTitlesClick)
             }
         }
-        if (contentRating != null) {
-            Text(text = contentRating.label(), role = TextRole.Body, tone = ContentTone.Secondary, maxLines = 1)
-        }
+        EntryRatings(entry.rating, contentRating)
     }
 }
 
@@ -135,6 +135,30 @@ private fun EntrySourceName(name: String, isMissing: Boolean, onClick: () -> Uni
             role = TextRole.Body,
             tone = ContentTone.Secondary,
             overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+    }
+}
+
+/** What people at the source think of the entry, starred, and the age it is meant for. */
+@Composable
+private fun EntryRatings(rating: EntryRating?, contentRating: EntryContentRating?) {
+    if (rating == null && contentRating == null) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (rating != null) {
+            Icon(
+                imageVector = MaterialSymbols.RoundedFilled.Star,
+                contentDescription = stringResource(MR.strings.rating),
+                modifier = Modifier
+                    .padding(end = KatariTheme.spacing.xxs)
+                    .size(KatariTheme.sizes.iconSmall),
+                tone = ContentTone.Secondary,
+            )
+        }
+        Text(
+            text = listOfNotNull(rating?.outOfTen(), contentRating?.label()).joinToString(" · "),
+            role = TextRole.Body,
+            tone = ContentTone.Secondary,
             maxLines = 1,
         )
     }

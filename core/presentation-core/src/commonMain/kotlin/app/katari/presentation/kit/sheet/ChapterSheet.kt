@@ -30,10 +30,11 @@ import kotlin.math.max
 
 /**
  * What a source says about one chapter or episode, opened from its row's still or info button: the [preview], its
- * [title] and details line as in the row but with the name of its [language], the source's whole [note] and [summary],
- * and [action], such as Play, at the bottom. A chapter with a [lock] says how to unlock it, which [action] then helps
- * with, such as by opening its page in the web view. The still goes across the top, or beside the text in a sheet wide
- * enough for two columns or in a short window, where under the still the text would be pushed out of the sheet.
+ * [title] and details line as in the row but with the name of its [language], the [counts] of its readers at the source,
+ * the source's whole [note] and [summary], and [action], such as Play, at the bottom. A chapter with a [lock] says how
+ * to unlock it, which [action] then helps with, such as by opening its page in the web view. The still goes across the
+ * top, or beside the text in a sheet wide enough for two columns or in a short window, where under the still the text
+ * would be pushed out of the sheet.
  *
  * The still shows whole, in its own shape, [previewAspectRatio]: as wide as its column, or a taller one centred at a
  * square's height, and never past half the window's height. A still of unknown shape fills a 16:9 frame.
@@ -56,11 +57,12 @@ fun ChapterSheet(
     previewAspectRatio: Float? = null,
     lock: ChapterLock? = null,
     note: String? = null,
+    counts: String? = null,
 ) {
     val spacing = KatariTheme.spacing
     Sheet(onDismissRequest = onDismissRequest, modifier = modifier) {
         val text = @Composable { textModifier: Modifier ->
-            ChapterText(title, language, kind, date, duration, scanlator, summary, lock, note, textModifier)
+            ChapterText(title, language, kind, date, duration, scanlator, summary, lock, note, counts, textModifier)
         }
         Column(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -111,7 +113,7 @@ private fun SheetStill(
 /** How much of the window's height the still may take, so a tall still leaves room in the sheet for its text. */
 private const val STILL_MAX_WINDOW_SHARE = 0.5f
 
-/** The chapter's title, ending with the sheet's close button, over its details line, note, lock hint and summary. */
+/** The chapter's title, ending with the sheet's close button, over its details, counts, note, lock hint and summary. */
 @Composable
 private fun ChapterText(
     title: String,
@@ -123,6 +125,7 @@ private fun ChapterText(
     summary: String?,
     lock: ChapterLock?,
     note: String?,
+    counts: String?,
     modifier: Modifier = Modifier,
 ) {
     val spacing = KatariTheme.spacing
@@ -142,6 +145,7 @@ private fun ChapterText(
                 scanlator = scanlator,
                 lock = lock,
             )
+            if (counts != null) Text(counts, role = TextRole.Supporting, tone = ContentTone.Secondary)
             if (note != null) Text(note, role = TextRole.Supporting, tone = ContentTone.Secondary)
         }
         if (lock != null) Text(stringResource(MR.strings.chapter_locked_hint), role = TextRole.Body)

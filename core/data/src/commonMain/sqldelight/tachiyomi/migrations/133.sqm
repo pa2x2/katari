@@ -1,0 +1,12 @@
+-- What a source says of a title's standing there and about it, which a refresh rewrites: its rating from 0 to 100, how
+-- many people read, like and follow it, facts such as its publisher, and its pages on other sites.
+ALTER TABLE entries ADD COLUMN rating_score INTEGER;
+ALTER TABLE entries ADD COLUMN rating_votes INTEGER;
+ALTER TABLE entries ADD COLUMN views INTEGER;
+ALTER TABLE entries ADD COLUMN likes INTEGER;
+ALTER TABLE entries ADD COLUMN followers INTEGER;
+ALTER TABLE entries ADD COLUMN facts TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE entries ADD COLUMN links TEXT NOT NULL DEFAULT '[]';
+
+ALTER TABLE chapters ADD COLUMN views INTEGER;
+ALTER TABLE chapters ADD COLUMN likes INTEGER;

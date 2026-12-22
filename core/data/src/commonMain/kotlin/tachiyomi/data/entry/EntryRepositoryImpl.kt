@@ -375,6 +375,13 @@ class EntryRepositoryImpl(
                 originalLanguage = entry.originalLanguage,
                 singleChapter = entry.singleChapter,
                 length = entry.length?.toColumn(),
+                ratingScore = entry.rating?.score?.toLong(),
+                ratingVotes = entry.rating?.votes?.toLong(),
+                views = entry.counts.views,
+                likes = entry.counts.likes,
+                followers = entry.counts.followers,
+                facts = entry.facts,
+                links = entry.links,
             ).awaitAsOne()
         }
     }
@@ -469,6 +476,13 @@ class EntryRepositoryImpl(
             originalLanguage = entry.originalLanguage,
             singleChapter = entry.singleChapter,
             length = entry.length?.toColumn(),
+            ratingScore = entry.rating?.score?.toLong(),
+            ratingVotes = entry.rating?.votes?.toLong(),
+            views = entry.counts.views,
+            likes = entry.counts.likes,
+            followers = entry.counts.followers,
+            facts = entry.facts,
+            links = entry.links,
         )
         entriesQueries.updateNetworkEntry(
             profileId = profileId,
@@ -496,6 +510,13 @@ class EntryRepositoryImpl(
             originalLanguage = entry.originalLanguage,
             singleChapter = entry.singleChapter,
             length = entry.length?.toColumn(),
+            ratingScore = entry.rating?.score?.toLong(),
+            ratingVotes = entry.rating?.votes?.toLong(),
+            views = entry.counts.views,
+            likes = entry.counts.likes,
+            followers = entry.counts.followers,
+            facts = entry.facts,
+            links = entry.links,
         )
         if (entry.singleChapter) {
             entriesQueries.markListedAsSingleChapter(
@@ -569,6 +590,13 @@ class EntryRepositoryImpl(
                 originalLanguage = entry.originalLanguage,
                 singleChapter = entry.singleChapter,
                 length = entry.length?.toColumn(),
+                ratingScore = entry.rating?.score?.toLong(),
+                ratingVotes = entry.rating?.votes?.toLong(),
+                views = entry.counts.views,
+                likes = entry.counts.likes,
+                followers = entry.counts.followers,
+                facts = entry.facts,
+                links = entry.links,
                 lastUpdate = entry.lastUpdate,
                 nextUpdate = entry.nextUpdate,
                 initialized = entry.initialized,
@@ -653,6 +681,13 @@ class EntryRepositoryImpl(
                 originalLanguage = entry.originalLanguage,
                 singleChapter = entry.singleChapter,
                 length = entry.length?.toColumn(),
+                ratingScore = entry.rating?.score?.toLong(),
+                ratingVotes = entry.rating?.votes?.toLong(),
+                views = entry.counts.views,
+                likes = entry.counts.likes,
+                followers = entry.counts.followers,
+                facts = entry.facts,
+                links = entry.links,
                 entryId = entry.id,
                 profileId = profileId,
             ) > 0L

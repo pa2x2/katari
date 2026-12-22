@@ -107,7 +107,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Headline tiles side by side: one line where they fit, two to a line otherwise | `DashboardTiles` | Never a hand-built `Row` of weighted tiles |
 | Short tiles of one size in as many columns as fit, such as a year's months on Recaps | `TileGrid` | Each a `DashboardTile`, which takes `onClick` to open what it counts |
 | Figures laid out in columns inside a card | `FigureGrid` | |
-| Facts read as label and value lines, such as when a title was last opened on its Activity sheet | `FactLines` | Each a `Figure`; a long value wraps at the end |
+| Facts read as label and value lines, such as when a title was last opened on its Activity sheet | `FactLines` | Each a `Figure`; a long value wraps at the end. `menu` opens what can be done with a pressed fact, such as searching for an author |
 | A figure, such as a QR code, with the words that go with it, centred | `FigureWithText` | The words go under the figure, or beside it in a short window |
 | Facts on tiles of their own, such as an extension's version and language | `InfoTileRow`, `InfoTile` | |
 | A small rounded label for a value | `Pill` | With `onClick` it opens what sets the value, such as a list's filter summary opening the filter |

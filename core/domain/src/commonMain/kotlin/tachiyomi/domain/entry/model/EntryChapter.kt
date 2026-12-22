@@ -2,6 +2,7 @@ package tachiyomi.domain.entry.model
 
 import app.katari.core.common.extensions.EMPTY
 import eu.kanade.tachiyomi.source.entry.ChapterAccess
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import kotlinx.serialization.json.JsonObject
 
@@ -44,6 +45,8 @@ data class EntryChapter(
     val access: ChapterAccess,
     /** A short note its source shows with the chapter, such as its price; null for none. */
     val note: String?,
+    /** How many people read and like the chapter at its source. */
+    val counts: ChapterCounts,
 ) {
     val isRecognizedNumber: Boolean
         get() = chapterNumber >= 0f
@@ -75,6 +78,7 @@ data class EntryChapter(
             hasMusic = other.hasMusic,
             access = other.access,
             note = other.note,
+            counts = other.counts,
         )
     }
 
@@ -104,6 +108,7 @@ data class EntryChapter(
             hasMusic = false,
             access = ChapterAccess.Open,
             note = null,
+            counts = ChapterCounts(),
         )
     }
 }

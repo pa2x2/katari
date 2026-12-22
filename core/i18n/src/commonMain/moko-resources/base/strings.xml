@@ -2770,6 +2770,13 @@
     <string name="unknown">Unknown</string>
     <string name="author">Author</string>
     <string name="artist">Artist</string>
+    <string name="original_language">Original language</string>
+    <!-- What the source's users give the entry, such as 9.2, and the library's sort and cover badge by it -->
+    <string name="rating">Rating</string>
+    <!-- Under how many people follow the entry at its source, open it and like it -->
+    <string name="followers">Followers</string>
+    <string name="views">Views</string>
+    <string name="likes">Likes</string>
     <!-- reserved for #6163 -->
     <string name="licensed">Licensed</string>
     <string name="publishing_finished">Publishing finished</string>

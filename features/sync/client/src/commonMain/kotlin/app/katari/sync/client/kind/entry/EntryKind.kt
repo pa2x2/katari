@@ -32,6 +32,7 @@ import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.protocol.clock.HybridTimestamp
 import app.katari.sync.protocol.file.FileCategory
 import app.katari.sync.protocol.file.FileReference
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.data.UpdateStrategyColumnAdapter
 import tachiyomi.domain.source.identity.SourceIdScheme
@@ -149,6 +150,10 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 originalLanguage = row.original_language ?: previous?.originalLanguage,
                 singleChapter = row.single_chapter,
                 length = row.length ?: previous?.length,
+                rating =
+                row.rating_score?.let { EntryRating(it.toInt(), row.rating_votes?.toInt()) } ?: previous?.rating,
+                facts = row.facts.ifEmpty { previous?.facts.orEmpty() },
+                links = row.links.ifEmpty { previous?.links.orEmpty() },
             )
         }
     }
@@ -177,8 +182,9 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         chapterFlags = latest(local.chapterFlags, incoming.chapterFlags),
         metadata = fieldOfNewer(serializer, local, incoming) { it.metadata },
         customCover = latest(local.customCover, incoming.customCover),
-        // A record from a device that doesn't know the name, the details, the rating, the suggested reading mode, the
-        // other names, the languages or the length, or holds only stand-ins for the details, never takes them away
+        // A record from a device that doesn't know the name, the details, the age rating, the suggested reading mode,
+        // the other names, the languages, the length, the source's rating, facts or links, or holds only stand-ins for
+        // the details, never takes them away
         sourceName = fieldOfNewer(serializer, local, incoming) { it.sourceName }
             ?: local.sourceName
             ?: incoming.sourceName,
@@ -204,6 +210,11 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
             ?: local.singleChapter
             ?: incoming.singleChapter,
         length = fieldOfNewer(serializer, local, incoming) { it.length } ?: local.length ?: incoming.length,
+        rating = fieldOfNewer(serializer, local, incoming) { it.rating } ?: local.rating ?: incoming.rating,
+        facts = fieldOfNewer(serializer, local, incoming) { it.facts }
+            .ifEmpty { local.facts.ifEmpty { incoming.facts } },
+        links = fieldOfNewer(serializer, local, incoming) { it.links }
+            .ifEmpty { local.links.ifEmpty { incoming.links } },
     )
 
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
@@ -262,6 +273,10 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 originalLanguage = payload.originalLanguage,
                 singleChapter = payload.singleChapter ?: false,
                 length = payload.length,
+                ratingScore = payload.rating?.score?.toLong(),
+                ratingVotes = payload.rating?.votes?.toLong(),
+                facts = payload.facts,
+                links = payload.links,
                 favorite = favorite,
                 dateAdded = payload.dateAdded.value,
                 displayName = payload.displayName.value,

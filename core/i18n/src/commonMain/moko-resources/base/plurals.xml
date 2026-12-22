@@ -88,6 +88,19 @@
         <item quantity="one">%d series uses its own languages</item>
         <item quantity="other">%d series use their own languages</item>
     </plurals>
+    <!-- %1$s is the count in a few characters, such as 1.2K -->
+    <plurals name="vote_count">
+        <item quantity="one">%1$s vote</item>
+        <item quantity="other">%1$s votes</item>
+    </plurals>
+    <plurals name="view_count">
+        <item quantity="one">%1$s view</item>
+        <item quantity="other">%1$s views</item>
+    </plurals>
+    <plurals name="like_count">
+        <item quantity="one">%1$s like</item>
+        <item quantity="other">%1$s likes</item>
+    </plurals>
     <plurals name="statistics_title_count">
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>

@@ -254,5 +254,5 @@ fun NestedMenuItem(
     }
 }
 
-private val MenuWidth = 196.dp
+internal val MenuWidth = 196.dp
 private val WideMenuWidth = 280.dp

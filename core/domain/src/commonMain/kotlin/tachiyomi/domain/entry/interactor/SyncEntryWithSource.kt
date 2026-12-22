@@ -10,7 +10,10 @@ import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.chapter.model.NoChaptersException
+import tachiyomi.domain.entry.adapter.asStored
 import tachiyomi.domain.entry.adapter.otherThan
+import tachiyomi.domain.entry.adapter.storedFacts
+import tachiyomi.domain.entry.adapter.storedLinks
 import tachiyomi.domain.entry.adapter.toSEntry
 import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.ChapterListWalk
@@ -194,6 +197,10 @@ class SyncEntryWithSource(
                 mergedBySource = if (mergedKindSettled) entry.mergedBySource else networkEntry.merged,
                 singleChapter = networkEntry.singleChapter,
                 length = networkEntry.length ?: entry.length,
+                rating = networkEntry.rating?.asStored(),
+                counts = networkEntry.counts.asStored(),
+                facts = networkEntry.facts.storedFacts(),
+                links = networkEntry.links.storedLinks(),
             )
         } else {
             entry

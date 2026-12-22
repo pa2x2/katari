@@ -33,6 +33,10 @@ fun Entry.toSEntry(): SEntry {
         it.merged = mergedBySource
         it.singleChapter = singleChapter
         it.length = length
+        it.rating = rating
+        it.counts = counts
+        it.facts = facts
+        it.links = links
     }
 }
 
@@ -63,6 +67,7 @@ fun SEntryChapter.toDomainChapter(
         hasMusic = hasMusic,
         access = access,
         note = note?.trim()?.ifEmpty { null },
+        counts = counts.asStored(),
     )
 }
 
@@ -83,6 +88,7 @@ fun EntryChapter.toSEntryChapter(): SEntryChapter {
         it.hasMusic = hasMusic
         it.access = access
         it.note = note
+        it.counts = counts
         it.memo = memo
     }
 }
@@ -108,6 +114,7 @@ fun EntryChapter.copyFrom(sourceChapter: SEntryChapter, sourceOrder: Long): Entr
         hasMusic = sourceChapter.hasMusic,
         access = sourceChapter.access,
         note = sourceChapter.note?.trim()?.ifEmpty { null },
+        counts = sourceChapter.counts.asStored(),
     )
 }
 

@@ -134,6 +134,15 @@ interface SEntryChapter {
         set(_) {}
 
     /**
+     * How many people read and like the chapter at the source. A refresh replaces both counts the host has.
+     *
+     * Chapters implemented before SDK 5.2 have nowhere to keep them, so by default they stay empty.
+     */
+    var counts: ChapterCounts
+        get() = ChapterCounts()
+        set(_) {}
+
+    /**
      * Extra metadata associated with the chapter.
      *
      * The JSON object is not visible to users and is intended for internal or
@@ -158,6 +167,7 @@ interface SEntryChapter {
         hasMusic = other.hasMusic
         access = other.access
         note = other.note
+        counts = other.counts
         dateText = other.dateText
         memo = other.memo
     }
@@ -178,6 +188,7 @@ interface SEntryChapter {
         it.hasMusic = hasMusic
         it.access = access
         it.note = note
+        it.counts = counts
         it.dateText = dateText
         it.memo = memo
     }

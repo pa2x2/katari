@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupEntry
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.compatibility.featureStatesWithLegacyFallback
 import eu.kanade.tachiyomi.data.backup.models.compatibility.normalizeLegacyViewerFlags
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
@@ -342,6 +343,10 @@ internal fun Entry.restoredOnto(dbEntry: Entry): Entry {
         originalLanguage = details.originalLanguage ?: dbEntry.originalLanguage ?: originalLanguage,
         singleChapter = details.singleChapter,
         length = details.length ?: dbEntry.length ?: length,
+        rating = details.rating ?: dbEntry.rating ?: rating,
+        counts = details.counts,
+        facts = details.facts.ifEmpty { dbEntry.facts.ifEmpty { facts } },
+        links = details.links.ifEmpty { dbEntry.links.ifEmpty { links } },
         coverLastModified = details.coverLastModified,
         updateStrategy = details.updateStrategy,
         initialized = initialized || dbEntry.initialized,
@@ -398,4 +403,5 @@ internal fun restoredChapters(
     }
 }
 
-private fun EntryChapter.forComparison() = copy(id = 0L, entryId = 0L, dateFetch = 0L, dateUpload = 0L)
+private fun EntryChapter.forComparison() =
+    copy(id = 0L, entryId = 0L, dateFetch = 0L, dateUpload = 0L, counts = ChapterCounts())

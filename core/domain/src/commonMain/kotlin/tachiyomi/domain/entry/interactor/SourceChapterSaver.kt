@@ -137,6 +137,8 @@ internal class SourceChapterSaver(
         }
         val chaptersToInsert = mutableListOf<EntryChapter>()
         val chaptersToUpdate = mutableListOf<EntryChapter>()
+        // Apart from the updates, since a chapter more people read isn't a change that dates the entry's last update
+        val recountedChapters = mutableListOf<EntryChapter>()
         val openedChapters = mutableListOf<EntryChapter>()
         val progressResourcesToRekey = mutableListOf<ProgressResourceRekey>()
         val matchedChapterIds = mutableSetOf<Long>()
@@ -206,7 +208,9 @@ internal class SourceChapterSaver(
             val opened = !existingChapter.access.isOpen && listedChapter.access.isOpen
             val updatedChapter = if (opened) listedChapter.copy(dateFetch = dateFetch) else listedChapter
             if (opened) openedChapters += updatedChapter
-            if (updatedChapter != existingChapter) {
+            if (updatedChapter.copy(counts = existingChapter.counts) == existingChapter) {
+                if (updatedChapter.counts != existingChapter.counts) recountedChapters += updatedChapter
+            } else {
                 chaptersToUpdate += updatedChapter
                 if (updatedChapter.url != existingChapter.url) {
                     progressResourcesToRekey += ProgressResourceRekey(
@@ -264,6 +268,7 @@ internal class SourceChapterSaver(
                 }
         }
 
+        if (recountedChapters.isNotEmpty()) entryChapterRepository.updateCounts(recountedChapters)
         val nextSourceOrder = firstSourceOrder + sourceChapters.size
         val groupsChanged = finalGroups != storedGroups
         val hasChanges = chaptersToRemove.isNotEmpty() || chaptersToUpdate.isNotEmpty() ||

@@ -3,7 +3,12 @@ package eu.kanade.tachiyomi.data.backup.models
 import app.katari.core.common.extensions.JsonObjectEmptyBytes
 import app.katari.entry.interactions.state.EntryProgressStateSnapshot
 import eu.kanade.domain.source.language.statedLanguage
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.ChapterKind
+import eu.kanade.tachiyomi.source.entry.EntryCounts
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.source.entry.EntryLink
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.Serializable
@@ -88,6 +93,12 @@ class BackupEntry(
     /** The language the source says the title is in, and the one it was first published in, as tags. */
     @ProtoNumber(54) var language: String? = null,
     @ProtoNumber(55) var originalLanguage: String? = null,
+    // The fields of these four, and of BackupChapter.counts, are numbered in the order the SDK declares them, which is
+    // Mihon's order too
+    @ProtoNumber(56) var rating: EntryRating? = null,
+    @ProtoNumber(57) var counts: EntryCounts = EntryCounts(),
+    @ProtoNumber(58) var facts: List<EntryFact> = emptyList(),
+    @ProtoNumber(59) var links: List<EntryLink> = emptyList(),
     @ProtoNumber(60) var singleChapter: Boolean = false,
     /** The source's length as `entries.length` stores it; null when unknown. */
     @ProtoNumber(61) var length: String? = null,
@@ -129,6 +140,10 @@ class BackupEntry(
             originalLanguage = statedLanguage(originalLanguage),
             singleChapter = singleChapter,
             length = length?.toEntryLength(),
+            rating = rating,
+            counts = counts,
+            facts = facts,
+            links = links,
         )
     }
 }
@@ -175,6 +190,7 @@ class BackupChapter(
     @ProtoNumber(25) var numberText: String? = null,
     /** The language it is in as a tag, its title's when its source didn't say; null when neither does. */
     @ProtoNumber(26) var language: String? = null,
+    @ProtoNumber(27) var counts: ChapterCounts = ChapterCounts(),
 ) {
     fun toEntryChapter(entryId: Long): tachiyomi.domain.entry.model.EntryChapter {
         val number = ChapterNumber.of(chapterNumber, numberText)
@@ -202,6 +218,7 @@ class BackupChapter(
             hasMusic = hasMusic,
             access = chapterAccess(access, unlockAt),
             note = note,
+            counts = counts,
         )
     }
 }
@@ -354,6 +371,10 @@ fun Entry.toBackupEntry(): BackupEntry {
         originalLanguage = originalLanguage,
         singleChapter = singleChapter,
         length = length?.toColumn(),
+        rating = rating,
+        counts = counts,
+        facts = facts,
+        links = links,
     )
 }
 
@@ -382,6 +403,7 @@ fun tachiyomi.domain.entry.model.EntryChapter.toBackupChapter(): BackupChapter {
         note = note,
         numberText = numberText,
         language = language,
+        counts = counts,
     )
 }
 

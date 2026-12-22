@@ -6,9 +6,15 @@ import eu.kanade.tachiyomi.data.backup.conversion.validMemo
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
 import eu.kanade.tachiyomi.data.backup.models.BackupChapterGroup
 import eu.kanade.tachiyomi.data.backup.models.BackupEntry
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
+import eu.kanade.tachiyomi.source.entry.EntryCounts
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.SEntry
+import tachiyomi.domain.entry.adapter.asStored
 import tachiyomi.domain.entry.adapter.otherThan
+import tachiyomi.domain.entry.adapter.storedFacts
+import tachiyomi.domain.entry.adapter.storedLinks
 import tachiyomi.domain.entry.model.chapterVolumeKey
 import tachiyomi.domain.entry.model.volumeChapterGroups
 
@@ -39,11 +45,16 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     initialized = initialized,
     memo = memo.validMemo(),
     nextUpdate = nextUpdate,
+    backgroundUrl = banner?.takeIf(String::isNotBlank),
     contentRating = contentRating?.toLong(),
     suggestedReadingMode = readingMode?.toLong(),
     alternativeTitles = altTitles.otherThan(title),
     language = language,
     originalLanguage = originalLanguage,
+    rating = score?.let { EntryRating(it, votes).asStored() },
+    counts = EntryCounts(views, likes, followers).asStored(),
+    facts = extraInfo.storedFacts(),
+    links = externalLinks.storedLinks(),
     type = EntryType.MANGA,
 )
 
@@ -116,4 +127,5 @@ private fun MihonChapter.toBackupChapter(entryLanguage: String?): BackupChapter 
     access = contentAccess.toLong(),
     unlockAt = unlockAt,
     note = note?.takeIf(String::isNotBlank),
+    counts = ChapterCounts(views, likes).asStored(),
 )

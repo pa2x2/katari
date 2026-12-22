@@ -8,7 +8,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Explore
 import app.katari.icons.materialsymbols.rounded.Timer
 import app.katari.presentation.kit.content.FactLines
-import app.katari.presentation.kit.content.Figure
+import app.katari.presentation.kit.content.FigureGrid
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.RowGroup
@@ -28,14 +28,14 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * What an entry is about: the person's notes, its description, genres and [preview], then a card for each kind of thing
  * its source says about it, and last what opens something, such as related entries. A part with nothing to say is left
- * out.
+ * out. [onSearch] looks for a genre or a fact where the person came from.
  */
 @Composable
 internal fun EntryAbout(
     entry: Entry,
     activity: EntryActivitySummary?,
-    onTagSearch: (String) -> Unit,
-    onCopyTagToClipboard: (tag: String) -> Unit,
+    onSearch: (String) -> Unit,
+    onCopy: (String) -> Unit,
     onEditNotes: () -> Unit,
     onRelatedEntriesClicked: (() -> Unit)?,
     onActivityClicked: () -> Unit,
@@ -44,6 +44,7 @@ internal fun EntryAbout(
 ) {
     val description = entry.description?.takeIf(String::isNotBlank)
     val genres = entry.genre.orEmpty()
+    val numbers = entryNumbers(entry)
     val facts = entryFacts(entry)
     val opensSomething = onRelatedEntriesClicked != null || activity != null
     Column(modifier.padding(top = KatariTheme.spacing.s)) {
@@ -51,32 +52,38 @@ internal fun EntryAbout(
         EntryNotesSection(content = entry.notes, onEditNotes = onEditNotes, modifier = textPadding)
         if (description != null) {
             EntryDescription(description, textPadding)
-        } else if (genres.isEmpty() && facts.isEmpty() && !opensSomething) {
+        } else if (listOf(genres, numbers, facts, entry.links).all { it.isEmpty() } && !opensSomething) {
             RowGroupNote(stringResource(MR.strings.description_placeholder))
         }
         if (genres.isNotEmpty()) {
-            EntryTags(tags = genres, onTagSearch = onTagSearch, onCopyTagToClipboard = onCopyTagToClipboard)
+            EntryTags(tags = genres, onTagSearch = onSearch, onCopyTagToClipboard = onCopy)
         }
         preview?.invoke()
+        if (numbers.isNotEmpty()) {
+            RowGroupGap()
+            RowGroup {
+                row { ControlRow { FigureGrid(numbers) } }
+            }
+        }
         if (facts.isNotEmpty()) {
             RowGroupGap()
             RowGroup {
-                row { ControlRow { FactLines(facts) } }
+                row {
+                    ControlRow {
+                        FactLines(facts) { fact -> SearchAndCopyItems(fact.value, onSearch, onCopy) }
+                    }
+                }
             }
+        }
+        if (entry.links.isNotEmpty()) {
+            RowGroupGap()
+            EntryLinks(entry.links, onCopy)
         }
         if (opensSomething) {
             RowGroupGap()
             OpeningRows(onRelatedEntriesClicked, activity, onActivityClicked)
         }
     }
-}
-
-@Composable
-private fun entryFacts(entry: Entry): List<Figure> = listOf(
-    MR.strings.author to entry.author,
-    MR.strings.artist to entry.artist,
-).mapNotNull { (label, value) ->
-    value?.takeIf(String::isNotBlank)?.let { Figure(value = it, label = stringResource(label)) }
 }
 
 @Composable

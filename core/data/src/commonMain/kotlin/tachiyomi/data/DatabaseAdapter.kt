@@ -3,7 +3,10 @@ package tachiyomi.data
 import app.cash.sqldelight.ColumnAdapter
 import app.cash.sqldelight.db.SqlDriver
 import app.katari.core.common.extensions.JsonObjectEmpty
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.source.entry.EntryLink
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -32,17 +35,20 @@ object StringListColumnAdapter : ColumnAdapter<List<String>, String> {
     )
 }
 
-/** A list kept as a JSON array, for values such as scanlators' or titles' names that may contain the separator of a joined list. */
-object JsonStringListColumnAdapter : ColumnAdapter<List<String>, String> {
-    private val serializer = ListSerializer(String.serializer())
+/** A list kept as a JSON array. */
+class JsonListColumnAdapter<T : Any>(itemSerializer: KSerializer<T>) : ColumnAdapter<List<T>, String> {
+    private val serializer = ListSerializer(itemSerializer)
 
-    override fun decode(databaseValue: String): List<String> =
+    override fun decode(databaseValue: String): List<T> =
         if (databaseValue == EMPTY_JSON_ARRAY) emptyList() else Json.decodeFromString(serializer, databaseValue)
 
-    override fun encode(value: List<String>): String = Json.encodeToString(serializer, value)
+    override fun encode(value: List<T>): String = Json.encodeToString(serializer, value)
 }
 
 private const val EMPTY_JSON_ARRAY = "[]"
+
+/** For names that may contain the separator [StringListColumnAdapter] joins with, such as scanlators' or titles'. */
+private val jsonStringListAdapter = JsonListColumnAdapter(String.serializer())
 
 object UpdateStrategyColumnAdapter : ColumnAdapter<EntryUpdateStrategy, Long> {
     override fun decode(databaseValue: Long): EntryUpdateStrategy =
@@ -75,13 +81,15 @@ fun createDatabase(driver: SqlDriver): Database = Database(
         genreAdapter = StringListColumnAdapter,
         update_strategyAdapter = UpdateStrategyColumnAdapter,
         memoAdapter = MemoColumnAdapter,
-        alternative_titlesAdapter = JsonStringListColumnAdapter,
+        alternative_titlesAdapter = jsonStringListAdapter,
+        factsAdapter = JsonListColumnAdapter(EntryFact.serializer()),
+        linksAdapter = JsonListColumnAdapter(EntryLink.serializer()),
     ),
     chaptersAdapter = Chapters.Adapter(
         memoAdapter = MemoColumnAdapter,
-        scanlatorsAdapter = JsonStringListColumnAdapter,
+        scanlatorsAdapter = jsonStringListAdapter,
         preview_aspect_ratioAdapter = FloatColumnAdapter,
     ),
-    chapters_renamedAdapter = Chapters_renamed.Adapter(scanlatorsAdapter = JsonStringListColumnAdapter),
+    chapters_renamedAdapter = Chapters_renamed.Adapter(scanlatorsAdapter = jsonStringListAdapter),
     historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
 )

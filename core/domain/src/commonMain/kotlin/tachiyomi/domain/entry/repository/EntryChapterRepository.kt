@@ -62,6 +62,9 @@ interface EntryChapterRepository {
 
     suspend fun updateAll(chapters: List<EntryChapter>): Boolean
 
+    /** Writes the chapters' [EntryChapter.counts] alone, which move at nearly every refresh of a busy source. */
+    suspend fun updateCounts(chapters: List<EntryChapter>)
+
     /** Notes that the read ones of [chapterIds] are read because the person marked them, not by reading them. */
     suspend fun noteMarkedRead(chapterIds: Collection<Long>)
 

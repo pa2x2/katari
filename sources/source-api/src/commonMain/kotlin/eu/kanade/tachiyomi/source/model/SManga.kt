@@ -89,6 +89,50 @@ interface SManga : Serializable {
             genre = value.joinToString().ifEmpty { null }
         }
 
+    /**
+     * Rating of the manga at the source, `null` if it has none.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays `null`.
+     *
+     * @since tachiyomix 1.7
+     */
+    var rating: Rating?
+        get() = null
+        set(_) {}
+
+    /**
+     * Statistics of the manga at the source.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep them, so by default it stays empty.
+     *
+     * @since tachiyomix 1.7
+     */
+    var stats: Stats
+        get() = Stats()
+        set(_) {}
+
+    /**
+     * Links to the manga's pages on other sites.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep them, so by default it stays empty.
+     *
+     * @since tachiyomix 1.7
+     */
+    var externalLinks: List<ExternalLink>
+        get() = emptyList()
+        set(_) {}
+
+    /**
+     * Additional information about the manga shown to the user, such as its publisher.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays empty.
+     *
+     * @since tachiyomix 1.7
+     */
+    var extraInfo: List<ExtraInfo>
+        get() = emptyList()
+        set(_) {}
+
     var update_strategy: UpdateStrategy
 
     var initialized: Boolean
@@ -119,10 +163,54 @@ interface SManga : Serializable {
         it.status = status
         it.thumbnail_url = thumbnail_url
         it.banner = banner
+        it.rating = rating
+        it.stats = stats
+        it.externalLinks = externalLinks
+        it.extraInfo = extraInfo
         it.update_strategy = update_strategy
         it.initialized = initialized
         it.memo = memo
     }
+
+    /**
+     * @property score Rating from 0 to 100.
+     * @property votes Number of votes, `null` if unknown.
+     * @since tachiyomix 1.7
+     */
+    class Rating(
+        val score: Int,
+        val votes: Int? = null,
+    )
+
+    /**
+     * @property views Total number of views, `null` if unknown.
+     * @property likes Total number of likes, `null` if unknown.
+     * @property followers Total number of followers, `null` if unknown.
+     * @since tachiyomix 1.7
+     */
+    data class Stats(
+        val views: Long? = null,
+        val likes: Long? = null,
+        val followers: Long? = null,
+    )
+
+    /**
+     * @property label Text shown for the link.
+     * @property url Absolute URL of the page.
+     * @property language Language of the page as an IETF BCP 47 language tag, `null` if unknown.
+     * @since tachiyomix 1.7
+     */
+    class ExternalLink(
+        val label: String,
+        val url: String,
+        val language: String? = null,
+    )
+
+    /** @since tachiyomix 1.7 */
+    class ExtraInfo(
+        val label: String,
+        val value: String,
+    )
 
     companion object {
         const val UNKNOWN = 0

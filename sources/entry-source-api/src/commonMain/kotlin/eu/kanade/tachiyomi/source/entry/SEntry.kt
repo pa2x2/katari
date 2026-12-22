@@ -92,6 +92,47 @@ interface SEntry {
         get() = null
         set(_) {}
 
+    /**
+     * What the source's users think of the entry, `null` when it has no rating. A details refresh that leaves it null
+     * clears it.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
+     */
+    var rating: EntryRating?
+        get() = null
+        set(_) {}
+
+    /**
+     * How many people read, like and follow the entry at the source. A details refresh replaces every count the host
+     * has, so one that leaves a count out clears it.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep them, so by default it stays empty.
+     */
+    var counts: EntryCounts
+        get() = EntryCounts()
+        set(_) {}
+
+    /**
+     * Whatever else the source says about the entry, such as its publisher, in the order it is shown; empty when there
+     * is nothing. Author, artist and [originalLanguage] have properties of their own, which the host shows beside
+     * these. The host leaves out facts without a label or a value. A details refresh replaces the facts the host has.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep them, so by default it stays empty.
+     */
+    var facts: List<EntryFact>
+        get() = emptyList()
+        set(_) {}
+
+    /**
+     * Pages about the entry on other sites, in the order they are shown; empty when there are none. The host leaves out
+     * links without a label and those that aren't web addresses. A details refresh replaces the links the host has.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep them, so by default it stays empty.
+     */
+    var links: List<EntryLink>
+        get() = emptyList()
+        set(_) {}
+
     /** Optional strategy controlling future library metadata updates. */
     var updateStrategy: EntryUpdateStrategy?
 
@@ -159,6 +200,10 @@ interface SEntry {
         it.backgroundUrl = backgroundUrl
         it.contentRating = contentRating
         it.readingMode = readingMode
+        it.rating = rating
+        it.counts = counts
+        it.facts = facts.toList()
+        it.links = links.toList()
         it.updateStrategy = updateStrategy
         it.initialized = initialized
         it.memo = memo

@@ -351,6 +351,13 @@ internal class AppEntryMergeHost(
                 originalLanguage = entry.originalLanguage,
                 singleChapter = entry.singleChapter,
                 length = entry.length?.toColumn(),
+                ratingScore = entry.rating?.score?.toLong(),
+                ratingVotes = entry.rating?.votes?.toLong(),
+                views = entry.counts.views,
+                likes = entry.counts.likes,
+                followers = entry.counts.followers,
+                facts = entry.facts,
+                links = entry.links,
             )
             entriesQueries.updateNetworkEntry(
                 profileId = profileId,
@@ -378,6 +385,13 @@ internal class AppEntryMergeHost(
                 originalLanguage = entry.originalLanguage,
                 singleChapter = entry.singleChapter,
                 length = entry.length?.toColumn(),
+                ratingScore = entry.rating?.score?.toLong(),
+                ratingVotes = entry.rating?.votes?.toLong(),
+                views = entry.counts.views,
+                likes = entry.counts.likes,
+                followers = entry.counts.followers,
+                facts = entry.facts,
+                links = entry.links,
             )
             return entriesQueries.getEntryByUrlAndSource(
                 profileId = profileId,
