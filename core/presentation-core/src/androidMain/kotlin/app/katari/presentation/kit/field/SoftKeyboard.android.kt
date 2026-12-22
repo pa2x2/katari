@@ -1,4 +1,4 @@
-package tachiyomi.presentation.core.util
+package app.katari.presentation.kit.field
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible

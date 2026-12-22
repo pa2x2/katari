@@ -14,6 +14,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -29,7 +30,6 @@ import tachiyomi.domain.library.service.DuplicateTitleExclusions
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import tachiyomi.presentation.core.util.plus
 
 class DuplicateTitleExclusionsScreen : Screen() {
 

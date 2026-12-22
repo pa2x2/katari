@@ -14,7 +14,6 @@ import app.katari.entry.interactions.migration.EntryMigrationPreparationResult
 import app.katari.entry.interactions.migration.EntryMigrationPrepareIntent
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.FilterList
-import app.katari.presentation.core.util.collectAsLazyPagingItems
 import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -34,6 +33,7 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreenEventsEffect
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
 import eu.kanade.tachiyomi.ui.browse.catalog.FilterUiState
+import eu.kanade.tachiyomi.ui.browse.catalog.collectAsLazyPagingItems
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen

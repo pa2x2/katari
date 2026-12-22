@@ -43,7 +43,6 @@ kotlin {
                 implementation(libs.coil.compose)
                 implementation(libs.androidx.annotation)
 
-                implementation(libs.androidx.paging.compose)
                 implementation(libs.materialKolor)
                 implementation(libs.composeRichEditor)
                 implementation(libs.swipe)
@@ -64,7 +63,6 @@ kotlin {
             dependencies {
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.window)
-                implementation(libs.androidx.paging.runtime)
                 // Only kit/widget uses Glance, and only the widget module, which ships Glance, calls it.
                 compileOnly(libs.androidx.glance.appWidget)
             }

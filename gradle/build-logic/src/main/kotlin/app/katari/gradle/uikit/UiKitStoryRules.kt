@@ -104,6 +104,8 @@ private val DRAWS_NOTHING = setOf(
     "moveCursor",
     "dragsWithMouse",
     "pressable",
+    "plus",
+    "showSoftKeyboard",
     "touchpadPinch",
     "viewerSidesPadding",
     "fillArgb",

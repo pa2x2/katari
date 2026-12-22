@@ -1,4 +1,4 @@
-package tachiyomi.presentation.core.components
+package app.katari.presentation.kit.layout.scroll
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -46,25 +46,20 @@ import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastLastOrNull
 import androidx.compose.ui.util.fastMaxBy
 import app.katari.presentation.kit.gesture.excludeFromSystemGestures
+import app.katari.presentation.kit.layout.scroll.ScrollbarFadeDurationMillis
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.sample
-import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
-import tachiyomi.presentation.core.util.ScrollbarFadeDurationMillis
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.seconds
 
-/**
- * Draws vertical fast scroller to a lazy list
- *
- * Set key with [STICKY_HEADER_KEY_PREFIX] prefix to any sticky header item in the list.
- */
+/** A thumb to drag along the end of a lazy list. A sticky header's key starts with [STICKY_HEADER_KEY_PREFIX]. */
 @Composable
-fun VerticalFastScroller(
+internal fun VerticalFastScroller(
     listState: LazyListState,
     modifier: Modifier = Modifier,
     thumbAllowed: () -> Boolean = { true },
@@ -269,7 +264,7 @@ private fun rememberColumnWidthSums(
 
 /** Draws a vertical fast scroller that tracks actual lazy-grid rows. */
 @Composable
-fun VerticalGridFastScroller(
+internal fun VerticalGridFastScroller(
     state: LazyGridState,
     columns: GridCells,
     arrangement: Arrangement.Horizontal,
@@ -487,9 +482,8 @@ private fun computeGridScrollRange(state: LazyGridState, columnCount: Int): Int 
 
 private class MutableData<T>(var value: T)
 
-object Scroller {
-    const val STICKY_HEADER_KEY_PREFIX = "sticky:"
-}
+/** Marks the key of an item that stays at the top, which says nothing about how far the list is scrolled. */
+internal const val STICKY_HEADER_KEY_PREFIX = "sticky:"
 
 private val ThumbLength = 48.dp
 private val ThumbThickness = 12.dp

@@ -1,4 +1,4 @@
-package tachiyomi.presentation.core.components.material
+package app.katari.presentation.kit.material
 
 import androidx.compose.ui.unit.dp
 

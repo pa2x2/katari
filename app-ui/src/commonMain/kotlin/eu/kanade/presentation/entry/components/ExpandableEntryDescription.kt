@@ -35,6 +35,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.markdownStyle
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.backgroundHalo
 import app.katari.presentation.kit.surface.fadeIntoBackground
 import app.katari.presentation.kit.theme.KatariTheme
@@ -51,7 +52,6 @@ import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.findChildOfType
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.clickableNoIndication
 import kotlin.math.roundToInt
 
 /**
@@ -85,7 +85,7 @@ fun ExpandableEntryDescription(
             modifier = Modifier
                 .padding(top = KatariTheme.spacing.s)
                 .padding(horizontal = KatariTheme.spacing.contentInset)
-                .clickableNoIndication { onExpanded(!expanded) },
+                .pressable(onClick = { onExpanded(!expanded) }, ripple = false),
         )
         val tags = tagsProvider()
         if (!tags.isNullOrEmpty()) {

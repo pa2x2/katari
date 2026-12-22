@@ -26,7 +26,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.color
-import tachiyomi.presentation.core.components.material.IconButton as LongPressIconButton
+import app.katari.presentation.kit.material.IconButton as LongPressIconButton
 
 /** Emphasis of an icon button; [Standard] is a bare icon, as in app bars and rows. */
 enum class IconButtonStyle { Standard, Filled, Tonal, Outlined }

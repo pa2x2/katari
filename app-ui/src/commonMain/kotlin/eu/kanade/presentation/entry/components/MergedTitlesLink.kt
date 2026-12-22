@@ -10,12 +10,12 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
-import tachiyomi.presentation.core.util.clickableNoIndication
 
 /** How many titles a merged entry holds, opening the list of them. */
 @Composable
@@ -25,7 +25,7 @@ internal fun MergedTitlesLink(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.clickableNoIndication(onClick = onClick),
+        modifier = modifier.pressable(onClick = onClick, ripple = false),
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {

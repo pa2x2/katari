@@ -90,7 +90,7 @@ private fun String.isKitSource(): Boolean =
 // Generated icon modules draw with the same calls but aren't UI, and tests build whatever harness they need
 private fun String.isOutsideTheKit(): Boolean {
     val module = substringBefore("/src/", missingDelimiterValue = "")
-    return module.isNotEmpty() && module != KIT_MODULE && !"$module/".startsWith("core/icons/") &&
+    return module.isNotEmpty() && !isKitSource() && !"$module/".startsWith("core/icons/") &&
         !module.startsWith("gradle/") && !isTest()
 }
 

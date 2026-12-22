@@ -17,6 +17,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.field.TextField
+import app.katari.presentation.kit.field.showSoftKeyboard
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -31,7 +32,6 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import okhttp3.HttpUrl
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * Changes the address of this device's server, such as after it moved to a new IP address or domain. The new

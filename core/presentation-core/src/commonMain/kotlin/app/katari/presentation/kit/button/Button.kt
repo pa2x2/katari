@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.material.ButtonColors
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.currentFill
 import app.katari.presentation.kit.surface.currentSurfaceContainer
@@ -26,9 +27,8 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariColors
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.readableOn
-import tachiyomi.presentation.core.components.material.ButtonColors
-import tachiyomi.presentation.core.components.material.Button as ForkedButton
-import tachiyomi.presentation.core.components.material.ButtonDefaults as ForkedButtonDefaults
+import app.katari.presentation.kit.material.Button as ForkedButton
+import app.katari.presentation.kit.material.ButtonDefaults as ForkedButtonDefaults
 
 /**
  * Emphasis of a button, from the screen's main action ([Filled]) through the other ways on beside it ([Tonal]) to a

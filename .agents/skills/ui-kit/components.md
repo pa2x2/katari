@@ -157,6 +157,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A chip offering a suggested value | `SuggestionChip` | |
 | A chip that includes, excludes or ignores | `TriStateChip` | |
 | A text field | `TextField`, `SecureTextField` | |
+| Focus a text field and raise the soft keyboard as the field first shows | `Modifier.showSoftKeyboard` | |
 | A password field with a button that shows what is typed, such as a sign-in's | `PasswordField` | `contentType` tells autofill an existing password from a new one |
 | A text field with a menu of suggestions | `AutocompleteTextField` | |
 | A search field filtering a list or picker, or a query run on demand | `SearchField` | `SearchAppBar` or `SearchToolbar` when it lives in the app bar; `searchShortcut` for the field heading a screen's list (Settings), which Ctrl F focuses and Esc clears; `stickySearchField` in a `RowList`'s scope for the field over a sheet's rows, which stays at the top and scrolls there when focused |
@@ -322,6 +323,7 @@ See the `adaptive-layout` skill for which to use at which window size.
 |---|---|---|
 | A tool that shows the kit as in a window with a mouse, or without one, such as the gallery | `ProvideWindowHasMouse` | The apps leave this to their platform |
 | Something a feature arranges itself that can be pressed, such as a calendar day or the name of the chapter playing | `Modifier.pressable` | The hand cursor comes with it. A row, card or button is the kit component for it |
+| Adding room to a padding, such as a screen's own to what its `Scaffold` hands it | `PaddingValues.plus` | |
 | The move cursor over something a drag moves | `Modifier.moveCursor` | |
 | Zooming with a touchpad pinch | `Modifier.touchpadPinch` | Pinches that start over the element, with the pointer to zoom about; desktop only |
 | A keyboard shortcut while something is shown | `KeyboardShortcutHandler`, `KeyboardShortcutScope` | |

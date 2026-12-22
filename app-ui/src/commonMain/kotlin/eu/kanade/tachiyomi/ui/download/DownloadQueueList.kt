@@ -14,6 +14,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import app.katari.entry.interactions.download.EntryDownloadQueueGroup
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.ReorderableRowGroupItem
@@ -25,7 +26,6 @@ import app.katari.presentation.kit.theme.TextRole
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import sh.calvin.reorderable.rememberScroller
-import tachiyomi.presentation.core.util.plus
 
 /**
  * The queue as one card per source. A download is dragged within its source's card; dragging a source's header folds

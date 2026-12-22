@@ -16,13 +16,13 @@ import app.katari.icons.materialsymbols.rounded.Person
 import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.ui.di.LocalAppUiGraph
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.clickableNoIndication
 
 /** An entry's title heading its page: a tap searches every source for it, press and hold copies it. */
 @Composable
@@ -35,9 +35,10 @@ internal fun EntryTitle(
     Text(
         text = title.ifBlank { stringResource(MR.strings.unknown_title) },
         role = TextRole.DetailTitle,
-        modifier = Modifier.clickableNoIndication(
-            onLongClick = { if (title.isNotBlank()) textClipboard.copy(title, title) },
+        modifier = Modifier.pressable(
             onClick = { if (title.isNotBlank()) doSearch(title, true) },
+            onLongClick = { if (title.isNotBlank()) textClipboard.copy(title, title) },
+            ripple = false,
         ),
         textAlign = textAlign,
     )
@@ -78,7 +79,7 @@ internal fun EntrySourceName(name: String, isMissing: Boolean, onClick: () -> Un
         }
         Text(
             text = name,
-            modifier = Modifier.clickableNoIndication(onClick = onClick),
+            modifier = Modifier.pressable(onClick = onClick, ripple = false),
             role = TextRole.Body,
             tone = ContentTone.Secondary,
             overflow = TextOverflow.Ellipsis,
@@ -110,9 +111,10 @@ private fun EntryPersonLine(
             role = TextRole.Body,
             tone = ContentTone.Secondary,
             modifier = if (doSearch != null) {
-                Modifier.clickableNoIndication(
-                    onLongClick = { textClipboard.copy(name, name) },
+                Modifier.pressable(
                     onClick = { doSearch(name, true) },
+                    onLongClick = { textClipboard.copy(name, name) },
+                    ripple = false,
                 )
             } else {
                 Modifier

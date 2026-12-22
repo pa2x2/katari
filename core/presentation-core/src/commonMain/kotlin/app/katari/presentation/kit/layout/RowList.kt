@@ -24,6 +24,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.dialog.DialogScrollEdges
 import app.katari.presentation.kit.field.SearchField
+import app.katari.presentation.kit.layout.scroll.STICKY_HEADER_KEY_PREFIX
+import app.katari.presentation.kit.layout.scroll.VerticalFastScroller
+import app.katari.presentation.kit.layout.scroll.drawVerticalScrollbar
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.sheet.LocalSheetColumns
 import app.katari.presentation.kit.sheet.LocalSheetForm
@@ -32,8 +35,6 @@ import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.surface.currentSurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.launch
-import tachiyomi.presentation.core.components.VerticalFastScroller
-import tachiyomi.presentation.core.util.drawVerticalScrollbar
 
 /**
  * A scrolling list of rows, such as row group cards, history or sources. However wide the window, the rows stay in a
@@ -172,8 +173,8 @@ interface RowListScope : LazyListScope {
      * A header, typically a `RowGroupHeader`, that stays at the top of the list while the rows under it scroll by. It is
      * filled like the surface the list sits on, so the rows don't show through it.
      */
-    fun stickyRowGroupHeader(key: Any? = null, header: @Composable () -> Unit) {
-        stickyHeader(key = key) {
+    fun stickyRowGroupHeader(key: String? = null, header: @Composable () -> Unit) {
+        stickyHeader(key = key?.let(::stickyKey)) {
             Box(Modifier.fillMaxWidth().background(currentSurfaceContainer())) { header() }
         }
     }
@@ -183,8 +184,10 @@ interface RowListScope : LazyListScope {
      * list as a [stickyRowGroupHeader] does, and focusing it scrolls it there, so what it finds shows under it while an
      * on-screen keyboard covers the lower part of the window.
      */
-    fun stickySearchField(key: Any, query: String, onQueryChange: (String) -> Unit, placeholder: String)
+    fun stickySearchField(key: String, query: String, onQueryChange: (String) -> Unit, placeholder: String)
 }
+
+private fun stickyKey(key: String): String = STICKY_HEADER_KEY_PREFIX + key
 
 internal class RowListScopeImpl(
     scope: LazyListScope,
@@ -194,7 +197,7 @@ internal class RowListScopeImpl(
     // The width between the list's sides that its rows or cards share
     val rowsWidth: Dp,
 ) : RowListScope, LazyListScope by scope {
-    override fun stickySearchField(key: Any, query: String, onQueryChange: (String) -> Unit, placeholder: String) {
+    override fun stickySearchField(key: String, query: String, onQueryChange: (String) -> Unit, placeholder: String) {
         stickyRowGroupHeader(key = key) {
             val scope = rememberCoroutineScope()
             SearchField(
@@ -206,7 +209,7 @@ internal class RowListScopeImpl(
                     .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s)
                     .onFocusChanged { focus ->
                         if (!focus.isFocused) return@onFocusChanged
-                        val index = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key }?.index
+                        val index = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == stickyKey(key) }?.index
                         if (index != null) scope.launch { state.animateScrollToItem(index) }
                     },
             )

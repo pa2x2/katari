@@ -26,7 +26,6 @@ import app.katari.coverlayout.rememberSourceCoverSizing
 import app.katari.entry.ui.library.ChangeCategoryDialog
 import app.katari.entry.ui.library.RemoveFromLibraryDialog
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.presentation.core.util.collectAsLazyPagingItems
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.ScreenFrame

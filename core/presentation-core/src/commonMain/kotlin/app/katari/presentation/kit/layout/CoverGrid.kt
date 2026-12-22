@@ -19,8 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.layout.scroll.FastScrollLazyVerticalGrid
 import app.katari.presentation.kit.theme.KatariTheme
-import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
 
 /**
  * A scrolling grid of entries, such as a library page, a catalog or a feed, in the [columns] of [coverGridCells],

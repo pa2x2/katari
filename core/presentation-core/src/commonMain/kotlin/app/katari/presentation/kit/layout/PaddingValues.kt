@@ -1,4 +1,4 @@
-package tachiyomi.presentation.core.util
+package app.katari.presentation.kit.layout
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalLayoutDirection
 
+/** Adds room to a padding, such as a screen's own to what its `Scaffold` hands it. */
 @Composable
 @ReadOnlyComposable
 operator fun PaddingValues.plus(other: PaddingValues): PaddingValues {

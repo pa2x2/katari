@@ -21,7 +21,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.LocalContentDimmed
 import app.katari.presentation.kit.theme.LocalKatariColors
-import tachiyomi.presentation.core.components.material.Surface as ForkedSurface
+import app.katari.presentation.kit.material.Surface as ForkedSurface
 
 /** What a surface is filled with; each container sets the matching content colour for what it holds. */
 enum class SurfaceContainer {

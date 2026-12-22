@@ -1,4 +1,4 @@
-package tachiyomi.presentation.core.util
+package app.katari.presentation.kit.layout.scroll
 
 import android.view.ViewConfiguration
 import androidx.compose.runtime.Composable

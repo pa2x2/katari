@@ -17,6 +17,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
@@ -30,9 +31,7 @@ import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.tachiyomi.ui.browse.migration.sources.MigrateSourceViewModel
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.*
-import tachiyomi.presentation.core.components.Scroller.STICKY_HEADER_KEY_PREFIX
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun MigrateSourceScreen(
@@ -102,7 +101,7 @@ private fun MigrateSourceList(
         }
 
         if (list.isNotEmpty()) {
-            stickyRowGroupHeader(key = STICKY_HEADER_KEY_PREFIX) {
+            stickyRowGroupHeader(key = "sorting") {
                 RowGroupHeader(
                     text = stringResource(MR.strings.migration_selection_prompt),
                     actions = {

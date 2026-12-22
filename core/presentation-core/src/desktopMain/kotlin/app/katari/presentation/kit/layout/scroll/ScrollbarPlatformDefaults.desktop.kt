@@ -1,4 +1,4 @@
-package tachiyomi.presentation.core.util
+package app.katari.presentation.kit.layout.scroll
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity

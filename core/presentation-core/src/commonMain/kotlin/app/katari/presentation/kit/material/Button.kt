@@ -1,4 +1,4 @@
-package tachiyomi.presentation.core.components.material
+package app.katari.presentation.kit.material
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
@@ -38,9 +38,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.material.animateElevation
 import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.theme.KatariTheme
-import tachiyomi.presentation.core.util.animateElevation
 import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
 
 /**

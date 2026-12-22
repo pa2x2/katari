@@ -83,7 +83,7 @@ class UiKitBoundaryCheckTest {
         assertEquals(listOf(1, 2), check("app-ui/src/commonMain/kotlin/stats/StatisticsMetrics.kt", code))
         val engine = "features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/A.kt"
         assertEquals(listOf(2), check(engine, code))
-        assertEquals(emptyList<Int>(), check("core/presentation-core/src/commonMain/kotlin/A.kt", code))
+        assertEquals(emptyList<Int>(), check("core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/A.kt", code))
         assertEquals(emptyList<Int>(), check("app/src/test/java/ScreenTest.kt", code))
     }
 

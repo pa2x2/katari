@@ -2,6 +2,7 @@ package app.katari.presentation.kit.button
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.animateFloatingActionButton
@@ -102,3 +103,6 @@ fun FloatingControl(
         Box(Modifier.size(KatariTheme.sizes.touchTarget), contentAlignment = Alignment.Center) { content() }
     }
 }
+
+/** Whether a [FloatingActionButton] over the list shows its label: while it scrolls back up, or at either end. */
+fun LazyListState.shouldExpandFAB(): Boolean = lastScrolledBackward || !canScrollForward || !canScrollBackward

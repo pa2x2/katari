@@ -28,6 +28,7 @@ import app.katari.presentation.kit.layout.RowListHeader
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.ScrollbarFrame
 import app.katari.presentation.kit.layout.coverGridCells
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.RowGroup
@@ -42,7 +43,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.tools.uikitgallery.story.window
 import tachiyomi.domain.library.model.CoverSize
-import tachiyomi.presentation.core.util.plus
 
 internal val LayoutStories = listOf(
     window("row-list-header", "A search field above a list", "RowListHeader") {

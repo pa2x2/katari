@@ -1,4 +1,4 @@
-package tachiyomi.presentation.core.components
+package app.katari.presentation.kit.layout.scroll
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

@@ -14,11 +14,11 @@ import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
-import tachiyomi.presentation.core.util.plus
 
 /**
  * A feed's rows one per line, with [footer] after them when [showFooter]. Each run of entries between gap and divider
