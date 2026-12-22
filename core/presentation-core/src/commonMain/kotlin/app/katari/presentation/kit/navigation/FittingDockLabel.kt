@@ -13,7 +13,7 @@ import app.katari.presentation.kit.theme.TextRole
 /**
  * A dock item's [label] on one line, [startGap] after the icon beside it or [topGap] under the icon above it. One too
  * long for the room, as some languages' are, is drawn a step smaller, then cut with "…". Where even that would leave
- * only a few letters of it, as at the largest text sizes, it isn't shown and takes no room: the icon names the
+ * only a stub of it, as at the largest text sizes, it isn't shown and takes no room: the icon names the
  * destination, to accessibility services too.
  */
 @Composable
@@ -55,4 +55,4 @@ internal fun FittingDockLabel(
 
 private val LABEL_ROLES = listOf(TextRole.Label, TextRole.Caption)
 
-private const val MIN_SHOWN_SHARE = 0.6f
+private const val MIN_SHOWN_SHARE = 0.8f

@@ -39,11 +39,13 @@ import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.progress.SegmentedRing
 import app.katari.presentation.kit.progress.drawSegmentedRingInside
 import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.theme.ContentTone
-import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.DimmedContent
+import app.katari.presentation.kit.theme.color
 import tachiyomi.presentation.core.components.material.IconButtonTokens
 
 enum class DownloadIndicatorState {
@@ -110,25 +112,27 @@ fun DownloadIndicator(
     notDownloadedMenuItems: List<DownloadIndicatorMenuItem> = emptyList(),
 ) {
     Box(modifier = modifier) {
-        DownloadIndicatorContent(
-            enabled = enabled,
-            downloadState = downloadStateProvider(),
-            downloadedShare = downloadedShareProvider(),
-            downloadProgressProvider = downloadProgressProvider,
-            startContentDescription = startContentDescription,
-            errorContentDescription = errorContentDescription,
-            queuedContentDescription = queuedContentDescription,
-            downloadingContentDescription = downloadingContentDescription,
-            downloadedContentDescription = downloadedContentDescription,
-            partlyDownloadedContentDescription = partlyDownloadedContentDescription,
-            startNowText = startNowText,
-            cancelText = cancelText,
-            deleteText = deleteText,
-            deleteDownloadedText = deleteDownloadedText,
-            menuItems = menuItems,
-            notDownloadedMenuItems = notDownloadedMenuItems,
-            onClick = onClick,
-        )
+        DimmedContent(!enabled) {
+            DownloadIndicatorContent(
+                enabled = enabled,
+                downloadState = downloadStateProvider(),
+                downloadedShare = downloadedShareProvider(),
+                downloadProgressProvider = downloadProgressProvider,
+                startContentDescription = startContentDescription,
+                errorContentDescription = errorContentDescription,
+                queuedContentDescription = queuedContentDescription,
+                downloadingContentDescription = downloadingContentDescription,
+                downloadedContentDescription = downloadedContentDescription,
+                partlyDownloadedContentDescription = partlyDownloadedContentDescription,
+                startNowText = startNowText,
+                cancelText = cancelText,
+                deleteText = deleteText,
+                deleteDownloadedText = deleteDownloadedText,
+                menuItems = menuItems,
+                notDownloadedMenuItems = notDownloadedMenuItems,
+                onClick = onClick,
+            )
+        }
     }
 }
 
@@ -367,7 +371,7 @@ private fun DownloadingIndicator(
 /** A single chapter's continuous ring, which waves only while the chapter downloads so a queued one reads as waiting. */
 @Composable
 private fun ChapterProgressRing(downloadState: DownloadIndicatorState, downloadProgress: Int) {
-    val color = KatariTheme.colors.onSurfaceVariant
+    val color = ContentTone.Secondary.color()
     val stroke = Stroke(width = with(LocalDensity.current) { IndicatorStrokeWidth.toPx() }, cap = StrokeCap.Round)
     if (downloadProgress == 0) {
         CircularWavyProgressIndicator(
@@ -431,7 +435,7 @@ private fun DownloadedIndicator(
             .secondaryClick(enabled) { isMenuExpanded = true },
         contentAlignment = Alignment.Center,
     ) {
-        val fill = KatariTheme.colors.onSurfaceVariant.copy(alpha = DOWNLOADED_FILL_ALPHA)
+        val fill = ContentTone.Secondary.color().copy(alpha = DOWNLOADED_FILL_ALPHA)
         Canvas(modifier = Modifier.size(IndicatorSize)) {
             drawSegmentedRingInside(fill)
         }
@@ -499,12 +503,13 @@ private fun ErrorIndicator(
     }
 }
 
+@Composable
 private fun Modifier.commonClickable(
     enabled: Boolean,
     hapticFeedback: HapticFeedback,
     onLongClick: () -> Unit,
     onClick: () -> Unit,
-) = this.combinedClickable(
+) = clickCursor(enabled).combinedClickable(
     enabled = enabled,
     onLongClick = {
         onLongClick()

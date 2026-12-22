@@ -28,7 +28,6 @@ import app.katari.icons.materialsymbols.rounded.RemoveDone
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.rounded.Star
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
-import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonBadge
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.FloatingActionButton
@@ -59,6 +58,7 @@ import app.katari.presentation.kit.navigation.IndexRail
 import app.katari.presentation.kit.navigation.PageDots
 import app.katari.presentation.kit.navigation.PillTabRow
 import app.katari.presentation.kit.navigation.Scaffold
+import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.navigation.SearchAppBar
 import app.katari.presentation.kit.navigation.SearchToolbar
 import app.katari.presentation.kit.navigation.SelectionActionBar
@@ -177,11 +177,10 @@ internal val NavigationStories = listOf(
             SelectionActionBar(SampleSelection, labels = SelectionActionLabels.Shown)
         }
         Specimen("BottomActionBar", bleeds = true) {
-            BottomActionBar {
-                Text("Unsaved changes", Modifier.weight(1f), role = TextRole.Body)
-                Button("Discard", {}, style = ButtonStyle.Text)
-                Button("Save", {})
-            }
+            BottomActionBar(
+                "Unsaved changes",
+                listOf(ScreenAction("Discard", {}, ButtonStyle.Text), ScreenAction("Save", {})),
+            )
         }
         Specimen("Sidebar") {
             Box(Modifier.height(KatariTheme.sizes.artworkLarge * 8)) { SampleSidebar() }

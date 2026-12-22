@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -35,7 +36,7 @@ fun Pill(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading?.invoke()
-            Text(text = text, role = role, maxLines = 1)
+            Text(text = text, role = role, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
     if (onClick != null) {

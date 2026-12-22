@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Icon
@@ -29,7 +30,11 @@ import tachiyomi.presentation.core.components.material.ButtonColors
 import tachiyomi.presentation.core.components.material.Button as ForkedButton
 import tachiyomi.presentation.core.components.material.ButtonDefaults as ForkedButtonDefaults
 
-/** Emphasis of a button, from the screen's main action ([Filled]) to a low-priority one ([Text]). */
+/**
+ * Emphasis of a button, from the screen's main action ([Filled]) through the other ways on beside it ([Tonal]) to a
+ * low-priority one ([Text]). [Outlined] is for a button that stands for something that can be in effect while it isn't,
+ * such as a search that isn't the listing shown; in effect, it is [Tonal].
+ */
 enum class ButtonStyle { Filled, Tonal, Outlined, Text }
 
 /** [Small] fits a button into a list row, such as the actions of each item in a list. */
@@ -97,7 +102,7 @@ fun Button(
         if (labelFromContent) {
             Text(label, modifier = Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else {
-            Text(label)
+            Text(label, textAlign = TextAlign.Center, wholeWords = true)
         }
     }
 }

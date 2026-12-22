@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 
@@ -47,6 +48,7 @@ fun OverlayCountdownPill(
                     .drawBehind {
                         drawRect(fill, size = size.copy(width = size.width * progress().coerceIn(0f, 1f)))
                     }
+                    .clickCursor()
                     .clickable(role = Role.Button, onClick = onClick),
             ) {
                 content()
@@ -60,6 +62,7 @@ fun OverlayCountdownPill(
             )
             Box(
                 modifier = Modifier
+                    .clickCursor()
                     .clickable(role = Role.Button, onClickLabel = dismissLabel, onClick = onDismiss)
                     .padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
             ) {

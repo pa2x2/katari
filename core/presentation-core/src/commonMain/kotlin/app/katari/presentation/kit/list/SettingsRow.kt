@@ -287,7 +287,7 @@ internal fun RowFrame(
 internal fun RowTitle(title: String, suffix: (@Composable () -> Unit)? = null, modifier: Modifier = Modifier) {
     val role = LocalRowDensity.current.titleRole
     if (suffix == null) {
-        Text(title, modifier = modifier, role = role)
+        Text(title, modifier = modifier, role = role, wholeWords = true)
         return
     }
     val gap = KatariTheme.spacing.s
@@ -295,7 +295,13 @@ internal fun RowTitle(title: String, suffix: (@Composable () -> Unit)? = null, m
     val titleLayout = remember { TitleLayout() }
     Layout(
         content = {
-            Text(title, modifier = modifier, role = role, onTextLayout = { titleLayout.result = it })
+            Text(
+                title,
+                modifier = modifier,
+                role = role,
+                wholeWords = true,
+                onTextLayout = { titleLayout.result = it },
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
                 suffix()
             }

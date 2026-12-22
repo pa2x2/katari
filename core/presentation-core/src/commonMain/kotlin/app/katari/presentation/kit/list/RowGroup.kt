@@ -248,10 +248,15 @@ fun RowGroupSummaryHeader(
             .padding(top = spacing.l, bottom = spacing.s),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = title, modifier = Modifier.weight(1f), role = TextRole.SectionTitle, maxLines = 1)
-            Text(text = value, role = TextRole.SectionTitle, maxLines = 1)
-        }
+        TrailingControlsLayout(
+            leading = {},
+            words = { Text(text = title, role = TextRole.SectionTitle) },
+            trailing = { Text(text = value, role = TextRole.SectionTitle, maxLines = 1) },
+            leadingGap = KatariTheme.sizes.none,
+            trailingGap = spacing.s,
+            stackedGap = KatariTheme.sizes.none,
+            stackedAtStart = true,
+        )
         if (detail != null) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(spacing.m),

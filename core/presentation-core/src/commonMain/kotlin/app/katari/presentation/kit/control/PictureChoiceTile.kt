@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
@@ -58,7 +59,14 @@ fun PictureChoiceTile(
             val content = if (applies) LocalContentColor.current else ContentTone.Disabled.color()
             CompositionLocalProvider(LocalContentColor provides content) {
                 Box(modifier = Modifier.clearAndSetSemantics {}) { picture() }
-                Text(text = label, role = TextRole.Badge, textAlign = TextAlign.Center, maxLines = 2)
+                Text(
+                    text = label,
+                    role = TextRole.Badge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    wholeWords = true,
+                )
             }
             tag?.let { Badge(text = it, tone = BadgeTone.Muted) }
         }

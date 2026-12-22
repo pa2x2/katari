@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.theme.KatariSizes
 import app.katari.presentation.kit.theme.KatariSpacing
 import app.katari.presentation.kit.theme.KatariTheme
@@ -72,7 +73,7 @@ fun DockScope.FloatingDockItem(
         label = "dockItemContent",
     )
     val interactionSource = remember { MutableInteractionSource() }
-    val selectable = Modifier.selectable(
+    val selectable = Modifier.clickCursor().selectable(
         selected = selected,
         onClick = onClick,
         role = Role.Tab,

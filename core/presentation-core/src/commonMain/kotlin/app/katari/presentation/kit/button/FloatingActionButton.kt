@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -40,7 +41,10 @@ fun FloatingActionButton(
             }
         },
         onClick = onClick,
-        modifier = modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
+        modifier = modifier.clickCursor().animateFloatingActionButton(
+            visible = visible,
+            alignment = Alignment.BottomEnd,
+        ),
         expanded = expanded,
         containerColor = KatariTheme.colors.secondaryContainer,
         contentColor = KatariTheme.colors.onSecondaryContainer,
@@ -61,7 +65,10 @@ fun SmallFloatingActionButton(
 ) {
     MaterialSmallFloatingActionButton(
         onClick = onClick,
-        modifier = modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
+        modifier = modifier.clickCursor().animateFloatingActionButton(
+            visible = visible,
+            alignment = Alignment.BottomEnd,
+        ),
         containerColor = KatariTheme.colors.secondaryContainer,
         contentColor = KatariTheme.colors.onSecondaryContainer,
     ) {

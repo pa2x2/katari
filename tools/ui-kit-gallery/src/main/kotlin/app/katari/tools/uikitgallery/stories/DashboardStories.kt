@@ -114,6 +114,10 @@ internal val DashboardStories = listOf(
 private fun sampleTile(index: Int): @Composable (Modifier) -> Unit = { modifier ->
     DashboardTile(modifier, onClick = {}) {
         Text("${(index + 3) * 7}", role = TextRole.Metric)
-        Text(listOf("day streak", "chapters", "hours watched", "titles")[index % 4], role = TextRole.Supporting)
+        Text(
+            listOf("day streak", "chapters", "hours watched", "titles")[index % 4],
+            role = TextRole.Supporting,
+            wholeWords = true,
+        )
     }
 }

@@ -2,11 +2,11 @@ package app.katari.presentation.kit.surface
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -54,7 +54,7 @@ fun NoticeCard(
                 leading = { Icon(icon ?: tone.icon, contentDescription = null) },
                 words = { Text(text = text, role = TextRole.Body) },
                 trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    FlowRow(horizontalArrangement = Arrangement.End) {
                         dismissLabel?.let {
                             Button(label = it, onClick = onDismiss, style = ButtonStyle.Text, size = ButtonSize.Small)
                         }

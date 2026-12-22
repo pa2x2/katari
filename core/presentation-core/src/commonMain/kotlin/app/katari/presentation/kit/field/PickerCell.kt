@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
@@ -50,6 +51,7 @@ fun PickerCell(
     ) {
         Box(
             Modifier
+                .clickCursor(enabled)
                 .selectable(selected, enabled = enabled, role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = description }
                 .heightIn(min = KatariTheme.sizes.touchTarget)

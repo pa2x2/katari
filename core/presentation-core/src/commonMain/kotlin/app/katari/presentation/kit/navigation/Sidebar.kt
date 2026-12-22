@@ -44,6 +44,7 @@ import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.surface.HorizontalDivider
 import app.katari.presentation.kit.surface.OnSelectionFill
 import app.katari.presentation.kit.surface.VerticalDivider
@@ -215,6 +216,7 @@ private fun SidebarScope.SidebarRow(
             .heightIn(min = height)
             .clip(KatariTheme.shapes.medium)
             .background(if (selected) colors.secondaryContainer else Color.Transparent)
+            .clickCursor()
             .selectable(
                 selected = selected,
                 onClick = {
@@ -287,6 +289,7 @@ fun SidebarScope.SidebarFootButton(
                 .fillMaxWidth()
                 .heightIn(min = KatariTheme.sizes.touchTarget)
                 .clip(KatariTheme.shapes.medium)
+                .clickCursor()
                 .clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
                 .padding(horizontal = KatariTheme.spacing.s, vertical = KatariTheme.spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),

@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.surface.currentSurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -36,7 +37,11 @@ fun ChapterPreview(
     cover: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val shape = KatariTheme.shapes.coverThumbnail
-    val clickModifier = if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier
+    val clickModifier = if (onClick != null) {
+        Modifier.clickCursor().clickable(role = Role.Button, onClick = onClick)
+    } else {
+        Modifier
+    }
     val still = @Composable { stillModifier: Modifier ->
         Box(
             modifier = stillModifier

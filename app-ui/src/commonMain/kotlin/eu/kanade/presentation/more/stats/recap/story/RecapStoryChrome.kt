@@ -129,7 +129,7 @@ internal fun RecapBottomBar(
                 Button(
                     label = stringResource(MR.strings.statistics_recap_watch_again),
                     onClick = onReplay,
-                    style = ButtonStyle.Outlined,
+                    style = ButtonStyle.Tonal,
                 )
             }
         } else if (onShare != null) {

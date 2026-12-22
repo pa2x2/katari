@@ -127,7 +127,7 @@ internal val FieldStories = listOf(
         "rememberTimePickerState",
     ) {
         Specimen("DatePicker", bleeds = true) {
-            DatePicker(rememberDatePickerState(SAMPLE_DAY_MILLIS), title = "Remind on")
+            DatePicker(rememberDatePickerState(SAMPLE_DAY_MILLIS))
         }
         Specimen("TimePicker") { TimePicker(rememberTimePickerState(21, 30, is24Hour = true)) }
         Specimen("PickerCell: plain, picked, off, a period") {

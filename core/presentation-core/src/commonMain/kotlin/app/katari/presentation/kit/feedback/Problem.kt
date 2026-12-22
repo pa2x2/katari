@@ -3,7 +3,6 @@ package app.katari.presentation.kit.feedback
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +21,7 @@ import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.button.SharedButtonRow
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
@@ -156,14 +156,9 @@ fun ProblemCard(
                 headingRole = TextRole.SheetTitle,
             )
             if (actions.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = KatariTheme.spacing.xl),
-                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
-                ) {
+                SharedButtonRow(Modifier.padding(top = KatariTheme.spacing.xl), mainFirst = true) {
                     actions.forEachIndexed { index, action ->
-                        ProblemActionButton(action, main = index == 0, modifier = Modifier.weight(1f))
+                        ProblemActionButton(action, main = index == 0)
                     }
                 }
             }
@@ -226,7 +221,7 @@ private fun ProblemExplanation(
 }
 
 @Composable
-private fun ProblemActionButton(action: ProblemAction, main: Boolean, modifier: Modifier) {
+private fun ProblemActionButton(action: ProblemAction, main: Boolean, modifier: Modifier = Modifier) {
     Button(
         label = action.label,
         onClick = action.onClick,

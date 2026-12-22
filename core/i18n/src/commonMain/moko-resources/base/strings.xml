@@ -1210,6 +1210,7 @@
     <string name="library_update_pause_week">For a week</string>
     <string name="library_update_pause_until_resumed">Until I resume</string>
     <string name="library_update_pause_pick">Pick a date and time…</string>
+    <string name="no_date_picked">No date picked</string>
     <string name="library_update_pause_until_title">Pause until</string>
     <string name="library_update_report_retry_all">Retry all</string>
     <string name="library_update_report_unknown_source">Unknown source</string>

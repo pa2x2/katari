@@ -30,6 +30,8 @@ import app.katari.presentation.kit.theme.style
  *
  * @param shrinkTo keeps the text on one line, shrinking it from [role]'s size down to this role's when it does not
  * fit, such as a large figure that must stay whole. Needs a [role].
+ * @param wholeWords wraps between words only, drawing the text smaller where a word is wider than the room, such as a
+ * button's label at the largest text sizes.
  */
 @Composable
 fun Text(
@@ -43,16 +45,20 @@ fun Text(
     maxLines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
     shrinkTo: TextRole? = null,
+    wholeWords: Boolean = false,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
 ) {
-    val autoSize = if (role != null && shrinkTo != null) {
-        val typography = MaterialTheme.typography
-        TextAutoSize.StepBased(
-            minFontSize = shrinkTo.style(typography).fontSize,
-            maxFontSize = role.style(typography).fontSize,
-        )
-    } else {
-        null
+    val shrinksOnOneLine = role != null && shrinkTo != null
+    val autoSize = when {
+        shrinksOnOneLine -> {
+            val typography = MaterialTheme.typography
+            TextAutoSize.StepBased(
+                minFontSize = shrinkTo.style(typography).fontSize,
+                maxFontSize = role.style(typography).fontSize,
+            )
+        }
+        wholeWords -> WholeWords
+        else -> null
     }
     androidx.compose.material3.Text(
         text = text,
@@ -61,7 +67,7 @@ fun Text(
         textAlign = textAlign,
         overflow = overflow,
         softWrap = softWrap,
-        maxLines = if (autoSize != null) 1 else maxLines,
+        maxLines = if (shrinksOnOneLine) 1 else maxLines,
         minLines = minLines,
         onTextLayout = onTextLayout,
         autoSize = autoSize,

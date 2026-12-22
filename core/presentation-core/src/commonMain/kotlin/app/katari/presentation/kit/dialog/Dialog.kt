@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
@@ -22,7 +21,6 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -69,7 +67,7 @@ class DialogAction(
  * when the content is a single message, and [ChoiceDialog] when it is a list of options. Rows in [content] drop their
  * side inset and row groups their card, since the dialog already insets and frames its content; choice rows fill while
  * selected instead. [titleAction] sits at the
- * title's end, such as a button that opens the guide. With an [icon] the title is centred under it. [learnMore] opens
+ * title's end, such as a button that opens the guide. [learnMore] opens
  * the website's docs on what the content explains only in short, such as what stopping sync keeps; Learn more then
  * follows the content.
  */
@@ -195,14 +193,12 @@ private fun DialogPanel(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(bottom = spacing.l),
+                    modifier = Modifier.padding(bottom = spacing.l),
                     tone = if (confirm?.destructive == true) ContentTone.Error else ContentTone.Secondary,
                 )
             }
             if (title != null) {
-                DialogTitle(title, centred = icon != null, action = titleAction)
+                DialogTitle(title, action = titleAction)
             }
             if (content != null) {
                 Box(
@@ -275,14 +271,9 @@ fun ConfirmDialog(
 }
 
 @Composable
-private fun DialogTitle(title: String, centred: Boolean, action: (@Composable () -> Unit)?) {
+private fun DialogTitle(title: String, action: (@Composable () -> Unit)?) {
     if (action == null) {
-        Text(
-            text = title,
-            modifier = Modifier.fillMaxWidth(),
-            role = TextRole.SheetTitle,
-            textAlign = if (centred) TextAlign.Center else null,
-        )
+        Text(text = title, role = TextRole.SheetTitle)
     } else {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, modifier = Modifier.weight(1f), role = TextRole.SheetTitle)

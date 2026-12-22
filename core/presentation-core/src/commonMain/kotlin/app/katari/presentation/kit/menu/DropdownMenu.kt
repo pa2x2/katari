@@ -32,6 +32,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.layout.ApartFromScreen
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.HorizontalDivider
 import app.katari.presentation.kit.surface.OnContainerFill
@@ -159,6 +160,7 @@ private fun MenuItem(
         modifier = modifier
             .padding(horizontal = KatariTheme.spacing.xs)
             .clip(KatariTheme.shapes.small)
+            .clickCursor(enabled)
             .then(if (selected) Modifier.background(KatariTheme.colors.selected) else Modifier),
         leadingIcon = (leading ?: icon?.let { { Icon(imageVector = it, contentDescription = null) } })
             ?.let { { OnSelectionFill(selected, it) } },

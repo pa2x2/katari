@@ -187,7 +187,14 @@ private fun CollapsibleHeaderContent(
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, role = titleRole, tone = titleTone, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = title,
+                role = titleRole,
+                tone = titleTone,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                wholeWords = true,
+            )
             if (summary.isNotEmpty()) {
                 TonedText(
                     spans = summary,

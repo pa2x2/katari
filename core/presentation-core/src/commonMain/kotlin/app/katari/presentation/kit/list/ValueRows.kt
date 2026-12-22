@@ -21,7 +21,9 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Slider
 import app.katari.presentation.kit.surface.Pill
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.DimmedContent
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.core.common.preference.Preference
@@ -58,11 +60,11 @@ fun SliderRow(
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                RowTitle(title, mark.titleSuffix)
+                DimmedContent(!enabled) { RowTitle(title, mark.titleSuffix) }
                 if (subtitle != null) Text(subtitle, role = TextRole.Supporting)
             }
             mark.reset?.invoke()
-            Pill(valueText)
+            Pill(valueText, container = if (enabled) SurfaceContainer.High else SurfaceContainer.Disabled)
         }
         Slider(
             value = value,
