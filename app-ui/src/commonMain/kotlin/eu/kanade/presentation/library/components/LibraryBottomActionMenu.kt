@@ -71,6 +71,13 @@ fun librarySelectionActions(
     downloadPresentation: EntryTypePresentation = null.entryTypePresentation(),
     bookmarkedDownloadsSupported: Boolean,
 ): SelectionActions {
+    val merge = onMergeClicked?.let {
+        ItemAction(
+            label = stringResource(if (mergesOneTitle) MR.strings.action_merge_with else MR.strings.action_merge),
+            icon = EntryActionIcons.merge,
+            onClick = it,
+        )
+    }
     val actions = buildList {
         if (onDetailsClicked != null) {
             add(
@@ -99,17 +106,7 @@ fun librarySelectionActions(
                 ),
             )
         }
-        if (onMergeClicked != null) {
-            add(
-                ItemAction(
-                    label = stringResource(
-                        if (mergesOneTitle) MR.strings.action_merge_with else MR.strings.action_merge,
-                    ),
-                    icon = EntryActionIcons.merge,
-                    onClick = onMergeClicked,
-                ),
-            )
-        }
+        if (merge != null && onDetailsClicked == null) add(merge)
         if (onMarkAsReadClicked != null) {
             add(
                 ItemAction(
@@ -157,6 +154,8 @@ fun librarySelectionActions(
         )
     }
     val moves = buildList {
+        // Details takes its place in the bar, which has no room for both on a phone
+        if (merge != null && onDetailsClicked != null) add(merge)
         if (onMoveToProfileClicked != null) {
             add(
                 ItemAction(

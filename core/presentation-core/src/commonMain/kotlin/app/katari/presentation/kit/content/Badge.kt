@@ -96,7 +96,15 @@ fun DotBadge(
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(DOT_BADGE_SIZE).background(tone.colors().first, KatariTheme.shapes.full))
+        // The ring keeps the dot apart from artwork of its own colour, as a badge's text does for the others
+        val (color, ringColor) = tone.colors()
+        Box(
+            Modifier
+                .size(DOT_BADGE_SIZE)
+                .background(ringColor, KatariTheme.shapes.full)
+                .padding(DOT_BADGE_RING)
+                .background(color, KatariTheme.shapes.full),
+        )
     }
 }
 
@@ -182,4 +190,5 @@ private fun BadgeTone.colors(): Pair<Color, Color> {
 }
 
 private val BADGE_PADDING_VERTICAL = 2.dp
-private val DOT_BADGE_SIZE = 12.dp
+private val DOT_BADGE_SIZE = 16.dp
+private val DOT_BADGE_RING = 2.dp
