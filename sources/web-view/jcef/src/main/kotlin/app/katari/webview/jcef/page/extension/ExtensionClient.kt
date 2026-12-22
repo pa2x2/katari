@@ -152,8 +152,9 @@ internal class ExtensionClient(
         ): CefResourceHandler? {
             if (!page.isOpen) return null
             val isMainFrame = request.resourceType == CefRequest.ResourceType.RT_MAIN_FRAME
-            if (isMainFrame) loads.takeContent(request.url)?.let { return InterceptedResponse(it) }
-            intercept(request, isMainFrame)?.let { return InterceptedResponse(it) }
+            if (isMainFrame) loads.takeContent(request.url)?.let { return InterceptedResponse(it, isDocument = true) }
+            val isDocument = isMainFrame || request.resourceType == CefRequest.ResourceType.RT_SUB_FRAME
+            intercept(request, isMainFrame)?.let { return InterceptedResponse(it, isDocument) }
             if (page.blocksImages && request.resourceType == CefRequest.ResourceType.RT_IMAGE && request.isNetwork()) {
                 return RefusedRequest()
             }
