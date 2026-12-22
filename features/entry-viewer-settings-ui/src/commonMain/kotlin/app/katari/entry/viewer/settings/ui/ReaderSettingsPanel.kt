@@ -13,6 +13,7 @@ import app.katari.entry.viewer.settings.ui.binding.clearEntryOverrides
 import app.katari.entry.viewer.settings.ui.binding.rememberViewerSettingOverrides
 import app.katari.entry.viewer.settings.ui.binding.viewerSettingsResetMessage
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.feedback.SnackbarDuration
@@ -20,6 +21,7 @@ import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupScope
+import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.sheet.ViewerSettingsPages
 import app.katari.presentation.kit.sheet.ViewerSettingsPanel
@@ -38,7 +40,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * the end of its section, after the reader's own: [content] is given their rows to put last in the section's last row
  * group, so they share its card, and a section only they fill shows them on its own. [sharedSettingDetails] adds what the open entry shows with a shared
  * setting, and [snackbarHostState] shows messages about changes made in the panel, such as the Undo after Reset. It opens at [initialSection] when
- * given, and otherwise at the section shown last; [onSectionShown] hears each section it shows.
+ * given, and otherwise at the section shown last; [onSectionShown] hears each section it shows. A row ending the Controls
+ * section's last card leads to arranging the reader's tools on its bars, which [onArrangeTools] starts.
  */
 @Composable
 fun ReaderSettingsPanel(
@@ -52,6 +55,7 @@ fun ReaderSettingsPanel(
     sections: Set<ReaderSettingsSection>,
     onDismissRequest: () -> Unit,
     onOpenDefaultSettings: () -> Unit,
+    onArrangeTools: () -> Unit,
     initialSection: ReaderSettingsSection? = null,
     onSectionShown: ((ReaderSettingsSection) -> Unit)? = null,
     sharedSettingDetails: Map<ReaderSharedSettingId, ReaderSharedSettingDetails> = emptyMap(),
@@ -120,6 +124,15 @@ fun ReaderSettingsPanel(
                         row(key = setting.id to index, content = detailRow)
                     }
                 }
+                if (section == ReaderSettingsSection.Controls) {
+                    row(key = ARRANGE_TOOLS_ROW_KEY) {
+                        SettingsRow(
+                            title = stringResource(MR.strings.viewer_tools_arrange),
+                            icon = MaterialSymbols.Rounded.Edit,
+                            onClick = onArrangeTools,
+                        )
+                    }
+                }
             }
             if (section in sections) content(section, sharedRows) else RowGroup(content = sharedRows)
         }
@@ -135,3 +148,5 @@ private val ReaderSettingsSection.title
         ReaderSettingsSection.Controls -> MR.strings.controls
         ReaderSettingsSection.Screen -> MR.strings.viewer_settings_screen
     }
+
+private const val ARRANGE_TOOLS_ROW_KEY = "arrange_tools"

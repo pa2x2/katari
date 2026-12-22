@@ -7,7 +7,9 @@ import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.settings.PictureEnhancementSettings
+import app.katari.entry.viewer.settings.tools.ViewerToolLayout
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.coerceIn
@@ -135,6 +137,13 @@ internal class MangaReaderPreferences(
     val webtoonDisableZoomOut: Preference<Boolean> = preferenceStore.getBoolean("webtoon_disable_zoom_out", false)
 
     val autoScrollEnabled: Preference<Boolean> = preferenceStore.getBoolean("reader_auto_scroll", false)
+
+    val toolLayout: Preference<ViewerToolLayout<MangaReaderTool>> = preferenceStore.getObjectFromString(
+        "reader_tool_layout",
+        MangaReaderTool.catalogue.default,
+        serializer = MangaReaderTool.catalogue::encode,
+        deserializer = MangaReaderTool.catalogue::decode,
+    )
 
     val pageTextTranslationOverlay: Preference<Boolean> =
         preferenceStore.getBoolean("reader_page_text_translation_overlay", false)

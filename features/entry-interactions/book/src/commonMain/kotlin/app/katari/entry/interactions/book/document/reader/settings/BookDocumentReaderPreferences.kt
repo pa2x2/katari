@@ -17,6 +17,8 @@ import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.PageTurn
 import app.katari.entry.interactions.reader.settings.ReaderPageLayout
+import app.katari.entry.interactions.reader.tools.BookReaderTool
+import app.katari.entry.viewer.settings.tools.ViewerToolLayout
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -36,6 +38,12 @@ internal class BookDocumentReaderPreferences(
         BookDocumentReaderTheme.App,
         serializer = BookDocumentReaderTheme::id,
         deserializer = { BookDocumentReaderTheme.fromId(it) ?: BookDocumentReaderTheme.App },
+    )
+    val toolLayout: Preference<ViewerToolLayout<BookReaderTool>> = preferenceStore.getObjectFromString(
+        TOOL_LAYOUT_KEY,
+        BookReaderTool.catalogue.default,
+        serializer = BookReaderTool.catalogue::encode,
+        deserializer = BookReaderTool.catalogue::decode,
     )
     val savedColors: Preference<List<BookDocumentReaderTheme.Custom>> = preferenceStore.getObjectFromString(
         SAVED_COLORS_KEY,
@@ -108,6 +116,7 @@ internal class BookDocumentReaderPreferences(
         const val KEY_PREFIX = "book_document_reader_"
         const val THEME_MODE_KEY = "book_document_reader_theme_mode"
         const val SAVED_COLORS_KEY = "book_document_reader_saved_colors"
+        const val TOOL_LAYOUT_KEY = "book_document_reader_tool_layout"
         const val PUBLISHER_STYLES_KEY = "book_document_reader_publisher_styles"
         const val TEXT_RULES_KEY = "book_document_reader_text_rules"
         const val TEXT_SIZE_PERCENT_KEY = "book_document_reader_text_size_percent"

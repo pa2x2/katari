@@ -1,6 +1,7 @@
 package tachiyomi.source.local.metadata
 
 import tachiyomi.core.metadata.comicinfo.ComicInfo
+import tachiyomi.core.metadata.comicinfo.ComicInfoPublishingStatus
 import tachiyomi.core.metadata.comicinfo.uploadDateMillis
 import tachiyomi.source.local.LocalEntryChapterMetadata
 import tachiyomi.source.local.LocalEntryMetadata
@@ -11,7 +12,7 @@ internal fun LocalEntryMetadata.getComicInfo() = ComicInfo(
     writer = author?.let { ComicInfo.Writer(it) },
     penciller = artist?.let { ComicInfo.Penciller(it) },
     genre = genre?.joinToString(", ")?.let { ComicInfo.Genre(it) },
-    publishingStatus = ComicInfo.PublishingStatusTachiyomi(toComicInfoPublishingStatus(status)),
+    publishingStatus = ComicInfo.PublishingStatusTachiyomi(ComicInfoPublishingStatus.toComicInfoValue(status)),
     title = null,
     number = null,
     web = null,
@@ -58,7 +59,7 @@ internal fun LocalEntryMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
         .takeIf { it.isNotEmpty() }
         ?.let { artist = it }
 
-    status = toEntryStatus(comicInfo.publishingStatus?.value)
+    status = ComicInfoPublishingStatus.toEntryStatus(comicInfo.publishingStatus?.value)
 }
 
 internal fun LocalEntryChapterMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
@@ -66,28 +67,4 @@ internal fun LocalEntryChapterMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
     comicInfo.number?.value?.toDoubleOrNull()?.let { chapterNumber = it }
     comicInfo.translator?.let { scanlator = it.value }
     comicInfo.uploadDateMillis()?.let { dateUpload = it }
-}
-
-private fun toComicInfoPublishingStatus(status: Int): String {
-    return when (status) {
-        LocalEntryMetadata.ONGOING -> "Ongoing"
-        LocalEntryMetadata.COMPLETED -> "Completed"
-        LocalEntryMetadata.LICENSED -> "Licensed"
-        LocalEntryMetadata.PUBLISHING_FINISHED -> "Publishing finished"
-        LocalEntryMetadata.CANCELLED -> "Cancelled"
-        LocalEntryMetadata.ON_HIATUS -> "On hiatus"
-        else -> "Unknown"
-    }
-}
-
-private fun toEntryStatus(status: String?): Int {
-    return when (status) {
-        "Ongoing" -> LocalEntryMetadata.ONGOING
-        "Completed" -> LocalEntryMetadata.COMPLETED
-        "Licensed" -> LocalEntryMetadata.LICENSED
-        "Publishing finished" -> LocalEntryMetadata.PUBLISHING_FINISHED
-        "Cancelled" -> LocalEntryMetadata.CANCELLED
-        "On hiatus" -> LocalEntryMetadata.ON_HIATUS
-        else -> LocalEntryMetadata.UNKNOWN
-    }
 }

@@ -24,8 +24,10 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
+import app.katari.entry.interactions.player.tools.PlayerTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
+import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.KatariTheme
@@ -71,6 +73,7 @@ import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.roundToLong
@@ -407,7 +410,9 @@ internal fun VideoPlayerWatchScreen(
     )
     val scrub = rememberVideoPlayerScrub(ui, seekPreview, pictureInPicture, currentPlayer)
 
-    VideoPlayerControlsAutoHide(ui, controlsPinned)
+    val toolLayout by host.preferences.toolLayout.collectAsState()
+    val tools = rememberViewerToolsState(PlayerTool.catalogue, toolLayout, host.preferences.toolLayout::set)
+    VideoPlayerControlsAutoHide(ui, controlsPinned || tools.arranging)
 
     val displayedPositionMs = if (ui.isScrubbing) {
         ui.scrubPositionMs.coerceToPlaybackDuration(ui.playbackSnapshot.durationMs)
@@ -618,6 +623,7 @@ internal fun VideoPlayerWatchScreen(
             skipOffer = skipOffer,
             skipCountdown = skipCountdown,
             onSkip = skip,
+            tools = tools,
         )
 
         VideoPlayerStatusOverlays(
@@ -670,6 +676,7 @@ internal fun VideoPlayerWatchScreen(
             introTimes = introTimes?.takeIf { introTimesServices.isNotEmpty() && it.chapterId == current.chapterId },
             chapters = chapters,
             onSeek = seekToPosition,
+            onArrangeTools = tools::startArranging,
         )
 
         VideoPlayerSubtitleEditorLayer(

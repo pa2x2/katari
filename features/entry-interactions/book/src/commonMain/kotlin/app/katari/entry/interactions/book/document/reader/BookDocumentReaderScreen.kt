@@ -58,11 +58,11 @@ import app.katari.entry.interactions.book.document.reader.settings.BookDocumentR
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderScreenPage
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderSettingBindings
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderTextPage
-import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReadingModeShortcut
 import app.katari.entry.interactions.book.document.reader.theme.BookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentReaderPalette
 import app.katari.entry.interactions.book.document.reader.theme.bookDocumentReaderPalette
+import app.katari.entry.interactions.book.document.reader.tools.bookReaderToolItems
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterGroupTitles
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentEntryCompleted
@@ -85,11 +85,12 @@ import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationShee
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderTheme
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.tools.BookReaderTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
-import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBarAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
+import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.entry.viewer.settings.shared.StandardReaderSharedSettingIds
 import app.katari.entry.viewer.settings.ui.ReaderSettingsPanel
@@ -239,6 +240,24 @@ internal fun BookDocumentReaderScreen(
         onSettingsVisibilityChange(true)
     }
     val translationSnackbarHostState = if (state.settingsVisible) settingsSnackbarHostState else snackbarHostState
+    val toolLayout by dependencies.settingsProvider.toolLayout.collectAsState()
+    val tools = rememberViewerToolsState(
+        BookReaderTool.catalogue,
+        toolLayout,
+        dependencies.settingsProvider.toolLayout::set,
+    )
+    val toolItems = bookReaderToolItems(
+        bookmarked = state.currentChapterId in state.bookmarkedChapterIds,
+        onToggleBookmark = onToggleBookmark,
+        onOpenSearch = { search.open(jumpHistory.location) },
+        readingMode = readingModeSetting.effectiveValue,
+        onClickReadingMode = { openSettings(ReaderSettingsSection.Reading) },
+        onClickTableOfContents = { onNavigationVisibilityChange(true) },
+        onClickSettings = { openSettings(null) },
+        childWebView = state.childWebView,
+        webViewActions = host.webViewActions,
+        onChildWebViewAction = onChildWebViewAction,
+    )
     val currentOnChromeToggle by rememberUpdatedState(onChromeToggle)
     val currentOnNavigationSelected by rememberUpdatedState(onNavigationSelected)
     val currentOnHideText by rememberUpdatedState(onHideText)
@@ -421,6 +440,8 @@ internal fun BookDocumentReaderScreen(
                     ReaderChrome(
                         // Searching keeps the bar with the query up while the reader scrolls to each match.
                         visible = state.chromeVisible || searching,
+                        tools = tools,
+                        toolItems = toolItems,
                         retainBars = true,
                         modifier = Modifier.fillMaxSize(),
                         persistentBottomContent = {
@@ -432,13 +453,11 @@ internal fun BookDocumentReaderScreen(
                             BookDocumentReaderTopBar(
                                 state = state,
                                 search = search,
-                                onOpenSearch = { search.open(jumpHistory.location) },
                                 onStepSearch = { forward -> search.step(forward)?.let(onRevealSearchMatch) },
                                 onSearchAllChapters = { bookSearchVisible = true },
                                 onCloseSearch = closeSearch,
-                                onToggleBookmark = onToggleBookmark,
-                                webViewActions = host.webViewActions,
-                                onChildWebViewAction = onChildWebViewAction,
+                                tools = tools,
+                                toolItems = toolItems,
                                 onClose = host.onClose,
                             )
                         },
@@ -451,22 +470,9 @@ internal fun BookDocumentReaderScreen(
                                     jumpHistory,
                                     onNavigate = currentOnNavigationSelected,
                                     onReturn = onReturn,
-                                ) {
-                                    BookDocumentReadingModeShortcut(
-                                        binding = settingBindings.readingMode,
-                                        onClick = { openSettings(ReaderSettingsSection.Reading) },
-                                    )
-                                    ReaderChromeBottomBarAction(
-                                        icon = MaterialSymbols.AutoMirroredRounded.ViewList,
-                                        contentDescription = stringResource(MR.strings.reader_table_of_contents),
-                                        onClick = { onNavigationVisibilityChange(true) },
-                                    )
-                                    ReaderChromeBottomBarAction(
-                                        icon = MaterialSymbols.Rounded.Settings,
-                                        contentDescription = stringResource(MR.strings.label_settings),
-                                        onClick = { openSettings(null) },
-                                    )
-                                }
+                                    tools = tools,
+                                    toolItems = toolItems,
+                                )
                             }
                         },
                     )
@@ -519,6 +525,10 @@ internal fun BookDocumentReaderScreen(
                         initialSection = settingsSection,
                         onDismissRequest = { onSettingsVisibilityChange(false) },
                         onOpenDefaultSettings = host.onOpenDefaultSettings,
+                        onArrangeTools = {
+                            onSettingsVisibilityChange(false)
+                            tools.startArranging()
+                        },
                         sharedSettingDetails = selectionCoordinator?.translationController?.let { controller ->
                             mapOf(
                                 BookAutomaticTranslationPreferences.AUTOMATIC_SELECTION_SETTING_ID to
@@ -544,6 +554,7 @@ internal fun BookDocumentReaderScreen(
                             ReaderSettingsSection.Controls -> BookDocumentReaderControlsPage(
                                 bindings = settingBindings,
                                 deviceControls = dependencies.deviceControls,
+                                sharedRows = sharedRows,
                             )
                             ReaderSettingsSection.Screen -> BookDocumentReaderScreenPage(
                                 bindings = settingBindings,

@@ -33,12 +33,19 @@ internal fun <T> namedSetting(
     name: StringResource,
     preference: (PreferenceStore) -> Preference<T>,
     tell: @Composable (name: String, value: ChangedValue<T>, profileId: Long?) -> List<ChangePart>,
+): NamedSetting = namedSetting({ stringResource(name) }, preference, tell)
+
+/** [namedSetting] for a setting whose name is put together, such as "Manga reader tools". */
+internal fun <T> namedSetting(
+    name: @Composable () -> String,
+    preference: (PreferenceStore) -> Preference<T>,
+    tell: @Composable (name: String, value: ChangedValue<T>, profileId: Long?) -> List<ChangePart>,
 ): NamedSetting {
     val key = preference(StoredValuesPreferenceStore(emptyMap())).key()
     return NamedSetting(
         matches = { it == key },
-        name = { stringResource(name) },
-        changes = { change -> change.of(preference)?.let { tell(stringResource(name), it, change.profileId) } },
+        name = { name() },
+        changes = { change -> change.of(preference)?.let { tell(name(), it, change.profileId) } },
     )
 }
 

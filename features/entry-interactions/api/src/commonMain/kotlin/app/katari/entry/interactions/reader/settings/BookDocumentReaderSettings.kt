@@ -1,8 +1,10 @@
 package app.katari.entry.interactions.reader.settings
 
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.reader.tools.BookReaderTool
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
 import app.katari.entry.viewer.settings.ViewerSettingsProvider
+import app.katari.entry.viewer.settings.tools.ViewerToolLayout
 import tachiyomi.core.common.preference.Preference
 
 interface BookDocumentReaderSettings : ViewerSettingsProvider {
@@ -23,6 +25,9 @@ interface BookDocumentReaderSettings : ViewerSettingsProvider {
 
     /** The profile's rules hiding or replacing text in book chapters, applied as each chapter opens. */
     val textRules: Preference<List<BookTextRule>>
+
+    /** Where the reader shows each of its tools, for every book and reading mode. */
+    val toolLayout: Preference<ViewerToolLayout<BookReaderTool>>
     val textSizeSetting: ViewerSettingDefinition<Int>
     val lineSpacingSetting: ViewerSettingDefinition<BookDocumentLineSpacing>
     val paragraphSpacingSetting: ViewerSettingDefinition<BookDocumentParagraphSpacing>

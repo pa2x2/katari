@@ -19,18 +19,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
-import app.katari.entry.interactions.reader.settings.ReaderOrientation
-import app.katari.entry.interactions.reader.settings.ReadingMode
-import app.katari.entry.interactions.source.EntryChildWebViewAction
-import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeBottomBar
+import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeTopBar
 import app.katari.entry.viewer.chrome.ui.bars.readerBarsFadeSpec
 import app.katari.entry.viewer.chrome.ui.bars.readerBarsSlideSpec
 import app.katari.entry.viewer.chrome.ui.position.ReaderReturnPositionBar
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
+import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.presentation.kit.navigation.viewerSidesPadding
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.reader.components.ChapterNavigator
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 
@@ -42,12 +41,8 @@ internal fun ReaderAppBars(
     chapterTitle: String?,
     navigateUp: () -> Unit,
     onClickTopAppBar: () -> Unit,
-    bookmarked: Boolean,
-    onToggleBookmarked: () -> Unit,
-    childWebView: EntryChildWebViewResolution.Available?,
-    onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
-    webViewActions: List<EntryChildWebViewAction>,
-    onShiftPages: (() -> Unit)?,
+    tools: ViewerToolsState<MangaReaderTool>,
+    toolItems: List<ViewerToolItem<MangaReaderTool>>,
 
     chapterNavigatorType: ChapterNavigatorType,
     verticalNavigatorHeight: Float,
@@ -62,43 +57,24 @@ internal fun ReaderAppBars(
     returnPositionAvailable: Boolean,
     onReturnToPreviousPosition: () -> Unit,
     onDismissReturnPosition: () -> Unit,
-
-    readingMode: ReadingMode,
-    onClickReadingMode: () -> Unit,
-    orientation: ReaderOrientation,
-    onClickOrientation: () -> Unit,
-    cropEnabled: Boolean,
-    onClickCropBorder: () -> Unit,
-    showAutoScrollToggle: Boolean,
-    autoScrollActive: Boolean,
-    onClickAutoScroll: () -> Unit,
-    onClickChapterNavigation: () -> Unit,
-    textTranslationActive: Boolean,
-    onClickTextTranslation: (() -> Unit)?,
-    upscalingActive: Boolean,
-    upscalingPage: Boolean,
-    onClickUpscaling: () -> Unit,
-    onClickSettings: () -> Unit,
     menuBounds: ReaderMenuBounds,
 ) {
     ReaderChrome(
         visible = visible,
+        tools = tools,
+        toolItems = toolItems,
         topBar = {
-            ReaderTopBar(
+            ReaderChromeTopBar(
+                title = mangaTitle,
+                navigateUp = navigateUp,
+                tools = tools,
+                toolItems = toolItems,
                 modifier = with(menuBounds) {
                     Modifier
                         .measuresTopMenu()
-                        .clickable(onClick = onClickTopAppBar)
+                        .clickable(enabled = !tools.arranging, onClick = onClickTopAppBar)
                 },
-                mangaTitle = mangaTitle,
-                chapterTitle = chapterTitle,
-                navigateUp = navigateUp,
-                bookmarked = bookmarked,
-                onToggleBookmarked = onToggleBookmarked,
-                childWebView = childWebView,
-                onChildWebViewAction = onChildWebViewAction,
-                webViewActions = webViewActions,
-                onShiftPages = onShiftPages,
+                subtitle = chapterTitle,
             )
         },
         middleContent = {
@@ -143,6 +119,8 @@ internal fun ReaderAppBars(
         },
         bottomBar = {
             ReaderChromeBottomBar(
+                tools = tools,
+                toolItems = toolItems,
                 modifier = with(menuBounds) { Modifier.measuresBottomMenu() },
                 attached = {
                     if (returnPositionAvailable) {
@@ -170,27 +148,7 @@ internal fun ReaderAppBars(
                 } else {
                     null
                 },
-            ) {
-                ReaderBottomBarActions(
-                    readingMode = readingMode,
-                    onClickReadingMode = onClickReadingMode,
-                    orientation = orientation,
-                    onClickOrientation = onClickOrientation,
-                    showOrientation = currentWindowLayout().honoursOrientationRequests,
-                    cropEnabled = cropEnabled,
-                    onClickCropBorder = onClickCropBorder,
-                    showAutoScrollToggle = showAutoScrollToggle,
-                    autoScrollActive = autoScrollActive,
-                    onClickAutoScroll = onClickAutoScroll,
-                    onClickChapterNavigation = onClickChapterNavigation,
-                    textTranslationActive = textTranslationActive,
-                    onClickTextTranslation = onClickTextTranslation,
-                    upscalingActive = upscalingActive,
-                    upscalingPage = upscalingPage,
-                    onClickUpscaling = onClickUpscaling,
-                    onClickSettings = onClickSettings,
-                )
-            }
+            )
         },
     )
 }

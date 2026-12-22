@@ -42,13 +42,13 @@ import { chapters } from "./chapters.ts";
     padding-left: 0;
   }
 
-  a + a {
-    border-left: 2px solid var(--line);
-  }
-
+  /* The Japanese word moves to a line of its own rather than break in the middle, and lines up with the name there. */
   strong {
-    display: block;
-    color: var(--text-strong);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+    color: var(--accent);
     font-family: var(--display);
     font-size: 1.25rem;
     font-weight: 800;
@@ -61,11 +61,11 @@ import { chapters } from "./chapters.ts";
   }
 
   .word {
-    margin-left: 0.5rem;
     color: var(--text-muted);
     font-family: var(--display);
     font-size: 0.95rem;
     font-weight: 500;
+    white-space: nowrap;
   }
 
   .intro {
@@ -76,15 +76,28 @@ import { chapters } from "./chapters.ts";
     line-height: 1.45;
   }
 
-  @media (max-width: 60rem) {
+  @media (width > 60rem) {
+    a + a {
+      border-left: 2px solid var(--line);
+    }
+  }
+
+  @media (width <= 60rem) {
     .tiles {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       margin-top: 3rem;
     }
 
-    a:nth-child(3) {
+    a {
+      padding-bottom: 1rem;
+    }
+
+    a:nth-child(odd) {
       padding-left: 0;
-      border-left: 0;
+    }
+
+    a:nth-child(even) {
+      border-left: 2px solid var(--line);
     }
 
     a:nth-child(n + 3) {

@@ -1,11 +1,17 @@
 package app.katari.presentation.kit.surface
 
-import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.katari.presentation.kit.theme.KatariTheme
 
-/** Fills a row or item while it is [selected], such as an entry picked for a bulk action. */
+/**
+ * Fills a row while it is [selected], such as an entry picked for a bulk action. What the row holds learns it sits on
+ * the selection's fill, as in a selected [Surface], so a ring around a cover tucked into a still keeps to that fill.
+ */
 @Composable
-fun Modifier.selectionFill(selected: Boolean): Modifier =
-    if (selected) background(KatariTheme.colors.selected) else this
+internal fun SelectionFill(selected: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Surface(
+        modifier = modifier,
+        container = if (selected) SurfaceContainer.Selected else SurfaceContainer.None,
+        content = content,
+    )
+}

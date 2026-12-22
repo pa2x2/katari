@@ -30,7 +30,7 @@ internal fun createComicInfo(
         translator = chapter.scanlator?.let { ComicInfo.Translator(it) },
         genre = entry.genre?.let { ComicInfo.Genre(it.joinToString()) },
         publishingStatus = ComicInfo.PublishingStatusTachiyomi(
-            ComicInfoPublishingStatus.toComicInfoValue(entry.status.value.toLong()),
+            ComicInfoPublishingStatus.toComicInfoValue(entry.status.value),
         ),
         categories = categories?.let { ComicInfo.CategoriesTachiyomi(it.joinToString()) },
         source = ComicInfo.SourceMihon(sourceName),

@@ -374,6 +374,7 @@ class UpdatesViewModel(
                             visibleEntryId != update.entryId && it != visibleEntryTitle
                         },
                         visibleCoverData = entry?.asEntryCover() ?: updateWithRelations.coverData,
+                        chapterPreviewUrl = updateWithRelations.chapterPreviewUrl.takeIf { row.showsChapterPreviews },
                         downloadAvailable = entryDownloadActionFeature.individualAvailability(
                             downloadActionRequest(update.entryType, update.sourceId),
                         ) == EntryDownloadActionAvailability.Available,
@@ -392,6 +393,7 @@ class UpdatesViewModel(
             visibleEntryTitle = visibleEntryTitle,
             memberTitle = memberTitle,
             visibleCoverData = visibleCoverData,
+            chapterPreviewUrl = chapterPreviewUrl,
             downloadStateProvider = { downloadStatus.state },
             downloadProgressProvider = { downloadProgress[chapterId] ?: 0 },
             downloadAvailable = downloadAvailable,
@@ -407,6 +409,7 @@ class UpdatesViewModel(
         val visibleEntryTitle: String,
         val memberTitle: String?,
         val visibleCoverData: EntryCover,
+        val chapterPreviewUrl: String?,
         val downloadAvailable: Boolean,
     )
 
@@ -784,6 +787,8 @@ data class UpdatesItem(
     /** The merged member's own title; null unless it differs from [visibleEntryTitle]. */
     val memberTitle: String?,
     val visibleCoverData: EntryCover,
+    /** The chapter's still; null when its source gave none or the series shown hides chapter previews. */
+    val chapterPreviewUrl: String?,
     val downloadStateProvider: () -> EntryDownloadState,
     val downloadProgressProvider: () -> Int,
     val downloadAvailable: Boolean = true,

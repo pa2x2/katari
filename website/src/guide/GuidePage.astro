@@ -34,7 +34,7 @@ const sections = Astro.locals.guideSections;
     <aside class="sections">
       <PageSections sections={sections} />
     </aside>
-    <main data-pagefind-body data-pagefind-filter={`section:${manual.name}`}>
+    <main id="content" data-pagefind-body data-pagefind-filter={`section:${manual.name}`}>
       <header class="title">
         <p class="kicker" data-pagefind-ignore>{group.title}</p>
         <h1>{entry.title}{entry.platform && <PlatformLabel platform={entry.platform} />}</h1>
@@ -89,7 +89,7 @@ const sections = Astro.locals.guideSections;
      taken out of its width. Narrower windows fold the sections, then the pages too, into buttons above the article. */
   .guide {
     display: grid;
-    grid-template-columns: 14rem minmax(0, 60rem) 14rem;
+    grid-template-columns: 14rem minmax(0, 52rem) 14rem;
     grid-template-areas: "pages main sections";
     justify-content: center;
     column-gap: 3rem;
@@ -263,21 +263,20 @@ const sections = Astro.locals.guideSections;
     display: block;
     height: 100%;
     padding: 0.8rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 0;
-    color: var(--text-muted);
+    background: var(--tint);
+    color: var(--text);
     font-size: 0.9rem;
     text-decoration: none;
   }
 
   .related a:hover {
-    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 22%, var(--bg));
   }
 
   .related strong {
     display: block;
     margin-bottom: 0.2rem;
-    color: var(--text-strong);
+    color: var(--accent);
     font-family: var(--display);
     font-weight: 800;
     font-size: 1.15rem;

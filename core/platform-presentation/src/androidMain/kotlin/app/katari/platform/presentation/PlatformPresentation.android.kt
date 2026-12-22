@@ -65,6 +65,7 @@ actual val platformPresentation = PlatformPresentation(
     longPressActionsForSourceLabel = PlatformStrings.browse_feed_long_press_actions_for_source,
     triStateChipHint = PlatformStrings.filter_tristate_chip_hint,
     navigationEditorInstructions = PlatformStrings.home_navigation_editor_instructions,
+    viewerToolsArrangingInstructions = PlatformStrings.viewer_tools_arranging_instructions,
     navigationDestinationMoveHint = PlatformStrings.home_navigation_destination_move_hint,
     autoScrollSummary = PlatformStrings.pref_auto_scroll_summary,
     installPermissionWarning = PlatformStrings.ext_permission_install_apps_warning,

@@ -22,6 +22,7 @@ import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.chapterwork.chapterWorkMarks
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.EntryChapterDownloadIndicator
+import eu.kanade.presentation.entry.components.chapterPreview
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.entry.partialProgressLabel
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
@@ -158,6 +159,7 @@ internal fun UnifiedUpdatesUiItem(
             onOpen = { onClickUpdate(item) }.takeIf { isOpenApplicable(item) },
         ),
         onClickCover = { onClickCover(item) }.takeIf { !selectionMode },
+        preview = chapterPreview(sourceId = update.sourceId, url = item.chapterPreviewUrl),
         subtitle = { tone ->
             if (!nested) update.entryType.InlineEntryTypeIndicator()
             ChapterMarks(

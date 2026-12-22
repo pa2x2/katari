@@ -8,7 +8,7 @@ export interface ExtensionFamily {
   id: string;
   name: string;
   library: string;
-  /** `major.minor`, or `major` for libraries numbered that way. */
+  /** `major.minor`, or `major` for libraries numbered that way, with consecutive ones as a range (`5.0–5.2`). */
   versions: string[];
 }
 
@@ -20,8 +20,13 @@ export function extensionFamily(id: string): ExtensionFamily {
   return family;
 }
 
-/** Such as `14, 16 or 17`. */
+/** Such as `14 or 16–17`. */
 export function versionList(family: ExtensionFamily): string {
   const { versions } = family;
   return versions.length > 1 ? `${versions.slice(0, -1).join(", ")} or ${versions.at(-1)}` : versions[0]!;
+}
+
+/** One version, even when the family's last entry is a range. */
+export function newestVersion(family: ExtensionFamily): string {
+  return family.versions.at(-1)!.split("–").at(-1)!;
 }

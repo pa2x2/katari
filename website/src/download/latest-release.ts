@@ -15,7 +15,8 @@ export interface AbiApks {
 }
 
 export interface Release {
-  tag: string;
+  /** Such as `3.14.1`, without the tag's `v`. */
+  version: string;
   publishedAt: Date;
   /** The release's page on GitHub, with its notes. */
   page: string;
@@ -60,7 +61,7 @@ async function fetchLatestRelease(): Promise<Release> {
   const foss = apk(`katari-${tag}-foss.apk`);
   if (!standard || !foss) throw new Error(`${tag} has no universal APKs`);
   return {
-    tag,
+    version: tag.replace(/^v/, ""),
     publishedAt: new Date(latest.published_at),
     page: latest.html_url,
     standard,

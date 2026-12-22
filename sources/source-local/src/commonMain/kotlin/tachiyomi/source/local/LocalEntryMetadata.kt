@@ -13,7 +13,7 @@ internal data class LocalEntryMetadata(
     var thumbnailUrl: String? = null,
     var artist: String? = null,
     var author: String? = null,
-    var status: Int = UNKNOWN,
+    var status: Int = SEntry.UNKNOWN,
     var description: String? = null,
     var genre: List<String>? = null,
     var updateStrategy: EntryUpdateStrategy = EntryUpdateStrategy.ALWAYS_UPDATE,
@@ -33,16 +33,6 @@ internal data class LocalEntryMetadata(
         it.initialized = initialized
         it.memo = memo
         it.type = EntryType.MANGA
-    }
-
-    companion object {
-        const val UNKNOWN = 0
-        const val ONGOING = 1
-        const val COMPLETED = 2
-        const val LICENSED = 3
-        const val PUBLISHING_FINISHED = 4
-        const val CANCELLED = 5
-        const val ON_HIATUS = 6
     }
 }
 

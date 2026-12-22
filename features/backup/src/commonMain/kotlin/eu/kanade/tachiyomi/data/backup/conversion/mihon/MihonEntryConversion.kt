@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.data.backup.conversion.validMemo
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
 import eu.kanade.tachiyomi.data.backup.models.BackupEntry
 import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.source.entry.SEntry
 
 internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     source = source,
@@ -15,7 +16,7 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     author = author,
     description = description,
     genre = genre,
-    status = status,
+    status = status.toEntryStatus(),
     thumbnailUrl = thumbnailUrl,
     dateAdded = dateAdded,
     chapters = chapters.map { it.toBackupChapter() },
@@ -34,6 +35,16 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     type = EntryType.MANGA,
 )
 
+// Mihon numbers Dropped 7 and Upcoming 8 since tachiyomix 1.7; Katari's Upcoming is 7, as in Aniyomi
+private fun Int.toEntryStatus(): Int = when (this) {
+    MIHON_DROPPED -> SEntry.DROPPED
+    MIHON_UPCOMING -> SEntry.UPCOMING
+    else -> this
+}
+
+private const val MIHON_DROPPED = 7
+private const val MIHON_UPCOMING = 8
+
 internal val MihonManga.customInfo: CustomInfo
     get() = CustomInfo.over(
         title = customTitle,
@@ -42,14 +53,14 @@ internal val MihonManga.customInfo: CustomInfo
         description = customDescription,
         genre = customGenre,
         // TachiyomiJ2K and Yōkai write -1 for no custom status and read 0 as none too (CustomMangaManager, BackupManga)
-        status = customStatus?.takeUnless { it == 0 || it == -1 },
+        status = customStatus?.takeUnless { it == 0 || it == -1 }?.toEntryStatus(),
         cover = customThumbnailUrl,
         ownTitle = title,
         ownArtist = artist,
         ownAuthor = author,
         ownDescription = description,
         ownGenre = genre,
-        ownStatus = status,
+        ownStatus = status.toEntryStatus(),
         ownCover = thumbnailUrl,
     )
 

@@ -110,6 +110,9 @@ interface SEntry {
         /** Entry is announced, with nothing released yet. */
         const val UPCOMING = 7
 
+        /** The source stopped releasing the entry, while its publication goes on elsewhere. */
+        const val DROPPED = 8
+
         /** Creates an empty mutable source entry. */
         fun create(): SEntry = SEntryImpl()
     }

@@ -114,6 +114,7 @@ android-gradle-settings = { module = "com.android.tools.build:gradle-settings", 
 # Released with the Android Gradle plugin, at its version.
 apksig = { module = "com.android.tools.build:apksig", version.ref = "android-gradle" }
 asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
+asm-analysis = { module = "org.ow2.asm:asm-analysis", version.ref = "asm" }
 asm-commons = { module = "org.ow2.asm:asm-commons", version.ref = "asm" }
 dex2jar-translator = { module = "de.femtopedia.dex2jar:dex-translator", version.ref = "dex2jar" }
 androidsvg = { module = "com.caverock:androidsvg", version.ref = "androidsvg" }

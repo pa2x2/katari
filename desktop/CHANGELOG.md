@@ -78,8 +78,8 @@
 - **Image enhancement:** *Enhance* in a chapter's download menu upscales downloaded chapters in the background.
 - **Image enhancement:** *Auto-enhance* upscales new chapters as they arrive and the chapters ahead of the one you read.
 - **Comic reader:** Pages upscale as they open, the page on screen first, with a sparkle by its number while it works.
-- **Comic reader:** On Android 13 and later, *Scaling filter* offers *FSR 1* for sharper enlarged pages.
-- **Comic reader:** On Android 13 and later, *Sharpening* sharpens pages from 10% to 100%, in long strip and paged modes alike.
+- **Comic reader:** *Scaling filter* offers *FSR 1* for sharper enlarged pages.
+- **Comic reader:** *Sharpening* sharpens pages from 10% to 100%, in long strip and paged modes alike.
 - **Video enhancement:** *Anime4K* upscales anime as it plays in mpv, with a *Mode* and *Strength* to pick in the player's *Picture* tab.
 - **Video enhancement:** *Add a model* adds your own mpv .glsl shader to the upscalers.
 - **Entry page:** *Updates* has *Download new chapters* and *Translate new chapters*, each set to *Library*, *Always* or *Never* for the series.

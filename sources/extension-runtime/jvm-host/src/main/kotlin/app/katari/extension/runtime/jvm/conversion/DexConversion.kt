@@ -14,6 +14,7 @@ import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.commons.ClassRemapper
+import org.objectweb.asm.tree.ClassNode
 import tachiyomi.core.common.util.system.logcat
 import java.io.File
 import java.nio.file.Files
@@ -24,9 +25,9 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Turns an apk into a jar the JVM runs: its dex code converted by dex2jar, as Suwayomi converts it, with the fixes the
- * JVM needs ([RemovedConstructorFix] on the dex code, [InterfaceCallFix] and [AndroidDateFormatRedirect] on the
- * classes), and the apk's other files beside the classes, since on Android an apk's class loader finds its Java
- * resources in the apk itself.
+ * JVM needs ([RemovedConstructorFix] on the dex code, [InterfaceCallFix], [AndroidDateFormatRedirect] and
+ * [MissingClassFix] on the classes), and the apk's other files beside the classes, since on Android an apk's class
+ * loader finds its Java resources in the apk itself.
  *
  * The stack map frames the JVM's verifier checks are computed here, against the [ClassHierarchy] the classes run in,
  * rather than by dex2jar: where code paths meet, dex2jar's frames type a value one class too far up when the second of
@@ -84,17 +85,19 @@ internal object DexConversion {
                     apkClasses = readers.map { (_, reader) -> reader },
                     remapper = AndroidDateFormatRedirect.remapper,
                 )
+                val missingClassFix = MissingClassFix(hierarchy)
                 readers.forEach { (name, reader) ->
-                    val writer = FrameComputingWriter(hierarchy)
-                    // ASM's errors, such as code it can't compute frames for, are the conversion's, as when dex2jar
-                    // computed the frames
+                    // ASM's errors, such as code it can't analyze or compute frames for, are the conversion's, as when
+                    // dex2jar computed the frames
                     val bytes = try {
+                        val node = ClassNode(Opcodes.ASM9)
                         reader.accept(
-                            InterfaceCallFix(ClassRemapper(writer, AndroidDateFormatRedirect.remapper), hierarchy),
+                            InterfaceCallFix(ClassRemapper(node, AndroidDateFormatRedirect.remapper), hierarchy),
                             0,
                         )
-                        writer.toByteArray()
-                    } catch (e: RuntimeException) {
+                        missingClassFix.apply(node)
+                        FrameComputingWriter(hierarchy).also(node::accept).toByteArray()
+                    } catch (e: Exception) {
                         throw DexConversionException(e)
                     }
                     jar.putNextEntry(ZipEntry(name))
@@ -179,7 +182,7 @@ internal object DexConversion {
     }
 
     /** Bumped whenever a fix changes what a conversion writes. */
-    private const val FIXES_REVISION = 4
+    private const val FIXES_REVISION = 5
 
     private const val CLASS_SUFFIX = ".class"
     private val DEX_FILE = Regex("classes\\d*\\.dex")

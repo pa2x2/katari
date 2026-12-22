@@ -11,6 +11,17 @@ interface SChapter : Serializable {
 
     var name: String
 
+    /**
+     * Thumbnail image of the chapter, `null` if the source has none for it.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays `null`.
+     *
+     * @since tachiyomix 1.7
+     */
+    var thumbnail: Thumbnail?
+        get() = null
+        set(_) {}
+
     var chapter_number: Float
 
     var scanlator: String?
@@ -37,7 +48,20 @@ interface SChapter : Serializable {
         chapter_number = other.chapter_number
         scanlator = other.scanlator
         memo = other.memo
+        thumbnail = other.thumbnail
     }
+
+    /**
+     * Thumbnail image of a chapter.
+     *
+     * @property url Absolute URL of the image.
+     * @property aspectRatio Width divided by height of the image.
+     * @since tachiyomix 1.7
+     */
+    class Thumbnail(
+        val url: String,
+        val aspectRatio: Double = 1.0,
+    )
 
     companion object {
         fun create(): SChapter {
