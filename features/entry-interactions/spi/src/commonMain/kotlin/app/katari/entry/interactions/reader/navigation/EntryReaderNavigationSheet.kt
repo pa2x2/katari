@@ -28,7 +28,10 @@ data class EntryReaderNavigationRow<T>(
     val read: Boolean? = null,
     val bookmark: Boolean = false,
     val progressLabel: EntryChildProgressLabel? = null,
+    /** Set while the listed chapters are in several languages. */
+    val language: String? = null,
     val depth: Int = 0,
+    val hasMusic: Boolean = false,
 )
 
 /** Shared table-of-contents surface for built-in readers. */
@@ -69,8 +72,10 @@ fun <T> EntryReaderNavigationSheet(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         progress = row.progressLabel?.resolve(currentPlatformContext()),
+                        language = row.language,
                         selected = selected,
                         depth = row.depth,
+                        hasMusic = row.hasMusic,
                         trailing = if (selected) {
                             {
                                 Icon(

@@ -3,6 +3,7 @@ package app.katari.entry.interactions.book.download
 import app.katari.entry.interactions.book.download.model.BookDownload
 import app.katari.entry.interactions.book.runtime.requireBook
 import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcessor
+import app.katari.entry.interactions.download.EntryChapterMove
 import app.katari.entry.interactions.download.EntryDownloadOwnerResolver
 import app.katari.entry.interactions.download.EntryDownloadProcessor
 import app.katari.entry.interactions.download.EntryDownloadQueueGroup
@@ -25,6 +26,7 @@ import tachiyomi.domain.source.service.SourceManager
 internal class BookDownloadProcessor(
     private val manager: BookDownloadManager,
     private val cache: BookDownloadCache,
+    private val mover: BookDownloadMover,
     private val sourceManager: SourceManager,
     private val entryRepository: EntryRepository,
     private val getEntryWithChapters: GetEntryWithChapters,
@@ -139,9 +141,10 @@ internal class BookDownloadProcessor(
             .mapTo(HashSet(), EntryChapter::id)
     }
 
-    // A package is found by the chapter URL its verified manifest names, so moving it to a new URL means rewriting the
-    // manifest and its index entry, which book downloads can't do yet
-    override suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter) = Unit
+    override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) {
+        from.requireBook()
+        mover.move(from, to, moves)
+    }
 
     override fun getTotalDownloadCount(): Int = cache.getTotalDownloadCount()
 

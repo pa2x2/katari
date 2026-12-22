@@ -11,5 +11,6 @@ internal fun EntryMigrationOption.getLabel(): StringResource {
         EntryMigrationOption.CUSTOM_COVER -> MR.strings.custom_cover
         EntryMigrationOption.NOTES -> MR.strings.action_notes
         EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS -> MR.strings.delete_downloaded
+        EntryMigrationOption.SAME_SERIES -> error("An extension decides this, so it is never offered as a choice")
     }
 }

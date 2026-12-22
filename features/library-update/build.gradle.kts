@@ -25,6 +25,7 @@ kotlin {
 
                 implementation(projects.core.common)
                 implementation(projects.core.platform)
+                implementation(projects.core.metro)
                 // Profiles and the active profile, which every update runs for.
                 implementation(projects.core.data)
                 implementation(projects.core.i18n)

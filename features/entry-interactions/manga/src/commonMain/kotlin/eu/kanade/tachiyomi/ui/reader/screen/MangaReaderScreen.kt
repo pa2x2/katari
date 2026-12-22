@@ -31,7 +31,9 @@ import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.interactions.source.rememberEntrySignIn
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
@@ -55,6 +57,7 @@ import eu.kanade.presentation.reader.appbars.ReaderMenuBounds
 import eu.kanade.presentation.reader.appbars.mangaReaderToolItems
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.MangaReaderSettingsPanel
+import eu.kanade.tachiyomi.data.database.models.numberLabel
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupErrorScreen
@@ -87,6 +90,13 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         onSignedIn = controller::retryAfterSignIn,
     )
     SideEffect { controller.signIn = signIn }
+    val openLockedChapter = rememberChildUnlocking(
+        unlocking = viewModel.childUnlocking,
+        openWebView = { page: EntryChildWebViewResolution.Available ->
+            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, page)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+    )
+    SideEffect { controller.openLockedChapter = openLockedChapter }
     val menuBounds = remember { ReaderMenuBounds() }
     // Before the notices are collected, so it holds the screen's messages by the time the first one comes
     ReaderMessages(state.menuVisible, menuBounds)
@@ -289,6 +299,7 @@ private fun AppBars(
     val showAutoScrollToggle = autoScrollFeatureEnabled.effectiveValue && viewer?.supportsAutoScroll() == true
 
     val textState by viewModel.textSession.state.collectAsState()
+    val music by viewModel.chapterMusic.state.collectAsState()
     val upscalingPreset by settings.pictureEnhancement.preset.state.collectAsState()
     val upscalingPage by viewModel.pageEnhancement.enhancingPage.collectAsState()
     val verticalNavigatorModes by settings.verticalNavigator.state.collectAsState()
@@ -313,6 +324,9 @@ private fun AppBars(
         autoScrollAvailable = showAutoScrollToggle,
         autoScrollActive = controller.isAutoScrollRunning,
         onClickAutoScroll = controller::toggleAutoScroll,
+        musicOffered = music.offered,
+        musicOn = music.on,
+        onClickMusic = viewModel.chapterMusic::toggle,
         onClickChapterNavigation = viewModel::openChapterNavigationDialog,
         textTranslationActive = textState.active,
         onClickTextTranslation = { controller.textInteraction.setActive(!textState.active) }
@@ -336,7 +350,7 @@ private fun AppBars(
         chapterTitle = viewerSubtitle(
             title = mangaTitle,
             name = chapter?.name?.takeIf { isSeries },
-            number = chapter?.chapter_number?.toDouble() ?: -1.0,
+            number = chapter?.numberLabel,
             numberLabel = MR.strings.display_mode_chapter,
         ),
         navigateUp = host.onNavigateUp,

@@ -8,7 +8,12 @@ package eu.kanade.tachiyomi.source.entry
 interface EntryCatalogueSource : UnifiedSource {
 
     /**
-     * An ISO 639-1 compliant language code (two letters in lower case).
+     * The language of the source's content as a BCP 47 tag, such as `"en"`, `"pt-BR"` or `"zh-Hant"`; `"mul"` for a
+     * source in several languages, or `"und"` for one whose language isn't known or whose content has no text. The
+     * older `"all"` and `"other"` mean the same as these two.
+     *
+     * A source in several languages can also say which one each series and chapter is in; see [SEntry.language] and
+     * [SEntryChapter.language].
      */
     val lang: String
 

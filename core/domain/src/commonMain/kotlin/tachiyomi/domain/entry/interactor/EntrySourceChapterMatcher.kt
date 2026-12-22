@@ -47,21 +47,28 @@ internal class EntrySourceChapterMatcher(
         sourceUrl: String,
         resolvedName: String,
         chapterNumber: Double,
+        language: String?,
         sourceOrder: Long,
     ): EntryChapter? {
         val chapterNumberKey = chapterNumberKey(chapterNumber)
+
+        // A new translation carries the name and number of the ones there already are, and isn't one of them renamed
+        fun matchRenamed(candidates: List<EntryChapter>?) = match(
+            candidates?.filter { language == null || it.language == null || it.language == language },
+            sourceOrder,
+        )
         return match(chaptersByUrl[sourceUrl], sourceOrder)
             ?: chapterNumberKey?.let { number ->
-                match(chaptersByNameAndNumber[NameAndNumber(resolvedName, number)], sourceOrder)
+                matchRenamed(chaptersByNameAndNumber[NameAndNumber(resolvedName, number)])
             }
-            ?: match(chaptersByName[resolvedName], sourceOrder)
+            ?: matchRenamed(chaptersByName[resolvedName])
             ?: if (chapterNumber >= 0.0 && chapterNumberKey != null) {
-                match(staleChaptersByNumber[chapterNumberKey], sourceOrder)
+                matchRenamed(staleChaptersByNumber[chapterNumberKey])
             } else {
                 null
             }
             ?: if (chapterNumber < 0.0 && resolvedName == sourceUrl) {
-                match(chaptersBySourceOrder[sourceOrder], sourceOrder)
+                matchRenamed(chaptersBySourceOrder[sourceOrder])
             } else {
                 null
             }

@@ -9,6 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -16,8 +22,11 @@ import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowLeft
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.field.SearchField
+import app.katari.presentation.kit.layout.CollapsingHeaderPages
+import app.katari.presentation.kit.layout.CollapsingHeaderState
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.FramedScrollColumn
@@ -29,6 +38,7 @@ import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.ScrollbarFrame
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.plus
+import app.katari.presentation.kit.layout.rememberCollapsingHeaderState
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.RowGroup
@@ -36,12 +46,16 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.FloatingToolbar
 import app.katari.presentation.kit.navigation.FloatingToolbarBox
 import app.katari.presentation.kit.navigation.Scaffold
+import app.katari.presentation.kit.navigation.Tab
+import app.katari.presentation.kit.navigation.TabRow
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.tools.uikitgallery.story.window
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import tachiyomi.domain.library.model.CoverSize
 
 internal val LayoutStories = listOf(
@@ -147,7 +161,57 @@ internal val LayoutStories = listOf(
             }
         }
     },
+    window("collapsing-header-pages", "Tabs under a header that scrolls away", "CollapsingHeaderPages") {
+        CoverOverTabs(rememberCollapsingHeaderState())
+    },
+    window("collapsing-header-pages-scrolled", "The same, scrolled down", "CollapsingHeaderPages") {
+        val header = rememberCollapsingHeaderState()
+        LaunchedEffect(header) {
+            // The header's height, which it scrolls by, is known once it has been laid out
+            val _ = snapshotFlow { header.remainingPx }.first { it > 0f }
+            header.collapse()
+        }
+        CoverOverTabs(header)
+    },
 )
+
+@Composable
+private fun CoverOverTabs(header: CollapsingHeaderState) {
+    val pager = rememberPagerState { TABS.size }
+    val lists = TABS.map { rememberLazyListState() }
+    val scope = rememberCoroutineScope()
+    Scaffold(topBar = { AppBar("Frieren", navigateUp = {}) }) { padding ->
+        CollapsingHeaderPages(
+            state = header,
+            pagerState = pager,
+            pageScroll = lists::get,
+            topPadding = padding.calculateTopPadding(),
+            header = {
+                Column(
+                    Modifier.padding(top = padding.calculateTopPadding()).padding(KatariTheme.spacing.contentInset),
+                    Arrangement.spacedBy(KatariTheme.spacing.s),
+                ) {
+                    SampleCover(1, Modifier.width(LibraryMetrics.rowStill.width))
+                    Text("Frieren: Beyond Journey's End", role = TextRole.DetailTitle)
+                    Text("Kanehito Yamada, Tsukasa Abe", role = TextRole.Body)
+                }
+            },
+            tabs = {
+                TabRow {
+                    TABS.forEachIndexed { index, title ->
+                        Tab(title, pager.currentPage == index, { scope.launch { pager.animateScrollToPage(index) } })
+                    }
+                }
+            },
+        ) { page ->
+            RowList(state = lists[page]) {
+                item { RowGroup { repeat(COVERS) { row { CheckRow("${TABS[page]}, row ${it + 1}", false, {}) } } } }
+            }
+        }
+    }
+}
+
+private val TABS = listOf("Chapters", "About")
 
 private val TITLES = listOf("Frieren", "Vinland Saga", "Dungeon Meshi", "Pluto", "Mushishi")
 private const val COVERS = 60

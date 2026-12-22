@@ -16,7 +16,7 @@ internal fun contentWarningOf(level: Int): ContentWarning {
 }
 
 /** The `;`-separated class names of a manifest entry, a leading `.` meaning one in [packageName]. */
-internal fun sourceClassNames(packageName: String, declared: String?): List<String> {
+internal fun classNames(packageName: String, declared: String?): List<String> {
     if (declared.isNullOrBlank()) return emptyList()
     return declared.split(";").map {
         val sourceClass = it.trim()

@@ -125,10 +125,10 @@ class EntryReplacementTest {
                 a.sql(
                     "INSERT INTO entries(_id, source, url, title, favorite, type) VALUES (2, -3, '/new', 'Show', 1, 'anime')",
                     """
-                    INSERT INTO chapters(_id, entry_id, url, name, chapter_number, read, scanlator, date_upload, memo)
+                    INSERT INTO chapters(_id, entry_id, url, name, chapter_number, read, scanlators, date_upload, memo)
                     VALUES
-                        (20, 2, '/new/1', 'Episode 1', 1, 1, NULL, 0, CAST('{}' AS BLOB)),
-                        (21, 2, '/new/2', 'Episode 2', 2, 0, 'Fansub', 3000, CAST('{"hash":"9f3c"}' AS BLOB))
+                        (20, 2, '/new/1', 'Episode 1', 1, 1, '[]', 0, CAST('{}' AS BLOB)),
+                        (21, 2, '/new/2', 'Episode 2', 2, 0, '["Fansub"]', 3000, CAST('{"hash":"9f3c"}' AS BLOB))
                     """,
                     "UPDATE entries SET favorite = 0 WHERE _id = 1",
                     """
@@ -146,10 +146,10 @@ class EntryReplacementTest {
 
                 b.rows(
                     """
-                    SELECT json_array(C.read, C.scanlator, C.date_upload, CAST(C.memo AS TEXT))
+                    SELECT json_array(C.read, json(C.scanlators), C.date_upload, CAST(C.memo AS TEXT))
                     FROM chapters C WHERE C.url = '/new/2'
                     """,
-                ) shouldBe listOf("""[1,"Fansub",3000,"{\"hash\":\"9f3c\"}"]""")
+                ) shouldBe listOf("""[1,["Fansub"],3000,"{\"hash\":\"9f3c\"}"]""")
             }
         }
     }

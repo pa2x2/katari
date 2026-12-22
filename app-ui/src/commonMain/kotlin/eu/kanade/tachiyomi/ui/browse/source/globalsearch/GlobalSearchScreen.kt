@@ -17,6 +17,8 @@ import eu.kanade.presentation.browse.GlobalSearchScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
+import eu.kanade.tachiyomi.ui.deeplink.isWebAddress
+import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import kotlinx.coroutines.launch
@@ -71,7 +73,13 @@ class GlobalSearchScreen(
                 onChangeSearchQuery = viewModel::updateSearchQuery,
                 coverSize = viewModel.coverSize,
                 typeBadges = viewModel.typeBadges,
-                onSearch = { viewModel.search() },
+                onSearch = { query ->
+                    if (isWebAddress(query)) {
+                        navigator.replace(searchScreen(query))
+                    } else {
+                        viewModel.search()
+                    }
+                },
                 getItem = { viewModel.getItem(it) },
                 onChangeSearchFilter = viewModel::setSourceFilter,
                 onToggleResults = viewModel::toggleFilterResults,

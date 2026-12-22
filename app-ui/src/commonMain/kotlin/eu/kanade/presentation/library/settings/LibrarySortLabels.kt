@@ -15,6 +15,7 @@ internal val LibrarySort.Type.label: StringResource
         LibrarySort.Type.LatestChapter -> MR.strings.action_sort_latest_chapter
         LibrarySort.Type.ChapterFetchDate -> MR.strings.action_sort_chapter_fetch_date
         LibrarySort.Type.DateAdded -> MR.strings.action_sort_date_added
+        LibrarySort.Type.Rating -> MR.strings.rating
         LibrarySort.Type.Random -> MR.strings.action_sort_random
     }
 

@@ -155,6 +155,7 @@ class SourceMigrationDiscoveryRunner(
             val result = discovery.discover(
                 SourceMigrationDiscoveryRequest(
                     sourceTitle = source.title,
+                    alternativeTitles = source.alternativeTitles,
                     entryType = source.type,
                     targetSourceIds = session.targetSourceIds,
                     depth = when (item.searchDepth) {

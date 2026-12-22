@@ -17,6 +17,10 @@ class MangaReaderReadingDefinitions(
     val skipFiltered: ViewerSettingDefinition<Boolean>,
     val skipDuplicate: ViewerSettingDefinition<Boolean>,
     val folderPerManga: ViewerSettingDefinition<Boolean>,
+    /** Whether chapters play the music their source gives their pages. */
+    val chapterMusic: ViewerSettingDefinition<Boolean>,
+    /** The chapter music's level under the media volume, in percent on the players' volume scale. */
+    val musicVolume: ViewerSettingDefinition<Int>,
 ) {
     val all: List<ViewerSettingDefinition<*>> = listOf(
         readingMode,
@@ -30,5 +34,7 @@ class MangaReaderReadingDefinitions(
         skipFiltered,
         skipDuplicate,
         folderPerManga,
+        chapterMusic,
+        musicVolume,
     )
 }

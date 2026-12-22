@@ -1,13 +1,9 @@
 package eu.kanade.presentation.entry.components
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Explore
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Update
 import app.katari.icons.materialsymbols.roundedfilled.Warning
@@ -18,17 +14,14 @@ import app.katari.presentation.kit.sheet.popoverAnchor
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.presentation.entry.activity.EntryActivityButton
 import eu.kanade.presentation.entry.updates.EntryUpdatesLabel
-import tachiyomi.domain.statistics.entry.EntryActivitySummary
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The row of actions under an entry's header; an action is coloured while what it controls is in effect. On a title
  * opened on its own, the library holds the merged entry [mergedEntryTitle] instead, so the library button names it and
- * [onAddToLibraryClicked] opens it. Once the title has [activity], the time spent on it is one more action, which opens
- * the activity sheet. [updatesLabel] is null for a title that never gets anything new.
+ * [onAddToLibraryClicked] opens it. [updatesLabel] is null for a title that never gets anything new.
  */
 @Composable
 fun EntryActionRow(
@@ -39,13 +32,10 @@ fun EntryActionRow(
     onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
     onWebViewLongClicked: (() -> Unit)?,
-    onRelatedEntriesClicked: (() -> Unit)?,
     onDuplicatesClicked: (() -> Unit)?,
     onUpdatesClicked: (() -> Unit)?,
     updatesAnchor: PopoverAnchor = rememberPopoverAnchor(),
     onEditCategory: (() -> Unit)?,
-    activity: EntryActivitySummary?,
-    onActivityClicked: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ActionButtonRow(modifier = modifier.padding(top = KatariTheme.spacing.s)) {
@@ -67,14 +57,6 @@ fun EntryActionRow(
                 tone = if (favorite) ContentTone.Primary else QuietTone,
                 onClick = onAddToLibraryClicked,
                 onLongClick = onEditCategory,
-            )
-        }
-        if (onMergeWithClicked != null) {
-            ActionButton(
-                label = stringResource(MR.strings.action_merge_with),
-                icon = EntryActionIcons.merge,
-                tone = QuietTone,
-                onClick = onMergeWithClicked,
             )
         }
         if (updatesLabel != null) {
@@ -99,15 +81,14 @@ fun EntryActionRow(
                 onLongClick = onWebViewLongClicked,
             )
         }
-        if (onRelatedEntriesClicked != null) {
+        if (onMergeWithClicked != null) {
             ActionButton(
-                label = stringResource(MR.strings.related_entries),
-                icon = MaterialSymbols.Rounded.Explore,
+                label = stringResource(MR.strings.action_merge_with),
+                icon = EntryActionIcons.merge,
                 tone = QuietTone,
-                onClick = onRelatedEntriesClicked,
+                onClick = onMergeWithClicked,
             )
         }
-        if (activity != null) EntryActivityButton(summary = activity, onClick = onActivityClicked)
         if (onDuplicatesClicked != null) {
             ActionButton(
                 label = stringResource(MR.strings.action_duplicates),

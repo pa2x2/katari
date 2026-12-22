@@ -34,6 +34,7 @@ import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
 import app.katari.entry.interactions.runtime.usage.interceptor
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.settings.PictureEnhancementBindings
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntrySourceSettingsResolution
@@ -113,7 +114,7 @@ import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.PlaybackPreferences
 import tachiyomi.domain.entry.model.PlayerEngineOverride
 import tachiyomi.domain.entry.model.PlayerQualityMode
-import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
@@ -129,6 +130,7 @@ import tachiyomi.domain.entry.service.expansionSession
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceInfoNames
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val PRELOAD_MAX_AGE_MS = 30_000L
@@ -148,6 +150,7 @@ internal class VideoPlayerViewModel(
     private val entryProgressRepository: EntryProgressRepository,
     private val mediaSession: AnimeMediaSessionProcessor,
     private val webViewFeature: EntryWebViewFeature,
+    internal val childUnlocking: EntryChildUnlocking,
     private val sourceSettingsFeature: EntrySourceSettingsFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val libraryPreferences: LibraryPreferences,
@@ -408,13 +411,13 @@ internal class VideoPlayerViewModel(
             member?.let { sessionReport.sourceKnown(it.source) }
             val visible = runCatching { entryRepository.getEntryById(entryId) }.getOrNull()
             val single = visible != null && singleTitle.open(visible)
-            loadingSourceName = member?.let { sourceNames.of(it.source) }
+            loadingSourceName = member?.let(sourceNames::of)
             val heading = headingTitles(visible = visible, member = member)
             loadingState = State.Loading(
                 title = heading.title,
                 memberTitle = heading.memberTitle,
                 episodeName = chapter?.name?.takeUnless { single },
-                episodeNumber = chapter?.chapterNumber ?: -1.0,
+                episodeNumber = chapter?.numberLabel,
             )
             if (mutableState.value is State.Loading) mutableState.value = loadingState
             resolvePlayback(initial = true, preservePositionMs = start?.coerceAtLeast(0L))
@@ -1291,7 +1294,7 @@ internal class VideoPlayerViewModel(
         // Episodes of excluded scanlators are left out, as the manga reader leaves their chapters out, except the one
         // playing, which may have been opened directly
         val shownEpisodeIds = getEntryWithChapters
-            .awaitChapters(effectiveEntry, bypassMerge = bypassMerge, applyScanlatorFilter = true)
+            .awaitChapters(effectiveEntry, bypassMerge = bypassMerge, leaveOutHidden = true)
             .mapTo(hashSetOf(), EntryChapter::id)
         val episodes = allEpisodes.filter { it.id in shownEpisodeIds || it.id == playingEpisodeId }
         val memberIds = episodes.map(EntryChapter::entryId).distinct()
@@ -1300,14 +1303,10 @@ internal class VideoPlayerViewModel(
             runCatching { entryRepository.getEntryById(memberId) }.getOrNull() ?: fallbackEntries[memberId]
         }
         val memberTitleById = memberEntries.mapValues { (_, member) -> member?.displayTitle.orEmpty() }
-        val memberSourceIds = memberEntries.mapNotNull { (memberId, member) -> member?.let { memberId to it.source } }
-        val memberSourceNameById = if (memberSourceIds.map { it.second }.distinct().size > 1) {
-            memberSourceIds.associate { (memberId, sourceId) ->
-                memberId to sourceNames.of(sourceId)
-            }
-        } else {
-            emptyMap()
-        }
+        val memberSourceNameById = memberEntries.values.filterNotNull()
+            .takeIf { members -> members.distinctBy(Entry::source).size > 1 }
+            .orEmpty()
+            .associate { it.id to sourceNames.of(it) }
         val playbackStateByEpisodeId = memberIds
             .flatMap { memberId -> entryProgressRepository.getByEntryId(memberId) }
             .mapNotNull { state -> state.chapterId?.let { it to state } }
@@ -1514,10 +1513,17 @@ internal class VideoPlayerViewModel(
             playingEpisodeId = result.chapter.id,
         )
         val effectiveEntry = if (bypassMerge) result.ownerEntry else result.visibleEntry
+        val now = Clock.System.now().toEpochMilliseconds()
         val childWindow = episodeDrawerData.chapters
-            .episodeWindow(effectiveEntry, result.chapter.id, episodeDrawerData.isShown, episodeDrawerData.reading)
+            .episodeWindow(
+                effectiveEntry,
+                result.chapter.id,
+                episodeDrawerData.isShown,
+                episodeDrawerData.reading,
+                now = now,
+            )
             ?: EntryChildWindow(current = result.chapter)
-        val chapterListItems = buildVideoPlayerEpisodeDisplayData(
+        val episodeDisplay = buildVideoPlayerEpisodeDisplayData(
             entry = episodeDrawerData.entry,
             chapters = episodeDrawerData.chapters,
             memberIds = episodeDrawerData.memberIds,
@@ -1530,7 +1536,8 @@ internal class VideoPlayerViewModel(
             allChapters = episodeDrawerData.allChapters,
             childListFeature = childListFeature,
             reading = episodeDrawerData.reading,
-        ).chapterListItems
+            now = now,
+        )
         // A preloaded episode read the title's preferences before the latest framing was saved.
         val pictureFraming = (mutableState.value as? State.Ready)
             ?.takeIf { it.visibleEntryId == result.visibleEntry.id }
@@ -1572,7 +1579,8 @@ internal class VideoPlayerViewModel(
             reading = episodeDrawerData.reading,
             memberTitleById = episodeDrawerData.memberTitleById,
             playbackStateByChapterId = episodeDrawerData.playbackStateByChapterId,
-            chapterListItems = chapterListItems,
+            chapterListItems = episodeDisplay.chapterListItems,
+            playingGroupId = episodeDisplay.playingGroupId,
             sourceAvailable = true,
             childWebView = childWebView,
             entryTitle = heading.title.orEmpty(),
@@ -1767,7 +1775,7 @@ internal class VideoPlayerViewModel(
             val title: String? = null,
             val memberTitle: String? = null,
             val episodeName: String? = null,
-            val episodeNumber: Double = -1.0,
+            val episodeNumber: String? = null,
             val step: LoadingStep? = null,
             val choices: PlaybackDescriptor? = null,
             val failedServerKeys: Set<String> = emptySet(),
@@ -1788,6 +1796,8 @@ internal class VideoPlayerViewModel(
             val memberTitleById: Map<Long, String>,
             val playbackStateByChapterId: Map<Long, EntryProgressState>,
             val chapterListItems: List<VideoPlayerEpisodeListEntry>,
+            /** The group the playing episode is listed in; null when the entry no longer lists it. */
+            val playingGroupId: ChapterGroupId?,
             val sourceAvailable: Boolean,
             val childWebView: EntryChildWebViewResolution.Available?,
             val entryTitle: String,
@@ -1830,9 +1840,6 @@ internal class VideoPlayerViewModel(
             /** Whether there are other episodes to list, which a title that is always one episode never has. */
             val listsEpisodes: Boolean
                 get() = episodeName != null
-
-            val playingGroupId: ChapterGroupId
-                get() = childWindow.current.groupId
         }
 
         /**
@@ -1846,7 +1853,7 @@ internal class VideoPlayerViewModel(
             val memberTitle: String?,
             val episodeName: String?,
             /** Negative while unknown, as an [EntryChapter]'s is. */
-            val episodeNumber: Double,
+            val episodeNumber: String?,
             val webView: EntryChildWebViewResolution.Available?,
             val choices: PlaybackDescriptor? = null,
             val failedServerKeys: Set<String> = emptySet(),

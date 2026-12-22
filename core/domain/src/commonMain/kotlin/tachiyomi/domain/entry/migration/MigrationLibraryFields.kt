@@ -15,18 +15,35 @@ data class MigrationLibraryFields(
 /**
  * What [target] holds after [source] migrated to it: in the library, pinned if either was, with the source's chapter
  * display and filters, the source's date added when it replaces the source ([replace]) or [now] when it is a copy, and
- * the source's notes when [carryNotes].
+ * the source's notes when [carryNotes]. When the source instead [joins] a target already in the library, the target
+ * keeps its chapter display and filters, the earlier date added counts, and the notes of both are kept.
  */
 fun migratedLibraryFields(
     source: MigrationLibraryFields,
     target: MigrationLibraryFields,
     replace: Boolean,
     carryNotes: Boolean,
+    joins: Boolean,
     now: Long,
 ): MigrationLibraryFields = MigrationLibraryFields(
     favorite = true,
     libraryPinned = source.libraryPinned || target.libraryPinned,
-    chapterFlags = source.chapterFlags,
-    dateAdded = if (replace) source.dateAdded else now,
-    notes = if (carryNotes) source.notes else target.notes,
+    chapterFlags = if (joins) target.chapterFlags else source.chapterFlags,
+    dateAdded = when {
+        joins -> listOf(source.dateAdded, target.dateAdded).filter { it > 0L }.minOrNull() ?: 0L
+        replace -> source.dateAdded
+        else -> now
+    },
+    notes = when {
+        !carryNotes -> target.notes
+        joins -> joinedNotes(target.notes, source.notes)
+        else -> source.notes
+    },
 )
+
+/** Notes already joined once are left alone, as carrying a later edit of the old series joins them again. */
+private fun joinedNotes(target: String, source: String): String = when {
+    source.isBlank() || source in target -> target
+    target.isBlank() -> source
+    else -> "$target\n\n$source"
+}

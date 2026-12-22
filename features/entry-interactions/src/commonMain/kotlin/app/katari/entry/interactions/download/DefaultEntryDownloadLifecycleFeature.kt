@@ -7,12 +7,14 @@ import tachiyomi.domain.download.service.DownloadPreferences
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.numberKey
 import tachiyomi.domain.entry.service.sortedForReading
 import tachiyomi.domain.library.service.GlobalLibraryPreferences
 import tachiyomi.domain.library.service.LibraryPreferences
+import kotlin.time.Clock
 
 /** Interprets media-neutral lifecycle events as shared cleanup and download-ahead policy. */
 internal class DefaultEntryDownloadLifecycleFeature(
@@ -67,13 +69,15 @@ internal class DefaultEntryDownloadLifecycleFeature(
         val consumed = event.consumedIds.takeIf { removeAfterReadSlots >= 0 }.orEmpty()
         if (marked.isEmpty() && consumed.isEmpty()) return
         val merged = getEntryWithChapters.awaitMerged(event.visibleEntry)
-        // In a versions merge, the order runs through the title read there
-        val readFrom = merged.chapters.filter {
-            it.id in consumed || it.id in marked
-        }.map(EntryChapter::entryId).distinct()
+        val readThere = merged.chapters.filter { it.id in consumed || it.id in marked }
         val readingOrder = merged.chapters.sortedForReading(
             event.visibleEntry,
-            MergedReading(merged.kind, readingMemberId = readFrom.singleOrNull()),
+            // The order runs through the title read there, where the titles are versions, and the language
+            MergedReading(
+                merged.kind,
+                readingMemberId = readThere.map(EntryChapter::entryId).distinct().singleOrNull(),
+                language = readThere.mapNotNull(EntryChapter::language).distinct().singleOrNull(),
+            ),
         )
         // One made unread here since sync took it in is no longer consumed
         val stillRead = readingOrder.filter(EntryChapter::read)
@@ -93,11 +97,13 @@ internal class DefaultEntryDownloadLifecycleFeature(
         val identity = EntryDownloadIdentity.from(currentOwner.entry, event.child)
         if (identity in downloadAheadTriggered) return
 
+        val now = Clock.System.now().toEpochMilliseconds()
+        // Reading goes past locked chapters, so downloading ahead does too
         val readingOrder = getEntryWithChapters.awaitReadingOnFrom(
             event.visibleEntry,
             event.child,
             event.deduplicateByNumber,
-        )
+        ).filter { it.id == event.child.id || !it.isLockedAt(now) }
         val currentIndex = readingOrder.indexOfFirst { it.id == event.child.id }
         if (currentIndex < 0) return
         val next = readingOrder.getOrNull(currentIndex + 1) ?: return

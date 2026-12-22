@@ -14,6 +14,7 @@ internal class MangaDownloadPage(
     val index: Int,
     val url: String,
     var imageUrl: String?,
+    val musicKey: String? = null,
 ) : ProgressListener {
 
     /** The page's 1-based number, which names its image file. */
@@ -48,5 +49,5 @@ internal class MangaDownloadPage(
         }
     }
 
-    fun toEntryImagePage(): EntryImagePage = EntryImagePage(index, url, imageUrl)
+    fun toEntryImagePage(): EntryImagePage = EntryImagePage(index, url, imageUrl, musicKey)
 }

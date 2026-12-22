@@ -224,7 +224,6 @@
     <string name="manga_info_expand">Více</string>
     <string name="in_library">V knihovně</string>
     <string name="add_to_library">Přidat do knihovny</string>
-    <string name="unknown_author">Neznámý autor</string>
     <string name="no_pinned_sources">Nemáš žádné připnuté zdroje</string>
     <string name="local_source_help_guide">Návod pro lokální zdroj</string>
     <string name="action_global_search_query">Hledat \"%1$s\" globálně</string>

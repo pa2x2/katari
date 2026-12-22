@@ -1,0 +1,27 @@
+-- The languages whose chapters an entry leaves out: those the person hid, and those without a choice that aren't
+-- turned on for sources. An entry with no chapter in a turned-on language and no choices leaves none out, so it never
+-- looks empty. hidden_entry_languages holds the result.
+CREATE VIEW hiddenEntryLanguages AS
+SELECT Used.entry_id AS entryId, ENT.profile_id AS profileId, Used.language AS language
+FROM (SELECT DISTINCT entry_id, language FROM chapters WHERE language IS NOT NULL) AS Used
+JOIN entries AS ENT
+ON ENT._id = Used.entry_id
+LEFT JOIN entry_language_choices AS Choice
+ON Choice.entry_id = Used.entry_id
+AND Choice.language = Used.language
+WHERE CASE
+    WHEN Choice.hidden IS NOT NULL THEN Choice.hidden
+    WHEN EXISTS (
+        SELECT 1 FROM source_languages S
+        WHERE S.profile_id = ENT.profile_id AND S.language = Used.language
+    ) THEN 0
+    WHEN EXISTS (SELECT 1 FROM entry_language_choices Chosen WHERE Chosen.entry_id = Used.entry_id) THEN 1
+    ELSE EXISTS (
+        SELECT 1
+        FROM source_languages S
+        JOIN chapters Shown
+        ON Shown.entry_id = Used.entry_id
+        AND Shown.language = S.language
+        WHERE S.profile_id = ENT.profile_id
+    )
+END;

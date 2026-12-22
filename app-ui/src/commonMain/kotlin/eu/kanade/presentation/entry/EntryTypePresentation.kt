@@ -6,12 +6,12 @@ import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentation
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.lang.toTimestampString
-import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -64,15 +64,19 @@ fun HistoryWithRelations.historySubtitle(timeFormatter: DateTimeFormatter): Stri
             listOfNotNull(name, time, duration).joinToString(" • ")
         }
         is EntryHistorySubtitlePresentation.NumberAndTimestamp -> {
-            if (chapterNumber > -1 && !isSingleTitle) {
-                stringResource(presentation.label, formatChapterNumber(chapterNumber), time.orEmpty())
-            } else {
-                time.orEmpty()
-            }
+            chapterNumberLabel
+                ?.takeUnless { isSingleTitle }
+                ?.let { stringResource(presentation.label, it, time.orEmpty()) }
+                ?: time.orEmpty()
         }
         EntryHistorySubtitlePresentation.NameAndTimestamp -> listOfNotNull(name, time).joinToString(" • ")
     }
-    return listOfNotNull(chapterGroupTitle.takeUnless { isSingleTitle }, subtitle).joinToString(" · ")
+    return listOfNotNull(
+        chapterGroupTitle?.takeUnless {
+            isSingleTitle
+        }?.let { chapterGroupTitle(it) },
+        subtitle,
+    ).joinToString(" · ")
 }
 
 @Composable

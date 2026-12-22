@@ -17,6 +17,8 @@ import app.katari.icons.materialsymbols.automirroredrounded.ViewList
 import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.icons.materialsymbols.rounded.Bookmark
 import app.katari.icons.materialsymbols.rounded.Crop
+import app.katari.icons.materialsymbols.rounded.MusicNote
+import app.katari.icons.materialsymbols.rounded.MusicOff
 import app.katari.icons.materialsymbols.rounded.PlayArrow
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
@@ -51,6 +53,10 @@ internal fun mangaReaderToolItems(
     autoScrollAvailable: Boolean,
     autoScrollActive: Boolean,
     onClickAutoScroll: () -> Unit,
+    /** Whether the chapter on screen has music. */
+    musicOffered: Boolean,
+    musicOn: Boolean,
+    onClickMusic: () -> Unit,
     onClickChapterNavigation: () -> Unit,
     textTranslationActive: Boolean,
     /** Null where the platform has no text features. */
@@ -94,6 +100,17 @@ internal fun mangaReaderToolItems(
             onClick = onClickAutoScroll,
             state = ViewerToolState.Switch(autoScrollActive),
             available = autoScrollAvailable,
+        ),
+    )
+    add(
+        ViewerToolItem(
+            tool = MangaReaderTool.Music,
+            icon = if (musicOn) MaterialSymbols.Rounded.MusicNote else MaterialSymbols.Rounded.MusicOff,
+            name = stringResource(MangaReaderTool.Music.title),
+            onClick = onClickMusic,
+            state = ViewerToolState.Switch(musicOn),
+            tone = if (musicOn) ContentTone.Primary else ContentTone.Inherit,
+            available = musicOffered,
         ),
     )
     add(

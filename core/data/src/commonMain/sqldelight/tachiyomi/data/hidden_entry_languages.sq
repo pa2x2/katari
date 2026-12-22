@@ -1,0 +1,110 @@
+import kotlin.Boolean;
+
+-- What hiddenEntryLanguages says, kept so a list of thousands of chapters looks each one's language up instead of
+-- working the rule out per chapter. Triggers on what the rule reads rewrite an entry's rows; only a change of
+-- source_languages, which touches every entry of a profile, rewrites them itself.
+CREATE TABLE hidden_entry_languages(
+    entry_id INTEGER NOT NULL,
+    language TEXT NOT NULL,
+    PRIMARY KEY(entry_id, language),
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
+);
+
+-- The hidden languages change only as an entry gains or loses a language, so the other chapters of a refresh cost one
+-- index lookup each.
+CREATE TRIGGER chapters_insert_hidden_languages
+AFTER INSERT ON chapters
+WHEN new.language IS NOT NULL
+AND NOT EXISTS (
+    SELECT 1 FROM chapters
+    WHERE entry_id = new.entry_id AND language = new.language AND _id != new._id
+)
+BEGIN
+    DELETE FROM hidden_entry_languages WHERE entry_id = new.entry_id;
+    INSERT INTO hidden_entry_languages(entry_id, language)
+    SELECT entryId, language FROM hiddenEntryLanguages WHERE entryId = new.entry_id;
+END;
+
+CREATE TRIGGER chapters_update_hidden_languages
+AFTER UPDATE OF language ON chapters
+WHEN old.language IS NOT new.language
+AND (
+    (new.language IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM chapters
+        WHERE entry_id = new.entry_id AND language = new.language AND _id != new._id
+    ))
+    OR (old.language IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM chapters
+        WHERE entry_id = new.entry_id AND language = old.language
+    ))
+)
+BEGIN
+    DELETE FROM hidden_entry_languages WHERE entry_id = new.entry_id;
+    INSERT INTO hidden_entry_languages(entry_id, language)
+    SELECT entryId, language FROM hiddenEntryLanguages WHERE entryId = new.entry_id;
+END;
+
+CREATE TRIGGER chapters_delete_hidden_languages
+AFTER DELETE ON chapters
+WHEN old.language IS NOT NULL
+AND NOT EXISTS (
+    SELECT 1 FROM chapters
+    WHERE entry_id = old.entry_id AND language = old.language
+)
+BEGIN
+    DELETE FROM hidden_entry_languages WHERE entry_id = old.entry_id;
+    INSERT INTO hidden_entry_languages(entry_id, language)
+    SELECT entryId, language FROM hiddenEntryLanguages WHERE entryId = old.entry_id;
+END;
+
+CREATE TRIGGER entries_profile_hidden_languages
+AFTER UPDATE OF profile_id ON entries
+WHEN old.profile_id != new.profile_id
+BEGIN
+    DELETE FROM hidden_entry_languages WHERE entry_id = new._id;
+    INSERT INTO hidden_entry_languages(entry_id, language)
+    SELECT entryId, language FROM hiddenEntryLanguages WHERE entryId = new._id;
+END;
+
+-- Those of the entries whose series, every title of it when merged, shows chapters in more than one language.
+getEntryIdsShowingSeveral:
+SELECT ENT._id
+FROM entries ENT
+LEFT JOIN merged_entries ME ON ME.profile_id = ENT.profile_id AND ME.entry_id = ENT._id
+WHERE ENT._id IN :entryIds
+AND (
+    SELECT count(DISTINCT C.language)
+    FROM chapters C
+    WHERE C.language IS NOT NULL
+    AND (
+        C.entry_id = ENT._id
+        OR C.entry_id IN (
+            SELECT M.entry_id FROM merged_entries M
+            WHERE M.profile_id = ENT.profile_id AND M.target_entry_id = ME.target_entry_id
+        )
+    )
+    AND NOT EXISTS (
+        SELECT 1 FROM hidden_entry_languages H
+        WHERE H.entry_id = C.entry_id AND H.language = C.language
+    )
+) > 1;
+
+-- Each language the entries' chapters are in, and whether the entry leaves it out.
+getLanguagesByEntryIds:
+SELECT
+    C.entry_id,
+    C.language,
+    count(*) AS chapterCount,
+    CAST(EXISTS (
+        SELECT 1 FROM hidden_entry_languages H
+        WHERE H.entry_id = C.entry_id AND H.language = C.language
+    ) AS INTEGER) AS hidden,
+    CAST(EXISTS (
+        SELECT 1 FROM source_languages S
+        JOIN entries ENT ON ENT.profile_id = S.profile_id
+        WHERE ENT._id = C.entry_id AND S.language = C.language
+    ) AS INTEGER) AS turnedOn
+FROM chapters C
+WHERE C.entry_id IN :entryIds
+AND C.language IS NOT NULL
+GROUP BY C.entry_id, C.language;

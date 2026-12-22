@@ -68,6 +68,10 @@ deleteNewChapterModes:
 DELETE FROM entry_new_chapter_modes
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id IN :profileIds);
 
+deleteLanguageChoices:
+DELETE FROM entry_language_choices
+WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id IN :profileIds);
+
 deletePlaybackPreferences:
 DELETE FROM playback_preferences
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id IN :profileIds);

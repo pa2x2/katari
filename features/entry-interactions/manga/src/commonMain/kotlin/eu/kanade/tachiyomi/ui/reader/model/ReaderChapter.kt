@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.ui.reader.loader.PageLoader
 import kotlinx.coroutines.flow.MutableStateFlow
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 import kotlin.time.TimeSource
 
 internal data class ReaderChapter(
@@ -17,7 +18,16 @@ internal data class ReaderChapter(
     val group: ReaderChapterGroup? = null,
     /** The clock its and its pages' waits on the source run on: the reader session's opening time, when it has one. */
     val openingTime: TimeSource,
+    /** The chapters locked at their source between this one and the next the reader opens, which it skips. */
+    val lockedAfter: List<EntryChapter> = emptyList(),
+    /** Null when its source doesn't say. */
+    val language: String? = null,
+    /** Set while the series' chapters are in several languages, so each says its own. */
+    val showsLanguage: Boolean = false,
 ) {
+
+    val shownLanguage: String?
+        get() = language.takeIf { showsLanguage }
 
     val stateFlow = MutableStateFlow<State>(State.Wait)
     var state: State
@@ -45,7 +55,9 @@ internal data class ReaderChapter(
         manga: Entry? = null,
         group: ReaderChapterGroup? = null,
         openingTime: TimeSource = TimeSource.Monotonic,
-    ) : this(chapter.toDbChapter(), manga, group, openingTime)
+        lockedAfter: List<EntryChapter> = emptyList(),
+        showsLanguage: Boolean = false,
+    ) : this(chapter.toDbChapter(), manga, group, openingTime, lockedAfter, chapter.language, showsLanguage)
 
     fun ref() {
         references++

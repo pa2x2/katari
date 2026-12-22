@@ -31,15 +31,14 @@ internal class VideoPlayerHeadingContent(
 
 /**
  * The heading's second line under [series]: the episode (see [viewerSubtitle], so a film's episode named like it shows
- * its [episodeNumber]), after the merged member it comes from when the title names the series. A negative
- * [episodeNumber] is unknown.
+ * its [episodeNumber]), after the merged member it comes from when the title names the series.
  */
 @Composable
 internal fun videoPlayerEpisodeLine(
     series: String?,
     memberTitle: String?,
     episodeName: String?,
-    episodeNumber: Double,
+    episodeNumber: String?,
 ): String {
     val episode = viewerSubtitle(memberTitle ?: series, episodeName, episodeNumber, MR.strings.display_mode_episode)
     return when {
@@ -55,7 +54,7 @@ internal fun videoPlayerWindowTitle(
     series: String,
     memberTitle: String?,
     episodeName: String?,
-    episodeNumber: Double,
+    episodeNumber: String?,
 ): String {
     val episode = videoPlayerEpisodeLine(series, memberTitle, episodeName, episodeNumber)
     return if (episode.isEmpty()) series else "$series · $episode"

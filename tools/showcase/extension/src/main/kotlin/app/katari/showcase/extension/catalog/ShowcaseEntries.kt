@@ -26,9 +26,9 @@ internal fun ShowcaseWork.toEntry(baseUrl: String): SEntry = SEntry.create().als
 /** One of [work]'s chapters as the app sees it, addressed as `/<work id>/<chapter number>`. */
 internal fun ShowcaseChapter.toChapter(work: ShowcaseWork, baseUrl: String): SEntryChapter =
     SEntryChapter.create().apply {
-        url = "/${work.id}/$number"
+        url = "/${work.id}/${this@toChapter.number}"
         name = this@toChapter.name
-        chapterNumber = number.toDouble()
+        number = this@toChapter.number.toString()
         dateUpload = publishedAt()
         summary = this@toChapter.summary
         previewUrl = still?.let { "$baseUrl/$it" }

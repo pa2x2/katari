@@ -35,10 +35,11 @@ internal class SingleTitlePages(
         get() = state.isLoading || state.pages.isNotEmpty() || (state.error != null && state.chapterId != null)
 }
 
+/** Asks for the pages, and again once a title [locked] at its source, which has none to show, opens. */
 @Composable
-internal fun LoadSingleTitlePages(pages: SingleTitlePages?) {
+internal fun LoadSingleTitlePages(pages: SingleTitlePages?, locked: Boolean) {
     val offered = pages != null
-    LaunchedEffect(offered) { pages?.onLoad?.invoke() }
+    LaunchedEffect(offered, locked) { pages?.onLoad?.invoke() }
 }
 
 /** The pages in one line that scrolls sideways, on a page one column wide. */

@@ -9,6 +9,7 @@ import app.katari.sync.client.kind.chapter.ChapterPayload
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entry.EntryPayload
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
+import app.katari.sync.client.kind.entrychoice.EntryLanguageChoiceKind
 import app.katari.sync.client.kind.entrychoice.EntryNewChapterModeKind
 import app.katari.sync.client.kind.entrychoice.EntryUpdateModeKind
 import app.katari.sync.client.kind.entrychoice.ExcludedScanlatorKind
@@ -128,6 +129,7 @@ internal class ReplacedEntryEdits(private val writes: LocalWrites) {
             EntryUpdateModeKind,
             EntryNewChapterModeKind,
             ExcludedScanlatorKind,
+            EntryLanguageChoiceKind,
             DownloadPreferencesKind,
             IntroTimesPickKind,
             MediaMatchPickKind,

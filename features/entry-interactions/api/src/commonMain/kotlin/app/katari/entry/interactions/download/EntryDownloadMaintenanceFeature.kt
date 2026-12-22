@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.serialization.Serializable
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 
 /** Feature-owned boundary for download storage maintenance outside normal download actions. */
 interface EntryDownloadMaintenanceFeature {
@@ -25,6 +26,16 @@ interface EntryDownloadMaintenanceFeature {
 
     /** Captures concrete download owners before another feature can change Merge membership. */
     suspend fun prepareRemoval(entry: Entry): EntryDownloadRemovalPreparation
+
+    /**
+     * Moves the downloads of [from] to [to], the same series elsewhere, for the chapters both have: [chapters] pairs
+     * each chapter of [from] with the one of [to] that is the same. Downloads of other chapters stay with [from].
+     */
+    suspend fun moveDownloads(
+        from: Entry,
+        to: Entry,
+        chapters: List<Pair<EntryChapter, EntryChapter>>,
+    ): EntryDownloadMaintenanceResult
 
     /** Deletes only the captured owners and verifies that no owner still reports downloads. */
     suspend fun applyRemoval(plan: EntryDownloadRemovalPlan): EntryDownloadMaintenanceResult

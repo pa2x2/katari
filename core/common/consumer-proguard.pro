@@ -5,6 +5,7 @@
 -keep class tachiyomi.core.common.util.lang.** { public protected *; }
 
 # The app has its own classes in these packages, so the module's classes are named one by one.
+-keep class eu.kanade.tachiyomi.util.ImageDecoder { public protected *; }
 -keep class eu.kanade.tachiyomi.util.lang.Hash { public protected *; }
 -keep class eu.kanade.tachiyomi.util.lang.StringExtensionsKt { public protected *; }
 -keep class eu.kanade.tachiyomi.util.storage.DiskUtil { public protected *; }

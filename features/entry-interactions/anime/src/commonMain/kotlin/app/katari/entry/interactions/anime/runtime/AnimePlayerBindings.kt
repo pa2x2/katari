@@ -28,6 +28,7 @@ import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.settings.DefaultSubtitleLookPage
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
@@ -135,6 +136,7 @@ object AnimePlayerBindings {
         entryProgressRepository: EntryProgressRepository,
         mediaSession: AnimeMediaSessionProcessor,
         webViewFeature: EntryWebViewFeature,
+        childUnlocking: EntryChildUnlocking,
         sourceSettingsFeature: EntrySourceSettingsFeature,
         downloadRuntime: EntryDownloadRuntimeFeature,
         libraryPreferences: LibraryPreferences,
@@ -170,6 +172,7 @@ object AnimePlayerBindings {
             entryProgressRepository = entryProgressRepository,
             mediaSession = mediaSession,
             webViewFeature = webViewFeature,
+            childUnlocking = childUnlocking,
             sourceSettingsFeature = sourceSettingsFeature,
             downloadRuntime = downloadRuntime,
             libraryPreferences = libraryPreferences,

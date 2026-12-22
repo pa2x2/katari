@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerEpisodeLine
 import eu.kanade.tachiyomi.ui.video.player.engine.EngineProblem
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngine
 import eu.kanade.tachiyomi.ui.video.player.recovery.sourceChoice
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -43,7 +44,7 @@ internal fun VideoPlayerEngineProblem(
             current.entryTitle,
             current.memberTitle,
             current.episodeName,
-            current.childWindow.current.chapterNumber,
+            current.childWindow.current.numberLabel,
         ),
         onOpenTitle = host.onOpenEntry,
     )

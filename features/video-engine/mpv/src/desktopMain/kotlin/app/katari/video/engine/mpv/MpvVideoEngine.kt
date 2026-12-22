@@ -39,7 +39,7 @@ class MpvVideoEngine(
             bandwidthMeter = when (role) {
                 is VideoPlayerRole.Watched -> bandwidthMeter
                 VideoPlayerRole.Feed -> feedBandwidthMeter
-                VideoPlayerRole.SeekPreview -> MpvBandwidthMeter()
+                VideoPlayerRole.SeekPreview, VideoPlayerRole.Music -> MpvBandwidthMeter()
             },
             hardwareDecoding = hardwareDecoding(),
         )

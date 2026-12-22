@@ -269,7 +269,7 @@ class EntryLibraryModel(
                 members = mergeMembers,
                 mergedEntry = RemovedMergedEntry(
                     name = loaded.entry.displayTitle,
-                    titles = mergeMembers.map { RemovedTitle(it, sourceNames.of(it.source)) },
+                    titles = mergeMembers.map { RemovedTitle(it, sourceNames.of(it)) },
                 ),
                 offersDownloadedItems = offersDownloadedItemsRemoval(mergeMembers, downloadRuntime),
             )

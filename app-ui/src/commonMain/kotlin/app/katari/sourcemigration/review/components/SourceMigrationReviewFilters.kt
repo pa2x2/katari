@@ -10,7 +10,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The filter chips over the session's groups, each with its count. While replacements are still searched for, the
- * chips follow the search (found, searching); afterwards they follow the review (needs review).
+ * chips follow the search (found, searching); afterwards they follow the review (needs review). For a session an
+ * extension started they follow what became of its series.
  */
 @Composable
 internal fun SourceMigrationReviewFilters(
@@ -18,7 +19,11 @@ internal fun SourceMigrationReviewFilters(
     discoveryActive: Boolean,
     onFilterChange: (SourceMigrationReviewFilter) -> Unit,
 ) {
-    val filters = if (discoveryActive) DISCOVERY_FILTERS else REVIEW_FILTERS
+    val filters = when {
+        state.session?.extensionName != null -> EXTENSION_FILTERS
+        discoveryActive -> DISCOVERY_FILTERS
+        else -> REVIEW_FILTERS
+    }
     ChipRow(wrap = false) {
         filters.forEach { filter ->
             FilterChip(
@@ -53,6 +58,8 @@ private fun filterLabel(
         MR.strings.sourceMigrationReview_noMatch,
         state.noMatchCount,
     )
+    SourceMigrationReviewFilter.JOINED -> stringResource(MR.strings.series_joined_count, state.joinedCount)
+    SourceMigrationReviewFilter.NOT_MOVED -> stringResource(MR.strings.series_not_moved_count, state.notMovedCount)
 }
 
 private val DISCOVERY_FILTERS = listOf(
@@ -68,4 +75,10 @@ private val REVIEW_FILTERS = listOf(
     SourceMigrationReviewFilter.READY,
     SourceMigrationReviewFilter.NEEDS_REVIEW,
     SourceMigrationReviewFilter.NO_MATCH,
+)
+
+private val EXTENSION_FILTERS = listOf(
+    SourceMigrationReviewFilter.ALL,
+    SourceMigrationReviewFilter.JOINED,
+    SourceMigrationReviewFilter.NOT_MOVED,
 )

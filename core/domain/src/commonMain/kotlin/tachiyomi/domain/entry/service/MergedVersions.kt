@@ -35,6 +35,8 @@ data class MergedReading(
     val readingMemberId: Long?,
     /** The copy open in a viewer, which stands for its chapter even beside a copy from another scanlator. */
     val openChapterId: Long? = null,
+    /** The language being read, whose copy of a chapter comes first; null when nothing read stated one. */
+    val language: String? = null,
 ) {
     companion object {
         /** A single title, or titles read one after another. */
@@ -46,15 +48,19 @@ data class MergedReading(
             entry: Entry,
             chapters: List<EntryChapter>,
             progress: List<EntryProgressState>,
-        ) =
-            MergedReading(
+        ): MergedReading {
+            val readingMemberId =
+                if (kind == MergeKind.VERSIONS) chapters.readingMemberId(entry, progress) else null
+            return MergedReading(
                 kind,
-                readingMemberId = if (kind == MergeKind.VERSIONS) chapters.readingMemberId(entry, progress) else null,
+                readingMemberId,
+                language = chapters.lastReadLanguage(progress, readingMemberId),
             )
+        }
 
         /**
-         * A merge of [kind] holding [chapters] as a viewer showing [open] reads it: on from [open]'s title when it
-         * was chosen among other titles' copies, else on in the title [progress] says is being read.
+         * A merge of [kind] holding [chapters] as a viewer showing [open] reads it: on from [open]'s title and in its
+         * language when it was chosen among other copies, else on in those [progress] says are being read.
          */
         fun viewing(
             kind: MergeKind,
@@ -63,12 +69,23 @@ data class MergedReading(
             progress: List<EntryProgressState>,
             open: EntryChapter,
         ): MergedReading {
-            if (kind != MergeKind.VERSIONS) return MergedReading(kind, open.entryId, open.id)
+            if (kind != MergeKind.VERSIONS) {
+                return MergedReading(kind, open.entryId, open.id, chapters.languageReadOnFrom(open, progress))
+            }
             val shared = chapters.sharedCopyIds(entry)
             val readingMemberId = open.entryId.takeIf { open.id in shared }
                 ?: progress.lastChosenMemberId(shared)
                 ?: open.entryId
-            return MergedReading(kind, readingMemberId, openChapterId = open.id)
+            return MergedReading(
+                kind,
+                readingMemberId,
+                openChapterId = open.id,
+                language = if (readingMemberId == open.entryId) {
+                    chapters.languageReadOnFrom(open, progress, readingMemberId)
+                } else {
+                    chapters.lastReadLanguage(progress, readingMemberId)
+                },
+            )
         }
     }
 }
@@ -96,18 +113,22 @@ private fun List<EntryChapter>.sharedCopyIds(entry: Entry): Set<Long> =
 
 /**
  * [this] chapters of a versions merge, one per chapter in reading order, oldest first. [memberIds] are the titles in
- * merge order; the copies of [reading]'s title come first, then each title's in merge order.
+ * merge order; the copies in [reading]'s language come first, then those of its title, then each title's in merge
+ * order.
  *
  * Titles are laid over one another rather than sorted by number, so volumes whose numbering restarts and chapters
  * without a number keep their place: a chapter only one title has goes right after the chapter before it in that title.
+ * [complete] is every chapter the titles have, when [this] leaves some out.
  */
 fun List<EntryChapter>.versionedForReading(
     entry: Entry,
     memberIds: List<Long>,
     reading: MergedReading,
+    complete: List<EntryChapter> = this,
 ): List<VersionedChapter> {
     val readingMemberId = reading.readingMemberId
     val chaptersByMember = groupBy(EntryChapter::entryId)
+    val completeByMember = complete.groupBy(EntryChapter::entryId)
     val memberOrder = (listOfNotNull(readingMemberId) + memberIds + chaptersByMember.keys)
         .distinct()
         .filter(chaptersByMember::containsKey)
@@ -116,7 +137,8 @@ fun List<EntryChapter>.versionedForReading(
     val sequence = mutableListOf<MutableList<EntryChapter>>()
     val byKey = HashMap<ChapterNumberKey, MutableList<EntryChapter>>()
     memberOrder.forEach { memberId ->
-        val chapters = chaptersByMember.getValue(memberId).sortedByGroup(comparator, descending = false)
+        val chapters = chaptersByMember.getValue(memberId)
+            .sortedByGroup(comparator, descending = false, completeByMember.getValue(memberId))
         val keyOf = chapters.versionKeys()
         var insertAt = 0
         chapters.forEach { chapter ->
@@ -133,6 +155,7 @@ fun List<EntryChapter>.versionedForReading(
         }
     }
     return sequence.map { versions ->
+        if (reading.language != null) versions.sortBy { it.language != reading.language }
         val open = versions.indexOfFirst { it.id == reading.openChapterId }
         if (open > 0) versions.add(0, versions.removeAt(open))
         VersionedChapter(versions)
@@ -141,12 +164,12 @@ fun List<EntryChapter>.versionedForReading(
 
 /**
  * The key a title's chapter shares with its copies in other titles. Titles split into volumes differently, or not at
- * all, so the number alone matches unless the title restarts its numbering in each volume. Chapters without a number
- * match nothing.
+ * all, so the number alone matches unless the title restarts its numbering in each volume, which its chapters in one
+ * language tell. Chapters without a number match nothing.
  */
-private fun List<EntryChapter>.versionKeys(): (EntryChapter) -> ChapterNumberKey? {
+internal fun List<EntryChapter>.versionKeys(): (EntryChapter) -> ChapterNumberKey? {
     val restartsNumbering = filter(EntryChapter::isRecognizedNumber)
-        .groupBy(EntryChapter::chapterNumber)
+        .groupBy { it.language to it.chapterNumber }
         .values
         .any { copies -> copies.distinctBy(EntryChapter::groupKey).size > 1 }
     return { chapter ->
@@ -169,15 +192,16 @@ fun List<EntryChapter>.versionedForDisplay(
     entry: Entry,
     memberIds: List<Long>,
     reading: MergedReading,
+    complete: List<EntryChapter> = this,
 ): List<VersionedChapter> {
-    val ordered = versionedForReading(entry, memberIds, reading)
+    val ordered = versionedForReading(entry, memberIds, reading, complete)
     return if (entry.sortDescending()) ordered.asReversed() else ordered
 }
 
 /**
  * The chapter Continue opens when none is in progress, [isRead] telling which copies are done. A versions merge goes on
- * after the last chapter read in any title, from [reading]'s title when it has it; parts go on with the first unread
- * chapter in reading order.
+ * after the last chapter read in any title, from [reading]'s title when it has it; parts go on with the first chapter
+ * in reading order that is unread in every language.
  */
 fun List<EntryChapter>.firstToContinue(
     entry: Entry,
@@ -191,7 +215,10 @@ fun List<EntryChapter>.firstToContinue(
             val lastRead = chapters.indexOfLast { chapter -> chapter.versions.any(isRead) }
             chapters.getOrNull(lastRead + 1)?.shown
         }
-        MergeKind.PARTS -> sortedForReading(entry, reading, memberIds).firstOrNull { !isRead(it) }
+        MergeKind.PARTS -> {
+            val readElsewhere = readInAnotherLanguage(isRead)
+            sortedForReading(entry, reading, memberIds).firstOrNull { !isRead(it) && it.id !in readElsewhere }
+        }
     }
 }
 

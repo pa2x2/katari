@@ -16,12 +16,14 @@ import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.presentation.entry.components.label
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.browse.longpress.browseLongPressPrioritySummary
 import eu.kanade.presentation.more.settings.screen.browse.singletitles.SingleTitlesScreen
 import eu.kanade.presentation.more.settings.screen.browse.singletitles.labelRes
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import kotlinx.collections.immutable.toImmutableMap
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -121,6 +123,21 @@ class SettingsBrowseScreen : SearchableSettings() {
                             authentication.authenticate(
                                 context = context,
                                 title = context.stringResource(MR.strings.pref_allowed_content_warnings),
+                            )
+                        } else {
+                            true
+                        }
+                    },
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = sourcePreferences.highestContentRating,
+                    entries = EntryContentRating.entries.associateWith { it.label() },
+                    title = stringResource(MR.strings.pref_highest_content_rating),
+                    onValueChanged = { newValue ->
+                        if (newValue > sourcePreferences.highestContentRating.get()) {
+                            authentication.authenticate(
+                                context = context,
+                                title = context.stringResource(MR.strings.pref_highest_content_rating),
                             )
                         } else {
                             true

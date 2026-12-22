@@ -59,6 +59,7 @@
     <string name="action_filter_unread">Unread</string>
     <string name="action_filter_unwatched">Unwatched</string>
     <string name="action_filter_unseen">Unseen</string>
+    <string name="action_filter_locked">Locked</string>
     <string name="action_filter_interval_custom">Customized update frequency</string>
     <string name="action_filter_own_new_chapter_choice">Own download or translate choice</string>
     <!-- reserved for #4048 -->
@@ -250,6 +251,8 @@
     <string name="action_keep">Keep</string>
     <string name="action_merge">Merge</string>
     <string name="action_set_display_name">Set display name</string>
+    <string name="action_set_as_display_name">Set as display name</string>
+    <string name="other_names_title">Also known as</string>
     <string name="action_manage_merge">Manage merge</string>
     <string name="action_unmerge">Unmerge</string>
 
@@ -264,7 +267,6 @@
     <string name="merge_kind_versions_summary">One list, each chapter once, read in any version</string>
     <string name="merge_kind_parts">Parts, one after another</string>
     <string name="merge_kind_parts_summary">Each title in turn, like seasons</string>
-    <string name="merge_versions_newest">Newest: %1$s · %2$s</string>
     <string name="merge_version_reaches">Up to %1$s</string>
     <string name="merge_version_new">new %1$s</string>
     <string name="merge_version_reading">Reading</string>
@@ -852,8 +854,12 @@
     <string name="setting_overridden">Changed for this series</string>
     <!-- The button at the end of such a setting's row, which drops the series' own value -->
     <string name="setting_override_reset">Use your default</string>
+    <!-- The same button where the series' source suggests a value, which dropping the series' own value returns to -->
+    <string name="setting_override_reset_suggestion">Use the source\'s suggestion</string>
     <!-- After the choice that is the person's own default in a viewer's settings, as in "Long strip · default" -->
     <string name="viewer_setting_default_tag">default</string>
+    <!-- After the choice a series' source suggests in a viewer's settings, which the series opens in until the person picks one, as in "Long strip · source" -->
+    <string name="viewer_setting_source_tag">source</string>
     <string name="viewer_settings_reset">Reset settings for this series</string>
     <string name="viewer_settings_reset_done">Settings for %s reset</string>
     <string name="viewer_settings_reset_done_untitled">Settings for this series reset</string>
@@ -1100,6 +1106,7 @@
     <string name="profile_lock_unavailable">Profile lock isn\'t available</string>
 
     <string name="pref_allowed_content_warnings">Allowed content warnings</string>
+    <string name="pref_highest_content_rating">Highest content rating</string>
     <string name="pref_apply_content_warnings_to_installed">Also apply to installed extensions</string>
     <string name="pref_apply_content_warnings_to_installed_summary">When off, extensions you already installed keep loading and updating regardless of their warning</string>
     <string name="content_warnings_info">Installed extensions this blocks stay listed without their sources; others are hidden. Unofficial or wrongly flagged extensions can still show 18+ content.</string>
@@ -1625,6 +1632,9 @@
     <string name="pref_skip_read_chapters">Skip chapters marked read</string>
     <string name="pref_skip_filtered_chapters">Skip filtered chapters</string>
     <string name="pref_skip_dupe_chapters">Skip duplicate chapters</string>
+    <string name="pref_chapter_music">Chapter music</string>
+    <string name="pref_chapter_music_summary">Play the music a source gives a chapter</string>
+    <string name="pref_music_volume">Music volume</string>
     <string name="navigation">Navigation</string>
     <string name="pref_read_with_volume_keys">Volume keys</string>
     <string name="pref_read_with_volume_keys_inverted">Invert volume keys</string>
@@ -2750,6 +2760,8 @@
     <string name="no_pinned_sources_book">None of your pinned sources offers books</string>
     <string name="no_pinned_sources_generic">None of your pinned sources offers titles of this kind</string>
     <string name="action_search_all_sources">Search all sources</string>
+    <!-- A button beside Retry on the error of a source that couldn't open a pasted web address: searches the sources for it -->
+    <string name="action_search_instead">Search instead</string>
     <string name="chapter_not_found">Chapter not found</string>
     <string name="local_invalid_format">Invalid chapter format</string>
     <string name="local_archive_library_missing">Reading archives needs libarchive, which isn’t installed on this system</string>
@@ -2759,9 +2771,15 @@
     <!-- Manga info -->
     <string name="ongoing">Ongoing</string>
     <string name="unknown">Unknown</string>
-    <string name="unknown_author">Unknown author</string>
     <string name="author">Author</string>
     <string name="artist">Artist</string>
+    <string name="original_language">Original language</string>
+    <!-- What the source's users give the entry, such as 9.2, and the library's sort and cover badge by it -->
+    <string name="rating">Rating</string>
+    <!-- Under how many people follow the entry at its source, open it and like it -->
+    <string name="followers">Followers</string>
+    <string name="views">Views</string>
+    <string name="likes">Likes</string>
     <!-- reserved for #6163 -->
     <string name="licensed">Licensed</string>
     <string name="publishing_finished">Publishing finished</string>
@@ -2769,6 +2787,10 @@
     <string name="on_hiatus">On hiatus</string>
     <string name="not_yet_released">Not yet released</string>
     <string name="dropped_by_source">Dropped by source</string>
+    <string name="content_rating_everyone">Everyone</string>
+    <string name="content_rating_teen">Teen</string>
+    <string name="content_rating_mature">Mature</string>
+    <string name="content_rating_adults">Adults</string>
     <string name="add_to_library">Add to library</string>
     <string name="in_library">In library</string>
     <!-- missing confirm menu after Compose rewrite #7901 -->
@@ -2860,6 +2882,13 @@
     <string name="chapter_previews_and_summaries">Previews and summaries</string>
     <string name="chapter_kind_filler">Filler</string>
     <string name="chapter_kind_extra">Extra</string>
+    <!-- A chapter or episode its source keeps locked, such as one bought on the site -->
+    <string name="chapter_locked">Locked</string>
+    <!-- %1$s is a time later today, such as "6:00 PM" -->
+    <string name="chapter_unlocks_at">Unlocks at %1$s</string>
+    <!-- %1$s is a date, such as "12/30/26" -->
+    <string name="chapter_unlocks_on">Unlocks %1$s</string>
+    <string name="chapter_locked_hint">Unlock it on its site, then come back to it.</string>
     <string name="action_read_chapter">Read</string>
     <string name="show_chapter_number">Chapter number</string>
     <string name="show_episode_number">Episode number</string>
@@ -2889,6 +2918,8 @@
     <string name="action_set_as_default">Set as default</string>
     <string name="no_chapters_error">No chapters found</string>
     <string name="no_items_error">No items found</string>
+    <!-- Heads the chapters of a volume; the volume may carry a decimal or a letter, such as 3.5 or 3a -->
+    <string name="chapter_volume">Volume %1$s</string>
     <!-- Header over the chapters a source puts in none of its groups (volumes, arcs…) -->
     <string name="chapter_group_other_chapters">Other chapters</string>
     <string name="chapter_group_other_episodes">Other episodes</string>
@@ -2899,6 +2930,7 @@
     <string name="chapter_group_no_items_yet">No items yet</string>
     <string name="are_you_sure">Are you sure?</string>
     <string name="exclude_scanlators">Exclude scanlators</string>
+    <string name="exclude_languages">Exclude languages</string>
     <!-- Who made a book's chapters or an anime's episodes, named like a manga's scanlator in the chapter filter -->
     <string name="scanlator_translator">Translator</string>
     <string name="scanlator_release_group">Release group</string>
@@ -2907,6 +2939,8 @@
     <string name="no_translators_found">No translators found</string>
     <string name="no_release_groups_found">No release groups found</string>
     <string name="no_scanlators_found">No scanlators found</string>
+    <!-- Under an excluded scanlator, translator or release group that no chapter of the title is credited to -->
+    <string name="scanlator_not_credited">No chapter is credited this way now</string>
 
     <string name="unread">Unread</string>
     <string name="completed">Completed</string>
@@ -3327,6 +3361,17 @@
     <string name="sourceMigrationReview.discardAction">Discard migration</string>
     <string name="sourceMigrationReview.discardTitle">Discard this migration?</string>
     <string name="sourceMigrationReview.discardMessage">Replacement search progress will be lost. Your library entries will not be changed.</string>
+    <!-- Title of the list of series an extension moved to where its sources have them now, with the extension's name -->
+    <string name="series_moved_title">Moved to %1$s</string>
+    <!-- Above that list, when some series became one with a series already in the library -->
+    <string name="series_moved_joined_note">A joined series became one with a series already in your library. A chapter read in either stays read.</string>
+    <!-- On a series that became one with a series already in the library, and a filter for those with their count -->
+    <string name="series_joined">Joined</string>
+    <string name="series_joined_count">Joined %1$d</string>
+    <!-- On a series that couldn't move to its new place, and a filter for those with their count -->
+    <string name="series_not_moved_status">Not moved</string>
+    <string name="series_not_moved_count">Not moved %1$d</string>
+    <string name="series_not_moved_retry">Katari tries again the next time it starts.</string>
     <string name="sourceMigration.activeHeader">Active migrations</string>
     <string name="sourceMigration.findingReplacements">Finding replacements</string>
     <string name="sourceMigration.discoveryPaused">Discovery paused</string>
@@ -3393,7 +3438,6 @@
     <string name="status">Status</string>
     <string name="statistics_added_in_year">Added in %s</string>
     <string name="entry_activity_title">Your activity</string>
-    <string name="entry_activity_since">since %s</string>
     <string name="entry_activity_before_tracking">Before tracking</string>
     <string name="entry_activity_session_average">%1$s, about %2$s each</string>
     <string name="entry_activity_pace">Pace</string>

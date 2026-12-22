@@ -8,6 +8,7 @@ import app.katari.entry.viewer.chrome.ui.bars.ReaderChromeTopBar
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 
 /** The book and chapter with the reader's top bar tools, or the search bar while [search] is open. */
@@ -39,7 +40,7 @@ internal fun BookDocumentReaderTopBar(
         subtitle = viewerSubtitle(
             title = state.entryTitle,
             name = chapter.name.takeUnless { state.singleTitle },
-            number = chapter.chapterNumber,
+            number = chapter.numberLabel,
             numberLabel = MR.strings.display_mode_chapter,
         ),
         navigateUp = onClose,

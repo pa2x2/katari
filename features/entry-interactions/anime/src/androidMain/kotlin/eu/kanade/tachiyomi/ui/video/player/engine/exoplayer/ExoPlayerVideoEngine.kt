@@ -57,6 +57,16 @@ internal class ExoPlayerVideoEngine(
                 .setSeekBackIncrementMs(role.seekStepMs)
                 .setSeekForwardIncrementMs(role.seekStepMs)
         }
+        if (role == VideoPlayerRole.Music) {
+            // The reader holds audio focus for all its tracks, so the player must not take or give it up itself.
+            builder.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(C.USAGE_MEDIA)
+                    .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                    .build(),
+                false,
+            )
+        }
         val player = builder.build().apply {
             setStreamWithExternalAudio(mediaSourceFactory, stream)
             if (role == VideoPlayerRole.SeekPreview) {
@@ -67,6 +77,13 @@ internal class ExoPlayerVideoEngine(
                     .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true)
                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                     .setMaxVideoSize(SEEK_PREVIEW_MAX_WIDTH, SEEK_PREVIEW_MAX_HEIGHT)
+                    .build()
+            }
+            if (role == VideoPlayerRole.Music) {
+                trackSelectionParameters = trackSelectionParameters
+                    .buildUpon()
+                    .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
+                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                     .build()
             }
         }

@@ -12,6 +12,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.entry.interactions.book.document.reader.picture.LocalBookDocumentPictureExport
 import app.katari.entry.interactions.book.document.reader.rules.BookDocumentHideTextDialog
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentOpenLockedChapter
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSignIn
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
 import app.katari.entry.interactions.book.reader.BookReaderLoadingScreen
@@ -21,7 +22,9 @@ import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.reader.settings.BookTextRuleScope
 import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.interactions.source.rememberEntrySignIn
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import tachiyomi.i18n.*
@@ -44,7 +47,16 @@ internal fun BookDocumentReaderContent(
         }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
         onSignedIn = controller::retryAfterSignIn,
     )
-    CompositionLocalProvider(LocalBookDocumentSignIn provides signIn) {
+    val openLockedChapter = rememberChildUnlocking(
+        unlocking = dependencies.childUnlocking,
+        openWebView = { page: EntryChildWebViewResolution.Available ->
+            controller.launchChildWebViewAction(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, page)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+    )
+    CompositionLocalProvider(
+        LocalBookDocumentSignIn provides signIn,
+        LocalBookDocumentOpenLockedChapter provides openLockedChapter,
+    ) {
         ProvideReadingSessionReport(controller.sessionReport) {
             BookDocumentReaderSurface(controller, host, dependencies)
         }

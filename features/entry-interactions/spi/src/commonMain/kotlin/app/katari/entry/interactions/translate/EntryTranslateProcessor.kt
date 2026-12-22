@@ -13,9 +13,14 @@ interface EntryTranslateProcessor {
     val changes: Flow<Unit>
 
     /**
-     * What [entry]'s chapters would be translated with, given the series' chosen [languages], and what blocks it.
+     * What [entry]'s chapters that state [chapterLanguage] would be translated with, given the series' chosen
+     * [languages], and what blocks it.
      */
-    suspend fun prepare(entry: Entry, languages: EntryTranslationLanguageChoices): EntryTranslatePreparation
+    suspend fun prepare(
+        entry: Entry,
+        chapterLanguage: String?,
+        languages: EntryTranslationLanguageChoices,
+    ): EntryTranslatePreparation
 
     /** Those of [chapters] that have a stored translation. */
     suspend fun translatedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long>

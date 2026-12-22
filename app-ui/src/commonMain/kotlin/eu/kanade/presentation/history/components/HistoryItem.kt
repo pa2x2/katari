@@ -13,6 +13,8 @@ import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.content.Badge
+import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.CoverRow
@@ -96,6 +98,7 @@ fun HistoryListItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             historyItem.entryType.InlineEntryTypeIndicator()
+            item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
 
             Text(
                 text = historyItem.history.historySubtitle(timeFormatter),

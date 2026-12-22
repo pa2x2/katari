@@ -63,6 +63,7 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
             sources = sources,
             pairs = pairs,
             transfer = rule,
+            sameSeries = carry.sameSeries,
             marks = { MigrationChapterMarks(it.read.value, it.bookmark.value) },
         ).forEach { (target, marks) ->
             val match = pairs.matches.first { it.target === target }
@@ -92,7 +93,7 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
     ): HybridTimestamp? {
         val own = match.source?.read?.takeIf { carryRead && it.value == read }?.let(carry::after)?.at
         val place = pairs.number(match.target)
-        val covering = if (read && carryRead && place >= 0.0) {
+        val covering = if (read && carryRead && !carry.sameSeries && place >= 0.0) {
             sources.filter {
                 it.read.value && pairs.number(it) >= place
             }.mapNotNull { carry.after(it.read)?.at }.maxOrNull()
@@ -131,6 +132,9 @@ internal class CarriedChapterState(private val carry: ReplacementCarry) {
             read = Stamped(row.read, Stamped.UNKNOWN_EDIT),
             bookmark = Stamped(row.bookmark, Stamped.UNKNOWN_EDIT),
             previousDetails = null,
+            previousHasMusic = null,
+            previousPreviewShape = null,
+            previousAvailability = null,
             renamedFrom = null,
         )
     }

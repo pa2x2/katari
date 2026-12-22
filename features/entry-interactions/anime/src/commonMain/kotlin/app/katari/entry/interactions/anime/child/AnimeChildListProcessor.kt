@@ -3,6 +3,7 @@ package app.katari.entry.interactions.anime.child
 import app.katari.entry.interactions.anime.state.durationMs
 import app.katari.entry.interactions.anime.state.hasPartialAnimeProgress
 import app.katari.entry.interactions.anime.state.positionMs
+import app.katari.entry.interactions.child.EntryChildListRequest
 import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.EntryChildProgressRequest
 import app.katari.entry.interactions.runtime.EntryChildListProcessor
@@ -31,13 +32,8 @@ internal class AnimeChildListProcessor(
         return chapters.sortedForReading(entry, reading, memberIds)
     }
 
-    override fun sortedForDisplay(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): List<EntryChapter> {
-        return chapters.sortedForMergedDisplay(entry, reading, memberIds)
+    override fun sortedForDisplay(request: EntryChildListRequest): List<EntryChapter> = with(request) {
+        chapters.sortedForMergedDisplay(entry, reading, memberIds, allChapters)
     }
 
     override fun progressLabels(request: EntryChildProgressRequest): Flow<Map<Long, EntryChildProgressLabel>> {

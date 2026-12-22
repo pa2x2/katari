@@ -31,7 +31,7 @@ internal class EntryEnhanceWorkHandler(
     override val changes: Flow<Unit>
         get() = enhance.changes
 
-    override suspend fun currentSetup(entry: Entry): EntryChapterWorkSetup =
+    override suspend fun currentSetup(entry: Entry, chapterLanguage: String?): EntryChapterWorkSetup =
         when (val preparation = enhance.prepare(entry)) {
             is EntryEnhancePreparation.Ready -> EntryChapterWorkSetup.Ready(preparation.preset.value)
             EntryEnhancePreparation.NeedsSetup -> EntryChapterWorkSetup.NeedsUser

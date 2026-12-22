@@ -345,7 +345,6 @@
     <string name="error">Kļūda</string>
     <string name="transition_current">Pašreizējais:</string>
     <string name="page_list_empty_error">Lapas nav atrastas</string>
-    <string name="unknown_author">Nezināms autors</string>
     <string name="cancelled">Atcelta</string>
     <string name="in_library">Bibliotēkā</string>
     <string name="remove_from_library">Noņemt no bibliotēkas</string>

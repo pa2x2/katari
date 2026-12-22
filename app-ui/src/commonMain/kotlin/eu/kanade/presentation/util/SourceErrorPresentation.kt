@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import app.katari.core.platform.currentPlatformContext
-import app.katari.entry.interactions.source.rememberSourceSignInReturn
+import app.katari.entry.interactions.source.rememberSourcePageReturn
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -32,7 +32,7 @@ fun rememberSourceErrorPresentation(sourceId: Long?, onSignedIn: () -> Unit): So
     val errorMessages = graph.sourceErrorMessages
     val webView = graph.webViewDestination
     val webViewFeature = graph.entryWebViewFeature
-    val startSignIn = rememberSourceSignInReturn(onSignedIn)
+    val startSignIn = rememberSourcePageReturn(onSignedIn)
     return remember(context, errorMessages, webView, webViewFeature, navigator, sourceId, startSignIn) {
         SourceErrorPresentation(
             message = { error -> errorMessages.message(context, error, sourceId) },

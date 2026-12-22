@@ -11,9 +11,9 @@ import kotlinx.serialization.protobuf.ProtoNumber
  * another device create the row in its place, as its own refresh would list it, and show it as read, or in Updates,
  * before it refreshes the entry; its next refresh overrides them, but not [dateFetch].
  *
- * [dateFetch], [sourceOrder], [markedReadAt], [details] and [renamedFrom] came after the first release with sync, so
- * they are top-level fields, which an older device keeps as they are when it rewrites the record
- * ([app.katari.sync.client.payload.UnknownFields]).
+ * [dateFetch], [sourceOrder], [markedReadAt], [details], [renamedFrom], [hasMusic], [scanlators], [previewShape],
+ * [availability], [numberText] and [language] came after the first release with sync, so they are top-level fields, which
+ * an older device keeps as they are when it rewrites the record ([app.katari.sync.client.payload.UnknownFields]).
  */
 @Serializable
 data class ChapterPayload(
@@ -41,6 +41,29 @@ data class ChapterPayload(
      * there renames its row rather than adding the chapter again; null for a chapter no refresh renamed.
      */
     @ProtoNumber(10) val renamedFrom: String? = null,
+    /**
+     * Whether some of the chapter's pages play music, as its source says; null when the device that wrote the record
+     * didn't know, or held only stand-ins for [details]. Outside [details], which a device on an earlier release
+     * rewrites without the fields it doesn't know.
+     */
+    @ProtoNumber(11) val hasMusic: Boolean? = null,
+    /** Null when the device that wrote the record knew only [ChapterMetadata.scanlator], the names joined into one. */
+    @ProtoNumber(12) val scanlators: ChapterScanlators? = null,
+    /**
+     * Null when the device that wrote the record didn't know still shapes, or held only stand-ins for [details], whose
+     * [ChapterDetails.previewUrl] it is the shape of.
+     */
+    @ProtoNumber(13) val previewShape: ChapterPreviewShape? = null,
+    /** Null when the device that wrote the record didn't know locked chapters, or held only stand-ins for [details]. */
+    @ProtoNumber(14) val availability: ChapterAvailability? = null,
+    /**
+     * The chapter's number as its source writes it, where [ChapterMetadata.number] can't say it, such as 12a for 12.1;
+     * null otherwise, or when the device that wrote the record didn't know it. It counts only while it stands for that
+     * number, which an older device may have written since.
+     */
+    @ProtoNumber(15) val numberText: String? = null,
+    /** The language the chapter is in, as a tag; null when unknown or when the writing device didn't know languages. */
+    @ProtoNumber(16) val language: String? = null,
 ) {
     val isMarkedRead: Boolean
         get() = read.value && markedReadAt == read.at
@@ -50,6 +73,7 @@ data class ChapterPayload(
 data class ChapterMetadata(
     @ProtoNumber(1) val name: String,
     @ProtoNumber(2) val number: Double,
+    /** [ChapterPayload.scanlators] joined into one name, for devices on releases that know only this. */
     @ProtoNumber(3) val scanlator: String? = null,
     /** Epoch milliseconds. */
     @ProtoNumber(4) val dateUpload: Long = 0,
@@ -71,6 +95,32 @@ data class ChapterDetails(
     @ProtoNumber(5) val group: ChapterGroup? = null,
     /** The release time as the source shows it, when it gave no date. */
     @ProtoNumber(6) val dateText: String? = null,
+)
+
+/** Each scanlator credited for a chapter, in its source's order; a message of its own so none can be told from unknown. */
+@Serializable
+data class ChapterScanlators(
+    @ProtoNumber(1) val names: List<String> = emptyList(),
+)
+
+/** The shape of a chapter's still; a message of its own so a still of unknown shape can be told from an older device. */
+@Serializable
+data class ChapterPreviewShape(
+    /** Width divided by height; null when the source didn't say. */
+    @ProtoNumber(1) val aspectRatio: Float? = null,
+)
+
+/**
+ * Whether a chapter can be read now, and the note its source shows with it, such as its price; a message of its own so
+ * an open chapter without a note can be told from an older device.
+ */
+@Serializable
+data class ChapterAvailability(
+    /** `chapters.access`'s code: 0 open, 1 unlocked, 2 locked, 3 scheduled until [unlockAt]. */
+    @ProtoNumber(1) val access: Long = 0,
+    /** Epoch milliseconds. */
+    @ProtoNumber(2) val unlockAt: Long? = null,
+    @ProtoNumber(3) val note: String? = null,
 )
 
 /** One of an entry's groups of chapters, such as a season or volume, as the source lists them. */

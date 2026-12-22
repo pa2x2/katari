@@ -67,6 +67,8 @@ import app.katari.entry.interactions.book.document.reader.tools.bookReaderToolIt
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterGroupTitles
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentEntryCompleted
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentLockedChapters
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentShowsLanguages
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSingleTitleEnd
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.rememberBookDocumentUprightGlyphs
@@ -364,6 +366,8 @@ internal fun BookDocumentReaderScreen(
         LocalBookDocumentAuthoredStyling provides authoredStyling,
         LocalBookDocumentChapterTransitionMode provides chapterTransitionModeSetting.effectiveValue,
         LocalBookDocumentChapterGroupTitles provides state.chapterGroupTitles,
+        LocalBookDocumentLockedChapters provides state.readingOrder::lockedAfter,
+        LocalBookDocumentShowsLanguages provides state.readingOrder.showsLanguages,
         LocalBookDocumentEntryCompleted provides state.entryCompleted,
         LocalBookDocumentSingleTitleEnd provides singleTitleEnd,
         LocalBookDocumentSearchMarks provides search.marks,

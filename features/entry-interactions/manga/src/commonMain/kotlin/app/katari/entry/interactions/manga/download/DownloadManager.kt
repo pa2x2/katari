@@ -1,7 +1,5 @@
 package app.katari.entry.interactions.manga.download
 
-import app.katari.core.image.decode.isImageFile
-import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
 import app.katari.entry.interactions.manga.download.model.DownloadState
@@ -28,8 +26,6 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.source.service.SourceManager
-import tachiyomi.i18n.*
-import tachiyomi.i18n.platform.stringResource
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -38,7 +34,6 @@ import java.util.concurrent.ConcurrentHashMap
  * downloaded chapters.
  */
 internal class DownloadManager(
-    private val context: PlatformContext,
     private val provider: DownloadProvider,
     private val cache: DownloadCache,
     private val sourceManager: SourceManager,
@@ -206,25 +201,6 @@ internal class DownloadManager(
         startDownloads()
     }
 
-    /** The page images of a chapter downloaded as a folder, in page order. */
-    fun pageFiles(source: UnifiedSource, manga: Entry, chapter: EntryChapter): List<StorageFile> {
-        val chapterDir = provider.findChapterDir(
-            chapter.name,
-            chapter.scanlator,
-            chapter.url,
-            manga.downloadFolderTitle,
-            source,
-        )
-        val files = chapterDir?.listFiles().orEmpty()
-            .filter { it.isFile && isImageFile(it.name) { it.openInputStream() } }
-
-        if (files.isEmpty()) {
-            throw Exception(context.stringResource(MR.strings.page_list_empty_error))
-        }
-
-        return files.sortedBy { it.name }
-    }
-
     /**
      * Returns true if the chapter is downloaded.
      *
@@ -382,7 +358,7 @@ internal class DownloadManager(
 
         if (oldFolder.name == newName) return
 
-        val folder = readyForRename(oldFolder, newName) ?: return
+        val folder = oldFolder.readyForRename(newName) ?: return
         if (folder.renameTo(newName) == null) {
             logcat(LogPriority.ERROR) { "Failed to rename source download folder: ${folder.name}" }
         }
@@ -404,65 +380,12 @@ internal class DownloadManager(
         // just to be safe, don't allow downloads for this manga while renaming it
         downloader.removeFromQueue(manga)
 
-        val folder = readyForRename(oldFolder, newName) ?: return
+        val folder = oldFolder.readyForRename(newName) ?: return
         val renamed = folder.renameTo(newName)
         if (renamed != null) {
             cache.renameManga(manga, renamed, newTitle)
         } else {
             logcat(LogPriority.ERROR) { "Failed to rename manga download folder: ${folder.name}" }
-        }
-    }
-
-    /**
-     * Moves [chapter]'s download stored under the name [former] gives it, the chapter as it was before its name,
-     * scanlator or URL changed, to the name it has now, with its results. When it is also downloaded under the new
-     * name, as when it was downloaded again after the change, that download stays and the former one is deleted.
-     */
-    suspend fun moveRenamedChapter(manga: Entry, former: EntryChapter, chapter: EntryChapter) {
-        withIOContext {
-            val source = sourceManager.getOrStub(manga.source)
-            val mangaDir = provider.findEntryDir(manga.downloadFolderTitle, source) ?: return@withIOContext
-            val formerDownload = provider.getValidChapterDirNames(former.name, former.scanlator, former.url)
-                .firstNotNullOfOrNull(mangaDir::findFile)
-                ?: return@withIOContext
-            val formerDirName = checkNotNull(formerDownload.chapterDirName) { "Chapter download has no name" }
-            val currentNames = provider.getValidChapterDirNames(chapter.name, chapter.scanlator, chapter.url)
-            if (formerDownload.name in currentNames) return@withIOContext
-            val formerName = checkNotNull(formerDownload.name) { "Chapter download has no name" }
-            // Results still being written are made again for the chapter's new name
-            provider.getChapterUnfinishedResultNames(formerName).forEach { mangaDir.findFile(it)?.delete() }
-            val formerResults = provider.getChapterResultNames(formerName).map(mangaDir::findFile)
-
-            if (currentNames.any { mangaDir.findFile(it) != null }) {
-                formerResults.forEach { it?.delete() }
-                if (formerDownload.delete()) cache.removeChapterDirs(setOf(formerDirName), manga)
-                return@withIOContext
-            }
-
-            val dirName = provider.getChapterDirName(chapter.name, chapter.scanlator, chapter.url)
-            val name = if (formerDownload.isFile) "$dirName.cbz" else dirName
-            val moved = readyForRename(formerDownload, name)?.renameTo(name)
-            if (moved == null) {
-                logcat(LogPriority.ERROR) { "Failed to move renamed chapter download: ${formerDownload.name}" }
-                return@withIOContext
-            }
-            formerResults.zip(provider.getChapterResultNames(name)).forEach { (result, newName) ->
-                result?.renameTo(newName)
-            }
-            cache.removeChapterDirs(setOf(formerDirName), manga)
-            cache.addChapter(dirName, mangaDir, manga)
-        }
-    }
-
-    /**
-     * Returns [folder] ready to be renamed to [newName]: as it is, or moved to a temporary name first when only the
-     * capitalization changes, which a storage that ignores case wouldn't take as a rename. Returns `null` when that
-     * move fails.
-     */
-    private fun readyForRename(folder: StorageFile, newName: String): StorageFile? {
-        if (!folder.name.equals(newName, ignoreCase = true)) return folder
-        return folder.renameTo(newName + Downloader.TMP_DIR_SUFFIX).also { moved ->
-            if (moved == null) logcat(LogPriority.ERROR) { "Failed to rename download folder: ${folder.name}" }
         }
     }
 

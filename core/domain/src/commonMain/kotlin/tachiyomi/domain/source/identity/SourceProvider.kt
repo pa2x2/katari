@@ -14,7 +14,7 @@ data class SourceProvider(
 @JvmInline
 value class SourceProviderKind(val key: String) {
     companion object {
-        /** Built against the Tachiyomi extensions-lib (1.4 and 1.6). */
+        /** Built against the Tachiyomi extensions-lib. */
         val TACHIYOMI_EXTENSION = SourceProviderKind("tachiyomi-extension")
 
         /** Built against Katari's Entry SDK (2.x). */

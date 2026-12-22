@@ -44,6 +44,7 @@ fun UpdatesBaseUiItem(
     modifier: Modifier = Modifier,
     onClickCover: (() -> Unit)? = null,
     preview: (@Composable (Modifier) -> Unit)? = null,
+    previewAspectRatio: Float? = null,
     subtitle: @Composable RowScope.(tone: ContentTone) -> Unit,
     trailing: (@Composable () -> Unit)? = null,
     nested: Boolean = false,
@@ -59,6 +60,7 @@ fun UpdatesBaseUiItem(
                         preview = preview,
                         onClick = onClickCover,
                         modifier = Modifier.fillMaxWidth(),
+                        aspectRatio = previewAspectRatio,
                         cover = if (nested) {
                             null
                         } else {

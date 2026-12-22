@@ -7,11 +7,8 @@ enum class EditCoverAction {
 }
 
 enum class EntryScreenItem {
-    INFO_BOX,
-    MERGED_ENTRY,
-    ACTION_ROW,
-    DESCRIPTION_WITH_TAG,
     CHAPTER_HEADER,
+    VERSIONS,
     CHAPTER_GROUP_HEADER,
     CHAPTER,
 }

@@ -2,8 +2,10 @@ package tachiyomi.data.updates
 
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryCover
+import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.updates.model.UpdatesFeedRow
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 
@@ -17,10 +19,13 @@ object UpdatesMapper {
         entryDownloadTitle: String,
         chapterId: Long,
         chapterName: String,
-        scanlator: String?,
+        scanlators: List<String>,
+        chapterLanguage: String?,
+        chapterGroupKey: String?,
         chapterGroupTitle: String?,
         chapterUrl: String,
         chapterPreviewUrl: String?,
+        chapterPreviewAspectRatio: Float?,
         read: Boolean,
         bookmark: Boolean,
         started: Long,
@@ -31,7 +36,6 @@ object UpdatesMapper {
         coverLastModified: Long,
         dateUpload: Long,
         dateFetch: Long,
-        excludedScanlator: String?,
         isSingleTitle: Boolean,
     ): UpdatesWithRelations = UpdatesWithRelations(
         entryId = entryId,
@@ -40,10 +44,12 @@ object UpdatesMapper {
         entryDownloadTitle = entryDownloadTitle,
         chapterId = chapterId,
         chapterName = chapterName,
-        scanlator = scanlator,
-        chapterGroupTitle = chapterGroupTitle,
+        scanlator = scanlators.joinedScanlators(),
+        chapterLanguage = chapterLanguage,
+        chapterGroupTitle = ChapterGroupTitle.ofNullable(chapterGroupKey, chapterGroupTitle),
         chapterUrl = chapterUrl,
         chapterPreviewUrl = chapterPreviewUrl,
+        chapterPreviewAspectRatio = chapterPreviewAspectRatio,
         isSingleTitle = isSingleTitle,
         read = read,
         bookmark = bookmark,
@@ -69,10 +75,13 @@ object UpdatesMapper {
         entryDownloadTitle: String,
         chapterId: Long,
         chapterName: String,
-        scanlator: String?,
+        scanlators: List<String>,
+        chapterLanguage: String?,
+        chapterGroupKey: String?,
         chapterGroupTitle: String?,
         chapterUrl: String,
         chapterPreviewUrl: String?,
+        chapterPreviewAspectRatio: Float?,
         read: Boolean,
         bookmark: Boolean,
         started: Long,
@@ -83,15 +92,15 @@ object UpdatesMapper {
         coverLastModified: Long,
         dateUpload: Long,
         dateFetch: Long,
-        excludedScanlator: String?,
         isSingleTitle: Boolean,
         categoryIds: String,
         visibleChapterFlags: Long,
     ): UpdatesFeedRow = UpdatesFeedRow(
         update = mapUpdatesWithRelations(
-            profileId, entryId, entryType, entryTitle, entryDownloadTitle, chapterId, chapterName, scanlator,
-            chapterGroupTitle, chapterUrl, chapterPreviewUrl, read, bookmark, started, progressPosition, source,
-            favorite, thumbnailUrl, coverLastModified, dateUpload, dateFetch, excludedScanlator, isSingleTitle,
+            profileId, entryId, entryType, entryTitle, entryDownloadTitle, chapterId, chapterName, scanlators,
+            chapterLanguage, chapterGroupKey, chapterGroupTitle, chapterUrl, chapterPreviewUrl,
+            chapterPreviewAspectRatio, read, bookmark, started, progressPosition, source, favorite, thumbnailUrl,
+            coverLastModified, dateUpload, dateFetch, isSingleTitle,
         ),
         categoryIds = categoryIds
             .takeIf { it.isNotEmpty() }

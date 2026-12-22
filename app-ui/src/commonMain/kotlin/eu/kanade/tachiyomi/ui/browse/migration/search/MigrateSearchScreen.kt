@@ -13,6 +13,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.MigrateSearchScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchItemResult
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SearchViewModel
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import kotlinx.coroutines.launch
@@ -41,7 +42,10 @@ class MigrateSearchScreen(private val subject: EntryMigrationSubject) : Screen()
             getEntryState = { viewModel.getEntryState(it) },
             onChangeSearchFilter = viewModel::setSourceFilter,
             onToggleResults = viewModel::toggleFilterResults,
-            onClickSource = { navigator.push(MigrateSourceSearchScreen(state.from!!, it.id, state.searchQuery)) },
+            onClickSource = {
+                val query = (state.items[it] as? SearchItemResult.Success)?.query ?: state.searchQuery
+                navigator.push(MigrateSourceSearchScreen(state.from!!, it.id, query))
+            },
             onClickItem = { target ->
                 scope.launch {
                     if (!viewModel.acceptsTarget(target)) {

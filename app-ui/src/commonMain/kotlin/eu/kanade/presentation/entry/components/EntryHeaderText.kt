@@ -1,18 +1,20 @@
 package eu.kanade.presentation.entry.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Brush
-import app.katari.icons.materialsymbols.rounded.Person
+import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
+import app.katari.icons.materialsymbols.roundedfilled.Star
 import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
@@ -21,52 +23,104 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
+import eu.kanade.tachiyomi.source.entry.EntryRating
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** An entry's title heading its page: a tap searches every source for it, press and hold copies it. */
+/**
+ * The lines heading an entry's page: its title, other names, people, a line of [facts] ending in its source, and its
+ * rating beside its age rating. A line it knows nothing for is left out. A merged entry's source is its main title's,
+ * followed by how many of its [titleCount] titles are left.
+ *
+ * @param facts what the entry is in a few words, such as a series' status or a film's length.
+ */
 @Composable
-internal fun EntryTitle(
-    title: String,
-    doSearch: (query: String, global: Boolean) -> Unit,
-    textAlign: TextAlign? = null,
+internal fun EntryHeaderText(
+    entry: Entry,
+    facts: List<String>,
+    sourceName: String,
+    isSourceMissing: Boolean,
+    contentRating: EntryContentRating?,
+    onSourceClick: () -> Unit,
+    onOtherNamesClick: () -> Unit,
+    onSearch: (query: String, global: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    titleCount: Int = 1,
+    onTitlesClick: (() -> Unit)? = null,
 ) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
+        EntryTitle(entry.displayTitle, onSearch = { onSearch(it, true) })
+        if (entry.otherNames.isNotEmpty()) {
+            OtherNamesLink(names = entry.otherNames, onClick = onOtherNamesClick)
+        }
+        EntryPeople(entry, onSearch = { onSearch(it, true) })
+        FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
+            facts.forEach { fact ->
+                Text(text = "$fact · ", role = TextRole.Body, tone = ContentTone.Secondary)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                EntrySourceName(
+                    name = sourceName,
+                    isMissing = isSourceMissing,
+                    onClick = onSourceClick,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (titleCount > 1 && onTitlesClick != null) MoreTitlesLink(titleCount, onTitlesClick)
+            }
+        }
+        EntryRatings(entry.rating, contentRating)
+    }
+}
+
+/** The title: a tap searches every source for it, press and hold copies it. */
+@Composable
+private fun EntryTitle(title: String, onSearch: (String) -> Unit) {
     val textClipboard = LocalAppUiGraph.current.textClipboard
     Text(
         text = title.ifBlank { stringResource(MR.strings.unknown_title) },
         role = TextRole.DetailTitle,
         modifier = Modifier.pressable(
-            onClick = { if (title.isNotBlank()) doSearch(title, true) },
+            onClick = { if (title.isNotBlank()) onSearch(title) },
             onLongClick = { if (title.isNotBlank()) textClipboard.copy(title, title) },
             ripple = false,
         ),
-        textAlign = textAlign,
     )
 }
 
-/** Who made an entry, a line each; without an [author], [unknownAuthor] takes the line, or none does when it is null. */
+/**
+ * The author and artist on one line while they fit, each cut to a line of its own otherwise, since About names them in
+ * full. Pressing one searches for them, and holding one copies the name.
+ */
 @Composable
-internal fun EntryPeople(
-    author: String?,
-    artist: String?,
-    doSearch: (query: String, global: Boolean) -> Unit,
-    unknownAuthor: String? = null,
-    textAlign: TextAlign? = null,
-) {
-    if (author != null) {
-        EntryPersonLine(MaterialSymbols.Rounded.Person, author, doSearch, textAlign)
-    } else if (unknownAuthor != null) {
-        EntryPersonLine(MaterialSymbols.Rounded.Person, unknownAuthor, doSearch = null, textAlign)
-    }
-    if (!artist.isNullOrBlank() && author != artist) {
-        EntryPersonLine(MaterialSymbols.Rounded.Brush, artist, doSearch, textAlign)
+private fun EntryPeople(entry: Entry, onSearch: (String) -> Unit) {
+    val textClipboard = LocalAppUiGraph.current.textClipboard
+    val people = listOfNotNull(entry.author, entry.artist).filter(String::isNotBlank).distinct()
+    if (people.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
+        people.forEachIndexed { index, name ->
+            Text(
+                text = if (index < people.lastIndex) "$name," else name,
+                role = TextRole.Body,
+                tone = ContentTone.Secondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.pressable(
+                    onClick = { onSearch(name) },
+                    onLongClick = { textClipboard.copy(name, name) },
+                    ripple = false,
+                ),
+            )
+        }
     }
 }
 
-/** The source an entry comes from; one that [isMissing] is marked, and its tap offers what to do about it. */
+/** The source the entry comes from; one that [isMissing] is marked, and its tap offers what to do about it. */
 @Composable
-internal fun EntrySourceName(name: String, isMissing: Boolean, onClick: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun EntrySourceName(name: String, isMissing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         if (isMissing) {
             Icon(
                 imageVector = MaterialSymbols.RoundedFilled.Warning,
@@ -88,40 +142,47 @@ internal fun EntrySourceName(name: String, isMissing: Boolean, onClick: () -> Un
     }
 }
 
+/** What people at the source think of the entry, starred, and the age it is meant for. */
 @Composable
-private fun EntryPersonLine(
-    icon: ImageVector,
-    name: String,
-    doSearch: ((query: String, global: Boolean) -> Unit)?,
-    textAlign: TextAlign?,
-) {
-    val textClipboard = LocalAppUiGraph.current.textClipboard
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(KatariTheme.sizes.iconSmall),
-            tone = ContentTone.Secondary,
-        )
+private fun EntryRatings(rating: EntryRating?, contentRating: EntryContentRating?) {
+    if (rating == null && contentRating == null) return
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (rating != null) {
+            Icon(
+                imageVector = MaterialSymbols.RoundedFilled.Star,
+                contentDescription = stringResource(MR.strings.rating),
+                modifier = Modifier
+                    .padding(end = KatariTheme.spacing.xxs)
+                    .size(KatariTheme.sizes.iconSmall),
+                tone = ContentTone.Secondary,
+            )
+        }
         Text(
-            text = name,
+            text = listOfNotNull(rating?.outOfTen(), contentRating?.label()).joinToString(" · "),
             role = TextRole.Body,
             tone = ContentTone.Secondary,
-            modifier = if (doSearch != null) {
-                Modifier.pressable(
-                    onClick = { doSearch(name, true) },
-                    onLongClick = { textClipboard.copy(name, name) },
-                    ripple = false,
-                )
-            } else {
-                Modifier
-            },
-            textAlign = textAlign,
+            maxLines = 1,
         )
     }
 }
 
-internal const val ENTRY_FACTS_SEPARATOR = " • "
+/** How many titles a merged entry holds besides the one whose source is named before it, opening the list of them. */
+@Composable
+private fun MoreTitlesLink(titleCount: Int, onClick: () -> Unit) {
+    val titles = pluralStringResource(MR.plurals.merge_target_titles, titleCount, titleCount)
+    Row(
+        modifier = Modifier
+            .pressable(onClick = onClick, ripple = false)
+            .padding(start = KatariTheme.spacing.xs)
+            .clearAndSetSemantics { contentDescription = titles },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text = "+${titleCount - 1}", role = TextRole.Body, tone = ContentTone.Primary, maxLines = 1)
+        Icon(
+            imageVector = MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
+            contentDescription = null,
+            modifier = Modifier.size(KatariTheme.sizes.iconSmall),
+            tone = ContentTone.Primary,
+        )
+    }
+}

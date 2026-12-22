@@ -73,6 +73,12 @@ internal abstract class PageLoader {
     open fun retryPage(page: ReaderPage) {}
 
     /**
+     * The URI of the music track [page] plays under, as a file on the device that the player opens, fetched or
+     * unpacked first if it must be; null for a page without music or a loader whose chapters have none.
+     */
+    open suspend fun musicUri(page: ReaderPage): String? = null
+
+    /**
      * Recycles this loader. Implementations must override this method to clean up any active
      * resources.
      */

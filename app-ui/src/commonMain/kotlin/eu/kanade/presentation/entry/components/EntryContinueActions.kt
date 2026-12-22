@@ -8,8 +8,8 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
@@ -20,12 +20,10 @@ import app.katari.presentation.kit.feedback.Tooltip
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.handoff.HandOffNote
 import app.katari.sync.ui.handoff.ResumeHandOffNote
-import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -35,6 +33,10 @@ fun EntryContinueActions(
     listState: LazyListState,
     continueTargetListIndex: Int?,
     topOcclusionPx: Int,
+    /** How far the list reaches below the window. */
+    bottomOcclusionPx: () -> Float,
+    /** Runs what moves the list, making room for it first. */
+    scrollList: suspend (scroll: suspend LazyListState.() -> Unit) -> Unit,
     /** The main button's action; null hides it and everything stacked over it. */
     action: EntryMainAction?,
     targetChapter: EntryChapter?,
@@ -47,6 +49,7 @@ fun EntryContinueActions(
 ) {
     val scope = rememberCoroutineScope()
     val visible = action != null
+    val currentBottomOcclusionPx by rememberUpdatedState(bottomOcclusionPx)
     val targetPosition by remember(listState, continueTargetListIndex, topOcclusionPx) {
         derivedStateOf {
             val targetIndex = continueTargetListIndex ?: return@derivedStateOf null
@@ -59,7 +62,7 @@ fun EntryContinueActions(
                 val visibleTop = maxOf(layoutInfo.viewportStartOffset, topOcclusionPx)
                 val isActuallyVisible = targetItem != null &&
                     targetItem.offset + targetItem.size > visibleTop &&
-                    targetItem.offset < layoutInfo.viewportEndOffset
+                    targetItem.offset < layoutInfo.viewportEndOffset - currentBottomOcclusionPx()
                 if (isActuallyVisible) {
                     null
                 } else if (
@@ -93,7 +96,7 @@ fun EntryContinueActions(
                             val visibleTop = maxOf(layoutInfo.viewportStartOffset, topOcclusionPx)
                             val usableHeight = (layoutInfo.viewportEndOffset - visibleTop).coerceAtLeast(0)
                             val comfortableTop = visibleTop + usableHeight / 4
-                            listState.animateScrollToItem(targetIndex, scrollOffset = -comfortableTop)
+                            scrollList { animateScrollToItem(targetIndex, scrollOffset = -comfortableTop) }
                             onTargetReached()
                         }
                     },
@@ -122,14 +125,7 @@ fun EntryContinueActions(
 /** Names the chapter it continues with, such as "Resume · Ch. 861", when that chapter has a number to show. */
 @Composable
 private fun continueLabel(isReading: Boolean, targetChapter: EntryChapter?, entryType: EntryType): String {
-    val number = targetChapter
-        ?.takeIf { it.isRecognizedNumber }
-        ?.let {
-            stringResource(
-                entryType.entryTypePresentation().childNumberShortLabel,
-                formatChapterNumber(it.chapterNumber),
-            )
-        }
+    val number = targetChapter?.let { entryChapterShortNumber(entryType, it) }
     return when {
         number == null -> stringResource(if (isReading) MR.strings.action_resume else MR.strings.action_start)
         isReading -> stringResource(MR.strings.action_resume_child, number)

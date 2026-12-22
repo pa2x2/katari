@@ -12,6 +12,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 import java.io.ByteArrayInputStream
 import java.io.IOException
 
@@ -25,6 +26,7 @@ import java.io.IOException
 internal class SourceBookContentSession(
     private val source: UnifiedSource,
     entry: Entry,
+    chapter: EntryChapter,
     media: EntryMedia.Book,
     private val externalResolver: BookExternalResourceResolver,
     private val materializationStore: BookMaterializationStore,
@@ -42,7 +44,7 @@ internal class SourceBookContentSession(
     override val descriptor = media.descriptor
     override val publicationId = buildPublicationId(source.id, entry.url, media.publicationKeyOverride)
     override val revision = media.publicationRevision ?: UNVERSIONED_REVISION
-    override val languages = bookSourceLanguages(source)
+    override val languages = bookSourceLanguages(source, entry, chapter)
     override val catalogRevision = media.catalog.revision
     override val catalogCoverage = media.catalog.coverage
     override val resourceHierarchy = media.hierarchy.map(BookResourceHierarchyNode::toProcessorGroup)

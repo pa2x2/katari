@@ -55,6 +55,7 @@ kotlin {
                 implementation(projects.features.textRecognition.ui)
                 implementation(projects.features.translation.api)
                 implementation(projects.features.translation.ui)
+                implementation(projects.features.videoEngine.spi)
                 implementation(projects.features.tts.api)
                 implementation(projects.features.tts.ui)
                 implementation(libs.bundles.serialization)

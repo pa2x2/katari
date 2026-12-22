@@ -170,6 +170,11 @@ internal class AnimeDownloadCache(
     }
 
     suspend fun addEpisode(episodeDirName: String, animeFolder: StorageFile, anime: Entry) {
+        addEpisodes(setOf(episodeDirName), animeFolder, anime)
+    }
+
+    suspend fun addEpisodes(episodeDirNames: Set<String>, animeFolder: StorageFile, anime: Entry) {
+        if (episodeDirNames.isEmpty()) return
         rootDownloadsDirMutex.withLock {
             var sourceDir = rootDownloadsDir.sourceDirs[anime.source]
             if (sourceDir == null) {
@@ -186,7 +191,7 @@ internal class AnimeDownloadCache(
                 sourceDir.animeDirs += animeDirName to animeDir
             }
 
-            animeDir.episodeDirs += episodeDirName
+            animeDir.episodeDirs += episodeDirNames
         }
 
         notifyChanges()

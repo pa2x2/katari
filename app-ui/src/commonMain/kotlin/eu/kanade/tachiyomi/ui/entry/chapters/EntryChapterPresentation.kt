@@ -13,33 +13,47 @@ import kotlinx.collections.immutable.PersistentSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.collections.immutable.toPersistentSet
+import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
-import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.EntryLanguages
+import tachiyomi.domain.entry.model.isLockedAt
+import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
-import tachiyomi.domain.entry.service.VersionedChapter
+import tachiyomi.domain.entry.service.SectionExpansion
+import tachiyomi.domain.entry.service.chapterSections
 import tachiyomi.domain.entry.service.versionedForReading
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 data class EntryChapterPresentation(
+    /** Chapters left after excluded scanlators and hidden languages but before the list's filters. */
+    val unfilteredChapters: List<EntryChapter>,
     val processedChapters: PersistentList<EntryChapterList.Item>,
     val rows: PersistentList<EntryChapterList>,
     val selectedChapters: PersistentList<EntryChapterList.Item>,
     val aggregateMissingCount: Int,
     val hasUnreadChapters: Boolean,
     val hasReadChapters: Boolean,
-    /** Chapters left after excluded scanlators but before the read, download and bookmark filters. */
+    /** What [unfilteredChapters] hold in all and unread. */
     val progress: EntryChapterProgress,
     /** Whether any chapter, filtered out or not, is filler, which offers its filter. */
     val hasFiller: Boolean,
+    /** Whether any chapter, filtered out or not, is locked at its source, which offers its filter. */
+    val hasLocked: Boolean,
     /** Whether any chapter has a still or summary, which offers the switch that hides them. */
     val hasPreviews: Boolean,
+    /** The shape most of the chapters' stills have, which frames every row's still; null when most don't say. */
+    val previewSlotAspectRatio: Float?,
+    /** The titles of a versions merge; empty for any other entry. */
+    val versions: PersistentList<EntryMergeVersion>,
     /** In a versions merge, each listed copy's place among its chapter's copies, by chapter ID. */
     val versionRows: Map<Long, EntryChapterVersionRow>,
+    /** The section each chapter is listed in, filtered out or not. */
+    val groupByChapterId: Map<Long, ChapterGroupId>,
     private val rawIndexByChapterId: Map<Long, Int>,
     private val processedIndexByChapterId: Map<Long, Int>,
     private val rowIndexByChapterId: Map<Long, Int>,
@@ -128,17 +142,20 @@ internal fun buildChapterPresentation(
     expandedMemberIds: Set<Long>,
     /** The chapters of a versions merge whose other copies are unfolded. */
     expandedVersionIds: Set<Long>,
-    /** Whether a versions merge's header lists its titles. */
-    versionsExpanded: Boolean,
     /** The members whose last refresh failed. */
     memberFailures: Map<Long, EntryMergeVersionFailure>,
     chapterGroups: List<EntryChapterGroup>,
-    expandedGroupIds: Set<ChapterGroupId>,
+    groupExpansion: SectionExpansion<ChapterGroupId>,
+    /** The chapter to continue with, whose group opens expanded. */
+    continueTargetChapterId: Long?,
     childListFeature: EntryChildListFeature,
     scanlatorFilterFeature: EntryScanlatorFilterFeature,
     scanlatorFilterState: EntryScanlatorFilterStateResult,
+    languages: EntryLanguages,
     hideMissingChapters: Boolean,
     downloadedOnly: Boolean,
+    /** The time the chapters' locks are read at, so a scheduled chapter whose time has come reads as open. */
+    now: Long,
 ): EntryChapterPresentation {
     val scanlatorFilteredChapters = when (scanlatorFilterState) {
         is EntryScanlatorFilterStateResult.Available -> {
@@ -158,24 +175,39 @@ internal fun buildChapterPresentation(
         }
         is EntryScanlatorFilterStateResult.Inapplicable -> chapters
     }
+    val unfilteredChapters = scanlatorFilteredChapters.filterNot { languages.hides(it.chapter) }
     val progress = if (reading.kind == MergeKind.VERSIONS) {
-        // A versions merge counts each chapter once, read when any title's copy is
-        val versioned = scanlatorFilteredChapters.map(EntryChapterList.Item::chapter)
+        // A versions merge counts each chapter once, read when any title's copy is and locked when every copy is
+        val versioned = unfilteredChapters.map(EntryChapterList.Item::chapter)
             .versionedForReading(entry, memberIds, reading)
         EntryChapterProgress(
             totalCount = versioned.size,
-            unreadChapterIds = versioned.filterNot(VersionedChapter::read).mapTo(hashSetOf()) { it.shown.id },
+            unreadChapterIds = versioned.filterNot { chapter ->
+                chapter.read ||
+                    chapter.versions.all { it.isLockedAt(now) }
+            }
+                .mapTo(hashSetOf()) { it.shown.id },
         )
     } else {
         EntryChapterProgress(
-            totalCount = scanlatorFilteredChapters.size,
-            unreadChapterIds = scanlatorFilteredChapters.filterNot { it.chapter.read }
+            totalCount = unfilteredChapters.size,
+            unreadChapterIds = unfilteredChapters.filterNot { it.chapter.read || it.chapter.isLockedAt(now) }
                 .mapTo(hashSetOf()) { it.chapter.id },
         )
     }
     val hasFiller = chapters.any { it.chapter.kind == ChapterKind.FILLER }
+    // An active filter keeps its row, so it can be turned off once the chapters it kept out have opened
+    val hasLocked = entry.lockedFilter != TriState.DISABLED || chapters.any { !it.chapter.access.isOpen }
     val hasPreviews = chapters.any { it.chapter.previewUrl != null || it.chapter.summary != null }
-    val filteredChapters = scanlatorFilteredChapters.applyFilters(entry, reading, downloadedOnly)
+    val previewSlotAspectRatio = chapters.map(EntryChapterList.Item::chapter)
+        .filter { it.previewUrl != null }
+        .groupingBy(EntryChapter::previewAspectRatio)
+        .eachCount()
+        .maxByOrNull { it.value }
+        ?.key
+    val groupByChapterId = chapters.map(EntryChapterList.Item::chapter).chapterSections()
+    val expandedGroupIds = groupExpansion.shown(groupByChapterId[continueTargetChapterId])
+    val filteredChapters = unfilteredChapters.applyFilters(entry, reading, downloadedOnly, now)
     val itemByChapterId = filteredChapters.associateBy { it.chapter.id }
     val result = childListFeature.displayList(
         EntryChildListRequest(
@@ -191,6 +223,7 @@ internal fun buildChapterPresentation(
     )
     if (result is EntryChildListResult.Inapplicable) {
         return EntryChapterPresentation(
+            unfilteredChapters = unfilteredChapters.map(EntryChapterList.Item::chapter),
             processedChapters = persistentListOf(),
             rows = persistentListOf(),
             selectedChapters = persistentListOf(),
@@ -199,8 +232,12 @@ internal fun buildChapterPresentation(
             hasReadChapters = chapters.any { it.chapter.read },
             progress = progress,
             hasFiller = hasFiller,
+            hasLocked = hasLocked,
             hasPreviews = hasPreviews,
+            previewSlotAspectRatio = previewSlotAspectRatio,
+            versions = persistentListOf(),
             versionRows = emptyMap(),
+            groupByChapterId = groupByChapterId,
             rawIndexByChapterId = chapters.indexByChapterId(),
             processedIndexByChapterId = emptyMap(),
             rowIndexByChapterId = emptyMap(),
@@ -210,7 +247,7 @@ internal fun buildChapterPresentation(
     }
     val display = (result as EntryChildListResult.Available).display
     val chaptersByMember = filteredChapters.groupBy { it.chapter.entryId }
-    val chaptersByGroup = filteredChapters.groupBy { it.chapter.groupId }
+    val chaptersByGroup = filteredChapters.groupBy { groupByChapterId[it.id] }
     // Rows after a collapsed member's header belong to that member until the next member header, and rows after a
     // collapsed group's header to that group until the next header of either kind.
     var inCollapsedMember = false
@@ -220,8 +257,8 @@ internal fun buildChapterPresentation(
     val rawItemByChapterId by lazy { chapters.associateBy { it.chapter.id } }
     val rawChaptersByMember by lazy { chapters.map(EntryChapterList.Item::chapter).groupBy(EntryChapter::entryId) }
     fun versionSourceName(memberId: Long) = memberSourceNameById[memberId] ?: memberTitleById[memberId]
-    val versionsHeader = if (reading.kind == MergeKind.VERSIONS) {
-        val versions = memberIds.map { memberId ->
+    val versions = if (reading.kind == MergeKind.VERSIONS) {
+        memberIds.map { memberId ->
             val memberChapters = rawChaptersByMember[memberId].orEmpty()
             EntryMergeVersion(
                 entryId = memberId,
@@ -231,22 +268,13 @@ internal fun buildChapterPresentation(
                 ).maxByOrNull(EntryChapter::chapterNumber),
                 lastNewAt = memberChapters.lastNewAt(),
                 reading = memberId == readingMemberId,
-                newest = false,
                 failure = memberFailures[memberId],
             )
-        }
-        val newest = versions.filter { it.latest != null }
-            .maxWithOrNull(compareBy({ it.latest?.chapterNumber }, { it.lastNewAt ?: 0L }))
-        listOf(
-            EntryChapterList.VersionsHeader(
-                versions = versions.map { it.copy(newest = it.entryId == newest?.entryId) },
-                expanded = versionsExpanded,
-            ),
-        )
+        }.toPersistentList()
     } else {
-        emptyList()
+        persistentListOf()
     }
-    val listRows: List<EntryChapterList> = display.rows.flatMap { row ->
+    val rows: PersistentList<EntryChapterList> = display.rows.flatMap { row ->
         when (row) {
             is EntryChildListRow.Child -> {
                 val item = itemByChapterId[row.chapter.id]?.takeUnless { inCollapsedMember || inCollapsedGroup }
@@ -290,13 +318,12 @@ internal fun buildChapterPresentation(
                 )
             }
             is EntryChildListRow.GroupHeader -> {
-                val group = ChapterGroupId(row.entryId, row.groupKey)
-                val groupChapters = chaptersByGroup[group].orEmpty()
-                val expanded = group in expandedGroupIds
+                val groupChapters = chaptersByGroup[row.section].orEmpty()
+                val expanded = row.section in expandedGroupIds
                 inCollapsedGroup = !expanded
                 listOfNotNull(
                     EntryChapterList.GroupHeader(
-                        group = group,
+                        group = row.section,
                         title = row.title,
                         childCount = groupChapters.size,
                         unreadCount = groupChapters.count { !it.chapter.read },
@@ -312,12 +339,12 @@ internal fun buildChapterPresentation(
                 ).takeUnless { inCollapsedMember || inCollapsedGroup },
             )
         }
-    }
-    val rows = (versionsHeader + listRows).toPersistentList()
+    }.toPersistentList()
     val processedChapters = display.rows.mapNotNull { row ->
         (row as? EntryChildListRow.Child)?.let { itemByChapterId[it.chapter.id] }
     }.toPersistentList()
     return EntryChapterPresentation(
+        unfilteredChapters = unfilteredChapters.map(EntryChapterList.Item::chapter),
         processedChapters = processedChapters,
         rows = rows,
         selectedChapters = processedChapters.filter(EntryChapterList.Item::selected).toPersistentList(),
@@ -326,8 +353,12 @@ internal fun buildChapterPresentation(
         hasReadChapters = chapters.any { it.chapter.read },
         progress = progress,
         hasFiller = hasFiller,
+        hasLocked = hasLocked,
         hasPreviews = hasPreviews,
+        previewSlotAspectRatio = previewSlotAspectRatio,
+        versions = versions,
         versionRows = versionRows,
+        groupByChapterId = groupByChapterId,
         rawIndexByChapterId = chapters.indexByChapterId(),
         processedIndexByChapterId = processedChapters.indexByChapterId(),
         rowIndexByChapterId = rows.mapIndexedNotNull { index, row ->
@@ -359,8 +390,9 @@ internal fun List<EntryChapterList.Item>.applyFilters(
     entry: Entry,
     reading: MergedReading,
     downloadedOnly: Boolean,
+    now: Long,
 ): List<EntryChapterList.Item> {
-    val filters = EntryChapterFilters(entry, downloadedOnly)
+    val filters = EntryChapterFilters(entry, downloadedOnly, now)
     if (!filters.active) return this
     val isLocalEntry = entry.source == LOCAL_SOURCE_ID
     val downloadedIds = if (isLocalEntry) {

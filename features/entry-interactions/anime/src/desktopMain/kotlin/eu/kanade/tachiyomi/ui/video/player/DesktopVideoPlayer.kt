@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.ui.video.player.window.VideoPlayerFullScreen
 import eu.kanade.tachiyomi.ui.video.player.window.VideoPlayerKeepAwake
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -226,7 +227,7 @@ private fun WindowTitle(viewModel: VideoPlayerViewModel, shown: Boolean) {
                     current.entryTitle,
                     current.memberTitle,
                     current.episodeName,
-                    current.childWindow.current.chapterNumber,
+                    current.childWindow.current.numberLabel,
                 )
             is VideoPlayerViewModel.State.Loading ->
                 current.title?.let {

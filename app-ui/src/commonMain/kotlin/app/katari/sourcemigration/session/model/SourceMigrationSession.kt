@@ -44,7 +44,17 @@ data class SourceMigrationSession(
     val completedAt: Long?,
     val groups: List<SourceMigrationSessionGroup>,
     val items: List<SourceMigrationSessionItem>,
+    /** The extension that moves its own series with this session; null for one the person started. */
+    val extensionName: String?,
 ) {
+    /** Whether its review has something to show. What an extension moved is only seen there, once it is done. */
+    val opensReview: Boolean
+        get() = !stage.isTerminal || (extensionName != null && stage == SourceMigrationSessionStage.COMPLETED)
+
+    /** Whether an extension only tries again what it couldn't move before, which happens at every start. */
+    val isExtensionRetry: Boolean
+        get() = extensionName != null && items.all { it.executionAttempts > 0 }
+
     val includedReadyCount: Int
         get() = items.count(SourceMigrationSessionItem::isIncludedAndReady)
 }

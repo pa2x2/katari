@@ -2,13 +2,20 @@ package tachiyomi.domain.entry.model
 
 import androidx.compose.runtime.Immutable
 import app.katari.core.common.extensions.EMPTY
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
+import eu.kanade.tachiyomi.source.entry.EntryCounts
+import eu.kanade.tachiyomi.source.entry.EntryFact
 import eu.kanade.tachiyomi.source.entry.EntryLength
+import eu.kanade.tachiyomi.source.entry.EntryLink
+import eu.kanade.tachiyomi.source.entry.EntryRating
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.core.common.preference.TriState
+import tachiyomi.domain.entry.adapter.otherThan
 import java.io.ObjectStreamException
 import kotlin.time.Instant
 import java.io.Serializable as JavaSerializable
@@ -49,14 +56,54 @@ data class Entry(
     val downloadTitle: String? = null,
     /** Wide art from the source; a refresh that sends none keeps it. */
     val backgroundUrl: String? = null,
+    /** The age the source says the title is meant for, null when unknown; a refresh that sends none keeps it. */
+    val contentRating: EntryContentRating? = null,
+    /** How the source says the title is read, null when unknown or mixed; a refresh that sends none keeps it. */
+    val suggestedReadingMode: EntryReadingMode? = null,
+    /** The other names the source gives the title, never blank, repeated or [title] itself; each refresh replaces them. */
+    val alternativeTitles: List<String> = emptyList(),
+    /**
+     * The language the source says the title is in, as a [eu.kanade.domain.source.language.sourceLanguageKey]; null
+     * when it doesn't say or the title is in several. Each refresh replaces it, and [originalLanguage] too.
+     */
+    val language: String? = null,
+    /** The language the title was first published in; null when unknown. */
+    val originalLanguage: String? = null,
     /** The source says the title is always one chapter; one stored with more is a series all the same. */
     val singleChapter: Boolean = false,
     /** How long the source says a [singleChapter] title is; a refresh that sends none keeps it. */
     val length: EntryLength? = null,
+    /** What the source's users think of the title, its score within 0 to 100; null when it has none. */
+    val rating: EntryRating? = null,
+    /** How many people read, like and follow the title at its source. Each refresh replaces them. */
+    val counts: EntryCounts = EntryCounts(),
+    /** What else its source says about the title, none of it blank; each refresh replaces them. */
+    val facts: List<EntryFact> = emptyList(),
+    /** Its pages on other sites, all web addresses with a label; each refresh replaces them. */
+    val links: List<EntryLink> = emptyList(),
 ) : JavaSerializable {
 
     val displayTitle: String
         get() = displayName?.takeIf { it.isNotBlank() } ?: title
+
+    /** Every name the title goes by: the source's, its alternatives and the person's own. */
+    val allTitles: List<String>
+        get() = listOf(title) + alternativeTitles + listOfNotNull(displayName)
+
+    /**
+     * The names a source that gives alternatives has for the entry, beside the one it's shown under: its own title is
+     * among them once the person named the entry themselves.
+     */
+    val otherNames: List<String>
+        get() = if (alternativeTitles.isEmpty()) {
+            emptyList()
+        } else {
+            (
+                listOf(
+                    title,
+                ) + alternativeTitles
+                ).otherThan(displayTitle)
+        }
 
     /** The name the download folder is made from; unlike [title], it doesn't change once [downloadTitle] is set. */
     val downloadFolderTitle: String
@@ -88,6 +135,9 @@ data class Entry(
     val fillerFilterRaw: Long
         get() = chapterFlags and CHAPTER_FILLER_MASK
 
+    val lockedFilterRaw: Long
+        get() = chapterFlags and CHAPTER_LOCKED_MASK
+
     val showsChapterPreviews: Boolean
         get() = showsChapterPreviews(chapterFlags)
 
@@ -103,9 +153,15 @@ data class Entry(
     val fillerFilter: TriState
         get() = chapterFilter(fillerFilterRaw, show = CHAPTER_SHOW_FILLER, hide = CHAPTER_SHOW_NOT_FILLER)
 
+    val lockedFilter: TriState
+        get() = chapterFilter(lockedFilterRaw, show = CHAPTER_SHOW_LOCKED, hide = CHAPTER_SHOW_NOT_LOCKED)
+
     fun sortDescending(): Boolean {
         return chapterFlags and CHAPTER_SORT_DIR_MASK == CHAPTER_SORT_DESC
     }
+
+    /** Whether lists limited to [highest] show this entry. One whose source gave no rating is shown. */
+    fun isRatedWithin(highest: EntryContentRating): Boolean = contentRating == null || contentRating <= highest
 
     companion object {
         // Generic filter that does not filter anything
@@ -141,6 +197,10 @@ data class Entry(
         const val CHAPTER_HIDE_PREVIEWS = 0x00001000L
 
         fun showsChapterPreviews(chapterFlags: Long): Boolean = chapterFlags and CHAPTER_HIDE_PREVIEWS == 0L
+
+        const val CHAPTER_SHOW_LOCKED = 0x00002000L
+        const val CHAPTER_SHOW_NOT_LOCKED = 0x00004000L
+        const val CHAPTER_LOCKED_MASK = 0x00006000L
 
         const val CHAPTER_DISPLAY_NAME = 0x00000000L
         const val CHAPTER_DISPLAY_NUMBER = 0x00100000L

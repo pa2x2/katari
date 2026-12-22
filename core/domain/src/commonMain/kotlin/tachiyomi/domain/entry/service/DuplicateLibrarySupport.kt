@@ -13,6 +13,7 @@ import kotlin.math.roundToInt
 data class DuplicateEntryMetadata(
     val id: Long,
     val title: String,
+    val alternativeTitles: List<String> = emptyList(),
     val description: String? = null,
     val primaryCreator: String? = null,
     val secondaryCreator: String? = null,
@@ -99,8 +100,8 @@ object DuplicateLibrarySupport {
     ): List<DuplicateLibraryMatch<T>> {
         val current = currentEntry.toPreparedDuplicateEntry(config)
         if (config.extendedEnabled) {
-            if (current.normalizedTitle.isBlank()) return emptyList()
-        } else if (current.rawLowercaseTitle.isBlank()) {
+            if (current.title.normalized.isBlank()) return emptyList()
+        } else if (current.title.rawLowercase.isBlank()) {
             return emptyList()
         }
 
@@ -150,9 +151,9 @@ object DuplicateLibrarySupport {
         config: DuplicateConfig,
     ): ScoredDuplicate? {
         val weights = config.weights
-        if (current.normalizedTitle.isBlank() || candidate.normalizedTitle.isBlank()) return null
+        if (current.title.normalized.isBlank() || candidate.title.normalized.isBlank()) return null
 
-        val titleSimilarity = calculateTitleSimilarity(current, candidate)
+        val titleSimilarity = calculateBestTitleSimilarity(current, candidate)
         val descriptionSimilarity = calculateDescriptionSimilarity(current, candidate)
         val countSimilarity = calculateCountSimilarity(current.count, candidate.count)
 
@@ -242,7 +243,12 @@ object DuplicateLibrarySupport {
         libraryItem: DuplicateLibraryCandidate<T>,
     ): DuplicateLibraryMatch<T>? {
         val titleMatched = libraryItem.memberEntries.any { candidate ->
-            candidate.title.lowercase(Locale.ROOT).contains(current.rawLowercaseTitle)
+            (listOf(candidate.title) + candidate.alternativeTitles)
+                .map { it.lowercase(Locale.ROOT) }
+                .any { candidateTitle ->
+                    candidateTitle.contains(current.title.rawLowercase) ||
+                        current.alternativeTitles.any { isLegacyAlternativeMatch(it.rawLowercase, candidateTitle) }
+                }
         }
         if (!titleMatched) return null
 
@@ -256,33 +262,48 @@ object DuplicateLibrarySupport {
         )
     }
 
-    private fun calculateTitleSimilarity(
+    /** A series' other names include short ones, such as initials, which turn up inside unrelated titles. */
+    private fun isLegacyAlternativeMatch(alternative: String, candidateTitle: String): Boolean {
+        return candidateTitle == alternative ||
+            (alternative.length >= CONTAINS_MIN_TITLE_LENGTH && candidateTitle.contains(alternative))
+    }
+
+    /**
+     * How alike the closest of the two entries' names are. Two alternative names count only when they are the same:
+     * comparing each with each letter by letter would take a library of titles with a dozen names too long.
+     */
+    private fun calculateBestTitleSimilarity(
         current: PreparedDuplicateEntry,
         candidate: PreparedDuplicateEntry,
     ): Double {
-        if (current.normalizedTitle == candidate.normalizedTitle) return 1.0
+        val candidateNames = candidate.names.mapTo(hashSetOf(), PreparedTitle::normalized)
+        if (current.names.any { it.normalized in candidateNames }) return 1.0
 
-        val levenshtein = normalizedLevenshtein.similarity(current.normalizedTitle, candidate.normalizedTitle)
+        return max(
+            candidate.names.maxOf { calculateTitleSimilarity(current.title, it) },
+            current.names.maxOf { calculateTitleSimilarity(it, candidate.title) },
+        )
+    }
 
-        val sharedTokens = current.titleTokens.intersect(candidate.titleTokens)
+    private fun calculateTitleSimilarity(current: PreparedTitle, candidate: PreparedTitle): Double {
+        val levenshtein = normalizedLevenshtein.similarity(current.normalized, candidate.normalized)
+
+        val sharedTokens = current.tokens.intersect(candidate.tokens)
         val meaningfulSharedTokens = sharedTokens.filterNot(::isCommonTitleToken).toSet()
         val subsetCoverage = if (sharedTokens.size >= MIN_SHARED_TITLE_TOKENS) {
-            meaningfulSharedTokens.size.toDouble() / min(current.titleTokens.size, candidate.titleTokens.size)
+            meaningfulSharedTokens.size.toDouble() / min(current.tokens.size, candidate.tokens.size)
         } else {
             0.0
         }
 
         val containsSimilarity = if (
-            min(current.normalizedTitle.length, candidate.normalizedTitle.length) >= CONTAINS_MIN_TITLE_LENGTH &&
-            (
-                current.normalizedTitle.contains(candidate.normalizedTitle) ||
-                    candidate.normalizedTitle.contains(current.normalizedTitle)
-                )
+            min(current.normalized.length, candidate.normalized.length) >= CONTAINS_MIN_TITLE_LENGTH &&
+            (current.normalized.contains(candidate.normalized) || candidate.normalized.contains(current.normalized))
         ) {
             max(
-                min(current.normalizedTitle.length, candidate.normalizedTitle.length).toDouble() /
-                    max(current.normalizedTitle.length, candidate.normalizedTitle.length),
-                if (min(current.titleTokens.size, candidate.titleTokens.size) == 1) {
+                min(current.normalized.length, candidate.normalized.length).toDouble() /
+                    max(current.normalized.length, candidate.normalized.length),
+                if (min(current.tokens.size, candidate.tokens.size) == 1) {
                     SINGLE_TOKEN_CONTAINS_SIMILARITY
                 } else {
                     0.0
@@ -358,15 +379,12 @@ object DuplicateLibrarySupport {
     private fun DuplicateEntryMetadata.toPreparedDuplicateEntry(
         config: DuplicateConfig,
     ): PreparedDuplicateEntry {
-        val normalizedTitle = normalizeTitle(title, config.titleExclusionPatterns)
         val normalizedDescription = normalizeDescription(description)
         return PreparedDuplicateEntry(
-            normalizedTitle = normalizedTitle,
-            rawLowercaseTitle = title.lowercase(Locale.ROOT).trim(),
-            titleTokens = normalizedTitle.split(' ')
-                .asSequence()
-                .filter { it.length >= MIN_TITLE_TOKEN_LENGTH }
-                .toSet(),
+            title = prepareTitle(title, config),
+            alternativeTitles = alternativeTitles
+                .map { prepareTitle(it, config) }
+                .filter { it.normalized.isNotBlank() },
             normalizedDescription = normalizedDescription,
             descriptionTokens = normalizedDescription
                 ?.split(' ')
@@ -381,6 +399,18 @@ object DuplicateLibrarySupport {
                 .toSet(),
             status = status,
             count = count,
+        )
+    }
+
+    private fun prepareTitle(title: String, config: DuplicateConfig): PreparedTitle {
+        val normalized = normalizeTitle(title, config.titleExclusionPatterns)
+        return PreparedTitle(
+            normalized = normalized,
+            rawLowercase = title.lowercase(Locale.ROOT).trim(),
+            tokens = normalized.split(' ')
+                .asSequence()
+                .filter { it.length >= MIN_TITLE_TOKEN_LENGTH }
+                .toSet(),
         )
     }
 
@@ -438,10 +468,15 @@ object DuplicateLibrarySupport {
         return (weight * overlapScale).roundToInt().coerceAtLeast(1)
     }
 
+    private data class PreparedTitle(
+        val normalized: String,
+        val rawLowercase: String,
+        val tokens: Set<String>,
+    )
+
     private data class PreparedDuplicateEntry(
-        val normalizedTitle: String,
-        val rawLowercaseTitle: String,
-        val titleTokens: Set<String>,
+        val title: PreparedTitle,
+        val alternativeTitles: List<PreparedTitle>,
         val normalizedDescription: String?,
         val descriptionTokens: Set<String>,
         val primaryCreator: String?,
@@ -450,6 +485,7 @@ object DuplicateLibrarySupport {
         val status: Long,
         val count: Long?,
     ) {
+        val names: List<PreparedTitle> = listOf(title) + alternativeTitles
         val creators: Set<String> = listOfNotNull(primaryCreator, secondaryCreator).toSet()
     }
 

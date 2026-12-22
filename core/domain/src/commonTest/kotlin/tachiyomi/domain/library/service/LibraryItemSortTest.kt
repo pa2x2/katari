@@ -30,6 +30,7 @@ class LibraryItemSortTest {
         latestUpload = latestUpload,
         entryFetchDate = entryFetchDate,
         dateAdded = dateAdded,
+        rating = null,
     )
 
     @Test

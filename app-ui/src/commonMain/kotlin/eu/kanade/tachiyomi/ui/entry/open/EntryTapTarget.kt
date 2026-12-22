@@ -9,8 +9,10 @@ import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.IsSingleTitle
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.source.service.SourceManager
+import kotlin.time.Clock
 
 /** What a tap on a title opens. */
 sealed interface EntryTapTarget {
@@ -25,7 +27,7 @@ sealed interface EntryTapTarget {
 
 /**
  * A title that is always one chapter opens its content, unless the person chose its details for its source or only its
- * details page can help, by offering to install its missing extension. One merged with other titles is a series, and
+ * details page can help, by offering to install its missing extension or saying it is locked at its source. One merged with other titles is a series, and
  * opens its details as every series does.
  */
 @Inject
@@ -48,6 +50,7 @@ class GetEntryTapTarget(
         if (isSourceMissing(entry.source) && (chapter == null || !downloads.isDownloaded(entry, chapter))) {
             return EntryTapTarget.Details
         }
+        if (chapter?.isLockedAt(Clock.System.now().toEpochMilliseconds()) == true) return EntryTapTarget.Details
         return if (chapter == null) EntryTapTarget.UnfetchedContent else EntryTapTarget.Content(chapter)
     }
 

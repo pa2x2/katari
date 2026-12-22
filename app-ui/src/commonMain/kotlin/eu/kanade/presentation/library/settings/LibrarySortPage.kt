@@ -46,6 +46,7 @@ internal fun LibrarySortPage(
             LibrarySort.Type.LatestChapter,
             LibrarySort.Type.ChapterFetchDate,
             LibrarySort.Type.DateAdded,
+            LibrarySort.Type.Rating,
             LibrarySort.Type.Random,
         ).map { it.label to it }
     }

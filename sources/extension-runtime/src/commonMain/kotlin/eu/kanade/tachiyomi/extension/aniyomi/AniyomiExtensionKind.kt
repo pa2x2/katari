@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.extension.aniyomi
 import app.katari.aniyomi.runtime.AniyomiExtensionClassLoading
 import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.animesource.AnimeSourceFactory
+import eu.kanade.tachiyomi.extension.kind.ExtensionContents
 import eu.kanade.tachiyomi.extension.kind.ExtensionDescription
 import eu.kanade.tachiyomi.extension.kind.ExtensionFamily
 import eu.kanade.tachiyomi.extension.kind.LoadPassSourceKeys
@@ -11,7 +12,6 @@ import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
 import eu.kanade.tachiyomi.extension.platform.ExtensionMetaData
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackage
 import eu.kanade.tachiyomi.source.aniyomi.toUnifiedSource
-import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import tachiyomi.domain.source.identity.SourceIdScheme
 import tachiyomi.domain.source.identity.SourceIdentity
 import tachiyomi.domain.source.identity.SourceProviderKind
@@ -42,12 +42,12 @@ internal object AniyomiExtensionKind : PackageExtensionKind {
     override fun describe(packageName: String, versionName: String, metaData: ExtensionMetaData, label: () -> String) =
         describeAniyomiPackage(packageName, versionName, metaData, label, this)
 
-    override suspend fun createSources(
+    override suspend fun createContents(
         extensionPackage: ExtensionPackage,
         classLoaders: ExtensionClassLoaders,
         description: ExtensionDescription,
         keys: LoadPassSourceKeys,
-    ): List<UnifiedSource> {
+    ): ExtensionContents {
         val classLoader = classLoaders.classLoader(
             extensionPackage = extensionPackage,
             parentFirstPackagePrefixes = AniyomiExtensionClassLoading.parentFirstPackagePrefixes,
@@ -60,6 +60,6 @@ internal object AniyomiExtensionKind : PackageExtensionKind {
                 else -> throw Exception("Unknown source class type: ${obj.javaClass}")
             }
         }
-        return sources.map { it.toUnifiedSource(keys.keyOf(SourceIdentity(sourceIdScheme, it.id))) }
+        return ExtensionContents(sources.map { it.toUnifiedSource(keys.keyOf(SourceIdentity(sourceIdScheme, it.id))) })
     }
 }

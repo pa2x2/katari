@@ -11,6 +11,7 @@ enum class MangaReaderTool(val title: StringResource) {
     Bookmark(MR.strings.action_bookmark),
     ReadingMode(MR.strings.pref_category_reading_mode),
     AutoScroll(MR.strings.pref_auto_scroll),
+    Music(MR.strings.pref_chapter_music),
     TableOfContents(MR.strings.reader_table_of_contents),
     TranslateText(MR.strings.reader_text_translate),
     CropBorders(MR.strings.pref_crop_borders),
@@ -31,6 +32,7 @@ enum class MangaReaderTool(val title: StringResource) {
                 bottomRow = listOf(
                     ReadingMode,
                     AutoScroll,
+                    Music,
                     TableOfContents,
                     TranslateText,
                     CropBorders,

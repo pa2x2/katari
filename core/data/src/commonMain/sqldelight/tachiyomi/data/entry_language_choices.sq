@@ -1,0 +1,50 @@
+import kotlin.Boolean;
+
+-- The languages of a series' chapters the person chose to see or to hide. A language without a row follows the
+-- languages they use sources in, by the rule in hiddenEntryLanguages. A merged series keeps the same rows on each title.
+CREATE TABLE entry_language_choices(
+    entry_id INTEGER NOT NULL,
+    language TEXT NOT NULL,
+    hidden INTEGER AS Boolean NOT NULL,
+    PRIMARY KEY(entry_id, language),
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
+);
+
+CREATE TRIGGER entry_language_choices_insert_hides
+AFTER INSERT ON entry_language_choices
+BEGIN
+    DELETE FROM hidden_entry_languages WHERE entry_id = new.entry_id;
+    INSERT INTO hidden_entry_languages(entry_id, language)
+    SELECT entryId, language FROM hiddenEntryLanguages WHERE entryId = new.entry_id;
+END;
+
+CREATE TRIGGER entry_language_choices_update_hides
+AFTER UPDATE ON entry_language_choices
+BEGIN
+    DELETE FROM hidden_entry_languages WHERE entry_id = new.entry_id;
+    INSERT INTO hidden_entry_languages(entry_id, language)
+    SELECT entryId, language FROM hiddenEntryLanguages WHERE entryId = new.entry_id;
+END;
+
+CREATE TRIGGER entry_language_choices_delete_hides
+AFTER DELETE ON entry_language_choices
+BEGIN
+    DELETE FROM hidden_entry_languages WHERE entry_id = old.entry_id;
+    INSERT INTO hidden_entry_languages(entry_id, language)
+    SELECT entryId, language FROM hiddenEntryLanguages WHERE entryId = old.entry_id;
+END;
+
+getByEntryIds:
+SELECT entry_id, language, hidden
+FROM entry_language_choices
+WHERE entry_id IN :entryIds
+ORDER BY entry_id, language;
+
+upsert:
+INSERT INTO entry_language_choices(entry_id, language, hidden)
+VALUES (:entryId, :language, :hidden)
+ON CONFLICT(entry_id, language) DO UPDATE SET hidden = excluded.hidden;
+
+deleteByEntryId:
+DELETE FROM entry_language_choices
+WHERE entry_id = :entryId;

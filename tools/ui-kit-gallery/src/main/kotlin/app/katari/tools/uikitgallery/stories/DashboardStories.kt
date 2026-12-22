@@ -22,6 +22,7 @@ import app.katari.presentation.kit.content.chartCell
 import app.katari.presentation.kit.content.chartLegendSample
 import app.katari.presentation.kit.layout.DashboardTiles
 import app.katari.presentation.kit.layout.TileGrid
+import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.surface.DashboardCard
 import app.katari.presentation.kit.surface.DashboardCardFooter
 import app.katari.presentation.kit.surface.DashboardGoalStrip
@@ -86,6 +87,11 @@ internal val DashboardStories = listOf(
                     Figure("Evening Star, Dawn Scans and Kobold Kitchen Translations", "Groups"),
                 ),
             )
+        }
+        Specimen("FactLines, each opening a menu") {
+            FactLines(listOf(Figure("Kanehito Yamada", "Author"), Figure("Weekly Shonen Sunday", "Magazine"))) {
+                DropdownMenuItem("Search", {})
+            }
         }
     },
     specimens(

@@ -104,7 +104,7 @@ internal class DesktopMpvSession(private val host: MpvSessionHost) : MpvSession 
         this.mpv = mpv
         this.client = client
         events = MpvEventPump(mpv, client, host, "${Thread.currentThread().name}-events").also { it.start() }
-        renderer = MpvRenderer(mpv, handle).takeIf { it.start() }
+        renderer = if (host.showsPictures) MpvRenderer(mpv, handle).takeIf { it.start() } else null
         if (renderer != null) client.setString("vo", RENDERED_OUTPUT)
         phase = Phase.Live
         host.started(client)

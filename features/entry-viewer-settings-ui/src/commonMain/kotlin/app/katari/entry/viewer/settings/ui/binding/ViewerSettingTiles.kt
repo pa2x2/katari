@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
 
 /**
  * [values] of [binding] as pictures in a viewer's settings, such as tap-zone layouts or reading modes, where a pick is
- * the open entry's own value; the value without one is tagged "default", as its chip would be. [onSelect] makes the
+ * the open entry's own value, tagged as its chip would be ([choiceTag]). [onSelect] makes the
  * pick where more than the setting follows it, such as the comic reader rebuilding its viewer for a reading mode.
  * [onLongClick] gives what a long press on a value does, or null where it does nothing, such as editing saved colours.
  * [applies] says whether a value applies right now; one that doesn't is dimmed but can still be picked.
@@ -39,7 +39,7 @@ fun <T> ViewerSettingTiles(
                 label = label(value),
                 selected = state.effectiveValue == value,
                 onClick = { scope.launch { onSelect(value) } },
-                tag = state.defaultTag(value),
+                tag = state.choiceTag(value),
                 onLongClick = onLongClick(value),
                 applies = applies(value),
                 picture = { picture(value) },

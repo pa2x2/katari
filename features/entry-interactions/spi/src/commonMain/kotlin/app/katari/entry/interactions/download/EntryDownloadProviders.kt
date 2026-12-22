@@ -77,10 +77,11 @@ interface EntryDownloadProcessor {
     fun getDownloadedChapterIds(entry: Entry, chapters: List<EntryChapter>): Set<Long>
 
     /**
-     * Moves the download of [chapter] of [entry] stored under the name [former], the chapter as it was before its
-     * name, scanlator or URL changed, gives it to the name the chapter has now. Does nothing when it has none there.
+     * Moves the download of each of [moves] from [from] to [to], the same entry where only its chapters changed. A
+     * chapter without a download is passed over, and one already downloaded where it moves to keeps that download, with
+     * the former one deleted. A download that can't be moved stays where it is.
      */
-    suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter)
+    suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>)
 
     fun getTotalDownloadCount(): Int
     fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean = false): Boolean

@@ -278,7 +278,6 @@
     <string name="tapping_inverted_horizontal">Horisontell</string>
     <string name="tapping_inverted_none">Ingen</string>
     <string name="loader_not_implemented_error">Källan hittades inte</string>
-    <string name="unknown_author">Okänd författare</string>
     <string name="requires_app_restart">Kräver omstart av appen för att börja gälla</string>
     <string name="label_network">Nätverk</string>
     <string name="action_disable">Inaktivera</string>

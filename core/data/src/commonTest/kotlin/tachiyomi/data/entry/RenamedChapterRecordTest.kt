@@ -9,14 +9,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.entry.model.RenamedChapter
 
 class RenamedChapterRecordTest {
@@ -39,26 +33,17 @@ class RenamedChapterRecordTest {
                 driver.await(
                     identifier = null,
                     sql = """
-                        INSERT INTO chapters(_id, entry_id, url, name, scanlator)
-                        VALUES (2, 1, '/a', 'Chapter 1', 'Group'), (3, 1, '/b', 'Chapter 2', NULL),
-                            (4, 1, '/c', 'Chapter 3', NULL);
+                        INSERT INTO chapters(_id, entry_id, url, name, scanlators)
+                        VALUES (2, 1, '/a', 'Chapter 1', '["Group"]'), (3, 1, '/b', 'Chapter 2', '[]'),
+                            (4, 1, '/c', 'Chapter 3', '[]');
                     """.trimIndent(),
                     parameters = 0,
                 )
-                val database = Database(
-                    driver = driver,
-                    entriesAdapter = Entries.Adapter(
-                        genreAdapter = StringListColumnAdapter,
-                        update_strategyAdapter = UpdateStrategyColumnAdapter,
-                        memoAdapter = MemoColumnAdapter,
-                    ),
-                    chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-                    historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-                )
+                val database = createDatabase(driver)
                 val handler = AndroidDatabaseHandler(db = database, driver = driver)
                 val chapters = EntryChapterRepositoryImpl(handler, mockk(relaxed = true))
 
-                val titled = chapters.getChapterById(2)!!.copy(name = "Chapter 1 - The Start", scanlator = null)
+                val titled = chapters.getChapterById(2)!!.copy(name = "Chapter 1 - The Start", scanlators = emptyList())
                 val read = chapters.getChapterById(4)!!.copy(read = true, chapterNumber = 3.0)
                 val _ = chapters.applySourceSync(
                     removedIds = emptyList(),
@@ -70,8 +55,8 @@ class RenamedChapterRecordTest {
                 database.sync_applyQueries.renameChapter(url = "/b2", chapterId = 3)
 
                 chapters.subscribeRenamedChapters().first().map { it.copy(id = 0) } shouldBe listOf(
-                    RenamedChapter(0, chapterId = 2, entryId = 1, profileId = 1, "Chapter 1", "Group", "/a"),
-                    RenamedChapter(0, chapterId = 3, entryId = 1, profileId = 1, "Chapter 2", null, "/b"),
+                    RenamedChapter(0, chapterId = 2, entryId = 1, profileId = 1, "Chapter 1", listOf("Group"), "/a"),
+                    RenamedChapter(0, chapterId = 3, entryId = 1, profileId = 1, "Chapter 2", emptyList(), "/b"),
                 )
             } finally {
                 driver.close()

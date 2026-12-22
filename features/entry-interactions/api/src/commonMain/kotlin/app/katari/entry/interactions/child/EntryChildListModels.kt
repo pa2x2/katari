@@ -1,6 +1,8 @@
 package app.katari.entry.interactions.child
 
 import dev.icerock.moko.resources.StringResource
+import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
@@ -16,7 +18,10 @@ data class EntryChildListRequest(
     val includeMissingCounts: Boolean = true,
     /** The groups the members' chapters belong to, each member's in reading order. */
     val chapterGroups: List<EntryChapterGroup> = emptyList(),
-    /** Every chapter before the filters, which tells a group with no chapters yet from one whose chapters are hidden. */
+    /**
+     * Every chapter before the filters, which tells a group with no chapters yet from one whose chapters are hidden and
+     * keeps the sections where they are whatever the filters hide.
+     */
     val allChapters: List<EntryChapter> = chapters,
 ) {
     /**
@@ -63,13 +68,12 @@ sealed interface EntryChildListRow {
     ) : EntryChildListRow
 
     /**
-     * Heads one group of a member's chapters, or with a null [groupKey] the chapters in no group. A group whose chapters
-     * the filters hide all has none; one followed by no chapters has none yet.
+     * Heads one [section] of a member's chapters; a null [title] is a run of chapters in no group. A section whose
+     * chapters the filters hide all has none; one followed by no chapters has none yet.
      */
     data class GroupHeader(
-        val entryId: Long,
-        val groupKey: String?,
-        val title: String?,
+        val section: ChapterGroupId,
+        val title: ChapterGroupTitle?,
     ) : EntryChildListRow
 
     data class MissingCount(

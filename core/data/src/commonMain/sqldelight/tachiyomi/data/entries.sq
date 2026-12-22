@@ -1,3 +1,5 @@
+import eu.kanade.tachiyomi.source.entry.EntryFact;
+import eu.kanade.tachiyomi.source.entry.EntryLink;
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy;
 import kotlin.Boolean;
 import kotlin.String;
@@ -35,8 +37,24 @@ CREATE TABLE entries (
     -- Set when the entry is first stored and never changed, so its download folder stays where it is.
     download_title TEXT,
     background_url TEXT,
+    content_rating INTEGER,
+    suggested_reading_mode INTEGER,
+    alternative_titles TEXT AS List<String> NOT NULL DEFAULT '[]',
+    -- the language its source says it is in, and the one it was first published in, as tags
+    language TEXT,
+    original_language TEXT,
     single_chapter INTEGER AS Boolean NOT NULL DEFAULT 0,
     length TEXT,
+    -- what its source's users think of it, from 0 to 100, and how many of them; null when it has no rating
+    rating_score INTEGER,
+    rating_votes INTEGER,
+    -- how many people read, like and follow it at its source; null for a count the source doesn't give
+    views INTEGER,
+    likes INTEGER,
+    followers INTEGER,
+    -- what else its source says about it, and its pages on other sites, as JSON arrays
+    facts TEXT AS List<EntryFact> NOT NULL DEFAULT '[]',
+    links TEXT AS List<EntryLink> NOT NULL DEFAULT '[]',
     FOREIGN KEY (profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
 );
 
@@ -57,6 +75,28 @@ getEntryByIdAcrossProfiles:
 SELECT *
 FROM entries
 WHERE _id = :id;
+
+-- The series' own suggestion, or where the series is a merge's main title, the first in the merge's order of its other
+-- titles that has one
+getSuggestedReadingMode:
+SELECT coalesce(
+    Series.suggested_reading_mode,
+    (
+        SELECT Member.suggested_reading_mode
+        FROM merged_entries Membership
+        JOIN merged_entries Sibling
+            ON Sibling.profile_id = Membership.profile_id
+            AND Sibling.target_entry_id = Membership.target_entry_id
+        JOIN entries Member ON Member._id = Sibling.entry_id
+        WHERE Membership.profile_id = Series.profile_id
+        AND Membership.entry_id = Series._id
+        AND Member.suggested_reading_mode IS NOT NULL
+        ORDER BY Sibling.position
+        LIMIT 1
+    )
+) AS suggested_reading_mode
+FROM entries Series
+WHERE Series._id = :seriesId;
 
 getEntriesByIds:
 SELECT *
@@ -79,13 +119,6 @@ SELECT *
 FROM entries
 WHERE profile_id = :profileId
 AND favorite = 1;
-
-getNonFavoriteIds:
-SELECT _id
-FROM entries
-WHERE profile_id = :profileId
-AND favorite = 0
-AND _id IN :entryIds;
 
 getReadEntriesNotInLibrary:
 SELECT *
@@ -289,14 +322,18 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url, single_chapter, length
+    background_url, content_rating, suggested_reading_mode, alternative_titles, language,
+    original_language, single_chapter, length, rating_score, rating_votes,
+    views, likes, followers, facts, links
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl, :singleChapter, :length
+    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language,
+    :originalLanguage, :singleChapter, :length, :ratingScore, :ratingVotes,
+    :views, :likes, :followers, :facts, :links
 );
 
 insertReturningId:
@@ -305,14 +342,18 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url, single_chapter, length
+    background_url, content_rating, suggested_reading_mode, alternative_titles, language,
+    original_language, single_chapter, length, rating_score, rating_votes,
+    views, likes, followers, facts, links
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl, :singleChapter, :length
+    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language,
+    :originalLanguage, :singleChapter, :length, :ratingScore, :ratingVotes,
+    :views, :likes, :followers, :facts, :links
 )
 RETURNING _id;
 
@@ -329,8 +370,20 @@ UPDATE entries SET
     status = coalesce(:status, status),
     thumbnail_url = coalesce(:thumbnailUrl, thumbnail_url),
     background_url = coalesce(:backgroundUrl, background_url),
+    content_rating = coalesce(:contentRating, content_rating),
+    suggested_reading_mode = coalesce(:suggestedReadingMode, suggested_reading_mode),
+    alternative_titles = coalesce(:alternativeTitles, alternative_titles),
+    language = coalesce(:language, language),
+    original_language = coalesce(:originalLanguage, original_language),
     single_chapter = coalesce(:singleChapter, single_chapter),
     length = coalesce(:length, length),
+    rating_score = coalesce(:ratingScore, rating_score),
+    rating_votes = coalesce(:ratingVotes, rating_votes),
+    views = coalesce(:views, views),
+    likes = coalesce(:likes, likes),
+    followers = coalesce(:followers, followers),
+    facts = coalesce(:facts, facts),
+    links = coalesce(:links, links),
     favorite = coalesce(:favorite, favorite),
     last_update = coalesce(:lastUpdate, last_update),
     next_update = coalesce(:nextUpdate, next_update),
@@ -368,8 +421,20 @@ updateFromSourceSync {
         status = :status,
         thumbnail_url = :thumbnailUrl,
         background_url = :backgroundUrl,
+        content_rating = :contentRating,
+        suggested_reading_mode = :suggestedReadingMode,
+        alternative_titles = :alternativeTitles,
+        language = :language,
+        original_language = :originalLanguage,
         single_chapter = :singleChapter,
         length = :length,
+        rating_score = :ratingScore,
+        rating_votes = :ratingVotes,
+        views = :views,
+        likes = :likes,
+        followers = :followers,
+        facts = :facts,
+        links = :links,
         last_update = :lastUpdate,
         next_update = :nextUpdate,
         initialized = :initialized,
@@ -424,14 +489,18 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     memo, type, library_pinned, merged_by_source, download_title,
-    background_url, single_chapter, length
+    background_url, content_rating, suggested_reading_mode, alternative_titles, language,
+    original_language, single_chapter, length, rating_score, rating_votes,
+    views, likes, followers, facts, links
 )
 SELECT
     :profileId, :source, :url, :title, NULL, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl, :singleChapter, :length
+    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language,
+    :originalLanguage, :singleChapter, :length, :ratingScore, :ratingVotes,
+    :views, :likes, :followers, :facts, :links
 WHERE NOT EXISTS(
     SELECT 0 FROM entries
     WHERE profile_id = :profileId
@@ -451,9 +520,24 @@ SET
     genre = CASE WHEN :updateDetails THEN :genre ELSE genre END,
     status = CASE WHEN :updateDetails THEN :status ELSE status END,
     background_url = CASE WHEN :updateDetails THEN coalesce(:backgroundUrl, background_url) ELSE background_url END,
+    content_rating = CASE WHEN :updateDetails THEN coalesce(:contentRating, content_rating) ELSE content_rating END,
+    suggested_reading_mode = CASE
+        WHEN :updateDetails THEN coalesce(:suggestedReadingMode, suggested_reading_mode)
+        ELSE suggested_reading_mode
+    END,
+    alternative_titles = CASE WHEN :updateDetails THEN :alternativeTitles ELSE alternative_titles END,
+    language = CASE WHEN :updateDetails THEN :language ELSE language END,
+    original_language = CASE WHEN :updateDetails THEN :originalLanguage ELSE original_language END,
     -- A listing may leave out what only the details say, so it sets these but never clears them.
     single_chapter = CASE WHEN :updateDetails OR :singleChapter THEN :singleChapter ELSE single_chapter END,
     length = coalesce(:length, length),
+    rating_score = CASE WHEN :updateDetails THEN :ratingScore ELSE rating_score END,
+    rating_votes = CASE WHEN :updateDetails THEN :ratingVotes ELSE rating_votes END,
+    views = CASE WHEN :updateDetails THEN :views ELSE views END,
+    likes = CASE WHEN :updateDetails THEN :likes ELSE likes END,
+    followers = CASE WHEN :updateDetails THEN :followers ELSE followers END,
+    facts = CASE WHEN :updateDetails THEN :facts ELSE facts END,
+    links = CASE WHEN :updateDetails THEN :links ELSE links END,
     update_strategy = CASE WHEN :updateDetails THEN :updateStrategy ELSE update_strategy END,
     initialized = :updateDetails,
     memo = :memo,

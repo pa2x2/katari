@@ -175,10 +175,14 @@ internal class AppEntryMigrationHost(
                         target = target,
                         sourceCategoryIds = loadCategoryIds(profileId, sourceEntryId),
                         sourceHasCustomCover = false,
+                        targetHasCustomCover = false,
                     )
                 }
                 if (inspection is EntryMigrationHostInspectionResult.Ready) {
-                    inspection.copy(sourceHasCustomCover = hasCustomCover(sourceEntryId))
+                    inspection.copy(
+                        sourceHasCustomCover = hasCustomCover(sourceEntryId),
+                        targetHasCustomCover = hasCustomCover(targetEntryId),
+                    )
                 } else {
                     inspection
                 }
@@ -205,6 +209,7 @@ internal class AppEntryMigrationHost(
                         sourceChildren = loadChildren(sourceEntryId),
                         targetChildren = loadChildren(targetEntryId),
                         sourceCategoryIds = loadCategoryIds(profileId, sourceEntryId),
+                        targetCategoryIds = loadCategoryIds(profileId, targetEntryId),
                     )
                 }
                 when (state) {
@@ -216,6 +221,7 @@ internal class AppEntryMigrationHost(
                         sourceChildren = state.sourceChildren,
                         targetChildren = state.targetChildren,
                         sourceCategoryIds = state.sourceCategoryIds,
+                        targetCategoryIds = state.targetCategoryIds,
                     )
                 }
             } catch (error: CancellationException) {
@@ -370,6 +376,7 @@ internal class AppEntryMigrationHost(
             val sourceChildren: List<EntryChapter>,
             val targetChildren: List<EntryChapter>,
             val sourceCategoryIds: List<Long>,
+            val targetCategoryIds: List<Long>,
         ) : ExecutionState
     }
 }
@@ -407,8 +414,20 @@ private suspend fun Database.updateEntry(profileId: Long, entry: Entry) {
         status = entry.status.value.toLong(),
         thumbnailUrl = entry.thumbnailUrl,
         backgroundUrl = entry.backgroundUrl,
+        contentRating = entry.contentRating?.toColumn(),
+        suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+        alternativeTitles = entry.alternativeTitles,
+        language = entry.language,
+        originalLanguage = entry.originalLanguage,
         singleChapter = entry.singleChapter,
         length = entry.length?.toColumn(),
+        ratingScore = entry.rating?.score?.toLong(),
+        ratingVotes = entry.rating?.votes?.toLong(),
+        views = entry.counts.views,
+        likes = entry.counts.likes,
+        followers = entry.counts.followers,
+        facts = entry.facts,
+        links = entry.links,
         favorite = entry.favorite,
         lastUpdate = entry.lastUpdate,
         nextUpdate = entry.nextUpdate,
@@ -449,7 +468,6 @@ private suspend fun Database.updateChild(child: EntryChapter) {
         entryId = child.entryId,
         url = child.url,
         name = child.name,
-        scanlator = child.scanlator,
         read = child.read,
         bookmark = child.bookmark,
         chapterNumber = child.chapterNumber,

@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.repository
 
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.coroutines.flow.Flow
@@ -28,6 +29,12 @@ interface EntryRepository {
     }
 
     fun getEntryByIdAsFlow(id: Long): Flow<Entry>
+
+    /**
+     * The reading mode the source of the series [seriesId] suggests: its own, or for a merge's main title the first of
+     * its other titles' in the merge's order; null when none suggests one.
+     */
+    fun observeSuggestedReadingMode(seriesId: Long): Flow<EntryReadingMode?>
 
     fun getEntriesByIdsAsFlow(entryIds: List<Long>): Flow<List<Entry>> {
         val entryFlows = entryIds.distinct().sorted().map { getEntryByIdAsFlow(it) }
@@ -65,8 +72,6 @@ interface EntryRepository {
     ): Flow<Entry?>
 
     suspend fun getFavorites(): List<Entry>
-
-    suspend fun getNonFavoriteIds(entryIds: List<Long>): List<Long>
 
     suspend fun getFavoritesByProfile(profileId: Long): List<Entry>
 

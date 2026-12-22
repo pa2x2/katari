@@ -72,4 +72,4 @@ internal fun LibrarySearchTips(
 }
 
 // Tokens of the library query language (see LibrarySearchField and LibrarySearchParser).
-private val SearchTokens = listOf("author:", "genre:", "source:", "unread>0", "-genre:", "title:\"\"", "||")
+private val SearchTokens = listOf("author:", "genre:", "source:", "unread>0", "rating>8", "-genre:", "title:\"\"", "||")

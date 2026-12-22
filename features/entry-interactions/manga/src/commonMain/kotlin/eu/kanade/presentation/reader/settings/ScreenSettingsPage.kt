@@ -6,7 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
-import app.katari.entry.viewer.settings.ui.binding.defaultTag
+import app.katari.entry.viewer.settings.ui.binding.choiceTag
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.list.ChipsRow
@@ -43,7 +43,7 @@ internal fun ColumnScope.ScreenSettingsPage(
                     selected = it.flagValue == orientation.effectiveValue,
                     onClick = { screenModel.onChangeOrientation(it) },
                     label = stringResource(it.stringRes),
-                    tag = orientation.defaultTag(it.flagValue),
+                    tag = orientation.choiceTag(it.flagValue),
                 )
             }
         }

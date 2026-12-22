@@ -1,0 +1,8 @@
+-- The chapters a reader can't open now: locked, or scheduled to unlock later. They stay out of unread counts and
+-- Continue until they open; a scheduled one counts from its unlock time on, before a refresh confirms it. Callers match
+-- both columns, as with excludedChapters. access >= 2 lets idx_chapters_locked answer it.
+CREATE VIEW lockedChapters AS
+SELECT entry_id AS entryId, _id AS chapterId
+FROM chapters
+WHERE access >= 2
+AND (access = 2 OR unlock_at > CAST(strftime('%s', 'now') AS INTEGER) * 1000);

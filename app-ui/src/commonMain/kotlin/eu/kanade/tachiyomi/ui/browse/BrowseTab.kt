@@ -22,6 +22,7 @@ import eu.kanade.tachiyomi.ui.browse.extension.extensionsTab
 import eu.kanade.tachiyomi.ui.browse.migration.sources.migrateSourceTab
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.browse.source.sourcesTab
+import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import kotlinx.collections.immutable.persistentListOf
@@ -77,7 +78,7 @@ data object BrowseTab : Tab {
                 placeholder = stringResource(MR.strings.action_search_all_sources),
                 onSearch = { query ->
                     searchQuery = null
-                    navigator.push(GlobalSearchScreen(query))
+                    navigator.push(searchScreen(query))
                 },
             ),
             // Sources and extensions wrap their groups into columns where the window has room

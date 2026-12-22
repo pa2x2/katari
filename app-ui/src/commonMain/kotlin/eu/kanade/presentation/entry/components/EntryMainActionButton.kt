@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Download
+import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
@@ -36,6 +37,7 @@ fun EntryMainActionButton(
             EntryMainAction.SignIn -> stringResource(MR.strings.action_sign_in)
             EntryMainAction.Retry -> stringResource(MR.strings.action_retry)
             EntryMainAction.InstallExtension -> stringResource(MR.strings.action_install_extension)
+            EntryMainAction.OpenInWebView -> stringResource(MR.strings.action_open_in_web_view)
         },
         icon = shown.icon,
         onClick = { onClick(shown) },
@@ -52,4 +54,5 @@ private val EntryMainAction.icon: ImageVector
         EntryMainAction.SignIn -> MaterialSymbols.Rounded.AccountCircle
         EntryMainAction.Retry -> MaterialSymbols.Rounded.Refresh
         EntryMainAction.InstallExtension -> MaterialSymbols.Rounded.Download
+        EntryMainAction.OpenInWebView -> MaterialSymbols.Rounded.OpenInBrowser
     }

@@ -197,6 +197,7 @@ private class RecordingMigrationHost(
                 target = target,
                 sourceCategoryIds = emptyList(),
                 sourceHasCustomCover = false,
+                targetHasCustomCover = false,
             )
         }
 
@@ -214,6 +215,7 @@ private class RecordingMigrationHost(
                 sourceChildren = emptyList(),
                 targetChildren = emptyList(),
                 sourceCategoryIds = emptyList(),
+                targetCategoryIds = emptyList(),
             )
         }
 

@@ -16,6 +16,7 @@ kotlin {
     dependencies {
         api(projects.core.common)
         api(projects.core.platform)
+        api(projects.sources.entrySourceApi)
         api(libs.kotlinx.coroutines.core)
     }
 }

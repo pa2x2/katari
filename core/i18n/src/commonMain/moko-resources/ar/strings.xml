@@ -288,7 +288,6 @@
     <string name="channel_complete">مُكتمل</string>
     <string name="channel_progress">التقدّم</string>
     <string name="loader_not_implemented_error">لم يتم العثور على المصدر</string>
-    <string name="unknown_author">مؤلّف غير معروف</string>
     <string name="no_pinned_sources">لا تمتلك أيّة مصادر مثبّتة</string>
     <string name="action_global_search_query">إبحث عن \"%1$s\" بشكلٍ شامل</string>
     <string name="no_chapters_error">لم يُعثر على فصول</string>

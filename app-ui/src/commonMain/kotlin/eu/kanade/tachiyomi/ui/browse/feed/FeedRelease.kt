@@ -5,8 +5,8 @@ import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.ui.browse.catalog.entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.domain.entry.model.nameOf
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -36,14 +36,12 @@ internal fun FeedListItem.releaseName(): String? {
     if (chapters.size == 1) return entry.entry.nameOf(chapters.single())
     val entryType = entry.entryType
     val vocabulary = entryType.entryTypePresentation().updateNotification
-    val numbers = chapters
-        .filter(vocabulary.numberPolicy::admits)
-        .map(EntryChapter::chapterNumber)
-    if (numbers.size < chapters.size) {
+    val numbered = chapters.filter(vocabulary.numberPolicy::admits)
+    if (numbered.size < chapters.size) {
         return stringResource(MR.strings.from_to, chapters.last().name, chapters.first().name)
     }
-    val first = formatChapterNumber(numbers.min())
-    val last = formatChapterNumber(numbers.max())
+    val first = numbered.minBy(EntryChapter::chapterNumber).numberLabel.orEmpty()
+    val last = numbered.maxBy(EntryChapter::chapterNumber).numberLabel.orEmpty()
     return if (first == last) {
         stringResource(vocabulary.childSingle, first)
     } else {

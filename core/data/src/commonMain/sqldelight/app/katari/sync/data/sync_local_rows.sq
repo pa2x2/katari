@@ -40,8 +40,17 @@ SELECT
     Entry.status,
     Entry.thumbnail_url,
     Entry.background_url,
+    Entry.content_rating,
+    Entry.suggested_reading_mode,
+    Entry.alternative_titles,
+    Entry.language,
+    Entry.original_language,
     Entry.single_chapter,
     Entry.length,
+    Entry.rating_score,
+    Entry.rating_votes,
+    Entry.facts,
+    Entry.links,
     Entry.memo,
     Entry.update_strategy,
     EXISTS (SELECT 1 FROM entries_placeholder_details WHERE entry_id = Entry._id) AS placeholder_details,
@@ -54,9 +63,10 @@ LEFT JOIN sources Name ON Name._id = Entry.source
 WHERE Entry._id = :entryId;
 
 chapterRow:
-SELECT C.entry_id, C.url, C.read, C.bookmark, C.name, C.chapter_number, C.scanlator, C.date_upload, C.date_fetch,
-    C.source_order, C.memo, C.summary, C.preview_url, C.kind, C.date_text, G.group_key, G.title AS group_title,
-    G.position AS group_position,
+SELECT C.entry_id, C.url, C.read, C.bookmark, C.name, C.chapter_number, C.scanlators, C.date_upload, C.date_fetch,
+    C.source_order, C.memo, C.summary, C.preview_url, C.preview_aspect_ratio, C.kind, C.date_text, C.has_music,
+    C.access, C.unlock_at, C.note, C.number_text, C.language,
+    G.group_key, G.title AS group_title, G.position AS group_position,
     EXISTS (SELECT 1 FROM chapters_marked_read WHERE chapter_id = C._id) AS marked_read,
     EXISTS (SELECT 1 FROM chapters_placeholder_details WHERE chapter_id = C._id) AS placeholder_details
 FROM chapters C
@@ -194,6 +204,11 @@ entryNewChapterModeRow:
 SELECT entry_id, action, mode
 FROM entry_new_chapter_modes
 WHERE entry_id = :entryId AND action = :action;
+
+entryLanguageChoiceRow:
+SELECT entry_id, language, hidden
+FROM entry_language_choices
+WHERE entry_id = :entryId AND language = :language;
 
 -- Automatic matches are each device's own; only a pick the user made syncs.
 introTimesPickRow:

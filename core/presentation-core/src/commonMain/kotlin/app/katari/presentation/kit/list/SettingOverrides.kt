@@ -24,15 +24,20 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Settings that what is open keeps values of its own for, over the person's own, such as a comic's reading mode in a
  * reader's settings. A row given a setting overridden here ([SettingsRow], [ToggleRow], [SliderRow], [StepperRow],
- * [ChipsRow]) shows a dot after its title and, at its end, a button that puts the person's own value back.
+ * [ChipsRow]) shows a dot after its title and, at its end, a button that puts back the person's own value, or what the
+ * source of what is open suggests in its place.
  */
 interface SettingOverrides {
     /** Whether [setting] has a value of its own here; read while composing, so a row follows it. */
     @Composable
     fun isOverridden(setting: Preference<*>): Boolean
 
-    /** Drops the value of its own [setting] has here, so the person's own applies again. */
+    /** Drops the value of its own [setting] has here, so the person's own or the source's suggestion applies again. */
     suspend fun reset(setting: Preference<*>)
+
+    /** Whether resetting [setting] here returns to what the source suggests rather than the person's own value. */
+    @Composable
+    fun resetsToSuggestion(setting: Preference<*>): Boolean = false
 }
 
 /** The [SettingOverrides] a [app.katari.presentation.kit.sheet.ViewerSettingsPanel] gives its rows; null elsewhere. */
@@ -70,7 +75,13 @@ internal fun OverrideResetButton(overrides: SettingOverrides, setting: Preferenc
     ) {
         IconButton(
             icon = MaterialSymbols.Rounded.RestartAlt,
-            contentDescription = stringResource(MR.strings.setting_override_reset),
+            contentDescription = stringResource(
+                if (overrides.resetsToSuggestion(setting)) {
+                    MR.strings.setting_override_reset_suggestion
+                } else {
+                    MR.strings.setting_override_reset
+                },
+            ),
             onClick = { scope.launch { overrides.reset(setting) } },
             tone = ContentTone.Secondary,
         )

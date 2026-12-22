@@ -6,6 +6,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,6 +54,11 @@ class EntryRepositoryImpl(
         return handler.awaitOneOrNull {
             entriesQueries.getEntryById(id, profileId, EntryMapper::mapEntry)
         }
+    }
+
+    override fun observeSuggestedReadingMode(seriesId: Long): Flow<EntryReadingMode?> {
+        return handler.subscribeToOneOrNull { entriesQueries.getSuggestedReadingMode(seriesId) }
+            .map { it?.suggested_reading_mode?.toEntryReadingMode() }
     }
 
     override suspend fun getSourceMergeRoot(entryId: Long, profileId: Long): Entry? {
@@ -176,13 +182,6 @@ class EntryRepositoryImpl(
         }
     }
 
-    override suspend fun getNonFavoriteIds(entryIds: List<Long>): List<Long> {
-        if (entryIds.isEmpty()) return emptyList()
-        return handler.await {
-            entriesQueries.getNonFavoriteIds(profileProvider.activeProfileId, entryIds).awaitAsList()
-        }
-    }
-
     override suspend fun getFavoritesByProfile(profileId: Long): List<Entry> {
         return handler.awaitList {
             entriesQueries.getFavorites(profileId, EntryMapper::mapEntry)
@@ -246,7 +245,7 @@ class EntryRepositoryImpl(
 
     override suspend fun getLibraryLastRead(profileId: Long): Map<Long, Long> {
         return handler.awaitList {
-            libraryViewQueries.libraryLastRead(profileId) { entryId, lastRead ->
+            historyQueries.libraryLastRead(profileId) { entryId, lastRead ->
                 entryId to lastRead
             }
         }.toMap()
@@ -254,7 +253,7 @@ class EntryRepositoryImpl(
 
     override fun observeLibraryLastRead(profileId: Long): Flow<Map<Long, Long>> {
         return handler.subscribeToList {
-            libraryViewQueries.libraryLastRead(profileId) { entryId, lastRead ->
+            historyQueries.libraryLastRead(profileId) { entryId, lastRead ->
                 entryId to lastRead
             }
         }.map(List<Pair<Long, Long>>::toMap)
@@ -369,8 +368,20 @@ class EntryRepositoryImpl(
                 mergedBySource = entry.mergedBySource,
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
+                contentRating = entry.contentRating?.toColumn(),
+                suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+                alternativeTitles = entry.alternativeTitles,
+                language = entry.language,
+                originalLanguage = entry.originalLanguage,
                 singleChapter = entry.singleChapter,
                 length = entry.length?.toColumn(),
+                ratingScore = entry.rating?.score?.toLong(),
+                ratingVotes = entry.rating?.votes?.toLong(),
+                views = entry.counts.views,
+                likes = entry.counts.likes,
+                followers = entry.counts.followers,
+                facts = entry.facts,
+                links = entry.links,
             ).awaitAsOne()
         }
     }
@@ -458,8 +469,20 @@ class EntryRepositoryImpl(
             mergedBySource = entry.mergedBySource,
             downloadTitle = entry.downloadTitle,
             backgroundUrl = entry.backgroundUrl,
+            contentRating = entry.contentRating?.toColumn(),
+            suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+            alternativeTitles = entry.alternativeTitles,
+            language = entry.language,
+            originalLanguage = entry.originalLanguage,
             singleChapter = entry.singleChapter,
             length = entry.length?.toColumn(),
+            ratingScore = entry.rating?.score?.toLong(),
+            ratingVotes = entry.rating?.votes?.toLong(),
+            views = entry.counts.views,
+            likes = entry.counts.likes,
+            followers = entry.counts.followers,
+            facts = entry.facts,
+            links = entry.links,
         )
         entriesQueries.updateNetworkEntry(
             profileId = profileId,
@@ -480,8 +503,20 @@ class EntryRepositoryImpl(
             updateDetails = entry.initialized,
             mergedBySource = entry.mergedBySource,
             backgroundUrl = entry.backgroundUrl,
+            contentRating = entry.contentRating?.toColumn(),
+            suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+            alternativeTitles = entry.alternativeTitles,
+            language = entry.language,
+            originalLanguage = entry.originalLanguage,
             singleChapter = entry.singleChapter,
             length = entry.length?.toColumn(),
+            ratingScore = entry.rating?.score?.toLong(),
+            ratingVotes = entry.rating?.votes?.toLong(),
+            views = entry.counts.views,
+            likes = entry.counts.likes,
+            followers = entry.counts.followers,
+            facts = entry.facts,
+            links = entry.links,
         )
         if (entry.singleChapter) {
             entriesQueries.markListedAsSingleChapter(
@@ -548,8 +583,20 @@ class EntryRepositoryImpl(
                 status = entry.status.value.toLong(),
                 thumbnailUrl = entry.thumbnailUrl,
                 backgroundUrl = entry.backgroundUrl,
+                contentRating = entry.contentRating?.toColumn(),
+                suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+                alternativeTitles = entry.alternativeTitles,
+                language = entry.language,
+                originalLanguage = entry.originalLanguage,
                 singleChapter = entry.singleChapter,
                 length = entry.length?.toColumn(),
+                ratingScore = entry.rating?.score?.toLong(),
+                ratingVotes = entry.rating?.votes?.toLong(),
+                views = entry.counts.views,
+                likes = entry.counts.likes,
+                followers = entry.counts.followers,
+                facts = entry.facts,
+                links = entry.links,
                 lastUpdate = entry.lastUpdate,
                 nextUpdate = entry.nextUpdate,
                 initialized = entry.initialized,
@@ -627,8 +674,20 @@ class EntryRepositoryImpl(
                 mergedBySource = entry.mergedBySource,
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
+                contentRating = entry.contentRating?.toColumn(),
+                suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+                alternativeTitles = entry.alternativeTitles,
+                language = entry.language,
+                originalLanguage = entry.originalLanguage,
                 singleChapter = entry.singleChapter,
                 length = entry.length?.toColumn(),
+                ratingScore = entry.rating?.score?.toLong(),
+                ratingVotes = entry.rating?.votes?.toLong(),
+                views = entry.counts.views,
+                likes = entry.counts.likes,
+                followers = entry.counts.followers,
+                facts = entry.facts,
+                links = entry.links,
                 entryId = entry.id,
                 profileId = profileId,
             ) > 0L

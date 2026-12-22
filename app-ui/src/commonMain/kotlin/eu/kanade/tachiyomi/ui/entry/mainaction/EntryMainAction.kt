@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.entry.mainaction
 
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
+import tachiyomi.domain.entry.model.isLockedAt
 
 /** What the floating main button of an entry's page does: opens its content, or fixes what keeps it from opening. */
 enum class EntryMainAction {
@@ -13,6 +14,14 @@ enum class EntryMainAction {
     SignIn,
     Retry,
     InstallExtension,
+
+    /** Opens a locked single title's page at its source, to unlock it there. */
+    OpenInWebView,
+    ;
+
+    /** Whether it opens the entry's content, rather than fix what keeps it from opening. */
+    val opensContent: Boolean
+        get() = this == Start || this == Resume || this == Again
 }
 
 /**
@@ -20,8 +29,9 @@ enum class EntryMainAction {
  * source takes the button only when the chapter it would open needs the source, so a downloaded one still opens.
  *
  * @param installsExtensions whether this app can offer to install the extension of a missing source.
+ * @param opensWebView whether this app has a web view to open a title's page at its source in.
  */
-fun EntryViewModel.State.Success.mainAction(installsExtensions: Boolean): EntryMainAction? {
+fun EntryViewModel.State.Success.mainAction(installsExtensions: Boolean, opensWebView: Boolean): EntryMainAction? {
     val sourceIsMissing = isSourceMissing && !isMultiSource
     if (chapters.isEmpty()) {
         return when {
@@ -39,6 +49,7 @@ fun EntryViewModel.State.Success.mainAction(installsExtensions: Boolean): EntryM
         if (sourceIsMissing && installsExtensions) return EntryMainAction.InstallExtension
         if (refreshFailures[target.chapter.entryId]?.signIn != null) return EntryMainAction.SignIn
     }
+    if (target?.chapter?.isLockedAt(lockTime) == true) return EntryMainAction.OpenInWebView.takeIf { opensWebView }
     return when {
         onlyChapter?.chapter?.read == true -> EntryMainAction.Again
         hasStartedReading -> EntryMainAction.Resume

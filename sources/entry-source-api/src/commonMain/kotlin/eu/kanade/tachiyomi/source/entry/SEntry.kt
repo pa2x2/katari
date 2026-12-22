@@ -15,6 +15,38 @@ interface SEntry {
     /** User-visible entry title. */
     var title: String
 
+    /**
+     * Other names the entry is known by, such as official translations, romanizations and its names in other regions;
+     * empty when the source gives none. The host leaves out blank names, repeats and [title] itself. A details refresh
+     * replaces the names the host has, so one that leaves this empty clears them.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep them, so by default it stays empty.
+     */
+    var alternativeTitles: List<String>
+        get() = emptyList()
+        set(_) {}
+
+    /**
+     * The language the entry can be read or watched in here, as a BCP 47 tag such as `"en"`, `"pt-BR"` or `"zh-Hant"`.
+     * Null when the source doesn't say or the entry has several, which each [SEntryChapter.language] then tells apart;
+     * a chapter that says none is in this language. A details refresh that leaves it null clears it.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
+     */
+    var language: String?
+        get() = null
+        set(_) {}
+
+    /**
+     * The language the entry was first published in, as a BCP 47 tag; null when the source doesn't know. A details
+     * refresh that leaves it null clears it.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
+     */
+    var originalLanguage: String?
+        get() = null
+        set(_) {}
+
     /** Artist or illustrator name, when known. */
     var artist: String?
 
@@ -38,6 +70,68 @@ interface SEntry {
      * null or blank keeps the art the host already has.
      */
     var backgroundUrl: String?
+
+    /**
+     * The age the entry is meant for, `null` when the source doesn't know. A details refresh that leaves it null
+     * keeps the rating the host already has.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
+     */
+    var contentRating: EntryContentRating?
+        get() = null
+        set(_) {}
+
+    /**
+     * How the source says the entry's pages are read, `null` when it doesn't know or the entry mixes modes. The host's
+     * comic reader opens an entry in it while the person hasn't picked a mode for that entry. A details refresh that
+     * leaves it null keeps the mode the host already has.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
+     */
+    var readingMode: EntryReadingMode?
+        get() = null
+        set(_) {}
+
+    /**
+     * What the source's users think of the entry, `null` when it has no rating. A details refresh that leaves it null
+     * clears it.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
+     */
+    var rating: EntryRating?
+        get() = null
+        set(_) {}
+
+    /**
+     * How many people read, like and follow the entry at the source. A details refresh replaces every count the host
+     * has, so one that leaves a count out clears it.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep them, so by default it stays empty.
+     */
+    var counts: EntryCounts
+        get() = EntryCounts()
+        set(_) {}
+
+    /**
+     * Whatever else the source says about the entry, such as its publisher, in the order it is shown; empty when there
+     * is nothing. Author, artist and [originalLanguage] have properties of their own, which the host shows beside
+     * these. The host leaves out facts without a label or a value. A details refresh replaces the facts the host has.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep them, so by default it stays empty.
+     */
+    var facts: List<EntryFact>
+        get() = emptyList()
+        set(_) {}
+
+    /**
+     * Pages about the entry on other sites, in the order they are shown; empty when there are none. The host leaves out
+     * links without a label and those that aren't web addresses. A details refresh replaces the links the host has.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep them, so by default it stays empty.
+     */
+    var links: List<EntryLink>
+        get() = emptyList()
+        set(_) {}
 
     /** Optional strategy controlling future library metadata updates. */
     var updateStrategy: EntryUpdateStrategy?
@@ -94,6 +188,9 @@ interface SEntry {
     fun copy() = create().also {
         it.url = url
         it.title = title
+        it.alternativeTitles = alternativeTitles.toList()
+        it.language = language
+        it.originalLanguage = originalLanguage
         it.artist = artist
         it.author = author
         it.description = description
@@ -101,6 +198,12 @@ interface SEntry {
         it.status = status
         it.thumbnailUrl = thumbnailUrl
         it.backgroundUrl = backgroundUrl
+        it.contentRating = contentRating
+        it.readingMode = readingMode
+        it.rating = rating
+        it.counts = counts
+        it.facts = facts.toList()
+        it.links = links.toList()
         it.updateStrategy = updateStrategy
         it.initialized = initialized
         it.memo = memo

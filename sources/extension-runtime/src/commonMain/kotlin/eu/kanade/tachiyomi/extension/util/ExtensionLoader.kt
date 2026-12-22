@@ -315,8 +315,8 @@ class ExtensionLoader(
             return notLoaded(Extension.NotLoaded.Reason.Malformed)
         }
 
-        val sources = try {
-            kind.createSources(extensionPackage, classLoaders, description, keys)
+        val contents = try {
+            kind.createContents(extensionPackage, classLoaders, description, keys)
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e) { "Extension load error: $extName ($pkgName)" }
@@ -329,6 +329,7 @@ class ExtensionLoader(
             )
         }
 
+        val sources = contents.sources
         val langs = sources.filterIsInstance<EntryCatalogueSource>()
             .map { it.lang }
             .toSet()
@@ -349,6 +350,7 @@ class ExtensionLoader(
             contentWarning = description.contentWarning,
             pkgFactory = description.factory,
             sources = sources,
+            migrators = contents.migrators,
             sourceIdScheme = kind.sourceIdScheme,
             providerKind = kind.providerKind,
             form = form,

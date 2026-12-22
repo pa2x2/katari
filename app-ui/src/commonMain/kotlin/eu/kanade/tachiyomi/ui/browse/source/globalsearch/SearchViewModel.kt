@@ -74,6 +74,7 @@ abstract class SearchViewModel(
 
     private val enabledLanguages = SourceLanguages(preferences.enabledLanguages.get())
     private val disabledSources = preferences.disabledSources.get()
+    private val highestContentRating = preferences.highestContentRating.get()
     protected val pinnedSources = preferences.pinnedSources.get()
 
     private var lastQuery: String? = null
@@ -183,18 +184,12 @@ abstract class SearchViewModel(
                     }
 
                     try {
-                        val searchResult = withContext(coroutineDispatcher) {
-                            catalogueFeature.search(EntryCatalogueSearchRequest(source.id, query))
+                        var result = searchSource(source, query)
+                        for (fallback in fallbackQueries(query)) {
+                            if (!result.isEmpty) break
+                            result = searchSource(source, fallback)
                         }
-                        val titles = when (searchResult) {
-                            is EntryCatalogueSearchResult.Success -> searchResult.entries
-                            is EntryCatalogueSearchResult.Unavailable -> emptyList()
-                            is EntryCatalogueSearchResult.Failed -> throw searchResult.cause
-                        }
-                            .let(::filterSearchResults)
-                            .let { networkToLocalEntry(it) }
-
-                        updateItem(source, SearchItemResult.Success(titles), generation)
+                        updateItem(source, result, generation)
                     } catch (e: Exception) {
                         updateItem(source, SearchItemResult.Error(e), generation)
                     }
@@ -203,6 +198,24 @@ abstract class SearchViewModel(
                 .awaitAll()
         }
     }
+
+    private suspend fun searchSource(source: EntryCatalogueSourceInfo, query: String): SearchItemResult.Success {
+        val searchResult = withContext(coroutineDispatcher) {
+            catalogueFeature.search(EntryCatalogueSearchRequest(source.id, query))
+        }
+        val titles = when (searchResult) {
+            is EntryCatalogueSearchResult.Success -> searchResult.entries
+            is EntryCatalogueSearchResult.Unavailable -> emptyList()
+            is EntryCatalogueSearchResult.Failed -> throw searchResult.cause
+        }
+            .let(::filterSearchResults)
+            .let { networkToLocalEntry(it) }
+            .filter { it.isRatedWithin(highestContentRating) }
+        return SearchItemResult.Success(titles, query)
+    }
+
+    /** What to search a source for, one after another, when it has nothing for [query]. */
+    protected open fun fallbackQueries(query: String): List<String> = emptyList()
 
     private fun updateItems(items: Map<EntryCatalogueSourceInfo, SearchItemResult>) {
         state.update {
@@ -273,6 +286,7 @@ sealed interface SearchItemResult {
 
     data class Success(
         val result: List<Entry>,
+        val query: String,
     ) : SearchItemResult {
         val isEmpty: Boolean
             get() = result.isEmpty()

@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
 import app.katari.entry.interactions.manga.download.DownloadCache
+import eu.kanade.tachiyomi.source.entry.ChapterAccess
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.entry.model.Entry
@@ -19,7 +21,9 @@ fun EntryChapter.toReaderChapter(): Chapter {
         name = name,
         dateUpload = dateUpload,
         chapterNumber = chapterNumber,
-        scanlator = scanlator,
+        numberText = numberText,
+        scanlators = scanlators,
+        language = language,
         memo = memo,
     )
 }
@@ -33,7 +37,9 @@ internal fun Chapter.toEntryChapter(): EntryChapter {
         read = read,
         bookmark = bookmark,
         chapterNumber = chapterNumber,
-        scanlator = scanlator,
+        numberText = numberText,
+        scanlators = scanlators,
+        language = language,
         dateUpload = dateUpload,
         dateFetch = dateFetch,
         sourceOrder = sourceOrder,
@@ -41,10 +47,15 @@ internal fun Chapter.toEntryChapter(): EntryChapter {
         // The legacy chapter doesn't carry them; repository state writes leave the stored ones alone
         summary = null,
         previewUrl = null,
+        previewAspectRatio = null,
         kind = ChapterKind.REGULAR,
         groupKey = null,
         groupPosition = null,
         dateText = null,
+        hasMusic = false,
+        access = ChapterAccess.Open,
+        note = null,
+        counts = ChapterCounts(),
     )
 }
 

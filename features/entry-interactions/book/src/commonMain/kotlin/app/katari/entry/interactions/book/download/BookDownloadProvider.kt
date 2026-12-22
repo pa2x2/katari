@@ -4,9 +4,11 @@ import app.katari.entry.interactions.book.content.BookContentResource
 import app.katari.entry.interactions.book.content.fileSuffix
 import eu.kanade.tachiyomi.util.lang.Hash
 import kotlinx.serialization.json.Json
+import logcat.LogPriority
 import tachiyomi.core.common.storage.ListedStorageFile
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.StorageFileNames
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.storage.service.StorageManager
@@ -134,15 +136,21 @@ internal class BookDownloadProvider(
     }
 
     fun scanEntryPackages(sourceName: String, entry: Entry): BookDownloadPackageScan {
-        val root = downloadsDirectory() ?: return BookDownloadPackageScan(emptyList(), 0)
-        val sourceDirectory = root.findFile(sourceDirectoryName(sourceName))
-            ?.takeIf(StorageFile::isDirectory)
-            ?: return BookDownloadPackageScan(emptyList(), 0)
-        val entryDirectory = sourceDirectory.findFile(entryDirectoryName(entry))
-            ?.takeIf(StorageFile::isDirectory)
-            ?: return BookDownloadPackageScan(emptyList(), 0)
+        val entryDirectory = findEntryDirectory(sourceName, entry) ?: return BookDownloadPackageScan(emptyList(), 0)
         return scanEntryDirectories(listOf(entryDirectory))
     }
+
+    fun deleteEntryDirectoryIfEmpty(sourceName: String, entry: Entry) {
+        val entryDirectory = findEntryDirectory(sourceName, entry) ?: return
+        if (entryDirectory.listFiles()?.isEmpty() == true && !entryDirectory.delete()) {
+            logcat(LogPriority.WARN) { "Failed to delete the empty book folder: ${entryDirectory.name}" }
+        }
+    }
+
+    private fun findEntryDirectory(sourceName: String, entry: Entry): StorageFile? =
+        downloadsDirectory()
+            ?.findFile(sourceDirectoryName(sourceName))?.takeIf(StorageFile::isDirectory)
+            ?.findFile(entryDirectoryName(entry))?.takeIf(StorageFile::isDirectory)
 
     /** Resolves one known package without waiting for a whole-library discovery pass. */
     fun findVerifiedPackage(entry: Entry, child: EntryChapter): VerifiedBookDownloadPackage? {

@@ -88,6 +88,19 @@
         <item quantity="one">%d series uses its own languages</item>
         <item quantity="other">%d series use their own languages</item>
     </plurals>
+    <!-- %1$s is the count in a few characters, such as 1.2K -->
+    <plurals name="vote_count">
+        <item quantity="one">%1$s vote</item>
+        <item quantity="other">%1$s votes</item>
+    </plurals>
+    <plurals name="view_count">
+        <item quantity="one">%1$s view</item>
+        <item quantity="other">%1$s views</item>
+    </plurals>
+    <plurals name="like_count">
+        <item quantity="one">%1$s like</item>
+        <item quantity="other">%1$s likes</item>
+    </plurals>
     <plurals name="statistics_title_count">
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>
@@ -297,6 +310,16 @@
         <item quantity="other">Next %d items</item>
     </plurals>
 
+    <plurals name="chapter_unlocks_in_days">
+        <item quantity="one">Unlocks tomorrow</item>
+        <item quantity="other">Unlocks in %1$d days</item>
+    </plurals>
+
+    <plurals name="locked_chapters_skipped">
+        <item quantity="one">Skipping %d chapter: it\'s locked at its source</item>
+        <item quantity="other">Skipping %d chapters: they\'re locked at their source</item>
+    </plurals>
+
     <plurals name="missing_chapters_warning">
         <item quantity="one">Skipping %d chapter, either the source is missing it or it has been filtered out</item>
         <item quantity="other">Skipping %d chapters, either the source is missing them or they have been filtered out</item>
@@ -490,6 +513,11 @@
     <plurals name="library_updates_choices_note">
         <item quantity="one">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
         <item quantity="other">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
+    </plurals>
+    <!-- Under a series' chapter count, after the languages whose chapters are listed: "English · 2 languages hidden" -->
+    <plurals name="chapter_languages_hidden">
+        <item quantity="one">%d language hidden</item>
+        <item quantity="other">%d languages hidden</item>
     </plurals>
     <plurals name="updates_hidden">
         <item quantity="one">%d hidden</item>
@@ -754,5 +782,24 @@
     <plurals name="subtitle_search_download_count">
         <item quantity="one">%s download</item>
         <item quantity="other">%s downloads</item>
+    </plurals>
+
+    <!-- A notification: how many series an extension moved to where its sources have them now, with its name -->
+    <plurals name="series_moved_to">
+        <item quantity="one">%1$d series moved to %2$s</item>
+        <item quantity="other">%1$d series moved to %2$s</item>
+    </plurals>
+    <plurals name="series_not_moved_to">
+        <item quantity="one">%1$d series couldn’t move to %2$s</item>
+        <item quantity="other">%1$d series couldn’t move to %2$s</item>
+    </plurals>
+    <!-- Under that notification, of the series that moved -->
+    <plurals name="series_joined_library">
+        <item quantity="one">%1$d joined a series in your library</item>
+        <item quantity="other">%1$d joined series in your library</item>
+    </plurals>
+    <plurals name="series_not_moved">
+        <item quantity="one">%1$d couldn’t move</item>
+        <item quantity="other">%1$d couldn’t move</item>
     </plurals>
 </resources>

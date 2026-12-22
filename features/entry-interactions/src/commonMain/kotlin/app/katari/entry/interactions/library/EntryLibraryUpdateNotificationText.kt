@@ -2,7 +2,7 @@ package app.katari.entry.interactions.library
 
 import app.katari.entry.interactions.presentation.EntryUpdateNotificationVocabulary
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.formatChapterNumber
+import tachiyomi.domain.entry.model.numberLabel
 
 /** @param numbered whether chapters may be told by their numbers rather than only counted. */
 internal fun EntryUpdateNotificationVocabulary.describeLibraryUpdate(
@@ -12,7 +12,7 @@ internal fun EntryUpdateNotificationVocabulary.describeLibraryUpdate(
     val displayableNumbers = children.asSequence()
         .filter { numbered && numberPolicy.admits(it) }
         .sortedBy(EntryChapter::chapterNumber)
-        .map { child -> formatChapterNumber(child.chapterNumber) }
+        .mapNotNull(EntryChapter::numberLabel)
         .distinct()
         .toList()
 

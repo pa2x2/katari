@@ -14,6 +14,7 @@ import app.katari.entry.interactions.manga.download.DownloadPendingDeleter
 import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.download.DownloadStore
 import app.katari.entry.interactions.manga.download.Downloader
+import app.katari.entry.interactions.manga.download.MangaDownloadMover
 import app.katari.entry.interactions.manga.download.MangaDownloadProcessor
 import app.katari.entry.interactions.runtime.EntryPageImageCache
 import app.katari.entry.interactions.runtime.EntryTypeKey
@@ -92,7 +93,6 @@ object MangaDownloadBindings {
     @Provides
     @SingleIn(AppScope::class)
     internal fun downloadManager(
-        context: PlatformContext,
         provider: DownloadProvider,
         cache: DownloadCache,
         sourceManager: SourceManager,
@@ -102,7 +102,6 @@ object MangaDownloadBindings {
         workController: EntryDownloadWorkController,
         @AppCoroutineScope scope: CoroutineScope,
     ): DownloadManager = DownloadManager(
-        context = context,
         provider = provider,
         cache = cache,
         sourceManager = sourceManager,
@@ -131,12 +130,14 @@ object MangaDownloadBindings {
     internal fun downloadProcessor(
         downloadManager: DownloadManager,
         downloadCache: DownloadCache,
+        downloadProvider: DownloadProvider,
         sourceManager: SourceManager,
         entryRepository: EntryRepository,
         entryChapterRepository: EntryChapterRepository,
     ): MangaDownloadProcessor = MangaDownloadProcessor(
         downloadManager = downloadManager,
         downloadCache = downloadCache,
+        downloadMover = MangaDownloadMover(downloadManager, downloadProvider, downloadCache, sourceManager),
         sourceManager = sourceManager,
         entryRepository = entryRepository,
         entryChapterRepository = entryChapterRepository,

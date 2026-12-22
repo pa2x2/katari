@@ -53,6 +53,7 @@ import app.katari.presentation.kit.field.rememberDatePickerState
 import app.katari.presentation.kit.field.rememberTimePickerState
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
+import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.RowGroup
@@ -155,6 +156,21 @@ internal val OverlayStories = listOf(
             scanlator = "Dawn Subs",
             summary = "Frieren and Fern reach the end of the northern road and stay for the winter.",
             preview = { SampleArt(3, it) },
+        )
+    },
+    window("chapter-sheet-locked", "ChapterSheet of a locked chapter", "ChapterSheet") {
+        BehindOverlay()
+        ChapterSheet(
+            "Capítulo 131",
+            {},
+            DialogAction("Open in web view", {}),
+            language = "Portuguese (Brazil)",
+            date = "Today",
+            preview = { SampleArt(3, it) },
+            previewAspectRatio = 1f,
+            lock = ChapterLock("Unlocks in 9 days", scheduled = true),
+            note = "3 coins, or free with a pass",
+            counts = "12K views · 340 likes",
         )
     },
     window("details-sheet", "Sheets about one thing", "DetailsSheet", "DetailsSection") {

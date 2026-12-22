@@ -13,12 +13,7 @@ interface EntryChildListInteraction {
         reading: MergedReading,
     ): List<EntryChapter>
 
-    fun sortedForDisplay(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): List<EntryChapter>
+    fun sortedForDisplay(request: EntryChildListRequest): List<EntryChapter>
 }
 
 interface EntryChildProgressInteraction {
@@ -30,6 +25,6 @@ fun interface EntryMissingChildGapInteraction {
 }
 
 interface EntryScanlatorFilterInteraction {
-    fun scanlatorFor(entry: Entry, chapter: EntryChapter): String?
+    fun scanlatorsFor(entry: Entry, chapter: EntryChapter): List<String>
     fun normalizeScanlator(entry: Entry, scanlator: String): String?
 }

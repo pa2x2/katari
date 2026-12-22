@@ -42,6 +42,7 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
 
 /**
@@ -208,6 +209,7 @@ internal class MangaReaderController(
     }
 
     fun onResumed() {
+        viewModel.chapterMusic.setActive(true)
         viewModel.textSession.resume()
         viewModel.textTranslation.onResume()
         viewModel.startReadTimer()
@@ -232,6 +234,7 @@ internal class MangaReaderController(
 
     fun onStopped() {
         viewModel.textTranslationSpeech.stopPlayback()
+        viewModel.chapterMusic.setActive(false)
     }
 
     /** Called when the reader's window closes for good. */
@@ -312,6 +315,12 @@ internal class MangaReaderController(
         textInteraction.refreshSurfaces()
     }
 
+    /**
+     * Called from viewers when another page decides the chapter music: the page at the top of a strip, the page read
+     * first of those a pager shows, or none for a chapter transition.
+     */
+    fun onMusicPageShown(page: ReaderPage?) = viewModel.chapterMusic.show(page)
+
     /** Called from viewers when a page view starts or stops showing an image. */
     fun onPageTextSurfacesChanged() {
         textInteraction.refreshSurfaces()
@@ -354,6 +363,12 @@ internal class MangaReaderController(
      * The reader's screen sets it.
      */
     var signIn by mutableStateOf<((EntrySignInPage) -> Unit)?>(null)
+
+    /**
+     * Opens the page at its source of a chapter locked there, such as the next one an end page names; null where the
+     * host has no web view. The reader's screen sets it.
+     */
+    var openLockedChapter by mutableStateOf<((EntryChapter) -> Unit)?>(null)
 
     /** Loads again the chapters that failed, once the person has signed in to their source. */
     fun retryAfterSignIn() {

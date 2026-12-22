@@ -2,6 +2,7 @@ package eu.kanade.presentation.entry.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -15,6 +16,8 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryMergeVersion
+import tachiyomi.domain.entry.model.EntryLanguages
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -30,12 +33,18 @@ fun EntryChapterHeader(
     unreadCount: Int,
     /** Expected time to finish the [unreadCount] chapters; null when there's too little to estimate from. */
     catchUpMillis: Long?,
+    languages: EntryLanguages,
+    onLanguagesClick: () -> Unit,
+    /** The titles of a versions merge, empty for any other entry. */
+    versions: List<EntryMergeVersion>,
+    versionsExpanded: Boolean,
+    onToggleVersions: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val presentation = entryType.entryTypePresentation()
 
-    Column(
+    Row(
         modifier = modifier
             .fillMaxWidth()
             .pressable(
@@ -49,41 +58,51 @@ fun EntryChapterHeader(
                 top = KatariTheme.spacing.xs,
                 bottom = KatariTheme.spacing.s,
             ),
-        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
     ) {
-        Text(
-            text = when {
-                chapterCount == null -> stringResource(presentation.childListTitle)
-                chapterCountSoFar -> stringResource(
-                    MR.strings.entry_child_count_so_far,
-                    pluralStringResource(presentation.childCountPlural, count = chapterCount, chapterCount),
-                )
-                else -> pluralStringResource(presentation.childCountPlural, count = chapterCount, chapterCount)
-            },
-            role = TextRole.SectionTitle,
-        )
-
-        if (unreadCount > 0) {
-            val formatDuration = rememberStatisticsDurationFormatter()
-            val unconsumedLabel = stringResource(presentation.filterUnconsumedLabel)
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+        ) {
             Text(
-                text = if (catchUpMillis != null) {
-                    stringResource(
-                        MR.strings.entry_catch_up_estimate,
-                        unconsumedLabel,
-                        unreadCount,
-                        formatDuration(catchUpMillis),
+                text = when {
+                    chapterCount == null -> stringResource(presentation.childListTitle)
+                    chapterCountSoFar -> stringResource(
+                        MR.strings.entry_child_count_so_far,
+                        pluralStringResource(presentation.childCountPlural, count = chapterCount, chapterCount),
                     )
-                } else {
-                    stringResource(MR.strings.name_value, unconsumedLabel, unreadCount)
+                    else -> pluralStringResource(presentation.childCountPlural, count = chapterCount, chapterCount)
                 },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                role = TextRole.Supporting,
+                role = TextRole.SectionTitle,
             )
-        }
 
-        MissingChaptersWarning(missingChapterCount, entryType)
+            if (unreadCount > 0) {
+                val formatDuration = rememberStatisticsDurationFormatter()
+                val unconsumedLabel = stringResource(presentation.filterUnconsumedLabel)
+                Text(
+                    text = if (catchUpMillis != null) {
+                        stringResource(
+                            MR.strings.entry_catch_up_estimate,
+                            unconsumedLabel,
+                            unreadCount,
+                            formatDuration(catchUpMillis),
+                        )
+                    } else {
+                        stringResource(MR.strings.name_value, unconsumedLabel, unreadCount)
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    role = TextRole.Supporting,
+                )
+            }
+
+            if (languages.hidden.isNotEmpty()) {
+                ChapterLanguagesLink(languages, onClick = { if (enabled) onLanguagesClick() })
+            }
+
+            MissingChaptersWarning(missingChapterCount, entryType)
+        }
+        if (versions.isNotEmpty()) MergeVersionsToggle(versions, versionsExpanded, onToggleVersions)
     }
 }
 

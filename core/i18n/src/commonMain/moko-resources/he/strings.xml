@@ -345,7 +345,6 @@
     <string name="check_for_updates">בדוק עדכונים</string>
     <string name="local_filter_order_by">סדר ע\"י</string>
     <string name="date">תאריך</string>
-    <string name="unknown_author">מחבר לא ידוע</string>
     <string name="pref_incognito_mode">מצב פרטי</string>
     <string name="downloaded_only_summary">סינון כל הפריטים בספרייה שלך</string>
     <string name="website">אתר</string>

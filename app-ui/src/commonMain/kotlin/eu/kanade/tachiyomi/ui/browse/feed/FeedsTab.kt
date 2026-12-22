@@ -184,6 +184,10 @@ private fun Screen.FeedsScreen(
         graph.profileSourcePreferences.forProfile(activeProfileId).hideInLibraryItems
     }.collectAsState()
     val hidesLibraryItems = activeFeed?.let { state.hidesLibraryItems(it, browseHidesLibraryItems) } == true
+    val highestContentRating by remember(activeProfileId) {
+        graph.profileSourcePreferences.forProfile(activeProfileId).highestContentRating
+    }.collectAsState()
+    val itemFilter = FeedItemFilter(hidesLibraryItems, highestContentRating)
     // The sidebar lists the feeds where there is one, so the screen has no list of its own to open
     val hasFeedList by rememberUpdatedState(shownFeedId != null && !currentWindowLayout().usesSidebar)
     LaunchedEffect(reselectEvents) {
@@ -302,7 +306,7 @@ private fun Screen.FeedsScreen(
                 contentMode = contentMode,
                 feedViewMode = feedViewMode,
                 onFeedViewModeChange = { feedViewMode = it },
-                hidesLibraryItems = hidesLibraryItems,
+                itemFilter = itemFilter,
                 onShownFeedActionsChange = { shownFeedActions = it },
                 onRenameFeed = { renamingFeedId = it },
                 feedListOpen = feedListOpen,
@@ -354,7 +358,7 @@ private fun Screen.FeedsTabContent(
     contentMode: SourceFeedContentMode,
     feedViewMode: FeedViewMode,
     onFeedViewModeChange: (FeedViewMode) -> Unit,
-    hidesLibraryItems: Boolean,
+    itemFilter: FeedItemFilter,
     onShownFeedActionsChange: (ShownFeedActions?) -> Unit,
     onRenameFeed: (String) -> Unit,
     feedListOpen: Boolean,
@@ -453,7 +457,7 @@ private fun Screen.FeedsTabContent(
         Column(
             modifier = Modifier.pointerInput(Unit) {},
         ) {
-            key(activeProfileId, activeFeed.id, activePreset, hidesLibraryItems) {
+            key(activeProfileId, activeFeed.id, activePreset, itemFilter) {
                 val actionModel = assistedMetroViewModel<CatalogViewModel, CatalogViewModel.Factory>(
                     key = "feed-actions-$activeProfileId-${activeFeed.id}-${activePreset.hashCode()}",
                 ) {
@@ -469,7 +473,7 @@ private fun Screen.FeedsTabContent(
                 }
                 val actionState by actionModel.state.collectAsState()
                 CatalogScreenEventsEffect(actionModel, snackbarHostState)
-                val timelineKey = "$activeProfileId-${activeFeed.id}-${activePreset.hashCode()}-$hidesLibraryItems"
+                val timelineKey = "$activeProfileId-${activeFeed.id}-${activePreset.hashCode()}-$itemFilter"
                 val timelineModel =
                     viewModel(
                         viewModelStoreOwner = timelineStore.forTimeline(timelineKey),
@@ -481,7 +485,7 @@ private fun Screen.FeedsTabContent(
                             feedId = activeFeed.id,
                             chronological = activePreset.chronological,
                             browseFeedService = browseFeedService,
-                            hideInLibraryItems = hidesLibraryItems,
+                            filter = itemFilter,
                             source = items,
                             pages = feedPages(graph, activeFeed.id, activePreset, browseFeedService, items),
                             use = viewModel.use,

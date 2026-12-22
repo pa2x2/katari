@@ -72,6 +72,7 @@ import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.asEntryCover
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -576,7 +577,7 @@ internal fun VideoPlayerWatchScreen(
                         current.entryTitle,
                         current.memberTitle,
                         current.episodeName,
-                        current.childWindow.current.chapterNumber,
+                        current.childWindow.current.numberLabel,
                     ),
                     endScreenVisible = endScreenVisible,
                     subtitles = { modifier ->

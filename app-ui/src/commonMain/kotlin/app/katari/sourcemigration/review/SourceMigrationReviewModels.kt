@@ -12,6 +12,8 @@ internal enum class SourceMigrationReviewFilter {
     SEARCHING,
     NEEDS_REVIEW,
     NO_MATCH,
+    JOINED,
+    NOT_MOVED,
 }
 
 internal data class SourceMigrationReviewGroup(
@@ -33,7 +35,11 @@ internal data class SourceMigrationReviewMapping(
     val item: SourceMigrationSessionItem,
     val sourceName: String,
     val targetSourceName: String?,
-)
+) {
+    /** Whether an extension moved the entry onto a series already in the library. */
+    val hasJoined: Boolean
+        get() = item.joinsSeries && item.isMoved
+}
 
 internal data class SourceMigrationReviewMember(
     val member: SourceMigrationSessionGroupMember,
@@ -68,8 +74,16 @@ internal data class SourceMigrationReviewState(
                 SourceMigrationReviewFilter.NO_MATCH -> group.filtered { mapping ->
                     mapping.item.targetTitle == null && mapping.item.state !in SEARCHING_STATES
                 }
+                SourceMigrationReviewFilter.JOINED -> group.filtered { mapping -> mapping.hasJoined }
+                SourceMigrationReviewFilter.NOT_MOVED -> group.filtered { mapping -> mapping.item.state in LEFT_STATES }
             }
         }
+
+    val joinedCount: Int
+        get() = groups.sumOf { group -> group.mappings.count { it.hasJoined } }
+
+    val notMovedCount: Int
+        get() = groups.sumOf { group -> group.mappings.count { it.item.state in LEFT_STATES } }
 
     val foundCount: Int
         get() = groups.sumOf { group ->
@@ -125,6 +139,13 @@ internal data class SourceMigrationReviewState(
             SourceMigrationItemState.CONFLICT,
             SourceMigrationItemState.EXECUTION_FAILED,
             SourceMigrationItemState.APPLIED_INCOMPLETE,
+        )
+
+        /** An entry an extension couldn't move. */
+        val LEFT_STATES = setOf(
+            SourceMigrationItemState.CONFLICT,
+            SourceMigrationItemState.EXECUTION_FAILED,
+            SourceMigrationItemState.CANCELLED,
         )
 
         val REDISCOVERABLE_STATES = setOf(

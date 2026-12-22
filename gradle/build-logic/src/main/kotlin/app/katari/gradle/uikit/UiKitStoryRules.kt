@@ -114,6 +114,7 @@ private val DRAWS_NOTHING = setOf(
     "coverShelfWidth",
     "entryCoverScale",
     "markdownStyle",
+    "rememberCollapsingHeaderState",
     "rememberCoverSizing",
     "rememberDocumentPicker",
     "rememberMotionScope",

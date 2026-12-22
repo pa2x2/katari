@@ -134,6 +134,10 @@ internal class MangaReaderPreferences(
 
     val skipDupe: Preference<Boolean> = preferenceStore.getBoolean("skip_dupe", false)
 
+    val chapterMusic: Preference<Boolean> = preferenceStore.getBoolean("reader_chapter_music", true)
+
+    val musicVolume: Preference<Int> = preferenceStore.getInt("reader_music_volume", 70)
+
     val webtoonDisableZoomOut: Preference<Boolean> = preferenceStore.getBoolean("webtoon_disable_zoom_out", false)
 
     val autoScrollEnabled: Preference<Boolean> = preferenceStore.getBoolean("reader_auto_scroll", false)

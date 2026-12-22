@@ -189,6 +189,31 @@ val verifyKeiyoushiSourceAbi16 = registerExtensionAbiCheck(
     acceptedChangeEntries = injectedJavaScriptEngineChanges,
 )
 
+// Library versions disagree on which calls have default bodies; giving an abstract method one never breaks linking.
+val defaultBodiesAdded = listOf("METHOD_ABSTRACT_NOW_DEFAULT")
+
+val verifyTachiyomixAbi17 = registerExtensionAbiCheck(
+    taskName = "verifyTachiyomixAbi17",
+    baseline = "sources/source-api/abi/mihon-tachiyomix-1.7-3467baf88c",
+    baselineLabel = "Mihon tachiyomix 1.7 before its release (3467baf88c)",
+    expectedSha256Value = "f82b0f83040d3bae79e4c667ae5b8ac4c730c2b41c3c51ab473cbe49b50c2455",
+    currentJarFiles = listOf(legacySourceApiJar, coreCommonJar),
+    buildTasks = listOf(":sources:source-api:assemble", ":core:common:syncAndroidMainLibJars"),
+    includedElements = listOf(
+        "eu.kanade.tachiyomi.source.*",
+        "eu.kanade.tachiyomi.network.*",
+        "eu.kanade.tachiyomi.util.*",
+        "eu.kanade.tachiyomi.AppInfo",
+    ),
+    excludedElements = legacySourceExcludes + stubOnlyNetworkHelperConstructor + listOf(
+        // Kotlin's holders for upstream's deprecations; only reflection reads them.
+        "eu.kanade.tachiyomi.source.CatalogueSource\$DefaultImpls#getLang\$annotations()",
+        "eu.kanade.tachiyomi.source.model.Page#getIndex\$annotations()",
+    ),
+    compatibleChanges = defaultBodiesAdded,
+    acceptedChangeEntries = injectedJavaScriptEngineChanges,
+)
+
 val aniyomiExcludes = listOf(
     stubOnlyNetworkHelperConstructor,
     // Every public member is inline, so extensions carry their own copies and never link against these classes.
@@ -198,8 +223,6 @@ val aniyomiExcludes = listOf(
     "eu.kanade.tachiyomi.animesource.model.Hoster#getInternalData\$annotations()",
     "eu.kanade.tachiyomi.animesource.model.Video#getInternalData\$annotations()",
 )
-// The libs disagree on which source calls have default bodies; giving an abstract method one never breaks linking.
-val aniyomiCompatibleChanges = listOf("METHOD_ABSTRACT_NOW_DEFAULT")
 
 fun registerAniyomiSourceAbiCheck(
     taskName: String,
@@ -229,7 +252,7 @@ fun registerAniyomiSourceAbiCheck(
         "fi.iki.elonen.*",
     ),
     excludedElements = aniyomiExcludes + additionalExcludes,
-    compatibleChanges = aniyomiCompatibleChanges + additionalCompatibleChanges,
+    compatibleChanges = defaultBodiesAdded + additionalCompatibleChanges,
     acceptedChangeEntries = injectedJavaScriptEngineChanges,
     currentLibraryJars = extensionLinkedLibraries,
 )
@@ -338,6 +361,7 @@ tasks.register("verifyLegacySourceAbi") {
     dependsOn(
         verifyLegacySourceAbi16,
         verifyKeiyoushiSourceAbi16,
+        verifyTachiyomixAbi17,
         ":sources:source-compat:testAndroidHostTest",
     )
 }

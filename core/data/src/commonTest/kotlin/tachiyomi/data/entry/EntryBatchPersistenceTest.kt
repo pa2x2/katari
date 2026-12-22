@@ -14,14 +14,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.data.AndroidDatabaseHandler
-import tachiyomi.data.Chapters
 import tachiyomi.data.Database
-import tachiyomi.data.DateColumnAdapter
-import tachiyomi.data.Entries
-import tachiyomi.data.History
-import tachiyomi.data.MemoColumnAdapter
-import tachiyomi.data.StringListColumnAdapter
-import tachiyomi.data.UpdateStrategyColumnAdapter
+import tachiyomi.data.createDatabase
 import tachiyomi.domain.entry.model.Entry
 import java.sql.SQLException
 
@@ -105,16 +99,7 @@ class EntryBatchPersistenceTest {
     }
 
     private fun database(driver: JdbcSqliteDriver): Database {
-        return Database(
-            driver = driver,
-            entriesAdapter = Entries.Adapter(
-                genreAdapter = StringListColumnAdapter,
-                update_strategyAdapter = UpdateStrategyColumnAdapter,
-                memoAdapter = MemoColumnAdapter,
-            ),
-            chaptersAdapter = Chapters.Adapter(memoAdapter = MemoColumnAdapter),
-            historyAdapter = History.Adapter(last_readAdapter = DateColumnAdapter),
-        )
+        return createDatabase(driver)
     }
 
     private fun entry(

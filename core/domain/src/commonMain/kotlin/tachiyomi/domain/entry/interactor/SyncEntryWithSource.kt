@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.interactor
 
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.ChapterListPartsSource
 import eu.kanade.tachiyomi.source.entry.ChapterListRest
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
@@ -9,11 +10,16 @@ import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.chapter.model.NoChaptersException
+import tachiyomi.domain.entry.adapter.asStored
+import tachiyomi.domain.entry.adapter.otherThan
+import tachiyomi.domain.entry.adapter.storedFacts
+import tachiyomi.domain.entry.adapter.storedLinks
 import tachiyomi.domain.entry.adapter.toSEntry
 import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.ChapterListWalk
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryChapterListWalkRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
@@ -179,6 +185,11 @@ class SyncEntryWithSource(
                 status = tachiyomi.domain.entry.model.EntryStatus.from(networkEntry.status),
                 thumbnailUrl = thumbnailUrl ?: entry.thumbnailUrl,
                 backgroundUrl = networkEntry.backgroundUrl?.takeIf { it.isNotBlank() } ?: entry.backgroundUrl,
+                contentRating = networkEntry.contentRating ?: entry.contentRating,
+                suggestedReadingMode = networkEntry.readingMode ?: entry.suggestedReadingMode,
+                alternativeTitles = networkEntry.alternativeTitles.otherThan(updatedTitle ?: entry.title),
+                language = statedLanguage(networkEntry.language),
+                originalLanguage = statedLanguage(networkEntry.originalLanguage),
                 coverLastModified = coverLastModified ?: entry.coverLastModified,
                 updateStrategy = networkEntry.updateStrategy ?: entry.updateStrategy,
                 initialized = true,
@@ -186,6 +197,10 @@ class SyncEntryWithSource(
                 mergedBySource = if (mergedKindSettled) entry.mergedBySource else networkEntry.merged,
                 singleChapter = networkEntry.singleChapter,
                 length = networkEntry.length ?: entry.length,
+                rating = networkEntry.rating?.asStored(),
+                counts = networkEntry.counts.asStored(),
+                facts = networkEntry.facts.storedFacts(),
+                links = networkEntry.links.storedLinks(),
             )
         } else {
             entry
@@ -318,16 +333,17 @@ class SyncEntryWithSource(
         val olderChaptersPending = locked.olderChaptersPending
         if (olderChaptersPending) chapterListWalkScheduler.schedule(restart = false)
 
-        val visibleChapterIds = if (insertedChapters.isEmpty()) {
+        val visibleChapterIds = if (insertedChapters.isEmpty() && saved.opened.isEmpty()) {
             emptySet()
         } else {
-            entryChapterRepository.getChaptersByEntryIdAwait(entry.id, applyScanlatorFilter = true)
+            entryChapterRepository.getChaptersByEntryIdAwait(entry.id, leaveOutHidden = true)
                 .mapTo(mutableSetOf(), EntryChapter::id)
         }
-        // Back catalogue listed for the first time is no new release to report
+        // Back catalogue listed for the first time is no new release to report, and a locked chapter is none until it
+        // opens
         val reportableInsertedChapters = insertedChapters.filter {
-            it.id in visibleChapterIds && it.url !in saved.backCatalogueUrls
-        }
+            it.id in visibleChapterIds && it.url !in saved.backCatalogueUrls && it.access.isOpen
+        } + saved.opened.filter { it.id in visibleChapterIds }
 
         val hasChapterChanges =
             insertedChapters.isNotEmpty() || saved.updatedCount > 0 || chaptersToRemove.isNotEmpty()

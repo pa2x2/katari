@@ -23,6 +23,8 @@
 -keep,allowoptimization class app.cash.quickjs.** { public protected *; }
 -keep,allowoptimization class uy.kohesive.injekt.** { public protected *; }
 -keep,allowoptimization class com.squareup.zstd.** { public protected *; }
+-keep,allowoptimization class tachiyomi.decoder.ImageDecoder { public protected *; }
+-keep,allowoptimization class tachiyomi.decoder.ImageDecoder$Companion { public protected *; }
 
 # Preserve the extension runtime ABI from extensions-lib. External extension APKs link
 # against these exact classes and Kotlin synthetic default-arg bridges, so R8 must not

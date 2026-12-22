@@ -41,6 +41,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.MoreVert
@@ -70,12 +72,13 @@ import kotlin.time.Duration.Companion.seconds
 /**
  * The bar of actions on a selection. In a narrow window it is raised from the bottom edge above the navigation bar and
  * shares its width between the actions; from a medium one it floats as a pill centred over the content, only as wide
- * as its actions, so they don't spread across the screen. Fill it with [SelectionAction]s; show and hide it with the
- * selection.
+ * as its actions, so they don't spread across the screen. With [overEndPane] the pill sits over the end one of two panes,
+ * whose rows it acts on. Fill it with [SelectionAction]s; show and hide it with the selection.
  */
 @Composable
 fun SelectionActionBar(
     modifier: Modifier = Modifier,
+    overEndPane: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
     if (currentWindowLayout().width == WindowWidth.Compact) {
@@ -101,7 +104,7 @@ fun SelectionActionBar(
                 // Centred over the content rather than the window when a side dock floats beside it
                 .padding(start = LocalDockClearance.current.start)
                 .padding(KatariTheme.spacing.m),
-            contentAlignment = Alignment.Center,
+            contentAlignment = if (overEndPane) OverEndPane else Alignment.Center,
         ) {
             Surface(
                 container = SurfaceContainer.High,
@@ -116,6 +119,16 @@ fun SelectionActionBar(
             }
         }
     }
+}
+
+/** Centred over the end half, reaching over the start one when it has more actions than the end one holds. */
+private val OverEndPane = Alignment { size, space, layoutDirection ->
+    val room = space.width - size.width
+    val fromStart = (space.width * 3 / 4 - size.width / 2).coerceIn(0, room.coerceAtLeast(0))
+    IntOffset(
+        x = if (layoutDirection == LayoutDirection.Ltr) fromStart else room - fromStart,
+        y = (space.height - size.height) / 2,
+    )
 }
 
 /** How a [SelectionActionBar] captions its actions. */
@@ -135,6 +148,7 @@ enum class SelectionActionLabels {
 fun SelectionActionBar(
     actions: SelectionActions,
     modifier: Modifier = Modifier,
+    overEndPane: Boolean = false,
     labels: SelectionActionLabels = SelectionActionLabels.OnLongPress,
 ) {
     val captions = if (labels == SelectionActionLabels.Shown && !captionsFit(actions)) {
@@ -155,7 +169,7 @@ fun SelectionActionBar(
             if (revealed == index) revealed = null
         }
     }
-    SelectionActionBar(modifier = modifier) {
+    SelectionActionBar(modifier = modifier, overEndPane = overEndPane) {
         actions.actions.forEachIndexed { index, action ->
             var choicesShown by remember { mutableStateOf(false) }
             val toggleChoices = { choicesShown = !choicesShown }

@@ -86,6 +86,13 @@ kotlin {
     }
 }
 
+// The app brings the decoder, so the published module doesn't name it: an extension's build couldn't find it
+dependencies {
+    "androidMainCompileOnly"(libs.image.decoder) {
+        artifact { type = "aar" }
+    }
+}
+
 // The Entry SDK has always published this module as core-common; the multiplatform publications are named after the
 // project (common, common-android, common-desktop) unless renamed.
 publishing {

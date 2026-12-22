@@ -2,17 +2,29 @@ package eu.kanade.tachiyomi.data.backup.models
 
 import app.katari.core.common.extensions.JsonObjectEmptyBytes
 import app.katari.entry.interactions.state.EntryProgressStateSnapshot
+import eu.kanade.domain.source.language.statedLanguage
+import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.ChapterKind
+import eu.kanade.tachiyomi.source.entry.EntryCounts
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.source.entry.EntryLink
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
 import tachiyomi.data.MemoColumnAdapter
+import tachiyomi.data.entry.chapterAccess
 import tachiyomi.data.entry.toColumn
+import tachiyomi.data.entry.toEntryContentRating
 import tachiyomi.data.entry.toEntryLength
+import tachiyomi.data.entry.toEntryReadingMode
+import tachiyomi.data.entry.unlockAtColumn
+import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryStatus
+import tachiyomi.domain.entry.model.chapterPreviewAspectRatio
 
 @Serializable
 class BackupEntry(
@@ -70,8 +82,23 @@ class BackupEntry(
     @ProtoNumber(48) var backgroundUrl: String? = null,
     /** The groups the chapters belong to, in reading order; backed up with the chapters. */
     @ProtoNumber(49) var chapterGroups: List<BackupChapterGroup> = emptyList(),
-    /** Keys of the chapter groups the chapter list shows open; the empty key is the chapters in no group. */
+    /** Stored keys of the chapter groups the chapter list shows open, its runs of chapters in no group included. */
     @ProtoNumber(50) var expandedChapterGroups: List<String> = emptyList(),
+    /** The source's content rating as `entries.content_rating` stores it; null when unknown. */
+    @ProtoNumber(51) var contentRating: Long? = null,
+    /** The source's suggested reading mode as `entries.suggested_reading_mode` stores it; null when unknown. */
+    @ProtoNumber(52) var suggestedReadingMode: Long? = null,
+    /** The other names the source gives the title. */
+    @ProtoNumber(53) var alternativeTitles: List<String> = emptyList(),
+    /** The language the source says the title is in, and the one it was first published in, as tags. */
+    @ProtoNumber(54) var language: String? = null,
+    @ProtoNumber(55) var originalLanguage: String? = null,
+    // The fields of these four, and of BackupChapter.counts, are numbered in the order the SDK declares them, which is
+    // Mihon's order too
+    @ProtoNumber(56) var rating: EntryRating? = null,
+    @ProtoNumber(57) var counts: EntryCounts = EntryCounts(),
+    @ProtoNumber(58) var facts: List<EntryFact> = emptyList(),
+    @ProtoNumber(59) var links: List<EntryLink> = emptyList(),
     @ProtoNumber(60) var singleChapter: Boolean = false,
     /** The source's length as `entries.length` stores it; null when unknown. */
     @ProtoNumber(61) var length: String? = null,
@@ -106,8 +133,17 @@ class BackupEntry(
             mergedBySource = mergedBySource,
             downloadTitle = downloadTitle,
             backgroundUrl = backgroundUrl,
+            contentRating = contentRating?.toEntryContentRating(),
+            suggestedReadingMode = suggestedReadingMode?.toEntryReadingMode(),
+            alternativeTitles = alternativeTitles,
+            language = statedLanguage(language),
+            originalLanguage = statedLanguage(originalLanguage),
             singleChapter = singleChapter,
             length = length?.toEntryLength(),
+            rating = rating,
+            counts = counts,
+            facts = facts,
+            links = links,
         )
     }
 }
@@ -123,6 +159,7 @@ data class BackupEntryFeatureState(
 class BackupChapter(
     @ProtoNumber(1) var url: String,
     @ProtoNumber(2) var name: String,
+    /** [scanlators] joined into one name, still written for releases that read only this field. */
     @ProtoNumber(3) var scanlator: String? = null,
     @ProtoNumber(4) var read: Boolean = false,
     @ProtoNumber(5) var bookmark: Boolean = false,
@@ -141,14 +178,31 @@ class BackupChapter(
     /** Key of one of the entry's [BackupEntry.chapterGroups]. */
     @ProtoNumber(17) var groupKey: String? = null,
     @ProtoNumber(18) var dateText: String? = null,
+    @ProtoNumber(19) var hasMusic: Boolean = false,
+    @ProtoNumber(20) var scanlators: List<String> = emptyList(),
+    /** The [previewUrl] still's width divided by its height; null when its source didn't say. */
+    @ProtoNumber(21) var previewAspectRatio: Float? = null,
+    /** Whether it can be read now, in `chapters.access`'s codes, with [unlockAt] for a scheduled one. */
+    @ProtoNumber(22) var access: Long = 0,
+    @ProtoNumber(23) var unlockAt: Long? = null,
+    @ProtoNumber(24) var note: String? = null,
+    /** The number as its source writes it, where [chapterNumber] can't say it, such as 12a for 12.1. */
+    @ProtoNumber(25) var numberText: String? = null,
+    /** The language it is in as a tag, its title's when its source didn't say; null when neither does. */
+    @ProtoNumber(26) var language: String? = null,
+    @ProtoNumber(27) var counts: ChapterCounts = ChapterCounts(),
 ) {
     fun toEntryChapter(entryId: Long): tachiyomi.domain.entry.model.EntryChapter {
+        val number = ChapterNumber.of(chapterNumber, numberText)
         return tachiyomi.domain.entry.model.EntryChapter.create().copy(
             entryId = entryId,
             url = url,
             name = name,
-            chapterNumber = chapterNumber,
-            scanlator = scanlator,
+            chapterNumber = number.decimal,
+            numberText = number.text,
+            // A backup made before chapters listed their scanlators has only the one name
+            scanlators = scanlators.ifEmpty { listOfNotNull(scanlator?.takeIf(String::isNotBlank)) },
+            language = statedLanguage(language),
             read = read,
             bookmark = bookmark,
             dateFetch = dateFetch,
@@ -157,9 +211,14 @@ class BackupChapter(
             memo = MemoColumnAdapter.decode(memo),
             summary = summary,
             previewUrl = previewUrl,
+            previewAspectRatio = chapterPreviewAspectRatio(previewAspectRatio),
             kind = ChapterKind.fromCode(kind),
             groupKey = groupKey,
             dateText = dateText,
+            hasMusic = hasMusic,
+            access = chapterAccess(access, unlockAt),
+            note = note,
+            counts = counts,
         )
     }
 }
@@ -305,8 +364,17 @@ fun Entry.toBackupEntry(): BackupEntry {
         mergedBySource = mergedBySource,
         downloadTitle = downloadTitle,
         backgroundUrl = backgroundUrl,
+        contentRating = contentRating?.toColumn(),
+        suggestedReadingMode = suggestedReadingMode?.toColumn(),
+        alternativeTitles = alternativeTitles,
+        language = language,
+        originalLanguage = originalLanguage,
         singleChapter = singleChapter,
         length = length?.toColumn(),
+        rating = rating,
+        counts = counts,
+        facts = facts,
+        links = links,
     )
 }
 
@@ -324,9 +392,18 @@ fun tachiyomi.domain.entry.model.EntryChapter.toBackupChapter(): BackupChapter {
         memo = MemoColumnAdapter.encode(memo),
         summary = summary,
         previewUrl = previewUrl,
+        previewAspectRatio = previewAspectRatio,
         kind = kind.code,
         groupKey = groupKey,
         dateText = dateText,
+        hasMusic = hasMusic,
+        scanlators = scanlators,
+        access = access.toColumn(),
+        unlockAt = access.unlockAtColumn,
+        note = note,
+        numberText = numberText,
+        language = language,
+        counts = counts,
     )
 }
 

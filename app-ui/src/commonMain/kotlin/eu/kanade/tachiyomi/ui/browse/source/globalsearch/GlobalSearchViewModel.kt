@@ -92,6 +92,7 @@ class GlobalSearchViewModel(
 
     private val enabledLanguages = SourceLanguages(preferences.enabledLanguages.get())
     private val disabledSources = preferences.disabledSources.get()
+    private val highestContentRating = preferences.highestContentRating.get()
     private val pinnedSources = preferences.pinnedSources.get()
 
     private var lastQuery: String? = null
@@ -253,6 +254,7 @@ class GlobalSearchViewModel(
             is EntryCatalogueSearchResult.Success ->
                 result.entries
                     .let { networkToLocalEntry(it) }
+                    .filter { it.isRatedWithin(highestContentRating) }
                     .map(::GlobalSearchItem)
             is EntryCatalogueSearchResult.Unavailable -> emptyList()
             is EntryCatalogueSearchResult.Failed -> throw result.cause

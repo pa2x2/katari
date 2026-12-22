@@ -8,6 +8,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.player.tools.PlayerTool
+import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
@@ -26,6 +29,7 @@ import eu.kanade.tachiyomi.ui.video.player.picture.toggled
 import eu.kanade.tachiyomi.ui.video.player.rotatedVideoPlayerOrientation
 import eu.kanade.tachiyomi.ui.video.player.tools.videoPlayerToolItems
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.numberLabel
 
 /**
  * The player controls over the video: top bar, transport, timeline with scrubbing, seek preview, [markers] and the
@@ -74,6 +78,12 @@ internal fun VideoPlayerControlsLayer(
         }
     }
     val shown = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible
+    val openLockedEpisode = rememberChildUnlocking(
+        unlocking = viewModel.childUnlocking,
+        openWebView = { page: EntryChildWebViewResolution.Available ->
+            host.onOpenWebView(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, page, current.entryTitle)
+        }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
+    )
     VideoPlayerTimelineHoverEffect(ui)
     val toggleLock = {
         actions.endSpeedBoost()
@@ -125,7 +135,7 @@ internal fun VideoPlayerControlsLayer(
                 current.entryTitle,
                 current.memberTitle,
                 current.episodeName,
-                current.childWindow.current.chapterNumber,
+                current.childWindow.current.numberLabel,
             ),
             onOpenTitle = host.onOpenEntry,
             playbackSnapshot = ui.playbackSnapshot,
@@ -167,6 +177,7 @@ internal fun VideoPlayerControlsLayer(
             onDismissEpisodes = actions.dismissEpisodes,
             onMemberToggled = viewModel::toggleMemberExpanded,
             onGroupToggled = viewModel::toggleGroupExpanded,
+            onOpenLockedEpisode = openLockedEpisode,
             onEpisodeSelected = { episode: EntryChapter ->
                 if (episode.id != current.chapterId) {
                     actions.endSpeedBoost()

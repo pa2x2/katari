@@ -18,7 +18,8 @@ interface EntryChapterRepository {
     fun getChapterCountsByEntryIds(entryIds: List<Long>): Flow<Map<Long, EntryChapterCounts>>
 
     /**
-     * The chapters of [entryIds] that Continue can land on: the unread ones, and the read ones with unfinished progress.
+     * The chapters of [entryIds] that Continue can land on: the unread ones, and the read ones with unfinished progress,
+     * that no excluded scanlators or hidden language leave out.
      */
     suspend fun getContinueCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter>
 
@@ -28,10 +29,16 @@ interface EntryChapterRepository {
      */
     suspend fun getContinueAvailabilityCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter>
 
-    suspend fun getChaptersByEntryIdAwait(entryId: Long, applyScanlatorFilter: Boolean = false): List<EntryChapter>
+    suspend fun getChaptersByEntryIdAwait(entryId: Long, leaveOutHidden: Boolean = false): List<EntryChapter>
 
-    /** Every chapter of [entryIds], excluded scanlators included, in each entry's [getChaptersByEntryIdAwait] order. */
-    suspend fun getChaptersByEntryIdsAwait(entryIds: Collection<Long>): List<EntryChapter>
+    /**
+     * Every chapter of [entryIds], or with [leaveOutHidden] those no excluded scanlators or hidden language leave
+     * out, in each entry's [getChaptersByEntryIdAwait] order.
+     */
+    suspend fun getChaptersByEntryIdsAwait(
+        entryIds: Collection<Long>,
+        leaveOutHidden: Boolean = false,
+    ): List<EntryChapter>
 
     /** The chapters of [entryIds] first fetched at or after [since], each entry's newest first as its source lists them. */
     suspend fun getChaptersFetchedSince(entryIds: Collection<Long>, since: Long): List<EntryChapter>
@@ -54,6 +61,9 @@ interface EntryChapterRepository {
     suspend fun update(chapter: EntryChapter): Boolean
 
     suspend fun updateAll(chapters: List<EntryChapter>): Boolean
+
+    /** Writes the chapters' [EntryChapter.counts] alone, which move at nearly every refresh of a busy source. */
+    suspend fun updateCounts(chapters: List<EntryChapter>)
 
     /** Notes that the read ones of [chapterIds] are read because the person marked them, not by reading them. */
     suspend fun noteMarkedRead(chapterIds: Collection<Long>)
@@ -79,14 +89,19 @@ interface EntryChapterRepository {
         afterInserts: suspend (List<EntryChapter>) -> Unit = {},
     ): List<EntryChapter>
 
-    suspend fun getScanlatorsByEntryId(entryId: Long): List<String>
-
-    fun getScanlatorsByEntryIdAsFlow(entryId: Long): Flow<List<String>>
-
     suspend fun getChapterByUrlAndEntryId(url: String, entryId: Long): EntryChapter?
 
     /** The renames whose downloads are still to be moved, oldest first, emitted again whenever a chapter is renamed. */
     fun subscribeRenamedChapters(): Flow<List<RenamedChapter>>
 
     suspend fun removeRenamedChapters(ids: Collection<Long>)
+
+    /**
+     * When the library's chapters that are scheduled at their source open, in milliseconds since the epoch, by profile;
+     * emitted again as chapters and the library change.
+     */
+    fun subscribeLibraryUnlockTimes(): Flow<Map<Long, List<Long>>>
+
+    /** [profileId]'s series with a scheduled chapter that opened by [now] and that weren't checked since it did. */
+    suspend fun getEntryIdsUnlockedSinceChecked(profileId: Long, now: Long): List<Long>
 }

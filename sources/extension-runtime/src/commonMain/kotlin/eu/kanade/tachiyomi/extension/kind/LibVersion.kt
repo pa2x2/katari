@@ -1,22 +1,33 @@
 package eu.kanade.tachiyomi.extension.kind
 
-/** An extension library version, `major.minor` with an optional patch, as Tachiyomi and Katari extensions declare it. */
+/** Written between a version and its pre-release's number: `1.7pr1`. */
+internal const val PRE_RELEASE_MARK = "pr"
+
+/**
+ * An extension library version, `major.minor` with an optional patch or pre-release number, as Tachiyomi and Katari
+ * extensions declare it.
+ */
 internal data class LibVersion(
     val major: Int,
     val minor: Int,
     val patch: Int = 0,
+    val preRelease: Int? = null,
 ) : Comparable<LibVersion> {
 
     override fun compareTo(other: LibVersion): Int {
-        return compareValuesBy(this, other, LibVersion::major, LibVersion::minor, LibVersion::patch)
+        return compareValuesBy(
+            this,
+            other,
+            LibVersion::major,
+            LibVersion::minor,
+            LibVersion::patch,
+            { it.preRelease ?: Int.MAX_VALUE },
+        )
     }
 
     override fun toString(): String {
-        return if (patch == 0) {
-            "$major.$minor"
-        } else {
-            "$major.$minor.$patch"
-        }
+        val release = if (patch == 0) "$major.$minor" else "$major.$minor.$patch"
+        return if (preRelease == null) release else "$release$PRE_RELEASE_MARK$preRelease"
     }
 
     fun withoutPatch(): LibVersion = copy(patch = 0)
@@ -27,19 +38,24 @@ internal data class LibVersion(
 
     companion object {
         fun parse(value: String): LibVersion? {
-            val parts = value.split('.')
+            val parts = value.substringBefore(PRE_RELEASE_MARK).split('.')
             if (parts.size !in 2..3) return null
 
             return LibVersion(
                 major = parts[0].toIntOrNull() ?: return null,
                 minor = parts[1].toIntOrNull() ?: return null,
                 patch = parts.getOrNull(2)?.toIntOrNull() ?: 0,
+                preRelease = if (PRE_RELEASE_MARK in value) {
+                    value.substringAfter(PRE_RELEASE_MARK).toIntOrNull() ?: return null
+                } else {
+                    null
+                },
             )
         }
     }
 }
 
-/** Whether this family runs [libVersionName], whatever its patch. */
+/** Whether this family runs [libVersionName], whatever its patch; never a pre-release, whose library still changed. */
 internal fun ExtensionFamily.runsLibVersion(libVersionName: String): Boolean {
     val libVersion = LibVersion.parse(libVersionName)?.withoutPatch() ?: return false
     return libVersion in listedLibVersions()

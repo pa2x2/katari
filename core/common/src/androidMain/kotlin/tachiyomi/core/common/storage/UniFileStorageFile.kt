@@ -1,8 +1,12 @@
 package tachiyomi.core.common.storage
 
+import android.content.ContentResolver
 import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
 import com.hippo.unifile.UniFile
 import eu.kanade.tachiyomi.util.storage.DiskUtil
+import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.io.OutputStream
@@ -54,6 +58,39 @@ class UniFileStorageFile(val file: UniFile, private val context: Context? = null
 
     // UniFile renames the file in place, so this wrapper names the renamed file too.
     override fun renameTo(name: String): StorageFile? = takeIf { file.renameTo(name) }
+
+    override fun moveTo(folder: StorageFile, name: String): StorageFile? {
+        if (folder.findFile(name) != null) return null
+        return moveInPlace(folder, name) ?: copyInto(folder, name)?.also { delete() }
+    }
+
+    /** Moves the file without rewriting it, or returns null where the storage can't, as not every provider does. */
+    private fun moveInPlace(folder: StorageFile, name: String): StorageFile? {
+        val target = folder.toUniFile()
+        if (file.uri.scheme == ContentResolver.SCHEME_FILE && target.uri.scheme == ContentResolver.SCHEME_FILE) {
+            val moved = File(checkNotNull(target.filePath), name)
+            return if (File(checkNotNull(file.filePath)).renameTo(moved)) folder.findFile(name) else null
+        }
+        val resolver = context?.contentResolver ?: return null
+        val parent = file.parentFile?.uri ?: return null
+        val formerName = file.name ?: return null
+        // A move keeps the name, so a file that has it in the target folder would be in the way
+        if (formerName != name && folder.findFile(formerName) != null) return null
+        val movedUri = resolver.moveDocument(file.uri, parent, target.uri) ?: return null
+        val moved = folder.findFile(formerName)
+        if (formerName == name) return moved
+        return moved?.renameTo(name) ?: run {
+            val _ = resolver.moveDocument(movedUri, target.uri, parent)
+            null
+        }
+    }
+
+    private fun ContentResolver.moveDocument(document: Uri, from: Uri, to: Uri): Uri? = try {
+        DocumentsContract.moveDocument(this, document, from, to)
+    } catch (_: Exception) {
+        // Providers throw what they like for a move they don't support
+        null
+    }
 
     override fun delete(): Boolean = file.delete()
 

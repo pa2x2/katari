@@ -100,19 +100,12 @@ class ChapterRecognitionTest {
     }
 
     @Test
-    fun `parts become sub-chapter letters that count as tenths`() {
+    fun `parts become sub-chapter letters`() {
         assertNumbers("Chapter 1.5 Part I" to ChapterNumbering(null, "1.5a"))
         assertNumbers("Chapter 1.5 Part II" to ChapterNumbering(null, "1.5b"))
         assertNumbers("Chapter 12 Part 3" to ChapterNumbering(null, "12c"))
         assertNumbers("Vol.2 Chapter 7 - Part IV" to ChapterNumbering("2", "7d"))
         assertNumbers("Part 3" to ChapterNumbering(null, "3"))
-
-        ChapterRecognition.toDouble("12") shouldBe 12.0
-        ChapterRecognition.toDouble("10.5") shouldBe 10.5
-        ChapterRecognition.toDouble("19a") shouldBe 19.1
-        ChapterRecognition.toDouble("19i") shouldBe 19.9
-        ChapterRecognition.toDouble("1.5a") shouldBe 1.5
-        ChapterRecognition.toDouble("-2") shouldBe -2.0
     }
 
     @Test

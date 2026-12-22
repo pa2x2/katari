@@ -223,6 +223,7 @@ class CatalogViewModel(
     }
 
     private val hideInLibraryItems = sourcePreferences.hideInLibraryItems.get()
+    private val highestContentRating = sourcePreferences.highestContentRating.get()
     private val catalogItemStore = ObservedItemStore<Long, CatalogListItem.EntryItem>(
         scope = viewModelScope + Dispatchers.IO,
         keyOf = { it.entry.id },
@@ -249,6 +250,7 @@ class CatalogViewModel(
                     }
                         .filter { migrationEntryType == null || it.value?.entryType == migrationEntryType }
                         .filter { !hideInLibraryItems || it.value?.favorite != true }
+                        .filter { it.value?.isRatedWithin(highestContentRating) != false }
                 }
                     .cachedIn(viewModelScope + Dispatchers.IO)
             }

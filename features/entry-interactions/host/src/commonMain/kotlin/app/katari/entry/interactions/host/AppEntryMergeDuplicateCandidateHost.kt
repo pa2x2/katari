@@ -196,6 +196,7 @@ internal class AppEntryMergeDuplicateCandidateHost(
         return DuplicateEntryMetadata(
             id = id,
             title = title,
+            alternativeTitles = alternativeTitles,
             description = description,
             primaryCreator = author,
             secondaryCreator = artist,

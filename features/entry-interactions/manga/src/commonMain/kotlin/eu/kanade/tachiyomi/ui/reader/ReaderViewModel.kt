@@ -19,11 +19,12 @@ import app.katari.entry.interactions.manga.download.model.MangaDownload
 import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnhancementStore
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
 import app.katari.entry.interactions.manga.reader.image.enhancement.ReaderPageEnhancement
+import app.katari.entry.interactions.manga.reader.music.ReaderChapterMusic
+import app.katari.entry.interactions.manga.reader.music.ReaderMusicFocus
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.interactions.manga.reader.stored.MangaReaderStoredResults
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
-import app.katari.entry.interactions.manga.reader.text.session.declaredContentLanguage
 import app.katari.entry.interactions.manga.reader.text.speech.MangaTranslationSpeechController
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
 import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateNewChapters
@@ -47,6 +48,7 @@ import app.katari.entry.interactions.reader.settings.ReaderOrientation
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.reader.tools.MangaReaderTool
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
@@ -69,6 +71,8 @@ import app.katari.translation.api.host.TranslationHostActionResult
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.tts.api.TtsFeature
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
+import app.katari.video.engine.spi.VideoEngine
+import eu.kanade.domain.source.language.contentLanguage
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
 import eu.kanade.tachiyomi.source.model.Page
@@ -109,6 +113,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
@@ -142,15 +147,19 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.heading
+import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.EntryCustomCoverWriter
+import tachiyomi.domain.entry.service.areInSeveralLanguages
+import tachiyomi.domain.entry.service.readingPastLocks
 import tachiyomi.domain.entry.service.sortedForReading
 import tachiyomi.domain.entry.service.withoutDuplicateNumbers
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -163,6 +172,7 @@ import java.io.File
 import java.io.InputStream
 import java.time.Instant
 import kotlin.getValue
+import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -174,6 +184,8 @@ internal class ReaderViewModel(
     private val appContext: PlatformContext,
     private val sourceManager: SourceManager,
     private val webViewFeature: EntryWebViewFeature,
+    /** Takes an end page to the page at its source of a next chapter locked there. */
+    internal val childUnlocking: EntryChildUnlocking,
     private val mangaReaderSettings: MangaReaderSettings,
     private val getEntry: GetEntry,
     private val getEntryWithChapters: GetEntryWithChapters,
@@ -211,6 +223,8 @@ internal class ReaderViewModel(
     private val pageImageExport: ReaderImageExport,
     private val progressOffers: EntryProgressOffers,
     internal val sessionReport: ReadingSessionReport,
+    videoEngine: VideoEngine,
+    musicFocus: ReaderMusicFocus,
     singleTitles: ViewedSingleTitles,
 ) : ViewModel() {
 
@@ -293,6 +307,14 @@ internal class ReaderViewModel(
         onFailure = { eventChannel.trySend(Event.TranslationSpeechFailed(it)) },
     )
 
+    val chapterMusic = ReaderChapterMusic(
+        engine = videoEngine,
+        focus = musicFocus,
+        settings = settingsBindings.filterNotNull(),
+        speaking = textTranslationSpeech.state.map { it.phase != null },
+        scope = viewModelScope,
+    )
+
     /** Whether the series' new chapters are translated in the background, as the languages sheet sets it. */
     val translateNewChapters = MangaReaderTranslateNewChapters(
         scope = viewModelScope,
@@ -321,13 +343,11 @@ internal class ReaderViewModel(
         ),
         installPlatformModels = textRecognitionHostActions::installPlatformModels,
         scope = viewModelScope,
-        declaredLanguage = series
-            .map { it?.source }
-            .distinctUntilChanged()
-            .map { sourceId ->
-                val source = sourceId?.let(sourceManager::get) as? EntryCatalogueSource
-                declaredContentLanguage(source?.lang)
-            },
+        declaredLanguage = combine(series, state.map { it.currentChapter?.language }) { entry, chapterLanguage ->
+            entry?.let {
+                contentLanguage(it, chapterLanguage, (sourceManager.get(it.source) as? EntryCatalogueSource)?.lang)
+            }?.let(LanguageTag::parse)
+        },
         pageLanguage = textTranslation.pageLanguage,
         storedTranslation = { page -> storedTranslations.of(page.chapter) },
         work = { series.value?.let { mangaWorkContext(it.title, it.description) } },
@@ -426,16 +446,8 @@ internal class ReaderViewModel(
     private suspend fun loadChapterList(manga: Entry): List<ReaderChapter> {
         val entry = getEntry.await(manga.id)
             ?: throw ReaderLoadException("Entry ${manga.id} not found", canRetry = false)
-        val merged = getEntryWithChapters.awaitMerged(manga, applyScanlatorFilter = true)
+        val merged = getEntryWithChapters.awaitMerged(manga, leaveOutHidden = true, keptChapterId = chapterId)
         val chapters = merged.chapters
-            .let { filtered ->
-                // A chapter opened directly, like from a notification, is shown even if its scanlator is excluded
-                if (filtered.any { it.id == chapterId }) {
-                    filtered
-                } else {
-                    filtered + getAllEntryChapters(manga, applyScanlatorFilter = false).filter { it.id == chapterId }
-                }
-            }
         val mergedEntryIds = chapters.map { it.entryId }.distinct()
         val progressByChapterId = mergedEntryIds
             .flatMap { entryId -> entryProgressRepository.getByEntryId(entryId) }
@@ -482,9 +494,10 @@ internal class ReaderViewModel(
 
         val groupTitles = mergedEntryIds
             .flatMap { entryId -> entryChapterGroupRepository.getByEntryId(entryId) }
-            .associate { ChapterGroupId(it.entryId, it.key) to it.title }
+            .associate { ChapterGroupId(it.entryId, it.key) to it.heading }
+        val severalLanguages = chapters.areInSeveralLanguages()
         return chaptersForReader
-            .sortedForReading(entry, reading, mergedEntryIds)
+            .sortedForReading(entry, reading, mergedEntryIds, complete = chapters)
             .run {
                 if (readerSettings.skipDuplicate.effectiveValue) withoutDuplicateNumbers(selectedChapter) else this
             }
@@ -495,12 +508,20 @@ internal class ReaderViewModel(
                     this
                 }
             }
-            .map { chapter ->
+            .readingPastLocks(Clock.System.now().toEpochMilliseconds()) { it.id == chapterId }
+            .map { (chapter, lockedAfter) ->
                 ReaderChapter(
                     chapter = chapter.toReaderChapter(),
                     manga = mangaById[chapter.entryId],
-                    group = chapter.groupKey?.let { ReaderChapterGroup(it, groupTitles[chapter.groupId] ?: it) },
+                    group = chapter.groupKey?.let {
+                        ReaderChapterGroup(
+                            it,
+                            groupTitles[ChapterGroupId(chapter.entryId, it)] ?: ChapterGroupTitle.of(it, title = it),
+                        )
+                    },
                     openingTime = sessionReport.openingTime,
+                    lockedAfter = lockedAfter,
+                    showsLanguage = severalLanguages,
                 ).apply {
                     requestedPage = progressByChapterId[chapter.id]?.resumePageIndex?.toInt() ?: 0
                 }
@@ -551,6 +572,7 @@ internal class ReaderViewModel(
         saveChapterProgress()
         deletePendingChapters()
         textTranslationSpeech.close()
+        chapterMusic.close()
         textTranslation.close()
         val currentChapters = state.value.viewerChapters
         if (currentChapters != null) {
@@ -737,7 +759,7 @@ internal class ReaderViewModel(
             val dbChapter = chapter.chapter
             val isDownloaded = downloadManager.isChapterDownloaded(
                 dbChapter.name,
-                dbChapter.scanlator,
+                dbChapter.scanlators.joinedScanlators(),
                 dbChapter.url,
                 chapterManga.downloadFolderTitle,
                 chapterManga.source,
@@ -1100,7 +1122,7 @@ internal class ReaderViewModel(
      */
     fun getMangaReadingMode(resolveDefault: Boolean = true): Int {
         val state = state.value
-        return if (resolveDefault) state.effectiveReadingMode else state.readingModeOverride
+        return if (resolveDefault) state.effectiveReadingMode else state.seriesReadingMode
     }
 
     private var readingModeJob: Job? = null
@@ -1136,7 +1158,7 @@ internal class ReaderViewModel(
      */
     fun getMangaOrientation(resolveDefault: Boolean = true): Int {
         val state = state.value
-        return if (resolveDefault) state.effectiveOrientation else state.orientationOverride
+        return if (resolveDefault) state.effectiveOrientation else state.seriesOrientation
     }
 
     private var orientationJob: Job? = null
@@ -1187,9 +1209,9 @@ internal class ReaderViewModel(
             it.copy(
                 manga = entry,
                 effectiveReadingMode = readingMode.effectiveValue,
-                readingModeOverride = readingMode.overrideOrDefault(ReadingMode.DEFAULT.flagValue),
+                seriesReadingMode = readingMode.seriesValueOrDefault(ReadingMode.DEFAULT.flagValue),
                 effectiveOrientation = orientation.effectiveValue,
-                orientationOverride = orientation.overrideOrDefault(ReaderOrientation.DEFAULT.flagValue),
+                seriesOrientation = orientation.seriesValueOrDefault(ReaderOrientation.DEFAULT.flagValue),
             )
         }
 
@@ -1216,7 +1238,7 @@ internal class ReaderViewModel(
         mutableState.update {
             it.copy(
                 effectiveReadingMode = setting.effectiveValue,
-                readingModeOverride = setting.overrideOrDefault(ReadingMode.DEFAULT.flagValue),
+                seriesReadingMode = setting.seriesValueOrDefault(ReadingMode.DEFAULT.flagValue),
             )
         }
     }
@@ -1225,13 +1247,16 @@ internal class ReaderViewModel(
         mutableState.update {
             it.copy(
                 effectiveOrientation = setting.effectiveValue,
-                orientationOverride = setting.overrideOrDefault(ReaderOrientation.DEFAULT.flagValue),
+                seriesOrientation = setting.seriesValueOrDefault(ReaderOrientation.DEFAULT.flagValue),
             )
         }
     }
 
-    private fun ResolvedViewerSetting<Int>.overrideOrDefault(default: Int): Int {
-        return if (source == ViewerSettingSource.ENTRY) entryOverride ?: default else default
+    /** The series' own value or its source's suggestion, which the reader's buttons show, else [default]. */
+    private fun ResolvedViewerSetting<Int>.seriesValueOrDefault(default: Int): Int = when (source) {
+        ViewerSettingSource.ENTRY -> entryOverride ?: default
+        ViewerSettingSource.SUGGESTION -> effectiveValue
+        ViewerSettingSource.PROCESSOR_DEFAULT, ViewerSettingSource.PROFILE -> default
     }
 
     /** Switches between drawing translations over pages and translating tapped text, for this manga. */
@@ -1430,13 +1455,6 @@ internal class ReaderViewModel(
         }
     }
 
-    /**
-     * Loads chapters for [entryId], including merged member entries when present.
-     */
-    private suspend fun getAllEntryChapters(entry: Entry, applyScanlatorFilter: Boolean): List<EntryChapter> {
-        return getEntryWithChapters.awaitChapters(entry, applyScanlatorFilter = applyScanlatorFilter)
-    }
-
     @Immutable
     data class State(
         val startupState: ReaderStartupState = ReaderStartupState.Loading(),
@@ -1448,9 +1466,9 @@ internal class ReaderViewModel(
         /** The pager shows two pages at once where they pair, so pairing can be shifted. */
         val showsTwoPages: Boolean = false,
         val effectiveReadingMode: Int = ReadingMode.RIGHT_TO_LEFT.flagValue,
-        val readingModeOverride: Int = ReadingMode.DEFAULT.flagValue,
+        val seriesReadingMode: Int = ReadingMode.DEFAULT.flagValue,
         val effectiveOrientation: Int = ReaderOrientation.FREE.flagValue,
-        val orientationOverride: Int = ReaderOrientation.DEFAULT.flagValue,
+        val seriesOrientation: Int = ReaderOrientation.DEFAULT.flagValue,
 
         val dialog: Dialog? = null,
         val menuVisible: Boolean = false,

@@ -122,20 +122,22 @@ internal class DefaultEntryChapterWorkFeature(
     }
 
     override suspend fun enqueueWithCurrentSettings(entry: Entry, chapters: List<EntryChapter>) {
-        if (!isApplicable(entry.type) || chapters.isEmpty()) return
-        when (val setup = handler.currentSetup(entry)) {
-            is EntryChapterWorkSetup.Ready -> enqueue(entry, chapters, setup.setup, startNow = false)
-            EntryChapterWorkSetup.NeedsUser -> repository.enqueue(
-                kind.id,
-                entry.id,
-                chapters.map { it.id },
-                QueuedChapterWork.State.Failed,
-                setup = null,
-                first = false,
-                queuedAt = clock(),
-                failure = EntryChapterWorkFailureCodec.encode(EntryChapterWorkFailure.SetupRequired),
-            )
-            EntryChapterWorkSetup.Off -> Unit
+        if (!isApplicable(entry.type)) return
+        chapters.groupBy(EntryChapter::language).forEach { (language, group) ->
+            when (val setup = handler.currentSetup(entry, language)) {
+                is EntryChapterWorkSetup.Ready -> enqueue(entry, group, setup.setup, startNow = false)
+                EntryChapterWorkSetup.NeedsUser -> repository.enqueue(
+                    kind.id,
+                    entry.id,
+                    group.map { it.id },
+                    QueuedChapterWork.State.Failed,
+                    setup = null,
+                    first = false,
+                    queuedAt = clock(),
+                    failure = EntryChapterWorkFailureCodec.encode(EntryChapterWorkFailure.SetupRequired),
+                )
+                EntryChapterWorkSetup.Off -> Unit
+            }
         }
     }
 
@@ -149,7 +151,7 @@ internal class DefaultEntryChapterWorkFeature(
             it.kind == kind.id && it.chapterId in chapterIds && it.state == QueuedChapterWork.State.Failed
         }
         var ready = false
-        val setups = mutableMapOf<Long, EntryChapterWorkSetup>()
+        val setups = mutableMapOf<Pair<Long, String?>, EntryChapterWorkSetup>()
         failed.forEach { item ->
             val entry = entries.getEntryById(item.entryId)
             val chapter = chapters.getChapterById(item.chapterId)
@@ -159,7 +161,9 @@ internal class DefaultEntryChapterWorkFeature(
             }
             // The frozen setup stopped working, so the chapter is worked on with what the settings resolve to now.
             val setup = if (item.needsSetup()) {
-                val current = setups.getOrPut(entry.id) { handler.currentSetup(entry) }
+                val current = setups.getOrPut(entry.id to chapter.language) {
+                    handler.currentSetup(entry, chapter.language)
+                }
                 (current as? EntryChapterWorkSetup.Ready)?.setup ?: return@forEach
             } else {
                 null

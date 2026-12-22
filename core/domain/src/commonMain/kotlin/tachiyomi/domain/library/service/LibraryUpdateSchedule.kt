@@ -30,6 +30,12 @@ interface LibraryUpdateSchedule {
     /** Brings every profile's schedule in line with its settings, and drops the schedule older versions shared. */
     suspend fun scheduleAll()
 
+    /**
+     * Has [LibraryUpdateQueue.startUnlockCheck] run for [profileId] once [unlockAt] comes, under the profile's device
+     * restrictions, in place of the check scheduled before; null cancels it. A check whose time has come still runs.
+     */
+    suspend fun scheduleUnlockCheck(profileId: Long, unlockAt: Long?)
+
     fun cancel(profileId: Long)
 
     /** When the next automatic update of [profileId] is due to start, or null when none is scheduled. */
@@ -38,5 +44,7 @@ interface LibraryUpdateSchedule {
     companion object {
         // Work queued under these names stays queued across app updates, so they never change
         fun workName(profileId: Long): String = "LibraryUpdate-auto-$profileId"
+
+        fun unlockCheckWorkName(profileId: Long): String = "LibraryUpdate-unlock-$profileId"
     }
 }

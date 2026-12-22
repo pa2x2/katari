@@ -12,11 +12,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.anime.state.durationMs
 import app.katari.entry.interactions.anime.state.positionMs
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
+import app.katari.entry.viewer.chrome.ui.lock.chapterLock
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredroundedfilled.ViewList
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.scrollToItemInMiddle
+import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.ChapterRow
 import app.katari.presentation.kit.list.CollapsibleRowGroupHeader
 import app.katari.presentation.kit.list.CollapsibleRowGroupSubheader
@@ -35,6 +38,7 @@ import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import kotlin.time.Clock
 
 @Composable
 internal fun VideoPlayerEpisodesDrawer(
@@ -48,11 +52,15 @@ internal fun VideoPlayerEpisodesDrawer(
     playbackStateByEpisodeId: Map<Long, EntryProgressState>,
     sourceAvailable: Boolean,
     onEpisodeClick: (EntryChapter) -> Unit,
+    /** Opens the page of an episode locked at its source; null where there's no web view, leaving its row disabled. */
+    onLockedEpisodeClick: ((EntryChapter) -> Unit)?,
     onMemberClick: (Long) -> Unit,
     onGroupClick: (ChapterGroupId) -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Locks are read as of the list given, which the player rebuilds as episodes change
+    val lockTime = remember(episodeListItems) { Clock.System.now().toEpochMilliseconds() }
     val shownItems = remember(episodeListItems, expandedMemberIds, expandedGroupIds) {
         episodeListItems.withoutCollapsedSections(expandedMemberIds, expandedGroupIds)
     }
@@ -94,7 +102,9 @@ internal fun VideoPlayerEpisodesDrawer(
                 openingEpisodeId = openingEpisodeId,
                 playbackStateByEpisodeId = playbackStateByEpisodeId,
                 sourceAvailable = sourceAvailable,
+                lockTime = lockTime,
                 onEpisodeClick = onEpisodeClick,
+                onLockedEpisodeClick = onLockedEpisodeClick,
                 onMemberClick = onMemberClick,
                 onGroupClick = onGroupClick,
             )
@@ -110,7 +120,9 @@ private fun LazyListScope.videoPlayerEpisodeItems(
     openingEpisodeId: Long?,
     playbackStateByEpisodeId: Map<Long, EntryProgressState>,
     sourceAvailable: Boolean,
+    lockTime: Long,
     onEpisodeClick: (EntryChapter) -> Unit,
+    onLockedEpisodeClick: ((EntryChapter) -> Unit)?,
     onMemberClick: (Long) -> Unit,
     onGroupClick: (ChapterGroupId) -> Unit,
 ) {
@@ -133,7 +145,7 @@ private fun LazyListScope.videoPlayerEpisodeItems(
                 is VideoPlayerEpisodeListEntry.Item -> "episode-${entry.episode.id}"
                 is VideoPlayerEpisodeListEntry.MemberHeader -> "member-${entry.animeId}"
                 is VideoPlayerEpisodeListEntry.GroupHeader ->
-                    "group-${entry.group.entryId}-${entry.group.groupKey?.let { "key-$it" } ?: "none"}"
+                    "group-${entry.group.entryId}-${entry.group.storedKey}"
             }
         },
     ) { index, entry ->
@@ -147,7 +159,9 @@ private fun LazyListScope.videoPlayerEpisodeItems(
                 )
             }
             is VideoPlayerEpisodeListEntry.GroupHeader -> {
-                val title = entry.title ?: stringResource(MR.strings.chapter_group_other_episodes)
+                val title =
+                    entry.title?.let { chapterGroupTitle(it) }
+                        ?: stringResource(MR.strings.chapter_group_other_episodes)
                 val summary = if (entry.episodeCount == 0) {
                     stringResource(MR.strings.chapter_group_no_episodes_yet)
                 } else {
@@ -173,12 +187,16 @@ private fun LazyListScope.videoPlayerEpisodeItems(
                     selected = selected,
                     inSelectedCard = inCurrentCard[index],
                 ) {
+                    val lock = chapterLock(episode.access, lockTime).takeUnless { selected }
+                    val onClick = if (lock == null) onEpisodeClick else onLockedEpisodeClick
                     VideoPlayerEpisodeRow(
                         episode = episode,
+                        language = entry.language,
                         playbackState = playbackStateByEpisodeId[episode.id],
                         opening = episode.id == openingEpisodeId,
-                        enabled = openingEpisodeId == null,
-                        onClick = { onEpisodeClick(episode) },
+                        enabled = openingEpisodeId == null && onClick != null,
+                        lock = lock,
+                        onClick = { onClick?.invoke(episode) },
                     )
                 }
             }
@@ -228,9 +246,11 @@ private fun List<VideoPlayerEpisodeListEntry>.withoutCollapsedSections(
 @Composable
 private fun VideoPlayerEpisodeRow(
     episode: EntryChapter,
+    language: String?,
     playbackState: EntryProgressState?,
     opening: Boolean,
     enabled: Boolean,
+    lock: ChapterLock?,
     onClick: () -> Unit,
 ) {
     val progress = playbackState.episodeProgress()
@@ -243,7 +263,10 @@ private fun VideoPlayerEpisodeRow(
             pluralStringResource(MR.plurals.anime_episode_minutes_left, it.minutesLeft, it.minutesLeft)
         },
         progressFraction = progress?.fraction,
+        language = language,
         enabled = enabled,
+        lock = lock,
+        note = episode.note,
         trailing = if (opening) {
             {
                 LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall), tone = ContentTone.Primary)

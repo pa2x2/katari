@@ -30,6 +30,14 @@ data class ExcludedScanlatorPayload(
     @ProtoNumber(3) val removed: Stamped<Boolean>,
 )
 
+/** Whether the person chose to hide or to see the entry's chapters in [language], a tag. */
+@Serializable
+data class EntryLanguageChoicePayload(
+    @ProtoNumber(1) val entryKey: String,
+    @ProtoNumber(2) val language: String,
+    @ProtoNumber(3) val hidden: Stamped<Boolean>,
+)
+
 /** One reader or player setting the entry overrides, encoded by the viewer that owns it. */
 @Serializable
 data class ViewerSettingPayload(

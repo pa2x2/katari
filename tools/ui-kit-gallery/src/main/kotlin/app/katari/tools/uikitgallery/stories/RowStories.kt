@@ -198,6 +198,7 @@ internal val RowStories = listOf(
                         row { ChoiceRow("By last read", false, {}, subtitle = "Newest first") }
                         row { ChoiceRow("Off", false, {}, enabled = false) }
                         TriState.entries.forEach { state -> row { TriStateRow("Downloaded", state, {}) } }
+                        row { TriStateRow("Portuguese (Brazil)", TriState.ENABLED_IS, {}, subtitle = "128 chapters") }
                         row { SortRow("Alphabetical", false, {}) }
                         row { SortRow("Unread count", null, {}) }
                         row { SelectRow("Language", listOf("English", "Japanese"), 0, {}) }

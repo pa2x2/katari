@@ -38,6 +38,7 @@ class WorkChainLibraryUpdateQueueTest {
                 coEvery { getProfileById(KIDS) } returns profile(KIDS, "Kids")
             },
             activeProfileProvider = active,
+            chapterRepository = mockk(),
         )
     }
 

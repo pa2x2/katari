@@ -6,6 +6,9 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
+import app.katari.presentation.kit.content.Badge
+import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterMarks
 import app.katari.presentation.kit.list.ChapterWorkMarks
@@ -160,6 +163,7 @@ internal fun UnifiedUpdatesUiItem(
         ),
         onClickCover = { onClickCover(item) }.takeIf { !selectionMode },
         preview = chapterPreview(sourceId = update.sourceId, url = item.chapterPreviewUrl),
+        previewAspectRatio = item.chapterPreviewAspectRatio,
         subtitle = { tone ->
             if (!nested) update.entryType.InlineEntryTypeIndicator()
             ChapterMarks(
@@ -168,9 +172,15 @@ internal fun UnifiedUpdatesUiItem(
                 unreadLabel = stringResource(update.entryType.entryTypePresentation().unconsumedIndicatorLabel),
                 role = chapterRole,
             )
+            item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
             val chapterText = when (update) {
                 is UpdateItem.EntryUpdate ->
-                    listOfNotNull(update.update.chapterGroupTitle, update.update.chapterName)
+                    listOfNotNull(
+                        update.update.chapterGroupTitle?.let {
+                            chapterGroupTitle(it)
+                        },
+                        update.update.chapterName,
+                    )
                         .joinToString(" · ")
                         .takeUnless { update.update.isSingleTitle }
             }

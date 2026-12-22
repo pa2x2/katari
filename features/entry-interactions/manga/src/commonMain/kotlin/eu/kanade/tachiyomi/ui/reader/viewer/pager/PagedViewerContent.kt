@@ -239,6 +239,7 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
                         placement = ChapterTransitionPlacement.PAGER,
                         onRetry = ::requestTransitionChapterLoad,
                         onSignIn = signIn,
+                        onOpenLockedChapter = openLockedChapter,
                     )
                 }
             }

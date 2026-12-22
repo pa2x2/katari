@@ -83,6 +83,7 @@ internal class StripViewer(
     private var laidOut = false
     private var currentItem: ReaderViewerItem? = null
     private var anchoredItem: ReaderViewerItem.Transition? = null
+    private var topItem: ReaderViewerItem? = null
     private var autoScroll: Job? = null
     private var autoScrollLevel = MangaReaderSettings.AUTO_SCROLL_LEVEL_DEFAULT
 
@@ -134,6 +135,11 @@ internal class StripViewer(
         // A layout of the slots as they were before they last changed, as when a chapter's pages were just put in
         // front, would read other slots at its positions; the layout of the new slots follows
         if (info.visibleItemsInfo.any { items.getOrNull(it.index)?.key != it.key }) return
+        val top = items.getOrNull(info.visibleItemsInfo.first().index)
+        if (top != topItem) {
+            topItem = top
+            controller.onMusicPageShown((top as? ReaderViewerItem.Page)?.page)
+        }
         val reached = info.lastItemEndingOnScreen()?.let { items.getOrNull(it) }
         loadChapterNearAnchor(info, reached)
         if (reached != null && reached != currentItem) {
@@ -287,6 +293,7 @@ internal class StripViewer(
     internal fun requestTransitionChapterLoad(chapter: ReaderChapter) = controller.requestTransitionChapterLoad(chapter)
 
     internal val signIn get() = controller.signIn
+    internal val openLockedChapter get() = controller.openLockedChapter
 
     internal val singleTitle get() = viewModel.singleTitle
 

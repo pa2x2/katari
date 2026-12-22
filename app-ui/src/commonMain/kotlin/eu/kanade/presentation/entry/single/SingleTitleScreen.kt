@@ -23,11 +23,12 @@ import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.sync.ui.entry.EntrySync
 import app.katari.sync.ui.question.EntryQuestionBanner
+import eu.kanade.presentation.entry.about.EntryAbout
 import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.EntryActionRow
 import eu.kanade.presentation.entry.components.EntryToolbar
-import eu.kanade.presentation.entry.components.ExpandableEntryDescription
+import eu.kanade.presentation.entry.components.entryChapterLock
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
@@ -37,8 +38,9 @@ import tachiyomi.domain.statistics.entry.EntryActivitySummary
 
 /**
  * The page of a title that is always one chapter, such as a film or a gallery. The title itself takes the room a
- * series gives its chapters: its artwork leads, then how far the person got, what it is about, its first pages and
- * related titles, which stand beside the rest where the window holds two panes.
+ * series gives its chapters: its artwork leads, then how far the person got and all a series says under About, its first
+ * pages included, with related titles last. The pages and related titles stand beside the rest where the window holds two
+ * panes.
  */
 @Composable
 internal fun SingleTitleScreen(
@@ -64,6 +66,7 @@ internal fun SingleTitleScreen(
     onRefresh: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
     onSourceClicked: () -> Unit,
+    onOtherNamesClicked: () -> Unit,
     onCoverClicked: () -> Unit,
     onShareClicked: (() -> Unit)?,
     onEditCategoryClicked: (() -> Unit)?,
@@ -77,6 +80,7 @@ internal fun SingleTitleScreen(
 ) {
     val entry = state.entry
     val chapter = state.onlyChapter
+    val lock = chapter?.let { entryChapterLock(it.chapter, state.lockTime) }
     val progress = chapter?.let { state.childProgressLabels[it.id] }
     val scrollState = rememberScrollState()
     var headerHeight by remember { mutableIntStateOf(0) }
@@ -124,10 +128,10 @@ internal fun SingleTitleScreen(
                 progress = progress,
                 action = mainAction,
                 onAction = onMainAction,
-                handOffNote = sync.handOffNote,
+                handOffNote = sync.handOffNoteFor(mainAction),
                 loading = state.chapters.isEmpty() && state.isRefreshingData,
                 expanded = scrollState.isAtRestOrScrollingBack(),
-                onDownload = onDownload,
+                onDownload = onDownload.takeIf { lock == null },
                 downloadProgressProvider = downloadProgressProvider,
                 downloadFailureProvider = downloadFailureProvider,
                 chapterWork = chapterWork,
@@ -139,14 +143,17 @@ internal fun SingleTitleScreen(
                 SingleTitleHeader(
                     entry = entry,
                     chapter = chapter?.chapter,
+                    lock = lock,
                     progress = progress,
                     finishedAt = activity?.lastCompletionAtEpochMillis,
                     sourceName = state.sourceName,
                     isSourceMissing = state.isSourceMissing,
+                    contentRating = state.contentRating,
                     topPadding = contentPadding.calculateTopPadding(),
                     bleed = bleed,
                     onCoverClicked = onCoverClicked,
                     onSourceClicked = onSourceClicked,
+                    onOtherNamesClicked = onOtherNamesClicked,
                     onSearch = onSearch,
                     onStartOver = onStartOver,
                     modifier = Modifier.onSizeChanged { headerHeight = it.height },
@@ -160,30 +167,25 @@ internal fun SingleTitleScreen(
                     onMergeWithClicked = null,
                     onWebViewClicked = onWebViewClicked,
                     onWebViewLongClicked = onWebViewLongClicked,
-                    onRelatedEntriesClicked = null,
                     onDuplicatesClicked = onDuplicatesClicked,
                     onUpdatesClicked = null,
                     onEditCategory = onEditCategoryClicked,
+                )
+                EntryAbout(
+                    entry = entry,
                     activity = activity,
-                    onActivityClicked = onActivityClicked,
-                )
-                ExpandableEntryDescription(
-                    defaultExpandState = twoPanes,
-                    alwaysWrapTags = twoPanes,
-                    description = entry.description,
-                    tagsProvider = { entry.genre },
-                    notes = entry.notes,
-                    onTagSearch = onTagSearch,
-                    onCopyTagToClipboard = onCopyTagToClipboard,
+                    onSearch = onTagSearch,
+                    onCopy = onCopyTagToClipboard,
                     onEditNotes = onEditNotesClicked,
+                    // They stand on the page itself
+                    onRelatedEntriesClicked = null,
+                    onActivityClicked = onActivityClicked,
+                    preview = shownPages?.takeIf { !twoPanes }?.let { { SingleTitlePagesStrip(it) } },
                 )
-                if (!twoPanes) {
-                    shownPages?.let { SingleTitlePagesStrip(it) }
-                    shownRelated?.let { SingleTitleRelatedShelves(it) }
-                }
+                if (!twoPanes) shownRelated?.let { SingleTitleRelatedShelves(it) }
             }
         }
-        LoadSingleTitlePages(pages)
+        LoadSingleTitlePages(pages, locked = lock != null)
 
         PullRefresh(
             refreshing = state.isRefreshingData,

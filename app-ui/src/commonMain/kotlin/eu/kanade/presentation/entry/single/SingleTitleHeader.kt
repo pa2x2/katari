@@ -1,18 +1,14 @@
 package eu.kanade.presentation.entry.single
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import app.katari.core.platform.currentPlatformContext
@@ -23,29 +19,25 @@ import app.katari.entry.ui.cover.toGridCoverType
 import app.katari.entry.ui.length.text
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CheckCircle
-import app.katari.presentation.kit.content.EntryMetrics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.StatusLine
-import app.katari.presentation.kit.surface.ContentOn
+import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.surface.LeadArtwork
 import app.katari.presentation.kit.surface.LeadArtworkPlace
-import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.WindowWidth
 import app.katari.presentation.kit.window.currentWindowLayout
-import app.katari.ui.di.LocalAppUiGraph
 import coil3.compose.AsyncImage
 import eu.kanade.presentation.components.relativeDateText
-import eu.kanade.presentation.entry.components.ENTRY_FACTS_SEPARATOR
-import eu.kanade.presentation.entry.components.EntryArtworkBackdrop
-import eu.kanade.presentation.entry.components.EntryPeople
-import eu.kanade.presentation.entry.components.EntrySourceName
-import eu.kanade.presentation.entry.components.EntryTitle
+import eu.kanade.presentation.entry.components.EntryHeaderText
+import eu.kanade.presentation.entry.components.EntryInfoBox
 import eu.kanade.presentation.entry.components.entryChapterDate
+import eu.kanade.presentation.entry.components.entryHeaderCoverType
 import eu.kanade.tachiyomi.data.coil.SourceImage
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
@@ -59,44 +51,69 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun SingleTitleHeader(
     entry: Entry,
     chapter: EntryChapter?,
+    lock: ChapterLock?,
     progress: EntryChildProgressLabel?,
     finishedAt: Long?,
     sourceName: String,
     isSourceMissing: Boolean,
+    contentRating: EntryContentRating?,
     topPadding: Dp,
     bleed: PaddingValues,
     onCoverClicked: () -> Unit,
     onSourceClicked: () -> Unit,
+    onOtherNamesClicked: () -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
     onStartOver: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val catalogueFeature = LocalAppUiGraph.current.entryCatalogueFeature
-    val coverType = remember(entry.source) {
-        catalogueFeature.description(entry.source).itemOrientation.toGridCoverType()
-    }
-    val hasLandscapeArt = coverType == EntryCover.Wide || entry.backgroundUrl != null
+    val hasLandscapeArt = entryHeaderCoverType(entry) == EntryCover.Wide || entry.backgroundUrl != null
     val artLeads = hasLandscapeArt && !currentWindowLayout().isShort
-    val text = @Composable {
-        SingleTitleText(entry, chapter, sourceName, isSourceMissing, onSourceClicked, onSearch)
+    val text = @Composable { textModifier: Modifier ->
+        EntryHeaderText(
+            entry = entry,
+            facts = listOfNotNull(
+                entry.length?.text(),
+                chapter?.takeIf { it.dateText != null || it.dateUpload > 0L }?.let { entryChapterDate(it) },
+            ),
+            sourceName = sourceName,
+            isSourceMissing = isSourceMissing,
+            contentRating = contentRating,
+            onSourceClick = onSourceClicked,
+            onOtherNamesClick = onOtherNamesClicked,
+            onSearch = onSearch,
+            modifier = textModifier,
+        )
     }
     val shownProgress = progress.takeIf { chapter?.read == false }
 
     Column(modifier = modifier) {
         if (artLeads) {
             LeadingArtwork(entry, shownProgress?.fraction, topPadding, bleed, onCoverClicked)
-            Column(
+            text(
                 Modifier.padding(
                     start = KatariTheme.spacing.contentInset,
                     top = KatariTheme.spacing.m,
                     end = KatariTheme.spacing.contentInset,
                 ),
-            ) { text() }
+            )
         } else {
-            CoverBesideText(entry, coverType, topPadding, bleed, onCoverClicked, text)
+            EntryInfoBox(topPadding, entry, onCoverClicked, backdropBleed = bleed) { text(Modifier) }
+        }
+        chapter?.note?.let {
+            Text(
+                text = it,
+                role = TextRole.Supporting,
+                tone = ContentTone.Secondary,
+                modifier = Modifier.padding(
+                    start = KatariTheme.spacing.contentInset,
+                    top = KatariTheme.spacing.s,
+                    end = KatariTheme.spacing.contentInset,
+                ),
+            )
         }
         SingleTitleStatus(
             chapter = chapter,
+            lock = lock,
             progress = shownProgress,
             // Artwork that leads shows it along its own edge
             drawsProgress = !artLeads,
@@ -138,84 +155,31 @@ private fun LeadingArtwork(
     }
 }
 
-@Composable
-private fun CoverBesideText(
-    entry: Entry,
-    coverType: EntryCover,
-    topPadding: Dp,
-    bleed: PaddingValues,
-    onCoverClicked: () -> Unit,
-    text: @Composable () -> Unit,
-) {
-    val spacing = KatariTheme.spacing
-    Box {
-        EntryArtworkBackdrop(entry, Modifier.matchParentSize(), bleed = bleed)
-        ContentOn(SurfaceContainer.Surface) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = spacing.contentInset, top = topPadding + spacing.l, end = spacing.contentInset),
-                horizontalArrangement = Arrangement.spacedBy(spacing.l),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                coverType(
-                    data = entry,
-                    modifier = Modifier.widthIn(
-                        max = if (coverType == EntryCover.Wide) {
-                            EntryMetrics.headerWideCoverMaxWidth
-                        } else {
-                            EntryMetrics.headerCoverMaxWidth
-                        },
-                    ),
-                    contentDescription = stringResource(MR.strings.manga_cover),
-                    raised = true,
-                    onClick = onCoverClicked,
-                )
-                Column { text() }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SingleTitleText(
-    entry: Entry,
-    chapter: EntryChapter?,
-    sourceName: String,
-    isSourceMissing: Boolean,
-    onSourceClicked: () -> Unit,
-    onSearch: (query: String, global: Boolean) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
-        EntryTitle(entry.displayTitle, onSearch)
-        EntryPeople(author = entry.author?.takeIf(String::isNotBlank), artist = entry.artist, doSearch = onSearch)
-        FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
-            val facts = listOfNotNull(
-                entry.length?.text(),
-                chapter?.takeIf { it.dateText != null || it.dateUpload > 0L }?.let { entryChapterDate(it) },
-            )
-            facts.forEach {
-                Text(text = it + ENTRY_FACTS_SEPARATOR, role = TextRole.Body, tone = ContentTone.Secondary)
-            }
-            EntrySourceName(sourceName, isMissing = isSourceMissing, onClick = onSourceClicked)
-        }
-    }
-}
-
-/** Where the person stands with the title: part way through, with a way to start over, or finished. */
+/**
+ * Where the person stands with the title: that it is locked at its source, part way through, with a way to start over,
+ * or finished.
+ */
 @Composable
 private fun SingleTitleStatus(
     chapter: EntryChapter?,
+    lock: ChapterLock?,
     progress: EntryChildProgressLabel?,
     drawsProgress: Boolean,
     finishedAt: Long?,
     onStartOver: () -> Unit,
 ) {
-    if (progress != null) {
-        val fraction = progress.fraction.takeIf { drawsProgress }
-        StatusLine(
+    when {
+        lock != null -> StatusLine(onClick = null) {
+            StatusWords(lock.icon, ContentTone.Secondary, lock.state)
+            Text(
+                text = stringResource(MR.strings.chapter_locked_hint),
+                role = TextRole.Supporting,
+                tone = ContentTone.Secondary,
+            )
+        }
+        progress != null -> StatusLine(
             onClick = null,
-            progress = fraction?.let { { it } },
+            progress = progress.fraction.takeIf { drawsProgress }?.let { { it } },
             actionLabel = stringResource(MR.strings.action_start_over),
             onAction = onStartOver,
         ) {
@@ -225,22 +189,26 @@ private fun SingleTitleStatus(
                 tone = ContentTone.Secondary,
             )
         }
-    } else if (chapter?.read == true) {
-        StatusLine(onClick = null) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(MaterialSymbols.Rounded.CheckCircle, contentDescription = null, tone = ContentTone.Success)
-                Text(
-                    text = listOfNotNull(
-                        stringResource(MR.strings.statistics_finished),
-                        finishedAt?.let { relativeDateText(it) },
-                    ).joinToString(" · "),
-                    role = TextRole.Body,
-                    tone = ContentTone.Secondary,
-                )
-            }
+        chapter?.read == true -> StatusLine(onClick = null) {
+            StatusWords(
+                icon = MaterialSymbols.Rounded.CheckCircle,
+                iconTone = ContentTone.Success,
+                text = listOfNotNull(
+                    stringResource(MR.strings.statistics_finished),
+                    finishedAt?.let { relativeDateText(it) },
+                ).joinToString(" · "),
+            )
         }
+    }
+}
+
+@Composable
+private fun StatusWords(icon: ImageVector, iconTone: ContentTone, text: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tone = iconTone)
+        Text(text = text, role = TextRole.Body, tone = ContentTone.Secondary)
     }
 }

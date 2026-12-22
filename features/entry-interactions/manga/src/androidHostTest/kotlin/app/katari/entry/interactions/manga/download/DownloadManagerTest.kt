@@ -40,7 +40,6 @@ class DownloadManagerTest {
 
     private fun TestScope.manager(downloader: Downloader): DownloadManager {
         return DownloadManager(
-            context = mockk(relaxed = true),
             provider = mockk(),
             cache = mockk(),
             sourceManager = mockk<SourceManager>(),

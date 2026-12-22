@@ -3,6 +3,8 @@ package app.katari.sourcemigration.session
 import app.cash.sqldelight.async.coroutines.awaitAsList
 import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import app.katari.entry.interactions.migration.EntryMigrationOption
+import app.katari.sourcemigration.session.model.ExtensionMoveDraft
+import app.katari.sourcemigration.session.model.ExtensionMoveSessionDraft
 import app.katari.sourcemigration.session.model.SourceMigrationCandidate
 import app.katari.sourcemigration.session.model.SourceMigrationDiscoveryDepth
 import app.katari.sourcemigration.session.model.SourceMigrationDiscoveryFailure
@@ -35,6 +37,7 @@ class SourceMigrationSessionStore(
                 selectedOptions = draft.selectedOptions.encodeOptions(),
                 createdAt = now,
                 updatedAt = now,
+                extensionName = null,
             )
             draft.targetSourceIds.forEachIndexed { index, sourceId ->
                 source_migration_sessionsQueries.insertTargetSource(
@@ -83,6 +86,98 @@ class SourceMigrationSessionStore(
             }
         }
         return sessionId
+    }
+
+    /**
+     * Records the extension's moves as a session waiting to run. It takes the place and the ID of the extension's
+     * earlier one that moved nothing, so a notification of that one opens this one, and an entry the extension tried
+     * to move before keeps counting its attempts.
+     */
+    suspend fun createExtensionMove(draft: ExtensionMoveSessionDraft): SourceMigrationSessionId {
+        val now = clockMillis()
+        return handler.await(inTransaction = true) {
+            val attempts = source_migration_sessionsQueries.extensionMoveAttempts(draft.profileId)
+                .awaitAsList()
+                .associate { it.source_entry_id to it.attempts }
+            val fruitless = source_migration_sessionsQueries
+                .fruitlessExtensionSessions(draft.profileId, draft.extensionName)
+                .awaitAsList()
+            fruitless.forEach { source_migration_sessionsQueries.deleteSession(it) }
+            val sessionId = SourceMigrationSessionId(fruitless.firstOrNull() ?: UUID.randomUUID().toString())
+            source_migration_sessionsQueries.insertSession(
+                sessionId = sessionId.value,
+                profileId = draft.profileId,
+                originSourceId = draft.moves.first().target.source,
+                stage = SourceMigrationSessionStage.EXECUTION_QUEUED.name,
+                selectedOptions = draft.moves.flatMapTo(mutableSetOf(), ExtensionMoveDraft::options).encodeOptions(),
+                createdAt = now,
+                updatedAt = now,
+                extensionName = draft.extensionName,
+            )
+            draft.moves.map { it.target.source }.distinct().forEachIndexed { index, sourceId ->
+                source_migration_sessionsQueries.insertTargetSource(sessionId.value, sourceId, index.toLong())
+            }
+            draft.moves.forEachIndexed { index, move ->
+                val source = move.source
+                source_migration_sessionsQueries.insertGroup(
+                    sessionId = sessionId.value,
+                    groupId = source.id,
+                    position = index.toLong(),
+                    visibleEntryId = source.id,
+                    visibleTitle = source.displayTitle,
+                )
+                source_migration_sessionsQueries.insertGroupMember(
+                    sessionId = sessionId.value,
+                    groupId = source.id,
+                    entryId = source.id,
+                    position = 0,
+                    sourceId = source.source,
+                    title = source.displayTitle,
+                    url = source.url,
+                    thumbnailUrl = source.thumbnailUrl,
+                    selected = true,
+                )
+                val rejected = move.rejection != null
+                source_migration_sessionsQueries.insertExtensionMove(
+                    sessionId = sessionId.value,
+                    sourceEntryId = source.id,
+                    position = index.toLong(),
+                    sourceId = source.source,
+                    sourceTitle = source.title,
+                    sourceUrl = source.url,
+                    sourceThumbnailUrl = source.thumbnailUrl,
+                    state = if (rejected) {
+                        SourceMigrationItemState.CONFLICT.name
+                    } else {
+                        SourceMigrationItemState.EXECUTION_QUEUED.name
+                    },
+                    targetEntryId = move.target.id,
+                    targetSourceId = move.target.source,
+                    targetTitle = move.target.title,
+                    targetUrl = move.target.url,
+                    targetThumbnailUrl = move.target.thumbnailUrl,
+                    operationKey = move.operationKey.value,
+                    availableOptions = move.options.encodeOptions(),
+                    executionAttempts = (attempts[source.id] ?: 0) + if (rejected) 1 else 0,
+                    errorCode = move.rejection,
+                    updatedAt = now,
+                    joinsSeries = move.joinsSeries,
+                )
+            }
+            sessionId
+        }
+    }
+
+    /** The ids of the entries sessions under way in the profile move, and of the ones they move to. */
+    suspend fun activeEntryIds(profileId: Long): Set<Long> {
+        return handler.awaitList { source_migration_sessionsQueries.entriesOfActiveSessions(profileId) }
+            .flatMapTo(HashSet()) { listOfNotNull(it.source_entry_id, it.selected_target_entry_id) }
+    }
+
+    /** The profile's extension sessions that were recorded and haven't started, as when the app closed in between. */
+    suspend fun queuedExtensionMoves(profileId: Long): List<SourceMigrationSessionId> {
+        return handler.awaitList { source_migration_sessionsQueries.queuedExtensionSessions(profileId) }
+            .map(::SourceMigrationSessionId)
     }
 
     fun observe(sessionId: SourceMigrationSessionId): Flow<SourceMigrationSession?> {
@@ -523,7 +618,7 @@ class SourceMigrationSessionStore(
         errorMessage: String? = null,
     ) {
         require(state in EXECUTION_STATES) { "Invalid execution state: $state" }
-        handler.await {
+        handler.await(inTransaction = true) {
             source_migration_sessionsQueries.recordItemExecution(
                 state = state.name,
                 attemptIncrement = if (incrementAttempt) 1 else 0,
@@ -533,6 +628,9 @@ class SourceMigrationSessionStore(
                 sessionId = sessionId.value,
                 sourceEntryId = sourceEntryId,
             )
+            if (state == SourceMigrationItemState.APPLIED || state == SourceMigrationItemState.APPLIED_INCOMPLETE) {
+                source_migration_sessionsQueries.updateItemTargetFromEntry(sessionId.value, sourceEntryId)
+            }
         }
     }
 

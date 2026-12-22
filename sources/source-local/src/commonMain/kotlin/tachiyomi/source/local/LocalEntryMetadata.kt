@@ -1,11 +1,13 @@
 package tachiyomi.source.local
 
 import app.katari.core.common.extensions.EMPTY
+import eu.kanade.tachiyomi.source.entry.EntryReadingMode
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.serialization.json.JsonObject
+import tachiyomi.domain.entry.model.chapterVolumeKey
 
 internal data class LocalEntryMetadata(
     var url: String,
@@ -16,6 +18,8 @@ internal data class LocalEntryMetadata(
     var status: Int = SEntry.UNKNOWN,
     var description: String? = null,
     var genre: List<String>? = null,
+    var readingMode: EntryReadingMode? = null,
+    var language: String? = null,
     var updateStrategy: EntryUpdateStrategy = EntryUpdateStrategy.ALWAYS_UPDATE,
     var initialized: Boolean = false,
     var memo: JsonObject = JsonObject.EMPTY,
@@ -27,6 +31,8 @@ internal data class LocalEntryMetadata(
         it.author = author
         it.description = description
         it.genre = genre
+        it.readingMode = readingMode
+        it.language = language
         it.status = status
         it.thumbnailUrl = thumbnailUrl
         it.updateStrategy = updateStrategy
@@ -47,6 +53,8 @@ internal fun SEntry.toLocalEntryMetadata(): LocalEntryMetadata {
         status = status,
         description = description,
         genre = genre,
+        readingMode = readingMode,
+        language = language,
         updateStrategy = updateStrategy ?: EntryUpdateStrategy.ALWAYS_UPDATE,
         initialized = initialized,
         memo = memo,
@@ -56,8 +64,10 @@ internal fun SEntry.toLocalEntryMetadata(): LocalEntryMetadata {
 internal data class LocalEntryChapterMetadata(
     var url: String,
     var name: String,
-    var chapterNumber: Double = -1.0,
-    var scanlator: String? = null,
+    var number: String? = null,
+    var volume: String? = null,
+    var scanlators: List<String> = emptyList(),
+    var language: String? = null,
     var dateUpload: Long = 0,
     var memo: JsonObject = JsonObject.EMPTY,
 ) {
@@ -65,8 +75,10 @@ internal data class LocalEntryChapterMetadata(
         it.url = url
         it.name = name
         it.dateUpload = dateUpload
-        it.chapterNumber = chapterNumber
-        it.scanlator = scanlator
+        it.number = number
+        it.group = chapterVolumeKey(volume)
+        it.scanlators = scanlators
+        it.language = language
         it.memo = memo
     }
 }

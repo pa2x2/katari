@@ -104,6 +104,15 @@ class PathStorageFile(val path: Path) : StorageFile {
         }
     }
 
+    override fun moveTo(folder: StorageFile, name: String): StorageFile? {
+        if (name.isEmpty()) return null
+        return try {
+            PathStorageFile(Files.move(path, File(folder.toPath().toFile(), name).toPath()))
+        } catch (_: IOException) {
+            null
+        }
+    }
+
     // Links are deleted, not followed, so deleting a folder never reaches into another one.
     override fun delete(): Boolean = try {
         if (Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS)) {

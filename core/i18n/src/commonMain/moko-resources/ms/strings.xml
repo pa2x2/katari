@@ -281,7 +281,6 @@
     <string name="tapping_inverted_vertical">Mod atas bawah</string>
     <string name="tapping_inverted_horizontal">Mod kanan kiri</string>
     <string name="tapping_inverted_none">Tidak aktif</string>
-    <string name="unknown_author">Pengarang tidak diketahui</string>
     <string name="whats_new">Apa yang terbaharu</string>
     <string name="action_sort_date_added">Tarikh ditambah</string>
     <string name="action_global_search_query">Cari untuk \"%1$s\" menggunakan carian keseluruhan</string>

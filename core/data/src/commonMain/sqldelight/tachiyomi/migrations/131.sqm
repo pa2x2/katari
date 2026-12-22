@@ -1,0 +1,2 @@
+-- The other names a source gives a title, as a JSON array; a refresh rewrites them.
+ALTER TABLE entries ADD COLUMN alternative_titles TEXT NOT NULL DEFAULT '[]';

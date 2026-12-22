@@ -307,8 +307,7 @@ class MigrateEntriesViewModel(
 }
 
 private fun Entry.matchesMigrationQuery(query: String): Boolean {
-    return displayTitle.contains(query, ignoreCase = true) ||
-        title.contains(query, ignoreCase = true) ||
+    return allTitles.any { it.contains(query, ignoreCase = true) } ||
         author?.contains(query, ignoreCase = true) == true ||
         artist?.contains(query, ignoreCase = true) == true
 }

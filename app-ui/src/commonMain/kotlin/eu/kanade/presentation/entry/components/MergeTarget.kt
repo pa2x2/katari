@@ -12,7 +12,7 @@ import tachiyomi.domain.source.service.SourceInfoNames
 @Immutable
 data class MergeTarget(
     val id: Long,
-    val searchableTitle: String,
+    val searchableTitles: List<String>,
     val isMerged: Boolean,
     val memberEntries: ImmutableList<Entry>,
     val categoryIds: List<Long>,
@@ -21,8 +21,8 @@ data class MergeTarget(
     override val mergeSearchTitle: String
         get() = entry.title
 
-    override val mergeSearchableTitle: String
-        get() = searchableTitle
+    override val mergeSearchableTitles: List<String>
+        get() = searchableTitles
 }
 
 /** A library entry that looks like the title being merged, and what about it matched. */
@@ -52,18 +52,16 @@ fun buildMergeTargets(
         }
         MergeTarget(
             id = item.entry.id,
-            searchableTitle = item.memberEntries.flatMap { memberEntry ->
-                listOfNotNull(memberEntry.title, memberEntry.displayName)
-            }
-                .distinct()
-                .joinToString(" "),
+            searchableTitles = item.memberEntries.flatMap(Entry::allTitles).distinct(),
             isMerged = item.isMerged,
             memberEntries = item.memberEntries.toImmutableList(),
             categoryIds = item.categories,
             entry = MergeEditorEntry(
                 id = item.entry.id,
                 entry = item.entry,
-                subtitle = mergedSourceNames(item.sources.map { sourceNames.of(it.id) }),
+                subtitle = mergedSourceNames(
+                    item.memberEntries.filter { it.source in item.sourceIds }.map(sourceNames::of).distinct(),
+                ),
                 titleCount = if (item.isMerged) item.memberEntries.size else 1,
             ),
         )

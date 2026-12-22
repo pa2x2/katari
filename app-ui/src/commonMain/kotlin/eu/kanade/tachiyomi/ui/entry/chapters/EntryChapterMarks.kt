@@ -33,7 +33,7 @@ class EntryChapterMarks(
 
     fun markPreviousRead(pointer: EntryChapter) {
         val loaded = state.loaded ?: return
-        val prevChapters = loaded.readingChapters.map { it.chapter }
+        val prevChapters = loaded.readingChaptersAround(pointer).map { it.chapter }
         val pointerPos = prevChapters.indexOf(pointer)
         if (pointerPos != -1) markRead(prevChapters.take(pointerPos), true)
     }

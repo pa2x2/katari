@@ -17,6 +17,7 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.domain.entry.interactor.SetEntryChapterFlags
 import tachiyomi.domain.entry.interactor.SetEntryDefaultChapterFlags
+import tachiyomi.domain.entry.interactor.SetHiddenEntryLanguages
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.withChosenMergeKind
@@ -38,6 +39,7 @@ class EntryChapterDisplaySettings(
     private val setEntryDefaultChapterFlags: SetEntryDefaultChapterFlags,
     private val libraryPreferences: LibraryPreferences,
     private val entryScanlatorFilterFeature: EntryScanlatorFilterFeature,
+    private val setHiddenEntryLanguages: SetHiddenEntryLanguages,
     private val entryTypePresentationFeature: EntryTypePresentationFeature,
 ) {
 
@@ -100,6 +102,18 @@ class EntryChapterDisplaySettings(
         }
     }
 
+    fun setLockedFilter(filter: TriState) {
+        setFlags { flags ->
+            flags.setLockedFilter(
+                when (filter) {
+                    TriState.DISABLED -> Entry.SHOW_ALL
+                    TriState.ENABLED_IS -> Entry.CHAPTER_SHOW_LOCKED
+                    TriState.ENABLED_NOT -> Entry.CHAPTER_SHOW_NOT_LOCKED
+                },
+            )
+        }
+    }
+
     fun setShowChapterPreviews(show: Boolean) {
         setFlags { flags -> flags.setShowChapterPreviews(show) }
     }
@@ -130,6 +144,11 @@ class EntryChapterDisplaySettings(
                 excludedScanlators = excludedScanlators,
             )
         }
+    }
+
+    fun setHiddenLanguages(hidden: Set<String>) {
+        if (state.loaded == null) return
+        scope.launchNonCancellable { setHiddenEntryLanguages.await(members.displayedIds(), hidden) }
     }
 
     fun setCurrentSettingsAsDefault(applyToExisting: Boolean) {
@@ -177,6 +196,10 @@ private fun Long.setBookmarkFilter(flag: Long): Long {
 
 private fun Long.setFillerFilter(flag: Long): Long {
     return this and Entry.CHAPTER_FILLER_MASK.inv() or flag
+}
+
+private fun Long.setLockedFilter(flag: Long): Long {
+    return this and Entry.CHAPTER_LOCKED_MASK.inv() or flag
 }
 
 private fun Long.setShowChapterPreviews(show: Boolean): Long {

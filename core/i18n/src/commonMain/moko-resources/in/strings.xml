@@ -279,7 +279,6 @@
     <string name="tapping_inverted_vertical">Tegak</string>
     <string name="tapping_inverted_horizontal">Mendatar</string>
     <string name="tapping_inverted_none">Tidak</string>
-    <string name="unknown_author">Penulis tidak diketahui</string>
     <string name="whats_new">Apa yang baru</string>
     <string name="action_global_search_query">Pencarian untuk \"%1$s\" secara global</string>
     <string name="pref_category_reading_mode">Mode membaca</string>

@@ -20,6 +20,7 @@ sealed interface EntryMigrationHostInspectionResult {
         val target: Entry,
         val sourceCategoryIds: List<Long>,
         val sourceHasCustomCover: Boolean,
+        val targetHasCustomCover: Boolean,
     ) : EntryMigrationHostInspectionResult
 
     data object SourceMissing : EntryMigrationHostInspectionResult

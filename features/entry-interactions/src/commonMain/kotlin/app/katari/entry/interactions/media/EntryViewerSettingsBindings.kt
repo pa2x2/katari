@@ -7,6 +7,7 @@ import app.katari.entry.interactions.navigation.EntryOpenProcessor
 import app.katari.entry.interactions.runtime.EntryInteractions
 import app.katari.entry.interactions.settings.DefaultViewerSettingBinder
 import app.katari.entry.interactions.state.EntryMigrationProvider
+import app.katari.entry.viewer.settings.SourceSuggestions
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingOverrideRepository
 import dev.zacsweers.metro.AppScope
@@ -17,6 +18,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.plus
 import tachiyomi.domain.entry.repository.EntryRepository
 
@@ -41,6 +43,9 @@ object EntryViewerSettingsBindings {
             entryRepository().getEntryById(entryId)
                 ?.let { mergeNavigation().resolveNavigation(EntryMergeSubject(it.profileId, entryId)).visibleEntryId }
                 ?: entryId
+        },
+        sourceSuggestions = { seriesId ->
+            entryRepository().observeSuggestedReadingMode(seriesId).map { SourceSuggestions(readingMode = it) }
         },
     )
 

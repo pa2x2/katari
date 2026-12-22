@@ -53,6 +53,7 @@ sealed interface EntryMigrationExecutionInspectionResult {
         val sourceChildren: List<EntryChapter>,
         val targetChildren: List<EntryChapter>,
         val sourceCategoryIds: List<Long>,
+        val targetCategoryIds: List<Long>,
     ) : EntryMigrationExecutionInspectionResult
 
     data object SourceMissing : EntryMigrationExecutionInspectionResult

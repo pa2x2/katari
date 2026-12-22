@@ -56,11 +56,13 @@ internal fun prepareMigrationChildUpdates(
     sourceChildren: List<EntryChapter>,
     childPairs: MigrationChapterPairs<EntryChapter>,
     transfer: MigrationChildStateTransfer,
+    sameSeries: Boolean,
 ): List<EntryMigrationHostChildUpdate> {
     val marks = migratedChapterMarks(
         sources = sourceChildren,
         pairs = childPairs,
         transfer = transfer,
+        sameSeries = sameSeries,
         marks = { MigrationChapterMarks(it.read, it.bookmark) },
     ).toMap()
     return childPairs.matches.mapNotNull { match ->

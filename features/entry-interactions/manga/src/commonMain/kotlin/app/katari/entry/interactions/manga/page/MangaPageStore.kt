@@ -11,6 +11,7 @@ import com.jakewharton.disklrucache.DiskLruCache
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
 import okhttp3.Response
+import okio.BufferedSource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.Chapter
 import java.io.File
@@ -57,6 +58,14 @@ internal class MangaPageStore(
         onFetch: () -> Unit = {},
         fetch: suspend () -> Response,
     ): File = images.getOrPut(imageUrl, force, onFetch, fetch)
+
+    /**
+     * A chapter music track as a file the player can open, kept beside the page images it plays under so a track
+     * heard once plays again without the network or another unpacking for as long as the cache keeps it. [key] names
+     * the track among every chapter's, and [open] reads it when it isn't stored.
+     */
+    suspend fun getOrPutMusic(key: String, open: suspend () -> BufferedSource): File =
+        images.getOrPutFrom("music:$key", force = false, onFetch = {}, open = open)
 
     fun beginImageWrite(imageUrl: String): MangaPageStagingWrite = images.beginWrite(imageUrl)
 

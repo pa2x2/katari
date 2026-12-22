@@ -235,6 +235,10 @@ class SettingsLibraryScreen : SearchableSettings() {
                 preference = libraryPreferences.lengthBadge,
                 title = stringResource(MR.strings.action_display_length_badge),
             ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = libraryPreferences.ratingBadge,
+                title = stringResource(MR.strings.rating),
+            ),
         ),
     )
 

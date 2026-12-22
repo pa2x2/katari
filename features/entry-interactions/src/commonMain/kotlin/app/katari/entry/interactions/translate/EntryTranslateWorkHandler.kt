@@ -33,15 +33,16 @@ internal class EntryTranslateWorkHandler(
     override val changes: Flow<Unit>
         get() = translate.changes
 
-    suspend fun prepare(entry: Entry): EntryTranslatePreparation =
-        translate.prepare(entry, languages.observe(entry).first())
+    suspend fun prepare(entry: Entry, chapterLanguage: String?): EntryTranslatePreparation =
+        translate.prepare(entry, chapterLanguage, languages.observe(entry).first())
 
-    override suspend fun currentSetup(entry: Entry): EntryChapterWorkSetup = when (val preparation = prepare(entry)) {
-        is EntryTranslatePreparation.Ready -> EntryChapterWorkSetup.Ready(
-            EntryTranslateSetupCodec.encode(preparation.setup),
-        )
-        is EntryTranslatePreparation.Blocked -> EntryChapterWorkSetup.NeedsUser
-    }
+    override suspend fun currentSetup(entry: Entry, chapterLanguage: String?): EntryChapterWorkSetup =
+        when (val preparation = prepare(entry, chapterLanguage)) {
+            is EntryTranslatePreparation.Ready -> EntryChapterWorkSetup.Ready(
+                EntryTranslateSetupCodec.encode(preparation.setup),
+            )
+            is EntryTranslatePreparation.Blocked -> EntryChapterWorkSetup.NeedsUser
+        }
 
     override fun turnedOff(entry: Entry): Flow<Boolean> = flowOf(false)
 

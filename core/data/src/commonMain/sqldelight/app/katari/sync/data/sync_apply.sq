@@ -46,13 +46,15 @@ WHERE _id = :entryId;
 insertEntry:
 INSERT INTO entries(
     profile_id, source, url, type, title, author, artist, description, genre, status, thumbnail_url, background_url,
-    single_chapter, length, favorite, date_added, display_name, notes, library_pinned, viewer, chapter_flags, memo,
-    update_strategy
+    content_rating, suggested_reading_mode, alternative_titles, language, original_language, single_chapter, length,
+    rating_score, rating_votes, facts, links, favorite, date_added, display_name, notes, library_pinned, viewer,
+    chapter_flags, memo, update_strategy
 )
 VALUES (
     :profileId, :source, :url, :type, :title, :author, :artist, :description, :genre, :status, :thumbnailUrl,
-    :backgroundUrl, :singleChapter, :length, :favorite, :dateAdded, :displayName, :notes, :libraryPinned, :viewer,
-    :chapterFlags, :memo, :updateStrategy
+    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language, :originalLanguage,
+    :singleChapter, :length, :ratingScore, :ratingVotes, :facts, :links, :favorite, :dateAdded, :displayName, :notes,
+    :libraryPinned, :viewer, :chapterFlags, :memo, :updateStrategy
 )
 RETURNING _id;
 
@@ -174,11 +176,12 @@ WHERE entry_id = :entryId;
 -- isn't taken for a new release. Its group's place is copied from the group's row, which addChapterGroup writes first.
 insertChapter:
 INSERT INTO chapters(
-    entry_id, url, name, read, bookmark, chapter_number, scanlator, date_upload, date_fetch, source_order, memo,
-    summary, preview_url, kind, group_key, group_position, date_text
+    entry_id, url, name, read, bookmark, chapter_number, scanlators, date_upload, date_fetch, source_order, memo,
+    summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at,
+    note, number_text, language
 )
 VALUES (
-    :entryId, :url, :name, :read, :bookmark, :chapterNumber, :scanlator, :dateUpload,
+    :entryId, :url, :name, :read, :bookmark, :chapterNumber, :scanlators, :dateUpload,
     CASE
         WHEN :dateFetch > 0 THEN :dateFetch
         ELSE coalesce(
@@ -194,10 +197,17 @@ VALUES (
     :memo,
     :summary,
     :previewUrl,
+    :previewAspectRatio,
     :kind,
     :groupKey,
     (SELECT position FROM chapter_groups WHERE entry_id = :entryId AND group_key IS :groupKey),
-    :dateText
+    :dateText,
+    :hasMusic,
+    :access,
+    :unlockAt,
+    :note,
+    :numberText,
+    :language
 )
 RETURNING _id;
 
@@ -222,17 +232,31 @@ fillChapterDetails {
     SET memo = :memo,
         summary = :summary,
         preview_url = :previewUrl,
+        preview_aspect_ratio = :previewAspectRatio,
         kind = :kind,
         group_key = :groupKey,
         group_position = (
             SELECT position FROM chapter_groups WHERE entry_id = chapters.entry_id AND group_key IS :groupKey
         ),
-        date_text = :dateText
+        date_text = :dateText,
+        has_music = :hasMusic,
+        access = :access,
+        unlock_at = :unlockAt,
+        note = :note
     WHERE _id = :chapterId;
 
     DELETE FROM chapters_placeholder_details
     WHERE chapter_id = :chapterId;
 }
+
+-- Unlike its other details, whether a chapter can be read changes after it's found, so another device's refresh that
+-- opens it opens it here too.
+updateChapterAccess:
+UPDATE chapters
+SET access = :access,
+    unlock_at = :unlockAt,
+    note = :note
+WHERE _id = :chapterId;
 
 -- The time the chapter was found is the one every device agrees on, when the record has one.
 updateChapterMarks:
@@ -486,6 +510,15 @@ ON CONFLICT(entry_id, action) DO UPDATE SET mode = excluded.mode;
 deleteEntryNewChapterMode:
 DELETE FROM entry_new_chapter_modes
 WHERE entry_id = :entryId AND action = :action;
+
+upsertEntryLanguageChoice:
+INSERT INTO entry_language_choices(entry_id, language, hidden)
+VALUES (:entryId, :language, :hidden)
+ON CONFLICT(entry_id, language) DO UPDATE SET hidden = excluded.hidden;
+
+deleteEntryLanguageChoice:
+DELETE FROM entry_language_choices
+WHERE entry_id = :entryId AND language = :language;
 
 excludedScanlatorExists:
 SELECT count(*) > 0

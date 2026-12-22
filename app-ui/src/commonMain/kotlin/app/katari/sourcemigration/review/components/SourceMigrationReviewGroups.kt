@@ -128,14 +128,7 @@ internal fun SourceMigrationReviewMapping(
             },
         )
 
-        Icon(
-            imageVector = MaterialSymbols.Rounded.ArrowDownward,
-            contentDescription = null,
-            modifier = Modifier
-                .padding(start = KatariTheme.spacing.l)
-                .size(KatariTheme.sizes.iconSmall),
-            tone = ContentTone.Secondary,
-        )
+        SourceMigrationMappingArrow()
 
         if (item.targetTitle != null) {
             SourceMigrationEntryListItem(
@@ -175,6 +168,19 @@ internal fun SourceMigrationReviewMapping(
             }
         }
     }
+}
+
+/** Leads from an entry down to the one it moves to. */
+@Composable
+internal fun SourceMigrationMappingArrow() {
+    Icon(
+        imageVector = MaterialSymbols.Rounded.ArrowDownward,
+        contentDescription = null,
+        modifier = Modifier
+            .padding(start = KatariTheme.spacing.l)
+            .size(KatariTheme.sizes.iconSmall),
+        tone = ContentTone.Secondary,
+    )
 }
 
 @Composable

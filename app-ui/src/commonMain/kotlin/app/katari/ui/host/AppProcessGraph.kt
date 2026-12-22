@@ -20,6 +20,7 @@ import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.InstalledProfilePreferenceOwner
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.data.Database
+import tachiyomi.data.source.language.SourceLanguageRecord
 import tachiyomi.domain.source.service.SourceManager
 
 /** What [AppProcessStart] reads from the graph of the platform it starts. */
@@ -44,6 +45,7 @@ interface AppProcessGraph : MigrationGraph {
     val automaticChecks: AutomaticChecks
     val installedExtensionLog: InstalledExtensionLog
     val appStateReader: AppStateReader
+    val sourceLanguageRecord: SourceLanguageRecord
 
     /**
      * Profile copy and backup derive preference ownership from every registered owner, so owners register at startup

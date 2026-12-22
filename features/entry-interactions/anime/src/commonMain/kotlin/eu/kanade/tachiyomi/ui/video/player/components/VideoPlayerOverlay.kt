@@ -117,6 +117,8 @@ internal fun VideoPlayerOverlay(
     volume: (@Composable () -> Unit)?,
     onDismissEpisodes: () -> Unit,
     onEpisodeSelected: (EntryChapter) -> Unit,
+    /** Opens the page of an episode locked at its source, where it can be unlocked; null where there's no web view. */
+    onOpenLockedEpisode: ((EntryChapter) -> Unit)?,
     onMemberToggled: (Long) -> Unit,
     onGroupToggled: (ChapterGroupId) -> Unit,
     onPreviousEpisode: () -> Unit,
@@ -348,6 +350,7 @@ internal fun VideoPlayerOverlay(
                 playbackStateByEpisodeId = playbackStateByEpisodeId,
                 sourceAvailable = sourceAvailable,
                 onEpisodeClick = onEpisodeSelected,
+                onLockedEpisodeClick = onOpenLockedEpisode,
                 onMemberClick = onMemberToggled,
                 onGroupClick = onGroupToggled,
                 onDismissRequest = onDismissEpisodes,

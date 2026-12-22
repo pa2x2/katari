@@ -27,7 +27,7 @@ class AppEntryScanlatorFilterDataSource(
 
     override suspend fun children(entryIds: Collection<Long>): List<EntryChapter> {
         return entryIds.distinct().flatMap { entryId ->
-            entryChapterRepository.getChaptersByEntryIdAwait(entryId, applyScanlatorFilter = false)
+            entryChapterRepository.getChaptersByEntryIdAwait(entryId, leaveOutHidden = false)
         }
     }
 

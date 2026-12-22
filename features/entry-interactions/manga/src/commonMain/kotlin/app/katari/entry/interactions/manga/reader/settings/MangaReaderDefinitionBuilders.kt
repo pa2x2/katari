@@ -2,6 +2,7 @@ package app.katari.entry.interactions.manga.reader.settings
 
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
+import app.katari.entry.viewer.settings.SourceSuggestions
 import app.katari.entry.viewer.settings.ViewerSettingCodec
 import app.katari.entry.viewer.settings.ViewerSettingCodecs
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
@@ -41,12 +42,14 @@ internal fun entryInt(
     key: String,
     preference: Preference<Int>,
     validate: (Int) -> Boolean = { true },
+    suggest: ((SourceSuggestions, Int) -> Int?)? = null,
 ) = definition(
     key = key,
     preference = preference,
     codec = ViewerSettingCodecs.Int,
     scope = ViewerSettingScope.PROFILE_WITH_ENTRY_OVERRIDE,
     validate = validate,
+    suggest = suggest,
 )
 
 internal fun <T> profileValue(
@@ -81,6 +84,7 @@ internal fun <T> definition(
     codec: ViewerSettingCodec<T>,
     scope: ViewerSettingScope,
     validate: (T) -> Boolean = { true },
+    suggest: ((SourceSuggestions, T) -> T?)? = null,
 ) = ViewerSettingDefinition(
     id = ViewerSettingId(PROVIDER_ID, key),
     scope = scope,
@@ -88,6 +92,7 @@ internal fun <T> definition(
     profilePreference = preference,
     codec = codec,
     validate = validate,
+    suggest = suggest,
 )
 
 internal fun <T : Enum<T>> enumCodec(values: List<T>) = ViewerSettingCodecs.codec<T>(

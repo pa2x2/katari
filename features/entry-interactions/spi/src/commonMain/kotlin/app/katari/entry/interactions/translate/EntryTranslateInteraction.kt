@@ -17,7 +17,11 @@ interface EntryTranslateInteraction {
     /** Emits when stored translations of any type were written or deleted. */
     val changes: Flow<Unit>
 
-    suspend fun prepare(entry: Entry, languages: EntryTranslationLanguageChoices): EntryTranslatePreparation
+    suspend fun prepare(
+        entry: Entry,
+        chapterLanguage: String?,
+        languages: EntryTranslationLanguageChoices,
+    ): EntryTranslatePreparation
 
     suspend fun translatedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long>
 
@@ -38,8 +42,12 @@ internal class EntryTranslateInteractionDispatch(
 
     override val changes: Flow<Unit> = processors.values.map { it.changes }.combinedLatestUnit()
 
-    override suspend fun prepare(entry: Entry, languages: EntryTranslationLanguageChoices): EntryTranslatePreparation =
-        processors.requireProcessor("prepare translation", entry.type).prepare(entry, languages)
+    override suspend fun prepare(
+        entry: Entry,
+        chapterLanguage: String?,
+        languages: EntryTranslationLanguageChoices,
+    ): EntryTranslatePreparation =
+        processors.requireProcessor("prepare translation", entry.type).prepare(entry, chapterLanguage, languages)
 
     override suspend fun translatedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> =
         processors[entry.type]?.translatedChapters(entry, chapters).orEmpty()

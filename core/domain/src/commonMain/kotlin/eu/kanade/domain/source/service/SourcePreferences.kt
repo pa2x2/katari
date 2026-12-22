@@ -6,6 +6,7 @@ import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.SourceFeedTimeline
 import eu.kanade.domain.source.model.SourceLayout
+import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.decodeFromString
@@ -215,6 +216,12 @@ class SourcePreferences(
     )
 
     val hideInLibraryItems: Preference<Boolean> = preferenceStore.getBoolean("browse_hide_in_library_items", false)
+
+    /** The highest rating Browse, search and feeds show and sources are told; Adults sets no limit. */
+    val highestContentRating: Preference<EntryContentRating> = preferenceStore.getEnum(
+        "highest_content_rating",
+        EntryContentRating.ADULTS,
+    )
 
     val globalSearchFilterState: Preference<Boolean> = preferenceStore.getBoolean(
         Preference.appStateKey("has_filters_toggle_state"),

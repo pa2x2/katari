@@ -14,6 +14,12 @@ class SEntryImpl : SEntry {
 
     override lateinit var title: String
 
+    override var alternativeTitles: List<String> = emptyList()
+
+    override var language: String? = null
+
+    override var originalLanguage: String? = null
+
     override var artist: String? = null
 
     override var author: String? = null
@@ -27,6 +33,18 @@ class SEntryImpl : SEntry {
     override var thumbnailUrl: String? = null
 
     override var backgroundUrl: String? = null
+
+    override var contentRating: EntryContentRating? = null
+
+    override var readingMode: EntryReadingMode? = null
+
+    override var rating: EntryRating? = null
+
+    override var counts: EntryCounts = EntryCounts()
+
+    override var facts: List<EntryFact> = emptyList()
+
+    override var links: List<EntryLink> = emptyList()
 
     override var updateStrategy: EntryUpdateStrategy? = null
 

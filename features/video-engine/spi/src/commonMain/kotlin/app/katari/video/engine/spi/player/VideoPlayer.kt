@@ -58,7 +58,11 @@ interface VideoPlayer {
 
     fun setSpeed(speed: Float)
 
-    /** The player's own volume, from 0 (silent) to 1, under the device's. */
+    /**
+     * The player's own volume, from 0 (silent) to 1 (as recorded), under the device's. It is a level on mpv's volume
+     * scale, as a desktop volume slider has: the sound's amplitude is [volumeAmplitude] of it, so a level heard as half
+     * as loud sits near the middle.
+     */
     fun setVolume(volume: Float)
 
     /**
@@ -119,5 +123,8 @@ interface VideoPlayer {
     companion object {
         const val NO_VOLUME_BOOST_PERCENT = 100
         const val MAX_VOLUME_BOOST_PERCENT = 150
+
+        /** The amplitude a [setVolume] level plays at, for an engine whose own volume is a plain amplitude. */
+        fun volumeAmplitude(level: Float): Float = level * level * level
     }
 }

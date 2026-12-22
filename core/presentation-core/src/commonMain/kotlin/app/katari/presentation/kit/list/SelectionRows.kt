@@ -204,6 +204,7 @@ fun TriStateRow(
     state: TriState,
     onStateChange: ((TriState) -> Unit)?,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     enabled: Boolean = true,
 ) {
     val stateText = stringResource(
@@ -218,6 +219,7 @@ fun TriStateRow(
         title = title,
         modifier = modifier.semantics { stateDescription = stateText },
         chosen = state != TriState.DISABLED,
+        subtitle = subtitle,
         // An X box rather than Material's dash, so "excluded" does not read as "partly selected".
         leading = {
             Icon(

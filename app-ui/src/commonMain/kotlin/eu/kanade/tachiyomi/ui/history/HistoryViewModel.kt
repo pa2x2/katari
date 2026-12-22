@@ -8,6 +8,8 @@ import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.merge.EntryMergeSubject
 import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.entry.interactions.navigation.EntryOpenResult
+import app.katari.entry.interactions.source.EntrySourceRefreshFeature
+import app.katari.entry.interactions.source.EntrySourceRefreshRequest
 import app.katari.profiles.core.ProfileScopedStateEvent
 import app.katari.profiles.core.observeProfileScopedState
 import app.katari.sync.client.handoff.LastReadDevices
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -50,14 +53,18 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.asEntryCover
+import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryLanguageRepository
 import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.history.interactor.RemoveHistory
 import tachiyomi.domain.history.model.HistoryItem
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.history.model.toHistoryItem
 import tachiyomi.domain.statistics.repository.StatisticsRepository
+import kotlin.time.Clock
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Inject
@@ -66,8 +73,10 @@ import tachiyomi.domain.statistics.repository.StatisticsRepository
 class HistoryViewModel(
     private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val entryOpenFeature: EntryOpenFeature,
+    private val sourceRefreshFeature: EntrySourceRefreshFeature,
     private val entryChapterRepository: EntryChapterRepository,
     private val getEntry: GetEntry,
+    private val languages: EntryLanguageRepository,
     private val getHistory: GetHistory,
     private val removeHistory: RemoveHistory,
     private val activeProfileProvider: ActiveProfileProvider,
@@ -77,6 +86,8 @@ class HistoryViewModel(
 
     private val _events: Channel<Event> = Channel(Channel.UNLIMITED)
     val events: Flow<Event> = _events.receiveAsFlow()
+
+    private var visitedEntry: Entry? = null
 
     private val searchQuery = MutableStateFlow<String?>(null)
 
@@ -107,7 +118,11 @@ class HistoryViewModel(
                             .resubscribeOnFailure(this@HistoryViewModel) {
                                 _events.send(Event.InternalError)
                             }
-                            .map { history -> history.toHistoryUiModels() }
+                            .flatMapLatest { history ->
+                                val stated = history.filter { it.chapterLanguage != null }
+                                languages.subscribeEntryIdsShowingSeveral(stated.map { it.entryId })
+                                    .map { inSeveralLanguages -> history.toHistoryUiModels(inSeveralLanguages) }
+                            }
                             .flowOn(Dispatchers.IO)
                     }
             }.collect { event ->
@@ -123,7 +138,10 @@ class HistoryViewModel(
         }
     }
 
-    private suspend fun List<HistoryWithRelations>.toHistoryUiModels(): List<HistoryUiModel> {
+    /** [inSeveralLanguages] are the entries whose chapters say their language, those of series shown in several. */
+    private suspend fun List<HistoryWithRelations>.toHistoryUiModels(
+        inSeveralLanguages: Set<Long>,
+    ): List<HistoryUiModel> {
         val visibleTargetCache = mutableMapOf<Long, Long>()
         val entryCache = mutableMapOf<Long, Entry?>()
         val timeZone = TimeZoneContext.System.currentTimeZone()
@@ -154,6 +172,8 @@ class HistoryViewModel(
                         visibleEntryId != historyItem.entryId && it != visibleTitle
                     },
                     visibleCoverData = visibleCoverData,
+                    chapterLanguage = historyWithRelations.chapterLanguage
+                        .takeIf { historyItem.entryId in inSeveralLanguages },
                 ),
             )
         }
@@ -187,11 +207,46 @@ class HistoryViewModel(
 
     fun isOpenApplicable(type: EntryType): Boolean = entryOpenFeature.isApplicable(type)
 
-    /** Opens the chapter the item names, as its entry's list would; null when its entry or chapter is gone. */
+    /**
+     * Opens the chapter the item names, as its entry's list would: in its viewer, or for a chapter locked at its source,
+     * its sheet, which counts as opened. Null when its entry or chapter is gone.
+     */
     suspend fun openHistory(context: PlatformContext, item: HistoryItem): EntryOpenResult? {
         val entry = getEntry.await(getVisibleEntryId(item.entryId)) ?: return null
         val chapter = entryChapterRepository.getChapterById(item.history.chapterId) ?: return null
+        val now = Clock.System.now().toEpochMilliseconds()
+        if (chapter.isLockedAt(now)) {
+            val owner = getEntry.await(chapter.entryId) ?: return null
+            val inSeveralLanguages = languages.subscribeEntryIdsShowingSeveral(listOf(chapter.entryId)).first()
+            setDialog(
+                Dialog.LockedChapter(
+                    entry = entry,
+                    owner = owner,
+                    chapter = chapter,
+                    lockTime = now,
+                    showLanguage = inSeveralLanguages.isNotEmpty(),
+                    isSingleTitle = item.history.isSingleTitle,
+                ),
+            )
+            return EntryOpenResult.Opened
+        }
         return entryOpenFeature.open(context, entry, chapter)
+    }
+
+    /** Notes that the person goes to a page of [owner]'s source to unlock a chapter; see [refreshVisitedEntry]. */
+    fun visitSource(owner: Entry) {
+        visitedEntry = owner
+    }
+
+    /** Reads the chapters of the entry visited at its source again, so a chapter unlocked there opens from History. */
+    fun refreshVisitedEntry() {
+        val entry = visitedEntry ?: return
+        visitedEntry = null
+        viewModelScope.launchIO {
+            val _ = sourceRefreshFeature.refresh(
+                EntrySourceRefreshRequest(entry = entry, fetchDetails = false, manual = true),
+            )
+        }
     }
 
     fun removeFromHistory(history: HistoryItem, all: Boolean = false) {
@@ -236,6 +291,16 @@ class HistoryViewModel(
     sealed interface Dialog {
         data object DeleteAll : Dialog
         data class Delete(val history: HistoryItem) : Dialog
+
+        /** The sheet of [chapter] of [owner], listed under [entry] and locked at its source at [lockTime]. */
+        data class LockedChapter(
+            val entry: Entry,
+            val owner: Entry,
+            val chapter: EntryChapter,
+            val lockTime: Long,
+            val showLanguage: Boolean,
+            val isSingleTitle: Boolean,
+        ) : Dialog
     }
 
     sealed interface Event {

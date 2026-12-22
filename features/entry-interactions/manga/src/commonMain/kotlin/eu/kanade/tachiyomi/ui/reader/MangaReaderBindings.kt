@@ -19,12 +19,14 @@ import app.katari.entry.interactions.manga.enhancement.artifact.MangaChapterEnha
 import app.katari.entry.interactions.manga.media.session.MangaMediaSessionProcessor
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
+import app.katari.entry.interactions.manga.reader.music.ReaderMusicFocus
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationStore
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.reader.image.export.ReaderImageExport
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
+import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
@@ -37,6 +39,7 @@ import app.katari.text.recognition.api.host.TextRecognitionHostActions
 import app.katari.translation.api.TranslationFeature
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.tts.api.TtsFeature
+import app.katari.video.engine.spi.VideoEngine
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
@@ -93,6 +96,7 @@ object MangaReaderBindings {
         appContext: PlatformContext,
         sourceManager: SourceManager,
         webViewFeature: EntryWebViewFeature,
+        childUnlocking: EntryChildUnlocking,
         mangaReaderSettings: MangaReaderSettings,
         getEntry: GetEntry,
         getEntryWithChapters: GetEntryWithChapters,
@@ -130,6 +134,8 @@ object MangaReaderBindings {
         pageImageExport: ReaderImageExport,
         progressOffers: EntryProgressOffers,
         readingSessionReports: ReadingSessionReports,
+        videoEngine: VideoEngine,
+        musicFocus: ReaderMusicFocus,
         singleTitles: ViewedSingleTitles,
     ): ViewModelAssistedFactory = object : ViewModelAssistedFactory {
         override fun create(extras: CreationExtras): ViewModel = ReaderViewModel(
@@ -137,6 +143,7 @@ object MangaReaderBindings {
             appContext = appContext,
             sourceManager = sourceManager,
             webViewFeature = webViewFeature,
+            childUnlocking = childUnlocking,
             mangaReaderSettings = mangaReaderSettings,
             getEntry = getEntry,
             getEntryWithChapters = getEntryWithChapters,
@@ -174,6 +181,8 @@ object MangaReaderBindings {
             pageImageExport = pageImageExport,
             progressOffers = progressOffers,
             sessionReport = readingSessionReports.start(EntryType.MANGA),
+            videoEngine = videoEngine,
+            musicFocus = musicFocus,
             singleTitles = singleTitles,
         )
     }

@@ -11,18 +11,28 @@ import app.katari.translation.api.provider.TranslationProviderDisclosure
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
 import tachiyomi.domain.entry.model.Entry
 
+/** Chapters of one [entry] that state the same [language], and so are translated the same way. */
+data class EntryTranslateGroup(val entry: Entry, val language: String?)
+
+val ChapterWorkItem.translateGroup: EntryTranslateGroup
+    get() = EntryTranslateGroup(entry, chapter.language)
+
 /**
- * Chapters waiting for their translation prerequisites. Each entry among them has its own languages, so each is
+ * Chapters waiting for their translation prerequisites. Each group among them has its own languages, so each is
  * prepared on its own; the chapters queue once all of them are [ready].
  *
  * @property working set while a fix the user started, such as a model download, is still running.
  */
 data class EntryTranslateSetupState(
     val items: List<ChapterWorkItem>,
-    val preparations: Map<Entry, EntryTranslatePreparation>,
+    val preparations: Map<EntryTranslateGroup, EntryTranslatePreparation>,
     val working: Boolean,
 ) {
-    val ready: Map<Entry, EntryTranslatePreparation.Ready>?
+    /** Each entry with what its chapters need, once where a language chosen for the entry prepares its groups alike. */
+    val shown: List<Pair<Entry, EntryTranslatePreparation>>
+        get() = preparations.map { (group, preparation) -> group.entry to preparation }.distinct()
+
+    val ready: Map<EntryTranslateGroup, EntryTranslatePreparation.Ready>?
         get() = preparations.mapValues { it.value as? EntryTranslatePreparation.Ready ?: return null }
 }
 

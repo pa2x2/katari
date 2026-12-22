@@ -24,6 +24,7 @@ import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.content.rememberArtworkPlaceholder
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ChapterCopies
+import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.ChapterPreview
 import app.katari.presentation.kit.list.ChapterRow
 import app.katari.presentation.kit.list.ChapterWorkMark
@@ -78,6 +79,51 @@ internal val EntryStories = listOf(
                 row { ChapterRow("Chapter 122, off", false, false, {}, date = "9/11/2026", enabled = false) }
             }
         }
+        Specimen("Locked, opening on a date, with a note, music and a language", bleeds = true) {
+            RowGroup {
+                row {
+                    ChapterRow(
+                        "Chapter 131",
+                        false,
+                        false,
+                        {},
+                        date = "Today",
+                        lock = ChapterLock("Locked", scheduled = false),
+                        note = "3 coins, or free with a pass",
+                    )
+                }
+                row {
+                    ChapterRow(
+                        "Chapter 130",
+                        false,
+                        false,
+                        {},
+                        date = "Yesterday",
+                        lock = ChapterLock("Unlocks in 9 days", scheduled = true),
+                    )
+                }
+                row { ChapterRow("Chapter 129", false, false, {}, date = "14/12/2026", hasMusic = true) }
+                row { ChapterRow("Capítulo 129", false, false, {}, date = "15/12/2026", language = "pt-BR") }
+            }
+        }
+        Specimen("Stills of another shape than most of the list's", bleeds = true) {
+            RowGroup {
+                listOf(1f, 2f, null).forEachIndexed { index, shape ->
+                    row {
+                        ChapterRow(
+                            "Chapter ${index + 1}",
+                            false,
+                            false,
+                            {},
+                            date = "8/12/2026",
+                            preview = { SampleArt(index, it) },
+                            previewAspectRatio = shape,
+                            previewSlotAspectRatio = 1f,
+                        )
+                    }
+                }
+            }
+        }
         Specimen("Episodes with stills", bleeds = true) {
             RowGroup {
                 row {
@@ -100,7 +146,7 @@ internal val EntryStories = listOf(
         }
         Specimen("ChapterPreview with the entry's cover") {
             Box(Modifier.width(LibraryMetrics.rowStill.width)) {
-                ChapterPreview({ SampleArt(3, it) }, onClick = {}, cover = { SampleArt(4, it) })
+                ChapterPreview({ SampleArt(3, it) }, onClick = {}, cover = { SampleCover(4, it) })
             }
         }
     },

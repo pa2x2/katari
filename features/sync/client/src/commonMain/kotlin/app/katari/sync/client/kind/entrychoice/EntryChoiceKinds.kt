@@ -374,6 +374,44 @@ object EntryNewChapterModeKind : SyncedKind<EntryNewChapterModePayload>(
     override fun entryKeyOf(payload: EntryNewChapterModePayload) = payload.entryKey
 }
 
+/** Local ref: `[entry_id, language]`. */
+object EntryLanguageChoiceKind : SyncedKind<EntryLanguageChoicePayload>(
+    "entry.language-choice",
+    1,
+    EntryLanguageChoicePayload.serializer(),
+    Absence.TOMBSTONE,
+) {
+    override val dataGroup = DataGroup.TITLE_CHOICES
+
+    override val capture =
+        triggers("entry_language_choices", listOf("entry_id", "language"), listOf(Field(3, "hidden")))
+
+    override suspend fun read(reads: LocalReads, ref: LocalRef): LocalRead<EntryLanguageChoicePayload> {
+        val row = reads.database.sync_local_rowsQueries.entryLanguageChoiceRow(ref.long(0), ref.text(1))
+            .awaitAsOneOrNull()
+        return entryChoice(reads, ref.long(0), row, ref.text(1)) { entryKey, row, previous, stamps ->
+            EntryLanguageChoicePayload(entryKey, row.language, stamps.field(3, row.hidden, previous?.hidden))
+        }
+    }
+
+    override fun merge(local: EntryLanguageChoicePayload, incoming: EntryLanguageChoicePayload) = local.copy(
+        hidden = latest(local.hidden, incoming.hidden),
+    )
+
+    override suspend fun apply(writes: LocalWrites, key: String, payload: EntryLanguageChoicePayload): ApplyOutcome {
+        val entryId = writes.entryId(payload.entryKey).idOr { return it }
+        writes.database.sync_applyQueries.upsertEntryLanguageChoice(entryId, payload.language, payload.hidden.value)
+        return ApplyOutcome.Applied(LocalRef.of(entryId, payload.language))
+    }
+
+    override suspend fun applyDeletion(writes: LocalWrites, key: String, ref: LocalRef?): ApplyOutcome {
+        ref?.let { writes.database.sync_applyQueries.deleteEntryLanguageChoice(it.long(0), it.text(1)) }
+        return ApplyOutcome.Applied(null)
+    }
+
+    override fun entryKeyOf(payload: EntryLanguageChoicePayload) = payload.entryKey
+}
+
 /**
  * Local ref: `[entry_id, group_key]`. Automatic matches are each device's own, so only rows the person picked are
  * captured, and a pick replaced by an automatic match deletes the record.

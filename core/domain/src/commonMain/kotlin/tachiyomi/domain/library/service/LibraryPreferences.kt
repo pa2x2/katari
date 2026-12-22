@@ -160,6 +160,8 @@ class LibraryPreferences(
 
     val lengthBadge: Preference<Boolean> = preferenceStore.getBoolean("display_length_badge", true)
 
+    val ratingBadge: Preference<Boolean> = preferenceStore.getBoolean("display_rating_badge", false)
+
     val newShowUpdatesCount: Preference<Boolean> = preferenceStore.getBoolean("library_show_updates_count", true)
     val newUpdatesCount: Preference<Int> = preferenceStore.getInt(
         Preference.appStateKey("library_unseen_updates_count"),
@@ -208,6 +210,11 @@ class LibraryPreferences(
         Entry.SHOW_ALL,
     )
 
+    val filterChapterByLocked: Preference<Long> = preferenceStore.getLong(
+        "default_chapter_filter_by_locked",
+        Entry.SHOW_ALL,
+    )
+
     val showChapterPreviews: Preference<Boolean> = preferenceStore.getBoolean(
         "default_chapter_show_previews",
         true,
@@ -234,6 +241,7 @@ class LibraryPreferences(
         filterChapterByDownloaded.set(entry.downloadedFilterRaw)
         filterChapterByBookmarked.set(entry.bookmarkedFilterRaw)
         filterChapterByFiller.set(entry.fillerFilterRaw)
+        filterChapterByLocked.set(entry.lockedFilterRaw)
         sortChapterBySourceOrNumber.set(entry.sorting)
         displayChapterByNameOrNumber.set(entry.displayMode)
         sortChapterByAscendingOrDescending.set(
@@ -248,6 +256,7 @@ class LibraryPreferences(
             filterChapterByDownloaded.get() or
             filterChapterByBookmarked.get() or
             filterChapterByFiller.get() or
+            filterChapterByLocked.get() or
             sortChapterBySourceOrNumber.get() or
             displayChapterByNameOrNumber.get() or
             sortChapterByAscendingOrDescending.get() or
