@@ -3,7 +3,7 @@ package eu.kanade.presentation.more.stats.recap.motion
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import app.katari.presentation.kit.content.StoryMetrics
+import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin

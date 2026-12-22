@@ -49,7 +49,8 @@ data class ProblemAction(
 
 /**
  * A full screen saying that what the user opened can't be shown, such as a chapter its source refused. The bar names
- * what was being opened ([title] and [subtitle]) and leads back; the centre is a [ProblemContent].
+ * what was being opened ([title] and [subtitle]) and leads back; the centre is a [ProblemContent]. A problem inside
+ * content that keeps showing is a [ProblemCard].
  */
 @Composable
 fun ProblemScreen(
@@ -77,10 +78,10 @@ fun ProblemScreen(
 }
 
 /**
- * Fills a screen's content, under its bars, with a problem: Pon's disguise bursting in smoke, what failed in
- * [heading] when the screen doesn't already say it, why in [message], and whose words [message] are in [attribution]
- * when they come from elsewhere, such as a source. Such as a source that can't be reached or statistics that couldn't
- * load. A window too short for the whole of Pon gets its bust. With a mouse, the message and attribution can be
+ * Fills a screen's content, under its bars, with something that failed, such as a source that can't be reached or
+ * statistics that couldn't load: Pon's disguise bursting in smoke, what failed in [heading] when the screen doesn't
+ * already say it, why in [message], and whose words [message] are in [attribution] when they come from elsewhere, such
+ * as a source. A window too short for the whole of Pon gets its bust. With a mouse, the message and attribution can be
  * selected and copied.
  */
 @Composable

@@ -105,8 +105,8 @@ fun EmptyScreen(
 
 /**
  * Says that a list, picker or sheet section has nothing to show, such as a search with no matches, with Pon's bust
- * showing the [reason], and optional [actions] under the message, such as asking more sources above sources that
- * failed in global search.
+ * showing the [reason], and optional [actions] under the message, such as asking more sources above sources that failed
+ * in global search. A screen whose whole content is empty is an [EmptyScreen].
  */
 @Composable
 fun NoResults(

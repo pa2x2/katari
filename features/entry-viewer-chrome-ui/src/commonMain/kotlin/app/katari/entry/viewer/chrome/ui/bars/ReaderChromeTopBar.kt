@@ -1,6 +1,5 @@
 package app.katari.entry.viewer.chrome.ui.bars
 
-import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
@@ -12,6 +11,7 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.ViewerPanel
 import app.katari.presentation.kit.navigation.ViewerPanelBackdrop
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
+import app.katari.presentation.kit.pointer.pressable
 
 /**
  * A reader's top panel: the entry's title over [subtitle] (see [viewerSubtitle]), with the reader's [tools] placed
@@ -33,7 +33,7 @@ fun <T : Enum<T>> ReaderChromeTopBar(
         edge = ViewerPanelEdge.Top,
         backdrop = ViewerPanelBackdrop.Pages,
         modifier = modifier
-            .clickable(enabled = !tools.arranging, onClick = onOpenTitle)
+            .pressable(enabled = !tools.arranging, onClick = onOpenTitle)
             .viewerToolPlace(tools, ViewerToolPlace.TopBar),
     ) {
         AppBar(

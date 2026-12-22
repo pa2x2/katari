@@ -9,11 +9,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.DeleteSweep
 import app.katari.language.api.name.displayName
-import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.dialog.ConfirmDialog

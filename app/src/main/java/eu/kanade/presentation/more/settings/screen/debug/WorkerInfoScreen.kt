@@ -20,6 +20,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ContentCopy
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
@@ -49,7 +50,6 @@ import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 import java.time.format.DateTimeFormatter
 import kotlin.time.Instant
 

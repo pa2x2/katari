@@ -52,6 +52,7 @@ import app.katari.presentation.kit.layout.FramedScrollColumn
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.TwoPanes
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.ChapterCopies
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -112,7 +113,6 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 import kotlin.time.Instant
 
 @Composable

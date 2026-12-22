@@ -131,7 +131,9 @@ private fun HorizontalScrollbarOverlay(
     ) {
         // A row too short to scroll has no scrollbar to keep clear of
         val scrolls = state.canScrollForward || state.canScrollBackward
-        content(if (scrolls) Modifier.padding(bottom = RowScrollbarRoom - ownMargin) else Modifier)
+        // A row may leave more room of its own than the scrollbar takes
+        val missingRoom = (RowScrollbarRoom - ownMargin).coerceAtLeast(0.dp)
+        content(if (scrolls) Modifier.padding(bottom = missingRoom) else Modifier)
         Box(modifier = Modifier.matchParentSize()) {
             scrollbar(
                 reveal.interactionSource,

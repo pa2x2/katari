@@ -1,8 +1,13 @@
 package app.katari.tools.uikitgallery.stories
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.CalendarDayCell
@@ -12,6 +17,9 @@ import app.katari.presentation.kit.content.FigureGrid
 import app.katari.presentation.kit.content.LeadFigure
 import app.katari.presentation.kit.content.LegendSwatch
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.chartBar
+import app.katari.presentation.kit.content.chartCell
+import app.katari.presentation.kit.content.chartLegendSample
 import app.katari.presentation.kit.layout.DashboardTiles
 import app.katari.presentation.kit.layout.TileGrid
 import app.katari.presentation.kit.surface.DashboardCard
@@ -95,6 +103,16 @@ internal val DashboardStories = listOf(
                 KatariTheme.chart.accents.forEachIndexed { index, color ->
                     LegendSwatch(color)
                     Text("Series ${index + 1}", role = TextRole.Caption)
+                }
+            }
+        }
+        Specimen("chartBar, chartCell, chartLegendSample") {
+            val accents = KatariTheme.chart.accents
+            Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                Box(Modifier.fillMaxWidth().height(KatariTheme.spacing.s).chartBar().background(accents[0]))
+                Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
+                    accents.forEach { Box(Modifier.size(KatariTheme.sizes.iconSmall).chartCell().background(it)) }
+                    Box(Modifier.size(KatariTheme.sizes.iconSmall).chartLegendSample())
                 }
             }
         }

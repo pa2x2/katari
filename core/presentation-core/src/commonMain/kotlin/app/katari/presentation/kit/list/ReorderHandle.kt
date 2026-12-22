@@ -61,7 +61,7 @@ class ReorderPosition(
  * The grip a row in a reorderable list is dragged by, such as a category in Categories or a download in the queue.
  * [modifier] carries the list's drag handling; in a window worked with a mouse the grip shows the move cursor, so it
  * reads as something to drag rather than a plain icon. It takes an icon's room in the row, and a touch reaches it over
- * the standard touch target around it.
+ * the standard touch target around it. Use it instead of a drag icon of your own.
  *
  * With [position] the grip also moves the row without dragging: it takes keyboard focus, where Alt with ↑ or ↓ moves
  * the row one place and Alt with Home or End to the top or bottom, and screen readers offer the same moves.

@@ -51,6 +51,7 @@ class PopoverAnchor internal constructor() {
         coordinates?.takeIf { it.isAttached }?.boundsInWindow()?.takeUnless { it.isEmpty }
 }
 
+/** The anchor of a [Popover], for the button that opens it to mark itself with [popoverAnchor]. */
 @Composable
 fun rememberPopoverAnchor(): PopoverAnchor = remember { PopoverAnchor() }
 

@@ -34,12 +34,15 @@ enum class CoverRowSlot { Book, Wide, Still }
 /**
  * A row led by an entry's cover, such as an update or a history item. [cover] draws the image filling the thumbnail
  * slot; in a [CoverRowSlot.Wide] slot, it draws a book cover at the slot's height and a wide one at its width. [lines]
- * are the title and details beside it, and [trailing] is an action at the end. [leading] sits before the cover, such
- * as a title's rank.
+ * are the title and details beside it, and [trailing] is an action at the end. [leading] sits before the cover, such as
+ * a title's rank.
  *
  * A [nested] row continues the row above it, such as a chapter of an expanded group: it sits tighter, though never
  * lower than a touch target, so each one stays easy to hit. Without a [cover] its lines start where the cover rows'
  * lines do; with one, such as the chapter's still, it leads the row as on any other.
+ *
+ * Entries to choose between by their cover, such as a migration's candidates or a title's possible duplicates, go
+ * through [coverChoiceItems] instead.
  */
 @Composable
 fun CoverRow(

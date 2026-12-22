@@ -37,6 +37,8 @@ import app.katari.presentation.kit.theme.TextRole
 /**
  * The header of a row group card that opens and closes, such as one member of a merged chapter list or one volume of a
  * chapter list. Tapping flips [expanded], and [onLongClick] acts on the whole group, such as selecting its rows.
+ * [opensPage] is for a group shown on a page of its own instead. Use it instead of a clickable row with an arrow of
+ * your own.
  */
 @Composable
 fun CollapsibleRowGroupHeader(

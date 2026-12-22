@@ -1,7 +1,6 @@
 package app.katari.presentation.kit.surface
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
@@ -16,7 +15,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -52,8 +51,7 @@ fun LeadArtwork(
     Box(
         modifier = placed
             .aspectRatio(LEAD_ARTWORK_RATIO)
-            .clickCursor()
-            .clickable(role = Role.Button, onClick = onClick),
+            .pressable(role = Role.Button, onClick = onClick),
     ) {
         image(Modifier.fillMaxSize())
         if (place is LeadArtworkPlace.UnderAppBar) {

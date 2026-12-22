@@ -8,7 +8,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.field.DatePickerDialog
-import app.katari.presentation.kit.field.SelectableDates
 import app.katari.presentation.kit.field.TimePickerDialog
 import app.katari.presentation.kit.field.rememberDatePickerState
 import app.katari.presentation.kit.field.rememberTimePickerState
@@ -46,11 +45,7 @@ internal fun SourcePauseUntilDialog(onConfirm: (Long) -> Unit, onDismissRequest:
     if (day == null) {
         val dateState = rememberDatePickerState(
             initialSelectedDateMillis = now.date.plus(1, DateTimeUnit.DAY).utcMillis(),
-            selectableDates = remember(now) {
-                object : SelectableDates {
-                    override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis >= now.date.utcMillis()
-                }
-            },
+            isSelectable = { it >= now.date.utcMillis() },
         )
         DatePickerDialog(
             title = stringResource(MR.strings.library_update_pause_until_title),

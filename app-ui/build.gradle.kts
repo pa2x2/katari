@@ -44,6 +44,7 @@ kotlin {
                 implementation(projects.core.data)
                 implementation(projects.core.domain)
                 implementation(projects.features.entryInteractions.api)
+                implementation(projects.features.entryUi)
                 implementation(projects.features.entryViewerChromeUi)
                 implementation(projects.features.entryViewerSettingsUi)
                 // Extension and source icons load through the extension host.

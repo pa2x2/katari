@@ -17,7 +17,6 @@ import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveContent
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItem
@@ -51,12 +50,12 @@ internal fun CatalogImmersiveContent(
 
     LaunchedEffect(error) {
         if (catalogList.itemCount == 0 || error == null) return@LaunchedEffect
-        val result = snackbarHostState.showSnackbar(
+        val picked = snackbarHostState.showSnackbar(
             message = error.error.message ?: unknownError,
             actionLabel = retryLabel,
             duration = SnackbarDuration.Indefinite,
         )
-        if (result == SnackbarResult.ActionPerformed) catalogList.retry()
+        if (picked) catalogList.retry()
     }
 
     if (catalogList.itemCount == 0 && catalogList.loadState.refresh is LoadState.Loading) {

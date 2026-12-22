@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
 
 /**
  * A slider over whole numbers; by default every value in [valueRange] is a step. [onMedia] draws it in the media
- * content colours without step ticks, for scrubbers laid over pages or video.
+ * content colours without step ticks, for scrubbers laid over pages or video. A setting on a slider is a `SliderRow`.
  */
 @Composable
 fun Slider(

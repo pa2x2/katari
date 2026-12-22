@@ -37,6 +37,7 @@ import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.material.IconButtonTokens
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.pointer.clickCursor
@@ -46,7 +47,6 @@ import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.DimmedContent
 import app.katari.presentation.kit.theme.color
-import tachiyomi.presentation.core.components.material.IconButtonTokens
 
 enum class DownloadIndicatorState {
     NOT_DOWNLOADED,

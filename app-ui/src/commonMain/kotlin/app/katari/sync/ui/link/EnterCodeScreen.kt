@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.field.TextField
+import app.katari.presentation.kit.field.showSoftKeyboard
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.RowGroupItem
@@ -46,7 +47,6 @@ import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.flow.drop
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * Typing a linked device's code, an invite or a reset code (D027, D051, D009): on desktop in place of scanning, and on

@@ -45,10 +45,11 @@ enum class ViewerPanelBackdrop {
 /**
  * A panel of a full-screen viewer's controls floating over its pages or video, such as a reader's title bar along the
  * top, or its slider and tools along the bottom. Every viewer's panels share this one placement, so a top and a bottom
- * panel line up on every window: across the window's width, clear of the system bars and of a cutout on either side
- * by a margin. An [AppBar] or [SearchToolbar] inside draws no fill of its own, the panel's being behind it. The panel
- * follows the theme, opaque or see-through by its [backdrop], and the media content colours inside it are its own, so
- * a player's timeline or volume reads on it as it does straight over video.
+ * panel line up on every window: across the window's width, clear of the system bars and of a cutout on either side by
+ * a margin. An [AppBar] or [SearchToolbar] inside draws no fill of its own, the panel's being behind it. The panel
+ * follows the theme and is opaque or see-through by its [backdrop]: opaque over pages, or see-through over video, where
+ * a soft rim of its own colour sets its text and controls off from the picture. The media content colours inside it are
+ * its own, so a player's timeline or volume reads on it as it does straight over video.
  *
  * [attached] floats on the panel's inner side at its width, such as a return pill above a reader's bottom panel or
  * Search all chapters under its search bar.

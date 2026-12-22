@@ -1,0 +1,12 @@
+package app.katari.presentation.kit.material
+
+import androidx.compose.ui.unit.dp
+
+/**
+ * Exposing some internal tokens.
+ *
+ * @see androidx.compose.material3.tokens.IconButtonTokens
+ */
+internal object IconButtonTokens {
+    val StateLayerSize = 40.0.dp
+}

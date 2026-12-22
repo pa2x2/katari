@@ -15,6 +15,7 @@ import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.pager.HorizontalPager
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.core.preference.PreferenceMutableState
@@ -24,7 +25,6 @@ import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun LibraryPager(

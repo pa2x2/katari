@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
@@ -15,7 +16,6 @@ import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.model.LibraryPinnedDisplayStyle
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 internal fun LibraryList(

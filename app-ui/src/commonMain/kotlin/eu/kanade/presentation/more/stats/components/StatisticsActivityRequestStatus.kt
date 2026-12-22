@@ -17,7 +17,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Card
@@ -26,6 +25,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.more.stats.ActivityState
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

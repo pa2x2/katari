@@ -15,10 +15,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import app.katari.presentation.core.entry.CommonEntryItemDefaults
-import app.katari.presentation.core.entry.EntryComfortableGridItem
-import app.katari.presentation.core.entry.EntryCompactGridItem
-import app.katari.presentation.core.entry.toGridCoverType
+import app.katari.entry.ui.cover.toGridCoverType
+import app.katari.entry.ui.grid.CommonEntryItemDefaults
+import app.katari.entry.ui.grid.EntryComfortableGridItem
+import app.katari.entry.ui.grid.EntryCompactGridItem
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.CoverBacking
 import app.katari.presentation.kit.content.coverFrame
@@ -31,7 +31,7 @@ import eu.kanade.presentation.library.components.EntryListItem
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.catalog.entry
 import tachiyomi.domain.entry.model.Entry
-import app.katari.presentation.core.entry.EntryCover as CoverType
+import app.katari.entry.ui.cover.EntryCover as CoverType
 
 /**
  * What the covers of a feed tell apart. A feed's items load one by one as they scroll into view, so its series are

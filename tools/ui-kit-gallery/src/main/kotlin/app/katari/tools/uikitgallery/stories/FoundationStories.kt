@@ -62,7 +62,7 @@ import app.katari.tools.uikitgallery.story.specimens
 import kotlin.random.Random
 
 internal val FoundationStories = listOf(
-    specimens("text-roles", "Text roles", "Text", "ProvideTextRole") {
+    specimens("text-roles", "Text roles", "Text") {
         TextRole.entries.forEach { role ->
             Specimen(role.name) { Text("Vinland Saga 12, хроники 物語", role = role) }
         }

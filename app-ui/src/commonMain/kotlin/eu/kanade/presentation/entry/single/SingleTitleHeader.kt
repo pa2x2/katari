@@ -18,11 +18,11 @@ import androidx.compose.ui.unit.Dp
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.resolve
+import app.katari.entry.ui.cover.EntryCover
+import app.katari.entry.ui.cover.toGridCoverType
+import app.katari.entry.ui.length.text
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CheckCircle
-import app.katari.presentation.core.entry.EntryCover
-import app.katari.presentation.core.entry.text
-import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.content.EntryMetrics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text

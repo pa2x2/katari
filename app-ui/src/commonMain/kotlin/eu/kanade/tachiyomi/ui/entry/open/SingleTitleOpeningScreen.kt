@@ -9,8 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.katari.presentation.core.entry.entryByline
-import app.katari.presentation.core.entry.toGridCoverType
+import app.katari.entry.ui.cover.toGridCoverType
+import app.katari.entry.ui.length.entryByline
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.LoadingScreen

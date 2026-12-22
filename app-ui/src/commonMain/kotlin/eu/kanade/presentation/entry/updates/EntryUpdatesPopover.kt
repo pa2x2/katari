@@ -10,9 +10,9 @@ import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import app.katari.entry.interactions.newchapters.EntryNewChapters
+import app.katari.entry.ui.library.visualName
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.PauseCircle
-import app.katari.presentation.core.library.visualName
 import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap

@@ -8,10 +8,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
 import app.katari.presentation.kit.content.Figure
 import app.katari.presentation.kit.content.LeadFigure
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.surface.DashboardCard
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.domain.ui.bestDateTimePattern
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.components.StatisticsRhythmBars
 import eu.kanade.presentation.more.stats.components.StatisticsTypeBars
 import eu.kanade.presentation.more.stats.components.StatisticsTypeSplit

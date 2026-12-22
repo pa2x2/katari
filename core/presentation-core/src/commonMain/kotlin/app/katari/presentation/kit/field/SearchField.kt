@@ -32,7 +32,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * A search field for filtering a list or picker, drawn like the search field of a SearchToolbar. [searchShortcut] makes
  * it the field the screen's search shortcut focuses, shown at its end while it is empty, and Esc clears what is typed:
- * for the field that heads a screen's list, such as Settings'.
+ * for the field that heads a screen's list, such as Settings'. In an app bar the field is a `SearchAppBar`'s or a
+ * `SearchToolbar`'s, and over the rows of a sheet's `RowList` its `stickySearchField`.
  */
 @Composable
 fun SearchField(

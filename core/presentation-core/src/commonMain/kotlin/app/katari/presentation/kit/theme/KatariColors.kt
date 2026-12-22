@@ -18,7 +18,7 @@ import kotlin.math.withSign
  * still reads as success in Nord or Strawberry without clashing with it.
  */
 @Immutable
-class KatariColors internal constructor(
+internal class KatariColors(
     private val scheme: ColorScheme,
     isDark: Boolean,
     isMonochrome: Boolean,

@@ -27,8 +27,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.field.SearchFieldFrame
+import app.katari.presentation.kit.field.clearFocusOnSoftKeyboardHide
 import app.katari.presentation.kit.field.rememberQueryTextFieldState
 import app.katari.presentation.kit.field.searchFieldTextStyle
+import app.katari.presentation.kit.field.showSoftKeyboard
 import app.katari.presentation.kit.layout.RowListMaxWidth
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -36,9 +38,6 @@ import app.katari.presentation.kit.shortcut.typingFocus
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
-import tachiyomi.presentation.core.util.runOnEnterKeyPressed
-import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * The search field in a [SearchToolbar] or [SearchAppBar]. Enter, or the keyboard's search key, runs [onSearch] with a
@@ -128,3 +127,21 @@ internal fun AppBarSearchField(
 // The field keeps this much of the bar; the actions beside it fold into ⋮ to leave it. The field's icon, padding and
 // clear button take most of it, so on the narrowest phones the query shows a few characters at a time.
 internal val SearchFieldMinWidth = 160.dp
+
+private fun Modifier.runOnEnterKeyPressed(action: () -> Unit): Modifier = this.onPreviewKeyEvent {
+    when (it.key) {
+        Key.Enter, Key.NumPadEnter -> {
+            // Physical keyboards generate two event types:
+            // - KeyDown when the key is pressed
+            // - KeyUp when the key is released
+            if (it.type == KeyEventType.KeyDown) {
+                action()
+                true
+            } else {
+                false
+            }
+        }
+
+        else -> false
+    }
+}

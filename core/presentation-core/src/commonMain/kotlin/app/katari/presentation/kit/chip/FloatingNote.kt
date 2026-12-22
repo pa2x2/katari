@@ -20,7 +20,8 @@ import app.katari.presentation.kit.theme.TextRole
 /**
  * A short note floating beside the screen's floating action about what it does right now, such as where the progress
  * Resume continues came from. It is read, not pressed; [icon] names what it is about, such as a device. It steps aside
- * while the scaffold shows a snackbar above the action, so one note at a time floats there.
+ * while the scaffold shows a snackbar above the action, so one note at a time floats there. A chip that jumps through a
+ * list is a [FloatingChip].
  */
 @Composable
 fun FloatingNote(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {

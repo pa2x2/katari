@@ -9,6 +9,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import app.katari.presentation.kit.field.PasswordField
+import app.katari.presentation.kit.field.showSoftKeyboard
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.RowGroupItem
@@ -25,7 +26,6 @@ import eu.kanade.presentation.util.Screen
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /**
  * Choosing a new password with an admin's reset code (D009): a code entered or scanned where a linked device's code is

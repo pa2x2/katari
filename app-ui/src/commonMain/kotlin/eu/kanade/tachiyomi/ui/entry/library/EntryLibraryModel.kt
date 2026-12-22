@@ -14,7 +14,6 @@ import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergeRemoveEntriesIntent
 import app.katari.entry.interactions.merge.EntryMergeSubject
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -280,12 +279,12 @@ class EntryLibraryModel(
     private fun offerDownloadDeletion(downloadEntries: List<Entry>) {
         scope.launch {
             if (downloadEntries.isEmpty()) return@launch
-            val result = snackbarHostState.showSnackbar(
+            val picked = snackbarHostState.showSnackbar(
                 message = context.stringResource(MR.strings.delete_downloads_for_manga),
                 actionLabel = context.stringResource(MR.strings.action_delete),
                 withDismissAction = true,
             )
-            if (result == SnackbarResult.ActionPerformed) {
+            if (picked) {
                 scope.launchNonCancellable {
                     downloadEntries.forEach { entry -> val _ = downloadMaintenance.removeEntryDownloads(entry) }
                 }

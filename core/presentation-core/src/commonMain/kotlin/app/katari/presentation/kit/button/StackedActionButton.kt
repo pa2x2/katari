@@ -13,13 +13,13 @@ import androidx.compose.ui.text.style.TextAlign
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TwinklingIcon
+import app.katari.presentation.kit.material.ButtonColors
+import app.katari.presentation.kit.material.TextButton
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.color
-import tachiyomi.presentation.core.components.material.ButtonColors
-import tachiyomi.presentation.core.components.material.TextButton
 
 /**
  * A text button with its icon above the label, for a row of equally weighted actions such as share and save.

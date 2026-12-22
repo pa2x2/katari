@@ -14,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.CallMerge
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
@@ -21,7 +22,6 @@ import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.LockOpen
 import app.katari.icons.materialsymbols.rounded.Undo
-import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone

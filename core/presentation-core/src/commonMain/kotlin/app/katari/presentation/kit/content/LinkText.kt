@@ -1,12 +1,11 @@
 package app.katari.presentation.kit.content
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -26,8 +25,7 @@ fun LinkText(
                 if (onClick != null) {
                     Modifier
                         .clip(KatariTheme.shapes.small)
-                        .clickCursor()
-                        .clickable(role = Role.Button, onClick = onClick)
+                        .pressable(role = Role.Button, onClick = onClick)
                 } else {
                     Modifier
                 },

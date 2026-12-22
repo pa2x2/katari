@@ -1,7 +1,6 @@
 package app.katari.presentation.kit.navigation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +44,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.HorizontalDivider
 import app.katari.presentation.kit.surface.OnSelectionFill
 import app.katari.presentation.kit.surface.VerticalDivider
@@ -289,8 +289,7 @@ fun SidebarScope.SidebarFootButton(
                 .fillMaxWidth()
                 .heightIn(min = KatariTheme.sizes.touchTarget)
                 .clip(KatariTheme.shapes.medium)
-                .clickCursor()
-                .clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
+                .pressable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
                 .padding(horizontal = KatariTheme.spacing.s, vertical = KatariTheme.spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,

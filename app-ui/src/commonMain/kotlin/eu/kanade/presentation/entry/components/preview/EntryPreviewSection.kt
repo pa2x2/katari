@@ -2,7 +2,6 @@ package eu.kanade.presentation.entry.components.preview
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -23,6 +22,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.components.expandCaretPainter
@@ -52,7 +52,7 @@ fun SharedEntryPreviewSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = KatariTheme.sizes.touchTarget)
-                .clickable { onExpandedChange(!state.isExpanded) },
+                .pressable(onClick = { onExpandedChange(!state.isExpanded) }),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {

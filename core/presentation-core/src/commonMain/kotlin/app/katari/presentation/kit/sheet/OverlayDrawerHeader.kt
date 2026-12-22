@@ -16,12 +16,12 @@ import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.field.isSoftKeyboardVisible
 import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.isSoftKeyboardVisible
 
 /**
  * The title row of an [OverlayDrawer], with an optional overflow [menu] before the close button. A page opened inside

@@ -21,7 +21,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.LocalContentDimmed
 import app.katari.presentation.kit.theme.LocalKatariColors
-import tachiyomi.presentation.core.components.material.Surface as ForkedSurface
+import app.katari.presentation.kit.material.Surface as ForkedSurface
 
 /** What a surface is filled with; each container sets the matching content colour for what it holds. */
 enum class SurfaceContainer {
@@ -70,14 +70,22 @@ enum class SurfaceContainer {
     None,
 }
 
-/**
- * A container with a fill, a [shape] from KatariTheme.shapes and an optional outline. Clickable when [onClick] is set.
- */
+/** A plain fill with no shape, such as a full-screen background. A container with a shape is a component of its own. */
 @Composable
 fun Surface(
     modifier: Modifier = Modifier,
     container: SurfaceContainer = SurfaceContainer.Surface,
-    shape: Shape = KatariTheme.shapes.none,
+    content: @Composable () -> Unit,
+) {
+    Surface(modifier, container, KatariTheme.shapes.none, content = content)
+}
+
+/** A container with a fill, a [shape] from KatariTheme.shapes and an optional outline, for the kit's components. */
+@Composable
+internal fun Surface(
+    modifier: Modifier = Modifier,
+    container: SurfaceContainer = SurfaceContainer.Surface,
+    shape: Shape,
     outlined: Boolean = false,
     shadow: Boolean = false,
     content: @Composable () -> Unit,
@@ -97,8 +105,9 @@ fun Surface(
     }
 }
 
+/** A [Surface] with a shape that can be pressed. */
 @Composable
-fun Surface(
+internal fun Surface(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     container: SurfaceContainer = SurfaceContainer.Surface,

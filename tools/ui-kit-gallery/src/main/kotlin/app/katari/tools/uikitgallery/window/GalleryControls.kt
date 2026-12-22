@@ -90,7 +90,7 @@ private fun StageControls(settings: StageSettings, onChange: (StageSettings) -> 
                     label = "Window",
                     options = StageSize.entries.map { "${it.title}, ${it.width} × ${it.height}" },
                     selectedIndex = settings.size.ordinal,
-                    onSelect = { onChange(settings.copy(size = StageSize.entries[it])) },
+                    onSelect = { onChange(settings.sized(StageSize.entries[it])) },
                 )
             }
             row {
@@ -103,6 +103,7 @@ private fun StageControls(settings: StageSettings, onChange: (StageSettings) -> 
                     )
                 }
             }
+            row { ToggleRow("Worked with a mouse", settings.mouse, { onChange(settings.copy(mouse = it)) }) }
             row { ToggleRow("Dark", settings.dark, { onChange(settings.copy(dark = it)) }) }
             row {
                 ToggleRow("Pure black", settings.amoled, {

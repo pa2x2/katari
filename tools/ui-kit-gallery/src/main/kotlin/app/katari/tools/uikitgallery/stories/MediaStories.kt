@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ArrowBack
@@ -29,8 +30,15 @@ import app.katari.icons.materialsymbols.rounded.Subtitles
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
 import app.katari.icons.materialsymbols.rounded.ZoomIn
 import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.content.MediaPlacementMarks
 import app.katari.presentation.kit.content.OutlinedMediaText
+import app.katari.presentation.kit.content.PageBackground
+import app.katari.presentation.kit.content.PageCanvas
 import app.katari.presentation.kit.content.PageFilterSwatch
+import app.katari.presentation.kit.content.PageTextCover
+import app.katari.presentation.kit.content.PageTextMarks
+import app.katari.presentation.kit.content.PlacementGuide
 import app.katari.presentation.kit.content.QrCode
 import app.katari.presentation.kit.content.ReadingPageSample
 import app.katari.presentation.kit.content.ScanFrame
@@ -40,8 +48,8 @@ import app.katari.presentation.kit.content.VideoFrameSample
 import app.katari.presentation.kit.control.DropTargetPanel
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaMarksLine
-import app.katari.presentation.kit.control.MediaPosition
 import app.katari.presentation.kit.control.MediaTimeline
+import app.katari.presentation.kit.control.MediaVolumeControl
 import app.katari.presentation.kit.gesture.InputGuide
 import app.katari.presentation.kit.gesture.InputGuideHint
 import app.katari.presentation.kit.gesture.TapZoneOverlay
@@ -67,11 +75,15 @@ import app.katari.presentation.kit.progress.MediaLevelIndicator
 import app.katari.presentation.kit.sheet.OverlayListDrawer
 import app.katari.presentation.kit.sheet.ViewerSettingsPages
 import app.katari.presentation.kit.sheet.ViewerSettingsPanel
+import app.katari.presentation.kit.surface.EdgeTab
+import app.katari.presentation.kit.surface.MediaBackdrop
 import app.katari.presentation.kit.surface.OverlayCountdownPill
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.surface.OverlayToolRow
+import app.katari.presentation.kit.surface.TabEdge
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.ReadingPalette
 import app.katari.presentation.kit.theme.TextRole
@@ -102,6 +114,13 @@ internal val MediaStories = listOf(
                 }
             }
         }
+        Specimen("MediaBackdrop, with a preview and without") {
+            Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                val half = Modifier.weight(1f).aspectRatio(16f / 9f)
+                Box(half) { MediaBackdrop(Modifier.fillMaxSize()) { SampleArt(1, it) } }
+                Box(half) { MediaBackdrop(Modifier.fillMaxSize()) }
+            }
+        }
         Specimen("OverlayCountdownPill, OutlinedMediaText, MediaLevelIndicator") {
             OverMedia {
                 Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
@@ -115,7 +134,7 @@ internal val MediaStories = listOf(
     specimens(
         "player-controls",
         "Player controls",
-        "MediaTimeline", "MediaPosition", "MediaMarksLine", "MediaVolumeControl", "MediaToolbar", "MediaToolbarButton",
+        "MediaTimeline", "MediaMarksLine", "MediaVolumeControl", "MediaToolbar", "MediaToolbarButton",
         "ViewerPanel", "VideoFrameSample",
     ) {
         ViewerPanelBackdrop.entries.forEach { backdrop ->
@@ -144,6 +163,14 @@ internal val MediaStories = listOf(
                 }
             }
         }
+        Specimen("MediaVolumeControl: louder than recorded, muted") {
+            OverMedia {
+                Column {
+                    MediaVolumeControl(130, 200, 100, muted = false, onLevelChange = {}, onToggleMute = {})
+                    MediaVolumeControl(60, 100, null, muted = true, onLevelChange = {}, onToggleMute = {})
+                }
+            }
+        }
         Specimen("MediaMarksLine") {
             MediaMarksLine(listOf(MediaMarkedSpan(0.05f, 0.12f)), setAside = listOf(MediaMarkedSpan(0.9f, 1f)))
         }
@@ -158,6 +185,39 @@ internal val MediaStories = listOf(
             Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
                 listOf(ReadingPalette.Paper, ReadingPalette.Dusk, ReadingPalette.Ink).forEach {
                     ReadingPageSample(it, "It was a bright cold day in April.", Modifier.weight(1f))
+                }
+            }
+        }
+        Specimen("PageCanvas: automatic, inverted on black, grey pages") {
+            Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                PageCanvas(PageBackground.Automatic, false, false, Modifier.weight(1f)) { SamplePage() }
+                PageCanvas(PageBackground.Black, false, true, Modifier.weight(1f)) { SamplePage() }
+                PageCanvas(PageBackground.White, true, false, Modifier.weight(1f)) { SamplePage() }
+            }
+        }
+        Specimen("PageTextMarks: found, picked, translated") {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+                SampleArt(4)
+                PageTextMarks(
+                    regions = listOf(Rect(40f, 40f, 240f, 120f), Rect(40f, 160f, 240f, 240f)),
+                    highlighted = Rect(40f, 160f, 240f, 240f),
+                    covers = listOf(SampleTranslation),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+        Specimen("EdgeTab at the end, MediaPlacementMarks around a caption being moved") {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+                SampleArt(3)
+                MediaPlacementMarks(
+                    Rect(120f, 160f, 520f, 240f),
+                    true,
+                    listOf(SampleGuide),
+                    "Drag to move",
+                    Modifier.fillMaxSize(),
+                )
+                EdgeTab(TabEdge.End, {}, Modifier.align(Alignment.CenterEnd)) {
+                    Icon(MaterialSymbols.Rounded.Settings, "Tools")
                 }
             }
         }
@@ -271,14 +331,29 @@ private fun PillText() {
 }
 
 @Composable
+private fun PlaybackTime(time: String) {
+    Text(
+        time,
+        Modifier.padding(horizontal = KatariTheme.spacing.m),
+        role = TextRole.Label,
+        tone = ContentTone.OnMedia,
+    )
+}
+
+@Composable
+private fun SamplePage() {
+    Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(KatariTheme.spacing.l)) { SampleArt(2) }
+}
+
+@Composable
 private fun SamplePlayerControls() {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        MediaPosition("11:04", "88:88", {}, "Show time left")
+        PlaybackTime("11:04")
         MediaTimeline(
             0.45f, 0.6f, false, {}, {}, {}, Modifier.weight(1f),
             segmentBoundaries = listOf(0.2f, 0.7f), markedSpans = listOf(MediaMarkedSpan(0.05f, 0.12f)),
         )
-        MediaPosition("24:10", "88:88", {}, "Show time left")
+        PlaybackTime("24:10")
     }
     MediaToolbar(Modifier.fillMaxWidth()) {
         MediaToolbarButton(MaterialSymbols.Rounded.Speed, "1.25×", {}, "Speed")
@@ -289,3 +364,8 @@ private fun SamplePlayerControls() {
 }
 
 private const val FAINT_RED = 0x55FF0000
+
+private val SampleTranslation = PageTextCover(Rect(320f, 40f, 640f, 160f), "Where did everyone go?", 0xFFFFFFFF.toInt())
+
+private val SampleGuide =
+    PlacementGuide(vertical = true, at = 320f, from = 0f, to = 400f, label = "Middle", reached = true)

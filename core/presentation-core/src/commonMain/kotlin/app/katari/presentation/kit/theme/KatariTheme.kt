@@ -33,6 +33,7 @@ import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import tachiyomi.presentation.core.util.collectAsState
 
+/** The app's theme, in the colours and fonts the user chose. An app or a window puts it at its root; screens don't. */
 @Composable
 fun KatariTheme(content: @Composable () -> Unit) = KatariTheme(appTheme = null, amoled = null, content)
 
@@ -78,6 +79,7 @@ internal fun KatariTheme(dark: Boolean, content: @Composable () -> Unit) {
     )
 }
 
+/** The app's default theme for a `@Preview`, which has no user's choices to read. */
 @Composable
 fun KatariPreviewTheme(
     isAmoled: Boolean = false,
@@ -114,11 +116,11 @@ private fun BaseKatariTheme(
 }
 
 /**
- * Everything UI code may style with. Colours, text, spacing, sizes and shapes come from here; the build rejects
- * literals for them outside presentation-core.
+ * The kit's scales: spacing, sizes and text roles for screens, colours and shapes for the kit's own components. A size
+ * or colour typed into a screen fails the build.
  */
 object KatariTheme {
-    val colors: KatariColors
+    internal val colors: KatariColors
         @Composable
         @ReadOnlyComposable
         get() = LocalKatariColors.current
@@ -139,7 +141,7 @@ object KatariTheme {
 
     val sizes: KatariSizes get() = KatariSizes
 
-    val shapes: KatariShapes
+    internal val shapes: KatariShapes
         @Composable
         @ReadOnlyComposable
         get() = KatariShapes.current()

@@ -13,7 +13,6 @@ import androidx.compose.runtime.setValue
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupItem
@@ -57,7 +56,7 @@ class SyncQuestionsScreen : Screen() {
             scope.launch {
                 var undone = false
                 try {
-                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.dismissCurrent()
                     undone = snackbarHostState.showSnackbar(
                         message = context.stringResource(
                             MR.strings.sync_question_profile_deleted,
@@ -65,7 +64,7 @@ class SyncQuestionsScreen : Screen() {
                         ),
                         actionLabel = context.stringResource(MR.strings.action_undo),
                         duration = SnackbarDuration.Short,
-                    ) == SnackbarResult.ActionPerformed
+                    )
                 } finally {
                     if (undone) model.undoDeletion(question) else model.deleteProfile(question)
                 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
@@ -27,7 +28,6 @@ import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun CategoryScreen(

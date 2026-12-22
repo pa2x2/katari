@@ -21,15 +21,15 @@ import androidx.compose.ui.Modifier
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import app.katari.core.platform.currentPlatformContext
+import app.katari.entry.ui.cover.toGridCoverType
+import app.katari.entry.ui.grid.CommonEntryItemDefaults
+import app.katari.entry.ui.grid.EntryComfortableGridItem
+import app.katari.entry.ui.grid.EntryCompactGridItem
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.Settings
-import app.katari.presentation.core.entry.CommonEntryItemDefaults
-import app.katari.presentation.core.entry.EntryComfortableGridItem
-import app.katari.presentation.core.entry.EntryCompactGridItem
-import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
@@ -38,12 +38,12 @@ import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
@@ -61,7 +61,6 @@ import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 import tachiyomi.i18n.platform.stringResource as coreStringResource
 
 @Composable
@@ -93,16 +92,17 @@ fun CatalogContent(
     LaunchedEffect(errorState) {
         if (catalogList.itemCount > 0 && errorState is LoadState.Error) {
             val signIn = errors.signIn(errorState.error)
-            val result = snackbarHostState.showSnackbar(
+            val picked = snackbarHostState.showSnackbar(
                 message = getErrorMessage(errorState),
                 actionLabel = context.coreStringResource(
                     if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry,
                 ),
                 duration = SnackbarDuration.Indefinite,
             )
-            when (result) {
-                SnackbarResult.Dismissed -> snackbarHostState.currentSnackbarData?.dismiss()
-                SnackbarResult.ActionPerformed -> signIn?.invoke() ?: catalogList.retry()
+            if (picked) {
+                signIn?.invoke() ?: catalogList.retry()
+            } else {
+                snackbarHostState.dismissCurrent()
             }
         }
     }

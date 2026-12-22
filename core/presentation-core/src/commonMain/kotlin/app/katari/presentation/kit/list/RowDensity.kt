@@ -32,6 +32,10 @@ val currentRowInset: Dp
     @ReadOnlyComposable
     get() = LocalRowInset.current
 
+/**
+ * Sets how tight the rows in [content] sit and which controls they pick, such as compact rows with checkboxes. The
+ * kit's sheets and popovers set it for what they hold; rows never pick a density themselves.
+ */
 @Composable
 fun ProvideRowDensity(density: RowDensity, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalRowDensity provides density, content = content)

@@ -34,11 +34,11 @@ class ScreenSnackbarsTest {
 
             // Drawing the message now would cover "Check skipped" for the message's whole life
             snackbars.shown shouldBe own
-            own.currentSnackbarData!!.performAction()
-            result.await() shouldBe SnackbarResult.ActionPerformed
+            own.material.currentSnackbarData!!.performAction()
+            result.await() shouldBe true
             runCurrent()
             snackbars.shown shouldBe messagesHost
-            messagesHost.currentSnackbarData?.visuals?.message shouldBe "New items found"
+            messagesHost.material.currentSnackbarData?.visuals?.message shouldBe "New items found"
         }
 
     @Test
@@ -53,11 +53,11 @@ class ScreenSnackbarsTest {
         snackbars.shown shouldBe messagesHost
         result.isCompleted shouldBe false
 
-        messagesHost.currentSnackbarData!!.dismiss()
+        messagesHost.material.currentSnackbarData!!.dismiss()
         runCurrent()
         snackbars.shown shouldBe own
-        own.currentSnackbarData!!.performAction()
-        result.await() shouldBe SnackbarResult.ActionPerformed
+        own.material.currentSnackbarData!!.performAction()
+        result.await() shouldBe true
     }
 
     private object NoOutsideScreen : ScreenMessagePlatform {

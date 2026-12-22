@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -61,6 +62,8 @@ import app.katari.presentation.kit.list.SortRow
 import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.list.TriStateRow
 import app.katari.presentation.kit.menu.CheckMenuItem
+import app.katari.presentation.kit.menu.ContextMenu
+import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -69,6 +72,7 @@ import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.menu.RadioMenuItem
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
+import app.katari.presentation.kit.sheet.ChapterSheet
 import app.katari.presentation.kit.sheet.DetailsLink
 import app.katari.presentation.kit.sheet.DetailsSection
 import app.katari.presentation.kit.sheet.DetailsSheet
@@ -138,7 +142,20 @@ internal val OverlayStories = listOf(
             }
         }
     },
-    window("details-sheet", "Sheets about one thing", "DetailsSheet", "DetailsSection", "ChapterSheet") {
+    window("chapter-sheet", "ChapterSheet", "ChapterSheet") {
+        BehindOverlay()
+        ChapterSheet(
+            "Episode 4 – The Land Where Souls Rest",
+            {},
+            DialogAction("Play", {}),
+            date = "Yesterday",
+            duration = "24 min",
+            scanlator = "Dawn Subs",
+            summary = "Frieren and Fern reach the end of the northern road and stay for the winter.",
+            preview = { SampleArt(3, it) },
+        )
+    },
+    window("details-sheet", "Sheets about one thing", "DetailsSheet", "DetailsSection") {
         BehindOverlay()
         DetailsSheet(
             "DeepL",
@@ -392,10 +409,23 @@ internal val OverlayStories = listOf(
         BehindOverlay()
         TimePickerDialog("Remind at", rememberTimePickerState(21, 30, is24Hour = false), DialogAction("Set", {}), {})
     },
+    window("context-menu", "Right-click menus", "ContextMenu", "ContextMenuBox") {
+        Scaffold(topBar = { AppBar("Library") }) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                ContextMenuBox({ close -> DropdownMenuItem("Remove", close) }) {
+                    SettingsRow("Right-click me", subtitle = "Opens at the pointer", onClick = {})
+                }
+                ContextMenu(Offset(160f, 240f), {}) {
+                    DropdownMenuItem("Open in browser", {}, icon = MaterialSymbols.Rounded.Share)
+                    DropdownMenuItem("Remove", {})
+                }
+            }
+        }
+    },
     window(
         "menu", "Menu",
         "DropdownMenu", "DropdownMenuItem", "CheckMenuItem", "RadioMenuItem", "NestedMenuItem", "DropdownMenuDivider",
-        "OverflowMenu", "ContextMenu", "ContextMenuBox",
+        "OverflowMenu",
     ) {
         Scaffold(topBar = { AppBar("Library", actions = { OverflowMenu {} }) }) { padding ->
             Box(Modifier.fillMaxSize().padding(padding).padding(KatariTheme.spacing.l)) {

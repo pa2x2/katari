@@ -15,8 +15,10 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.button.shouldExpandFAB
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
@@ -34,8 +36,6 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import tachiyomi.presentation.core.util.plus
-import tachiyomi.presentation.core.util.shouldExpandFAB
 import androidx.compose.runtime.collectAsState as collectFlowAsState
 
 /**

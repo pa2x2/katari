@@ -32,7 +32,6 @@ import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
@@ -91,16 +90,17 @@ fun CatalogFeedBrowseContent(
         if (state.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
 
         val signIn = errors.signIn(error)
-        val result = snackbarHostState.showSnackbar(
+        val picked = snackbarHostState.showSnackbar(
             message = errors.message(error),
             actionLabel = context.coreStringResource(
                 if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry,
             ),
             duration = SnackbarDuration.Indefinite,
         )
-        when (result) {
-            SnackbarResult.Dismissed -> snackbarHostState.currentSnackbarData?.dismiss()
-            SnackbarResult.ActionPerformed -> signIn?.invoke() ?: viewModel.refresh()
+        if (picked) {
+            signIn?.invoke() ?: viewModel.refresh()
+        } else {
+            snackbarHostState.dismissCurrent()
         }
     }
 

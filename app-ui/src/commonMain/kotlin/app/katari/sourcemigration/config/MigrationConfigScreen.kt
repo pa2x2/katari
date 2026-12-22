@@ -22,6 +22,7 @@ import app.katari.icons.materialsymbols.rounded.Deselect
 import app.katari.icons.materialsymbols.rounded.Keep
 import app.katari.icons.materialsymbols.rounded.SelectAll
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.button.shouldExpandFAB
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderPosition
@@ -46,7 +47,6 @@ import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSearchScreen
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.shouldExpandFAB
 
 class MigrationConfigScreen private constructor(
     private val subjects: Collection<EntryMigrationSubject>,

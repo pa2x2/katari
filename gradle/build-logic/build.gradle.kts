@@ -29,6 +29,8 @@ dependencies {
     compileOnly(libs.android.gradle)
     compileOnly(libs.android.gradle.asProvider().runtimeDependency("sdk-common"))
     compileOnly(libs.compose.multiplatform.gradle)
+    // checkUiKitBoundaries runs its parser in a worker that brings the compiler itself.
+    compileOnly(libs.kotlin.compiler.embeddable)
     compileOnly(libs.kotlin.compose.compiler.gradle)
     compileOnly(libs.kotlin.gradle)
     compileOnly(libs.japicmp)
@@ -45,6 +47,7 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.kotest.assertions)
     testImplementation(libs.japicmp)
+    testImplementation(libs.kotlin.compiler.embeddable)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 

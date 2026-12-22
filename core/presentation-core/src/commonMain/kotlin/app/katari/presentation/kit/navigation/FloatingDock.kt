@@ -61,7 +61,7 @@ enum class DockPlacement { Bottom, Side, Sidebar }
  * the room on its start side and keeps its FAB and snackbars clear of it, for as long as the dock shows. It shows while
  * [dockVisible] holds and the content shown, or the screen shown when a navigator swaps them in [DockedScreen]s, hides
  * no docks: content that fills the window, a [FullWindowContent], hides them by itself, and a selection hides a
- * floating one ([HideDocksForSelection]).
+ * floating one ([HideDocksForSelection]). The app has one; screens don't add docks of their own.
  */
 @Composable
 fun FloatingDockHost(

@@ -9,9 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import app.katari.presentation.kit.content.StoryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import kotlin.math.roundToLong
 
 /**

@@ -46,6 +46,8 @@ import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Remove
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.field.clearFocusOnSoftKeyboardHide
+import app.katari.presentation.kit.field.showSoftKeyboard
 import app.katari.presentation.kit.list.LocalRowDensity
 import app.katari.presentation.kit.list.verticalPadding
 import app.katari.presentation.kit.sheet.LocalTabbedSheetPagerScrollLock
@@ -57,8 +59,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.style
 import kotlinx.coroutines.flow.collectLatest
-import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
-import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /** What a [Stepper] adjusts, which its buttons show. */
 enum class StepperKind {
@@ -87,7 +87,7 @@ class StepperInput(
 /**
  * A value adjusted one meaningful step at a time, such as a text size. Tapping the value edits it as [input] types it;
  * while editing, the tabbed sheet it sits in stops paging so a swipe over the keyboard cannot switch tabs, and the row
- * it sits in, buttons included, stays in view above the keyboard.
+ * it sits in, buttons included, stays in view above the keyboard. A setting stepped this way is a `StepperRow`.
  */
 @Composable
 fun Stepper(

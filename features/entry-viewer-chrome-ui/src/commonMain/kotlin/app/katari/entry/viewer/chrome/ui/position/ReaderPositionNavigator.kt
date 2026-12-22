@@ -1,6 +1,5 @@
 package app.katari.entry.viewer.chrome.ui.position
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
@@ -37,6 +36,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Slider
 import app.katari.presentation.kit.control.VerticalSlider
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -181,7 +181,7 @@ private fun HorizontalReaderPageNavigator(
                                         minWidth = KatariTheme.sizes.touchTarget,
                                         minHeight = KatariTheme.sizes.touchTarget,
                                     )
-                                    .clickable(onClick = onPositionClick)
+                                    .pressable(onClick = onPositionClick)
                             } else {
                                 Modifier
                             },

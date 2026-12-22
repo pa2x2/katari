@@ -1,6 +1,5 @@
 package eu.kanade.presentation.history
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +32,7 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.SearchAppBar
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariPreviewTheme
@@ -162,7 +162,7 @@ private fun HistoryScreenContent(
                             text = relativeDateText(item.date),
                             modifier = Modifier
                                 .animateItem()
-                                .clickable(enabled = duration != null) { onClickDay(item.date) },
+                                .pressable(onClick = { onClickDay(item.date) }.takeIf { duration != null }),
                             trailing = duration?.let {
                                 { Text(formatDuration(it), role = TextRole.Body, tone = ContentTone.Secondary) }
                             },

@@ -6,8 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
-import app.katari.presentation.core.entry.EntryCover
-import app.katari.presentation.core.entry.coverTrailingAction
+import app.katari.entry.ui.cover.EntryCover
+import app.katari.entry.ui.grid.coverTrailingAction
 import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text

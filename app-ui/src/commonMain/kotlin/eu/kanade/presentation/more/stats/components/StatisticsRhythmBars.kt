@@ -17,10 +17,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.drawingStyle
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 
 /**
  * Evenly spaced vertical bars with optional labels centered under individual bars. The [highlightIndex] bar

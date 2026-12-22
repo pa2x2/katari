@@ -10,8 +10,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitle.Leaving
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitle.LibraryQuestion
-import app.katari.presentation.core.library.ChangeCategoryDialog
-import app.katari.presentation.core.library.RemoveFromLibraryDialog
+import app.katari.entry.ui.library.ChangeCategoryDialog
+import app.katari.entry.ui.library.RemoveFromLibraryDialog
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction

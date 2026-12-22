@@ -21,11 +21,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import app.katari.entry.interactions.child.EntryRelatedEntryGroup
-import app.katari.presentation.core.entry.CommonEntryItemDefaults
-import app.katari.presentation.core.entry.EntryComfortableGridItem
-import app.katari.presentation.core.entry.EntryCompactGridItem
-import app.katari.presentation.core.entry.entryByline
-import app.katari.presentation.core.entry.toGridCoverType
+import app.katari.entry.ui.cover.toGridCoverType
+import app.katari.entry.ui.grid.CommonEntryItemDefaults
+import app.katari.entry.ui.grid.EntryComfortableGridItem
+import app.katari.entry.ui.grid.EntryCompactGridItem
+import app.katari.entry.ui.length.entryByline
 import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text

@@ -91,23 +91,21 @@ import kotlin.math.roundToInt
 /**
  * The app's sheet. In a compact window it slides up from the bottom and is dismissed by dragging it down, its content
  * capped in width; in a medium window it is a full-height panel at the side of the window it was opened from (see
- * [sheetEdge]), beside the dock on the dock's side, dismissed by dragging it back. From an expanded window on it opens as
- * a panel in the middle of the room beside the dock, as tall as its content, and [frame] says how wide that panel may
- * grow for what the sheet holds, as a screen's frame does: `Rows` (the default) keeps one column of rows, while `Wide`,
- * `Covers` and `ListDetail` give it up to the panel's widest, where row groups and the lists of [RowList] wrap their
- * rows into as many columns as fit, a [SheetSplitList] sets its two parts side by side, and cards, covers and panes
- * take the width. While a vertical fold is half-open it stays within one half (see [rememberFoldHalf]).
- * Its content is laid out at compact row density.
- * A side sheet's or panel's title row ([SheetHeader], a [TabbedSheet]'s tabs) ends with a close button.
+ * [sheetEdge]), beside the dock on the dock's side, dismissed by dragging it back. From an expanded window on it opens
+ * as a panel in the middle of the room beside the dock, as tall as its content, and [frame] says how wide that panel
+ * may grow for what the sheet holds, as a screen's frame does: `Rows` (the default) keeps one column of rows, while
+ * `Wide`, `Covers` and `ListDetail` give it up to the panel's widest, where row groups and the lists of [RowList] wrap
+ * their rows into as many columns as fit, a [SheetSplitList] sets its two parts side by side, and cards, covers and
+ * panes take the width. While a vertical fold is half-open it stays within one half (see [rememberFoldHalf]). Its
+ * content is laid out at compact row density and starts with a [SheetHeader], or is a [TabbedSheet] with its tabs
+ * there. A side sheet's or panel's title row ([SheetHeader], a [TabbedSheet]'s tabs) ends with a close button.
  * [enableImplicitDismiss] false keeps it open on drags, outside taps and back, and leaves out the close button, such as
- * while a form has edits. [onBlockedDismiss] then runs on an outside tap, back and the close button, which it keeps, such
- * as to ask whether to discard the edits.
- * [capHeight] stops a long list at most of the window's height so the content behind stays visible.
- * [backdrop] says whether the screen behind is dimmed.
- * The sheet is its own window, so messages about changes made in it show over it: the snackbars the caller makes in
- * [snackbarHostState] and the sheet's ScreenMessages, one at a time as on a Scaffold. A ScreenMessages message still up
- * when the sheet closes moves to the screen behind, such as "Feed removed" with its Undo, so its action must not need
- * the sheet.
+ * while a form has edits. [onBlockedDismiss] then runs on an outside tap, back and the close button, which it keeps,
+ * such as to ask whether to discard the edits. [capHeight] stops a long list at most of the window's height so the
+ * content behind stays visible. [backdrop] says whether the screen behind is dimmed. The sheet is its own window, so
+ * messages about changes made in it show over it: the snackbars the caller makes in [snackbarHostState] and the sheet's
+ * ScreenMessages, one at a time as on a Scaffold. A ScreenMessages message still up when the sheet closes moves to the
+ * screen behind, such as "Feed removed" with its Undo, so its action must not need the sheet.
  */
 @Composable
 fun Sheet(

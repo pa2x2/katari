@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.book.document.reader
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -25,6 +24,7 @@ import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumen
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentTextBackdrop
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceLoader
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
@@ -48,9 +48,9 @@ internal fun BookDocumentDisclosureRenderer(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                selection?.handleReaderTap { expanded = !expanded } ?: run { expanded = !expanded }
-            }
+            .pressable(
+                onClick = { selection?.handleReaderTap { expanded = !expanded } ?: run { expanded = !expanded } },
+            )
             .padding(vertical = KatariTheme.spacing.s),
     ) {
         DisableSelection {
