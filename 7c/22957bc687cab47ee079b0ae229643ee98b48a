@@ -1,0 +1,33 @@
+website/src/home/FeatureSection.astro
+  s_741bc477047861::t_daa0148a4f6c34 2-6,8,12,15-20,22-23,26,28,30-34,37-40,43-45,48-49,52-53,55,58-59
+website/src/home/Features.astro
+  s_741bc477047861::t_8750bc0eb61378 3,5-6,9-23,26-29,32,34-36,38-41,44-49,52-55
+website/src/home/ShotRow.astro
+  s_741bc477047861::t_1bffc16230e7c1 3-5,7-8,11-12,15-16,19-24,26-59,61,64-65,68-78,80-81,85-87,90-91,94-97,100-101,104-108,112-113,116-117,120-123,126-130,133-139,142-144
+website/src/home/ShotView.astro
+  s_741bc477047861::t_28ff23cbc3c696 22
+website/src/home/chapters.ts
+  s_741bc477047861::t_2a9371254f3b41 30,33,40,78,91,110-112,134-136,172,195-197,213-214
+website/src/media/Shot.astro
+  s_741bc477047861::t_b77e32541fdbaa 71-82,150-151,155-164
+website/src/media/Viewer.astro
+  s_741bc477047861::t_0c3d73aad4b3ad 46,55-58
+website/src/pages/index.astro
+  s_741bc477047861::t_423f391c795f1c 4,27-30,33,35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7c22957bc687cab47ee079b0ae229643ee98b48a",
+  "prompts": {},
+  "sessions": {
+    "s_741bc477047861": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ed513f59-1a8f-4d53-9c7a-41a6d4d2fe4d",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
