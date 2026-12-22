@@ -264,8 +264,8 @@ class EntryChapterDownloads(
     }
 
     /** The chapters [action] picks for another device to download, whether or not this device has them. */
-    suspend fun chaptersElsewhere(action: DownloadAction): List<EntryChapter> =
-        bulkCandidates(action) { true }.map(EntryChapterList.Item::chapter)
+    suspend fun chaptersElsewhere(action: DownloadAction): List<EntryChapterList.Item> =
+        bulkCandidates(action) { true }
 
     private suspend fun bulkCandidates(
         action: DownloadAction,

@@ -60,6 +60,7 @@ import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
 import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverViewer
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryDialogs
@@ -449,7 +450,9 @@ class EntryScreen(
                 entryIds = successState.memberIds.toSet() + successState.entry.id,
                 sourceId = successState.entry.source.takeIf { successState.memberIds.size <= 1 },
                 title = successState.entry.displayTitle,
-                chapters = { action -> viewModel.downloads.chaptersElsewhere(action).map { it.toRequest() } },
+                chapters = { action ->
+                    viewModel.downloads.chaptersElsewhere(action).map(EntryChapterList.Item::toRequest)
+                },
             ).takeIf { bulkDownloadsAvailable },
             onEditCategoryClicked = viewModel.library::showChangeCategoryDialog.takeIf { libraryChoicesHere },
             onUpdatesClicked = { showUpdatesSheet = true }.takeIf { successState.entry.favorite },
