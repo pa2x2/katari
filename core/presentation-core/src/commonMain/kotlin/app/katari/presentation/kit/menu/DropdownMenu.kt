@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.runtime.Composable
@@ -47,8 +47,9 @@ import androidx.compose.material3.DropdownMenu as MaterialDropdownMenu
 import androidx.compose.material3.DropdownMenuItem as MaterialDropdownMenuItem
 
 /**
- * Every app menu has the same fixed width, so menus opened from neighbouring buttons line up. [wide] gives room to
- * menus whose items carry their own actions, such as saved presets that can each be edited and deleted. Picking an
+ * Every app menu has the same width, so menus opened from neighbouring buttons line up, until an item needs more, as
+ * large text or a shortcut's keys do. [wide] gives that room at once to menus whose items carry their own actions,
+ * such as saved presets that can each be edited and deleted. Picking an
  * item closes the menu, so callers only act on the pick; check and radio items keep it open to set several.
  */
 @Composable
@@ -61,13 +62,12 @@ fun DropdownMenu(
     wide: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val width = if (wide) WideMenuWidth else MenuWidth
     MaterialDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         // The menu is a popup, a window of its own, so the app root's exposure of test tags doesn't reach its items.
         modifier = modifier
-            .sizeIn(minWidth = width, maxWidth = width)
+            .widthIn(if (wide) WideMenuWidth else MenuWidth, WideMenuWidth)
             .exposeTestTags()
             .testTag(DROPDOWN_MENU_TEST_TAG),
         offset = offset,

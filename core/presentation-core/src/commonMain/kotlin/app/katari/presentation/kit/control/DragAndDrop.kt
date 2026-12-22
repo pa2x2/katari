@@ -125,7 +125,7 @@ fun DragPreview(
                     y = (pointerPosition.y - size.height / 2f).toInt(),
                 )
             },
-        container = if (valid) SurfaceContainer.PrimaryContainer else SurfaceContainer.ErrorContainer,
+        container = if (valid) SurfaceContainer.Selected else SurfaceContainer.ErrorContainer,
         shape = KatariTheme.shapes.large,
         shadow = true,
     ) {
