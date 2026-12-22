@@ -24,6 +24,7 @@ private const val METADATA_NSFW = "tachiyomi.extension.nsfw"
 private const val METADATA_NAME = "tachiyomix.name"
 private const val METADATA_EXTENSION_LIB = "tachiyomix.extensionLib"
 private const val METADATA_CONTENT_WARNING = "tachiyomix.contentWarning"
+private const val METADATA_MIGRATOR_CLASS = "tachiyomix.migratorClass"
 
 internal fun describeTachiyomiPackage(
     packageName: String,
@@ -47,20 +48,27 @@ internal fun describeTachiyomiPackage(
         },
         libVersionName = libVersionName,
         libVersion = LibVersion.parse(libVersionName)?.toDouble(),
-        sourceClassNames = sourceClassNames(packageName, metaData.getString(METADATA_SOURCE_CLASS)),
+        sourceClassNames = classNames(packageName, metaData.getString(METADATA_SOURCE_CLASS)),
         factory = metaData.getString(METADATA_SOURCE_FACTORY),
+        migratorClassName = classNames(packageName, metaData.getString(METADATA_MIGRATOR_CLASS)).firstOrNull(),
         refusal = Extension.NotLoaded.Reason.UnsupportedLibVersion(libVersionName, kind.providerKind)
             .takeUnless { kind.runsLib(libVersionName) },
     )
 }
 
+/** What a `tachiyomi.extension` package's classes provide, all loaded through [classLoader]. */
+internal fun createTachiyomiContents(description: ExtensionDescription, classLoader: ClassLoader) = ExtensionContents(
+    sources = createTachiyomiSources(description.sourceClassNames, classLoader),
+    migrators = description.migratorClassName?.let { PackageMigrators(it, classLoader) },
+)
+
 /**
  * Instantiates a `tachiyomi.extension` package's source classes: legacy sources wrapped as Entry SDK ones, Entry SDK
  * sources behind [containExtensionCode], so that each source's calls are contained either way.
  */
-internal fun createTachiyomiSources(classNames: List<String>, classLoader: ClassLoader): List<UnifiedSource> {
+private fun createTachiyomiSources(classNames: List<String>, classLoader: ClassLoader): List<UnifiedSource> {
     return classNames.flatMap { sourceClass ->
-        when (val obj = Class.forName(sourceClass, false, classLoader).getDeclaredConstructor().newInstance()) {
+        when (val obj = newInstance(sourceClass, classLoader)) {
             is UnifiedSource -> listOf(containExtensionCode(obj))
             is EntrySourceFactory -> obj.createSources().map(::containExtensionCode)
             is Source -> listOf(obj.asUnifiedSource())
@@ -69,3 +77,7 @@ internal fun createTachiyomiSources(classNames: List<String>, classLoader: Class
         }
     }
 }
+
+/** An instance of the package's class [className], which needs a constructor without parameters. */
+internal fun newInstance(className: String, classLoader: ClassLoader): Any =
+    Class.forName(className, false, classLoader).getDeclaredConstructor().newInstance()

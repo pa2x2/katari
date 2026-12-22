@@ -49,7 +49,7 @@ internal class RenamedChapterDownloads(
                 scanlators = renamed.formerScanlators,
                 url = renamed.formerUrl,
             )
-            downloads.moveRenamedDownload(entry, former, chapter)
+            downloads.moveDownloads(entry, entry, listOf(EntryChapterMove(former, chapter)))
             true
         } catch (e: CancellationException) {
             throw e

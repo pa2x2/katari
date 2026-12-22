@@ -14,6 +14,8 @@ data class EntryMigrationPrepareIntent(
     val source: Entry,
     val target: Entry,
     val operationKey: EntryMigrationOperationKey? = null,
+    /** Whether the target is what the source's extension says it became ([EntryMigrationOption.SAME_SERIES]). */
+    val sameSeries: Boolean = false,
 )
 
 /** Stable caller-owned identity for a restartable Migration operation. */

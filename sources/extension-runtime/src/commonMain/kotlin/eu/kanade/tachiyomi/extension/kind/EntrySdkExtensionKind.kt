@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.extension.kind
 import eu.kanade.tachiyomi.extension.platform.ExtensionClassLoaders
 import eu.kanade.tachiyomi.extension.platform.ExtensionMetaData
 import eu.kanade.tachiyomi.extension.platform.ExtensionPackage
-import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import tachiyomi.domain.source.identity.SourceIdScheme
 import tachiyomi.domain.source.identity.SourceProviderKind
 
@@ -31,17 +30,17 @@ internal object EntrySdkExtensionKind : PackageExtensionKind {
     override fun describe(packageName: String, versionName: String, metaData: ExtensionMetaData, label: () -> String) =
         describeTachiyomiPackage(packageName, versionName, metaData, label, this)
 
-    override suspend fun createSources(
+    override suspend fun createContents(
         extensionPackage: ExtensionPackage,
         classLoaders: ExtensionClassLoaders,
         description: ExtensionDescription,
         keys: LoadPassSourceKeys,
-    ): List<UnifiedSource> {
+    ): ExtensionContents {
         val classLoader = classLoaders.classLoader(
             extensionPackage = extensionPackage,
             parentFirstPackagePrefixes = PARENT_FIRST_PACKAGES,
             prefersPlatformLoader = false,
         )
-        return createTachiyomiSources(description.sourceClassNames, classLoader)
+        return createTachiyomiContents(description, classLoader)
     }
 }

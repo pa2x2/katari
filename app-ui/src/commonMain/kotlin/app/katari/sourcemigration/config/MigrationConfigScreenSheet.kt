@@ -199,7 +199,8 @@ private fun PreferenceToggleRow(
 }
 
 /** What a migration can carry over, all chosen when the sheet opens. */
-private val CARRIED_OPTIONS = EntryMigrationOption.entries - EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS
+private val CARRIED_OPTIONS =
+    EntryMigrationOption.entries - EntryMigrationOption.REMOVE_SOURCE_DOWNLOADS - EntryMigrationOption.SAME_SERIES
 
 private val CarriedOptionsSaver: Saver<List<EntryMigrationOption>, Any> = listSaver(
     save = { options -> options.map { it.name } },

@@ -10,6 +10,7 @@ import app.katari.entry.interactions.download.host.EntryDownloadSourceAccessReso
 import app.katari.entry.interactions.download.host.SourceManagerEntryDownloadSourceAccessResolver
 import app.katari.entry.interactions.download.maintenance.merge.EntryDownloadMergeParticipant
 import app.katari.entry.interactions.download.maintenance.migration.EntryDownloadMigrationParticipant
+import app.katari.entry.interactions.download.maintenance.migration.EntryDownloadMoveMigrationParticipant
 import app.katari.entry.interactions.durable.EntryDurableParticipant
 import app.katari.entry.interactions.merge.EntryMergeDownloadOwnershipProjection
 import app.katari.entry.interactions.merge.consequence.EntryMergeDurableEvent
@@ -175,6 +176,15 @@ object EntryDownloadBindings {
     internal fun migrationDurableParticipant(
         feature: () -> EntryDownloadMaintenanceFeature,
     ): EntryDurableParticipant<EntryMigrationDurableEvent> = EntryDownloadMigrationParticipant(feature)
+
+    @Provides
+    @IntoSet
+    internal fun migrationMoveDurableParticipant(
+        feature: () -> EntryDownloadMaintenanceFeature,
+        entryRepository: EntryRepository,
+        chapterRepository: EntryChapterRepository,
+    ): EntryDurableParticipant<EntryMigrationDurableEvent> =
+        EntryDownloadMoveMigrationParticipant(feature, entryRepository, chapterRepository)
 
     @Provides
     @IntoSet

@@ -6,6 +6,7 @@ import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.storage.AppPrivateDirectories
 import app.katari.entry.interactions.anime.download.AnimeDownloadCache
 import app.katari.entry.interactions.anime.download.AnimeDownloadManager
+import app.katari.entry.interactions.anime.download.AnimeDownloadMover
 import app.katari.entry.interactions.anime.download.AnimeDownloadProcessor
 import app.katari.entry.interactions.anime.download.AnimeDownloadProvider
 import app.katari.entry.interactions.anime.download.AnimeDownloadStore
@@ -134,6 +135,7 @@ object AnimeDownloadBindings {
     internal fun downloadProcessor(
         downloadManager: AnimeDownloadManager,
         downloadCache: AnimeDownloadCache,
+        downloadProvider: AnimeDownloadProvider,
         downloadPreferencesRepository: DownloadPreferencesRepository,
         playbackPreferencesRepository: PlaybackPreferencesRepository,
         sourceManager: SourceManager,
@@ -142,6 +144,7 @@ object AnimeDownloadBindings {
     ): AnimeDownloadProcessor = AnimeDownloadProcessor(
         animeDownloadManager = downloadManager,
         animeDownloadCache = downloadCache,
+        animeDownloadMover = AnimeDownloadMover(downloadProvider, downloadCache, sourceManager),
         downloadPreferencesRepository = downloadPreferencesRepository,
         playbackPreferencesRepository = playbackPreferencesRepository,
         sourceManager = sourceManager,

@@ -63,7 +63,7 @@ interface EntryDownloadInteraction {
     fun getDownloadedChapterIds(entry: Entry, chapters: List<EntryChapter>): Set<Long>
 
     /** Does nothing for a type without downloads. */
-    suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter)
+    suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>)
     fun getTotalDownloadCount(): Int
     fun isDownloaded(entry: Entry, chapter: EntryChapter, skipCache: Boolean = false): Boolean
     fun getStatus(

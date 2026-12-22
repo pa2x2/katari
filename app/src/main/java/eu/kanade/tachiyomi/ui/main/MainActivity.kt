@@ -381,7 +381,7 @@ class MainActivity : BaseActivity() {
                 ?.let(::SourceMigrationSessionId)
                 ?: return false
             val session = sourceMigrationSessionStore.get(sessionId) ?: return false
-            if (session.stage.isTerminal) return false
+            if (!session.opensReview) return false
             intent.putExtra(Constants.PROFILE_EXTRA, session.profileId)
         }
         when (routeIntentToProfile(intent)) {

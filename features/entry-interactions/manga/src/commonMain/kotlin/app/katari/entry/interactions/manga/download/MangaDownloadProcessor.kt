@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.download
 
 import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcessor
+import app.katari.entry.interactions.download.EntryChapterMove
 import app.katari.entry.interactions.download.EntryDownloadOwnerResolver
 import app.katari.entry.interactions.download.EntryDownloadProcessor
 import app.katari.entry.interactions.download.EntryDownloadQueueGroup
@@ -24,6 +25,7 @@ import tachiyomi.domain.source.service.SourceManager
 internal class MangaDownloadProcessor(
     private val downloadManager: DownloadManager,
     private val downloadCache: DownloadCache,
+    private val downloadMover: MangaDownloadMover,
     private val sourceManager: SourceManager,
     private val entryChapterRepository: EntryChapterRepository,
     entryRepository: EntryRepository,
@@ -160,9 +162,9 @@ internal class MangaDownloadProcessor(
         return downloadManager.getDownloadedChapterIds(chapters, entry)
     }
 
-    override suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter) {
-        entry.requireManga()
-        downloadManager.moveRenamedChapter(entry, former, chapter)
+    override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) {
+        from.requireManga()
+        downloadMover.move(from, to, moves)
     }
 
     override fun getTotalDownloadCount(): Int {

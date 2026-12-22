@@ -5,6 +5,7 @@ import app.katari.entry.interactions.merge.EntryMergeSubject
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 
 internal class DefaultEntryDownloadMaintenanceFeature(
     private val types: Set<EntryType>,
@@ -61,6 +62,16 @@ internal class DefaultEntryDownloadMaintenanceFeature(
         } else {
             EntryDownloadRemovalPreparation.Prepared(EntryDownloadRemovalPlan(owners))
         }
+    }
+
+    override suspend fun moveDownloads(
+        from: Entry,
+        to: Entry,
+        chapters: List<Pair<EntryChapter, EntryChapter>>,
+    ): EntryDownloadMaintenanceResult {
+        if (from.type !in types) return inapplicable(from.type)
+        interaction.moveDownloads(from, to, chapters.map { (former, current) -> EntryChapterMove(former, current) })
+        return EntryDownloadMaintenanceResult.Performed
     }
 
     override suspend fun applyRemoval(plan: EntryDownloadRemovalPlan): EntryDownloadMaintenanceResult {

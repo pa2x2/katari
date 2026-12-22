@@ -7,6 +7,7 @@ import app.katari.entry.interactions.migration.EntryMigrationFollowUp
 import app.katari.entry.interactions.migration.EntryMigrationMode
 import app.katari.entry.interactions.migration.EntryMigrationOperationIntent
 import app.katari.entry.interactions.migration.EntryMigrationOperationReconciliationResult
+import app.katari.entry.interactions.migration.EntryMigrationOption
 import app.katari.entry.interactions.migration.EntryMigrationPreparationResult
 import app.katari.entry.interactions.migration.EntryMigrationPrepareIntent
 import app.katari.entry.interactions.migration.EntryMigrationSubject
@@ -31,7 +32,8 @@ class SourceMigrationExecutionRunner(
 ) {
     /**
      * Migrates the session's planned entries as the platform's background work, showing how far it got and how it
-     * ended. [beforeProgress] runs before each step's progress shows, such as to move the work into the foreground.
+     * ended. [beforeProgress] runs before each step's progress shows, such as to move the work into the foreground. An
+     * extension's retry shows no progress.
      */
     suspend fun run(sessionId: SourceMigrationSessionId, beforeProgress: suspend () -> Unit = {}): WorkOutcome = try {
         val result = execute(sessionId) { completed, total ->
@@ -40,7 +42,7 @@ class SourceMigrationExecutionRunner(
         }
         when (result) {
             is SourceMigrationExecutionRunResult.Completed -> {
-                notifier.showExecutionComplete(sessionId, result.migratedItems, result.attentionItems)
+                notifier.showExecutionComplete(result.session)
                 WorkOutcome.Done
             }
             SourceMigrationExecutionRunResult.Paused,
@@ -74,7 +76,8 @@ class SourceMigrationExecutionRunner(
         val items = session.items.filter { it.state in RUNNABLE_ITEM_STATES }
         var completed = session.items.count { it.included && it.state in TERMINAL_EXECUTION_STATES }
         val total = items.size + completed
-        onProgress(completed, total)
+        val showsProgress = !session.isExtensionRetry
+        if (showsProgress) onProgress(completed, total)
         for (item in items) {
             val current = store.getRunControl(sessionId) ?: return SourceMigrationExecutionRunResult.SessionMissing
             if (current.stage != SourceMigrationSessionStage.EXECUTING || current.cancellationRequested) {
@@ -83,7 +86,7 @@ class SourceMigrationExecutionRunner(
             }
             executeItem(session, item)
             completed++
-            onProgress(completed, total)
+            if (showsProgress) onProgress(completed, total)
         }
 
         val current = store.getRunControl(sessionId) ?: return SourceMigrationExecutionRunResult.SessionMissing
@@ -97,12 +100,7 @@ class SourceMigrationExecutionRunner(
             new = SourceMigrationSessionStage.COMPLETED,
         )
         val finished = store.get(sessionId) ?: return SourceMigrationExecutionRunResult.SessionMissing
-        val executedItems = finished.items.filter { it.included && it.state in TERMINAL_EXECUTION_STATES }
-        return SourceMigrationExecutionRunResult.Completed(
-            migratedItems = executedItems.count { it.state in APPLIED_STATES },
-            attentionItems = executedItems.count { it.state != SourceMigrationItemState.APPLIED },
-            totalItems = executedItems.size,
-        )
+        return SourceMigrationExecutionRunResult.Completed(finished)
     }
 
     private suspend fun startOrReload(sessionId: SourceMigrationSessionId): SourceMigrationSession? {
@@ -184,7 +182,12 @@ class SourceMigrationExecutionRunner(
             }
             when (
                 val preparation = migration.prepare(
-                    EntryMigrationPrepareIntent(source, target, item.operationKey),
+                    EntryMigrationPrepareIntent(
+                        source = source,
+                        target = target,
+                        operationKey = item.operationKey,
+                        sameSeries = EntryMigrationOption.SAME_SERIES in options,
+                    ),
                 )
             ) {
                 is EntryMigrationPreparationResult.Ready -> {
@@ -292,11 +295,9 @@ class SourceMigrationExecutionRunner(
             SourceMigrationItemState.EXECUTION_QUEUED,
             SourceMigrationItemState.EXECUTING,
         )
-        val APPLIED_STATES = setOf(
+        val TERMINAL_EXECUTION_STATES = setOf(
             SourceMigrationItemState.APPLIED,
             SourceMigrationItemState.APPLIED_INCOMPLETE,
-        )
-        val TERMINAL_EXECUTION_STATES = APPLIED_STATES + setOf(
             SourceMigrationItemState.EXECUTION_FAILED,
             SourceMigrationItemState.CONFLICT,
             SourceMigrationItemState.CANCELLED,

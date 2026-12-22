@@ -51,6 +51,7 @@ class SourceMigrationReviewScreen(
         }
         val state by viewModel.state.collectAsState()
         val session = state.session
+        val extensionName = session?.extensionName
         val discoveryActive = session?.stage in DISCOVERY_STAGES
         val preparationActive = session?.stage in PREPARATION_STAGES
         val lazyListState = rememberLazyListState()
@@ -89,7 +90,7 @@ class SourceMigrationReviewScreen(
         LaunchedEffect(session?.stage) {
             when (session?.stage) {
                 SourceMigrationSessionStage.DRAFT -> viewModel.startDiscovery()
-                SourceMigrationSessionStage.COMPLETED -> navigator.pop()
+                SourceMigrationSessionStage.COMPLETED -> if (!session.opensReview) navigator.pop()
                 else -> Unit
             }
         }
@@ -97,14 +98,12 @@ class SourceMigrationReviewScreen(
         Scaffold(
             topBar = {
                 AppBar(
-                    title = stringResource(
-                        if (discoveryActive) {
-                            MR.strings.sourceMigration_findingReplacements
-                        } else {
-                            MR.strings.sourceMigrationReview_title
-                        },
-                    ),
-                    subtitle = session?.let {
+                    title = when {
+                        extensionName != null -> stringResource(MR.strings.series_moved_title, extensionName)
+                        discoveryActive -> stringResource(MR.strings.sourceMigration_findingReplacements)
+                        else -> stringResource(MR.strings.sourceMigrationReview_title)
+                    },
+                    subtitle = session?.takeIf { extensionName == null }?.let {
                         stringResource(
                             MR.strings.sourceMigrationReview_subtitle,
                             state.originSourceName,

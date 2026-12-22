@@ -3358,6 +3358,17 @@
     <string name="sourceMigrationReview.discardAction">Discard migration</string>
     <string name="sourceMigrationReview.discardTitle">Discard this migration?</string>
     <string name="sourceMigrationReview.discardMessage">Replacement search progress will be lost. Your library entries will not be changed.</string>
+    <!-- Title of the list of series an extension moved to where its sources have them now, with the extension's name -->
+    <string name="series_moved_title">Moved to %1$s</string>
+    <!-- Above that list, when some series became one with a series already in the library -->
+    <string name="series_moved_joined_note">A joined series became one with a series already in your library. A chapter read in either stays read.</string>
+    <!-- On a series that became one with a series already in the library, and a filter for those with their count -->
+    <string name="series_joined">Joined</string>
+    <string name="series_joined_count">Joined %1$d</string>
+    <!-- On a series that couldn't move to its new place, and a filter for those with their count -->
+    <string name="series_not_moved_status">Not moved</string>
+    <string name="series_not_moved_count">Not moved %1$d</string>
+    <string name="series_not_moved_retry">Katari tries again the next time it starts.</string>
     <string name="sourceMigration.activeHeader">Active migrations</string>
     <string name="sourceMigration.findingReplacements">Finding replacements</string>
     <string name="sourceMigration.discoveryPaused">Discovery paused</string>

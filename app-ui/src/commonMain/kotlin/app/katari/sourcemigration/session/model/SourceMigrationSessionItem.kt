@@ -54,7 +54,12 @@ data class SourceMigrationSessionItem(
     val errorCode: String?,
     val errorMessage: String?,
     val updatedAt: Long,
+    /** Whether the entry becomes one with a series already in the library. */
+    val joinsSeries: Boolean,
 ) {
+    val isMoved: Boolean
+        get() = state == SourceMigrationItemState.APPLIED || state == SourceMigrationItemState.APPLIED_INCOMPLETE
+
     val isIncludedAndReady: Boolean
         get() = included && state == SourceMigrationItemState.READY
 }

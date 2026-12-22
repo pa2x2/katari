@@ -476,7 +476,7 @@ private inline fun <T> readInitialized(block: () -> T): T? {
     }
 }
 
-private fun SEntry.toSManga(): SManga = SManga.create().also {
+internal fun SEntry.toSManga(): SManga = SManga.create().also {
     it.url = url
     it.title = title
     it.altTitles = alternativeTitles

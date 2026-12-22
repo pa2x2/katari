@@ -175,10 +175,14 @@ internal class AppEntryMigrationHost(
                         target = target,
                         sourceCategoryIds = loadCategoryIds(profileId, sourceEntryId),
                         sourceHasCustomCover = false,
+                        targetHasCustomCover = false,
                     )
                 }
                 if (inspection is EntryMigrationHostInspectionResult.Ready) {
-                    inspection.copy(sourceHasCustomCover = hasCustomCover(sourceEntryId))
+                    inspection.copy(
+                        sourceHasCustomCover = hasCustomCover(sourceEntryId),
+                        targetHasCustomCover = hasCustomCover(targetEntryId),
+                    )
                 } else {
                     inspection
                 }
@@ -205,6 +209,7 @@ internal class AppEntryMigrationHost(
                         sourceChildren = loadChildren(sourceEntryId),
                         targetChildren = loadChildren(targetEntryId),
                         sourceCategoryIds = loadCategoryIds(profileId, sourceEntryId),
+                        targetCategoryIds = loadCategoryIds(profileId, targetEntryId),
                     )
                 }
                 when (state) {
@@ -216,6 +221,7 @@ internal class AppEntryMigrationHost(
                         sourceChildren = state.sourceChildren,
                         targetChildren = state.targetChildren,
                         sourceCategoryIds = state.sourceCategoryIds,
+                        targetCategoryIds = state.targetCategoryIds,
                     )
                 }
             } catch (error: CancellationException) {
@@ -370,6 +376,7 @@ internal class AppEntryMigrationHost(
             val sourceChildren: List<EntryChapter>,
             val targetChildren: List<EntryChapter>,
             val sourceCategoryIds: List<Long>,
+            val targetCategoryIds: List<Long>,
         ) : ExecutionState
     }
 }

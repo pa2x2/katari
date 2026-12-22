@@ -12,6 +12,7 @@ import app.katari.entry.interactions.anime.stream.streamChoiceKey
 import app.katari.entry.interactions.anime.stream.streamDisplayLabel
 import app.katari.entry.interactions.anime.stream.subtitlePreferenceKey
 import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcessor
+import app.katari.entry.interactions.download.EntryChapterMove
 import app.katari.entry.interactions.download.EntryDownloadOption
 import app.katari.entry.interactions.download.EntryDownloadOptionGroup
 import app.katari.entry.interactions.download.EntryDownloadOptionSelection
@@ -48,6 +49,7 @@ import tachiyomi.i18n.platform.stringResource
 internal class AnimeDownloadProcessor(
     private val animeDownloadManager: AnimeDownloadManager,
     private val animeDownloadCache: AnimeDownloadCache,
+    private val animeDownloadMover: AnimeDownloadMover,
     private val downloadPreferencesRepository: DownloadPreferencesRepository,
     private val playbackPreferencesRepository: PlaybackPreferencesRepository,
     private val sourceManager: SourceManager,
@@ -263,9 +265,9 @@ internal class AnimeDownloadProcessor(
         return animeDownloadManager.getDownloadedEpisodeIds(chapters, entry)
     }
 
-    override suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter) {
-        entry.requireAnime()
-        animeDownloadManager.moveRenamedEpisode(entry, former, chapter)
+    override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) {
+        from.requireAnime()
+        animeDownloadMover.move(from, to, moves)
     }
 
     override fun getTotalDownloadCount(): Int {

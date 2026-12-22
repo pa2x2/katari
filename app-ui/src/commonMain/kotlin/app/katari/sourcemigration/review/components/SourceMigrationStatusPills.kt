@@ -3,6 +3,7 @@ package app.katari.sourcemigration.review.components
 import androidx.compose.runtime.Composable
 import app.katari.presentation.kit.surface.StatusPill
 import app.katari.presentation.kit.surface.StatusTone
+import app.katari.sourcemigration.review.SourceMigrationReviewMapping
 import app.katari.sourcemigration.session.model.SourceMigrationItemState
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -49,6 +50,21 @@ internal fun SourceMigrationItemStatusPill(state: SourceMigrationItemState) {
         -> StatusTone.Unavailable
     }
     StatusPill(text = label, tone = tone)
+}
+
+/** What became of a series an extension moves: on its way, moved, joined with one in the library, or left in place. */
+@Composable
+internal fun SourceMigrationExtensionMoveStatusPill(mapping: SourceMigrationReviewMapping) {
+    when (mapping.item.state) {
+        SourceMigrationItemState.CONFLICT,
+        SourceMigrationItemState.EXECUTION_FAILED,
+        SourceMigrationItemState.CANCELLED,
+        -> StatusPill(stringResource(MR.strings.series_not_moved_status), StatusTone.Unavailable)
+        SourceMigrationItemState.APPLIED -> if (mapping.hasJoined) {
+            StatusPill(stringResource(MR.strings.series_joined), StatusTone.Ready)
+        }
+        else -> SourceMigrationItemStatusPill(mapping.item.state)
+    }
 }
 
 /** Whether the search for one entry's replacement is running now or still waiting its turn. */

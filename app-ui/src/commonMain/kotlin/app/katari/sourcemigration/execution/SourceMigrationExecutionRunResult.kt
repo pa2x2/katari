@@ -1,11 +1,9 @@
 package app.katari.sourcemigration.execution
 
+import app.katari.sourcemigration.session.model.SourceMigrationSession
+
 sealed interface SourceMigrationExecutionRunResult {
-    data class Completed(
-        val migratedItems: Int,
-        val attentionItems: Int,
-        val totalItems: Int,
-    ) : SourceMigrationExecutionRunResult
+    data class Completed(val session: SourceMigrationSession) : SourceMigrationExecutionRunResult
 
     data object Paused : SourceMigrationExecutionRunResult
 

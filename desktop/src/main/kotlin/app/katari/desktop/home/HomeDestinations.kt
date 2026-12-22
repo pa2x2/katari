@@ -112,7 +112,7 @@ class HomeDestinations(
         is HomeDestination.Entry -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.Chapter -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.SourceMigrationReview -> migrationSessions.get(destination.sessionId)
-            ?.takeUnless { it.stage.isTerminal }
+            ?.takeIf { it.opensReview }
             ?.let { DestinationProfile.Of(it.profileId) }
         HomeDestination.Extensions,
         HomeDestination.Sources,

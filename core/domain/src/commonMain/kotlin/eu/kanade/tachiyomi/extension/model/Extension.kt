@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.extension.model
 import app.katari.domain.extension.model.ContentWarning
 import app.katari.domain.extension.model.ExtensionStore
 import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.source.entry.SourceMigrators
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import tachiyomi.domain.source.identity.SourceIdScheme
 import tachiyomi.domain.source.identity.SourceProviderKind
@@ -89,6 +90,8 @@ sealed interface Extension {
         /** Declared by the loader that loaded it, for the IDs its sources report. */
         val sourceIdScheme: SourceIdScheme,
         val providerKind: SourceProviderKind,
+        /** The steps that move library entries to where its sources have them now; null when it has none. */
+        val migrators: SourceMigrators? = null,
         /** Sources it also has that another extension provides, so they're registered from that one instead. */
         val sourceConflicts: List<SourceConflict> = emptyList(),
         override val hasUpdate: Boolean = false,

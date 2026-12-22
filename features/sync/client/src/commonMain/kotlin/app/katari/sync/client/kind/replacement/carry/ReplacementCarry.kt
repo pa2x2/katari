@@ -36,6 +36,12 @@ internal class ReplacementCarry(val writes: LocalWrites, payload: EntryReplaceme
     /** Whether the replacement carried what [option] stands for: a move carries everything. */
     fun carries(option: EntryMigrationOption): Boolean = isMove || option in options
 
+    /** Whether the old entry's extension said the new one is what it became ([EntryMigrationOption.SAME_SERIES]). */
+    val sameSeries: Boolean = EntryMigrationOption.SAME_SERIES in options
+
+    /** Whether the old entry joined one that was in the library already, which keeps its own look. */
+    val joins: Boolean = sameSeries && replacement.targetBefore?.favorite == true
+
     fun <T> after(field: Stamped<T>): Stamped<T>? = field.takeIf { it.at > at }
 
     /** [source] where it was edited after the replacement, else [target], or [source] as never edited without one. */

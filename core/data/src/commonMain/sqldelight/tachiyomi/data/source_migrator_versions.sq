@@ -1,0 +1,20 @@
+-- The highest version of an extension's source migrators each entry went through, on this device.
+CREATE TABLE source_migrator_versions(
+    entry_id INTEGER NOT NULL,
+    package_name TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    PRIMARY KEY(entry_id, package_name),
+    FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
+);
+
+versionsByPackage:
+SELECT source_migrator_versions.entry_id, source_migrator_versions.version
+FROM source_migrator_versions
+JOIN entries ON entries._id = source_migrator_versions.entry_id
+WHERE entries.profile_id = :profileId
+AND source_migrator_versions.package_name = :packageName;
+
+raise:
+INSERT INTO source_migrator_versions(entry_id, package_name, version)
+VALUES (:entryId, :packageName, :version)
+ON CONFLICT(entry_id, package_name) DO UPDATE SET version = max(version, excluded.version);

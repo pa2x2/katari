@@ -1,12 +1,19 @@
 package tachiyomi.domain.entry.migration
 
-/** What a migration carries over at the person's choice, captured before it runs. */
+/** What a migration carries over, captured before it runs: the person's choices, and [SAME_SERIES]. */
 enum class EntryMigrationOption {
     CHILD_STATE,
     CATEGORIES,
     NOTES,
     CUSTOM_COVER,
     REMOVE_SOURCE_DOWNLOADS,
+
+    /**
+     * Not the person's to choose: the extension says the target is what the entry became, rather than the same series
+     * at another source. The target then loses nothing it already has: a chapter read or bookmarked in either stays so,
+     * and a target already in the library keeps its own look and gains the entry's categories and notes.
+     */
+    SAME_SERIES,
 }
 
 /**

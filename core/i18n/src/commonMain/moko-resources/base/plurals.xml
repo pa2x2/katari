@@ -783,4 +783,23 @@
         <item quantity="one">%s download</item>
         <item quantity="other">%s downloads</item>
     </plurals>
+
+    <!-- A notification: how many series an extension moved to where its sources have them now, with its name -->
+    <plurals name="series_moved_to">
+        <item quantity="one">%1$d series moved to %2$s</item>
+        <item quantity="other">%1$d series moved to %2$s</item>
+    </plurals>
+    <plurals name="series_not_moved_to">
+        <item quantity="one">%1$d series couldn’t move to %2$s</item>
+        <item quantity="other">%1$d series couldn’t move to %2$s</item>
+    </plurals>
+    <!-- Under that notification, of the series that moved -->
+    <plurals name="series_joined_library">
+        <item quantity="one">%1$d joined a series in your library</item>
+        <item quantity="other">%1$d joined series in your library</item>
+    </plurals>
+    <plurals name="series_not_moved">
+        <item quantity="one">%1$d couldn’t move</item>
+        <item quantity="other">%1$d couldn’t move</item>
+    </plurals>
 </resources>

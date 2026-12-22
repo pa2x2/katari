@@ -162,8 +162,9 @@ internal class EntryDownloadInteractionDispatch(
         return processor.getDownloadedChapterIds(entry, chapters)
     }
 
-    override suspend fun moveRenamedDownload(entry: Entry, former: EntryChapter, chapter: EntryChapter) {
-        processors[entry.type]?.moveRenamedDownload(entry, former, chapter)
+    override suspend fun moveDownloads(from: Entry, to: Entry, moves: List<EntryChapterMove>) {
+        require(from.type == to.type) { "Downloads can't move between entry types" }
+        processors[from.type]?.moveDownloads(from, to, moves)
     }
 
     override fun getTotalDownloadCount(): Int {
