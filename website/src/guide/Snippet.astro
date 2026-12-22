@@ -89,7 +89,9 @@ const label = file ?? LANGUAGE_NAMES[lang];
     padding: 0.3rem 0.4rem 0.3rem 1.1rem;
     border-bottom: 1px solid var(--rule);
     color: var(--text-muted);
+    font-family: var(--ui);
     font-size: 0.8rem;
+    font-weight: 500;
   }
 
   .file {
@@ -98,17 +100,17 @@ const label = file ?? LANGUAGE_NAMES[lang];
 
   .copy {
     margin-left: auto;
-    padding: 0.2rem 0.6rem;
-    border: 1px solid var(--border);
-    border-radius: 0;
-    background: transparent;
-    color: var(--text-muted);
+    padding: 0.2rem 0.7rem;
+    border: 0;
+    background: var(--tint);
+    color: var(--accent);
     font: inherit;
+    font-weight: 700;
     cursor: pointer;
   }
 
   .copy:hover {
-    color: var(--text-strong);
+    background: color-mix(in srgb, var(--accent) 22%, var(--bg));
   }
 
   /* Complete in itself, so a snippet outside the guide's pages, such as on the download page, reads the same. */

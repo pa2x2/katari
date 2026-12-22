@@ -1,6 +1,7 @@
 ---
-import "@fontsource/murecho/latin-800.css";
 import "@fontsource/murecho/500.css";
+import "@fontsource/murecho/latin-700.css";
+import "@fontsource/murecho/800.css";
 import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
 import "./global.css";
@@ -61,7 +62,8 @@ const { title, description, section } = Astro.props;
     border: var(--frame) solid var(--line);
     background: var(--bg);
     color: var(--text-strong);
-    font-weight: 600;
+    font-family: var(--ui);
+    font-weight: 700;
   }
 
   .skip:not(:focus) {

@@ -263,21 +263,20 @@ const sections = Astro.locals.guideSections;
     display: block;
     height: 100%;
     padding: 0.8rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 0;
-    color: var(--text-muted);
+    background: var(--tint);
+    color: var(--text);
     font-size: 0.9rem;
     text-decoration: none;
   }
 
   .related a:hover {
-    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 22%, var(--bg));
   }
 
   .related strong {
     display: block;
     margin-bottom: 0.2rem;
-    color: var(--text-strong);
+    color: var(--accent);
     font-family: var(--display);
     font-weight: 800;
     font-size: 1.15rem;

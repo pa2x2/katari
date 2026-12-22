@@ -16,7 +16,7 @@ const target = release ? {} : leavesSite();
 
 <div class="download" data-download-buttons>
   <div class="buttons">
-    <a class="button" href={release?.standard.url ?? `${RELEASES}/latest`} {...target}>
+    <a class="button main" href={release?.standard.url ?? `${RELEASES}/latest`} {...target}>
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14" /></svg>
       Download Katari
     </a>

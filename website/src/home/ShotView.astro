@@ -7,9 +7,13 @@ import type { Shot } from "./chapters.ts";
 
 interface Props {
   shot: Shot;
+  /** The width of the shot's panel on a wide window, for picking the image size. */
+  panelWidth: string;
 }
 
-const { shot } = Astro.props;
+const { shot, panelWidth } = Astro.props;
+const upright = shot.kind !== "still" || isUpright(shot.device ?? "phone");
+const row = upright ? "(min-width: 24rem) 17rem, 72vw" : "(min-width: 44rem) 36rem, 84vw";
 ---
 
 {
@@ -19,7 +23,7 @@ const { shot } = Astro.props;
       alt={shot.alt}
       caption={shot.caption}
       device={shot.device}
-      sizes={isUpright(shot.device ?? "phone") ? "(min-width: 24rem) 17rem, 72vw" : "(min-width: 44rem) 36rem, 84vw"}
+      sizes={`(min-width: 80rem) ${panelWidth}, ${row}`}
     />
   )
 }
