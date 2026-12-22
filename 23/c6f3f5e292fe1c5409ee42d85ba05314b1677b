@@ -1,0 +1,33 @@
+.agents/skills/ui-kit/components.md
+  s_0cca75852ec376::t_5cb549fc3db482 323
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pointer/WindowPointer.kt
+  s_0cca75852ec376::t_0559ef0474f3e6 3-4,14-22
+gradle/build-logic/src/main/kotlin/app/katari/gradle/uikit/UiKitStoryRules.kt
+  s_0cca75852ec376::t_d7410cc0ae1d29 98
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/Main.kt
+  s_0cca75852ec376::t_5ebfd9bba697c8 36
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/capture/Capture.kt
+  s_0cca75852ec376::t_ecbcbaa6aab6af 32-33
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stage/Stage.kt
+  s_0cca75852ec376::t_0e07f58ce4a56e 24,87-89
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stage/StageSettings.kt
+  s_0cca75852ec376::t_a6d446abe93698 11,15-18
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/window/GalleryControls.kt
+  s_0cca75852ec376::t_c5d65c1418d724 93,106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "23c6f3f5e292fe1c5409ee42d85ba05314b1677b",
+  "prompts": {},
+  "sessions": {
+    "s_0cca75852ec376": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6cf7a19c-583e-4ece-a5f3-cac31b3958f9",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
