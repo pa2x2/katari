@@ -1,0 +1,143 @@
+.agents/skills/ui-kit/SKILL.md
+  s_0cca75852ec376::t_c2bbded3b7c804 3,11,20-26,30-31,52-53,67
+.github/workflows/checks.yml
+  s_0cca75852ec376::t_c06edc1d802e68 74-75
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/ContentButton.kt
+  s_0cca75852ec376::t_e203edd1ad927e 11-13
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/FloatingActionButton.kt
+  s_0cca75852ec376::t_fbedcbfd508d85 26,28-29,89-90
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/IconButton.kt
+  s_0cca75852ec376::t_4a4978652c6473 38-44
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/chip/FloatingNote.kt
+  s_0cca75852ec376::t_18faf8e80609f7 23-24
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/Badge.kt
+  s_0cca75852ec376::t_3af699be73e9f4 64-67
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/ChoiceTile.kt
+  s_0cca75852ec376::t_cfbf380aaa3e1c 20-22
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/Slider.kt
+  s_0cca75852ec376::t_2acced88caf0e1 17
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/Stepper.kt
+  s_0cca75852ec376::t_3ffb5645a5ca66 90
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/Toggles.kt
+  s_0cca75852ec376::t_b9b3a2e522e0f2 33,44-47,58-60
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/EmptyScreen.kt
+  s_0cca75852ec376::t_6a11dc0e5c9bea 108-109
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/GuideScreen.kt
+  s_0cca75852ec376::t_77dad1a51aa446 45-46
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/InfoScreen.kt
+  s_0cca75852ec376::t_05fb5ad27cfd2a 46-49
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/MessageRow.kt
+  s_0cca75852ec376::t_e9f3896090518b 22-24
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/Problem.kt
+  s_0cca75852ec376::t_84c1cb272a8fce 52-53,81-84
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/ScreenMessages.kt
+  s_0cca75852ec376::t_7c7b43f9b9880d 92-95
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/SnackbarHost.kt
+  s_0cca75852ec376::t_e47312ef8b68da 28-31
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/SearchField.kt
+  s_0cca75852ec376::t_ed77c9f954afce 35-36
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/TimePicker.kt
+  s_0cca75852ec376::t_07744307d96a8e 24-27
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/files/DocumentPicker.kt
+  s_0cca75852ec376::t_71125aff4ddb59 20-23
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/layout/CoverGrid.kt
+  s_0cca75852ec376::t_d4b316f7075c06 26-32
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/layout/DashboardTiles.kt
+  s_0cca75852ec376::t_e13b0945c50772 19-20
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/layout/RowList.kt
+  s_0cca75852ec376::t_ba4447e6bf21fa 40-50,54-56
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/layout/TwoPanes.kt
+  s_0cca75852ec376::t_205d08e45be60c 37-41,43-47
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/CollapsibleRowGroupHeader.kt
+  s_0cca75852ec376::t_eab5d0fbc98c2f 40-41
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/CoverRow.kt
+  s_0cca75852ec376::t_c6feff19a5fe47 37-38,43-45
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ReorderHandle.kt
+  s_0cca75852ec376::t_abeb0f9af9baa2 64
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ReorderableRowGroupItem.kt
+  s_0cca75852ec376::t_af439054641a60 30-31
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/RowDensity.kt
+  s_0cca75852ec376::t_ed2655ace6ba0d 35-38
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/RowGroup.kt
+  s_0cca75852ec376::t_ecc04f7d264715 131-136
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/RowGroupAction.kt
+  s_0cca75852ec376::t_ce674340d170cc 16
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/SettingsRow.kt
+  s_0cca75852ec376::t_bc35b93153ffbf 55-58
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/StepperRow.kt
+  s_0cca75852ec376::t_0262b8c8ad85ff 21-25
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/menu/DropdownMenu.kt
+  s_0cca75852ec376::t_77af6b078ce4f0 50-54,199
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBar.kt
+  s_0cca75852ec376::t_97c739c562e840 235-239,325
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/FloatingDock.kt
+  s_0cca75852ec376::t_beb521a74af026 64
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/Scaffold.kt
+  s_0cca75852ec376::t_11c7fecdcfcd3c 63-64,66-67,69-72,76,82-88
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/SearchAppBar.kt
+  s_0cca75852ec376::t_7ddfb987fda31f 31-33,38-40
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/Tabs.kt
+  s_0cca75852ec376::t_8f59c98d260756 146
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/ViewerPanel.kt
+  s_0cca75852ec376::t_b65ead384f5a9f 48-52
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pager/PageTurnState.kt
+  s_0cca75852ec376::t_3abb62115d11a8 274
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/refresh/PullRefresh.kt
+  s_0cca75852ec376::t_9270ef75b13785 30-31
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/sheet/Popover.kt
+  s_0cca75852ec376::t_ab67581d75dfa4 54
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/sheet/Sheet.kt
+  s_0cca75852ec376::t_f0a3332651f877 94-101,103-108
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/CoverCell.kt
+  s_0cca75852ec376::t_1c16ca7cff4607 12
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/DashboardCard.kt
+  s_0cca75852ec376::t_656d52a31dc4e3 102
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/NoticeCard.kt
+  s_0cca75852ec376::t_9abbae364a6e20 29-36
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/Pill.kt
+  s_0cca75852ec376::t_32d854b3d7af4a 58
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/SidePanel.kt
+  s_0cca75852ec376::t_0d84676e3d89b3 18-19
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/theme/KatariTheme.kt
+  s_0cca75852ec376::t_d9899f37becddd 36,82
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/window/ProvideWindowLayout.kt
+  s_0cca75852ec376::t_3904e0e59b8e19 13-17
+gradle/build-logic/src/main/kotlin/PluginSpotless.kt
+  s_0cca75852ec376::t_856324e1f9cf87 109-110
+gradle/build-logic/src/main/kotlin/app/katari/gradle/uikit/UiKitBoundaryCheck.kt
+  s_63299b9f242a48::t_69a472ac0906e0 13-14,34,62,71-72
+gradle/build-logic/src/main/kotlin/app/katari/gradle/uikit/UiKitDocCommentRules.kt
+  s_63299b9f242a48::t_408d5350c0d7ac 7-10,13-20,23-41,45
+gradle/build-logic/src/main/kotlin/app/katari/gradle/uikit/UiKitStoryRules.kt
+  s_63299b9f242a48::t_513ab817c30614 13-14,24,28,52,57,63-65,70
+gradle/build-logic/src/test/kotlin/app/katari/gradle/uikit/UiKitBoundaryCheckTest.kt
+  s_0cca75852ec376::t_1e356b2284959f 86-89,94-95
+gradle/build-logic/src/test/kotlin/app/katari/gradle/uikit/UiKitStoryRulesTest.kt
+  s_63299b9f242a48::t_f1f6166f662c9c 25
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/story/Story.kt
+  s_0cca75852ec376::t_df8ba4a95819d0 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "744a4f7ed39d888104dd264a906a0c3353d9429e",
+  "prompts": {},
+  "sessions": {
+    "s_0cca75852ec376": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6cf7a19c-583e-4ece-a5f3-cac31b3958f9",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_63299b9f242a48": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "669131aa-01a2-4555-b336-4f581eab2dcf",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
