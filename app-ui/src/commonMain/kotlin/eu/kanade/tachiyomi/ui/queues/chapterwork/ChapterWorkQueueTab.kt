@@ -44,6 +44,7 @@ import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.statusText
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -151,7 +152,7 @@ private fun QueueRow(
         },
         below = {
             Text(
-                text = "${row.chapter.name} · $statusText",
+                text = listOfNotNull(row.entry.nameOf(row.chapter), statusText).joinToString(" · "),
                 role = TextRole.Supporting,
                 tone = if (status is EntryChapterWorkStatus.Failed) ContentTone.Error else ContentTone.Inherit,
                 maxLines = 2,

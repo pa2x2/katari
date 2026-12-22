@@ -20,6 +20,8 @@ import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.browse.longpress.browseLongPressPrioritySummary
+import eu.kanade.presentation.more.settings.screen.browse.singletitles.SingleTitlesScreen
+import eu.kanade.presentation.more.settings.screen.browse.singletitles.labelRes
 import kotlinx.collections.immutable.toImmutableMap
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -68,6 +70,7 @@ class SettingsBrowseScreen : SearchableSettings() {
             getBrowseBehaviorGroup(
                 customPreferences = customPreferences,
                 onOpenLongPressActions = { navigator.push(BrowseLongPressActionsScreen()) },
+                onOpenSingleTitles = { navigator.push(SingleTitlesScreen()) },
             ),
             getPreviewGroup(
                 settings = entryPreviewFeature.settings,
@@ -148,8 +151,10 @@ class SettingsBrowseScreen : SearchableSettings() {
     private fun getBrowseBehaviorGroup(
         customPreferences: CustomPreferences,
         onOpenLongPressActions: () -> Unit,
+        onOpenSingleTitles: () -> Unit,
     ): Preference.PreferenceGroup {
         val storedPriority by customPreferences.browseLongPressActionPriority.collectAsState()
+        val singleTitleOpening by customPreferences.singleTitleOpening.collectAsState()
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_behavior),
@@ -160,6 +165,13 @@ class SettingsBrowseScreen : SearchableSettings() {
                     isProfileSpecific = true,
                     opensPage = true,
                     onClick = onOpenLongPressActions,
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.single_titles),
+                    subtitle = stringResource(singleTitleOpening.labelRes),
+                    isProfileSpecific = true,
+                    opensPage = true,
+                    onClick = onOpenSingleTitles,
                 ),
             ),
         )

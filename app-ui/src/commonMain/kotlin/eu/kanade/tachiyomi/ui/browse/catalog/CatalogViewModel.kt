@@ -74,6 +74,8 @@ import eu.kanade.tachiyomi.ui.base.observation.ObservedItemStore
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.paged.PagedFilterBrowseSession
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.paged.PagedFilterBrowseSessionStore
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
+import eu.kanade.tachiyomi.ui.entry.open.EntryTapTarget
+import eu.kanade.tachiyomi.ui.entry.open.GetEntryTapTarget
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -108,7 +110,7 @@ import tachiyomi.i18n.*
 import java.util.UUID
 import eu.kanade.tachiyomi.source.entry.EntryFilter as SourceModelFilter
 
-private val CatalogListItem.entry: Entry
+internal val CatalogListItem.entry: Entry
     get() = (this as CatalogListItem.EntryItem).entry
 
 @AssistedInject
@@ -126,6 +128,7 @@ class CatalogViewModel(
     activeBrowseFeedService: BrowseFeedService,
     libraryPreferences: LibraryPreferences,
     private val getEntry: GetEntry,
+    private val getEntryTapTarget: GetEntryTapTarget,
     private val entryLibraryMembershipFeature: EntryLibraryMembershipFeature,
     mergeWithFactory: MergeWithFlow.Factory,
     private val getLibraryEntries: GetLibraryEntries,
@@ -612,7 +615,7 @@ class CatalogViewModel(
                         source = sourceManager.getOrStub(item.entry.source),
                     ),
                 ) is EntryPreviewAvailability.Available,
-                isRelease = isRelease,
+                tapOpensContent = isRelease || getEntryTapTarget.await(item.entry.id) != EntryTapTarget.Details,
             )
         ) {
             CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION -> {
@@ -624,7 +627,7 @@ class CatalogViewModel(
                 BrowseLongPressOutcome.Handled
             }
             CustomPreferences.BrowseLongPressAction.IMMERSIVE -> BrowseLongPressOutcome.StartImmersive
-            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> BrowseLongPressOutcome.OpenSeries
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> BrowseLongPressOutcome.OpenDetails
         }
     }
 
@@ -1099,21 +1102,21 @@ internal fun initialCatalogState(listingQuery: String?): CatalogViewModel.State 
 internal enum class BrowseLongPressOutcome {
     Handled,
     StartImmersive,
-    OpenSeries,
+    OpenDetails,
 }
 
 internal fun resolveBrowseLongPressAction(
     priority: Collection<CustomPreferences.BrowseLongPressAction>,
     immersiveAvailable: Boolean,
     previewEnabled: Boolean,
-    isRelease: Boolean = false,
+    tapOpensContent: Boolean = false,
 ): CustomPreferences.BrowseLongPressAction {
     return sanitizeBrowseLongPressActionPriority(priority).first { action ->
         when (action) {
             CustomPreferences.BrowseLongPressAction.LIBRARY_ACTION -> true
             CustomPreferences.BrowseLongPressAction.PREVIEW -> previewEnabled
             CustomPreferences.BrowseLongPressAction.IMMERSIVE -> immersiveAvailable
-            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> isRelease
+            CustomPreferences.BrowseLongPressAction.OPEN_SERIES -> tapOpensContent
         }
     }
 }

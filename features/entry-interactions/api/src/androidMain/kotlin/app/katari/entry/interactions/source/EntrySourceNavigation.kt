@@ -6,8 +6,13 @@ import tachiyomi.core.common.Constants
 
 private const val MAIN_ACTIVITY_CLASS_NAME = "eu.kanade.tachiyomi.ui.main.MainActivity"
 
-/** The main activity's screens a viewer opens to fix what keeps it from showing an entry's content. */
+/**
+ * The main activity's screens a viewer leaves for: its title's details, another title picked at its end, and what fixes
+ * a title that can't open.
+ */
 object EntrySourceNavigation {
+    const val ACTION_OPEN_ENTRY = "app.katari.entry.interactions.action.OPEN_ENTRY"
+    const val ACTION_OPEN_RELATED_ENTRY = "app.katari.entry.interactions.action.OPEN_RELATED_ENTRY"
     const val ACTION_OPEN_SOURCE_SETTINGS = "app.katari.entry.interactions.action.OPEN_SOURCE_SETTINGS"
     const val EXTRA_SOURCE_ID = "app.katari.entry.interactions.extra.SOURCE_ID"
 }
@@ -17,7 +22,13 @@ fun Context.openExtensions() {
 }
 
 fun Context.openEntry(entryId: Long) {
-    startActivity(mainActivityIntent(Constants.SHORTCUT_ANIME).putExtra(Constants.ENTRY_EXTRA, entryId))
+    startActivity(mainActivityIntent(EntrySourceNavigation.ACTION_OPEN_ENTRY).putExtra(Constants.ENTRY_EXTRA, entryId))
+}
+
+fun Context.openRelatedEntry(entryId: Long) {
+    startActivity(
+        mainActivityIntent(EntrySourceNavigation.ACTION_OPEN_RELATED_ENTRY).putExtra(Constants.ENTRY_EXTRA, entryId),
+    )
 }
 
 fun Context.openSourceSettings(sourceId: Long) {

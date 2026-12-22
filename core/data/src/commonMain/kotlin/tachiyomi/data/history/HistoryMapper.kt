@@ -34,6 +34,7 @@ object HistoryMapper {
         chapterGroupTitle: String?,
         readAt: Date?,
         readDuration: Long,
+        isSingleTitle: Boolean,
     ): HistoryWithRelations = HistoryWithRelations(
         id = historyId,
         chapterId = chapterId,
@@ -45,6 +46,7 @@ object HistoryMapper {
         chapterGroupTitle = chapterGroupTitle,
         readAt = readAt,
         readDuration = readDuration,
+        isSingleTitle = isSingleTitle,
         coverData = EntryCover(
             entryId = entryId,
             sourceId = source,

@@ -21,6 +21,7 @@ import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.LockOpen
 import app.katari.icons.materialsymbols.rounded.Undo
+import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.migration.EntryMigrationAvailability
 import app.katari.entry.interactions.migration.EntryMigrationFeature
+import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle

@@ -10,11 +10,13 @@ import androidx.compose.ui.draw.alpha
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.CallMerge
 import app.katari.icons.materialsymbols.automirroredrounded.Label
+import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.icons.materialsymbols.rounded.Deselect
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.icons.materialsymbols.rounded.EditNote
 import app.katari.icons.materialsymbols.rounded.FilterList
+import app.katari.icons.materialsymbols.rounded.RemoveDone
 import app.katari.icons.materialsymbols.rounded.SelectAll
 import app.katari.icons.materialsymbols.rounded.Share
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
@@ -34,9 +36,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun EntryToolbar(
     title: String,
-    hasFilters: Boolean,
     navigateUp: () -> Unit,
-    onClickFilter: () -> Unit,
     onClickShare: (() -> Unit)?,
     onClickDownload: ((DownloadAction) -> Unit)?,
     bookmarkedDownloadsSupported: Boolean,
@@ -49,12 +49,18 @@ fun EntryToolbar(
     onClickEditNotes: () -> Unit,
     modifier: Modifier = Modifier,
     entryType: EntryType? = null,
+    hasFilters: Boolean = false,
+    onClickFilter: (() -> Unit)? = null,
+    onClickMergeWith: (() -> Unit)? = null,
+    /** Whether the only chapter of a title with one is finished, which [onMarkRead] changes. */
+    isRead: Boolean = false,
+    onMarkRead: ((Boolean) -> Unit)? = null,
 
     // For action mode
-    actionModeCounter: Int,
-    onCancelActionMode: () -> Unit,
-    onSelectAll: () -> Unit,
-    onInvertSelection: () -> Unit,
+    actionModeCounter: Int = 0,
+    onCancelActionMode: () -> Unit = {},
+    onSelectAll: () -> Unit = {},
+    onInvertSelection: () -> Unit = {},
 
     titleAlphaProvider: () -> Float,
     backgroundAlphaProvider: () -> Float,
@@ -115,15 +121,38 @@ fun EntryToolbar(
                             ),
                         )
                     }
-                    add(
-                        AppBar.Action(
-                            title = stringResource(MR.strings.action_filter),
-                            icon = MaterialSymbols.Rounded.FilterList,
-                            tone = filterTone,
-                            onClick = onClickFilter,
-                        ),
-                    )
+                    if (onClickFilter != null) {
+                        add(
+                            AppBar.Action(
+                                title = stringResource(MR.strings.action_filter),
+                                icon = MaterialSymbols.Rounded.FilterList,
+                                tone = filterTone,
+                                onClick = onClickFilter,
+                            ),
+                        )
+                    }
                     add(refreshAppBarAction(onClick = onClickRefresh))
+                    if (onMarkRead != null) {
+                        val presentation = entryType.entryTypePresentation()
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(
+                                    if (isRead) {
+                                        presentation.markAsUnconsumedLabel
+                                    } else {
+                                        presentation.markAsConsumedLabel
+                                    },
+                                ),
+                                onClick = { onMarkRead(!isRead) },
+                                icon = if (isRead) {
+                                    MaterialSymbols.Rounded.RemoveDone
+                                } else {
+                                    MaterialSymbols.Rounded.Check
+                                },
+                                group = 0,
+                            ),
+                        )
+                    }
                     if (onClickEditCategory != null) {
                         add(
                             AppBar.OverflowAction(
@@ -152,6 +181,16 @@ fun EntryToolbar(
                             group = 1,
                         ),
                     )
+                    if (onClickMergeWith != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.action_merge_with),
+                                onClick = onClickMergeWith,
+                                icon = EntryActionIcons.merge,
+                                group = 2,
+                            ),
+                        )
+                    }
                     if (onClickManageMerge != null) {
                         add(
                             AppBar.OverflowAction(

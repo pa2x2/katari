@@ -187,6 +187,8 @@ internal class DesktopVideoPlayer(
                 clipboard = clipboard,
                 webViewActions = webViewActions.offered,
                 onClose = { latestNavigation.close() },
+                onOpenEntry = { latestNavigation.openEntry(viewModel.visibleEntryId) },
+                onOpenRelated = { latestNavigation.openRelatedEntry(it) },
                 onHideSystemUi = {},
                 onOpenDefaultSettings = { latestNavigation.openPlayerSettings() },
                 onProblemAction = { action ->
@@ -223,7 +225,7 @@ private fun WindowTitle(viewModel: VideoPlayerViewModel, shown: Boolean) {
                 videoPlayerWindowTitle(
                     current.entryTitle,
                     current.memberTitle,
-                    current.chapterName,
+                    current.episodeName,
                     current.childWindow.current.chapterNumber,
                 )
             is VideoPlayerViewModel.State.Loading ->

@@ -36,6 +36,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 
@@ -472,7 +473,7 @@ internal class AnimeDownloadManager(
                 entryType = EntryType.ANIME,
                 entryIdentity = EntryDownloadEntryIdentity.from(download.anime),
                 title = download.anime.title,
-                subtitle = download.episode.name,
+                subtitle = download.anime.nameOf(download.episode),
                 message = download.failure?.toEntryDownloadMessage()
                     ?: EntryDownloadMessage.Resource(MR.strings.download_notifier_unknown_error),
             ),

@@ -9,17 +9,18 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.presentation.core.entry.CommonEntryItemDefaults
+import app.katari.presentation.core.entry.EntryComfortableGridItem
+import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.layout.coverShelfWidth
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.presentation.entry.components.toGridCoverType
-import eu.kanade.presentation.library.components.CommonEntryItemDefaults
-import eu.kanade.presentation.library.components.EntryComfortableGridItem
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.EntryCover
+import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.library.model.CoverSize
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -39,6 +40,7 @@ fun GlobalSearchCardRow(
         return
     }
 
+    val marks = remember(titles, showsTypeBadge) { CatalogCoverMarks.of(titles, showsTypeBadge) }
     LazyRow(
         contentPadding = PaddingValues(KatariTheme.spacing.s),
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
@@ -46,18 +48,10 @@ fun GlobalSearchCardRow(
         items(titles) {
             val title by getEntryState(it)
             EntryItem(
-                title = title.title,
-                cover = EntryCover(
-                    entryId = title.id,
-                    sourceId = title.source,
-                    isFavorite = title.favorite,
-                    url = title.thumbnailUrl,
-                    lastModified = title.coverLastModified,
-                ),
+                entry = title,
                 sourceItemOrientation = sourceItemOrientation,
                 coverSize = coverSize,
-                isFavorite = title.favorite,
-                entryType = title.type.takeIf { showsTypeBadge },
+                marks = marks,
                 onClick = { onClick(title) },
                 onLongClick = { onLongClick(title) },
             )
@@ -67,25 +61,21 @@ fun GlobalSearchCardRow(
 
 @Composable
 private fun EntryItem(
-    title: String,
-    cover: EntryCover,
+    entry: Entry,
     sourceItemOrientation: EntryItemOrientation,
     coverSize: CoverSize,
-    isFavorite: Boolean,
-    entryType: EntryType?,
+    marks: CatalogCoverMarks,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
     Box(modifier = Modifier.width(coverShelfWidth(coverSize))) {
         EntryComfortableGridItem(
-            title = title,
+            title = entry.title,
             titleMaxLines = 3,
-            coverData = cover,
+            coverData = entry.asEntryCover(),
             coverType = sourceItemOrientation.toGridCoverType(),
-            coverBadgeEnd = {
-                CatalogBadges(isFavorite = isFavorite, entryType = entryType)
-            },
-            coverAlpha = if (isFavorite) CommonEntryItemDefaults.BrowseFavoriteCoverAlpha else 1f,
+            coverBadgeEnd = { CatalogBadges(entry, marks) },
+            coverAlpha = if (entry.favorite) CommonEntryItemDefaults.BrowseFavoriteCoverAlpha else 1f,
             onClick = onClick,
             onLongClick = onLongClick,
         )

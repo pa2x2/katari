@@ -26,6 +26,7 @@ interface EntryChapterWorkNotificationPresenter {
 
 data class EntryChapterWorkNotificationChapter(
     val entryTitle: String,
-    val chapterName: String,
+    /** Null for a title that is always one chapter. */
+    val chapterName: String?,
     val progress: EntryChapterWorkProgress,
 )

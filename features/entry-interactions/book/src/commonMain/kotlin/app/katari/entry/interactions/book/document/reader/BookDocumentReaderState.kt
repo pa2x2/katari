@@ -13,6 +13,8 @@ import tachiyomi.domain.entry.model.EntryChapter
 
 internal data class BookDocumentReaderState(
     val entryTitle: String,
+    /** Whether the title is always one chapter, which then goes unnamed. */
+    val singleTitle: Boolean = false,
     val readingOrder: BookChapterReadingOrder,
     val navigationPresentation: EntryReaderNavigationPresentation = EntryReaderNavigationPresentation(
         chapters = readingOrder.chapters,

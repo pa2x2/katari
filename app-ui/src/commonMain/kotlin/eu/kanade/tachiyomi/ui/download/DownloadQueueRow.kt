@@ -63,6 +63,8 @@ internal fun DownloadQueueRow(
         },
         trailing = {
             RowMenu(
+                // A title that is always one chapter has no other downloads for the series' actions to reach
+                hasSeriesActions = item.subtitle != null,
                 isFirstInGroup = isFirstInGroup,
                 isLastInGroup = isLastInGroup,
                 onMove = onMove,
@@ -95,6 +97,7 @@ internal fun DownloadQueueRow(
 
 @Composable
 private fun RowMenu(
+    hasSeriesActions: Boolean,
     isFirstInGroup: Boolean,
     isLastInGroup: Boolean,
     onMove: (moveToTop: Boolean) -> Unit,
@@ -116,16 +119,17 @@ private fun RowMenu(
                 }.takeUnless { isFirstInGroup },
                 QueueRowAction(MR.strings.action_move_to_top_all_for_series, MaterialSymbols.Rounded.VerticalAlignTop) {
                     onMoveSeries(true)
-                },
+                }.takeIf { hasSeriesActions },
                 QueueRowAction(MR.strings.action_move_to_bottom, MaterialSymbols.Rounded.VerticalAlignBottom) {
                     onMove(false)
                 }.takeUnless { isLastInGroup },
                 QueueRowAction(
                     MR.strings.action_move_to_bottom_all_for_series,
                     MaterialSymbols.Rounded.VerticalAlignBottom,
-                ) { onMoveSeries(false) },
+                ) { onMoveSeries(false) }.takeIf { hasSeriesActions },
                 QueueRowAction(MR.strings.action_cancel, MaterialSymbols.Rounded.Close, onCancel),
-                QueueRowAction(MR.strings.cancel_all_for_series, MaterialSymbols.Rounded.Cancel, onCancelSeries),
+                QueueRowAction(MR.strings.cancel_all_for_series, MaterialSymbols.Rounded.Cancel, onCancelSeries)
+                    .takeIf { hasSeriesActions },
             )
             entries.forEachIndexed { index, entry ->
                 // Moving and cancelling are split into their own groups.

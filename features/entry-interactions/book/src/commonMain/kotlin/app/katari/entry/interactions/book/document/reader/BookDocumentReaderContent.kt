@@ -23,6 +23,7 @@ import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.rememberEntrySignIn
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -86,12 +87,14 @@ private fun BookDocumentReaderSurface(
                             selectionCoordinator = controller.selectionCoordinator,
                             keys = controller.keys,
                             eInkRefresh = controller.eInkRefresh,
+                            singleTitle = controller.singleTitle,
                             host = host,
                             dependencies = dependencies,
                             onLocation = coordinator::onLocation,
                             onViewportLocation = controller.jumpHistory::observe,
                             jumpHistory = controller.jumpHistory,
                             onReturn = controller::returnToJumpOrigin,
+                            onReadAgain = coordinator::startOver,
                             onChapterBoundaryReached = { coordinator.loadChapter(it, activate = false, retry = true) },
                             onTransitionRetry = { coordinator.loadChapter(it, activate = false, retry = true) },
                             onChapterEndObservation = coordinator::onChapterEndObservation,
@@ -132,6 +135,7 @@ private fun BookDocumentReaderSurface(
             }
         }
         BookDocumentReaderDialogs(controller)
+        ViewedSingleTitleRequests(controller.singleTitle, host.onOpenEntry, host.onOpenRelated)
     }
 }
 

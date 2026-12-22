@@ -66,6 +66,30 @@ interface SEntry {
      */
     var merged: Boolean
 
+    /**
+     * Whether this entry is always one chapter, such as a film, a gallery or a book, and never gets another. Leave it
+     * `false` for a series that has one chapter so far.
+     *
+     * The host presents such an entry as one thing instead of a list of chapters: opening it opens its content, and
+     * the chapter's name isn't shown. The source still returns that one chapter. An entry that turns out to have more
+     * chapters is presented as a series.
+     *
+     * An implementation of this interface that doesn't override it has nowhere to keep it, so it stays `false`.
+     */
+    var singleChapter: Boolean
+        get() = false
+        set(_) {}
+
+    /**
+     * How long the content of a [singleChapter] entry is, shown on its cover in lists; `null` when the source doesn't
+     * know. A details refresh that leaves it null keeps the length the host already has.
+     *
+     * An implementation of this interface that doesn't override it has nowhere to keep it, so it stays `null`.
+     */
+    var length: EntryLength?
+        get() = null
+        set(_) {}
+
     /** Creates a detached mutable copy preserving all current fields. */
     fun copy() = create().also {
         it.url = url
@@ -82,6 +106,8 @@ interface SEntry {
         it.memo = memo
         it.type = type
         it.merged = merged
+        it.singleChapter = singleChapter
+        it.length = length
     }
 
     /** Factory and publication-status constants for [SEntry]. */

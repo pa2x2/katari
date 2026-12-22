@@ -12,7 +12,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerErrorOverlay
-import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingText
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingContent
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSourcePicker
 import eu.kanade.tachiyomi.ui.video.player.components.VideoSourceOptions
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerEpisodeLine
@@ -46,9 +46,11 @@ internal fun VideoPlayerStartupProblem(
         },
         sourceChoice = choices?.sourceChoice()?.let { SourceChoiceAction(it) { pickerVisible = true } },
         heading = current.title?.let {
-            VideoPlayerHeadingText(
-                it,
+            VideoPlayerHeadingContent(
+                videoTitle = it,
+                episodeName =
                 videoPlayerEpisodeLine(it, current.memberTitle, current.episodeName, current.episodeNumber),
+                onOpenTitle = host.onOpenEntry,
             )
         },
         failedServers = choices?.servers.orEmpty().filter { it.key in current.failedServerKeys }.map { it.label },

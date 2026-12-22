@@ -46,6 +46,8 @@ enum class EntryPreviewSourceRequirement {
 data class EntryPreviewContext(
     val entry: Entry,
     val source: UnifiedSource,
+    /** Whether the screen always shows the pages, such as a gallery's own page, whatever the person's preview setting. */
+    val alwaysShown: Boolean = false,
 )
 
 data class EntryPreviewChildCandidate(

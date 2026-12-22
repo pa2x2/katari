@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.ui.browse.feed
 import androidx.compose.runtime.Composable
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.util.relativeTimeSpanString
+import eu.kanade.tachiyomi.ui.browse.catalog.entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.formatChapterNumber
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -25,12 +27,13 @@ internal val FeedListItem.publishedAt: Long?
 
 /**
  * The release's name: its one chapter's own name, a range of its chapters' numbers such as "Chapters 22–24", or its
- * first and last chapters' names where the source numbers them not all; null for an item that is the entry itself.
+ * first and last chapters' names where the source numbers them not all; null for an item that is the entry itself
+ * and for a title that is always one chapter.
  */
 @Composable
 internal fun FeedListItem.releaseName(): String? {
     if (chapters.isEmpty()) return null
-    if (chapters.size == 1) return chapters.single().name
+    if (chapters.size == 1) return entry.entry.nameOf(chapters.single())
     val entryType = entry.entryType
     val vocabulary = entryType.entryTypePresentation().updateNotification
     val numbers = chapters

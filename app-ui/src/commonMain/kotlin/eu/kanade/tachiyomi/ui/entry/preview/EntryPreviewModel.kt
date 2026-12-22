@@ -170,6 +170,7 @@ class EntryPreviewModel(
     private fun previewContext(entry: Entry): EntryPreviewContext = EntryPreviewContext(
         entry = entry,
         source = sourceManager.getOrStub(entry.source),
+        alwaysShown = state.loaded?.isSingleTitle ?: entry.singleChapter,
     )
 
     private fun applyAvailability(

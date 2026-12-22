@@ -142,6 +142,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 } else {
                     previous?.sourceMerge
                 },
+                singleChapter = row.single_chapter,
+                length = row.length ?: previous?.length,
             )
         }
     }
@@ -170,8 +172,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         chapterFlags = latest(local.chapterFlags, incoming.chapterFlags),
         metadata = fieldOfNewer(serializer, local, incoming) { it.metadata },
         customCover = latest(local.customCover, incoming.customCover),
-        // A record from a device that doesn't know the name or the details, or holds only stand-ins for the details,
-        // never takes them away
+        // A record from a device that doesn't know the name, the details or the length, or holds only stand-ins for the
+        // details, never takes them away
         sourceName = fieldOfNewer(serializer, local, incoming) { it.sourceName }
             ?: local.sourceName
             ?: incoming.sourceName,
@@ -181,6 +183,10 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         sourceMerge = fieldOfNewer(serializer, local, incoming) { it.sourceMerge }
             ?: local.sourceMerge
             ?: incoming.sourceMerge,
+        singleChapter = fieldOfNewer(serializer, local, incoming) { it.singleChapter }
+            ?: local.singleChapter
+            ?: incoming.singleChapter,
+        length = fieldOfNewer(serializer, local, incoming) { it.length } ?: local.length ?: incoming.length,
     )
 
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
@@ -232,6 +238,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 status = metadata.status,
                 thumbnailUrl = metadata.thumbnailUrl,
                 backgroundUrl = metadata.backgroundUrl,
+                singleChapter = payload.singleChapter ?: false,
+                length = payload.length,
                 favorite = favorite,
                 dateAdded = payload.dateAdded.value,
                 displayName = payload.displayName.value,

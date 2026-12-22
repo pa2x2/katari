@@ -6,6 +6,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolState
+import app.katari.entry.viewer.chrome.ui.tools.libraryToolItem
 import app.katari.entry.viewer.chrome.ui.window.ViewerFullScreenShortcut
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredroundedfilled.ViewList
@@ -20,6 +21,7 @@ import app.katari.icons.materialsymbols.rounded.Subtitles
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerShortcuts
 import eu.kanade.tachiyomi.ui.video.player.picture.icon
 import eu.kanade.tachiyomi.ui.video.player.picture.label
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -33,6 +35,9 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 internal fun videoPlayerToolItems(
+    /** The title playing while it is always one episode; null for a series. */
+    singleTitle: Entry?,
+    onToggleLibrary: () -> Unit,
     /** Null where the controls can't be locked. */
     onLock: (() -> Unit)?,
     /** Null where the system has no picture-in-picture. */
@@ -47,6 +52,8 @@ internal fun videoPlayerToolItems(
     onRotate: (() -> Unit)?,
     picture: PictureFraming,
     onTogglePicture: () -> Unit,
+    /** Whether there are other episodes to list. */
+    listsEpisodes: Boolean,
     onOpenEpisodes: () -> Unit,
     /** Whether the window is in full screen; null where it has none. */
     fullScreen: Boolean?,
@@ -133,8 +140,10 @@ internal fun videoPlayerToolItems(
             name = stringResource(PlayerTool.Episodes.title),
             onClick = onOpenEpisodes,
             label = stringResource(MR.strings.episodes),
+            available = listsEpisodes,
         ),
     )
+    add(libraryToolItem(PlayerTool.Library, singleTitle, onToggleLibrary))
     if (fullScreen != null) {
         add(
             ViewerToolItem(

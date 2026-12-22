@@ -29,17 +29,26 @@ internal class PagerItems(private val direction: PagerDirection, private val pai
     /**
      * Groups [chapters] into slots. [forceTransition] keeps the transitions to loaded neighbours; they show anyway
      * when chapters are missing between or the neighbour hasn't loaded. With [showsSpreads], pages pair up and wide
-     * pages are not split. Returns the inserted half to move to when the last page of the chapter was split, which the
-     * pager would otherwise skip.
+     * pages are not split. A [singleTitle] starts at its first page, as it never has a chapter before that to tell of.
+     * Returns the inserted half to move to when the last page of the chapter was split, which the pager would
+     * otherwise skip.
      */
-    fun setChapters(chapters: ViewerChapters, forceTransition: Boolean, showsSpreads: Boolean): InsertPage? {
+    fun setChapters(
+        chapters: ViewerChapters,
+        forceTransition: Boolean,
+        showsSpreads: Boolean,
+        singleTitle: Boolean,
+    ): InsertPage? {
         val newItems = mutableListOf<ReaderViewerItem>()
 
         val prevHasMissingChapters = calculateChapterGap(chapters.current, chapters.previous) > 0
         val nextHasMissingChapters = calculateChapterGap(chapters.next, chapters.current) > 0
 
         newItems.addChapterPages(chapters.previous?.pages, showsSpreads)
-        if (prevHasMissingChapters || forceTransition || chapters.previous?.state !is ReaderChapter.State.Loaded) {
+        if (
+            !singleTitle &&
+            (prevHasMissingChapters || forceTransition || chapters.previous?.state !is ReaderChapter.State.Loaded)
+        ) {
             newItems.add(ReaderViewerItem.Transition(chapters.previousTransition()))
         }
 

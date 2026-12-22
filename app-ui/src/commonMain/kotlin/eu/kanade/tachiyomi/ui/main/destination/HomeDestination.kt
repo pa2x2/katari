@@ -29,6 +29,14 @@ sealed interface HomeDestination {
     @Serializable
     data class Entry(val profileId: Long, val entryId: Long) : HomeDestination
 
+    /** The details page a viewer leaves for, of the title it shows, over the screen the viewer was opened from. */
+    @Serializable
+    data class ViewedEntry(val entryId: Long) : HomeDestination
+
+    /** A title picked at the end of the one a viewer showed, opened as a tap in a list opens it. */
+    @Serializable
+    data class RelatedEntry(val entryId: Long) : HomeDestination
+
     /**
      * A chapter or episode in its reader or player, over the page of [entryId], the entry the library shows; for a
      * merged entry, [ownerEntryId] is the title the chapter comes from. [HomeChapterOpener] opens the chapter.

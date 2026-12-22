@@ -32,7 +32,7 @@ class AndroidLinkOpener : LinkOpener {
             context.startActivity(intent)
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Could not open $url" }
-            context.toast(context.stringResource(MR.strings.open_link_error, url))
+            context.toast(context.stringResource(MR.strings.open_failed_named, url))
         }
     }
 

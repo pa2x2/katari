@@ -1,4 +1,4 @@
-package eu.kanade.presentation.category
+package app.katari.presentation.core.library
 
 import androidx.compose.runtime.Composable
 import app.katari.core.platform.PlatformContext

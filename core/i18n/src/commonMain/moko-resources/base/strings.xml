@@ -153,6 +153,11 @@
     <string name="action_resume">Resume</string>
     <string name="action_resume_child">Resume · %1$s</string>
     <string name="action_start_child">Start · %1$s</string>
+    <string name="action_watch_again">Watch again</string>
+    <string name="action_read_again">Read again</string>
+    <string name="action_open_again">Open again</string>
+    <string name="action_start_over">Start over</string>
+    <string name="duration_left">%1$s left</string>
     <string name="action_open_in_browser">Open in browser</string>
     <string name="action_show_manga">Show entry</string>
     <string name="action_copy_to_clipboard">Copy to clipboard</string>
@@ -172,6 +177,7 @@
     <string name="action_display_download_badge">Download count</string>
     <string name="language">Language</string>
     <string name="action_display_entry_type_badge">Entry type</string>
+    <string name="action_display_length_badge">Length</string>
     <string name="merged_entries">Merged entries</string>
     <string name="action_display_show_tabs">Show category tabs</string>
     <string name="action_display_show_type_tabs">Show type tabs</string>
@@ -1320,6 +1326,7 @@
     <string name="missing_source_install">Install %1$s</string>
     <string name="missing_source_install_from">From %1$s · %2$s</string>
     <string name="missing_source_migrate">Migrate to another source</string>
+    <string name="action_install_extension">Install extension</string>
     <string name="missing_extensions_title">Install extensions</string>
     <string name="missing_extensions_sheet_title">Extensions for this device</string>
     <string name="missing_extensions_note">Titles in your library come from these extensions.</string>
@@ -2193,7 +2200,12 @@
     <string name="pref_browse_long_press_action_use_profile_default">Use profile default</string>
     <string name="pref_browse_long_press_action_library_available">Always available</string>
     <string name="pref_browse_long_press_action_preview_available">Used when preview is available for the item</string>
-    <string name="pref_browse_long_press_action_open_series_available">Used for a feed\'s releases</string>
+    <string name="pref_browse_long_press_action_details_available">Used where opening an item starts it at once: a feed\'s releases and single titles</string>
+    <!-- Titles that are always one chapter or episode, such as a film, a book or a gallery; also a settings page about them -->
+    <string name="single_titles">Single titles</string>
+    <string name="single_titles_summary">Films, books, galleries and other titles that are always one chapter or episode can open at once when you pick them.</string>
+    <string name="single_titles_open_content">Open the content</string>
+    <string name="single_titles_open_details">Open the details</string>
     <string name="pref_browse_long_press_action_immersive_supported">Available for this source</string>
     <string name="pref_browse_long_press_action_immersive_unsupported">Currently skipped — this source has no manga or anime</string>
     <string name="pref_manga_preview_page_count">Preview page count</string>
@@ -2332,7 +2344,6 @@
     <string name="anime_playback_opening_server">Opening %1$s…</string>
     <string name="anime_playback_trying_server">%1$s didn\'t respond · Trying %2$s (%3$d of %4$d)</string>
     <string name="anime_playback_loading_episode">Loading %s…</string>
-    <string name="anime_playback_open_episode_failed">Couldn\'t open %s</string>
     <string name="anime_playback_episode_opening">Opening</string>
     <string name="anime_playback_source_waits_for_episode">Dub, server and quality come back once %s plays</string>
     <string name="anime_guide_hold">Hold to play twice as fast</string>
@@ -2774,7 +2785,7 @@
     <string name="copied_to_clipboard_plain">Copied to clipboard</string>
     <string name="copied_to_clipboard">Copied to clipboard:\n%1$s</string>
     <string name="clipboard_copy_error">Failed to copy to clipboard</string>
-    <string name="open_link_error">Couldn\'t open %1$s</string>
+    <string name="open_failed_named">Couldn\'t open %1$s</string>
     <string name="source_not_installed">Source not installed: %1$s</string>
     <string name="source_missing">Source not installed</string>
     <string name="source_turned_off">Source turned off</string>
@@ -3463,7 +3474,6 @@
     <string name="statistics_recap_figure_hour">your hour</string>
     <string name="statistics_recap_figure_genre">most of your time</string>
     <string name="statistics_recap_figure_active_days">active days</string>
-    <string name="statistics_recap_watch_again">Watch again</string>
     <string name="statistics_recap_hide_title">Hide from recap</string>
     <string name="statistics_recap_include_nsfw">Include 18+ titles</string>
     <string name="statistics_recap_hidden_titles">Hidden titles</string>

@@ -49,7 +49,7 @@ internal fun VideoPlayerEpisodeChangeError(
             Icon(imageVector = MaterialSymbols.Rounded.Error, contentDescription = null, tone = ContentTone.Error)
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                 Text(
-                    text = stringResource(MR.strings.anime_playback_open_episode_failed, episodeName),
+                    text = stringResource(MR.strings.open_failed_named, episodeName),
                     role = TextRole.SectionTitle,
                 )
                 Text(text = title, role = TextRole.Supporting)

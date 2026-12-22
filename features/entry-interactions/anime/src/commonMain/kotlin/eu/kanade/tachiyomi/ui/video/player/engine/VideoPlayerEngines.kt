@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.video.engine.spi.VideoEngine
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
-import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingText
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingContent
 
 /**
  * The engines the watched player plays in. [builtIn] is the platform's own. On Android, mpv comes from an add-on the
@@ -37,7 +37,7 @@ internal interface MpvAddonEngine {
         problem: EngineProblem.NeedsAddon,
         onBack: () -> Unit,
         sourceChoice: SourceChoiceAction?,
-        heading: VideoPlayerHeadingText?,
+        heading: VideoPlayerHeadingContent?,
         onInstalled: () -> Unit,
         modifier: Modifier,
     )

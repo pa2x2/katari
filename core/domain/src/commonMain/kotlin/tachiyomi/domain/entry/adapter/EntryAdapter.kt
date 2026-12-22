@@ -22,6 +22,8 @@ fun Entry.toSEntry(): SEntry {
         it.memo = memo
         it.type = type
         it.merged = mergedBySource
+        it.singleChapter = singleChapter
+        it.length = length
     }
 }
 

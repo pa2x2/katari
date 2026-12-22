@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
@@ -26,7 +27,6 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.tachiyomi.source.entry.PlaybackMarkerKind
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapter
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

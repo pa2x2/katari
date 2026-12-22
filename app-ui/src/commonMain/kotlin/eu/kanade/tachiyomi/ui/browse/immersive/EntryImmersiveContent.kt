@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -311,7 +312,7 @@ private fun EntryImmersivePage(
     // Once the media has shown, a page of it loading later doesn't bring the title's cover back
     var mediaShown by remember(itemState) { mutableStateOf(false) }
     LaunchedEffect(mediaWidth) { if (mediaWidth != null) mediaShown = true }
-    val chapterName = (itemState as? EntryImmersiveViewModel.ItemState.Ready)?.chapter?.name
+    val chapterName = (itemState as? EntryImmersiveViewModel.ItemState.Ready)?.chapter?.let { entry?.nameOf(it) }
     val noChapters = (itemState as? EntryImmersiveViewModel.ItemState.Unavailable)?.reason ==
         EntryImmersiveUnavailableReason.NoReadingChild
     val nextTitleSkip = nextTitleSkip(onNextTitle)

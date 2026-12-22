@@ -23,7 +23,7 @@ private const val NEXT_EPISODE_COUNTDOWN_DURATION_MS = 8_000L
 private const val NEXT_EPISODE_COUNTDOWN_TICK_MS = 33L
 
 /**
- * The way on to the next episode: it is preloaded near the end, the end screen offers it with an auto-play countdown,
+ * What follows an episode's end. The next episode, when there is one, is preloaded near the end, the end screen offers it with an auto-play countdown,
  * and the system's picture-in-picture window, which has no end screen, plays it straight away when auto-play is on.
  * Neither path asks twice: the view model turns a request away while another episode opens.
  */
@@ -35,7 +35,7 @@ internal class VideoPlayerNextEpisodeState(
     // Time the end screen's countdown has run; it only runs while nothing else is open over the video.
     var countdownElapsedMs by countdownElapsedMs
 
-    // Cancel or Close on the end screen, or asking for another episode once this one ended, hides the screen until the
+    // Cancel or Close on an end screen, or asking for another episode once this one ended, hides the screen until the
     // episode ends again. An episode that fails to open leaves this one on screen, still ended, and must not bring back
     // a countdown that already ran out.
     var endScreenDismissed by endScreenDismissed
@@ -64,11 +64,13 @@ internal class VideoPlayerNextEpisodeState(
         val nearEpisodeEnd = ui.playbackSnapshot.durationMs > 0L &&
             playbackRemainingMs <= NEXT_EPISODE_PRELOAD_BEFORE_END_MS
         val countdownRunning = endScreenVisible &&
+            nextEpisodeAvailable &&
             autoPlayNext &&
             !ui.settingsVisible &&
             !ui.episodesDrawerVisible
         LaunchedEffect(nearEpisodeEnd, nextEpisodeAvailable) {
-            if (nearEpisodeEnd && nextEpisodeAvailable) viewModel.preloadNextEpisode()
+            if (!nearEpisodeEnd) return@LaunchedEffect
+            if (nextEpisodeAvailable) viewModel.preloadNextEpisode() else viewModel.singleTitle.loadRelated()
         }
         LaunchedEffect(ui.playbackSnapshot.playbackEnded) {
             if (!ui.playbackSnapshot.playbackEnded) {

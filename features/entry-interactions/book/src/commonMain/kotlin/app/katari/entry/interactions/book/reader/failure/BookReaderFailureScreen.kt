@@ -34,6 +34,8 @@ internal fun BookReaderFailureScreen(
     WaitsOnUser()
     val bookCannotOpen = reason == BookFailureReason.PROCESSOR_UNAVAILABLE ||
         reason == BookFailureReason.FORMAT_UNSUPPORTED
+    // A book that is always one chapter opens from a list, with no page of its own behind it
+    val isSingleTitle = heading != null && heading.chapterName == null
     val actions = buildList {
         if (signIn != null) {
             onSignIn?.let { open ->
@@ -53,13 +55,20 @@ internal fun BookReaderFailureScreen(
         onRetry?.let {
             add(ProblemAction(mokoStringResource(MR.strings.action_retry), it, MaterialSymbols.Rounded.Refresh))
         }
-        if (isEmpty()) add(ProblemAction(stringResource(MR.strings.book_reader_back_to_book), onClose))
+        if (isEmpty()) {
+            add(
+                ProblemAction(
+                    stringResource(if (isSingleTitle) MR.strings.action_close else MR.strings.book_reader_back_to_book),
+                    onClose,
+                ),
+            )
+        }
     }
     ProblemScreen(
-        heading = if (bookCannotOpen) {
-            stringResource(MR.strings.book_reader_failure_book)
-        } else {
-            mokoStringResource(MR.strings.transition_chapter_failed)
+        heading = when {
+            bookCannotOpen -> stringResource(MR.strings.book_reader_failure_book)
+            isSingleTitle -> stringResource(MR.strings.open_failed_named, heading.bookTitle)
+            else -> stringResource(MR.strings.transition_chapter_failed)
         },
         message = signIn?.let { mokoStringResource(MR.strings.sign_in_to, it.sourceName) } ?: message,
         navigateUp = onClose,

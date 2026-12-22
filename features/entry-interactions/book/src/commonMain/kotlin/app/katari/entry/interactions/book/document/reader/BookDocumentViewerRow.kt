@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.document.reader
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.DisableSelection
@@ -20,6 +21,7 @@ import app.katari.entry.interactions.book.document.reader.floats.wrapsAroundFloa
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentTextBackdrop
 import app.katari.entry.interactions.book.document.reader.transition.BookDocumentChapterTransition
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSingleTitleEnd
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.presentation.kit.content.ReadingMetrics
 import app.katari.presentation.kit.theme.KatariTheme
@@ -71,15 +73,23 @@ internal fun BookDocumentViewerRow(
             }
         }
         is BookDocumentViewerItem.Transition -> DisableSelection {
-            BookDocumentChapterTransition(
-                transition = item.transition,
-                direction = transitionDirection ?: item.transition.direction,
-                loadState = loadState,
-                onRetry = item.transition.to?.let { chapter -> { onTransitionRetry(chapter) } },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = KatariTheme.spacing.xl, vertical = transitionVerticalPadding),
-            )
+            val singleTitleEnd = LocalBookDocumentSingleTitleEnd.current
+            val direction = transitionDirection ?: item.transition.direction
+            val boundary = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = KatariTheme.spacing.xl, vertical = transitionVerticalPadding)
+            when {
+                singleTitleEnd == null ->
+                    BookDocumentChapterTransition(
+                        transition = item.transition,
+                        direction = direction,
+                        loadState = loadState,
+                        onRetry = item.transition.to?.let { chapter -> { onTransitionRetry(chapter) } },
+                        modifier = boundary,
+                    )
+                direction == EntryChildDirection.NEXT -> singleTitleEnd(boundary)
+                else -> Spacer(boundary)
+            }
         }
     }
 }

@@ -30,21 +30,9 @@ fun ArtworkBackdrop(
     image: @Composable (Modifier) -> Unit,
 ) {
     val fade = Brush.verticalGradient(listOf(Color.Transparent, KatariTheme.colors.background))
-    val direction = LocalLayoutDirection.current
-    val start = bleed.calculateStartPadding(direction)
-    val end = bleed.calculateEndPadding(direction)
     image(
         modifier
-            .layout { measurable, constraints ->
-                val extra = (start + end).roundToPx()
-                val placeable = measurable.measure(
-                    constraints.copy(
-                        minWidth = constraints.minWidth + extra,
-                        maxWidth = constraints.maxWidth + extra,
-                    ),
-                )
-                layout(placeable.width - extra, placeable.height) { placeable.placeRelative(-start.roundToPx(), 0) }
-            }
+            .bleedSideways(bleed)
             .drawWithContent {
                 drawContent()
                 drawRect(brush = fade)
@@ -52,6 +40,24 @@ fun ArtworkBackdrop(
             .blur(ArtworkBackdropBlur)
             .alpha(ARTWORK_BACKDROP_ALPHA),
     )
+}
+
+/** Lays this out wider than its place by [bleed]'s sides, so it reaches past the content beside it to the edges. */
+@Composable
+internal fun Modifier.bleedSideways(bleed: PaddingValues): Modifier {
+    val direction = LocalLayoutDirection.current
+    val start = bleed.calculateStartPadding(direction)
+    val end = bleed.calculateEndPadding(direction)
+    return layout { measurable, constraints ->
+        val extra = (start + end).roundToPx()
+        val placeable = measurable.measure(
+            constraints.copy(
+                minWidth = constraints.minWidth + extra,
+                maxWidth = constraints.maxWidth + extra,
+            ),
+        )
+        layout(placeable.width - extra, placeable.height) { placeable.placeRelative(-start.roundToPx(), 0) }
+    }
 }
 
 private val ArtworkBackdropBlur = 16.dp

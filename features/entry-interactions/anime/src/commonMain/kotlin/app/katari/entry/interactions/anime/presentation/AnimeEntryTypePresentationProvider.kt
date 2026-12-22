@@ -24,6 +24,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         filterUnconsumedLabel = MR.strings.action_filter_unwatched,
         fillerChildLabel = MR.strings.chapter_kind_filler,
         openChildLabel = MR.strings.action_play,
+        openChildAgainLabel = MR.strings.action_watch_again,
         childListTitle = MR.strings.episodes,
         childCountPlural = MR.plurals.anime_num_episodes,
         completedChildCountPlural = MR.plurals.activity_completed_episodes,
