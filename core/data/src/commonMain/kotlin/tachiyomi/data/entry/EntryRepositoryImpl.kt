@@ -483,6 +483,15 @@ class EntryRepositoryImpl(
             singleChapter = entry.singleChapter,
             length = entry.length?.toColumn(),
         )
+        if (entry.singleChapter) {
+            entriesQueries.markListedAsSingleChapter(
+                length = entry.length?.toColumn(),
+                profileId = profileId,
+                source = entry.source,
+                url = entry.url,
+                type = entry.type.name.lowercase(),
+            )
+        }
         return entriesQueries.getEntryByUrlAndSource(
             profileId = profileId,
             url = entry.url,

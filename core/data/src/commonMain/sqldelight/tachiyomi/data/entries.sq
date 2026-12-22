@@ -470,6 +470,21 @@ AND url = :url
 AND type = :type
 AND favorite = 0;
 
+-- A title in the library otherwise keeps what it has until its own refresh. One added before its source said this would
+-- go on opening as a series until then.
+markListedAsSingleChapter:
+UPDATE entries
+SET
+    single_chapter = 1,
+    length = coalesce(:length, length)
+WHERE profile_id = :profileId
+AND source = :source
+AND url = :url
+AND type = :type
+AND favorite = 1
+AND (single_chapter = 0 OR length IS NOT coalesce(:length, length))
+AND (SELECT count(*) FROM chapters WHERE chapters.entry_id = entries._id) <= 1;
+
 beginNetworkEntryPersistence:
 SAVEPOINT network_entry_persistence;
 
