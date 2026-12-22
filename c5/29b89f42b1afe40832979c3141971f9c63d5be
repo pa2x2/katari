@@ -1,0 +1,99 @@
+.agents/skills/ui-kit/components.md
+  s_e8b56610b2605c::t_30ee0369b3fb0f 22,251
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryScreen.kt
+  s_e8b56610b2605c::t_840e74c4b8e4bf 95-97,105,107,144-145,195-198,222-265,291-292,358-359,431-432,574-597,693-702,799-800,936-959,1026-1035,1375
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/chapterwork/EntryChapterWorkUi.kt
+  s_e8b56610b2605c::t_0cb71e0be5c920 14-21
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryActionRow.kt
+  s_e8b56610b2605c::t_ed906f3fc6d3ae 18,31,37,45,80-92
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryContinueActions.kt
+  s_e8b56610b2605c::t_0cf16271814aaf 24,38-39,43,49,112-115
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryHeaderText.kt
+  s_e8b56610b2605c::t_d53f1e50721785 1-125
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryInfoBox.kt
+  s_e8b56610b2605c::t_6f501b920fd5b9 222,231-235,257-258
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryMainActionButton.kt
+  s_e8b56610b2605c::t_f0903be67c1ca8 1-55
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryToolbar.kt
+  s_e8b56610b2605c::t_9c3e7a84158e25 13,19,52-57,60-63,124-133,135-155,184-193
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ExpandableEntryDescription.kt
+  s_e8b56610b2605c::t_7da2926e6ba893 58-59
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/preview/EntryPreviewGrid.kt
+  s_e8b56610b2605c::t_a810b9b24b70d7 56-64,73,114,116
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitleActions.kt
+  s_e8b56610b2605c::t_6f81ade2820d42 1-96
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitleHeader.kt
+  s_e8b56610b2605c::t_e8b90cc8fab9c7 1-246
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitlePages.kt
+  s_e8b56610b2605c::t_91273432ee24aa 1-81
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitleRelated.kt
+  s_e8b56610b2605c::t_5e9e8c7e10869b 1-121
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitleScreen.kt
+  s_e8b56610b2605c::t_72793c10badcf4 1-218
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/recap/story/RecapStoryChrome.kt
+  s_e8b56610b2605c::t_2d83a7f1ac6ef1 130
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_e8b56610b2605c::t_1528a3e4a765e2 66-68,77,349-358,418-434,436,516-530
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryViewModel.kt
+  s_e8b56610b2605c::t_a624a2de864775 60,723-729,868-869,968-970,972-980
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapters/EntryChapterMarks.kt
+  s_e8b56610b2605c::t_ffdca4b9c5f5af 44-53
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/mainaction/EntryMainAction.kt
+  s_e8b56610b2605c::t_e6903669122e67 1-54
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/open/EntryTapTarget.kt
+  s_e8b56610b2605c::t_8f3af5fee2c9d5 5,8,14,28-30,38-39,50-52,56-60
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/preview/EntryPreviewModel.kt
+  s_e8b56610b2605c::t_c464244e670921 173
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/refresh/EntrySourceRefresh.kt
+  s_e8b56610b2605c::t_a8ec1d61439bf4 129-133,175-193,240,248,267-281,304-306
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/related/RelatedEntriesContent.kt
+  s_e8b56610b2605c::t_52ab65e86b240c 5,7-8,19-21,23-25,32-33,39,42,136-170,178-207
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/related/RelatedEntriesUi.kt
+  s_e8b56610b2605c::t_950bef0fde1d93 1-59
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_e8b56610b2605c::t_031ea4762c03bc 156-160,1328
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/FloatingActionButton.kt
+  s_e8b56610b2605c::t_26f4aa5b91b58d 3,5,15-16,70-89
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/ArtworkBackdrop.kt
+  s_e8b56610b2605c::t_33b7c9ab2d6083 35,45-62
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/LeadArtwork.kt
+  s_e8b56610b2605c::t_ceeba84c192dd6 1-82
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/child/AnimeChildListProcessor.kt
+  s_e8b56610b2605c::t_a2931bf157cf4f 63-66
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/presentation/AnimeEntryTypePresentationProvider.kt
+  s_e8b56610b2605c::t_f616b8f900f0e8 27
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/child/EntryChildListModels.kt
+  s_e8b56610b2605c::t_a3bdcb3e3ac117 30,32-39,44
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/child/EntryChildProgressLabelText.kt
+  s_e8b56610b2605c::t_a395153bfa163c 3,8-9
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/media/EntryPreviewModels.kt
+  s_e8b56610b2605c::t_1fd8a5625fae10 49-50
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/presentation/EntryTypePresentationFeature.kt
+  s_e8b56610b2605c::t_2272da91e400b4 30-31,155
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/child/BookChildListProcessor.kt
+  s_e8b56610b2605c::t_600935ca05dd57 56
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_e8b56610b2605c::t_c11f5390c2c6c3 27
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/child/MangaChildListProcessor.kt
+  s_e8b56610b2605c::t_09678f069c73bd 9,104-105
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/presentation/MangaEntryTypePresentationProvider.kt
+  s_e8b56610b2605c::t_8ebe8de02c8fa7 28
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/media/DefaultEntryPreviewFeature.kt
+  s_e8b56610b2605c::t_4fcbc9c8492400 50,56,63,127-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c529b89f42b1afe40832979c3141971f9c63d5be",
+  "prompts": {},
+  "sessions": {
+    "s_e8b56610b2605c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72438810-9fd8-485d-ac1c-19576db50bf8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
