@@ -6,6 +6,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Folder
+import app.katari.icons.materialsymbols.roundedfilled.Star
 import app.katari.presentation.core.entry.LengthBadge
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
@@ -13,7 +14,9 @@ import app.katari.presentation.kit.content.DotBadge
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import eu.kanade.presentation.browse.components.CatalogTypeBadge
 import eu.kanade.presentation.entry.components.EntryActionIcons
+import eu.kanade.presentation.entry.components.outOfTen
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.presentation.core.i18n.stringResource
@@ -82,6 +85,15 @@ internal fun EntryTypeBadge(entryType: EntryType) {
     CatalogTypeBadge(entryType = entryType)
 }
 
+@Composable
+internal fun RatingBadge(rating: EntryRating) {
+    Badge(
+        text = rating.outOfTen(),
+        icon = MaterialSymbols.RoundedFilled.Star,
+        tone = BadgeTone.Neutral,
+    )
+}
+
 /**
  * Progress badges: the unread count, or a dot on a title that is always one chapter, leads; downloads follow with their own
  * glyph so the two never read alike.
@@ -104,9 +116,12 @@ internal fun LibraryItemProgressBadges(item: LibraryItem, settings: LibraryDispl
     }
 }
 
-/** Origin badges: entry type, merge, length, local source and language. */
+/** Origin badges: rating, entry type, merge, length, local source and language. */
 @Composable
 internal fun LibraryItemOriginBadges(item: LibraryItem, settings: LibraryDisplaySettings) {
+    if (settings.ratingBadge) {
+        item.entry.rating?.let { RatingBadge(it) }
+    }
     if (settings.entryTypeBadge) {
         EntryTypeBadge(entryType = item.entry.type)
     }
@@ -133,6 +148,7 @@ private fun BadgePreview() {
             UnreadBadge(count = 10)
             LocalBadge(isLocal = true)
             LanguageBadge(languages = listOf("en"))
+            RatingBadge(EntryRating(score = 92))
             MergedBadge(memberCount = 6)
             EntryTypeBadge(entryType = EntryType.MANGA)
         }

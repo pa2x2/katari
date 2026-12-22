@@ -13,6 +13,7 @@ data class LibrarySortKey(
     val latestUpload: Long,
     val entryFetchDate: Long,
     val dateAdded: Long,
+    val rating: Int?,
 )
 
 fun librarySortComparator(sort: LibrarySort): Comparator<LibrarySortKey> {
@@ -51,6 +52,9 @@ fun librarySortComparator(sort: LibrarySort): Comparator<LibrarySortKey> {
             }
             LibrarySort.Type.DateAdded -> {
                 item1.dateAdded.compareTo(item2.dateAdded)
+            }
+            LibrarySort.Type.Rating -> {
+                compareNullable(item1.rating, item2.rating, sort.isAscending)
             }
             LibrarySort.Type.Random -> {
                 error("Random sort should be handled before calling librarySortComparator")

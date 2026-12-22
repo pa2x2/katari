@@ -30,6 +30,7 @@ enum class ComparisonField(vararg val aliases: String) {
     UNREAD("unread"),
     READ("read"),
     TOTAL("total"),
+    RATING("rating"),
     ;
 
     companion object {

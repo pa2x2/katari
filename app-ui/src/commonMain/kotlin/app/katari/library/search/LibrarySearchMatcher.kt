@@ -12,6 +12,8 @@ import app.katari.domain.library.model.search.GeneralQueryNode
 import app.katari.domain.library.model.search.NotNode
 import app.katari.domain.library.model.search.OrNode
 import app.katari.domain.library.model.search.QueryNode
+import eu.kanade.tachiyomi.source.entry.EntryFact
+import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
@@ -27,6 +29,7 @@ internal class LibrarySearchMatcher(
     private val categoryNamesById: Map<Long, String>,
 ) {
     private val root = QueryNode.from(query)
+    private val languageNames = HashMap<String, String?>()
 
     fun matches(item: LibraryItem): Boolean = root.matches(item)
 
@@ -66,7 +69,9 @@ internal class LibrarySearchMatcher(
         val categoryNames = item.categories.mapNotNull(categoryNamesById::get)
         val match = item.memberEntries.any { entry ->
             val credits = listOfNotNull(entry.author, entry.artist, entry.description)
-            (entry.allTitles + credits + entry.genre.orEmpty()).any { it.contains(value, ignoreCase = true) }
+            val facts = entry.facts.map(EntryFact::value)
+            (entry.allTitles + credits + entry.genre.orEmpty() + facts).any { it.contains(value, ignoreCase = true) } ||
+                entry.originalLanguage?.let(::languageName).equals(value, ignoreCase = true)
         } ||
             (item.sources.map(LibraryItemSource::name) + categoryNames).any { it.contains(value, ignoreCase = true) }
         return if (negated) !match else match
@@ -89,7 +94,9 @@ internal class LibrarySearchMatcher(
             EntryField.DESCRIPTION -> matchText(members.map(Entry::description))
             EntryField.GENRE -> matchText(members.flatMap { it.genre.orEmpty() })
             EntryField.NOTES -> matchText(members.map(Entry::notes))
-            EntryField.ORIGINAL_LANGUAGE -> matchText(members.map(Entry::originalLanguage))
+            EntryField.ORIGINAL_LANGUAGE -> matchText(
+                members.flatMap { listOf(it.originalLanguage, it.originalLanguage?.let(::languageName)) },
+            )
             EntryField.LANGUAGE, EntryField.SOURCE, EntryField.SOURCE_ID -> item.sources.any { matchesSource(item, it) }
         }
 
@@ -146,10 +153,18 @@ internal class LibrarySearchMatcher(
             ComparisonField.TOTAL -> item.totalCount?.let { count ->
                 value.toLongOrNull()?.let { queryComparator.apply(count, it) }
             }
+            // Out of 10, as the entry's page shows it
+            ComparisonField.RATING -> entry.rating?.let { rating ->
+                value.toDoubleOrNull()?.let { queryComparator.apply(rating.score / 10.0, it) }
+            }
         } ?: false
 
         return if (negated) !match else match
     }
+
+    /** The language's name as an entry's page writes it, which the page can search the library for. */
+    private fun languageName(language: String): String? =
+        languageNames.getOrPut(language) { LocaleHelper.getSourceLanguageName(language)?.name }
 
     private companion object {
         val SOURCE_FIELDS = setOf(EntryField.SOURCE, EntryField.SOURCE_ID, EntryField.LANGUAGE)

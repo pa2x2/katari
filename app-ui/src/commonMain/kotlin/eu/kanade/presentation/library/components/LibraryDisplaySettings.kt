@@ -12,5 +12,6 @@ data class LibraryDisplaySettings(
     val entryTypeBadge: Boolean = true,
     val mergedBadge: Boolean = true,
     val lengthBadge: Boolean = true,
+    val ratingBadge: Boolean = false,
     val pinnedDisplayStyle: LibraryPinnedDisplayStyle = LibraryPinnedDisplayStyle.TonalGroup,
 )

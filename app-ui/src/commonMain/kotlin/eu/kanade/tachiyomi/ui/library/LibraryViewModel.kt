@@ -493,6 +493,7 @@ class LibraryViewModel(
             latestUpload = latestUpload,
             entryFetchDate = entry.lastUpdate,
             dateAdded = entry.dateAdded,
+            rating = entry.rating?.score,
         )
     }
 
