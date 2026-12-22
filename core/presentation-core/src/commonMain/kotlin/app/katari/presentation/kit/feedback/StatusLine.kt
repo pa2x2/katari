@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.feedback
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -18,7 +17,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -79,7 +78,7 @@ fun StatusLine(
         },
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickCursor().clickable(onClick = onClick) else Modifier)
+            .pressable(onClick = onClick)
             .padding(
                 start = spacing.contentInset,
                 end = if (actionLabel != null || onClick != null) spacing.s else spacing.contentInset,

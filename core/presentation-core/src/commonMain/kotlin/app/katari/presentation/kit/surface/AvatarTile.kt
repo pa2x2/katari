@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Icon
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 
@@ -78,8 +78,7 @@ fun AvatarTile(
                 color = if (selected) colors.primary else colors.outlineVariant,
                 shape = shape,
             )
-            .clickCursor()
-            .clickable(role = Role.Button, onClick = onClick),
+            .pressable(role = Role.Button, onClick = onClick),
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.onPrimary.copy(alpha = CONTENT_ALPHA)) {
             content()

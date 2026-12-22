@@ -322,7 +322,7 @@ See the `adaptive-layout` skill for which to use at which window size.
 
 | Job | Component | Notes |
 |---|---|---|
-| The hand cursor over something a click acts on | `Modifier.clickCursor` | |
+| Something a feature arranges itself that can be pressed, such as a calendar day or the name of the chapter playing | `Modifier.pressable` | The hand cursor comes with it. A row, card or button is the kit component for it |
 | The move cursor over something a drag moves | `Modifier.moveCursor` | |
 | Zooming with a touchpad pinch | `Modifier.touchpadPinch` | Pinches that start over the element, with the pointer to zoom about; desktop only |
 | A keyboard shortcut while something is shown | `KeyboardShortcutHandler`, `KeyboardShortcutScope` | |

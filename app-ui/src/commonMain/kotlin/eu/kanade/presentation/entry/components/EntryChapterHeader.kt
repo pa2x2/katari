@@ -1,6 +1,5 @@
 package eu.kanade.presentation.entry.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -38,7 +38,7 @@ fun EntryChapterHeader(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(
+            .pressable(
                 enabled = enabled,
                 onClick = onClick,
             )

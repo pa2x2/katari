@@ -1,6 +1,5 @@
 package app.katari.sourcemigration.review.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,6 +20,7 @@ import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupNote
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.Pill
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -156,11 +156,7 @@ internal fun SourceMigrationReviewMapping(
         } else {
             Row(
                 modifier = Modifier
-                    .then(
-                        onTargetClick?.let { onClick ->
-                            Modifier.clickable { onClick(item.sourceEntryId) }
-                        } ?: Modifier,
-                    )
+                    .pressable(onClick = onTargetClick?.let { onClick -> { onClick(item.sourceEntryId) } })
                     .fillMaxWidth()
                     .padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.l),
                 horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.l),

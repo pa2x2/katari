@@ -2,7 +2,6 @@ package eu.kanade.presentation.more.stats.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +21,7 @@ import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.chartLegendSample
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -65,7 +65,7 @@ internal fun StatisticsTrackingStartRow(trackingStartDate: LocalDate, onShowLife
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (onShowLifetime != null) Modifier.clickable(onClick = onShowLifetime) else Modifier)
+            .pressable(onClick = onShowLifetime)
             .padding(top = KatariTheme.spacing.m, bottom = KatariTheme.spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {

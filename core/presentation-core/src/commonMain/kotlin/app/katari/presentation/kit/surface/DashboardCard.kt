@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.surface
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -21,7 +20,7 @@ import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.list.rowGroupEdgeInset
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.progress.CircularProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -91,8 +90,7 @@ fun DashboardCardFooter(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clickCursor(enabled)
-            .clickable(enabled = enabled, onClick = onClick)
+            .pressable(enabled = enabled, onClick = onClick)
             .padding(horizontal = KatariTheme.spacing.contentInset, vertical = KatariTheme.spacing.m),
         content = content,
     )
@@ -113,7 +111,7 @@ fun DashboardTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .then(if (onClick != null) Modifier.clickCursor().clickable(onClick = onClick) else Modifier)
+                .pressable(onClick = onClick)
                 .padding(KatariTheme.spacing.contentInset),
             content = content,
         )

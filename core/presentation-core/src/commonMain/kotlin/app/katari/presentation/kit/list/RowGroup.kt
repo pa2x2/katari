@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.list
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +39,7 @@ import app.katari.presentation.kit.content.InlineIcon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.RowListScope
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.sheet.LocalSheetColumns
 import app.katari.presentation.kit.surface.HorizontalDivider
 import app.katari.presentation.kit.surface.OnSelectionFill
@@ -239,7 +238,7 @@ fun RowGroupSummaryHeader(
             .fillMaxWidth()
             .then(
                 if (onClick != null) {
-                    Modifier.clickCursor().clickable(onClickLabel = onClickLabel, onClick = onClick)
+                    Modifier.pressable(onClickLabel = onClickLabel, onClick = onClick)
                 } else {
                     Modifier
                 },

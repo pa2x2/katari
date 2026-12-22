@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +20,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -43,16 +43,10 @@ internal fun VideoPlayerChapterLabel(
     Row(
         modifier = modifier
             .mediaControl()
-            .then(
-                if (onClick != null) {
-                    Modifier.clickable(
-                        onClickLabel = stringResource(MR.strings.anime_chapters_show),
-                        role = Role.Button,
-                        onClick = onClick,
-                    )
-                } else {
-                    Modifier
-                },
+            .pressable(
+                onClick = onClick,
+                onClickLabel = stringResource(MR.strings.anime_chapters_show),
+                role = Role.Button,
             )
             .padding(horizontal = KatariTheme.spacing.s, vertical = KatariTheme.spacing.s),
         verticalAlignment = Alignment.CenterVertically,

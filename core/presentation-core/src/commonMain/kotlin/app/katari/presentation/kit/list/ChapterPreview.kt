@@ -1,7 +1,6 @@
 package app.katari.presentation.kit.list
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.surface.currentSurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -38,7 +37,7 @@ fun ChapterPreview(
 ) {
     val shape = KatariTheme.shapes.coverThumbnail
     val clickModifier = if (onClick != null) {
-        Modifier.clickCursor().clickable(role = Role.Button, onClick = onClick)
+        Modifier.pressable(role = Role.Button, onClick = onClick)
     } else {
         Modifier
     }

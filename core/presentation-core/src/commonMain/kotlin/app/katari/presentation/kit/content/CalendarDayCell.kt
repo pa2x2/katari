@@ -1,7 +1,6 @@
 package app.katari.presentation.kit.content
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
@@ -11,7 +10,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -40,8 +39,7 @@ fun CalendarDayCell(
                 },
             )
             .clip(shape)
-            .clickCursor()
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .circleLayout(),
         contentAlignment = Alignment.Center,
     ) {

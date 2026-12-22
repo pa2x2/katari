@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more.stats.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -22,6 +21,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LegendSwatch
 import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.DashboardCard
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -125,7 +125,7 @@ private fun LibraryTypeLine(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = "$label, $count" }
             .padding(vertical = KatariTheme.spacing.s),
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
