@@ -78,6 +78,7 @@ internal fun MangaReaderScreen(controller: MangaReaderController, host: MangaRea
 private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHost) {
     val viewModel = controller.viewModel
     val state by viewModel.state.collectAsState()
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
     val messages = rememberScreenMessages()
     val signIn = rememberEntrySignIn(
         openWebView = { signIn: EntrySignInPage ->
@@ -105,6 +106,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         is ReaderStartupState.Failed -> {
             ReaderStartupErrorScreen(
                 failure = startup,
+                singleTitle = singleTitle?.displayTitle,
                 onRetry = viewModel::retryInitialChapter,
                 onClose = host.onClose,
                 onSignIn = signIn,
@@ -128,7 +130,6 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
     }
 
     val toolLayout by viewModel.toolLayout.collectAsState()
-    val singleTitle by viewModel.singleTitle.title.collectAsState()
     val tools = rememberViewerToolsState(MangaReaderTool.catalogue, toolLayout, viewModel.toolLayout::set)
 
     Box(modifier = Modifier.fillMaxSize()) {

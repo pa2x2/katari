@@ -6,7 +6,10 @@ import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 
-/** The book and chapter a reader was asked to open, named on its failure screen's bar. */
+/**
+ * The book and chapter a reader was asked to open, named on its failure screen. [chapterName] is null for a book that is
+ * always one chapter.
+ */
 internal data class BookReaderChapterHeading(val bookTitle: String, val chapterName: String?)
 
 /**

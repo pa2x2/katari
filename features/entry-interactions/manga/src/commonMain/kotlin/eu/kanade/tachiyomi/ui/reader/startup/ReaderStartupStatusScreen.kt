@@ -35,11 +35,13 @@ private fun ReaderStartupStep.label(): String = when (this) {
 
 /**
  * The reader's chapter couldn't start: a problem screen like the book reader's. Its bar leads back, and Retry is offered
- * when trying again may help, or Close in its place.
+ * when trying again may help, or Close in its place. [singleTitle] is the title that is always one chapter, named instead
+ * of speaking of a chapter; null for a series.
  */
 @Composable
 internal fun ReaderStartupErrorScreen(
     failure: ReaderStartupState.Failed,
+    singleTitle: String?,
     onRetry: () -> Unit,
     onClose: () -> Unit,
     onSignIn: ((EntrySignInPage) -> Unit)?,
@@ -47,7 +49,11 @@ internal fun ReaderStartupErrorScreen(
     WaitsOnUser()
     val signIn = failure.signIn
     ProblemScreen(
-        heading = stringResource(MR.strings.transition_chapter_failed),
+        heading = if (singleTitle != null) {
+            stringResource(MR.strings.open_failed_named, singleTitle)
+        } else {
+            stringResource(MR.strings.transition_chapter_failed)
+        },
         message = signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) } ?: failure.message,
         navigateUp = onClose,
         actions = listOfNotNull(

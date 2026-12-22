@@ -2344,7 +2344,6 @@
     <string name="anime_playback_opening_server">Opening %1$s…</string>
     <string name="anime_playback_trying_server">%1$s didn\'t respond · Trying %2$s (%3$d of %4$d)</string>
     <string name="anime_playback_loading_episode">Loading %s…</string>
-    <string name="anime_playback_open_episode_failed">Couldn\'t open %s</string>
     <string name="anime_playback_episode_opening">Opening</string>
     <string name="anime_playback_source_waits_for_episode">Dub, server and quality come back once %s plays</string>
     <string name="anime_guide_hold">Hold to play twice as fast</string>
@@ -2786,7 +2785,7 @@
     <string name="copied_to_clipboard_plain">Copied to clipboard</string>
     <string name="copied_to_clipboard">Copied to clipboard:\n%1$s</string>
     <string name="clipboard_copy_error">Failed to copy to clipboard</string>
-    <string name="open_link_error">Couldn\'t open %1$s</string>
+    <string name="open_failed_named">Couldn\'t open %1$s</string>
     <string name="source_not_installed">Source not installed: %1$s</string>
     <string name="source_missing">Source not installed</string>
     <string name="source_turned_off">Source turned off</string>
