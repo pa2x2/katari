@@ -70,6 +70,10 @@ internal class DefaultEntryDownloadRuntimeFeature(
         if (isApplicable(type)) interaction.reorderSeries(type, entryId, moveToTop)
     }
 
+    override fun retry(items: List<EntryDownloadQueueItem>) {
+        interaction.retryDownloads(items.filter { isApplicable(it.entryType) })
+    }
+
     override fun cancelQueued(items: List<EntryDownloadQueueItem>) {
         interaction.cancelQueuedDownloads(items.filter { isApplicable(it.entryType) })
     }

@@ -94,7 +94,7 @@ internal class EntryDownloadNotificationManager(
                             .ifBlank {
                                 context.stringResource(MR.strings.download_notifier_downloader_title)
                             },
-                        message = messageResolver(event.message),
+                        failure = event.failure,
                     ),
                 )
             }

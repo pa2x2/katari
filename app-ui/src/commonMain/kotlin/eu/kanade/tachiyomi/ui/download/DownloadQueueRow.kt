@@ -19,6 +19,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Cancel
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.MoreVert
+import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.VerticalAlignBottom
 import app.katari.icons.materialsymbols.rounded.VerticalAlignTop
 import app.katari.presentation.kit.button.IconButton
@@ -48,6 +49,8 @@ internal fun DownloadQueueRow(
     isLastInGroup: Boolean,
     handleModifier: Modifier,
     position: ReorderPosition,
+    failureMessages: DownloadFailureMessages,
+    onRetry: () -> Unit,
     onMove: (moveToTop: Boolean) -> Unit,
     onMoveSeries: (moveToTop: Boolean) -> Unit,
     onCancel: () -> Unit,
@@ -55,7 +58,11 @@ internal fun DownloadQueueRow(
 ) {
     val context = currentPlatformContext()
     val presentation = item.presentation
-    val status = presentation.description()?.resolve(context)
+    val failed = presentation.phase == EntryDownloadPhase.FAILED
+    val status = remember(presentation, context) {
+        presentation.failure?.let { failureMessages.message(context, it) }
+            ?: presentation.description()?.resolve(context)
+    }
     SettingsRow(
         title = item.title,
         leading = {
@@ -67,6 +74,7 @@ internal fun DownloadQueueRow(
                 hasSeriesActions = item.subtitle != null,
                 isFirstInGroup = isFirstInGroup,
                 isLastInGroup = isLastInGroup,
+                onRetry = onRetry.takeIf { failed },
                 onMove = onMove,
                 onMoveSeries = onMoveSeries,
                 onCancel = onCancel,
@@ -77,8 +85,8 @@ internal fun DownloadQueueRow(
             Text(
                 text = listOfNotNull(item.subtitle, status).joinToString(" · "),
                 role = TextRole.Supporting,
-                tone = if (presentation.phase == EntryDownloadPhase.FAILED) ContentTone.Error else ContentTone.Inherit,
-                maxLines = 2,
+                tone = if (failed) ContentTone.Error else ContentTone.Inherit,
+                maxLines = if (failed) FAILURE_MAX_LINES else 2,
                 overflow = TextOverflow.Ellipsis,
             )
             when (presentation.phase) {
@@ -100,6 +108,8 @@ private fun RowMenu(
     hasSeriesActions: Boolean,
     isFirstInGroup: Boolean,
     isLastInGroup: Boolean,
+    /** Null unless the download failed. */
+    onRetry: (() -> Unit)?,
     onMove: (moveToTop: Boolean) -> Unit,
     onMoveSeries: (moveToTop: Boolean) -> Unit,
     onCancel: () -> Unit,
@@ -114,6 +124,7 @@ private fun RowMenu(
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             val entries = listOfNotNull(
+                onRetry?.let { QueueRowAction(MR.strings.action_retry, MaterialSymbols.Rounded.Refresh, it) },
                 QueueRowAction(MR.strings.action_move_to_top, MaterialSymbols.Rounded.VerticalAlignTop) {
                     onMove(true)
                 }.takeUnless { isFirstInGroup },
@@ -139,5 +150,8 @@ private fun RowMenu(
         }
     }
 }
+
+// Room for a source's own words, which can be a whole page of text
+private const val FAILURE_MAX_LINES = 6
 
 private class QueueRowAction(val label: StringResource, val icon: ImageVector, val action: () -> Unit)

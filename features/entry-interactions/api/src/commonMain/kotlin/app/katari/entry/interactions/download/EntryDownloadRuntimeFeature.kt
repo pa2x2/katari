@@ -28,6 +28,9 @@ interface EntryDownloadRuntimeFeature {
     fun clearQueue()
     fun reorderQueue(items: List<EntryDownloadQueueItem>)
     fun reorderEntry(type: EntryType, entryId: Long, moveToTop: Boolean)
+
+    /** Tries the failed downloads among [items] again; other failed downloads stay failed. */
+    fun retry(items: List<EntryDownloadQueueItem>)
     fun cancelQueued(items: List<EntryDownloadQueueItem>)
     fun cancelQueued(type: EntryType, childId: Long): EntryDownloadStatus?
 

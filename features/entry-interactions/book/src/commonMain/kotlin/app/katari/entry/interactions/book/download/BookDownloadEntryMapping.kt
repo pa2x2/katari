@@ -2,8 +2,8 @@ package app.katari.entry.interactions.book.download
 
 import app.katari.entry.interactions.book.download.model.BookDownload
 import app.katari.entry.interactions.book.download.model.BookDownloadFailure
+import app.katari.entry.interactions.download.EntryDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadIdentity
-import app.katari.entry.interactions.download.EntryDownloadMessage
 import app.katari.entry.interactions.download.EntryDownloadPhase
 import app.katari.entry.interactions.download.EntryDownloadPresentation
 import app.katari.entry.interactions.download.EntryDownloadProgress
@@ -35,12 +35,12 @@ internal fun BookDownload.toEntryDownloadStatus(): EntryDownloadStatus = EntryDo
     progress = progress,
     entryId = entry.id,
     sourceId = entry.source,
+    failure = shownFailure(status),
 )
 
 internal fun BookDownload.toEntryDownloadQueueItem(): EntryDownloadQueueItem {
     val statusSnapshot = status
     val progressSnapshot = progress
-    val failureSnapshot = failure
     return EntryDownloadQueueItem(
         identity = EntryDownloadIdentity.from(entry, chapter),
         state = statusSnapshot.toEntryDownloadState(),
@@ -57,9 +57,7 @@ internal fun BookDownload.toEntryDownloadQueueItem(): EntryDownloadQueueItem {
             } else {
                 EntryDownloadProgress.None
             },
-            failure = failureSnapshot
-                ?.takeIf { statusSnapshot == BookDownload.State.ERROR }
-                ?.toEntryDownloadMessage(),
+            failure = shownFailure(statusSnapshot),
         ),
     )
 }
@@ -85,16 +83,25 @@ internal fun BookDownload.State.toEntryDownloadState(): EntryDownloadState = whe
     BookDownload.State.ERROR -> EntryDownloadState.ERROR
 }
 
-internal fun BookDownloadFailure.toEntryDownloadMessage(): EntryDownloadMessage {
+internal fun BookDownloadFailure.toEntryDownloadFailure(sourceId: Long): EntryDownloadFailure {
     val resource = when (reason) {
         BookDownloadFailure.Reason.SOURCE_NOT_FOUND -> MR.strings.download_notifier_source_not_available
-        BookDownloadFailure.Reason.CONTENT_UNAVAILABLE -> MR.strings.download_notifier_book_content_unavailable
         BookDownloadFailure.Reason.UNSUPPORTED_FORMAT -> MR.strings.download_notifier_book_unsupported_format
         BookDownloadFailure.Reason.AMBIGUOUS_RESOURCE -> MR.strings.download_notifier_book_ambiguous_resource
         BookDownloadFailure.Reason.STORAGE -> MR.strings.download_notifier_book_storage_error
         BookDownloadFailure.Reason.INTEGRITY -> MR.strings.download_notifier_book_integrity_error
-        BookDownloadFailure.Reason.NETWORK -> MR.strings.download_notifier_book_network_error
-        BookDownloadFailure.Reason.UNKNOWN -> MR.strings.download_notifier_unknown_error
+        BookDownloadFailure.Reason.CONTENT_UNAVAILABLE,
+        BookDownloadFailure.Reason.NETWORK,
+        BookDownloadFailure.Reason.UNKNOWN,
+        -> when {
+            error != null -> return EntryDownloadFailure.Raised(error, sourceId)
+            reason == BookDownloadFailure.Reason.CONTENT_UNAVAILABLE ->
+                MR.strings.download_notifier_book_content_unavailable
+            else -> MR.strings.download_notifier_unknown_error
+        }
     }
-    return EntryDownloadMessage.Resource(resource)
+    return EntryDownloadFailure.Known(resource)
 }
+
+private fun BookDownload.shownFailure(status: BookDownload.State): EntryDownloadFailure? =
+    failure?.takeIf { status == BookDownload.State.ERROR }?.toEntryDownloadFailure(entry.source)

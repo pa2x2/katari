@@ -1,9 +1,11 @@
 package app.katari.presentation.kit.menu
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.DisableSelection
@@ -25,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ArrowRight
+import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.RadioButtonChecked
 import app.katari.icons.materialsymbols.rounded.RadioButtonUnchecked
 import app.katari.presentation.kit.automation.exposeTestTags
@@ -226,6 +229,31 @@ fun RadioMenuItem(
     )
 }
 
+/**
+ * What went wrong with the item a menu is for, above the actions that deal with it, such as why a chapter's download
+ * failed over Retry and Cancel. It isn't picked. [title] says what [text] is about where the item alone doesn't, such
+ * as how many of a group's chapters failed. A problem outside a menu is a `NoticeCard`.
+ */
+@Composable
+fun DropdownMenuProblem(text: String, modifier: Modifier = Modifier, title: String? = null) {
+    Row(
+        modifier = modifier.padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+    ) {
+        Icon(imageVector = MaterialSymbols.Rounded.Error, contentDescription = null, tone = ContentTone.Error)
+        // Centers the first line on the taller icon
+        Column(Modifier.padding(top = KatariTheme.spacing.xs)) {
+            if (title != null) Text(title)
+            Text(
+                text,
+                role = if (title == null) null else TextRole.Supporting,
+                maxLines = PROBLEM_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 /** The break between groups of related items in one menu, such as a list of feeds and the actions that manage them. */
 @Composable
 fun DropdownMenuDivider(modifier: Modifier = Modifier) {
@@ -268,3 +296,6 @@ fun NestedMenuItem(
 
 private val MenuWidth = 196.dp
 private val WideMenuWidth = 280.dp
+
+// A source's error can be a whole page of text
+private const val PROBLEM_MAX_LINES = 8

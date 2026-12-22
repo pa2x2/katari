@@ -20,6 +20,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.ui.download.DownloadFailureMessages
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -51,6 +52,7 @@ class PostedEntryDownloadNotifications(
     private val context: PlatformContext,
     private val notifications: NotificationPoster,
     private val securityPreferences: SecurityPreferences,
+    private val failureMessages: DownloadFailureMessages,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) : EntryDownloadNotificationPresenter {
     // False until the first progress after a pause or completion, which then takes the paused notification away
@@ -153,8 +155,11 @@ class PostedEntryDownloadNotifications(
             AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_ERRORS,
                 title = content.title.takeUnless { hideContent } ?: downloader(),
-                body = content.message.takeUnless { hideContent }
-                    ?: context.stringResource(MR.strings.download_notifier_unknown_error),
+                body = if (hideContent) {
+                    context.stringResource(MR.strings.download_notifier_unknown_error)
+                } else {
+                    failureMessages.message(context, content.failure)
+                },
                 onClick = NotificationResponse.Open(HomeDestination.Queues),
                 actions = listOfNotNull(content.destination?.let(::showEntry)),
             ),

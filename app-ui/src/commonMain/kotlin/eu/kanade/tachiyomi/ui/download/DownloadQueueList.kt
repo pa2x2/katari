@@ -141,6 +141,8 @@ internal fun DownloadQueueList(
                             },
                             onMove = { toTop -> viewModel.moveItem(download, toTop) },
                             onMoveSeries = { toTop -> viewModel.moveSeries(download, toTop) },
+                            failureMessages = viewModel.failureMessages,
+                            onRetry = { viewModel.retry(download) },
                             onCancel = { viewModel.cancel(download) },
                             onCancelSeries = { viewModel.cancelSeries(download) },
                         )

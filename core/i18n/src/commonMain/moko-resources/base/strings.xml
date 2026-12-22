@@ -3061,6 +3061,11 @@
     <string name="download_state_resolving">Preparing…</string>
     <string name="download_state_downloading">Downloading…</string>
     <string name="download_state_finalizing">Finalizing…</string>
+    <string name="download_state_partly_failed">%1$d of %2$d failed</string>
+    <string name="download_failed_for_different_reasons">For different reasons. Open the group to see each.</string>
+    <string name="action_retry_failed">Retry failed</string>
+    <string name="action_cancel_failed">Cancel failed</string>
+    <string name="action_download_rest">Download the rest</string>
     <string name="download_state_partly_downloaded">%1$d of %2$d downloaded</string>
     <string name="percent">%1$d%%</string>
 
@@ -3179,7 +3184,6 @@
     <string name="enhance_notifier_title">Enhancing chapters</string>
     <string name="enhance_notifier_paused">Enhancements paused</string>
     <string name="download_notifier_unknown_error">Could not download item due to unexpected error</string>
-    <string name="download_notifier_unknown_error_cause">Could not download item due to unexpected error: %1$s</string>
     <string name="download_notifier_download_paused">Downloads paused</string>
     <string name="download_notifier_source_not_available">Source not available</string>
     <string name="download_notifier_preferences_not_supported">Selected download options are not supported</string>
@@ -3193,13 +3197,11 @@
     <string name="download_notifier_copy_protected">This video is copy-protected and can\'t be downloaded</string>
     <string name="download_notifier_insufficient_storage">Insufficient storage space</string>
     <string name="download_notifier_storage_error">Unable to store the download</string>
-    <string name="download_notifier_stream_network_error">Network error while resolving download stream</string>
     <string name="download_notifier_book_content_unavailable">Book content is not available</string>
     <string name="download_notifier_book_unsupported_format">No installed reader supports this book format</string>
     <string name="download_notifier_book_ambiguous_resource">The book item does not identify one downloadable resource</string>
     <string name="download_notifier_book_storage_error">Unable to store the book download</string>
     <string name="download_notifier_book_integrity_error">The downloaded book failed integrity verification</string>
-    <string name="download_notifier_book_network_error">Network error while downloading book content</string>
     <string name="download_notifier_cache_renewal">Checking downloads</string>
 
     <!-- Notification channels -->

@@ -38,6 +38,7 @@ internal fun SingleTitleActions(
     expanded: Boolean,
     onDownload: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
+    downloadFailureProvider: (chapterId: Long) -> String?,
     chapterWork: EntryChapterWorkUi,
 ) {
     Column(
@@ -55,6 +56,7 @@ internal fun SingleTitleActions(
                         enabled = true,
                         downloadStateProvider = { chapter.downloadState },
                         downloadProgressProvider = { downloadProgressProvider(chapter.id) },
+                        downloadFailureProvider = { downloadFailureProvider(chapter.id) },
                         onClick = { onDownload(listOf(chapter), it) },
                         work = chapterWork.rowWork(chapter),
                         downloadElsewhere = entryChaptersElsewhere(listOf(chapter)),

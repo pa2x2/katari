@@ -26,6 +26,7 @@ import kotlin.time.Duration.Companion.seconds
 @ContributesIntoMap(AppUiScope::class)
 class DownloadQueueViewModel(
     private val downloadRuntime: EntryDownloadRuntimeFeature,
+    val failureMessages: DownloadFailureMessages,
 ) : ViewModel() {
 
     // The order a drag arranged, shown before the queue reports it so rows don't jump back in between.
@@ -81,6 +82,10 @@ class DownloadQueueViewModel(
     fun moveSeries(item: EntryDownloadQueueItem, moveToTop: Boolean) {
         arranged.value = null
         downloadRuntime.reorderEntry(item.entryType, item.entryId, moveToTop)
+    }
+
+    fun retry(item: EntryDownloadQueueItem) {
+        downloadRuntime.retry(listOf(item))
     }
 
     fun cancel(item: EntryDownloadQueueItem) {

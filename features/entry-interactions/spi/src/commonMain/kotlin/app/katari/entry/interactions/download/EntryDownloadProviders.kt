@@ -34,7 +34,11 @@ interface EntryDownloadProcessor {
      */
     suspend fun runDownloadsUntilIdle()
 
+    /** Starts the queue, trying every failed download again. */
     fun startDownloads()
+
+    /** Tries those of [chapterIds] that failed again, also while others run; other failed downloads stay failed. */
+    fun retryDownloads(chapterIds: Collection<Long>)
     fun pauseDownloads()
     fun clearQueue()
     fun invalidateCache()
@@ -53,7 +57,8 @@ interface EntryDownloadProcessor {
 
     /**
      * Adds work and starts processing it. When [startNow] is true, the new work is promoted ahead of
-     * other pending work without interrupting an active download.
+     * other pending work without interrupting an active download. Those of [chapters] that failed before are tried
+     * again, while other failed downloads stay failed.
      */
     suspend fun download(entry: Entry, chapters: List<EntryChapter>, startNow: Boolean)
     suspend fun delete(entry: Entry, chapters: List<EntryChapter>)

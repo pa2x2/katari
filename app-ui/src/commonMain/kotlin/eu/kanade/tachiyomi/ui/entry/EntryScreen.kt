@@ -385,6 +385,7 @@ class EntryScreen(
             }.takeIf { openApplicable },
             onDownloadChapter = viewModel.downloads::runChapterActions.takeIf { downloadsAvailable },
             downloadProgressProvider = viewModel.downloads::progress,
+            downloadFailureProvider = viewModel.downloads::failure,
             chapterWork = chapterWorkUi,
             onAddToLibraryClicked = if (successState.mergedEntry != null) {
                 onOpenMergedEntry

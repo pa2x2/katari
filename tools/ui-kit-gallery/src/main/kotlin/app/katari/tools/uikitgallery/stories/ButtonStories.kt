@@ -43,6 +43,7 @@ import app.katari.presentation.kit.button.ButtonGroupDivider
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.ContentButton
+import app.katari.presentation.kit.button.DownloadFailureTexts
 import app.katari.presentation.kit.button.DownloadIndicator
 import app.katari.presentation.kit.button.DownloadIndicatorState
 import app.katari.presentation.kit.button.DownloadedShare
@@ -330,6 +331,13 @@ private fun SampleDownload(state: DownloadIndicatorState, enabled: Boolean = tru
         cancelText = "Cancel",
         deleteText = "Delete",
         deleteDownloadedText = "Delete downloaded",
+        failureTexts = DownloadFailureTexts(
+            retry = "Retry",
+            cancel = "Cancel download",
+            downloadRest = "Download the rest",
+            failedShare = { "${it.failed} of ${it.total} failed" },
+        ),
+        failureReasonProvider = { "No Internet connection" },
         onClick = {},
         downloadedShareProvider = { share },
     )

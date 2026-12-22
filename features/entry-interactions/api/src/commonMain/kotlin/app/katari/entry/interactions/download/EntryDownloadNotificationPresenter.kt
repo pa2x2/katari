@@ -40,5 +40,5 @@ data class EntryDownloadProgressNotification(
 data class EntryDownloadErrorNotification(
     val destination: EntryDownloadEntryIdentity?,
     val title: String,
-    val message: String,
+    val failure: EntryDownloadFailure,
 )

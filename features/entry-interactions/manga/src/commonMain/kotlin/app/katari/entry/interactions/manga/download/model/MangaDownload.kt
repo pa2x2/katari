@@ -1,6 +1,6 @@
 package app.katari.entry.interactions.manga.download.model
 
-import app.katari.entry.interactions.download.EntryDownloadMessage
+import app.katari.entry.interactions.download.EntryDownloadFailure
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,7 +25,7 @@ internal data class MangaDownload(
         set(pages) {
             pagesFlow.value = pages
         }
-    var failure: EntryDownloadMessage? = null
+    var failure: EntryDownloadFailure? = null
 
     val totalProgress: Int
         get() = pages?.sumOf(MangaDownloadPage::progress) ?: 0
