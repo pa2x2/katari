@@ -32,7 +32,7 @@ sealed class EntryChapterList {
     ) : EntryChapterList()
 
     /**
-     * Heads one group of chapters; a null [title] is the chapters in no group, and a [childCount] of 0 a group with no
+     * Heads one group of chapters; a null [title] is a run of chapters in no group, and a [childCount] of 0 a group with no
      * chapters yet. A [nested] header sits inside its merged member's card.
      */
     @Immutable

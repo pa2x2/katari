@@ -22,7 +22,6 @@ import app.katari.entry.viewer.chrome.ui.transition.lockedTransitionChild
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.groupId
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -193,7 +192,8 @@ private fun EntryChapter.enteredGroupTitle(
     val destinationKey = destination.groupKey
     return when {
         sameEntry && groupKey == destinationKey -> null
-        destinationKey != null -> titles[destination.groupId]?.let { chapterGroupTitle(it) } ?: destinationKey
+        destinationKey != null ->
+            titles[ChapterGroupId(destination.entryId, destinationKey)]?.let { chapterGroupTitle(it) } ?: destinationKey
         sameEntry -> stringResource(MR.strings.chapter_group_other_chapters)
         else -> null
     }

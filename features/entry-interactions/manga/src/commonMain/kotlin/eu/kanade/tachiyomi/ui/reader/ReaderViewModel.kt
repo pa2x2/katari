@@ -148,7 +148,6 @@ import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.groupId
 import tachiyomi.domain.entry.model.heading
 import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.entry.model.progressResourceKey
@@ -520,7 +519,7 @@ internal class ReaderViewModel(
                     group = chapter.groupKey?.let {
                         ReaderChapterGroup(
                             it,
-                            groupTitles[chapter.groupId] ?: ChapterGroupTitle.of(it, title = it),
+                            groupTitles[ChapterGroupId(chapter.entryId, it)] ?: ChapterGroupTitle.of(it, title = it),
                         )
                     },
                     openingTime = sessionReport.openingTime,

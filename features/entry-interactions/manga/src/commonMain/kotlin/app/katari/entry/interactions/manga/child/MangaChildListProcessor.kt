@@ -13,12 +13,15 @@ import app.katari.entry.interactions.runtime.EntryMissingChildGapProcessor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryProgressRepository
+import tachiyomi.domain.entry.service.ChapterNumbersHeldElsewhere
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.calculateChapterGap
+import tachiyomi.domain.entry.service.chapterSections
 import tachiyomi.domain.entry.service.mergedMembersForDisplay
 import tachiyomi.domain.entry.service.missingChaptersCountByGroup
 import tachiyomi.domain.entry.service.sortedForMergedDisplay
@@ -39,24 +42,14 @@ internal class MangaChildListProcessor(
         return chapters.sortedForReading(entry, reading, memberIds)
     }
 
-    override fun sortedForDisplay(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): List<EntryChapter> {
-        return chapters.sortedForMergedDisplay(entry, reading, memberIds)
+    override fun sortedForDisplay(request: EntryChildListRequest): List<EntryChapter> = with(request) {
+        chapters.sortedForMergedDisplay(entry, reading, memberIds, allChapters)
     }
 
     override fun buildDisplayList(request: EntryChildListRequest): EntryChildListDisplay {
-        val sortedChapters = sortedForDisplay(
-            entry = request.entry,
-            chapters = request.chapters,
-            memberIds = request.memberIds,
-            reading = request.reading,
-        )
+        val sortedChapters = sortedForDisplay(request)
         val rows = if (request.memberIds.size <= 1 || request.reading.kind == MergeKind.VERSIONS) {
-            sortedChapters.withMissingChapterCounts(request.entry, request.includeMissingCounts)
+            sortedChapters.withMissingChapterCounts(request, request.allChapters)
         } else {
             buildList {
                 request.entry.mergedMembersForDisplay(request.memberIds).forEach { memberId ->
@@ -69,7 +62,8 @@ internal class MangaChildListProcessor(
                             title = request.memberTitleById[memberId].orEmpty().ifBlank { request.fallbackTitle },
                         ),
                     )
-                    addAll(memberChapters.withMissingChapterCounts(request.entry, request.includeMissingCounts))
+                    val complete = request.allChapters.filter { it.entryId == memberId }
+                    addAll(memberChapters.withMissingChapterCounts(request, complete))
                 }
             }
         }
@@ -78,7 +72,7 @@ internal class MangaChildListProcessor(
             aggregateMissingCount = if (request.includeMissingCounts) {
                 // A versions merge misses only the numbers no title has
                 (if (request.reading.kind == MergeKind.VERSIONS) sortedChapters else request.chapters)
-                    .missingChaptersCountByGroup()
+                    .missingChaptersCountByGroup(request.allChapters)
             } else {
                 0
             },
@@ -105,19 +99,22 @@ internal class MangaChildListProcessor(
         }
     }
 
+    /** [complete] is every chapter the title has, the ones the filters hide included. */
     private fun List<EntryChapter>.withMissingChapterCounts(
-        entry: Entry,
-        includeMissingCounts: Boolean,
+        request: EntryChildListRequest,
+        complete: List<EntryChapter>,
     ): List<EntryChildListRow> {
-        if (!includeMissingCounts) {
+        if (!request.includeMissingCounts) {
             return map(EntryChildListRow::Child)
         }
 
+        val sections = complete.chapterSections()
+        val heldElsewhere = ChapterNumbersHeldElsewhere(complete)
         return buildList<EntryChildListRow> {
             for (index in this@withMissingChapterCounts.indices) {
                 val before = this@withMissingChapterCounts.getOrNull(index - 1)
                 val after = this@withMissingChapterCounts[index]
-                missingCountRow(entry, before, after)?.let(::add)
+                missingCountRow(request.entry, before, after, sections, heldElsewhere)?.let(::add)
                 add(EntryChildListRow.Child(after))
             }
         }
@@ -126,7 +123,9 @@ internal class MangaChildListProcessor(
     private fun missingCountRow(
         entry: Entry,
         before: EntryChapter?,
-        after: EntryChapter?,
+        after: EntryChapter,
+        sections: Map<Long, ChapterGroupId>,
+        heldElsewhere: ChapterNumbersHeldElsewhere,
     ): EntryChildListRow.MissingCount? {
         val (lowerChapter, higherChapter) = if (entry.sortDescending()) {
             after to before
@@ -134,8 +133,8 @@ internal class MangaChildListProcessor(
             before to after
         }
         if (higherChapter == null) return null
-        // Numbering may restart in the next volume, so only neighbours within a group are compared
-        if (lowerChapter != null && lowerChapter.groupKey != higherChapter.groupKey) return null
+        // Numbering may restart in the next volume, so only neighbours within a section are compared
+        if (lowerChapter != null && !sameSection(sections[lowerChapter.id], sections[higherChapter.id])) return null
 
         val missingCount = if (lowerChapter == null) {
             floor(higherChapter.chapterNumber)
@@ -145,7 +144,11 @@ internal class MangaChildListProcessor(
         } else {
             calculateChapterGap(higherChapter, lowerChapter)
         }
-        return missingCount
+        if (missingCount <= 0) return null
+        val lowerNumber = lowerChapter?.let { floor(it.chapterNumber) } ?: 0.0
+        val higherNumber = floor(higherChapter.chapterNumber)
+        val held = heldElsewhere.of(higherChapter).count { it > lowerNumber && it < higherNumber }
+        return (missingCount - held)
             .takeIf { it > 0 }
             ?.let {
                 EntryChildListRow.MissingCount(
@@ -154,4 +157,8 @@ internal class MangaChildListProcessor(
                 )
             }
     }
+
+    /** Sections of different titles of a versions merge are the same when neither title has groups. */
+    private fun sameSection(one: ChapterGroupId?, other: ChapterGroupId?): Boolean =
+        one?.groupKey == other?.groupKey && one?.afterGroupKey == other?.afterGroupKey
 }

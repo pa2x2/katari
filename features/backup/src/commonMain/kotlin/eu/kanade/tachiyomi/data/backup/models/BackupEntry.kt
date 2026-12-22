@@ -75,7 +75,7 @@ class BackupEntry(
     @ProtoNumber(48) var backgroundUrl: String? = null,
     /** The groups the chapters belong to, in reading order; backed up with the chapters. */
     @ProtoNumber(49) var chapterGroups: List<BackupChapterGroup> = emptyList(),
-    /** Keys of the chapter groups the chapter list shows open; the empty key is the chapters in no group. */
+    /** Stored keys of the chapter groups the chapter list shows open, its runs of chapters in no group included. */
     @ProtoNumber(50) var expandedChapterGroups: List<String> = emptyList(),
     /** The source's content rating as `entries.content_rating` stores it; null when unknown. */
     @ProtoNumber(51) var contentRating: Long? = null,

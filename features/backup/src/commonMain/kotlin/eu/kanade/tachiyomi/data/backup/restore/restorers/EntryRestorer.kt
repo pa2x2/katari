@@ -144,16 +144,8 @@ class EntryRestorer(
         if (backupEntry.mergeMemberExpanded) {
             mergedMemberExpansionRepository.setExpanded(entry.id, expanded = true)
         }
-        backupEntry.expandedChapterGroups.forEach { groupKey ->
-            chapterGroupExpansionRepository.setExpanded(
-                ChapterGroupId(
-                    entry.id,
-                    groupKey.ifEmpty {
-                        null
-                    },
-                ),
-                expanded = true,
-            )
+        backupEntry.expandedChapterGroups.forEach { key ->
+            chapterGroupExpansionRepository.setExpanded(ChapterGroupId.fromStoredKey(entry.id, key), expanded = true)
         }
         entryBackupFeature.restore(
             session = session,

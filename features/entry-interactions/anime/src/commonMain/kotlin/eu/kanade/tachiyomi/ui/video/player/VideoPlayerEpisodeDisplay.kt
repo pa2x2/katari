@@ -13,9 +13,9 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.EntryProgressState
-import tachiyomi.domain.entry.model.groupId
 import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.service.MergedReading
+import tachiyomi.domain.entry.service.chapterSections
 import tachiyomi.domain.entry.service.sortedForReading
 
 internal data class VideoPlayerEpisodeDisplayData(
@@ -23,6 +23,7 @@ internal data class VideoPlayerEpisodeDisplayData(
     val playbackStateByChapterId: Map<Long, EntryProgressState>,
     val primaryChapterId: Long?,
     val chapterListItems: List<VideoPlayerEpisodeListEntry>,
+    val playingGroupId: ChapterGroupId?,
 )
 
 internal fun buildVideoPlayerEpisodeDisplayData(
@@ -64,6 +65,7 @@ internal fun buildVideoPlayerEpisodeDisplayData(
         is EntryChildListResult.Inapplicable -> emptyList()
     }
     val displayedEpisodes = rows.mapNotNull { (it as? EntryChildListRow.Child)?.chapter }
+    val sections = allChapters.chapterSections()
 
     return VideoPlayerEpisodeDisplayData(
         chapters = displayedEpisodes,
@@ -74,22 +76,26 @@ internal fun buildVideoPlayerEpisodeDisplayData(
         ),
         chapterListItems = rows.toEpisodeListItems(
             episodes = displayedEpisodes,
+            sections = sections,
             merged = memberIds.size > 1,
             memberSourceNameById = memberSourceNameById,
             now = now,
         ),
+        playingGroupId = sections[playingEpisodeId],
     )
 }
 
 private fun List<EntryChildListRow>.toEpisodeListItems(
     episodes: List<EntryChapter>,
+    /** The section each of the entry's episodes is listed in, by ID. */
+    sections: Map<Long, ChapterGroupId>,
     merged: Boolean,
     memberSourceNameById: Map<Long, String>,
     now: Long,
 ): List<VideoPlayerEpisodeListEntry> {
     val unwatched = { episode: EntryChapter -> !episode.read && !episode.isLockedAt(now) }
     val episodesByMember = episodes.groupBy(EntryChapter::entryId)
-    val episodesByGroup = episodes.groupBy(EntryChapter::groupId)
+    val episodesByGroup = episodes.groupBy { sections[it.id] }
     return mapNotNull { row ->
         when (row) {
             is EntryChildListRow.Child -> VideoPlayerEpisodeListEntry.Item(row.chapter)
@@ -104,10 +110,9 @@ private fun List<EntryChildListRow>.toEpisodeListItems(
                 )
             }
             is EntryChildListRow.GroupHeader -> {
-                val group = ChapterGroupId(row.entryId, row.groupKey)
-                val groupEpisodes = episodesByGroup[group].orEmpty()
+                val groupEpisodes = episodesByGroup[row.section].orEmpty()
                 VideoPlayerEpisodeListEntry.GroupHeader(
-                    group = group,
+                    group = row.section,
                     title = row.title,
                     episodeCount = groupEpisodes.size,
                     unwatchedCount = groupEpisodes.count(unwatched),
@@ -131,7 +136,7 @@ internal sealed class VideoPlayerEpisodeListEntry {
         val unwatchedCount: Int,
     ) : VideoPlayerEpisodeListEntry()
 
-    /** A null [title] heads the episodes in no group, and an [episodeCount] of 0 a group with none yet. */
+    /** A null [title] heads a run of episodes in no group, and an [episodeCount] of 0 a group with none yet. */
     @Immutable
     data class GroupHeader(
         val group: ChapterGroupId,

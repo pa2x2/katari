@@ -24,13 +24,6 @@ interface EntryChildListFeature {
         reading: MergedReading,
     ): EntryFirstChildResult
 
-    fun displayOrder(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): EntryChildOrderResult
-
     fun displayList(request: EntryChildListRequest): EntryChildListResult
 
     fun progressLabels(request: EntryChildProgressRequest): EntryChildProgressResult

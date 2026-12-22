@@ -100,14 +100,17 @@ private fun List<EntryChapter>.sharedCopyIds(entry: Entry): Set<Long> =
  *
  * Titles are laid over one another rather than sorted by number, so volumes whose numbering restarts and chapters
  * without a number keep their place: a chapter only one title has goes right after the chapter before it in that title.
+ * [complete] is every chapter the titles have, when [this] leaves some out.
  */
 fun List<EntryChapter>.versionedForReading(
     entry: Entry,
     memberIds: List<Long>,
     reading: MergedReading,
+    complete: List<EntryChapter> = this,
 ): List<VersionedChapter> {
     val readingMemberId = reading.readingMemberId
     val chaptersByMember = groupBy(EntryChapter::entryId)
+    val completeByMember = complete.groupBy(EntryChapter::entryId)
     val memberOrder = (listOfNotNull(readingMemberId) + memberIds + chaptersByMember.keys)
         .distinct()
         .filter(chaptersByMember::containsKey)
@@ -116,7 +119,8 @@ fun List<EntryChapter>.versionedForReading(
     val sequence = mutableListOf<MutableList<EntryChapter>>()
     val byKey = HashMap<ChapterNumberKey, MutableList<EntryChapter>>()
     memberOrder.forEach { memberId ->
-        val chapters = chaptersByMember.getValue(memberId).sortedByGroup(comparator, descending = false)
+        val chapters = chaptersByMember.getValue(memberId)
+            .sortedByGroup(comparator, descending = false, completeByMember.getValue(memberId))
         val keyOf = chapters.versionKeys()
         var insertAt = 0
         chapters.forEach { chapter ->
@@ -169,8 +173,9 @@ fun List<EntryChapter>.versionedForDisplay(
     entry: Entry,
     memberIds: List<Long>,
     reading: MergedReading,
+    complete: List<EntryChapter> = this,
 ): List<VersionedChapter> {
-    val ordered = versionedForReading(entry, memberIds, reading)
+    val ordered = versionedForReading(entry, memberIds, reading, complete)
     return if (entry.sortDescending()) ordered.asReversed() else ordered
 }
 

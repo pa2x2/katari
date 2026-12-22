@@ -145,7 +145,7 @@ private fun LazyListScope.videoPlayerEpisodeItems(
                 is VideoPlayerEpisodeListEntry.Item -> "episode-${entry.episode.id}"
                 is VideoPlayerEpisodeListEntry.MemberHeader -> "member-${entry.animeId}"
                 is VideoPlayerEpisodeListEntry.GroupHeader ->
-                    "group-${entry.group.entryId}-${entry.group.groupKey?.let { "key-$it" } ?: "none"}"
+                    "group-${entry.group.entryId}-${entry.group.storedKey}"
             }
         },
     ) { index, entry ->

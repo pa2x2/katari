@@ -24,14 +24,9 @@ internal class ProviderBackedEntryChildListInteraction(
         return processor.sortedForReading(entry, chapters, memberIds, reading)
     }
 
-    override fun sortedForDisplay(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): List<EntryChapter> {
-        val processor = processors.requireProcessor("child list", entry.type)
-        return processor.sortedForDisplay(entry, chapters, memberIds, reading)
+    override fun sortedForDisplay(request: EntryChildListRequest): List<EntryChapter> {
+        val processor = processors.requireProcessor("child list", request.entry.type)
+        return processor.sortedForDisplay(request)
     }
 }
 

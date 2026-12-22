@@ -95,7 +95,6 @@ import tachiyomi.domain.entry.model.DuplicateEntryCandidate
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
-import tachiyomi.domain.entry.model.groupId
 import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
@@ -505,21 +504,21 @@ class EntryViewModel(
 
     fun toggleGroupExpanded(group: ChapterGroupId) {
         val successState = successState ?: return
-        if (group in successState.expandedGroupIds) selection.deselect { it.groupId == group }
+        if (group in successState.expandedGroupIds) selection.deselect { successState.groupOf(it.id) == group }
         groupExpansion.toggle(group, successState.currentGroupId)
     }
 
     /** Selects the chapters of [group] the filters show, opening it so they're in sight, or clears them if all are. */
     fun toggleGroupSelection(group: ChapterGroupId) {
         val successState = successState ?: return
-        val groupItems = successState.processedChapters.filter { it.chapter.groupId == group }
+        val groupItems = successState.processedChapters.filter { successState.groupOf(it.id) == group }
         if (groupItems.isEmpty()) return
         if (groupItems.all(EntryChapterList.Item::selected)) {
-            selection.deselect { it.groupId == group }
+            selection.deselect { successState.groupOf(it.id) == group }
             return
         }
         if (group !in successState.expandedGroupIds) groupExpansion.toggle(group, successState.currentGroupId)
-        selection.selectShown { it.groupId == group }
+        selection.selectShown { successState.groupOf(it.id) == group }
     }
 
     /** Unfolds or folds the other titles' copies of [chapterId]'s chapter in a versions merge. */
@@ -910,7 +909,8 @@ class EntryViewModel(
                 versionsExpanded = versionsExpanded,
                 memberFailures = memberFailures,
                 chapterGroups = chapterGroups,
-                expandedGroupIds = groupExpansion.shown(chapters.groupOf(continueTargetChapterId)),
+                groupExpansion = groupExpansion,
+                continueTargetChapterId = continueTargetChapterId,
                 childListFeature = childListFeature,
                 scanlatorFilterFeature = scanlatorFilterFeature,
                 scanlatorFilterState = scanlatorFilterState,
@@ -1037,10 +1037,13 @@ class EntryViewModel(
 
             /** The group holding the chapter to continue with, which opens expanded. */
             val currentGroupId: ChapterGroupId?
-                get() = chapters.groupOf(continueTargetChapterId)
+                get() = continueTargetChapterId?.let(::groupOf)
 
             val expandedGroupIds: Set<ChapterGroupId>
                 get() = groupExpansion.shown(currentGroupId)
+
+            /** The section of the chapter list [chapterId] is in, whether the filters show it or not. */
+            fun groupOf(chapterId: Long): ChapterGroupId? = chapterPresentation.groupByChapterId[chapterId]
 
             fun rebuildChapterPresentation(): Success {
                 return copy(
@@ -1056,7 +1059,8 @@ class EntryViewModel(
                         versionsExpanded = versionsExpanded,
                         memberFailures = memberFailures,
                         chapterGroups = chapterGroups,
-                        expandedGroupIds = expandedGroupIds,
+                        groupExpansion = groupExpansion,
+                        continueTargetChapterId = continueTargetChapterId,
                         childListFeature = childListFeature,
                         scanlatorFilterFeature = scanlatorFilterFeature,
                         scanlatorFilterState = scanlatorFilterState,
@@ -1124,8 +1128,4 @@ private fun List<EntryChapterList.Item>.sortedWithChapterOrder(
 
 private fun List<EntryChapterList.Item>.memberOf(chapterId: Long?): Long? {
     return chapterId?.let { id -> firstOrNull { it.id == id }?.chapter?.entryId }
-}
-
-private fun List<EntryChapterList.Item>.groupOf(chapterId: Long?): ChapterGroupId? {
-    return chapterId?.let { id -> firstOrNull { it.id == id }?.chapter?.groupId }
 }

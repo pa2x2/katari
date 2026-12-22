@@ -39,15 +39,35 @@ fun List<Double>.missingChaptersCount(fromChapterOne: Boolean = true): Int {
 }
 
 /**
- * Missing chapters of one entry's [this] chapters, counted within each group so a volume that restarts its numbering
- * adds no gap. Only the group read first counts the chapters before its lowest.
+ * Missing chapters of one entry's [this] chapters, counted within each section of its list so a volume that restarts its
+ * numbering adds no gap. Only the section read first counts the chapters before its lowest. [complete] is every chapter
+ * the entry has, when [this] leaves some out.
  */
-fun List<EntryChapter>.missingChaptersCountByGroup(): Int {
-    return groupSectionsInReadingOrder(compareBy(EntryChapter::chapterNumber))
+fun List<EntryChapter>.missingChaptersCountByGroup(complete: List<EntryChapter> = this): Int {
+    val heldElsewhere = ChapterNumbersHeldElsewhere(complete)
+    return inSections(complete)
         .withIndex()
         .sumOf { (index, section) ->
-            section.chapters.map(EntryChapter::chapterNumber).missingChaptersCount(fromChapterOne = index == 0)
+            val numbers = section.map(EntryChapter::chapterNumber)
+            val first = if (index == 0) 0.0 else numbers.filter { it >= 0 }.minOrNull() ?: 0.0
+            val last = numbers.max()
+            (numbers + heldElsewhere.of(section.first()).filter { it > first && it < last })
+                .missingChaptersCount(fromChapterOne = index == 0)
         }
+}
+
+/**
+ * The numbers that aren't missing from a section of a chapter list although another section holds them: a source that
+ * gives some chapters of a volume no volume lists them after it, and the numbers they leave there are no gap.
+ */
+class ChapterNumbersHeldElsewhere(chapters: List<EntryChapter>) {
+    private val numbersByGrouped: Map<Boolean, List<Double>> = chapters
+        .filter(EntryChapter::isRecognizedNumber)
+        .groupBy(keySelector = { it.groupKey != null }, valueTransform = { floor(it.chapterNumber) })
+        .mapValues { (_, numbers) -> numbers.distinct() }
+
+    /** For [chapter]'s section: the numbers of the chapters in no group when it is in one, else those of the groups'. */
+    fun of(chapter: EntryChapter): List<Double> = numbersByGrouped[chapter.groupKey == null].orEmpty()
 }
 
 fun calculateChapterGap(higherChapter: EntryChapter?, lowerChapter: EntryChapter?): Int {

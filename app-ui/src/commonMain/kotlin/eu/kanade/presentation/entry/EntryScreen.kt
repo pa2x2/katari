@@ -1208,7 +1208,7 @@ private fun LazyListScope.sharedChapterItems(
                 is EntryChapterList.MemberHeader -> "member-header-${item.entryId}"
                 is EntryChapterList.VersionsHeader -> "versions-header"
                 is EntryChapterList.GroupHeader ->
-                    "group-header-${item.group.entryId}-${item.group.groupKey?.let { "key-$it" } ?: "none"}"
+                    "group-header-${item.group.entryId}-${item.group.storedKey}"
                 is EntryChapterList.MissingCount -> "missing-count-${item.id}"
                 is EntryChapterList.Item -> "chapter-${item.id}"
             }

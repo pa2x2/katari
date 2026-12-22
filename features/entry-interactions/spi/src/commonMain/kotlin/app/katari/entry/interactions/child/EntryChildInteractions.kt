@@ -13,12 +13,7 @@ interface EntryChildListInteraction {
         reading: MergedReading,
     ): List<EntryChapter>
 
-    fun sortedForDisplay(
-        entry: Entry,
-        chapters: List<EntryChapter>,
-        memberIds: List<Long>,
-        reading: MergedReading,
-    ): List<EntryChapter>
+    fun sortedForDisplay(request: EntryChildListRequest): List<EntryChapter>
 }
 
 interface EntryChildProgressInteraction {

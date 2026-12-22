@@ -113,7 +113,6 @@ import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.PlaybackPreferences
 import tachiyomi.domain.entry.model.PlayerEngineOverride
 import tachiyomi.domain.entry.model.PlayerQualityMode
-import tachiyomi.domain.entry.model.groupId
 import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
@@ -1520,7 +1519,7 @@ internal class VideoPlayerViewModel(
                 now = now,
             )
             ?: EntryChildWindow(current = result.chapter)
-        val chapterListItems = buildVideoPlayerEpisodeDisplayData(
+        val episodeDisplay = buildVideoPlayerEpisodeDisplayData(
             entry = episodeDrawerData.entry,
             chapters = episodeDrawerData.chapters,
             memberIds = episodeDrawerData.memberIds,
@@ -1534,7 +1533,7 @@ internal class VideoPlayerViewModel(
             childListFeature = childListFeature,
             reading = episodeDrawerData.reading,
             now = now,
-        ).chapterListItems
+        )
         // A preloaded episode read the title's preferences before the latest framing was saved.
         val pictureFraming = (mutableState.value as? State.Ready)
             ?.takeIf { it.visibleEntryId == result.visibleEntry.id }
@@ -1576,7 +1575,8 @@ internal class VideoPlayerViewModel(
             reading = episodeDrawerData.reading,
             memberTitleById = episodeDrawerData.memberTitleById,
             playbackStateByChapterId = episodeDrawerData.playbackStateByChapterId,
-            chapterListItems = chapterListItems,
+            chapterListItems = episodeDisplay.chapterListItems,
+            playingGroupId = episodeDisplay.playingGroupId,
             sourceAvailable = true,
             childWebView = childWebView,
             entryTitle = heading.title.orEmpty(),
@@ -1792,6 +1792,8 @@ internal class VideoPlayerViewModel(
             val memberTitleById: Map<Long, String>,
             val playbackStateByChapterId: Map<Long, EntryProgressState>,
             val chapterListItems: List<VideoPlayerEpisodeListEntry>,
+            /** The group the playing episode is listed in; null when the entry no longer lists it. */
+            val playingGroupId: ChapterGroupId?,
             val sourceAvailable: Boolean,
             val childWebView: EntryChildWebViewResolution.Available?,
             val entryTitle: String,
@@ -1829,9 +1831,6 @@ internal class VideoPlayerViewModel(
 
             val canPlayNext: Boolean
                 get() = nextChapterId != null && episodeChange !is EpisodeChange.Loading
-
-            val playingGroupId: ChapterGroupId
-                get() = childWindow.current.groupId
         }
 
         /**

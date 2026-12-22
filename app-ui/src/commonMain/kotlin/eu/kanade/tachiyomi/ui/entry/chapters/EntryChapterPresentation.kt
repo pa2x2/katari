@@ -18,12 +18,13 @@ import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
-import tachiyomi.domain.entry.model.groupId
 import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
+import tachiyomi.domain.entry.service.SectionExpansion
+import tachiyomi.domain.entry.service.chapterSections
 import tachiyomi.domain.entry.service.versionedForReading
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
@@ -46,6 +47,8 @@ data class EntryChapterPresentation(
     val previewSlotAspectRatio: Float?,
     /** In a versions merge, each listed copy's place among its chapter's copies, by chapter ID. */
     val versionRows: Map<Long, EntryChapterVersionRow>,
+    /** The section each chapter is listed in, filtered out or not. */
+    val groupByChapterId: Map<Long, ChapterGroupId>,
     private val rawIndexByChapterId: Map<Long, Int>,
     private val processedIndexByChapterId: Map<Long, Int>,
     private val rowIndexByChapterId: Map<Long, Int>,
@@ -139,7 +142,9 @@ internal fun buildChapterPresentation(
     /** The members whose last refresh failed. */
     memberFailures: Map<Long, EntryMergeVersionFailure>,
     chapterGroups: List<EntryChapterGroup>,
-    expandedGroupIds: Set<ChapterGroupId>,
+    groupExpansion: SectionExpansion<ChapterGroupId>,
+    /** The chapter to continue with, whose group opens expanded. */
+    continueTargetChapterId: Long?,
     childListFeature: EntryChildListFeature,
     scanlatorFilterFeature: EntryScanlatorFilterFeature,
     scanlatorFilterState: EntryScanlatorFilterStateResult,
@@ -195,6 +200,8 @@ internal fun buildChapterPresentation(
         .eachCount()
         .maxByOrNull { it.value }
         ?.key
+    val groupByChapterId = chapters.map(EntryChapterList.Item::chapter).chapterSections()
+    val expandedGroupIds = groupExpansion.shown(groupByChapterId[continueTargetChapterId])
     val filteredChapters = scanlatorFilteredChapters.applyFilters(entry, reading, downloadedOnly, now)
     val itemByChapterId = filteredChapters.associateBy { it.chapter.id }
     val result = childListFeature.displayList(
@@ -223,6 +230,7 @@ internal fun buildChapterPresentation(
             hasPreviews = hasPreviews,
             previewSlotAspectRatio = previewSlotAspectRatio,
             versionRows = emptyMap(),
+            groupByChapterId = groupByChapterId,
             rawIndexByChapterId = chapters.indexByChapterId(),
             processedIndexByChapterId = emptyMap(),
             rowIndexByChapterId = emptyMap(),
@@ -232,7 +240,7 @@ internal fun buildChapterPresentation(
     }
     val display = (result as EntryChildListResult.Available).display
     val chaptersByMember = filteredChapters.groupBy { it.chapter.entryId }
-    val chaptersByGroup = filteredChapters.groupBy { it.chapter.groupId }
+    val chaptersByGroup = filteredChapters.groupBy { groupByChapterId[it.id] }
     // Rows after a collapsed member's header belong to that member until the next member header, and rows after a
     // collapsed group's header to that group until the next header of either kind.
     var inCollapsedMember = false
@@ -312,13 +320,12 @@ internal fun buildChapterPresentation(
                 )
             }
             is EntryChildListRow.GroupHeader -> {
-                val group = ChapterGroupId(row.entryId, row.groupKey)
-                val groupChapters = chaptersByGroup[group].orEmpty()
-                val expanded = group in expandedGroupIds
+                val groupChapters = chaptersByGroup[row.section].orEmpty()
+                val expanded = row.section in expandedGroupIds
                 inCollapsedGroup = !expanded
                 listOfNotNull(
                     EntryChapterList.GroupHeader(
-                        group = group,
+                        group = row.section,
                         title = row.title,
                         childCount = groupChapters.size,
                         unreadCount = groupChapters.count { !it.chapter.read },
@@ -352,6 +359,7 @@ internal fun buildChapterPresentation(
         hasPreviews = hasPreviews,
         previewSlotAspectRatio = previewSlotAspectRatio,
         versionRows = versionRows,
+        groupByChapterId = groupByChapterId,
         rawIndexByChapterId = chapters.indexByChapterId(),
         processedIndexByChapterId = processedChapters.indexByChapterId(),
         rowIndexByChapterId = rows.mapIndexedNotNull { index, row ->

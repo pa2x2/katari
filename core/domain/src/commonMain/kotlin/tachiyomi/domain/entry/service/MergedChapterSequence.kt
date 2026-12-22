@@ -35,18 +35,23 @@ fun Entry.mergedMembersForDisplay(memberIds: List<Long>): List<Long> =
 private fun Entry.mergedMembersForReading(memberIds: List<Long>): List<Long> =
     if (!mergedBySource && sortDescending()) memberIds.asReversed() else memberIds
 
-/** [this] chapters in the order the chapter list shows them: one per chapter in a versions merge, else title by title. */
+/**
+ * [this] chapters in the order the chapter list shows them: one per chapter in a versions merge, else title by title.
+ * [complete] is every chapter the titles have, when [this] leaves some out, so hiding chapters moves none of the rest.
+ */
 fun List<EntryChapter>.sortedForMergedDisplay(
     entry: Entry,
     reading: MergedReading,
     mergedEntryIds: List<Long> = map(EntryChapter::entryId).distinct(),
+    complete: List<EntryChapter> = this,
 ): List<EntryChapter> {
     return when (reading.kind) {
-        MergeKind.VERSIONS -> versionedForDisplay(entry, mergedEntryIds, reading).map(VersionedChapter::shown)
+        MergeKind.VERSIONS -> versionedForDisplay(entry, mergedEntryIds, reading, complete).map(VersionedChapter::shown)
         MergeKind.PARTS -> sortedByMemberAndGroup(
             memberIds = entry.mergedMembersForDisplay(mergedEntryIds),
             comparator = getChapterSort(entry),
             descending = entry.sortDescending(),
+            complete = complete,
         )
     }
 }
@@ -74,11 +79,13 @@ private fun List<EntryChapter>.sortedByMemberAndGroup(
     memberIds: List<Long>,
     comparator: (EntryChapter, EntryChapter) -> Int,
     descending: Boolean,
+    complete: List<EntryChapter> = this,
 ): List<EntryChapter> {
     val chapterComparator = Comparator(comparator)
-    if (memberIds.size <= 1) return sortedByGroup(chapterComparator, descending)
-    return groupedByMergedMember(memberIds).flatMap { (_, chapters) ->
-        chapters.sortedByGroup(chapterComparator, descending)
+    if (memberIds.size <= 1) return sortedByGroup(chapterComparator, descending, complete)
+    val completeByMember = complete.groupBy(EntryChapter::entryId)
+    return groupedByMergedMember(memberIds).flatMap { (memberId, chapters) ->
+        chapters.sortedByGroup(chapterComparator, descending, completeByMember.getValue(memberId))
     }
 }
 
