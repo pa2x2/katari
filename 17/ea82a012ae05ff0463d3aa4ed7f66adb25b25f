@@ -1,0 +1,121 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryScreen.kt
+  s_4564c3bb85706e::t_db0f2d959c153d 132,236,283,351,422,753,792,1099,1234,1350
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryChapterDownloadIndicator.kt
+  s_4564c3bb85706e::t_81a47652c16387 8,27,35-36,48,87-88,106,114-121
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryChapterListItem.kt
+  s_4564c3bb85706e::t_31189a427a8252 47,124
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitleActions.kt
+  s_4564c3bb85706e::t_794ddba9b78549 41,59
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitleScreen.kt
+  s_4564c3bb85706e::t_eb9f5b1f06e9c3 56,132
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesGroupUiItem.kt
+  s_4564c3bb85706e::t_c97484edcf0d01 98,112-115,118-124
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesUiItem.kt
+  s_4564c3bb85706e::t_ccd50f072b3197 209
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/util/ExceptionFormatter.kt
+  s_4564c3bb85706e::t_df3e8c94dc9d0a 13,31
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/DownloadFailureMessages.kt
+  s_4564c3bb85706e::t_301bd9c35121c6 1-16
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/DownloadQueueList.kt
+  s_4564c3bb85706e::t_a4ca23e08f7645 144-145
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/DownloadQueueRow.kt
+  s_4564c3bb85706e::t_9efa31e79cddaa 22,52-53,61-65,77,88-89,111-112,127,154-156
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/DownloadQueueViewModel.kt
+  s_4564c3bb85706e::t_1c455e3b47f754 29,87-90
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/notification/PostedEntryDownloadNotifications.kt
+  s_b099f31bc83f1a::t_847c56f05414dc 23,55,158-162
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_4564c3bb85706e::t_86f3d1753e640b 388
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/downloads/EntryChapterDownloads.kt
+  s_b099f31bc83f1a::t_35643617773149 28,77,102-104,123-125,151,245,363-369,378
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/updates/UpdatesViewModel.kt
+  s_b099f31bc83f1a::t_efda744ec82a1e 51,137-138,255-257,393,404,442,459-465,479,798-799
+app-ui/src/desktopTest/kotlin/eu/kanade/tachiyomi/ui/download/notification/PostedEntryDownloadNotificationsTest.kt
+  s_b099f31bc83f1a::t_a34592b4b9dce8 6,14,34,51,89
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_4564c3bb85706e::t_90ed9f29f69963 3064-3068
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/DownloadIndicator.kt
+  s_4564c3bb85706e::t_a1a019a5673977 39,41,44,46,66,75-77,80-88,100-101,126,130,151-152,177-178,223-225,495-497,501-530,532-538,540-550,555-579
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/menu/DropdownMenu.kt
+  s_b099f31bc83f1a::t_8481edcff7fbc0 4,8,30,232-256,299-301
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloadEntryMapping.kt
+  s_b099f31bc83f1a::t_4ee01c8541d977 5,41,64,69-71,93,108-109,111
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloadManager.kt
+  s_b099f31bc83f1a::t_9d712846bff4c7 88-92,95,97,121,422,434-435,437,473,480
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloadProcessor.kt
+  s_b099f31bc83f1a::t_ea88d5f166ba47 88-89,372
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloader.kt
+  s_4564c3bb85706e::t_4e60ad25377455 104,123,153,173,178,217,219
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/model/AnimeDownload.kt
+  s_b099f31bc83f1a::t_c5da0f15d88334 72,88-90
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadActionFeature.kt
+  s_b099f31bc83f1a::t_4df2ea50506704 26
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadFailure.kt
+  s_b099f31bc83f1a::t_419281a768c215 1-12
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadModels.kt
+  s_b099f31bc83f1a::t_38e4291bb25700 25-26,144,179,195,210
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadNotificationPresenter.kt
+  s_b099f31bc83f1a::t_923c34ca4e0136 43
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadRuntimeFeature.kt
+  s_b099f31bc83f1a::t_7d196a0bbc99ac 31-33
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/download/BookDownloadEntryMapping.kt
+  s_4564c3bb85706e::t_f08609bd520caf 5,38,60,86,93-101,103,105-107
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/download/BookDownloadManager.kt
+  s_b099f31bc83f1a::t_a1c8056fe30214 97-101,104-105,172,245,256-257,260,271,278
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/download/BookDownloadProcessor.kt
+  s_b099f31bc83f1a::t_7a3e4cd4924a5b 62-63,107
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/download/BookDownloader.kt
+  s_b099f31bc83f1a::t_d357f3012f1518 59,105,140,214-215,225,286-288
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/download/model/BookDownload.kt
+  s_b099f31bc83f1a::t_b57fb95c62b5df 54-55
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/download/DownloaderRetryTest.kt
+  s_b099f31bc83f1a::t_a666c35fa7b18b 1-105
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/DownloadManager.kt
+  s_b099f31bc83f1a::t_3fbdeda9cef9de 70,74-86,155
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/Downloader.kt
+  s_b099f31bc83f1a::t_df15521c3d2fef 9,125-127,176-190,257-258,332,372,476,483,508,576,621-622,626-630,634-637
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/MangaDownloadEntryMapping.kt
+  s_b099f31bc83f1a::t_30a65e50a1933e 3,16,38,64,69-74
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/MangaDownloadProcessor.kt
+  s_b099f31bc83f1a::t_3298bef9587946 61-62,117
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/model/MangaDownload.kt
+  s_b099f31bc83f1a::t_a217d18b4d75e8 3,28
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadInteraction.kt
+  s_b099f31bc83f1a::t_77aa2bff28757e 34
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadInteractionDispatch.kt
+  s_b099f31bc83f1a::t_8e5196c13f8580 83-91
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadProviders.kt
+  s_b099f31bc83f1a::t_3196224033e6a8 37,39-41,60-61
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadNotificationManager.kt
+  s_b099f31bc83f1a::t_36d875322d7c03 97
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadRuntimeFeature.kt
+  s_b099f31bc83f1a::t_444ee125ebcb25 73-76
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/ButtonStories.kt
+  s_b099f31bc83f1a::t_70f9aede60ca98 46,334-340
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/OverlayStories.kt
+  s_b099f31bc83f1a::t_16aa77d4c94e86 31,71,452-464
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "17ea82a012ae05ff0463d3aa4ed7f66adb25b25f",
+  "prompts": {},
+  "sessions": {
+    "s_4564c3bb85706e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebb75e91-29af-4b40-984d-471b3919b9b2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_b099f31bc83f1a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "44594a38-a202-415e-a327-c90ae07bbe21",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
