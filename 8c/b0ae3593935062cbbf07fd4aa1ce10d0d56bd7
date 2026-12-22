@@ -1,0 +1,71 @@
+README.md
+  s_4564c3bb85706e::t_3ce44dc3067ff7 46
+app/extension-compatibility.json
+  s_4564c3bb85706e::t_82e9642216c57a 13
+core/data/src/commonMain/kotlin/app/katari/data/extension/model/NetworkEntryTypes.kt
+  s_4564c3bb85706e::t_4c122c0a868660 12-14
+core/data/src/commonMain/kotlin/app/katari/data/extension/model/NetworkExtensionLib.kt
+  s_4564c3bb85706e::t_0d757fc3970f1c 5-6,12,17,24-25
+core/data/src/commonTest/kotlin/app/katari/data/extension/model/NetworkExtensionStoreTest.kt
+  s_4564c3bb85706e::t_5e1d5d78ad6075 28-36
+core/domain/src/commonMain/kotlin/tachiyomi/domain/source/identity/SourceProvider.kt
+  s_4564c3bb85706e::t_ac95bd32fb176f 17
+sources/extension-runtime/src/commonMain/kotlin/app/katari/extension/runtime/injekt/ExtensionInjektGraph.kt
+  s_4564c3bb85706e::t_8ac6446b24c79c 5,23
+sources/extension-runtime/src/commonMain/kotlin/app/katari/extension/runtime/injekt/MetroInjektRegistrar.kt
+  s_4564c3bb85706e::t_b113cfcccf04f1 7,47-49
+sources/extension-runtime/src/commonMain/kotlin/app/katari/profiles/contentrating/ProfileMangaContentRatingLimit.kt
+  s_4564c3bb85706e::t_229b90bca1ff7c 1-21
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/kind/LibVersion.kt
+  s_4564c3bb85706e::t_e5ecb68fdfec4f 3-9,14,18-25,29-30,41,48-52,58
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/kind/TachiyomiPackageFormat.kt
+  s_4564c3bb85706e::t_af301dee229c2f 26,30-32,40,62-68,71,79-82,86-87
+sources/extension-runtime/src/commonTest/kotlin/eu/kanade/tachiyomi/extension/store/InstallableListingsTest.kt
+  s_4564c3bb85706e::t_e21df7a9aac236 24-25,50,81
+sources/extension-runtime/src/commonTest/kotlin/eu/kanade/tachiyomi/extension/store/StoreMatchingTest.kt
+  s_4564c3bb85706e::t_3665e0d3a9d443 35
+sources/source-api/README.md
+  s_4564c3bb85706e::t_488e47e2ac2851 7
+sources/source-api/abi/README.md
+  s_4564c3bb85706e::t_b43b0b57694309 3,9,26-28
+sources/source-api/abi/mihon-tachiyomix-1.7-3467baf88c.jar.b64
+  s_4564c3bb85706e::t_53a0401e132b78 1-1481
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/AppInfo.kt
+  s_4564c3bb85706e::t_238fd5542fc3b3 3-7,17-24
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/MangaContentRatingLimit.kt
+  s_4564c3bb85706e::t_e1f6a61c59fa28 1-8
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/Source.kt
+  s_4564c3bb85706e::t_c95e5312253ab4 95-96
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SManga.kt
+  s_4564c3bb85706e::t_e0f344837e8c97 92-102,147-168,199,204-205,251-286,296-310
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/SMangaImpl.kt
+  s_4564c3bb85706e::t_356735be2237af 41-42,51-54
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/EntryLegacyConverters.kt
+  s_4564c3bb85706e::t_ebe1342214317a 4,6,8,10,23-63,66-68,70
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/adapter/LegacyMangaSourceAdapter.kt
+  s_4564c3bb85706e::t_c2a6013c7c38d9 8,41,43,49,51,53,55,79-81,92,100-103,178,193,199-200,205-207,212,214,252,254,271-273,278,280,323,325,330-334,336,338,340,342,344,348,350,352,354,356,358,360,362,364,366,368,376-377,383-402,404-405,432,435-436,465,468-469
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/adapter/LegacyMangaUnmeteredSourceAdapters.kt
+  s_4564c3bb85706e::t_b3778b34ef3ba8 11-13,15,17,19,21,27-29,31,33,35,37
+sources/source-compat/src/commonTest/kotlin/eu/kanade/tachiyomi/source/adapter/LegacyMangaSourceAdapterTest.kt
+  s_4564c3bb85706e::t_f18aabd655bed0 8,10,29,35-54,82-93,98-104,109
+build.gradle.kts
+  s_4564c3bb85706e::t_325d2715cd2821 192-216,255,364
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/model/Page.kt
+  s_4564c3bb85706e::t_7626b1719ed795 18-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8cb0ae3593935062cbbf07fd4aa1ce10d0d56bd7",
+  "prompts": {},
+  "sessions": {
+    "s_4564c3bb85706e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebb75e91-29af-4b40-984d-471b3919b9b2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
