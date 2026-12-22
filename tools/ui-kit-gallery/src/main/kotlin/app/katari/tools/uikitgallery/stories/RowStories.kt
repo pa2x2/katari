@@ -37,7 +37,6 @@ import app.katari.presentation.kit.list.CollapsibleRowGroupHeader
 import app.katari.presentation.kit.list.CollapsibleRowGroupSubheader
 import app.katari.presentation.kit.list.ColorChoiceRow
 import app.katari.presentation.kit.list.ControlRow
-import app.katari.presentation.kit.list.CoverageRow
 import app.katari.presentation.kit.list.FontChoiceRow
 import app.katari.presentation.kit.list.InfoRow
 import app.katari.presentation.kit.list.MarkerLine
@@ -51,6 +50,7 @@ import app.katari.presentation.kit.list.RowActions
 import app.katari.presentation.kit.list.RowDensity
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupAction
+import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupNote
@@ -70,6 +70,8 @@ import app.katari.presentation.kit.list.TallyRow
 import app.katari.presentation.kit.list.ThemeChoiceRow
 import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.list.TriStateRow
+import app.katari.presentation.kit.list.treeBranch
+import app.katari.presentation.kit.list.treeStem
 import app.katari.presentation.kit.surface.Avatar
 import app.katari.presentation.kit.surface.AvatarSize
 import app.katari.presentation.kit.surface.GroupCard
@@ -266,6 +268,7 @@ internal val RowStories = listOf(
                 row { SettingsRow("Date format", subtitle = "22/12/2026", onClick = {}) }
                 row { SettingsRow("Relative dates", subtitle = "Today instead of a date", onClick = {}) }
             }
+            RowGroupGap()
             GroupCard(Modifier.padding(horizontal = KatariTheme.spacing.m)) {
                 Column {
                     SettingsRow("Above a RowGroupSeparator")
@@ -328,21 +331,9 @@ internal val RowStories = listOf(
     specimens(
         "list-pieces",
         "Rows for particular lists",
-        "CoverageRow", "TallyRow", "SearchResultRow", "SwipeActionsRow", "ReorderHandle", "MarkerLine",
+        "TallyRow", "SearchResultRow", "SwipeActionsRow", "ReorderHandle", "MarkerLine",
         "Modifier.skeleton", "Modifier.treeStem", "Modifier.treeBranch",
     ) {
-        Specimen("CoverageRow: all, part, none, opened", bleeds = true) {
-            RowGroup {
-                row { CoverageRow("Library", "214 titles", 214, 214) }
-                row { CoverageRow("History", "80 of 120", 80, 120, onClick = {}) }
-                row { CoverageRow("Trackers", "0 of 12", 0, 12) }
-                row {
-                    CoverageRow("Categories", "4 of 5", 4, 5, expanded = true, onClick = {}) {
-                        Text("Missing: Dropped", Modifier.padding(KatariTheme.spacing.l))
-                    }
-                }
-            }
-        }
         Specimen("TallyRow", bleeds = true) {
             RowGroup {
                 row { TallyRow("21:04 – 22:10", "1 h 6 min", heading = true) }
@@ -374,6 +365,21 @@ internal val RowStories = listOf(
                 MarkerLine("Missing 3 chapters")
                 MarkerLine("Missing 3 chapters", tone = ContentTone.Warning)
                 MarkerLine(null)
+            }
+        }
+        Specimen("treeStem and treeBranch, under an opened title", bleeds = true) {
+            val stem = KatariTheme.spacing.xxl
+            Column {
+                SettingsRow(
+                    "Frieren",
+                    subtitle = "2 merged",
+                    modifier = Modifier.treeStem(stem, KatariTheme.spacing.xl),
+                )
+                listOf("MangaDex", "Webtoons").forEachIndexed { index, source ->
+                    Box(Modifier.fillMaxWidth().treeBranch(stem, last = index == 1).padding(start = stem)) {
+                        SettingsRow(source)
+                    }
+                }
             }
         }
         Specimen("Skeleton") { Box(Modifier.fillMaxWidth().height(KatariTheme.sizes.artworkLarge).skeleton()) }

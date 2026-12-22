@@ -1,5 +1,6 @@
 package app.katari.tools.uikitgallery.stories
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,6 +21,8 @@ import app.katari.presentation.kit.content.CoverBacking
 import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.coverFrame
+import app.katari.presentation.kit.content.rememberArtworkPlaceholder
+import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ChapterCopies
 import app.katari.presentation.kit.list.ChapterPreview
 import app.katari.presentation.kit.list.ChapterRow
@@ -27,11 +31,15 @@ import app.katari.presentation.kit.list.ChapterWorkMarkState
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.CoverRowSlot
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.coverChoiceItems
+import app.katari.presentation.kit.sheet.Sheet
+import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.surface.CoverCell
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.tools.uikitgallery.story.Specimen
 import app.katari.tools.uikitgallery.story.specimens
+import app.katari.tools.uikitgallery.story.window
 
 internal val EntryStories = listOf(
     specimens("chapter-rows", "Chapter rows", "ChapterRow", "ChapterMarks", "ChapterWorkMarks", "ChapterPreview") {
@@ -107,7 +115,29 @@ internal val EntryStories = listOf(
             }
         }
     },
+    window("cover-choices", "Covers to choose between", "coverChoiceItems") {
+        Sheet({}) {
+            Column {
+                SheetHeader("Move to")
+                RowList {
+                    coverChoiceItems(
+                        items = listOf("Frieren", "Frieren: Beyond Journey's End", "Sousou no Frieren"),
+                        selected = { it == "Frieren" },
+                        onClick = {},
+                        cover = { SampleArt(it.length) },
+                        trailing = { IconButton(MaterialSymbols.Rounded.Download, "Download", {}) },
+                    ) { title ->
+                        Text(title, role = TextRole.ItemTitle)
+                        Text("142 chapters", role = TextRole.Supporting)
+                    }
+                }
+            }
+        }
+    },
     specimens("cover-cells", "Cover grid cells", "CoverCell", "Modifier.coverFrame", "rememberArtworkPlaceholder") {
+        Specimen("rememberArtworkPlaceholder") {
+            Image(rememberArtworkPlaceholder(), null, Modifier.size(KatariTheme.sizes.artworkLarge))
+        }
         Specimen("Plain, selected; a cover still loading, one that has none") {
             Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
                 CoverCell({}, Modifier.weight(1f)) { SampleCell(1, "Frieren") }

@@ -48,6 +48,7 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.AppBarAvatarButton
 import app.katari.presentation.kit.navigation.AppBarExtension
+import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.BottomActionBar
 import app.katari.presentation.kit.navigation.DockPlacement
 import app.katari.presentation.kit.navigation.FloatingDock
@@ -70,6 +71,8 @@ import app.katari.presentation.kit.navigation.SidebarSectionLabel
 import app.katari.presentation.kit.navigation.SidebarSubItem
 import app.katari.presentation.kit.navigation.Tab
 import app.katari.presentation.kit.navigation.TabRow
+import app.katari.presentation.kit.navigation.searchAppBarAction
+import app.katari.presentation.kit.refresh.refreshAppBarAction
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.SelectionActions
 import app.katari.presentation.kit.surface.Avatar
@@ -115,7 +118,10 @@ internal val NavigationStories = listOf(
             })
             SearchAppBar("Library", "frieren", {}, "Search your library", actions = { AppBarActions(SampleActions) })
         }
-        Specimen("SearchToolbar, with matches", bleeds = true) {
+        Specimen("SearchToolbar, at rest with its action and refresh, with matches", bleeds = true) {
+            SearchToolbar(null, {}, titleContent = { AppBarTitle("Extensions") }, navigateUp = {}, actions = {
+                AppBarActions(listOf(searchAppBarAction {}, refreshAppBarAction({})))
+            })
             SearchToolbar("rabbit", {}, matchCounter = "3 of 18", onStepMatch = {})
         }
         Specimen("AppBarExtension", bleeds = true) {
@@ -190,7 +196,6 @@ internal val NavigationStories = listOf(
         "home",
         "A home tab with the dock",
         "FloatingDockHost",
-        "DockedScreen",
         "Scaffold",
         "PillTabRow",
         "CoverGrid",
