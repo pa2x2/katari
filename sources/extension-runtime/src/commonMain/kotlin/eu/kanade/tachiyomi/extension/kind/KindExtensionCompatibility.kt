@@ -45,5 +45,5 @@ private val ExtensionFamily.support: ExtensionFamilySupport
             ExtensionFamily.LNREADER -> MR.strings.ext_family_lnreader
         },
         library = library,
-        libVersions = libVersions,
+        libVersionRanges = libVersionRanges,
     )

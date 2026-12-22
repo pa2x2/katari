@@ -15,7 +15,12 @@ internal data class ExtensionFamily(
     val id: String,
     val name: String,
     val library: String,
-    /** `major.minor`, or `major` alone for libraries numbered that way. Patch versions are never listed. */
+    /**
+     * As the file writes them for people to read: single versions, and consecutive ones as a range (`5.0–5.2`). A version
+     * is `major.minor`, or `major` alone for libraries numbered that way. Patch versions are never listed.
+     */
+    val versionRanges: List<String>,
+    /** Every version in [versionRanges], one by one. */
     val versions: List<String>,
 )
 
@@ -29,11 +34,24 @@ internal fun readExtensionFamilies(file: File): List<ExtensionFamily> {
                 ?: throw GradleException("A family in ${file.name} has no $key")
         val id = text("id")
         if (!ID.matches(id)) throw GradleException("Family id '$id' in ${file.name} isn't lower-case letters")
-        val versions = (family["versions"] as? List<*>)?.map { it as? String }
-        if (versions.isNullOrEmpty() || versions.any { it == null || !VERSION.matches(it) }) {
-            throw GradleException("Family '$id' in ${file.name} needs versions written as major or major.minor")
+        val ranges = (family["versions"] as? List<*>)?.map { entry ->
+            (entry as? String)?.let(VersionRange::parse)
+                ?: throw GradleException(
+                    "Family '$id' in ${file.name} lists $entry, which isn't major, major.minor or a range of them " +
+                        "within one major version, such as 5.0–5.2 with an en dash",
+                )
         }
-        ExtensionFamily(id, text("name"), text("library"), versions.filterNotNull())
+        if (ranges.isNullOrEmpty()) throw GradleException("Family '$id' in ${file.name} has no versions")
+        ranges.zipWithNext().firstOrNull { (range, next) -> range.isContinuedBy(next) }?.let { (range, next) ->
+            throw GradleException("Family '$id' in ${file.name} lists $range and $next, which are one range")
+        }
+        ExtensionFamily(
+            id = id,
+            name = text("name"),
+            library = text("library"),
+            versionRanges = ranges.map { it.toString() },
+            versions = ranges.flatMap { it.versions },
+        )
     }.also { list ->
         val duplicate = list.groupBy { it.id }.entries.firstOrNull { it.value.size > 1 }?.key
         if (duplicate != null) throw GradleException("Family id '$duplicate' appears twice in ${file.name}")
@@ -41,4 +59,3 @@ internal fun readExtensionFamilies(file: File): List<ExtensionFamily> {
 }
 
 private val ID = Regex("[a-z]+")
-private val VERSION = Regex("\\d+(\\.\\d+)?")

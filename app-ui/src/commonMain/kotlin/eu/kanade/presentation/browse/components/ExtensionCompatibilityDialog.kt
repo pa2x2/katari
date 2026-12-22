@@ -61,8 +61,8 @@ private fun ExtensionFamilyFacts(family: ExtensionFamilySupport) {
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             FactLabel(stringResource(MR.strings.ext_compatibility_versions))
-            family.libVersions.forEach { version ->
-                Pill(text = version, container = SurfaceContainer.PrimaryContainer, role = TextRole.Badge)
+            family.libVersionRanges.forEach { range ->
+                Pill(text = range, container = SurfaceContainer.PrimaryContainer, role = TextRole.Badge)
             }
         }
     }

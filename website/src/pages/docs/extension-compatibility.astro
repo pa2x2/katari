@@ -1,12 +1,12 @@
 ---
-import { extensionFamilies, extensionFamily } from "../../compatibility/extension-families.ts";
+import { extensionFamilies, extensionFamily, newestVersion } from "../../compatibility/extension-families.ts";
 import GuidePage from "../../guide/GuidePage.astro";
 import Path from "../../guide/Path.astro";
 import PlatformLabel from "../../guide/PlatformLabel.astro";
 import Task from "../../guide/Task.astro";
 
 const tachiyomi = extensionFamily("tachiyomi");
-const exampleLibrary = tachiyomi.versions.at(-1);
+const exampleLibrary = newestVersion(tachiyomi);
 const lnreader = extensionFamily("lnreader");
 ---
 
