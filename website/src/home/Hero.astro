@@ -23,6 +23,10 @@ const platforms = await offeredPlatforms();
         Katari is an app for comics, books, and video. Keep them all in one library, translate comics, and see where your
         reading time goes.
       </p>
+      <p class="empty">
+        Katari comes without any content: you add extensions for the sources you want.
+        <a href="/docs/first-steps/">First steps</a> shows how.
+      </p>
       <div class="get" data-download-buttons data-names-platform={platforms.length > 1 ? "" : undefined}>
         <a class="button" href="/download/">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14" /></svg>
@@ -51,8 +55,8 @@ const platforms = await offeredPlatforms();
     <div class="personal">
       <Callout label="Personal project">
         <p>
-          Katari is built for my own library and my own reading. I share it as it is, and I can't promise features or fixes
-          on request. If it doesn't fit what you need, feel free to fork it.
+          I build Katari for my own library and share it as it is. I can't promise features or fixes on request, and you're
+          free to fork it.
         </p>
       </Callout>
     </div>
@@ -130,8 +134,19 @@ const platforms = await offeredPlatforms();
 
   .lead {
     max-width: 32ch;
-    margin: 0 0 2rem;
+    margin: 0 0 1.1rem;
     font-size: 1.25rem;
+  }
+
+  .empty {
+    max-width: 38ch;
+    margin: 0 0 2rem;
+    color: var(--text);
+    font-size: 1.05rem;
+  }
+
+  .empty a {
+    white-space: nowrap;
   }
 
   .get {
@@ -263,6 +278,11 @@ const platforms = await offeredPlatforms();
     .film {
       grid-column: 1 / 3;
       grid-row: 3;
+    }
+
+    /* The words fill a narrow panel's width, so the paper stays clean behind all of them. */
+    .pitch::before {
+      clip-path: polygon(0 0, 100% 0, 100% 68%, 0 88%);
     }
 
     .lead {

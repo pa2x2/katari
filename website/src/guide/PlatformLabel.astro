@@ -3,19 +3,20 @@ import type { Platform } from "./platforms.ts";
 
 interface Props {
   platform: Platform;
-  /** Opens the sentence, item or row it marks, rather than following a heading. */
+  /** Opens the sentence or item it marks, rather than following a heading or a name. */
   lead?: boolean;
 }
 
 const { platform, lead = false } = Astro.props;
 ---
 
-<span class:list={["platform", { opening: lead }]}>{platform}</span>
+{/* An en space sets the label off from the words before it and stays on their line when the label wraps to the next, where
+    a margin would indent it. */}
+{!lead && "\u2002"}<span class:list={["platform", { opening: lead }]}>{platform}</span>
 
 <style>
   .platform {
     display: inline-block;
-    margin-left: 0.6rem;
     padding: 0.1rem 0.55rem;
     border: 1px solid var(--border);
     border-radius: 0;
@@ -30,7 +31,7 @@ const { platform, lead = false } = Astro.props;
   }
 
   .opening {
-    margin: 0 0.45rem 0 0;
+    margin-right: 0.45rem;
     vertical-align: 0.1em;
   }
 </style>

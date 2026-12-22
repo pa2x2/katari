@@ -110,6 +110,11 @@ function escapeHtml(text: string): string {
     line-height: 1.6;
   }
 
+  /* As long a line as the paragraphs around the list; a description holding code or members of its own keeps them wide. */
+  dd:not(:has(pre, dl, table)) {
+    max-width: 38em;
+  }
+
   :global(.members .members) dd {
     font-size: 0.95em;
   }
