@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.manga.reader.image.source
 
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import app.katari.core.image.PlatformBitmap
@@ -26,6 +27,12 @@ import kotlinx.coroutines.withContext
 internal sealed interface PageImage : AutoCloseable {
     val size: IntSize
 
+    /** The whole page file's size, borders included, in its own pixels. */
+    val fileSize: IntSize
+
+    /** The part of the page file shown, in its own pixels: all of it, or what is left once borders are cropped. */
+    val bounds: IntRect
+
     /**
      * A still image, drawn from regions decoded as they come into view. [size] is the image without its borders when
      * they are cropped. Holds the native decoder until [close], until every [share] of it is closed and until every
@@ -34,11 +41,11 @@ internal sealed interface PageImage : AutoCloseable {
     class Still internal constructor(
         private val decoder: ImageRegionDecoder,
         private val bytes: ByteArray,
-        /** The part of the page file shown, in its own pixels: all of it, or what is left once borders are cropped. */
-        val bounds: IntRect,
+        override val bounds: IntRect,
         opened: OpeningDecode?,
     ) : PageImage {
         override val size = bounds.size
+        override val fileSize = IntSize(decoder.width, decoder.height)
 
         private val shownVersion = MutableStateFlow(Version.File)
 
@@ -213,6 +220,9 @@ internal sealed interface PageImage : AutoCloseable {
 
     /** An animated image, played from its encoded [bytes]; borders are not cropped from animations. */
     class Animated internal constructor(val bytes: ByteArray, override val size: IntSize) : PageImage {
+        override val fileSize = size
+        override val bounds = IntRect(IntOffset.Zero, size)
+
         // Playback decodes from the bytes and frees its own frames
         override fun close() = Unit
     }

@@ -12,11 +12,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.manga.reader.image.enhancement.PageEnhancer
 import app.katari.entry.interactions.manga.reader.image.filter.LocalPageFilters
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
+import app.katari.entry.interactions.manga.reader.image.layout.PreviewUntilDrawn
 import app.katari.entry.interactions.manga.reader.image.layout.displayedSize
 import app.katari.entry.interactions.manga.reader.image.layout.rememberPageImagePaint
 import app.katari.entry.interactions.manga.reader.image.render.decodeRendered
@@ -31,12 +33,14 @@ import kotlinx.coroutines.flow.first
  * caller sizes the composable to the displayed page's aspect ratio and places it on whole pixels, which the renderings
  * then cover one to one, and again once an enhanced version of the image is shown. [onFailed] is told when the image
  * can't be decoded. [enhancer] enhances the image once it is laid out, null while enhancement is off. [decodeUrgency]
- * ranks the page's decode against other pages', lowest first.
+ * ranks the page's decode against other pages', lowest first. Call it in a box: [preview], what the page showed while it
+ * arrived, is drawn behind until the first rendering.
  */
 @Composable
 internal fun TiledPageImage(
     image: PageImage.Still,
     layout: PageImageLayout,
+    preview: ImageBitmap?,
     view: () -> PageImageView,
     onFailed: () -> Unit,
     enhancer: PageEnhancer?,
@@ -64,6 +68,7 @@ internal fun TiledPageImage(
             enhancer.enhance(image, laidOut.width.toFloat() / layout.displayedSize(image.size).width)
         }
     }
+    PreviewUntilDrawn(preview, image, layout, drawn = fitted != null, modifier)
     val paint = rememberPageImagePaint()
     Canvas(modifier.onSizeChanged { boxSize = it }) {
         fitted?.let { drawRendered(it, paint) }
