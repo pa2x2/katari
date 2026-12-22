@@ -2,6 +2,7 @@ package app.katari.entry.interactions.anime.download
 
 import app.katari.entry.interactions.anime.download.model.AnimeDownload
 import eu.kanade.tachiyomi.source.entry.EntryType
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
@@ -77,6 +78,15 @@ class AnimeDownloadStoreTest {
         restored.anime shouldBe entry
         restored.preferences.entryId shouldBe entry.id
         restored.preferences.dubKey shouldBe "dub"
+    }
+
+    // The manager writes the queue back from what is restored, so an empty list here deletes every queued episode
+    @Test
+    fun `fails rather than restoring an empty queue when the database can't be read`() = runTest {
+        store().addAll(listOf(download(anime(id = 1L, profileId = 10L), episodeId = 1L)))
+        coEvery { entryRepository.getEntriesByIds(any(), 10L) } throws IllegalStateException("Can't be opened")
+
+        shouldThrow<IllegalStateException> { store().restore() }
     }
 
     private fun store() = AnimeDownloadStore(

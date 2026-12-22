@@ -57,6 +57,10 @@ internal class BookDownloadStore(
         backend.remove(downloads.mapTo(mutableSetOf()) { it.storageKey() })
     }
 
+    /**
+     * The stored downloads whose chapter still exists. Fails when the database can't be read: the queue is written back
+     * from what this returns, so counting them as gone would delete them.
+     */
     suspend fun restore(): List<BookDownload> {
         val objects = backend.values()
             .mapNotNull { (_, value) ->
@@ -66,18 +70,14 @@ internal class BookDownloadStore(
         val entriesByProfile = objects
             .groupBy(BookDownloadObject::profileId, BookDownloadObject::entryId)
             .mapValues { (profileId, entryIds) ->
-                runCatching { entryRepository.getEntriesByIds(entryIds, profileId) }
-                    .getOrDefault(emptyList())
-                    .associateBy(Entry::id)
+                entryRepository.getEntriesByIds(entryIds, profileId).associateBy(Entry::id)
             }
 
         val chaptersByEntry = objects
             .mapNotNull { stored -> entriesByProfile[stored.profileId]?.get(stored.entryId) }
             .distinctBy(Entry::id)
             .associate { entry ->
-                entry.id to runCatching {
-                    entryChapterRepository.getChaptersByEntryIdAwait(entry.id).associateBy(EntryChapter::id)
-                }.getOrDefault(emptyMap())
+                entry.id to entryChapterRepository.getChaptersByEntryIdAwait(entry.id).associateBy(EntryChapter::id)
             }
 
         return objects.mapNotNull { stored ->
@@ -89,7 +89,7 @@ internal class BookDownloadStore(
                 }
                 ?: return@mapNotNull null
             val chapter = chaptersByEntry[entry.id]?.get(stored.chapterId)
-                ?: runCatching { entryChapterRepository.getChapterById(stored.chapterId) }.getOrNull()
+                ?: entryChapterRepository.getChapterById(stored.chapterId)
                     ?.takeIf { it.entryId == entry.id }
                 ?: return@mapNotNull null
             BookDownload(entry, chapter).apply { status = BookDownload.State.QUEUE }

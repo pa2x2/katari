@@ -59,6 +59,10 @@ internal class AnimeDownloadStore(
         nextOrder = 0
     }
 
+    /**
+     * The stored downloads whose episode still exists. Fails when the database can't be read: the queue is written back
+     * from what this returns, so counting them as gone would delete them.
+     */
     suspend fun restore(): List<AnimeDownload> {
         val objects = backend.values()
             .mapNotNull { (_, value) -> (value as? String)?.let(::deserialize) }
@@ -68,9 +72,7 @@ internal class AnimeDownloadStore(
             .mapNotNull { stored -> stored.profileId?.let { it to stored.animeId } }
             .groupBy({ it.first }, { it.second })
             .mapValues { (profileId, entryIds) ->
-                runCatching { entryRepository.getEntriesByIds(entryIds, profileId) }
-                    .getOrDefault(emptyList())
-                    .associateBy(Entry::id)
+                entryRepository.getEntriesByIds(entryIds, profileId).associateBy(Entry::id)
             }
 
         val legacyEntries = mutableMapOf<Long, Entry?>()
@@ -79,7 +81,7 @@ internal class AnimeDownloadStore(
                 entriesByProfile[obj.profileId]?.get(obj.animeId)
             } else {
                 legacyEntries.getOrPut(obj.animeId) {
-                    runCatching { entryRepository.getEntryById(obj.animeId) }.getOrNull()
+                    entryRepository.getEntryById(obj.animeId)
                 }
             }
             if (
@@ -90,7 +92,7 @@ internal class AnimeDownloadStore(
                 return@mapNotNull null
             }
 
-            val episode = runCatching { entryChapterRepository.getChapterById(obj.episodeId) }.getOrNull()
+            val episode = entryChapterRepository.getChapterById(obj.episodeId)
                 ?.takeIf { it.entryId == entry.id }
                 ?: return@mapNotNull null
 
