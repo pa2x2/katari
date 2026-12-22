@@ -1,0 +1,21 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/core/entry/EntryCover.kt
+  s_0cca75852ec376::t_6d4008d614becd 13,53
+core/presentation-core/src/commonMain/kotlin/tachiyomi/presentation/core/util/Modifier.kt
+  s_0cca75852ec376::t_6f588c9b632056 25,27,31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "68dfe6738f5829b57c42002a73c15578b1b6addf",
+  "prompts": {},
+  "sessions": {
+    "s_0cca75852ec376": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6cf7a19c-583e-4ece-a5f3-cac31b3958f9",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
