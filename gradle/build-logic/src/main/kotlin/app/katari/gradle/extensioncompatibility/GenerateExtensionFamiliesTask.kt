@@ -31,8 +31,13 @@ abstract class GenerateExtensionFamiliesTask : DefaultTask() {
         val sourceFile = source.get().asFile
         val families = readExtensionFamilies(sourceFile)
         val entries = families.joinToString("\n") { family ->
-            val versions = family.versions.joinToString { "\"$it\"" }
-            "    ${family.id.uppercase()}(library = \"${family.library}\", libVersions = listOf($versions)),"
+            """
+            |    ${family.id.uppercase()}(
+            |        library = "${family.library}",
+            |        libVersions = ${listOfStrings(family.versions)},
+            |        libVersionRanges = ${listOfStrings(family.versionRanges)},
+            |    ),
+            """.trimMargin()
         }
         val code = """
             |// Generated from ${sourceFile.name} by ${GenerateExtensionFamiliesTask::class.simpleName}; edit that file instead.
@@ -40,9 +45,14 @@ abstract class GenerateExtensionFamiliesTask : DefaultTask() {
             |
             |/**
             | * The extension families this build loads and the versions of each family's [library] it runs, `major.minor`, or
-            | * `major` for libraries numbered that way.
+            | * `major` for libraries numbered that way. [libVersionRanges] is the same list as it is shown to people, with
+            | * consecutive versions as a range.
             | */
-            |enum class ExtensionFamily(val library: String, val libVersions: List<String>) {
+            |enum class ExtensionFamily(
+            |    val library: String,
+            |    val libVersions: List<String>,
+            |    val libVersionRanges: List<String>,
+            |) {
             |$entries
             |}
             |
@@ -52,5 +62,9 @@ abstract class GenerateExtensionFamiliesTask : DefaultTask() {
         val file = directory.resolve(packageName.get().replace('.', '/')).resolve("ExtensionFamily.kt")
         file.parentFile.mkdirs()
         file.writeText(code)
+    }
+
+    private fun listOfStrings(values: List<String>): String = values.joinToString(prefix = "listOf(", postfix = ")") {
+        "\"$it\""
     }
 }

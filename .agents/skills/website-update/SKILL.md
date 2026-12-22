@@ -7,8 +7,8 @@ description: Bring the Katari website's pages up to date with app and extension 
 
 Leave these alone; they follow the release without edits here:
 
-- The home page's What's new tabs read `CHANGELOG.md`, `desktop/CHANGELOG.md` and
-  `features/sync/server/CHANGELOG.md` when the site builds.
+- The home page's latest versions and the Download page link each app's and the server's newest GitHub release, and the
+  SDK changelog page renders `sources/entry-source-api/CHANGELOG.md`, when the site builds.
 - `showcase.yml` recaptures every still and clip from a published release and proposes the changed ones against the
   `assets` branch. Never edit `website/src/captures` by hand.
 - `website-release.yml` redeploys the site when an app release is published, and `sync-server-image.yml` does once a
@@ -19,9 +19,10 @@ describe what it does.
 
 ## Collect the changes
 
-1. When the release-notes skill hands off, take its new `CHANGELOG.md` and `sources/entry-source-api/CHANGELOG.md`
-   outcomes as the list to check. Otherwise derive outcomes from `git log main..HEAD` and `git diff main...HEAD`, the
-   same way release-notes does, keeping only those a user or extension developer would notice.
+1. When the release-notes skill hands off, take the outcomes it added to the apps', the sync server's and the SDK's
+   changelogs as the list to check. Otherwise derive outcomes from `git log main..HEAD` and `git diff main...HEAD`, the
+   same way release-notes does, keeping only those a user, someone running the sync server or an extension
+   developer would notice.
 2. Inspect `git diff main...HEAD -- core/i18n/src/commonMain/moko-resources/base/strings.xml`. Every changed or removed
    string is a label the site may still quote.
 3. Create a temporary file to track each outcome and its verdict.

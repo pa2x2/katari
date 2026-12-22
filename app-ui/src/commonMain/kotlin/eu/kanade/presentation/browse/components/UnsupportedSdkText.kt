@@ -14,7 +14,7 @@ internal fun unsupportedSdkMessage(extensionName: String, sdk: UnsupportedSdk): 
         sdk.family.library,
         sdk.libVersionName,
         stringResource(sdk.family.title),
-        sdk.family.libVersions.joinToString(),
+        sdk.family.libVersionRanges.joinToString(),
     )
 }
 

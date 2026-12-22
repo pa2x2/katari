@@ -34,7 +34,7 @@ internal object ReadmeExtensionTable {
         appendLine()
         appendLine("| Extensions | Built with | Versions |")
         appendLine("| --- | --- | --- |")
-        families.forEach { appendLine("| ${it.name} | ${it.library} | ${it.versions.joinToString()} |") }
+        families.forEach { appendLine("| ${it.name} | ${it.library} | ${it.versionRanges.joinToString()} |") }
         appendLine()
         append(END)
     }
