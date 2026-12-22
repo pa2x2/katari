@@ -12,7 +12,6 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.text.recognition.ui.languages.TextRecognitionLanguagesList
@@ -75,8 +74,8 @@ internal class TextRecognitionLanguagesScreen : Screen() {
                 onRemoveChoice = { choice ->
                     model.controller.removeDraftOverride(choice.language)
                     scope.launch {
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                        val result = snackbarHostState.showSnackbar(
+                        snackbarHostState.dismissCurrent()
+                        val picked = snackbarHostState.showSnackbar(
                             message = context.stringResource(
                                 MR.strings.text_recognition_languages_removed,
                                 choice.language.displayName(),
@@ -84,7 +83,7 @@ internal class TextRecognitionLanguagesScreen : Screen() {
                             actionLabel = context.stringResource(MR.strings.action_undo),
                             duration = SnackbarDuration.Short,
                         )
-                        if (result == SnackbarResult.ActionPerformed) {
+                        if (picked) {
                             model.controller.setDraftOverride(choice.language, choice.selection)
                         }
                     }

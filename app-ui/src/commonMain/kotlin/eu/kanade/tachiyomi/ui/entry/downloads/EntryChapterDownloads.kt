@@ -18,7 +18,6 @@ import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadStatus
 import app.katari.entry.interactions.download.sampleProgress
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -325,12 +324,12 @@ class EntryChapterDownloads(
 
             if (!isFavorited && !loaded.hasPromptedToAddBefore) {
                 state.update { it.copy(hasPromptedToAddBefore = true) }
-                val result = snackbarHostState.showSnackbar(
+                val picked = snackbarHostState.showSnackbar(
                     message = context.stringResource(MR.strings.snack_add_to_library),
                     actionLabel = context.stringResource(MR.strings.action_add),
                     withDismissAction = true,
                 )
-                if (result == SnackbarResult.ActionPerformed && !isFavorited) {
+                if (picked && !isFavorited) {
                     library.toggleFavorite()
                 }
             }

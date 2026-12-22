@@ -38,7 +38,6 @@ import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowList
@@ -93,16 +92,17 @@ fun CatalogContent(
     LaunchedEffect(errorState) {
         if (catalogList.itemCount > 0 && errorState is LoadState.Error) {
             val signIn = errors.signIn(errorState.error)
-            val result = snackbarHostState.showSnackbar(
+            val picked = snackbarHostState.showSnackbar(
                 message = getErrorMessage(errorState),
                 actionLabel = context.coreStringResource(
                     if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry,
                 ),
                 duration = SnackbarDuration.Indefinite,
             )
-            when (result) {
-                SnackbarResult.Dismissed -> snackbarHostState.currentSnackbarData?.dismiss()
-                SnackbarResult.ActionPerformed -> signIn?.invoke() ?: catalogList.retry()
+            if (picked) {
+                signIn?.invoke() ?: catalogList.retry()
+            } else {
+                snackbarHostState.dismissCurrent()
             }
         }
     }

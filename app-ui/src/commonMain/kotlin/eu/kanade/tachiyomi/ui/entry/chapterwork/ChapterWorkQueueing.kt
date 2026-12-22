@@ -6,7 +6,6 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import dev.icerock.moko.resources.PluralsResource
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
@@ -46,12 +45,12 @@ class ChapterWorkHost(
             },
         )
         scope.launch {
-            val result = snackbarHostState.showSnackbar(
+            val picked = snackbarHostState.showSnackbar(
                 message = context.pluralStringResource(message, items.size, items.size),
                 actionLabel = context.stringResource(MR.strings.action_undo),
                 duration = SnackbarDuration.Short,
             )
-            if (result == SnackbarResult.ActionPerformed) feature.cancel(items.map { it.id })
+            if (picked) feature.cancel(items.map { it.id })
         }
     }
 

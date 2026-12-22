@@ -28,6 +28,7 @@ kotlin {
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.presentationCore)
                 implementation(projects.core.telemetry)
+                implementation(libs.compose.multiplatform.foundation)
             }
         }
         getByName("desktopMain") {

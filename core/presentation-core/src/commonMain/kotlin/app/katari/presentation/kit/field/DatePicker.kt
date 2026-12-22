@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.SelectableDates
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,19 +22,27 @@ import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-typealias DatePickerState = androidx.compose.material3.DatePickerState
-typealias SelectableDates = androidx.compose.material3.SelectableDates
+/** The day a date picker is on. Days are UTC midnight epoch milliseconds. */
+@Stable
+class DatePickerState internal constructor(internal val material: androidx.compose.material3.DatePickerState) {
+    val selectedDateMillis: Long? get() = material.selectedDateMillis
+}
 
-/** Dates are UTC midnight epoch milliseconds, as Material's picker reports them. */
+/** [isSelectable] tells which days, as UTC midnight epoch milliseconds, can be picked. */
 @Composable
 fun rememberDatePickerState(
     initialSelectedDateMillis: Long? = null,
-    selectableDates: SelectableDates = DatePickerDefaults.AllDates,
+    isSelectable: (Long) -> Boolean = { true },
 ): DatePickerState {
-    return androidx.compose.material3.rememberDatePickerState(
+    val state = androidx.compose.material3.rememberDatePickerState(
         initialSelectedDateMillis = initialSelectedDateMillis,
-        selectableDates = selectableDates,
+        selectableDates = remember(isSelectable) {
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long) = isSelectable(utcTimeMillis)
+            }
+        },
     )
+    return remember(state) { DatePickerState(state) }
 }
 
 /** A calendar to pick a day from, for a dialog or panel that has its own title. */
@@ -41,7 +51,7 @@ fun DatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
     val colors = KatariTheme.colors
     FittingPicker(CalendarWidth, modifier) {
         androidx.compose.material3.DatePicker(
-            state = state,
+            state = state.material,
             title = null,
             headline = null,
             showModeToggle = false,
@@ -90,7 +100,7 @@ private fun PickedDate(state: DatePickerState) {
         ProvideTextRole(TextRole.DetailTitle) {
             DatePickerDefaults.DatePickerHeadline(
                 selectedDateMillis = state.selectedDateMillis,
-                displayMode = state.displayMode,
+                displayMode = state.material.displayMode,
                 dateFormatter = remember { DatePickerDefaults.dateFormatter() },
                 contentColor = LocalContentColor.current,
             )

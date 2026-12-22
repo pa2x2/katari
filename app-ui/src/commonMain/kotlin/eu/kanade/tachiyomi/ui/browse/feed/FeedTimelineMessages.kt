@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.browse.feed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -23,11 +22,11 @@ internal fun FeedTimelineMessages(timelineModel: FeedViewModel<*>, snackbarHostS
                     FeedViewModel.Event.NoNewItems -> snackbarHostState.showSnackbar(noNewItems)
                     is FeedViewModel.Event.MovedToPlaceElsewhere -> {
                         val previous = event.previous
-                        val result = snackbarHostState.showSnackbar(
+                        val picked = snackbarHostState.showSnackbar(
                             message = movedElsewhere,
                             actionLabel = undo.takeIf { previous != null },
                         )
-                        if (result == SnackbarResult.ActionPerformed && previous != null) {
+                        if (picked && previous != null) {
                             timelineModel.returnTo(previous)
                         }
                     }

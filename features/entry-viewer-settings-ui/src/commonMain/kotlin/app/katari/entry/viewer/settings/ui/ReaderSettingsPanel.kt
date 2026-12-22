@@ -18,7 +18,6 @@ import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupScope
 import app.katari.presentation.kit.list.SettingsRow
@@ -101,13 +100,13 @@ fun ReaderSettingsPanel(
                         close()
                         coroutineScope.launch {
                             val restore = clearEntryOverrides(overridable)
-                            val result = snackbarHostState.showSnackbar(
+                            val picked = snackbarHostState.showSnackbar(
                                 resetMessage,
                                 actionLabel = undoLabel,
                                 // An action would otherwise keep it up until dismissed
                                 duration = SnackbarDuration.Long,
                             )
-                            if (result == SnackbarResult.ActionPerformed) restore()
+                            if (picked) restore()
                         }
                     },
                     icon = MaterialSymbols.Rounded.RestartAlt,

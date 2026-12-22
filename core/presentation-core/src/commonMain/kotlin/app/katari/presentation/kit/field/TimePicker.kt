@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.dialog.Dialog
@@ -12,15 +14,21 @@ import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-typealias TimePickerState = androidx.compose.material3.TimePickerState
+/** The time a time picker is on. */
+@Stable
+class TimePickerState internal constructor(internal val material: androidx.compose.material3.TimePickerState) {
+    val hour: Int get() = material.hour
+    val minute: Int get() = material.minute
+}
 
 @Composable
 fun rememberTimePickerState(initialHour: Int, initialMinute: Int, is24Hour: Boolean): TimePickerState {
-    return androidx.compose.material3.rememberTimePickerState(
+    val state = androidx.compose.material3.rememberTimePickerState(
         initialHour = initialHour,
         initialMinute = initialMinute,
         is24Hour = is24Hour,
     )
+    return remember(state) { TimePickerState(state) }
 }
 
 /** A clock to pick a time on, with its hour and minute as fields above it, or beside it in a window that is wide. */
@@ -30,7 +38,7 @@ fun TimePicker(state: TimePickerState, modifier: Modifier = Modifier) {
     val layout = TimePickerDefaults.layoutType()
     FittingPicker(if (layout == TimePickerLayoutType.Vertical) ClockWidth else ClockBesideFieldsWidth, modifier) {
         androidx.compose.material3.TimePicker(
-            state = state,
+            state = state.material,
             colors = TimePickerDefaults.colors(
                 clockDialSelectedContentColor = colors.onSecondary,
                 selectorColor = colors.secondary,

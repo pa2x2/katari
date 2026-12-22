@@ -10,7 +10,6 @@ import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.translation.ui.session.TranslationSessionHostCoordinator
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -32,12 +31,12 @@ internal fun TranslationKeptTargetSnackbar(
     val message = stringResource(MR.strings.translation_language_series_target_chosen, language.displayName())
     val actionLabel = stringResource(MR.strings.translation_language_use_for_all)
     LaunchedEffect(language, hostState) {
-        val result = hostState.showSnackbar(
+        val picked = hostState.showSnackbar(
             message = message,
             actionLabel = actionLabel,
             duration = SnackbarDuration.Long,
         )
-        if (result == SnackbarResult.ActionPerformed) coordinator.makeDefaultTarget(language)
+        if (picked) coordinator.makeDefaultTarget(language)
         keptTarget = null
     }
 }

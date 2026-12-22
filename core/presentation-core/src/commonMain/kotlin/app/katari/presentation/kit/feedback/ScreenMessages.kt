@@ -51,17 +51,17 @@ class ScreenMessages internal constructor(
     fun show(message: String, long: Boolean = false, action: MessageAction? = null) {
         when {
             host != null && scope != null && shown -> scope.launch {
-                host.currentSnackbarData?.dismiss()
+                host.dismissCurrent()
                 val shownMessage = ShownMessage(message, long, action)
                 showing = shownMessage
-                val result = host.showSnackbar(
+                val picked = host.showSnackbar(
                     message,
                     actionLabel = action?.label,
                     duration = if (long) SnackbarDuration.Long else SnackbarDuration.Short,
                 )
                 // Left set when the owner leaves mid-message, so that [handOver] still finds it
                 if (showing === shownMessage) showing = null
-                if (result == SnackbarResult.ActionPerformed) action?.onClick()
+                if (picked) action?.onClick()
             }
             outer != null -> outer.show(message, long, action)
             else -> platform.showOutsideScreen(message, long)
