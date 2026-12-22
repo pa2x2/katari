@@ -1,6 +1,5 @@
 package app.katari.presentation.core.entry
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,6 +10,7 @@ import app.katari.presentation.kit.content.CoverBacking
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.content.rememberArtworkPlaceholder
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.resources.Res
 import app.katari.presentation.kit.resources.cover_error
 import coil3.compose.AsyncImage
@@ -50,16 +50,7 @@ enum class EntryCover(val ratio: Float) {
                     backing = if (contentScale == ContentScale.Fit) CoverBacking.Letterbox else CoverBacking.None,
                     raised = raised,
                 )
-                .then(
-                    if (onClick != null) {
-                        Modifier.clickable(
-                            role = Role.Button,
-                            onClick = onClick,
-                        )
-                    } else {
-                        Modifier
-                    },
-                ),
+                .pressable(onClick = onClick, role = Role.Button),
             contentScale = contentScale,
         )
     }

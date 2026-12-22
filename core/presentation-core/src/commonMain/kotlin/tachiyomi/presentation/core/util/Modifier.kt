@@ -22,11 +22,13 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalFocusManager
+import app.katari.presentation.kit.pointer.clickCursor
 
+@Composable
 fun Modifier.clickableNoIndication(
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
-) = this.combinedClickable(
+) = clickCursor().combinedClickable(
     interactionSource = null,
     indication = null,
     onLongClick = onLongClick,
