@@ -9,6 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.progress.LoadingIndicator
@@ -43,7 +45,10 @@ fun FloatingActionButton(
             }
         },
         onClick = onClick,
-        modifier = modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
+        // Material hides the text from accessibility services and leaves naming the button to its icon
+        modifier = modifier
+            .animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd)
+            .semantics { contentDescription = label },
         expanded = expanded,
     )
 }
