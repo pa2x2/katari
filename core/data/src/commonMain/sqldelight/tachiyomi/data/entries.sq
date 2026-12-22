@@ -35,6 +35,8 @@ CREATE TABLE entries (
     -- Set when the entry is first stored and never changed, so its download folder stays where it is.
     download_title TEXT,
     background_url TEXT,
+    single_chapter INTEGER AS Boolean NOT NULL DEFAULT 0,
+    length TEXT,
     FOREIGN KEY (profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
 );
 
@@ -287,14 +289,14 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url
+    background_url, single_chapter, length
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl
+    :backgroundUrl, :singleChapter, :length
 );
 
 insertReturningId:
@@ -303,14 +305,14 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url
+    background_url, single_chapter, length
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl
+    :backgroundUrl, :singleChapter, :length
 )
 RETURNING _id;
 
@@ -327,6 +329,8 @@ UPDATE entries SET
     status = coalesce(:status, status),
     thumbnail_url = coalesce(:thumbnailUrl, thumbnail_url),
     background_url = coalesce(:backgroundUrl, background_url),
+    single_chapter = coalesce(:singleChapter, single_chapter),
+    length = coalesce(:length, length),
     favorite = coalesce(:favorite, favorite),
     last_update = coalesce(:lastUpdate, last_update),
     next_update = coalesce(:nextUpdate, next_update),
@@ -364,6 +368,8 @@ updateFromSourceSync {
         status = :status,
         thumbnail_url = :thumbnailUrl,
         background_url = :backgroundUrl,
+        single_chapter = :singleChapter,
+        length = :length,
         last_update = :lastUpdate,
         next_update = :nextUpdate,
         initialized = :initialized,
@@ -418,14 +424,14 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     memo, type, library_pinned, merged_by_source, download_title,
-    background_url
+    background_url, single_chapter, length
 )
 SELECT
     :profileId, :source, :url, :title, NULL, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl
+    :backgroundUrl, :singleChapter, :length
 WHERE NOT EXISTS(
     SELECT 0 FROM entries
     WHERE profile_id = :profileId
@@ -445,6 +451,9 @@ SET
     genre = CASE WHEN :updateDetails THEN :genre ELSE genre END,
     status = CASE WHEN :updateDetails THEN :status ELSE status END,
     background_url = CASE WHEN :updateDetails THEN coalesce(:backgroundUrl, background_url) ELSE background_url END,
+    -- A listing may leave out what only the details say, so it sets these but never clears them.
+    single_chapter = CASE WHEN :updateDetails OR :singleChapter THEN :singleChapter ELSE single_chapter END,
+    length = coalesce(:length, length),
     update_strategy = CASE WHEN :updateDetails THEN :updateStrategy ELSE update_strategy END,
     initialized = :updateDetails,
     memo = :memo,

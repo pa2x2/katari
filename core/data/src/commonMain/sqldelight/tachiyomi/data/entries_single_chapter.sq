@@ -1,0 +1,17 @@
+-- entries.single_chapter holds only while at most one chapter is stored, whatever the source says: a title with more
+-- is shown as the series it is, and nothing that reads the flag has to count chapters.
+CREATE TRIGGER single_chapter_ends_with_second_chapter
+AFTER INSERT ON chapters
+WHEN (SELECT single_chapter FROM entries WHERE _id = new.entry_id) = 1
+    AND (SELECT count(*) FROM chapters WHERE entry_id = new.entry_id) > 1
+BEGIN
+    UPDATE entries SET single_chapter = 0 WHERE _id = new.entry_id;
+END;
+
+CREATE TRIGGER single_chapter_refused_with_more_chapters
+AFTER UPDATE OF single_chapter ON entries
+WHEN new.single_chapter = 1
+    AND (SELECT count(*) FROM chapters WHERE entry_id = new._id) > 1
+BEGIN
+    UPDATE entries SET single_chapter = 0 WHERE _id = new._id;
+END;

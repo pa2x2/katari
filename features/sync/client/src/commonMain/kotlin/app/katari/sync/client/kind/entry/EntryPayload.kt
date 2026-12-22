@@ -44,6 +44,13 @@ data class EntryPayload(
     @ProtoNumber(16) val returned: Stamped<Boolean> = Stamped(false, Stamped.UNKNOWN_EDIT),
     /** Set when the source makes the entry of other titles of its own; null for any other entry. */
     @ProtoNumber(17) val sourceMerge: EntrySourceMerge? = null,
+    /**
+     * Whether the source says the entry is always one chapter; null when the writing device didn't know such entries.
+     * Outside [metadata], where a device that doesn't know the field would drop it.
+     */
+    @ProtoNumber(30) val singleChapter: Boolean? = null,
+    /** The source's length as `entries.length` stores it, such as `888000ms` or `9p`; null when unknown. */
+    @ProtoNumber(31) val length: String? = null,
 )
 
 /**

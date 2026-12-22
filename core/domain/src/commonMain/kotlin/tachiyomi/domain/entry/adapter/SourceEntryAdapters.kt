@@ -22,5 +22,7 @@ fun SEntry.toEntry(sourceId: Long): Entry {
         memo = memo,
         type = type,
         mergedBySource = merged,
+        singleChapter = singleChapter,
+        length = length,
     )
 }

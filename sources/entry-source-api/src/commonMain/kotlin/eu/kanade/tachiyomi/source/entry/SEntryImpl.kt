@@ -37,4 +37,8 @@ class SEntryImpl : SEntry {
     override var type: EntryType = EntryType.MANGA
 
     override var merged: Boolean = false
+
+    override var singleChapter: Boolean = false
+
+    override var length: EntryLength? = null
 }
