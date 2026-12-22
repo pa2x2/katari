@@ -26,6 +26,8 @@ open class Page(
      * @see SChapter.hasMusic
      * @since tachiyomix 1.7
      */
+    // Not serialized: that would change the constructor a serializable subclass in a 1.6 extension calls
+    @Transient
     var musicKey: String? = null
 
     val number: Int
