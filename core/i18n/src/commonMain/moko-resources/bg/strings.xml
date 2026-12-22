@@ -284,7 +284,6 @@
     <string name="channel_errors">Грешки</string>
     <string name="channel_complete">Готово</string>
     <string name="channel_progress">Прогрес</string>
-    <string name="unknown_author">Неизвестен автор</string>
     <string name="no_pinned_sources">Нямате отметнати източници</string>
     <string name="action_global_search_query">Търси „%1$s“ глобално</string>
     <string name="whats_new">Какво е новото</string>

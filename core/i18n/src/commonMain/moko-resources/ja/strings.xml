@@ -279,7 +279,6 @@
     <string name="tapping_inverted_vertical">縦</string>
     <string name="tapping_inverted_horizontal">水平</string>
     <string name="tapping_inverted_none">なし</string>
-    <string name="unknown_author">作者不明</string>
     <string name="requires_app_restart">変更を適用するには再起動してください</string>
     <string name="label_network">ネットワーク</string>
     <string name="whats_new">更新情報</string>

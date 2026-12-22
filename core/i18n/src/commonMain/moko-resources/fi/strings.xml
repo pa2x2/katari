@@ -281,7 +281,6 @@
     <string name="tapping_inverted_vertical">Pystysuora</string>
     <string name="tapping_inverted_horizontal">Vaakasuora</string>
     <string name="tapping_inverted_none">Ei mitään</string>
-    <string name="unknown_author">Tuntematon tekijä</string>
     <string name="whats_new">Mitä uutta</string>
     <string name="action_global_search_query">Etsi \"%1$s\" globaalisesti</string>
     <string name="pref_category_reading_mode">Lukutila</string>

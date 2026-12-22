@@ -8,8 +8,8 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
@@ -21,7 +21,6 @@ import app.katari.presentation.kit.feedback.Tooltip
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.handoff.HandOffNote
 import app.katari.sync.ui.handoff.ResumeHandOffNote
-import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.EntryChapter
@@ -35,6 +34,10 @@ fun EntryContinueActions(
     listState: LazyListState,
     continueTargetListIndex: Int?,
     topOcclusionPx: Int,
+    /** How far the list reaches below the window. */
+    bottomOcclusionPx: () -> Float,
+    /** Runs what moves the list, making room for it first. */
+    scrollList: suspend (scroll: suspend LazyListState.() -> Unit) -> Unit,
     isReading: Boolean,
     targetChapter: EntryChapter?,
     entryType: EntryType,
@@ -46,6 +49,7 @@ fun EntryContinueActions(
     mergeNote: String? = null,
 ) {
     val scope = rememberCoroutineScope()
+    val currentBottomOcclusionPx by rememberUpdatedState(bottomOcclusionPx)
     val targetPosition by remember(listState, continueTargetListIndex, topOcclusionPx) {
         derivedStateOf {
             val targetIndex = continueTargetListIndex ?: return@derivedStateOf null
@@ -58,7 +62,7 @@ fun EntryContinueActions(
                 val visibleTop = maxOf(layoutInfo.viewportStartOffset, topOcclusionPx)
                 val isActuallyVisible = targetItem != null &&
                     targetItem.offset + targetItem.size > visibleTop &&
-                    targetItem.offset < layoutInfo.viewportEndOffset
+                    targetItem.offset < layoutInfo.viewportEndOffset - currentBottomOcclusionPx()
                 if (isActuallyVisible) {
                     null
                 } else if (
@@ -92,7 +96,7 @@ fun EntryContinueActions(
                             val visibleTop = maxOf(layoutInfo.viewportStartOffset, topOcclusionPx)
                             val usableHeight = (layoutInfo.viewportEndOffset - visibleTop).coerceAtLeast(0)
                             val comfortableTop = visibleTop + usableHeight / 4
-                            listState.animateScrollToItem(targetIndex, scrollOffset = -comfortableTop)
+                            scrollList { animateScrollToItem(targetIndex, scrollOffset = -comfortableTop) }
                             onTargetReached()
                         }
                     },

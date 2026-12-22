@@ -402,7 +402,6 @@
     <string name="other_source">Kita</string>
     <string name="licensed">Licencijuotas</string>
     <string name="unknown">Nežinoma</string>
-    <string name="unknown_author">Nežinomas autorius</string>
     <string name="cancelled">Nebepublikuojamas</string>
     <string name="description_placeholder">Nėra aprašymo</string>
     <string name="pref_incognito_mode">Inkognito režimas</string>

@@ -312,6 +312,7 @@ See the `adaptive-layout` skill for which to use at which window size.
 | How wide a cover on a sideways shelf is, such as a global search result | `coverShelfWidth` | Follows the cover size as grids do |
 | Cards of varying height in columns | `CardFlow` | `firstItemKey` keeps a flow at its top there when content loads or sorts in above its first card |
 | A screen's content that isn't one of these lists, grids or panes, such as a page laid out as one column, tabs above a pager or a button over a list | `FramedContent`, `FramedScrollColumn` | Keeps it in the screen's frame, clear of the side dock and system bars; `FramedScrollColumn` scrolls from edge to edge and lets artwork bleed with `columnInset` |
+| Tabs whose pages scroll on their own under one header that scrolls away with them, such as a series' chapters and what it is about under its cover | `CollapsingHeaderPages`, `rememberCollapsingHeaderState` | The tabs stop under the app bar. `TabRow` names the pages; each page is a `RowList` or `FramedScrollColumn` that takes its own state |
 | A lazy list or grid with a mouse scrollbar | `ScrollbarFrame` | |
 | List and detail side by side | `TwoPanes` | |
 

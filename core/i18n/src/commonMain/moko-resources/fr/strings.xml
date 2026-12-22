@@ -281,7 +281,6 @@
     <string name="tapping_inverted_vertical">Vertical</string>
     <string name="tapping_inverted_horizontal">Horizontal</string>
     <string name="tapping_inverted_none">Non</string>
-    <string name="unknown_author">Auteur inconnu</string>
     <string name="whats_new">Quoi de neuf</string>
     <string name="action_global_search_query">Rechercher « %1$s » partout</string>
     <string name="action_sort_date_added">Date ajoutée</string>

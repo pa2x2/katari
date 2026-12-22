@@ -11,7 +11,6 @@ import app.katari.library.search.librarySearchQuery
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
-import eu.kanade.presentation.entry.components.mergedSourceNames
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -139,7 +138,7 @@ class EntryMembers(
             .distinct()
             .map(sourceManager::getDisplayInfo)
         val sourceNameByMemberId = shown.associate { it.id to sourceNames.of(it) }
-        val sourceName = mergedSourceNames(sourceNameByMemberId.values.distinct())
+        val sourceName = sourceNames.of(entry)
         val mergeTargetId = mergeTargetId(editor, entry)
         return EntryMembersPresentation(
             sourceName = sourceName,
@@ -212,6 +211,7 @@ class EntryMembers(
 }
 
 data class EntryMembersPresentation(
+    /** The entry's own source, which for a merged entry is its main title's. */
     val sourceName: String,
     val sourceSearchQuery: String,
     val isMultiSource: Boolean,

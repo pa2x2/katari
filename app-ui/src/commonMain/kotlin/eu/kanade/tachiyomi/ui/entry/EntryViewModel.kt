@@ -45,6 +45,7 @@ import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterPresentation
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterProgress
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterSelection
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterVersionRow
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryMergeVersion
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryMergeVersionFailure
 import eu.kanade.tachiyomi.ui.entry.chapters.buildChapterPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
@@ -69,7 +70,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -83,11 +83,9 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import logcat.LogPriority
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.pausedWhileUnsubscribed
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
-import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.SetEntryDefaultChapterFlags
 import tachiyomi.domain.entry.model.ChapterGroupId
@@ -585,26 +583,21 @@ class EntryViewModel(
         }
     }
 
-    private val memberReveals = Channel<Long>(Channel.CONFLATED)
+    private val titleReveals = Channel<Long>(Channel.CONFLATED)
 
-    /** A parts merge member whose header the list should scroll to, such as one that failed to refresh. */
-    val memberHeadersToReveal: Flow<Long> = memberReveals.receiveAsFlow()
+    /** A title of the merge to show in the chapters' tab, such as one that failed to refresh. */
+    val titlesToReveal: Flow<Long> = titleReveals.receiveAsFlow()
 
-    /** Shows where the [memberIds]' failures are listed: the versions header, or the first failing title's header. */
+    /** Shows where the first of the [memberIds]' failures is listed: among the versions, or in its title's header. */
     private fun revealFailures(memberIds: List<Long>) {
         val loaded = successState ?: return
-        if (loaded.mergeKind == MergeKind.VERSIONS) {
-            updateSuccessState { it.copy(versionsExpanded = true).rebuildChapterPresentation() }
-        } else {
-            loaded.memberIds.firstOrNull { it in memberIds }?.let(memberReveals::trySend)
-        }
+        if (loaded.mergeKind == MergeKind.VERSIONS) updateSuccessState { it.copy(versionsExpanded = true) }
+        loaded.memberIds.firstOrNull { it in memberIds }?.let(titleReveals::trySend)
     }
 
     val mergeListActions = EntryMergeListActions(
         onToggleCopies = ::toggleVersionsExpanded,
-        onToggleVersions = {
-            updateSuccessState { it.copy(versionsExpanded = !it.versionsExpanded).rebuildChapterPresentation() }
-        },
+        onToggleVersions = { updateSuccessState { it.copy(versionsExpanded = !it.versionsExpanded) } },
         onSelectTitle = ::toggleMemberSelection,
         onRetryTitle = { sourceRefresh.retry(it) },
         onOpenTitleWebView = { memberId: Long -> sourceRefresh.openWebView(memberId) }
@@ -882,6 +875,7 @@ class EntryViewModel(
         data class Success(
             val entry: Entry,
             val source: UnifiedSource?,
+            /** See [EntryMembersPresentation.sourceName]. */
             val sourceName: String,
             /** What tapping the source line searches the library for. */
             val sourceSearchQuery: String,
@@ -901,7 +895,7 @@ class EntryViewModel(
             val readingLanguage: String? = null,
             /** The chapters of a versions merge whose other titles' copies are unfolded. */
             val expandedVersionIds: Set<Long> = emptySet(),
-            /** Whether a versions merge's header lists its titles. */
+            /** Whether a versions merge's titles are listed above its chapters. */
             val versionsExpanded: Boolean = false,
             /** The members whose last refresh failed, until one succeeds. */
             val memberFailures: Map<Long, EntryMergeVersionFailure> = emptyMap(),
@@ -939,7 +933,6 @@ class EntryViewModel(
                 memberSourceNameById = memberSourceNameById,
                 expandedMemberIds = memberExpansion.shown(chapters.memberOf(continueTargetChapterId)),
                 expandedVersionIds = expandedVersionIds,
-                versionsExpanded = versionsExpanded,
                 memberFailures = memberFailures,
                 chapterGroups = chapterGroups,
                 groupExpansion = groupExpansion,
@@ -1064,6 +1057,10 @@ class EntryViewModel(
             val chapterListItems: List<EntryChapterList>
                 get() = chapterPresentation.rows
 
+            /** The titles of a versions merge; empty for any other entry. */
+            val versions: List<EntryMergeVersion>
+                get() = chapterPresentation.versions
+
             val missingChildCount: Int
                 get() = chapterPresentation.aggregateMissingCount
 
@@ -1098,7 +1095,6 @@ class EntryViewModel(
                         memberSourceNameById = memberSourceNameById,
                         expandedMemberIds = expandedMemberIds,
                         expandedVersionIds = expandedVersionIds,
-                        versionsExpanded = versionsExpanded,
                         memberFailures = memberFailures,
                         chapterGroups = chapterGroups,
                         groupExpansion = groupExpansion,

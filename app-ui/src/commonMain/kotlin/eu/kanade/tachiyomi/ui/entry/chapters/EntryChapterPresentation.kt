@@ -48,6 +48,8 @@ data class EntryChapterPresentation(
     val hasPreviews: Boolean,
     /** The shape most of the chapters' stills have, which frames every row's still; null when most don't say. */
     val previewSlotAspectRatio: Float?,
+    /** The titles of a versions merge; empty for any other entry. */
+    val versions: PersistentList<EntryMergeVersion>,
     /** In a versions merge, each listed copy's place among its chapter's copies, by chapter ID. */
     val versionRows: Map<Long, EntryChapterVersionRow>,
     /** The section each chapter is listed in, filtered out or not. */
@@ -140,8 +142,6 @@ internal fun buildChapterPresentation(
     expandedMemberIds: Set<Long>,
     /** The chapters of a versions merge whose other copies are unfolded. */
     expandedVersionIds: Set<Long>,
-    /** Whether a versions merge's header lists its titles. */
-    versionsExpanded: Boolean,
     /** The members whose last refresh failed. */
     memberFailures: Map<Long, EntryMergeVersionFailure>,
     chapterGroups: List<EntryChapterGroup>,
@@ -235,6 +235,7 @@ internal fun buildChapterPresentation(
             hasLocked = hasLocked,
             hasPreviews = hasPreviews,
             previewSlotAspectRatio = previewSlotAspectRatio,
+            versions = persistentListOf(),
             versionRows = emptyMap(),
             groupByChapterId = groupByChapterId,
             rawIndexByChapterId = chapters.indexByChapterId(),
@@ -256,8 +257,8 @@ internal fun buildChapterPresentation(
     val rawItemByChapterId by lazy { chapters.associateBy { it.chapter.id } }
     val rawChaptersByMember by lazy { chapters.map(EntryChapterList.Item::chapter).groupBy(EntryChapter::entryId) }
     fun versionSourceName(memberId: Long) = memberSourceNameById[memberId] ?: memberTitleById[memberId]
-    val versionsHeader = if (reading.kind == MergeKind.VERSIONS) {
-        val versions = memberIds.map { memberId ->
+    val versions = if (reading.kind == MergeKind.VERSIONS) {
+        memberIds.map { memberId ->
             val memberChapters = rawChaptersByMember[memberId].orEmpty()
             EntryMergeVersion(
                 entryId = memberId,
@@ -267,22 +268,13 @@ internal fun buildChapterPresentation(
                 ).maxByOrNull(EntryChapter::chapterNumber),
                 lastNewAt = memberChapters.lastNewAt(),
                 reading = memberId == readingMemberId,
-                newest = false,
                 failure = memberFailures[memberId],
             )
-        }
-        val newest = versions.filter { it.latest != null }
-            .maxWithOrNull(compareBy({ it.latest?.chapterNumber }, { it.lastNewAt ?: 0L }))
-        listOf(
-            EntryChapterList.VersionsHeader(
-                versions = versions.map { it.copy(newest = it.entryId == newest?.entryId) },
-                expanded = versionsExpanded,
-            ),
-        )
+        }.toPersistentList()
     } else {
-        emptyList()
+        persistentListOf()
     }
-    val listRows: List<EntryChapterList> = display.rows.flatMap { row ->
+    val rows: PersistentList<EntryChapterList> = display.rows.flatMap { row ->
         when (row) {
             is EntryChildListRow.Child -> {
                 val item = itemByChapterId[row.chapter.id]?.takeUnless { inCollapsedMember || inCollapsedGroup }
@@ -347,8 +339,7 @@ internal fun buildChapterPresentation(
                 ).takeUnless { inCollapsedMember || inCollapsedGroup },
             )
         }
-    }
-    val rows = (versionsHeader + listRows).toPersistentList()
+    }.toPersistentList()
     val processedChapters = display.rows.mapNotNull { row ->
         (row as? EntryChildListRow.Child)?.let { itemByChapterId[it.chapter.id] }
     }.toPersistentList()
@@ -365,6 +356,7 @@ internal fun buildChapterPresentation(
         hasLocked = hasLocked,
         hasPreviews = hasPreviews,
         previewSlotAspectRatio = previewSlotAspectRatio,
+        versions = versions,
         versionRows = versionRows,
         groupByChapterId = groupByChapterId,
         rawIndexByChapterId = chapters.indexByChapterId(),

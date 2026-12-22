@@ -281,7 +281,6 @@
     <string name="tapping_inverted_both">İkisi de</string>
     <string name="tapping_inverted_vertical">Dikey</string>
     <string name="tapping_inverted_horizontal">Yatay</string>
-    <string name="unknown_author">Bilinmeyen yazar</string>
     <string name="whats_new">Yenilikler</string>
     <string name="action_sort_date_added">Eklendiği tarih</string>
     <string name="action_global_search_query">\"%1$s\" için genel arama</string>

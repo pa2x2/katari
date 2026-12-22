@@ -24,13 +24,6 @@ sealed class EntryChapterList {
         val failure: EntryMergeVersionFailure?,
     ) : EntryChapterList()
 
-    /** Heads a versions merge's chapters with the titles it holds, which it lists when [expanded]. */
-    @Immutable
-    data class VersionsHeader(
-        val versions: List<EntryMergeVersion>,
-        val expanded: Boolean,
-    ) : EntryChapterList()
-
     /**
      * Heads one group of chapters; a null [title] is a run of chapters in no group, and a [childCount] of 0 a group with no
      * chapters yet. A [nested] header sits inside its merged member's card.
@@ -77,7 +70,7 @@ data class EntryChapterVersionRow(
     val unfolded: Boolean,
 )
 
-/** One title of a versions merge, as the versions header shows it. */
+/** One title of a versions merge, as the list of versions above its chapters shows it. */
 @Immutable
 data class EntryMergeVersion(
     val entryId: Long,
@@ -89,8 +82,6 @@ data class EntryMergeVersion(
     val lastNewAt: Long?,
     /** The title last read from, whose copies the list shows first. */
     val reading: Boolean,
-    /** The title that reaches furthest. */
-    val newest: Boolean,
     /** Why its last refresh failed, until one succeeds; null while it refreshes fine. */
     val failure: EntryMergeVersionFailure?,
 )

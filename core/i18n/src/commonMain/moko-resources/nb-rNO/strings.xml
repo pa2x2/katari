@@ -255,7 +255,6 @@
     <string name="tapping_inverted_horizontal">vannrett</string>
     <string name="tapping_inverted_none">Ingen</string>
     <string name="loader_not_implemented_error">Kilden ikke funnet</string>
-    <string name="unknown_author">Ukjent forfatter</string>
     <string name="local_source_help_guide">Lokal kildeguide</string>
     <string name="downloaded_only_summary">Filtrerer alle oppføringer i biblioteket ditt</string>
     <string name="check_for_updates">Se etter oppdateringer</string>

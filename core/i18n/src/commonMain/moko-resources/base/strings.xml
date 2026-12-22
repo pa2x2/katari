@@ -261,7 +261,6 @@
     <string name="merge_kind_versions_summary">One list, each chapter once, read in any version</string>
     <string name="merge_kind_parts">Parts, one after another</string>
     <string name="merge_kind_parts_summary">Each title in turn, like seasons</string>
-    <string name="merge_versions_newest">Newest: %1$s · %2$s</string>
     <string name="merge_version_reaches">Up to %1$s</string>
     <string name="merge_version_new">new %1$s</string>
     <string name="merge_version_reading">Reading</string>
@@ -2758,7 +2757,6 @@
     <!-- Manga info -->
     <string name="ongoing">Ongoing</string>
     <string name="unknown">Unknown</string>
-    <string name="unknown_author">Unknown author</string>
     <string name="author">Author</string>
     <string name="artist">Artist</string>
     <!-- reserved for #6163 -->
@@ -3406,7 +3404,6 @@
     <string name="status">Status</string>
     <string name="statistics_added_in_year">Added in %s</string>
     <string name="entry_activity_title">Your activity</string>
-    <string name="entry_activity_since">since %s</string>
     <string name="entry_activity_before_tracking">Before tracking</string>
     <string name="entry_activity_session_average">%1$s, about %2$s each</string>
     <string name="entry_activity_pace">Pace</string>

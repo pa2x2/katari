@@ -288,7 +288,6 @@
     <string name="manga_info_collapse">Bớt</string>
     <string name="manga_info_expand">Thêm</string>
     <string name="in_library">Trong thư viện</string>
-    <string name="unknown_author">Không rõ tác giả</string>
     <string name="pinned_sources">Đã ghim</string>
     <string name="last_used_source">Sử dụng lần cuối</string>
     <string name="no_pinned_sources">Bạn không có nguồn được đánh dấu</string>

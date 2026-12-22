@@ -301,7 +301,6 @@
     <string name="manga_info_expand">เพิ่มเติม</string>
     <string name="in_library">อยู่ในคลัง</string>
     <string name="add_to_library">เพิ่มไปยังคลัง</string>
-    <string name="unknown_author">ไม่ทราบผู้แต่ง</string>
     <string name="no_pinned_sources">ไม่มีแหล่งที่มาที่ตรึงไว้</string>
     <string name="local_source_help_guide">คู่มือแหล่งที่มาภายในเครื่อง</string>
     <string name="action_global_search_query">ค้นหา \"%1$s\" ในทั้งหมด</string>

@@ -275,7 +275,6 @@
     <string name="tapping_inverted_horizontal">Orizzontale</string>
     <string name="tapping_inverted_none">Nessuno</string>
     <string name="loader_not_implemented_error">Fonte non trovata</string>
-    <string name="unknown_author">Autore sconosciuto</string>
     <string name="whats_new">Le novità</string>
     <string name="requires_app_restart">Richiesto riavvio dell\'app per applicare le modifiche</string>
     <string name="label_network">Rete</string>

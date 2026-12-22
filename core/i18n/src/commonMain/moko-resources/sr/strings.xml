@@ -347,7 +347,6 @@
     <string name="pref_dual_page_split">Раздели широке странице</string>
     <string name="none">Ништа</string>
     <string name="date">Датум</string>
-    <string name="unknown_author">Непознат аутор</string>
     <string name="file_picker_error">Није пронађен програм за бирање датотека</string>
     <string name="channel_errors">Грешке</string>
     <string name="chapter_settings">Подешавања поглавља</string>

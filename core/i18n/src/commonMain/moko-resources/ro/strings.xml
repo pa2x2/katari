@@ -281,7 +281,6 @@
     <string name="tapping_inverted_vertical">Vertical</string>
     <string name="tapping_inverted_horizontal">Orizontal</string>
     <string name="tapping_inverted_none">Nici unul</string>
-    <string name="unknown_author">Autor necunoscut</string>
     <string name="whats_new">Ce este nou</string>
     <string name="action_global_search_query">Căutați „%1$s” la nivel global</string>
     <string name="pref_category_reading_mode">Mod citire</string>

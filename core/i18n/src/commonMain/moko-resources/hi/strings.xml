@@ -280,7 +280,6 @@
     <string name="tapping_inverted_vertical">शीर्ष से असंतत</string>
     <string name="tapping_inverted_horizontal">क्षैतिज</string>
     <string name="tapping_inverted_none">कोई नहीं</string>
-    <string name="unknown_author">अज्ञात लेखक</string>
     <string name="requires_app_restart">प्रभावी होने के लिए एप्लिकेशन पुनरारंभ की आवश्यकता होती है</string>
     <string name="whats_new">नया क्या है</string>
     <string name="action_global_search_query">विश्व स्तर पर \"%1$s\" के लिए खोजें</string>

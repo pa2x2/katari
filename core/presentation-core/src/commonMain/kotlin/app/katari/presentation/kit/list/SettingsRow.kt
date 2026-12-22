@@ -50,8 +50,9 @@ import kotlin.math.roundToInt
 /**
  * The base of every row: optional [icon] or [leading] control, a title with an optional subtitle, and an optional
  * [trailing] control or controls. A row that opens a page of its own with [onClick], such as one of Settings' sections or
- * a backup destination's backups, sets [opensPage]: an arrow after its controls says so. A row that acts where it is, or
- * opens a dialog, a picker or something outside the app, takes none.
+ * a backup destination's backups, sets [opensPage]: an arrow after its controls says so. So does a row on a page of
+ * content that leads on to more of it, such as a series' related entries. A row that acts where it is, or opens a dialog,
+ * a picker or something outside the app, takes none.
  *
  * [subtitleTone] marks a subtitle that reports a state by its colour role, such as a warning. [iconAlert] marks the
  * icon instead, for a row that tells of a problem while its subtitle explains it calmly. [subtitleState] follows the

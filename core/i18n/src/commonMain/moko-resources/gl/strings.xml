@@ -331,7 +331,6 @@
     <string name="kindlish_nav">Estilo Kindle</string>
     <string name="right_and_left_nav">Dereita e esquerda</string>
     <string name="disabled_nav">Desactivado</string>
-    <string name="unknown_author">Autor descoñecido</string>
     <string name="local_filter_order_by">Ordenar por</string>
     <string name="no_results_found">Non se atoparon resultados</string>
     <string name="action_search_hint">Procurar…</string>

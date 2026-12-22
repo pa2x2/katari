@@ -462,7 +462,7 @@ class EntryScreen(
             onGroupHeaderClicked = viewModel::toggleGroupExpanded,
             onGroupHeaderLongClicked = viewModel::toggleGroupSelection,
             mergeListActions = viewModel.mergeListActions,
-            memberHeadersToReveal = viewModel.memberHeadersToReveal,
+            titlesToReveal = viewModel.titlesToReveal,
             onChapterSelected = viewModel.selection::toggle,
             onAllChapterSelected = viewModel.selection::setAll,
             onInvertSelection = viewModel.selection::invert,

@@ -287,7 +287,6 @@
     <string name="also_set_chapter_settings_for_library">এছাড়াও আমার সংগ্রহশালার মাঙ্গাতে প্রয়োগ করুন</string>
     <string name="chapter_settings">অধ্যায় সেটিংস</string>
     <string name="pref_refresh_library_covers">লাইব্রেরির কভারগুলো রিফ্রেশ</string>
-    <string name="unknown_author">অজানা লেখক</string>
     <string name="no_pinned_sources">আপনার কোন পিন করা উৎস নেই</string>
     <string name="local_source_help_guide">লোকাল সোর্স গাইড</string>
     <string name="action_global_search_query">\"%1$s\" সার্বজনীনভাবে খুঁজুন</string>

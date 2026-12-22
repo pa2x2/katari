@@ -106,7 +106,6 @@
     <string name="no_pinned_sources">Ez duzu iturri ainguraturik</string>
     <string name="local_invalid_format">Kapituluaren formatu baliogabea</string>
     <string name="date">Data</string>
-    <string name="unknown_author">Egile ezezaguna</string>
     <string name="copied_to_clipboard">Arbelean kopiatu da: \n%1$s</string>
     <string name="show_chapter_number">Kapituluaren zenbakia</string>
     <string name="download_unread">Irakurri gabea</string>

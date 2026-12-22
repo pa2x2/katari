@@ -26,19 +26,23 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The bar of actions on selected chapters or episodes, as an entry's chapter list and Updates show it. */
+/**
+ * The bar of actions on selected chapters or episodes, as an entry's chapter list and Updates show it. [overEndPane] says
+ * the list is the end one of two panes.
+ */
 @Composable
 fun EntryBottomActionMenu(
     visible: Boolean,
     actions: SelectionActions,
     modifier: Modifier = Modifier,
+    overEndPane: Boolean = false,
 ) {
     AnimatedVisibility(
         visible = visible,
         enter = expandVertically(expandFrom = Alignment.Bottom),
         exit = shrinkVertically(shrinkTowards = Alignment.Bottom),
     ) {
-        SelectionActionBar(actions = actions, modifier = modifier)
+        SelectionActionBar(actions = actions, modifier = modifier, overEndPane = overEndPane)
     }
 }
 

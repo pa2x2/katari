@@ -74,7 +74,7 @@ interface FramedColumnScope : ColumnScope {
     val columnInset: PaddingValues
 }
 
-private class FramedColumnScopeImpl(
+internal class FramedColumnScopeImpl(
     scope: ColumnScope,
     override val columnInset: PaddingValues,
 ) : FramedColumnScope, ColumnScope by scope

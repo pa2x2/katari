@@ -151,7 +151,6 @@
     <string name="pref_show_reading_mode_summary">Rövid ideig mutassa a jelenlegi módot az olvasó megnyitásakor</string>
     <string name="pref_show_reading_mode">Olvasó mód mutatása</string>
     <string name="add_to_library">Könyvtárhoz adás</string>
-    <string name="unknown_author">Ismeretlen szerző</string>
     <string name="unknown">Ismeretlen</string>
     <string name="remove_from_library">Eltávolítás a könyvtárból</string>
     <string name="in_library">Könyvtárban</string>

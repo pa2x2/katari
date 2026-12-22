@@ -313,7 +313,6 @@
     <string name="no_results_found">कुनै परिणाम फेला परेन</string>
     <string name="pinned_sources">पिन गरिएको</string>
     <string name="action_global_search_query">ग्लोबल रूपमा \"%1$s\" खोज्नुहोस्</string>
-    <string name="unknown_author">अज्ञात लेखक</string>
     <string name="pref_clear_database">डेटाबेस खाली गर्नुहोस्</string>
     <string name="pref_verbose_logging">वर्बोज लगिङ</string>
     <string name="username">युजरनेम</string>
