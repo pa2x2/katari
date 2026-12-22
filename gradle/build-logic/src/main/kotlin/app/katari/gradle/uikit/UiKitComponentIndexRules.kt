@@ -1,4 +1,7 @@
-package app.katari.gradle.tasks
+package app.katari.gradle.uikit
+
+import org.jetbrains.kotlin.lexer.KtTokens
+import org.jetbrains.kotlin.psi.KtNamedFunction
 
 /*
  * Agents find kit components through the index in the ui-kit skill, by the job they do: a component missing from it
@@ -10,15 +13,13 @@ package app.katari.gradle.tasks
 internal const val UI_KIT_COMPONENT_INDEX = ".agents/skills/ui-kit/components.md"
 
 internal fun checkUiKitComponentIndex(
-    kotlinSources: List<UiKitBoundarySource>,
-    index: UiKitBoundarySource?,
-): List<UiKitBoundaryFinding> {
-    val kitComposables = kotlinSources
-        .filter { source -> source.relativePath.isKitSource() }
-        .flatMap { source -> source.publicTopLevelComposables() }
+    kit: List<ParsedSource>,
+    index: SourceText?,
+): List<UiKitFinding> {
+    val kitComposables = kit.flatMap { source -> source.publicTopLevelComposables() }
     if (index == null) {
         return listOf(
-            UiKitBoundaryFinding(
+            UiKitFinding(
                 UI_KIT_COMPONENT_INDEX,
                 null,
                 "The kit's components index is missing; it lists every public kit composable by the job it does",
@@ -32,7 +33,7 @@ internal fun checkUiKitComponentIndex(
         .filter { it.name !in indexedNames }
         .distinctBy { it.name }
         .map { composable ->
-            UiKitBoundaryFinding(
+            UiKitFinding(
                 composable.relativePath,
                 composable.lineNumber,
                 "${composable.name} is missing from the kit's components index; add a row for its job to " +
@@ -42,7 +43,7 @@ internal fun checkUiKitComponentIndex(
     val stale = indexed
         .filter { it.name !in kitNames }
         .map { entry ->
-            UiKitBoundaryFinding(
+            UiKitFinding(
                 index.relativePath,
                 entry.lineNumber,
                 "${entry.name} is not a public kit composable; the index's Component column names only those",
@@ -53,29 +54,15 @@ internal fun checkUiKitComponentIndex(
 
 internal class IndexedName(val name: String, val relativePath: String, val lineNumber: Int)
 
-private fun UiKitBoundarySource.publicTopLevelComposables(): List<IndexedName> {
-    val lines = content.withoutCommentsAndStrings().lines()
-    return lines.mapIndexedNotNull { index, line ->
-        val name = TOP_LEVEL_FUNCTION.find(line)?.groupValues?.get(1) ?: return@mapIndexedNotNull null
-        if (!lines.annotationsAbove(index).contains(COMPOSABLE)) return@mapIndexedNotNull null
-        IndexedName(name, relativePath, index + 1)
+private fun ParsedSource.publicTopLevelComposables(): List<IndexedName> = kt.declarations
+    .filterIsInstance<KtNamedFunction>()
+    .filter { function ->
+        function.annotationEntries.any { it.shortName?.asString() == "Composable" } &&
+            HIDDEN.none(function::hasModifier)
     }
-}
+    .map { function -> IndexedName(function.name.orEmpty(), relativePath, lineOf(function.nameIdentifier ?: function)) }
 
-// The annotations directly above a declaration, including the continuation lines of multi-line ones
-private fun List<String>.annotationsAbove(declaration: Int): String {
-    var start = declaration
-    while (start > 0) {
-        val previous = this[start - 1]
-        if (previous.isBlank()) break
-        val continuesAnnotations = previous.startsWith("@") || previous.startsWith(")") || previous[0].isWhitespace()
-        if (!continuesAnnotations) break
-        start--
-    }
-    return subList(start, declaration).joinToString("\n")
-}
-
-internal fun UiKitBoundarySource.indexedComponents(): List<IndexedName> {
+internal fun SourceText.indexedComponents(): List<IndexedName> {
     return content.lines().flatMapIndexed { index, line ->
         val cells = line.split("|")
         // A table row is "| Job | Component | Notes |"; its header row names the columns
@@ -84,15 +71,5 @@ internal fun UiKitBoundarySource.indexedComponents(): List<IndexedName> {
     }
 }
 
-private fun String.isKitSource(): Boolean {
-    val sourceSet = removePrefix("core/presentation-core/src/").substringBefore("/")
-    return startsWith("core/presentation-core/src/") &&
-        !sourceSet.contains("test", ignoreCase = true) &&
-        contains("/kotlin/app/katari/presentation/kit/")
-}
-
-// Type parameters may hold one level of their own, as in <reified T : Enum<T>>
-private val TOP_LEVEL_FUNCTION =
-    Regex("""^(?:(?:public|actual|expect|inline)\s+)*fun\s+(?:<(?:[^<>]|<[^<>]*>)*>\s+)?(?:[\w.]+\.)?(\w+)\s*\(""")
-private val COMPOSABLE = Regex("""@Composable\b""")
+private val HIDDEN = listOf(KtTokens.PRIVATE_KEYWORD, KtTokens.INTERNAL_KEYWORD)
 private val INDEXED_NAME = Regex("""`(?:[\w.]+\.)?(\w+)`""")

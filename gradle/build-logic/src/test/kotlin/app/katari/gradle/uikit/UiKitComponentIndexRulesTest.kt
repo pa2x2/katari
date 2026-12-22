@@ -1,4 +1,4 @@
-package app.katari.gradle.tasks
+package app.katari.gradle.uikit
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -7,7 +7,7 @@ class UiKitComponentIndexRulesTest {
 
     @Test
     fun `kit composables missing from the index and index names that are not kit composables are reported`() {
-        val kit = UiKitBoundarySource(
+        val kit = SourceText(
             "core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/Kit.kt",
             """
             /** A card. */
@@ -40,7 +40,7 @@ class UiKitComponentIndexRulesTest {
             }
             """.trimIndent(),
         )
-        val index = UiKitBoundarySource(
+        val index = SourceText(
             UI_KIT_COMPONENT_INDEX,
             """
             | Job | Component | Notes |
@@ -52,7 +52,7 @@ class UiKitComponentIndexRulesTest {
             """.trimIndent(),
         )
 
-        val findings = checkUiKitComponentIndex(listOf(kit), index)
+        val findings = withKotlinParser { checkUiKitComponentIndex(listOf(it.parse(kit)), index) }
 
         assertEquals(
             listOf(kit.relativePath to 15, UI_KIT_COMPONENT_INDEX to 5),

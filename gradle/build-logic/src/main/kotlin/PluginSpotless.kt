@@ -13,9 +13,9 @@ import app.katari.gradle.preferencescope.PreferenceScopeCheckTask
 import app.katari.gradle.tasks.EntryInteractionBoundaryCheckTask
 import app.katari.gradle.tasks.MetroContributionVisibilityCheckTask
 import app.katari.gradle.tasks.TranslationKeysCheckTask
-import app.katari.gradle.tasks.UiKitBoundaryCheckTask
 import app.katari.gradle.tasks.UnusedStringsCheckTask
 import app.katari.gradle.tasks.VendoredScriptsCheckTask
+import app.katari.gradle.uikit.UiKitBoundaryCheckTask
 import com.diffplug.gradle.spotless.SpotlessExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -106,10 +106,11 @@ class PluginSpotless : Plugin<Project> {
             }
             val uiKitBoundaryCheck = tasks.register<UiKitBoundaryCheckTask>("checkUiKitBoundaries") {
                 description =
-                    "Checks that UI is built only from presentation-core kit components and tokens, " +
+                    "Checks that screens leave to presentation-core what the compiler can't keep in it, " +
                     "that the ui-kit skill's index names every kit component, and that each has a story in the gallery."
                 group = "verification"
                 repositoryRoot.set(layout.projectDirectory)
+                kotlinParserClasspath.from(kotlinParser())
                 report.set(layout.buildDirectory.file("reports/ui-kit-boundaries.txt"))
             }
             val metroContributionCheck = tasks.register<MetroContributionVisibilityCheckTask>(
@@ -236,6 +237,12 @@ private fun Project.registerPlatformApiIndex(): TaskProvider<PlatformApiIndexTas
 private fun Project.resolvableFrom(dependencyScope: String): Configuration {
     val dependencies = configurations.dependencyScope(dependencyScope)
     return configurations.resolvable("${dependencyScope}Classpath") { extendsFrom(dependencies.get()) }.get()
+}
+
+private fun Project.kotlinParser(): FileCollection {
+    val parser = resolvableFrom("kotlinParser")
+    dependencies.add("kotlinParser", libs.kotlin.compiler.embeddable)
+    return jvmLibraries(parser, externalOnly = true)
 }
 
 /** The jars of [configuration] as a desktop JVM compilation resolves them; only external ones when [externalOnly]. */
