@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.layout.coverShelfWidth
 import app.katari.presentation.kit.list.RowGroupNote
@@ -39,6 +40,9 @@ fun GlobalSearchItemCardRow(
         return
     }
 
+    val marks = remember(titles, showsTypeBadge) {
+        CatalogCoverMarks.of(titles.map(GlobalSearchItem::entry), showsTypeBadge)
+    }
     LazyRow(
         contentPadding = PaddingValues(KatariTheme.spacing.s),
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
@@ -49,7 +53,7 @@ fun GlobalSearchItemCardRow(
                 item = item,
                 sourceItemOrientation = sourceItemOrientation,
                 coverSize = coverSize,
-                showsTypeBadge = showsTypeBadge,
+                marks = marks,
                 onClick = { onClick(item) },
                 onLongClick = { onLongClick(item) },
             )
@@ -62,7 +66,7 @@ private fun GlobalSearchItemCard(
     item: GlobalSearchItem,
     sourceItemOrientation: EntryItemOrientation,
     coverSize: CoverSize,
-    showsTypeBadge: Boolean,
+    marks: CatalogCoverMarks,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
@@ -72,9 +76,7 @@ private fun GlobalSearchItemCard(
             titleMaxLines = 3,
             coverData = item.toEntryCover(),
             coverType = sourceItemOrientation.toGridCoverType(),
-            coverBadgeEnd = {
-                CatalogBadges(isFavorite = item.favorite, entryType = item.entryType.takeIf { showsTypeBadge })
-            },
+            coverBadgeEnd = { CatalogBadges(item.entry, marks) },
             coverAlpha = if (item.favorite) {
                 CommonEntryItemDefaults.BrowseFavoriteCoverAlpha
             } else {

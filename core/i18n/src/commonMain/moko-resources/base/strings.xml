@@ -177,6 +177,7 @@
     <string name="action_display_download_badge">Download count</string>
     <string name="language">Language</string>
     <string name="action_display_entry_type_badge">Entry type</string>
+    <string name="action_display_length_badge">Length</string>
     <string name="merged_entries">Merged entries</string>
     <string name="action_display_show_tabs">Show category tabs</string>
     <string name="action_display_show_type_tabs">Show type tabs</string>

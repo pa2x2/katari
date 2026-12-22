@@ -10,6 +10,7 @@ import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import eu.kanade.presentation.browse.components.CatalogTypeBadge
+import eu.kanade.presentation.browse.components.LengthBadge
 import eu.kanade.presentation.entry.components.EntryActionIcons
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.library.model.LibraryItem
@@ -89,7 +90,7 @@ internal fun LibraryItemProgressBadges(item: LibraryItem, settings: LibraryDispl
     }
 }
 
-/** Origin badges: entry type, merge, local source and language. */
+/** Origin badges: entry type, merge, length, local source and language. */
 @Composable
 internal fun LibraryItemOriginBadges(item: LibraryItem, settings: LibraryDisplaySettings) {
     if (settings.entryTypeBadge) {
@@ -97,6 +98,9 @@ internal fun LibraryItemOriginBadges(item: LibraryItem, settings: LibraryDisplay
     }
     if (settings.mergedBadge && item.isMerged) {
         MergedBadge(memberCount = item.memberEntries.size)
+    }
+    if (settings.lengthBadge && item.isSingleTitle) {
+        LengthBadge(item.entry)
     }
     if (settings.localBadge) {
         LocalBadge(isLocal = item.isLocal)

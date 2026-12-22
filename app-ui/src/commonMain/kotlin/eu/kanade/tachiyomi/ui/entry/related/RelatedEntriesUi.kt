@@ -5,8 +5,11 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.coverlayout.collectSourceLayout
+import app.katari.entry.interactions.child.EntryRelatedEntryGroup
+import eu.kanade.presentation.browse.components.CatalogCoverMarks
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
 import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
@@ -19,7 +22,7 @@ import tachiyomi.domain.library.model.CoverSize
 class RelatedEntriesUi(
     val state: RelatedEntriesViewModel.State,
     val coverSize: CoverSize,
-    val showsTypeBadge: Boolean,
+    val marks: CatalogCoverMarks,
     val entryState: @Composable (Entry) -> State<Entry>,
     /** Why they didn't load. */
     val problem: String?,
@@ -47,10 +50,14 @@ internal fun relatedEntriesUi(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val layout by collectSourceLayout(viewModel.sourcePreferences, sourceId)
     val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retry)
+    val showsTypeBadge = catalogShowsTypeBadge(source?.supportedEntryTypes(), viewModel.typeBadges)
     return RelatedEntriesUi(
         state = state,
         coverSize = layout.coverSize,
-        showsTypeBadge = catalogShowsTypeBadge(source?.supportedEntryTypes(), viewModel.typeBadges),
+        marks = remember(state, showsTypeBadge) {
+            val groups = (state as? RelatedEntriesViewModel.State.Success)?.groups.orEmpty()
+            CatalogCoverMarks.of(groups.flatMap(EntryRelatedEntryGroup::entries), showsTypeBadge)
+        },
         entryState = { viewModel.getEntryState(it) },
         problem = (state as? RelatedEntriesViewModel.State.Error)?.let { errors.message(it.throwable) },
         onEntryClick = onEntryClick,

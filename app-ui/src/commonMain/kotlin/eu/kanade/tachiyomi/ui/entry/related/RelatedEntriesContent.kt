@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,6 +39,7 @@ import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.browse.components.CatalogBadges
+import eu.kanade.presentation.browse.components.CatalogCoverMarks
 import eu.kanade.presentation.entry.components.toGridCoverType
 import eu.kanade.presentation.entry.entryByline
 import eu.kanade.presentation.library.components.CommonEntryItemDefaults
@@ -62,6 +64,7 @@ internal fun RelatedEntryGrid(
     entryState: @Composable (Entry) -> State<Entry>,
     onEntryClick: (Entry) -> Unit,
 ) {
+    val marks = remember(entries, showsTypeBadge) { CatalogCoverMarks.of(entries, showsTypeBadge) }
     if (displayMode == LibraryDisplayMode.List) {
         RowList(contentPadding = PaddingValues(vertical = KatariTheme.spacing.s)) {
             itemsIndexed(entries, key = { _, entry -> "${entry.type}:${entry.id}" }) { index, initialEntry ->
@@ -71,7 +74,7 @@ internal fun RelatedEntryGrid(
                         title = entry.displayTitle,
                         coverData = entry.coverData(),
                         coverAlpha = entry.coverAlpha(),
-                        badge = { entry.Badges(showsTypeBadge) },
+                        badge = { CatalogBadges(entry, marks) },
                         onLongClick = {},
                         onClick = { onEntryClick(entry) },
                     )
@@ -104,11 +107,11 @@ internal fun RelatedEntryGrid(
                     coverData = entry.coverData(),
                     coverType = sourceItemOrientation.toGridCoverType(),
                     coverAlpha = entry.coverAlpha(),
-                    coverBadgeEnd = { entry.Badges(showsTypeBadge) },
+                    coverBadgeEnd = { CatalogBadges(entry, marks) },
                     onLongClick = {},
                     onClick = { onEntryClick(entry) },
                 )
-                else -> RelatedEntryItem(entry, sourceItemOrientation, showsTypeBadge, onClick = {
+                else -> RelatedEntryItem(entry, sourceItemOrientation, marks, onClick = {
                     onEntryClick(entry)
                 })
             }
@@ -130,10 +133,13 @@ internal fun RelatedEntryShelves(
     onEntryClick: (Entry) -> Unit,
 ) {
     val coverWidth = coverShelfWidth(sizing.size)
+    val marks = remember(groups, showsTypeBadge) {
+        CatalogCoverMarks.of(groups.flatMap(EntryRelatedEntryGroup::entries), showsTypeBadge)
+    }
     RowList(contentPadding = PaddingValues(vertical = KatariTheme.spacing.s)) {
         itemsIndexed(groups) { index, group ->
             if (index > 0) RowGroupGap()
-            RelatedEntryShelf(group, coverWidth, sourceItemOrientation, showsTypeBadge, entryState, onEntryClick)
+            RelatedEntryShelf(group, coverWidth, sourceItemOrientation, marks, entryState, onEntryClick)
         }
     }
 }
@@ -144,7 +150,7 @@ internal fun RelatedEntryShelf(
     group: EntryRelatedEntryGroup,
     coverWidth: Dp,
     sourceItemOrientation: EntryItemOrientation,
-    showsTypeBadge: Boolean,
+    marks: CatalogCoverMarks,
     entryState: @Composable (Entry) -> State<Entry>,
     onEntryClick: (Entry) -> Unit,
 ) {
@@ -165,7 +171,7 @@ internal fun RelatedEntryShelf(
                         RelatedEntryItem(
                             entry,
                             sourceItemOrientation,
-                            showsTypeBadge,
+                            marks,
                             onClick = { onEntryClick(entry) },
                         )
                     }
@@ -180,7 +186,7 @@ internal fun RelatedEntryShelf(
 internal fun RelatedEntryRow(
     initialEntry: Entry,
     sourceItemOrientation: EntryItemOrientation,
-    showsTypeBadge: Boolean,
+    marks: CatalogCoverMarks,
     entryState: @Composable (Entry) -> State<Entry>,
     onEntryClick: (Entry) -> Unit,
 ) {
@@ -196,7 +202,7 @@ internal fun RelatedEntryRow(
         },
         coverSlot = if (wide) CoverRowSlot.Wide else CoverRowSlot.Book,
         onClick = { onEntryClick(entry) },
-        trailing = { BadgeGroup { entry.Badges(showsTypeBadge) } },
+        trailing = { BadgeGroup { CatalogBadges(entry, marks, showsLength = false) } },
     ) {
         Text(text = entry.displayTitle, role = TextRole.ItemTitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
         entryByline(entry)?.let {
@@ -209,7 +215,7 @@ internal fun RelatedEntryRow(
 private fun RelatedEntryItem(
     entry: Entry,
     sourceItemOrientation: EntryItemOrientation,
-    showsTypeBadge: Boolean,
+    marks: CatalogCoverMarks,
     onClick: () -> Unit,
 ) {
     EntryComfortableGridItem(
@@ -217,15 +223,10 @@ private fun RelatedEntryItem(
         coverData = entry.coverData(),
         coverType = sourceItemOrientation.toGridCoverType(),
         coverAlpha = entry.coverAlpha(),
-        coverBadgeEnd = { entry.Badges(showsTypeBadge) },
+        coverBadgeEnd = { CatalogBadges(entry, marks) },
         onLongClick = null,
         onClick = onClick,
     )
-}
-
-@Composable
-private fun Entry.Badges(showsTypeBadge: Boolean) {
-    CatalogBadges(isFavorite = favorite, entryType = type.takeIf { showsTypeBadge })
 }
 
 private fun Entry.coverData() = EntryCover(

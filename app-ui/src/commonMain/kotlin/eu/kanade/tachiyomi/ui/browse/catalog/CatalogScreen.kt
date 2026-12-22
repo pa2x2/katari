@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,6 +52,7 @@ import eu.kanade.presentation.browse.components.DeleteBrowsePresetDialog
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
 import eu.kanade.presentation.browse.components.entryOpenLabel
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
+import eu.kanade.presentation.browse.listsSingleTitles
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
 import eu.kanade.presentation.more.settings.screen.browse.singletitles.SourceSingleTitlesDialog
@@ -237,9 +237,7 @@ data class CatalogScreen(
                     onDismissRequest = { showSingleTitles = false },
                 )
             }
-            val listsSingleTitles by remember(catalogList) {
-                derivedStateOf { catalogList.itemSnapshotList.items.any { it.value?.entry?.singleChapter == true } }
-            }
+            val listsSingleTitles = catalogList.listsSingleTitles()
             val layout by collectSourceLayout(viewModel.sourcePreferences, sourceId)
             val sizing = rememberSourceCoverSizing(viewModel.sourcePreferences, sourceId, layout)
             val displayAction = rememberCoverLayoutAction(layout.displayMode) {

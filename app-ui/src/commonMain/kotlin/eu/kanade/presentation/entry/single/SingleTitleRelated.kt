@@ -40,7 +40,7 @@ internal fun SingleTitleRelatedShelves(related: RelatedEntriesUi) {
                     group = group,
                     coverWidth = coverShelfWidth(related.coverSize),
                     sourceItemOrientation = success.sourceItemOrientation,
-                    showsTypeBadge = related.showsTypeBadge,
+                    marks = related.marks,
                     entryState = related.entryState,
                     onEntryClick = related.onEntryClick,
                 )
@@ -85,7 +85,7 @@ internal fun SingleTitleSidePane(
                         RelatedEntryRow(
                             initialEntry = entry,
                             sourceItemOrientation = success.sourceItemOrientation,
-                            showsTypeBadge = related.showsTypeBadge,
+                            marks = related.marks,
                             entryState = related.entryState,
                             onEntryClick = related.onEntryClick,
                         )

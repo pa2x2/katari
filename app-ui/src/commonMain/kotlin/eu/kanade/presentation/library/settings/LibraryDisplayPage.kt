@@ -58,6 +58,7 @@ internal fun LibraryDisplayPage(
             )
         }
         row { PreferenceToggleRow(stringResource(MR.strings.merged_entries), preferences.mergedBadge) }
+        row { PreferenceToggleRow(stringResource(MR.strings.action_display_length_badge), preferences.lengthBadge) }
     }
 
     RowGroupHeader(stringResource(MR.strings.library_cover_actions_header))

@@ -17,6 +17,7 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
         "display_language_badge",
         "display_entry_type_badge",
         "display_merged_badge",
+        "display_length_badge",
         "library_show_updates_count",
         "default_category",
         "display_category_tabs",

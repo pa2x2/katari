@@ -282,13 +282,14 @@ fun CatalogFeedBrowseContent(
         }
     }
 
+    val marks = remember(viewModel, showsTypeBadge) { FeedCoverMarks(showsTypeBadge) }
     val comfortableRowContent: @Composable (FeedRow) -> Unit = { row ->
         rowContent(row) {
             CatalogFeedComfortableGridItem(
                 ref = it.ref,
                 viewModel = viewModel,
                 sourceItemOrientation = sourceItemOrientation,
-                showsTypeBadge = showsTypeBadge,
+                marks = marks,
                 onItemClick = onItemClick,
                 onItemLongClick = onItemLongClick,
                 itemMenu = itemMenu,
@@ -317,7 +318,7 @@ fun CatalogFeedBrowseContent(
                         CatalogFeedListItem(
                             ref = it.ref,
                             viewModel = viewModel,
-                            showsTypeBadge = showsTypeBadge,
+                            marks = marks,
                             onItemClick = onItemClick,
                             onItemLongClick = onItemLongClick,
                             itemMenu = itemMenu,
@@ -360,7 +361,7 @@ fun CatalogFeedBrowseContent(
                             viewModel = viewModel,
                             sourceItemOrientation = sourceItemOrientation,
                             showTitle = displayMode == LibraryDisplayMode.CompactGrid,
-                            showsTypeBadge = showsTypeBadge,
+                            marks = marks,
                             onItemClick = onItemClick,
                             onItemLongClick = onItemLongClick,
                             itemMenu = itemMenu,
