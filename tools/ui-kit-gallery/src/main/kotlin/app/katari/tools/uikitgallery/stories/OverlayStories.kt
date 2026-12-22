@@ -28,6 +28,7 @@ import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Folder
 import app.katari.icons.materialsymbols.rounded.LiveTv
 import app.katari.icons.materialsymbols.rounded.Mobile
+import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.Search
 import app.katari.icons.materialsymbols.rounded.Share
 import app.katari.icons.materialsymbols.rounded.TextFields
@@ -67,6 +68,7 @@ import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
+import app.katari.presentation.kit.menu.DropdownMenuProblem
 import app.katari.presentation.kit.menu.NestedMenuItem
 import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.menu.RadioMenuItem
@@ -444,6 +446,19 @@ internal val OverlayStories = listOf(
                     RadioMenuItem("Oldest first", false, {})
                     NestedMenuItem("Move to", icon = MaterialSymbols.Rounded.Folder) {}
                 }
+            }
+        }
+    },
+    window("menu-problem", "Menu over a problem", "DropdownMenuProblem") {
+        Box(Modifier.fillMaxSize().padding(KatariTheme.spacing.l)) {
+            DropdownMenu(true, {}) {
+                DropdownMenuProblem("HTTP 403, check website in WebView")
+                DropdownMenuDivider()
+                DropdownMenuItem("Retry", {}, icon = MaterialSymbols.Rounded.Refresh)
+                DropdownMenuDivider()
+                DropdownMenuProblem("For different reasons. Open the group to see each.", title = "2 of 5 failed")
+                DropdownMenuDivider()
+                DropdownMenuItem("Retry failed", {}, icon = MaterialSymbols.Rounded.Refresh)
             }
         }
     },

@@ -3,7 +3,6 @@ import app.katari.entry.interactions.anime.download.model.AnimeDownload
 import app.katari.entry.interactions.anime.download.model.AnimeDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
 import app.katari.entry.interactions.download.EntryDownloadEvent
-import app.katari.entry.interactions.download.EntryDownloadMessage
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -86,10 +85,16 @@ internal class AnimeDownloadManager(
         }
     }
 
-    fun startDownloads() {
+    /** Starts the queue, trying every failed download again. */
+    fun startDownloads() = startDownloads(queueState.value.map { it.episode.id })
+
+    /** Starts the queue, trying those of [episodeIds] that failed again; other failed downloads stay failed. */
+    fun startDownloads(episodeIds: Collection<Long>) {
         if (queueState.value.isEmpty()) return
         queueState.value.forEach { download ->
+            val staysFailed = download.status == AnimeDownload.State.ERROR && download.episode.id !in episodeIds
             if (
+                !staysFailed &&
                 download.status != AnimeDownload.State.DOWNLOADED &&
                 download.status != AnimeDownload.State.RESOLVING &&
                 download.status != AnimeDownload.State.DOWNLOADING
@@ -113,7 +118,7 @@ internal class AnimeDownloadManager(
                 },
             ),
         )
-        startDownloads()
+        startDownloads(episodeIds)
     }
 
     fun pauseDownloads() {
@@ -414,7 +419,7 @@ internal class AnimeDownloadManager(
                         next.progress = 0
                         next.failure = failure
                         next.status = AnimeDownload.State.ERROR
-                        reportError(next)
+                        reportError(next, failure)
                     }
                 } catch (e: CancellationException) {
                     if (queueState.value.any { it.episode.id == next.episode.id }) {
@@ -426,12 +431,10 @@ internal class AnimeDownloadManager(
                 } catch (e: Throwable) {
                     logcat(LogPriority.ERROR, e) { "Failed to download ${next.anime.title} - ${next.episode.name}" }
                     next.progress = 0
-                    next.failure = AnimeDownloadFailure(
-                        reason = AnimeDownloadFailure.Reason.UNKNOWN,
-                        message = e.message ?: e::class.simpleName,
-                    )
+                    val failure = AnimeDownloadFailure(AnimeDownloadFailure.Reason.RAISED, e)
+                    next.failure = failure
                     next.status = AnimeDownload.State.ERROR
-                    reportError(next)
+                    reportError(next, failure)
                 } finally {
                     if (activeDownload?.processorToken === processorToken) {
                         activeDownload = null
@@ -467,15 +470,14 @@ internal class AnimeDownloadManager(
         }
     }
 
-    private fun reportError(download: AnimeDownload) {
+    private fun reportError(download: AnimeDownload, failure: AnimeDownloadFailure) {
         _events.tryEmit(
             EntryDownloadEvent.Error(
                 entryType = EntryType.ANIME,
                 entryIdentity = EntryDownloadEntryIdentity.from(download.anime),
                 title = download.anime.title,
                 subtitle = download.anime.nameOf(download.episode),
-                message = download.failure?.toEntryDownloadMessage()
-                    ?: EntryDownloadMessage.Resource(MR.strings.download_notifier_unknown_error),
+                failure = failure.toEntryDownloadFailure(download.anime.source),
             ),
         )
     }

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.download.notification
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
 import app.katari.entry.interactions.download.EntryDownloadErrorNotification
+import app.katari.entry.interactions.download.EntryDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadProgressNotification
 import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationKey
@@ -10,6 +11,7 @@ import app.katari.ui.notification.NotificationPoster
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.source.entry.EntryType
 import io.kotest.matchers.shouldBe
+import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -29,6 +31,7 @@ class PostedEntryDownloadNotificationsTest {
             context = object : PlatformContext() {},
             notifications = poster,
             securityPreferences = securityPreferences,
+            failureMessages = mockk(),
             scope = CoroutineScope(Job()),
         )
 
@@ -45,7 +48,7 @@ class PostedEntryDownloadNotificationsTest {
             EntryDownloadErrorNotification(
                 destination = null,
                 title = "Private entry",
-                message = "Private failure",
+                failure = EntryDownloadFailure.Raised(IllegalStateException("Private failure"), sourceId = 1L),
             ),
         )
 
@@ -83,6 +86,7 @@ class PostedEntryDownloadNotificationsTest {
         context = object : PlatformContext() {},
         notifications = poster,
         securityPreferences = SecurityPreferences(InMemoryPreferenceStore()),
+        failureMessages = mockk(),
         scope = scope,
     )
 

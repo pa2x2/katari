@@ -6,7 +6,6 @@ import app.katari.entry.interactions.book.download.model.BookDownload
 import app.katari.entry.interactions.book.download.model.BookDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
 import app.katari.entry.interactions.download.EntryDownloadEvent
-import app.katari.entry.interactions.download.EntryDownloadMessage
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -95,10 +94,15 @@ internal class BookDownloadManager(
         }
     }
 
-    fun startDownloads() {
+    /** Starts the queue, trying every failed download again. */
+    fun startDownloads() = startDownloads(queueState.value.map { it.chapter.id })
+
+    /** Starts the queue, trying those of [chapterIds] that failed again; other failed downloads stay failed. */
+    fun startDownloads(chapterIds: Collection<Long>) {
         if (queueState.value.isEmpty()) return
         queueState.value.forEach { download ->
-            if (!download.status.isActive) {
+            val staysFailed = download.status == BookDownload.State.ERROR && download.chapter.id !in chapterIds
+            if (!staysFailed && !download.status.isActive) {
                 download.failure = null
                 download.status = BookDownload.State.QUEUE
                 statusUpdates.tryEmit(download)
@@ -165,7 +169,7 @@ internal class BookDownloadManager(
                 },
             ),
         )
-        startDownloads()
+        startDownloads(chapterIds)
     }
 
     fun removeFromQueue(chapterIds: Collection<Long>) {
@@ -238,7 +242,7 @@ internal class BookDownloadManager(
                         next.failure = failure
                         next.status = BookDownload.State.ERROR
                         statusUpdates.tryEmit(next)
-                        reportError(next)
+                        reportError(next, failure)
                     }
                 } catch (error: CancellationException) {
                     if (queueState.value.any { it.chapter.id == next.chapter.id }) {
@@ -249,10 +253,11 @@ internal class BookDownloadManager(
                     continue
                 } catch (error: Exception) {
                     next.progress = 0
-                    next.failure = BookDownloadFailure(BookDownloadFailure.Reason.UNKNOWN, error.message)
+                    val failure = BookDownloadFailure(BookDownloadFailure.Reason.UNKNOWN, error = error)
+                    next.failure = failure
                     next.status = BookDownload.State.ERROR
                     statusUpdates.tryEmit(next)
-                    reportError(next)
+                    reportError(next, failure)
                 } finally {
                     activeChapterId = null
                 }
@@ -263,15 +268,14 @@ internal class BookDownloadManager(
         }
     }
 
-    private fun reportError(download: BookDownload) {
+    private fun reportError(download: BookDownload, failure: BookDownloadFailure) {
         _events.tryEmit(
             EntryDownloadEvent.Error(
                 entryType = EntryType.BOOK,
                 entryIdentity = EntryDownloadEntryIdentity.from(download.entry),
                 title = download.entry.title,
                 subtitle = download.entry.nameOf(download.chapter),
-                message = download.failure?.toEntryDownloadMessage()
-                    ?: EntryDownloadMessage.Resource(MR.strings.download_notifier_unknown_error),
+                failure = failure.toEntryDownloadFailure(download.entry.source),
             ),
         )
     }

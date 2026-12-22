@@ -23,6 +23,7 @@ interface EntryDownloadActionFeature {
         childCount: Int,
     ): EntryDownloadActionAvailability
 
+    /** Downloads [chapters], trying again those of them that failed. */
     suspend fun download(
         entry: Entry,
         chapters: List<EntryChapter>,
@@ -38,9 +39,6 @@ interface EntryDownloadActionFeature {
         request: EntryDownloadActionRequest,
         chapterId: Long,
     ): EntryDownloadCancellationResult
-
-    /** Restarts processing after a user retries selected failed downloads. */
-    fun retry(requests: List<EntryDownloadActionRequest>): EntryDownloadActionResult
 
     suspend fun resolveBulkDownloadCandidates(
         request: EntryBulkDownloadRequest,

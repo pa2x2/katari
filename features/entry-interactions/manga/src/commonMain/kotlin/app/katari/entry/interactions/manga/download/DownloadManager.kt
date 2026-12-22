@@ -67,12 +67,23 @@ internal class DownloadManager(
         get() = downloader.isRunningFlow
 
     /**
-     * Tells the downloader to begin downloads.
+     * Tells the downloader to begin downloads, trying every failed one again.
      */
     fun startDownloads() {
         if (downloader.isRunning) return
-        queueState.value.forEach { download ->
-            if (download.status != DownloadState.DOWNLOADED) download.status = DownloadState.QUEUE
+        startDownloads(queueState.value.map { it.chapter.id })
+    }
+
+    /**
+     * Tells the downloader to begin downloads, trying those of [chapterIds] that failed again. Other failed downloads
+     * stay failed.
+     */
+    fun startDownloads(chapterIds: Collection<Long>) {
+        downloader.requeueFailed(chapterIds)
+        if (!downloader.isRunning) {
+            // A canceled run can still mark a download as running after it was reset
+            queueState.value.filter { it.status == DownloadState.DOWNLOADING }
+                .forEach { it.status = DownloadState.QUEUE }
         }
         if (queueState.value.isNotEmpty()) workController.start()
     }
@@ -141,7 +152,7 @@ internal class DownloadManager(
                 isActive = { it.status == DownloadState.DOWNLOADING },
             )
         }
-        startDownloads()
+        startDownloads(chapterIds)
     }
 
     /**

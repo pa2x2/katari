@@ -57,7 +57,6 @@ import tachiyomi.domain.entry.model.VideoDownloadQualityMode
 import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.source.service.awaitInitialized
-import java.io.IOException
 
 internal class AnimeDownloader(
     files: StorageFileResolver,
@@ -102,10 +101,7 @@ internal class AnimeDownloader(
             val media = source.getMedia(download.episode.toSEntryChapter(), requestedSelection)
             (media as? EntryMedia.Playback)?.descriptor
         }.getOrElse {
-            return AnimeDownloadFailure(
-                reason = AnimeDownloadFailure.Reason.NETWORK,
-                message = it.message,
-            )
+            return AnimeDownloadFailure(AnimeDownloadFailure.Reason.RAISED, it)
         } ?: return AnimeDownloadFailure(AnimeDownloadFailure.Reason.STREAM_NOT_AVAILABLE)
 
         if (download.preferences.streamKey == null) {
@@ -124,10 +120,7 @@ internal class AnimeDownloader(
                     )
                     (media as? EntryMedia.Playback)?.descriptor
                 }.getOrElse {
-                    return AnimeDownloadFailure(
-                        reason = AnimeDownloadFailure.Reason.NETWORK,
-                        message = it.message,
-                    )
+                    return AnimeDownloadFailure(AnimeDownloadFailure.Reason.RAISED, it)
                 } ?: return AnimeDownloadFailure(AnimeDownloadFailure.Reason.STREAM_NOT_AVAILABLE)
             }
         }
@@ -157,7 +150,7 @@ internal class AnimeDownloader(
             if (it is TorrentStreamException) {
                 return AnimeDownloadFailure(AnimeDownloadFailure.Reason.TORRENT_ONLY)
             }
-            return AnimeDownloadFailure(reason = AnimeDownloadFailure.Reason.NETWORK, message = it.message)
+            return AnimeDownloadFailure(AnimeDownloadFailure.Reason.RAISED, it)
         }
         if (stream.type !in DOWNLOADABLE_STREAM_TYPES) {
             return AnimeDownloadFailure(AnimeDownloadFailure.Reason.UNSUPPORTED_STREAM)
@@ -177,15 +170,12 @@ internal class AnimeDownloader(
 
         val animeDir = provider.getAnimeDir(download.anime.downloadFolderTitle, source)
             .getOrElse {
-                return AnimeDownloadFailure(
-                    reason = AnimeDownloadFailure.Reason.UNKNOWN,
-                    message = it.message,
-                )
+                return AnimeDownloadFailure(AnimeDownloadFailure.Reason.RAISED, it)
             }
         val episodeDirName = provider.getEpisodeDirName(download.episode.name, download.episode.url)
         // What a failed or interrupted attempt left stays for the next one, which keeps the segments it can.
         val staging = provider.beginEpisodePackage(animeDir, episodeDirName)
-            .getOrElse { return AnimeDownloadFailure(AnimeDownloadFailure.Reason.UNKNOWN, it.message) }
+            .getOrElse { return AnimeDownloadFailure(AnimeDownloadFailure.Reason.RAISED, it) }
 
         try {
             download.status = AnimeDownload.State.RESOLVING
@@ -224,10 +214,9 @@ internal class AnimeDownloader(
                 reason = when {
                     e is UndownloadableStreamException -> e.failureReason
                     e is UnsupportedOperationException -> AnimeDownloadFailure.Reason.UNSUPPORTED_STREAM
-                    e is IOException -> AnimeDownloadFailure.Reason.NETWORK
-                    else -> AnimeDownloadFailure.Reason.UNKNOWN
+                    else -> AnimeDownloadFailure.Reason.RAISED
                 },
-                message = e.message ?: e::class.simpleName,
+                error = e,
             )
         } finally {
             staging.close()

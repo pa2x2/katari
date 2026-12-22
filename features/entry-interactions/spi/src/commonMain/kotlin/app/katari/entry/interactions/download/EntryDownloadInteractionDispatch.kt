@@ -80,6 +80,15 @@ internal class EntryDownloadInteractionDispatch(
         processors.requireProcessor("download", entryType).reorderSeries(entryId, moveToTop)
     }
 
+    override fun retryDownloads(items: List<EntryDownloadQueueItem>) {
+        items.groupBy(EntryDownloadQueueItem::entryType)
+            .forEach { (type, typedItems) ->
+                processors.requireProcessor("download", type)
+                    .retryDownloads(typedItems.map(EntryDownloadQueueItem::childId))
+            }
+        paused.value = false
+    }
+
     override fun cancelQueuedDownloads(items: List<EntryDownloadQueueItem>) {
         items.groupBy { it.entryType }
             .forEach { (type, typedItems) ->

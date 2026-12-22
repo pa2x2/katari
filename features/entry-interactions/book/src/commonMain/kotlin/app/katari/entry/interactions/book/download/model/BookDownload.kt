@@ -51,6 +51,8 @@ internal data class BookDownload(
 internal data class BookDownloadFailure(
     val reason: Reason,
     val message: String? = null,
+    /** What the source, or downloading what it gave, raised; shown in place of [reason] where it says more. */
+    val error: Throwable? = null,
 ) {
     enum class Reason {
         SOURCE_NOT_FOUND,

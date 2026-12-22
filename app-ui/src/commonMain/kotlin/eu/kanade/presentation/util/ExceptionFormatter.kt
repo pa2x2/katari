@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.source.failure.ExtensionCodeException
 import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
 /**
@@ -27,6 +28,7 @@ internal fun PlatformContext.formattedSourceError(error: Throwable, network: Net
             }
         }
 
+        is SocketTimeoutException -> return stringResource(MR.strings.anime_problem_timed_out)
         is EntryCatalogueNoResultsException -> return stringResource(MR.strings.no_results_found)
         is SourceNotInstalledException -> return stringResource(MR.strings.loader_not_implemented_error)
         is SignInRequiredException -> return stringResource(MR.strings.action_sign_in)

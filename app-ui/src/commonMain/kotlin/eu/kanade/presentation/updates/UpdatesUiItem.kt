@@ -206,6 +206,7 @@ internal fun UnifiedUpdatesUiItem(
                     modifier = Modifier.padding(start = KatariTheme.spacing.xs),
                     downloadStateProvider = item.downloadStateProvider,
                     downloadProgressProvider = item.downloadProgressProvider,
+                    downloadFailureProvider = item.downloadFailureProvider,
                     onClick = { onDownloadChapter(listOf(item), it) },
                     work = work,
                     downloadElsewhere = updatesDownloadElsewhere(listOf(item)),
