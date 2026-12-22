@@ -19,6 +19,8 @@ internal class BookDocumentReaderHost(
     val onClose: () -> Unit,
     /** Leaves the reader for the details page of the title it shows. */
     val onOpenEntry: () -> Unit,
+    /** Leaves the reader for another title, picked at the end of the one it shows. */
+    val onOpenRelated: (entryId: Long) -> Unit,
     /** Opens the chapter's web page as [EntryChildWebViewAction] says, titled with the book's title. */
     val onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available, title: String?) -> Unit,
     /** The reader's own settings screen, from the settings sheet's menu. */

@@ -67,6 +67,7 @@ import app.katari.entry.interactions.book.document.reader.tools.bookReaderToolIt
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterGroupTitles
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentEntryCompleted
+import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSingleTitleEnd
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentVerticalText
 import app.katari.entry.interactions.book.document.reader.vertical.rememberBookDocumentUprightGlyphs
 import app.katari.entry.interactions.book.reader.BookReaderDependencies
@@ -89,6 +90,7 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.tools.BookReaderTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.viewer.single.FinishedSingleTitle
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitle
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
@@ -129,6 +131,7 @@ internal fun BookDocumentReaderScreen(
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit,
     jumpHistory: BookDocumentJumpHistory,
     onReturn: () -> Unit,
+    onReadAgain: () -> Unit,
     onChapterBoundaryReached: (EntryChapter) -> Unit,
     onTransitionRetry: (EntryChapter) -> Unit,
     onChapterEndObservation: (EntryChapter, Boolean, Boolean) -> Unit,
@@ -265,6 +268,14 @@ internal fun BookDocumentReaderScreen(
         webViewActions = host.webViewActions,
         onChildWebViewAction = onChildWebViewAction,
     )
+    val currentOnReadAgain by rememberUpdatedState(onReadAgain)
+    val singleTitleEnd: (@Composable (Modifier) -> Unit)? = remember(singleTitle, state.singleTitle) {
+        if (state.singleTitle) {
+            { modifier -> FinishedSingleTitle(singleTitle, onAgain = { currentOnReadAgain() }, modifier) }
+        } else {
+            null
+        }
+    }
     val currentOnChromeToggle by rememberUpdatedState(onChromeToggle)
     val currentOnNavigationSelected by rememberUpdatedState(onNavigationSelected)
     val currentOnHideText by rememberUpdatedState(onHideText)
@@ -354,6 +365,7 @@ internal fun BookDocumentReaderScreen(
         LocalBookDocumentChapterTransitionMode provides chapterTransitionModeSetting.effectiveValue,
         LocalBookDocumentChapterGroupTitles provides state.chapterGroupTitles,
         LocalBookDocumentEntryCompleted provides state.entryCompleted,
+        LocalBookDocumentSingleTitleEnd provides singleTitleEnd,
         LocalBookDocumentSearchMarks provides search.marks,
         LocalBookDocumentVerticalText provides uprightGlyphs.takeIf { verticalText },
     ) {

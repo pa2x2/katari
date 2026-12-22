@@ -9,8 +9,9 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import app.katari.presentation.core.entry.EntryComfortableGridItem
+import app.katari.presentation.core.entry.toLibraryGridCoverType
 import app.katari.presentation.kit.layout.CoverSizing
-import eu.kanade.presentation.entry.components.toLibraryGridCoverType
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.library.LibraryPageOrder
 import tachiyomi.domain.entry.model.asEntryCover

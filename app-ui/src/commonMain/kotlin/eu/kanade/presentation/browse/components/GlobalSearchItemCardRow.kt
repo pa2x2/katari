@@ -11,12 +11,12 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import app.katari.presentation.core.entry.CommonEntryItemDefaults
+import app.katari.presentation.core.entry.EntryComfortableGridItem
+import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.layout.coverShelfWidth
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.presentation.entry.components.toGridCoverType
-import eu.kanade.presentation.library.components.CommonEntryItemDefaults
-import eu.kanade.presentation.library.components.EntryComfortableGridItem
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchItem
 import tachiyomi.domain.entry.model.EntryCover

@@ -5,6 +5,7 @@ import app.katari.entry.interactions.reader.window.MangaReaderNavigation
 import app.katari.language.api.tag.LanguageTag
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.more.settings.screen.textrecognition.languages.TextRecognitionOverridePipelineScreen
+import eu.kanade.tachiyomi.ui.main.destination.showRelatedEntry
 import eu.kanade.tachiyomi.ui.main.destination.showViewedEntry
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
@@ -46,6 +47,11 @@ internal class WindowReaderNavigation(
     override fun openEntry(entryId: Long) {
         close()
         navigator.showViewedEntry(entryId)
+    }
+
+    override fun openRelatedEntry(entryId: Long) {
+        close()
+        navigator.showRelatedEntry(entryId)
     }
 
     override fun openWebView(url: String, title: String?, sourceId: Long?) {

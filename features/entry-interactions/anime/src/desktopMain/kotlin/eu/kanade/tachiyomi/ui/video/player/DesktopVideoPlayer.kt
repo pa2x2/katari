@@ -188,6 +188,7 @@ internal class DesktopVideoPlayer(
                 webViewActions = webViewActions.offered,
                 onClose = { latestNavigation.close() },
                 onOpenEntry = { latestNavigation.openEntry(viewModel.visibleEntryId) },
+                onOpenRelated = { latestNavigation.openRelatedEntry(it) },
                 onHideSystemUi = {},
                 onOpenDefaultSettings = { latestNavigation.openPlayerSettings() },
                 onProblemAction = { action ->

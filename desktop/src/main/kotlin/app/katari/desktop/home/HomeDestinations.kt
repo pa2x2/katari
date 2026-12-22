@@ -119,6 +119,7 @@ class HomeDestinations(
         HomeDestination.Settings,
         is HomeDestination.SourceSettings,
         is HomeDestination.ViewedEntry,
+        is HomeDestination.RelatedEntry,
         HomeDestination.TranslationSettings,
         is HomeDestination.ViewerSettings,
         is HomeDestination.Translator,

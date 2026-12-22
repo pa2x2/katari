@@ -33,7 +33,7 @@ import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.rememberEntrySignIn
-import app.katari.entry.interactions.viewer.single.ViewedSingleTitleQuestions
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
@@ -174,7 +174,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         )
     }
 
-    ViewedSingleTitleQuestions(viewModel.singleTitle, onOpenDetails = host.onOpenEntry)
+    ViewedSingleTitleRequests(viewModel.singleTitle, host.onOpenEntry, host.onOpenRelated)
     val onDismissRequest = viewModel::closeDialog
     when (val dialog = state.dialog) {
         is ReaderViewModel.Dialog.Loading -> ProgressDialog(message = stringResource(MR.strings.loading))

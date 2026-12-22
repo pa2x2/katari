@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.open.SingleTitleOpeningScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
 import eu.kanade.tachiyomi.ui.main.link.openAppLink
@@ -19,8 +20,8 @@ import eu.kanade.tachiyomi.ui.translator.TranslatorScreen
 
 /**
  * Opens [destination]'s screen in the home this navigator shows, which must already show the destination's profile.
- * The library, a viewer's title, the settings' first page, a source's settings, the translation and readers' settings and the translator
- * open over whatever shows; the others open from the home's root.
+ * The library, a viewer's title and one related to it, the settings' first page, a source's settings, the translation
+ * and readers' settings and the translator open over whatever shows; the others open from the home's root.
  */
 suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
     when (destination) {
@@ -33,6 +34,7 @@ suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
         is HomeDestination.StatisticsRecap -> fromRoot { push(StatisticsRecapScreen(destination.period)) }
         is HomeDestination.Entry -> fromRoot { push(EntryScreen(destination.entryId)) }
         is HomeDestination.ViewedEntry -> showViewedEntry(destination.entryId)
+        is HomeDestination.RelatedEntry -> showRelatedEntry(destination.entryId)
         // The page the viewer leaves for, which the platform opens over it
         is HomeDestination.Chapter -> fromRoot { push(EntryScreen(destination.entryId)) }
         HomeDestination.Queues -> fromRoot { push(QueuesScreen()) }
@@ -63,6 +65,11 @@ suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
 /** Shows the details page of the title a viewer over this navigator's screens left, unless it opened from that page. */
 fun Navigator.showViewedEntry(entryId: Long) {
     if ((lastItem as? EntryScreen)?.entryId != entryId) push(EntryScreen(entryId))
+}
+
+/** Opens a title picked at the end of the one a viewer over this navigator's screens showed: its content or details. */
+fun Navigator.showRelatedEntry(entryId: Long) {
+    push(SingleTitleOpeningScreen(entryId, fromSource = true))
 }
 
 private inline fun Navigator.fromRoot(open: Navigator.() -> Unit) {

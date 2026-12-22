@@ -26,6 +26,10 @@ import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.presentation.core.entry.CommonEntryItemDefaults
+import app.katari.presentation.core.entry.EntryComfortableGridItem
+import app.katari.presentation.core.entry.EntryCompactGridItem
+import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
@@ -47,10 +51,6 @@ import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
 import eu.kanade.presentation.browse.components.CatalogBadges
 import eu.kanade.presentation.browse.components.CatalogCoverMarks
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
-import eu.kanade.presentation.entry.components.toGridCoverType
-import eu.kanade.presentation.library.components.CommonEntryItemDefaults
-import eu.kanade.presentation.library.components.EntryComfortableGridItem
-import eu.kanade.presentation.library.components.EntryCompactGridItem
 import eu.kanade.presentation.library.components.EntryListItem
 import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation

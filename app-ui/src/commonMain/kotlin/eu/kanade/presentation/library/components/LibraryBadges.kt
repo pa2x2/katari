@@ -6,11 +6,11 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Folder
+import app.katari.presentation.core.entry.LengthBadge
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import eu.kanade.presentation.browse.components.CatalogTypeBadge
-import eu.kanade.presentation.browse.components.LengthBadge
 import eu.kanade.presentation.entry.components.EntryActionIcons
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.library.model.LibraryItem

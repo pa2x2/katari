@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterPreview
@@ -19,7 +20,6 @@ import app.katari.presentation.kit.list.CoverRowSlot
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import eu.kanade.presentation.entry.components.EntryCover
 import tachiyomi.domain.entry.model.EntryCover as EntryCoverData
 
 /**

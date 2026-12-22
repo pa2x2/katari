@@ -27,6 +27,7 @@ import app.katari.entry.interactions.runtime.registerEntryInteractionSecureScree
 import app.katari.entry.interactions.runtime.setEntryInteractionContent
 import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.interactions.source.openEntry
+import app.katari.entry.interactions.source.openRelatedEntry
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.telemetry.NamedScreen
 import eu.kanade.tachiyomi.util.system.toast
@@ -67,6 +68,7 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
             showMessage = { message -> toast(message) },
             onClose = ::finish,
             onOpenEntry = { openEntry(request.entryId) },
+            onOpenRelated = ::openRelatedEntry,
             onChildWebViewAction = { action, resolution, title ->
                 runCatching { chapterWebViewActions.perform(this, action, resolution, title) }
                     .onFailure { error -> logcat(LogPriority.ERROR, error) { "Failed to launch BOOK source action" } }

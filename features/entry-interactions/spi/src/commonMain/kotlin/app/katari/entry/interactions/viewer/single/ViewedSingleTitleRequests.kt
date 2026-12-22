@@ -3,9 +3,12 @@ package app.katari.entry.interactions.viewer.single
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitle.Leaving
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitle.LibraryQuestion
 import app.katari.presentation.core.library.ChangeCategoryDialog
 import app.katari.presentation.core.library.RemoveFromLibraryDialog
@@ -18,11 +21,25 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Asks over a viewer what adding [single] to the library, or removing it, needs to know. [onOpenDetails] leaves for
- * the title's details page, where possible duplicates can be compared and merged.
+ * Answers over a viewer what [single] asks for: what adding it to the library, or removing it, needs to know, and
+ * leaving for its details page, where possible duplicates can be compared and merged, or for a title picked at its end.
  */
 @Composable
-fun ViewedSingleTitleQuestions(single: ViewedSingleTitle, onOpenDetails: () -> Unit) {
+fun ViewedSingleTitleRequests(
+    single: ViewedSingleTitle,
+    onOpenDetails: () -> Unit,
+    onOpenRelated: (entryId: Long) -> Unit,
+) {
+    val openDetails by rememberUpdatedState(onOpenDetails)
+    val openRelated by rememberUpdatedState(onOpenRelated)
+    LaunchedEffect(single) {
+        single.leaving.collect { leaving ->
+            when (leaving) {
+                Leaving.ForDetails -> openDetails()
+                is Leaving.ForRelated -> openRelated(leaving.entryId)
+            }
+        }
+    }
     val question by single.question.collectAsState()
     when (val asked = question) {
         null -> Unit

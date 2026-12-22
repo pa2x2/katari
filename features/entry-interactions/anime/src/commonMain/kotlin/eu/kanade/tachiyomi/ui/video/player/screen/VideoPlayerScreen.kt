@@ -9,7 +9,7 @@ import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.rememberEntrySignIn
-import app.katari.entry.interactions.viewer.single.ViewedSingleTitleQuestions
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerClipboard
 import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerSignIn
@@ -63,7 +63,7 @@ internal fun VideoPlayerScreen(
                     host = host,
                 )
             }
-            ViewedSingleTitleQuestions(viewModel.singleTitle, onOpenDetails = host.onOpenEntry)
+            ViewedSingleTitleRequests(viewModel.singleTitle, host.onOpenEntry, host.onOpenRelated)
         }
     }
 }

@@ -223,6 +223,13 @@ internal class BookDocumentChapterCoordinator(
         selectChapter(target.chapter, retry = true, rememberOrigin = rememberOrigin)
     }
 
+    /** Goes back to where the open chapter starts, leaving no return point. */
+    fun startOver() {
+        val state = currentState() ?: return
+        val section = state.loadedSections[state.currentChapterId]?.sections?.firstOrNull() ?: return
+        requestNavigation(section, section.document.document.positionAtLogicalOffset(0))
+    }
+
     /** Shows a search match of the open chapter in the middle of the page, leaving no return point. */
     fun revealSearchMatch(sectionKey: String, offset: Int) {
         val state = currentState() ?: return

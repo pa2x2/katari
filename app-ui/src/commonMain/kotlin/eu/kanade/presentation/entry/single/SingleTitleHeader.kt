@@ -20,6 +20,9 @@ import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.resolve
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CheckCircle
+import app.katari.presentation.core.entry.EntryCover
+import app.katari.presentation.core.entry.text
+import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.content.EntryMetrics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
@@ -38,13 +41,10 @@ import coil3.compose.AsyncImage
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.entry.components.ENTRY_FACTS_SEPARATOR
 import eu.kanade.presentation.entry.components.EntryArtworkBackdrop
-import eu.kanade.presentation.entry.components.EntryCover
 import eu.kanade.presentation.entry.components.EntryPeople
 import eu.kanade.presentation.entry.components.EntrySourceName
 import eu.kanade.presentation.entry.components.EntryTitle
 import eu.kanade.presentation.entry.components.entryChapterDate
-import eu.kanade.presentation.entry.components.toGridCoverType
-import eu.kanade.presentation.entry.text
 import eu.kanade.tachiyomi.data.coil.SourceImage
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter

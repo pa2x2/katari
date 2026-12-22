@@ -148,7 +148,12 @@ internal class PagedViewer(
             // reader is parked on turns into pages instead of waiting for another swipe
             ChapterTransitionMode.HIDDEN -> false
         }
-        val insertedLastPage = pagerItems.setChapters(chapters, forceTransition, spreads)
+        val insertedLastPage = pagerItems.setChapters(
+            chapters,
+            forceTransition,
+            spreads,
+            singleTitle = singleTitle.title.value != null,
+        )
         items = pagerItems.items
 
         // The pager itself only applies a move on its next layout, so the slot to report is worked out here
@@ -365,6 +370,10 @@ internal class PagedViewer(
     internal fun requestTransitionChapterLoad(chapter: ReaderChapter) = controller.requestTransitionChapterLoad(chapter)
 
     internal val signIn get() = controller.signIn
+
+    internal val singleTitle get() = viewModel.singleTitle
+
+    internal fun openFirstPage() = controller.moveToPageIndex(0)
 
     internal val downloadManager get() = viewModel.downloadManager
 

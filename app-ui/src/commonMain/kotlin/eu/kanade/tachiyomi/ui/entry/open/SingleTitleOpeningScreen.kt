@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.katari.presentation.core.entry.entryByline
+import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -23,8 +25,6 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.presentation.entry.components.EntryArtworkBackdrop
-import eu.kanade.presentation.entry.components.toGridCoverType
-import eu.kanade.presentation.entry.entryByline
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import tachiyomi.domain.entry.model.Entry

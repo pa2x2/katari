@@ -3,6 +3,7 @@ package app.katari.desktop.reader
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.window.BookReaderNavigation
 import cafe.adriel.voyager.navigator.Navigator
+import eu.kanade.tachiyomi.ui.main.destination.showRelatedEntry
 import eu.kanade.tachiyomi.ui.main.destination.showViewedEntry
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
@@ -36,6 +37,11 @@ internal class WindowBookReaderNavigation(
     override fun openEntry(entryId: Long) {
         close()
         navigator.showViewedEntry(entryId)
+    }
+
+    override fun openRelatedEntry(entryId: Long) {
+        close()
+        navigator.showRelatedEntry(entryId)
     }
 
     override fun openWebView(url: String, title: String?, sourceId: Long?) {

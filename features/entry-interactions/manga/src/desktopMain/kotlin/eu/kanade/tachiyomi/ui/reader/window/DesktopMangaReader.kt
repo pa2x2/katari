@@ -170,6 +170,7 @@ internal class DesktopMangaReader(
             onNavigateUp = navigation::close,
             onClose = navigation::close,
             onOpenEntry = { controller.viewModel.manga?.id?.let(navigation::openEntry) },
+            onOpenRelated = navigation::openRelatedEntry,
             onOpenWebView = { action, resolution ->
                 webViewActions.perform(context, action, resolution, controller.viewModel.manga?.displayTitle)
             },

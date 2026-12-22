@@ -45,6 +45,8 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
             ?.let(HomeDestination::SourceSettings)
     EntrySourceNavigation.ACTION_OPEN_ENTRY ->
         intent.getLongExtra(Constants.ENTRY_EXTRA, -1L).takeIf { it != -1L }?.let(HomeDestination::ViewedEntry)
+    EntrySourceNavigation.ACTION_OPEN_RELATED_ENTRY ->
+        intent.getLongExtra(Constants.ENTRY_EXTRA, -1L).takeIf { it != -1L }?.let(HomeDestination::RelatedEntry)
     TranslationSettingsNavigation.ACTION_OPEN_SETTINGS -> HomeDestination.TranslationSettings
     BackupNavigation.ACTION_OPEN_DESTINATION ->
         intent.getStringExtra(BackupNavigation.EXTRA_DESTINATION)?.let(HomeDestination::BackupDestination)
@@ -114,6 +116,8 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
         is HomeDestination.SourceSettings -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_SOURCE_SETTINGS)
             .putExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, destination.sourceId)
         is HomeDestination.ViewedEntry -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_ENTRY)
+            .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
+        is HomeDestination.RelatedEntry -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_RELATED_ENTRY)
             .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
         HomeDestination.TranslationSettings -> intent.setAction(TranslationSettingsNavigation.ACTION_OPEN_SETTINGS)
         is HomeDestination.ViewerSettings -> intent.setAction(ViewerSettingsNavigation.ACTION_OPEN_SETTINGS)

@@ -29,6 +29,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.interactions.source.openEntry
 import app.katari.entry.interactions.source.openExtensions
+import app.katari.entry.interactions.source.openRelatedEntry
 import app.katari.entry.interactions.source.openSourceSettings
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.telemetry.NamedScreen
@@ -192,6 +193,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             webViewActions = episodeWebViewActions.offered,
             onClose = ::finish,
             onOpenEntry = { openEntry(viewModel.visibleEntryId) },
+            onOpenRelated = ::openRelatedEntry,
             onHideSystemUi = ::hideSystemUi,
             onOpenDefaultSettings = { openViewerSettings(AnimePlayerPreferences.PROVIDER_ID) },
             onProblemAction = { action ->

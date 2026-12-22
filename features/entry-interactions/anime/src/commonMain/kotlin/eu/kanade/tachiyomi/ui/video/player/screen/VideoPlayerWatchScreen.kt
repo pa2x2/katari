@@ -43,6 +43,7 @@ import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettings
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsContent
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSettingsSection
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSingleTitleEndScreen
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSwitchingOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoSubtitleEditorOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerSafeContentPadding
@@ -127,11 +128,16 @@ internal fun VideoPlayerWatchScreen(
     val hidePlayerChrome = (shouldHideChromeForSeekFeedback && !controlsPinned) || isInPictureInPictureMode
     val nextEpisodeAvailable = current.nextChapterId != null
     val episodeOpening = current.episodeChange is VideoPlayerViewModel.EpisodeChange.Loading
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
+    val hasEndScreen = when {
+        nextEpisodeAvailable -> !isInPictureInPictureMode || pictureInPicture.drawsOwnWindow
+        // A picture-in-picture window has no room for what a finished title offers
+        else -> singleTitle != null && !isInPictureInPictureMode
+    }
     val endScreenVisible = ui.playbackSnapshot.playbackEnded &&
-        nextEpisodeAvailable &&
+        hasEndScreen &&
         !nextEpisode.endScreenDismissed &&
         !episodeOpening &&
-        (!isInPictureInPictureMode || pictureInPicture.drawsOwnWindow) &&
         !ui.subtitleEditorVisible
     val heldPlaybackSpeed = current.playback.sessionPlaybackSpeed.held.takeIf { temporarySpeedBoostActive }
     val effectivePlaybackSpeed = heldPlaybackSpeed ?: current.playback.sessionPlaybackSpeed
@@ -597,6 +603,16 @@ internal fun VideoPlayerWatchScreen(
                         )
                     },
                 ),
+            )
+        } else if (singleTitle != null) {
+            VideoPlayerSingleTitleEndScreen(
+                visible = endScreenVisible,
+                single = viewModel.singleTitle,
+                onWatchAgain = { togglePlayback(false) },
+                onDismiss = { nextEpisode.endScreenDismissed = true },
+                // On a table the bar is on the other half
+                topBarReach = ui.barReach?.top?.takeUnless { controlsPinned } ?: 0,
+                modifier = pictureArea,
             )
         } else {
             nextEpisode.EndScreen(

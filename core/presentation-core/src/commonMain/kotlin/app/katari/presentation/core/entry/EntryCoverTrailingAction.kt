@@ -1,4 +1,4 @@
-package eu.kanade.presentation.library.components
+package app.katari.presentation.core.entry
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -13,7 +13,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * The action at the cover's trailing corner: while selecting it shows whether the item is selected, replacing the
  * resume button so a tap meant to select can't open the entry.
  */
-internal fun coverTrailingAction(
+fun coverTrailingAction(
     selectionMode: Boolean,
     isSelected: Boolean,
     onClickContinueReading: (() -> Unit)?,

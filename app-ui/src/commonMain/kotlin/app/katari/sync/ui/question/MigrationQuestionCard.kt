@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
+import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
@@ -17,7 +18,6 @@ import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.RowGroupSeparator
 import app.katari.presentation.kit.theme.TextRole
-import eu.kanade.presentation.entry.components.EntryCover
 import eu.kanade.presentation.util.relativeTimeSpanString
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.i18n.*
