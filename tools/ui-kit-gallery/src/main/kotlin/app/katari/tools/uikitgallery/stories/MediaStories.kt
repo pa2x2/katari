@@ -1,0 +1,272 @@
+package app.katari.tools.uikitgallery.stories
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.FormatListBulleted
+import app.katari.icons.materialsymbols.rounded.AutoAwesome
+import app.katari.icons.materialsymbols.rounded.Close
+import app.katari.icons.materialsymbols.rounded.Hd
+import app.katari.icons.materialsymbols.rounded.Language
+import app.katari.icons.materialsymbols.rounded.Menu
+import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.icons.materialsymbols.rounded.Share
+import app.katari.icons.materialsymbols.rounded.Speed
+import app.katari.icons.materialsymbols.rounded.Subtitles
+import app.katari.icons.materialsymbols.rounded.SwapHoriz
+import app.katari.icons.materialsymbols.rounded.ZoomIn
+import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.content.OutlinedMediaText
+import app.katari.presentation.kit.content.PageFilterSwatch
+import app.katari.presentation.kit.content.QrCode
+import app.katari.presentation.kit.content.ReadingPageSample
+import app.katari.presentation.kit.content.ScanFrame
+import app.katari.presentation.kit.content.ScanFrameNote
+import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.VideoFrameSample
+import app.katari.presentation.kit.control.DropTargetPanel
+import app.katari.presentation.kit.control.MediaMarkedSpan
+import app.katari.presentation.kit.control.MediaMarksLine
+import app.katari.presentation.kit.control.MediaPosition
+import app.katari.presentation.kit.control.MediaTimeline
+import app.katari.presentation.kit.gesture.InputGuide
+import app.katari.presentation.kit.gesture.InputGuideHint
+import app.katari.presentation.kit.gesture.TapZoneOverlay
+import app.katari.presentation.kit.layout.FigureWithText
+import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.ChapterRow
+import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.RowGroupItem
+import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.SelectRow
+import app.katari.presentation.kit.list.SliderRow
+import app.katari.presentation.kit.list.ToggleRow
+import app.katari.presentation.kit.navigation.AppBar
+import app.katari.presentation.kit.navigation.AppBarActions
+import app.katari.presentation.kit.navigation.MediaToolbar
+import app.katari.presentation.kit.navigation.MediaToolbarButton
+import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelBackdrop
+import app.katari.presentation.kit.navigation.ViewerPanelEdge
+import app.katari.presentation.kit.progress.MediaLevelIndicator
+import app.katari.presentation.kit.sheet.OverlayListDrawer
+import app.katari.presentation.kit.sheet.ViewerSettingsPages
+import app.katari.presentation.kit.sheet.ViewerSettingsPanel
+import app.katari.presentation.kit.surface.OverlayCountdownPill
+import app.katari.presentation.kit.surface.OverlayPanel
+import app.katari.presentation.kit.surface.OverlayPill
+import app.katari.presentation.kit.surface.OverlayStyle
+import app.katari.presentation.kit.surface.OverlayToolRow
+import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.ReadingPalette
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.tools.uikitgallery.story.Specimen
+import app.katari.tools.uikitgallery.story.specimens
+import app.katari.tools.uikitgallery.story.window
+
+internal val MediaStories = listOf(
+    specimens(
+        "overlays",
+        "Pills and panels over media",
+        "OverlayPill", "OverlayPanel", "OverlayCountdownPill", "OverlayToolRow", "SidePanel", "OutlinedMediaText",
+        "MediaLevelIndicator", "MediaScrim", "MediaBackdrop",
+    ) {
+        OverlayStyle.entries.forEach { style ->
+            Specimen("$style") {
+                OverMedia {
+                    Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                        OverlayPill(style = style, onClick = {}) { PillText() }
+                        OverlayPanel(style = style) {
+                            OverlayToolRow(SamplePanelActions, end = {
+                                IconButton(MaterialSymbols.Rounded.Close, "Close", {})
+                            }) {
+                                Text("Japanese to English", role = TextRole.Label)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Specimen("OverlayCountdownPill, OutlinedMediaText, MediaLevelIndicator") {
+            OverMedia {
+                Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                    OverlayCountdownPill({ 0.6f }, {}, {}, "Dismiss") { PillText() }
+                    OutlinedMediaText("12 / 48", icon = MaterialSymbols.Rounded.AutoAwesome)
+                    MediaLevelIndicator(0.6f)
+                }
+            }
+        }
+    },
+    specimens(
+        "player-controls",
+        "Player controls",
+        "MediaTimeline", "MediaPosition", "MediaMarksLine", "MediaVolumeControl", "MediaToolbar", "MediaToolbarButton",
+        "ViewerPanel", "VideoFrameSample",
+    ) {
+        ViewerPanelBackdrop.entries.forEach { backdrop ->
+            Specimen("ViewerPanel over $backdrop, top and bottom", bleeds = true) {
+                Box(Modifier.fillMaxWidth().height(KatariTheme.sizes.artworkLarge * 5)) {
+                    SampleArt(1)
+                    Box(Modifier.align(Alignment.TopCenter)) {
+                        ViewerPanel(ViewerPanelEdge.Top, backdrop) {
+                            AppBar("Frieren", subtitle = "Episode 4 – The Land Where Souls Rest", navigateUp = {
+                            }, actions = { AppBarActions(SamplePanelActions) })
+                        }
+                    }
+                    Box(Modifier.align(Alignment.BottomCenter)) {
+                        ViewerPanel(ViewerPanelEdge.Bottom, backdrop) { SamplePlayerControls() }
+                    }
+                }
+            }
+        }
+        Specimen("Controls straight over video") { OverMedia { Column { SamplePlayerControls() } } }
+        Specimen("MediaTimeline: compact, waiting, disabled") {
+            OverMedia {
+                Column {
+                    MediaTimeline(0.3f, 0.5f, false, {}, {}, {}, compact = true)
+                    MediaTimeline(0.3f, 0.5f, false, {}, {}, {}, waiting = true)
+                    MediaTimeline(0.3f, 0.5f, false, {}, {}, {}, enabled = false)
+                }
+            }
+        }
+        Specimen("MediaMarksLine") {
+            MediaMarksLine(listOf(MediaMarkedSpan(0.05f, 0.12f)), setAside = listOf(MediaMarkedSpan(0.9f, 1f)))
+        }
+    },
+    specimens(
+        "reader-pieces",
+        "Reader pieces",
+        "PageCanvas", "ReadingPageSample", "PageFilterSwatch", "PageTextMarks", "QrCode", "ScanFrame", "EdgeTab",
+        "MediaPlacementMarks", "TapZoneOverlay", "FigureWithText", "DropTargetPanel",
+    ) {
+        Specimen("ReadingPageSample") {
+            Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                listOf(ReadingPalette.Paper, ReadingPalette.Dusk, ReadingPalette.Ink).forEach {
+                    ReadingPageSample(it, "It was a bright cold day in April.", Modifier.weight(1f))
+                }
+            }
+        }
+        Specimen("PageFilterSwatch at the end of a toggle", bleeds = true) {
+            RowGroup {
+                row {
+                    ToggleRow("Colour filter", true, {
+                    }, preview = {
+                        PageFilterSwatch(FAINT_RED, BlendMode.SrcOver)
+                    })
+                }
+            }
+        }
+        Specimen("QrCode with its words") {
+            FigureWithText({ QrCode("https://katari.app/link/ABCD", "Link code") }) {
+                Text("Scan this with your phone", role = TextRole.SectionTitle)
+                Text("KTR-4821", role = TextRole.TypedCode)
+            }
+        }
+        Specimen("ScanFrame waiting for a permission") {
+            ScanFrame(note = ScanFrameNote("Katari needs the camera to scan the code", "Allow"))
+        }
+        Specimen("TapZoneOverlay") {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
+                SampleArt(2)
+                TapZoneOverlay(SampleTapZones, visible = true)
+            }
+        }
+        Specimen("DropTargetPanel: waiting, taking, refusing") {
+            Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                DropTargetPanel(false, true) { Text("Drop titles here") }
+                DropTargetPanel(true, true) { Text("Drop titles here") }
+                DropTargetPanel(true, false) { Text("Can't go here") }
+            }
+        }
+    },
+    window("viewer-settings", "ViewerSettingsPanel", "ViewerSettingsPanel", "ViewerSettingsPages", "OverlayDrawer") {
+        SampleArt(1)
+        ViewerSettingsPanel(true, {}) {
+            ViewerSettingsPages("This series", ReaderTab.entries, { it.name }) {
+                RowGroup {
+                    row { ToggleRow("Crop borders", true, {}) }
+                    row { SliderRow("Page gap", 2, 0..5, {}) }
+                    row { SelectRow("Rotation", listOf("Follow system", "Portrait"), 0, {}) }
+                }
+            }
+        }
+    },
+    window("list-drawer", "OverlayListDrawer", "OverlayListDrawer", "OverlayDrawerHeader") {
+        SampleArt(3)
+        OverlayListDrawer(true, "Chapters", MaterialSymbols.AutoMirroredRounded.FormatListBulleted, "Close", {}) {
+            RowList {
+                items(20) { index ->
+                    RowGroupItem(RowGroupPosition.of(index, 20), selected = index == 2) {
+                        ChapterRow("Chapter ${40 - index}", index > 2, false, {}, date = "Today")
+                    }
+                }
+            }
+        }
+    },
+    window("input-guide", "InputGuide", "InputGuide") {
+        SampleArt(4)
+        InputGuide(
+            listOf(
+                InputGuideHint(
+                    MaterialSymbols.Rounded.SwapHoriz,
+                    "Turn pages",
+                    listOf("Swipe sideways", "Or tap an edge"),
+                ),
+                InputGuideHint(MaterialSymbols.Rounded.Menu, "Show the controls", listOf("Tap the middle")),
+                InputGuideHint(MaterialSymbols.Rounded.ZoomIn, "Zoom", listOf("Pinch, or tap twice")),
+            ),
+            {},
+        )
+    },
+)
+
+private enum class ReaderTab { Page, Filter, Text }
+
+private val SamplePanelActions = listOf(
+    AppBar.Action("Languages", MaterialSymbols.Rounded.Language, {}),
+    AppBar.Action("Settings", MaterialSymbols.Rounded.Settings, {}),
+    AppBar.OverflowAction("Share", {}, MaterialSymbols.Rounded.Share),
+)
+
+@Composable
+private fun OverMedia(content: @Composable () -> Unit) {
+    VideoFrameSample { Box(Modifier.align(Alignment.Center).padding(KatariTheme.spacing.m)) { content() } }
+}
+
+@Composable
+private fun PillText() {
+    Row(Modifier.padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s)) {
+        Text("Skip intro", role = TextRole.Label)
+    }
+}
+
+@Composable
+private fun SamplePlayerControls() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        MediaPosition("11:04", "88:88", {}, "Show time left")
+        MediaTimeline(
+            0.45f, 0.6f, false, {}, {}, {}, Modifier.weight(1f),
+            segmentBoundaries = listOf(0.2f, 0.7f), markedSpans = listOf(MediaMarkedSpan(0.05f, 0.12f)),
+        )
+        MediaPosition("24:10", "88:88", {}, "Show time left")
+    }
+    MediaToolbar(Modifier.fillMaxWidth()) {
+        MediaToolbarButton(MaterialSymbols.Rounded.Speed, "1.25×", {}, "Speed")
+        MediaToolbarButton(MaterialSymbols.Rounded.Subtitles, "English", {}, "Subtitles")
+        MediaToolbarButton(MaterialSymbols.Rounded.Hd, "1080p", {}, "Quality")
+        MediaToolbarButton(MaterialSymbols.Rounded.Settings, "Settings", {}, "Settings")
+    }
+}
+
+private const val FAINT_RED = 0x55FF0000

@@ -271,4 +271,5 @@ include(
     ":tools:showcase:desktop-capture",
     ":tools:showcase:extension",
     ":tools:showcase:sync-server",
+    ":tools:ui-kit-gallery",
 )
