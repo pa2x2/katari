@@ -1,12 +1,27 @@
 package app.katari.tools.uikitgallery.stories
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.content.SchematicPart
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.schematic
+import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.menu.MenuPill
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.CardStyle
@@ -22,8 +37,16 @@ import app.katari.presentation.kit.surface.SelectableCard
 import app.katari.presentation.kit.surface.StatusPill
 import app.katari.presentation.kit.surface.StatusTone
 import app.katari.presentation.kit.surface.StoryBanner
+import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.surface.background
+import app.katari.presentation.kit.surface.backgroundHalo
+import app.katari.presentation.kit.surface.fadeIntoBackground
+import app.katari.presentation.kit.surface.groupCardBehind
+import app.katari.presentation.kit.surface.pulsingHighlight
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.StoryPalette
+import app.katari.presentation.kit.theme.StoryTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.tools.uikitgallery.story.SideBySide
 import app.katari.tools.uikitgallery.story.Specimen
@@ -95,7 +118,68 @@ internal val SurfaceStories = listOf(
             StoryBanner({}) { Text("Your December recap is here", role = TextRole.SectionTitle) }
         }
     },
+    specimens(
+        "drawn-backgrounds",
+        "Backgrounds and marks a modifier draws",
+        "Modifier.pulsingHighlight",
+        "Modifier.groupCardBehind",
+        "Modifier.backgroundHalo",
+        "Modifier.fadeIntoBackground",
+        "Modifier.schematic",
+    ) {
+        Specimen("pulsingHighlight, on the row a search opened", bleeds = true) {
+            RowGroup {
+                row { SettingsRow("Page gap", modifier = Modifier.pulsingHighlight(Unit), onClick = {}) }
+                row { SettingsRow("Crop borders", onClick = {}) }
+            }
+        }
+        Specimen("groupCardBehind, round what is pinned") {
+            Row(
+                Modifier.fillMaxWidth().groupCardBehind { Rect(Offset.Zero, size) }.padding(KatariTheme.spacing.m),
+                Arrangement.spacedBy(KatariTheme.spacing.s),
+            ) { repeat(3) { SampleCover(it, Modifier.width(KatariTheme.sizes.artworkLarge)) } }
+        }
+        Specimen("fadeIntoBackground over long text, with backgroundHalo behind the button on it") {
+            Box(contentAlignment = Alignment.BottomCenter) {
+                Text(LONG_TEXT, role = TextRole.Body)
+                Box(Modifier.matchParentSize().fadeIntoBackground())
+                Box(Modifier.backgroundHalo()) { IconButton(MaterialSymbols.Rounded.KeyboardArrowDown, "Show all", {}) }
+            }
+        }
+        Specimen("schematic: every part") {
+            SideBySide {
+                SchematicPart.entries.forEach { part ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(KatariTheme.sizes.artworkLarge).schematic(part))
+                        Text(part.name, role = TextRole.Caption)
+                    }
+                }
+            }
+        }
+    },
+    specimens("story-theme", "StoryTheme, a recap's own colours", "StoryTheme") {
+        listOf(STORY_RED, STORY_GREEN, STORY_BLUE).forEach { seed ->
+            Specimen("From the colour ${seed.toUInt().toString(16)}") {
+                StoryTheme(StoryPalette.fromSeed(seed), page = true) {
+                    Column(
+                        Modifier.fillMaxWidth().background(SurfaceContainer.Background).padding(KatariTheme.spacing.l),
+                    ) {
+                        Text("128 chapters", role = TextRole.ScreenTitle)
+                        Text("Read in December", role = TextRole.Supporting, tone = ContentTone.Secondary)
+                        Button("Next", {})
+                    }
+                }
+            }
+        }
+    },
 )
+
+private const val LONG_TEXT =
+    "An elf who outlived her party sets out again on the road they once took, to learn what the ten years with them " +
+        "meant to her, and picks up an apprentice who walks faster than she remembers people doing."
+private const val STORY_RED = 0xFFB3261E.toInt()
+private const val STORY_GREEN = 0xFF386A20.toInt()
+private const val STORY_BLUE = 0xFF0061A4.toInt()
 
 @Composable
 private fun CardText() {

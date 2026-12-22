@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.ArrowBack
 import app.katari.icons.materialsymbols.automirroredrounded.FormatListBulleted
 import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.icons.materialsymbols.rounded.Close
@@ -57,8 +59,10 @@ import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.MediaToolbar
 import app.katari.presentation.kit.navigation.MediaToolbarButton
 import app.katari.presentation.kit.navigation.ViewerPanel
+import app.katari.presentation.kit.navigation.ViewerPanelArea
 import app.katari.presentation.kit.navigation.ViewerPanelBackdrop
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
+import app.katari.presentation.kit.navigation.ViewerStandIn
 import app.katari.presentation.kit.progress.MediaLevelIndicator
 import app.katari.presentation.kit.sheet.OverlayListDrawer
 import app.katari.presentation.kit.sheet.ViewerSettingsPages
@@ -198,6 +202,21 @@ internal val MediaStories = listOf(
                     row { ToggleRow("Crop borders", true, {}) }
                     row { SliderRow("Page gap", 2, 0..5, {}) }
                     row { SelectRow("Rotation", listOf("Follow system", "Portrait"), 0, {}) }
+                }
+            }
+        }
+    },
+    window("viewer-stand-in", "A viewer with no picture yet", "ViewerStandIn", "ViewerPanelArea") {
+        ViewerStandIn(Modifier.fillMaxSize()) {
+            Text("Asking the source", Modifier.align(Alignment.Center), role = TextRole.SectionTitle)
+            Box(Modifier.align(Alignment.TopCenter)) {
+                ViewerPanelArea(ViewerPanelEdge.Top) {
+                    IconButton(MaterialSymbols.AutoMirroredRounded.ArrowBack, "Back", {})
+                }
+            }
+            Box(Modifier.align(Alignment.BottomCenter)) {
+                ViewerPanelArea(ViewerPanelEdge.Bottom) {
+                    OverlayPill(Modifier.align(Alignment.End), onClick = {}) { PillText() }
                 }
             }
         }

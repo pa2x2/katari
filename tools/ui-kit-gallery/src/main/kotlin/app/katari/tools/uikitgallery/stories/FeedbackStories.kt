@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -18,16 +20,22 @@ import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.AppMessages
+import app.katari.presentation.kit.feedback.AppMessagesHost
+import app.katari.presentation.kit.feedback.MessageAction
 import app.katari.presentation.kit.feedback.MessageRow
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.feedback.OfferNote
 import app.katari.presentation.kit.feedback.PointerTooltip
 import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemCard
+import app.katari.presentation.kit.feedback.ScreenMessagesHost
+import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.StatusLine
 import app.katari.presentation.kit.feedback.StatusStrip
 import app.katari.presentation.kit.feedback.StatusStripTone
+import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
@@ -164,4 +172,36 @@ internal val FeedbackStories = listOf(
             Box(Modifier.fillMaxSize()) { PointerTooltip("A tooltip that follows the pointer", Offset(120f, 400f)) }
         }
     },
+    window("screen-messages", "A message of the screen it is on", "ScreenMessagesHost") {
+        ScreenMessagesHost {
+            Scaffold(topBar = { AppBar("Library") }) { padding ->
+                Text("The message stays with this screen", Modifier.padding(padding).padding(KatariTheme.spacing.l))
+            }
+            ShowMessage()
+        }
+    },
+    window("screen-messages-overlay", "A message over a viewer", "ScreenMessagesOverlay") {
+        ScreenMessagesHost {
+            SampleArt(3)
+            ScreenMessagesOverlay()
+            ShowMessage()
+        }
+    },
+    window("app-messages", "A message of the app, on the screen in front", "AppMessagesHost") {
+        val messages = remember { AppMessages() }
+        AppMessagesHost(messages) {
+            ScreenMessagesHost { BehindOverlay() }
+        }
+        LaunchedEffect(messages) { messages.show("Backup finished", action = MessageAction("Open", {})) }
+    },
 )
+
+@Composable
+private fun ShowMessage() {
+    val messages = rememberScreenMessages()
+    LaunchedEffect(messages) {
+        // Until the screen shows, its message would go to the app
+        repeat(2) { withFrameNanos {} }
+        messages.show("Moved 3 titles to Reading", action = MessageAction("Undo", {}))
+    }
+}

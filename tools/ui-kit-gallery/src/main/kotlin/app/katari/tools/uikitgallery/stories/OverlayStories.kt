@@ -1,9 +1,11 @@
 package app.katari.tools.uikitgallery.stories
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,7 +13,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.window.PopupPositionProvider
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Block
 import app.katari.icons.materialsymbols.rounded.Devices
@@ -32,12 +40,17 @@ import app.katari.presentation.kit.dialog.ChoiceDialog
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
+import app.katari.presentation.kit.dialog.FullScreenDialog
+import app.katari.presentation.kit.dialog.LockScreen
+import app.katari.presentation.kit.dialog.PictureViewer
 import app.katari.presentation.kit.dialog.ProgressDialog
+import app.katari.presentation.kit.dialog.WebPageDialog
 import app.katari.presentation.kit.field.DatePickerDialog
 import app.katari.presentation.kit.field.TimePickerDialog
 import app.katari.presentation.kit.field.rememberDatePickerState
 import app.katari.presentation.kit.field.rememberTimePickerState
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.RowGroup
@@ -59,21 +72,32 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.sheet.DetailsLink
 import app.katari.presentation.kit.sheet.DetailsSection
 import app.katari.presentation.kit.sheet.DetailsSheet
+import app.katari.presentation.kit.sheet.ListWithDetails
 import app.katari.presentation.kit.sheet.PickerChoice
 import app.katari.presentation.kit.sheet.PickerPopover
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.sheet.SheetListDetail
 import app.katari.presentation.kit.sheet.SheetSplitList
+import app.katari.presentation.kit.sheet.SheetSummaryList
 import app.katari.presentation.kit.sheet.TabbedSheet
 import app.katari.presentation.kit.sheet.popoverAnchor
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
+import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
+import app.katari.presentation.kit.shortcut.KeyboardShortcutRegistry
+import app.katari.presentation.kit.shortcut.KeyboardShortcutsHost
+import app.katari.presentation.kit.shortcut.ScreenShortcuts
 import app.katari.presentation.kit.surface.ArtworkTile
 import app.katari.presentation.kit.surface.ArtworkTileSize
+import app.katari.presentation.kit.surface.FloatingPanel
 import app.katari.presentation.kit.surface.StatusPill
 import app.katari.presentation.kit.surface.StatusTone
+import app.katari.presentation.kit.surface.Surface
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
 import app.katari.tools.uikitgallery.story.window
 import tachiyomi.core.common.preference.TriState
 
@@ -130,7 +154,7 @@ internal val OverlayStories = listOf(
     },
     window("split-sheet", "Sheet in two parts", "SheetSplitList") {
         BehindOverlay()
-        Sheet({}) {
+        Sheet({}, frame = ScreenFrame.ListDetail) {
             Column {
                 SheetHeader("Filter extensions")
                 SheetSplitList(
@@ -187,6 +211,137 @@ internal val OverlayStories = listOf(
                 { open = false },
                 subtitle = "3 chapters",
             )
+        }
+    },
+    window("list-and-detail-sheet", "Sheet with a list and what a row holds", "SheetListDetail") {
+        BehindOverlay()
+        Sheet({}, frame = ScreenFrame.ListDetail) {
+            Column {
+                SheetHeader("Add a feed")
+                SheetListDetail(
+                    list = { detailBeside ->
+                        item { RowGroupHeader("Sources") }
+                        item {
+                            RowGroup {
+                                row { SettingsRow("MangaDex", opensPage = !detailBeside, onClick = {}) }
+                                row { SettingsRow("Comick", onClick = {}) }
+                            }
+                        }
+                    },
+                    detail = {
+                        item { RowGroupHeader("Feeds of MangaDex") }
+                        item { RowGroup { listOf("Popular", "Latest").forEach { row { CheckRow(it, true, {}) } } } }
+                    },
+                )
+            }
+        }
+    },
+    window("summary-sheet", "Sheet with a summary beside its list", "SheetSummaryList") {
+        BehindOverlay()
+        Sheet({}, frame = ScreenFrame.ListDetail) {
+            Column {
+                SheetHeader("Merge titles")
+                SheetSummaryList(
+                    list = {
+                        item { RowGroupHeader("Titles") }
+                        item { RowGroup { listOf("Frieren", "Sousou no Frieren").forEach { row { SettingsRow(it) } } } }
+                    },
+                    summary = {
+                        item { RowGroupHeader("Result") }
+                        item { RowGroup { row { SettingsRow("Name", subtitle = "Frieren") } } }
+                    },
+                    preview = {
+                        item { RowGroupHeader("Chapters") }
+                        item { RowGroup { repeat(4) { row { SettingsRow("Chapter ${4 - it}") } } } }
+                    },
+                )
+            }
+        }
+    },
+    window("list-with-details", "Things to pick from with details", "ListWithDetails") {
+        BehindOverlay()
+        Sheet({}, frame = ScreenFrame.ListDetail) {
+            Column {
+                SheetHeader("Translation engine")
+                ListWithDetails(
+                    list = {
+                        RowList {
+                            item {
+                                RowGroup {
+                                    row { ChoiceRow("DeepL", true, {}) }
+                                    row { ChoiceRow("LibreTranslate", false, {}) }
+                                }
+                            }
+                        }
+                    },
+                    details = { detailsBeside ->
+                        if (detailsBeside) {
+                            DetailsSheet("DeepL", {}, subtitle = "Translation engine") {
+                                DetailsSection("Languages", "31 languages, Japanese and Korean among them.")
+                            }
+                        }
+                    },
+                )
+            }
+        }
+    },
+    window("full-screen-dialog", "FullScreenDialog", "FullScreenDialog") {
+        BehindOverlay()
+        FullScreenDialog({}) {
+            Scaffold(topBar = { AppBar("Edit cover", navigateUp = {}) }) { padding ->
+                Box(Modifier.fillMaxSize().padding(padding).padding(KatariTheme.spacing.l), Alignment.TopCenter) {
+                    SampleCover(1, Modifier.width(KatariTheme.sizes.artworkLarge * 2))
+                }
+            }
+        }
+    },
+    window("lock-screen", "LockScreen", "LockScreen") {
+        BehindOverlay()
+        LockScreen {
+            Surface(Modifier.fillMaxSize(), container = SurfaceContainer.Background) {
+                Column(
+                    Modifier.fillMaxSize(),
+                    Arrangement.spacedBy(KatariTheme.spacing.m, Alignment.CenterVertically),
+                    Alignment.CenterHorizontally,
+                ) {
+                    Text("Katari is locked", role = TextRole.ScreenTitle)
+                    Button("Unlock", {})
+                }
+            }
+        }
+    },
+    window("picture-viewer", "PictureViewer", "PictureViewer") {
+        BehindOverlay()
+        PictureViewer(
+            rememberSamplePicture(),
+            "A drawn landscape",
+            {},
+            listOf(AppBar.Action("Share", MaterialSymbols.Rounded.Share, {})),
+        )
+    },
+    window("web-page-dialog", "WebPageDialog", "WebPageDialog") {
+        BehindOverlay()
+        WebPageDialog({}, "Sign in", DialogAction("Cancel", {}), dismissOnClickOutside = true) { modifier ->
+            Surface(modifier, container = SurfaceContainer.Highest) {
+                Box(Modifier.fillMaxSize(), Alignment.Center) { Text("The web page") }
+            }
+        }
+    },
+    window("floating-panel", "FloatingPanel beside what it is about", "FloatingPanel") {
+        BehindOverlay()
+        FloatingPanel(PanelPlace, Modifier.width(KatariTheme.sizes.readableWidth / 3)) {
+            Column(Modifier.padding(KatariTheme.spacing.l), Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                Text("葬送", role = TextRole.SectionTitle)
+                Text("Attending a funeral", role = TextRole.Body)
+            }
+        }
+    },
+    window("shortcut-list", "KeyboardShortcutsHost with its list open", "KeyboardShortcutsHost") {
+        val shortcuts = remember { KeyboardShortcutRegistry() }
+        KeyboardShortcutsHost(shortcuts) {
+            BehindOverlay()
+            KeyboardShortcutHandler(ScreenShortcuts.Search) {}
+            LaunchedEffect(Unit) { shortcuts.showList() }
         }
     },
     window("dialog", "Dialog", "Dialog", "DialogActions", "ConfirmDialog") {
@@ -263,6 +418,15 @@ internal val OverlayStories = listOf(
         }
     },
 )
+
+private object PanelPlace : PopupPositionProvider {
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize,
+    ) = IntOffset((windowSize.width - popupContentSize.width) / 2, windowSize.height / 2)
+}
 
 /** A screen for an overlay to lie over, so its shade and edges show. */
 @Composable

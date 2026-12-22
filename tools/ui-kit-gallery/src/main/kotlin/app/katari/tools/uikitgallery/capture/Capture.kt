@@ -37,12 +37,11 @@ private val WINDOW_SHEETS = listOf(
     Sheet("desktop", listOf(StageSettings(size = StageSize.Desktop))),
 )
 
-/** Draws the stories whose id starts with one of the third argument's prefixes into the first argument's folder. */
+/** Draws the stories whose id starts with one of the second argument's prefixes into the first argument's folder. */
 fun main(arguments: Array<String>) {
     val folder = File(arguments[0]).apply { mkdirs() }
-    val prefixes = arguments[2].split(',').filter(String::isNotBlank)
-    val stories = StoryGroups.flatMap { it.stories }
-    stories
+    val prefixes = arguments[1].split(',').filter(String::isNotBlank)
+    StoryGroups.flatMap { it.stories }
         .filter { story -> prefixes.isEmpty() || prefixes.any(story.id::startsWith) }
         .forEach { story ->
             val sheets = if (story.layout == StoryLayout.Specimens) SPECIMEN_SHEETS else WINDOW_SHEETS
@@ -52,8 +51,6 @@ fun main(arguments: Array<String>) {
             }
             println(story.id)
         }
-    val untold = componentsWithoutStory(File(arguments[1]).readText(), stories)
-    println("${untold.size} components without a story: ${untold.joinToString()}")
     // Compose's threads would keep the process waiting
     exitProcess(0)
 }

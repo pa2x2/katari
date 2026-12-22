@@ -35,7 +35,6 @@ tasks.register<JavaExec>("capture") {
     jvmArgs("-Djava.awt.headless=true", "--enable-native-access=ALL-UNNAMED")
     args(
         layout.buildDirectory.dir("captures").get().asFile.absolutePath,
-        layout.settingsDirectory.file(".claude/skills/ui-kit/components.md").asFile.absolutePath,
         providers.gradleProperty("stories").getOrElse(""),
     )
 }

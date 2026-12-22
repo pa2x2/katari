@@ -43,6 +43,7 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.surface.ArtworkBackdrop
+import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -109,7 +110,7 @@ internal val ScreenStories = listOf(
             rejectText = "Share the report",
             onRejectClick = {},
         ) {
-            GroupCard {
+            Card(Modifier.padding(horizontal = KatariTheme.spacing.contentInset)) {
                 Text(
                     "java.lang.IllegalStateException: closed",
                     Modifier.padding(KatariTheme.spacing.m),

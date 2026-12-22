@@ -51,7 +51,7 @@ internal fun checkUiKitComponentIndex(
     return unindexed + stale
 }
 
-private class IndexedName(val name: String, val relativePath: String, val lineNumber: Int)
+internal class IndexedName(val name: String, val relativePath: String, val lineNumber: Int)
 
 private fun UiKitBoundarySource.publicTopLevelComposables(): List<IndexedName> {
     val lines = content.withoutCommentsAndStrings().lines()
@@ -75,7 +75,7 @@ private fun List<String>.annotationsAbove(declaration: Int): String {
     return subList(start, declaration).joinToString("\n")
 }
 
-private fun UiKitBoundarySource.indexedComponents(): List<IndexedName> {
+internal fun UiKitBoundarySource.indexedComponents(): List<IndexedName> {
     return content.lines().flatMapIndexed { index, line ->
         val cells = line.split("|")
         // A table row is "| Job | Component | Notes |"; its header row names the columns
