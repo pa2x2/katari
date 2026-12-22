@@ -1,0 +1,37 @@
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersivePage.kt
+  s_63299b9f242a48::t_ffbb639accb0fc 141,151
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/media/immersive/MangaImmersiveStrip.kt
+  s_63299b9f242a48::t_ed2151368e82e5 110,120
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/animation/AnimatedPageImage.kt
+  s_63299b9f242a48::t_df58cef08414cd 18,23-24,30,46
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/layout/PageBitmap.kt
+  s_63299b9f242a48::t_df1ddca0066b4c 12,18-19,27,29-30,38-39
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/layout/PreviewUntilDrawn.kt
+  s_63299b9f242a48::t_b4e67065bd8c4e 1-31
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/source/PageImage.kt
+  s_63299b9f242a48::t_632514198ef54f 3,30-35,44,48,223-225
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/strips/StripPageImage.kt
+  s_63299b9f242a48::t_74c71cc68d1197 9,14,28-29,38,59
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/image/tiles/TiledPageImage.kt
+  s_63299b9f242a48::t_565ee6e91b0d2a 15,21,36-37,43,71
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagerPage.kt
+  s_63299b9f242a48::t_599eeefe70002b 143,161
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripPage.kt
+  s_63299b9f242a48::t_3a7924d6ab6299 105,128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "de71d714cf45b9fd636fb854973c02592ce2294f",
+  "prompts": {},
+  "sessions": {
+    "s_63299b9f242a48": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "669131aa-01a2-4555-b336-4f581eab2dcf",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
