@@ -37,7 +37,7 @@ const shortcuts = [
 ---
 
 <Page title="Docs · Katari" description="Step-by-step help with setting up and using Katari." section="docs">
-  <main>
+  <main id="content">
     <h1>Using Katari</h1>
     <p class="lead">
       Step-by-step help with setting up and using Katari, with every button and setting named as the app shows it.
@@ -105,7 +105,7 @@ const shortcuts = [
   /* Three panels side by side, Pon's face looking in over each one's top edge. */
   .shortcuts {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
     gap: 2rem 0.9rem;
     margin-top: 3.5rem;
   }

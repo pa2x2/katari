@@ -21,20 +21,32 @@ import { chapters } from "./chapters.ts";
 <script>
   const bar = document.querySelector<HTMLElement>("[data-chapter-bar]")!;
   const features = bar.parentElement!;
+  const row = bar.querySelector("ul")!;
   const links = [...bar.querySelectorAll<HTMLAnchorElement>("a")];
   const sections = links.map((link) => document.querySelector<HTMLElement>(link.hash)!);
   const headerHeight = () => document.querySelector<HTMLElement>(".header")!.offsetHeight;
+
+  let marked = -1;
+
+  // On a phone the row is wider than the window, so the chapter in view is brought to its middle.
+  const reveal = (link: HTMLAnchorElement) => {
+    const { left, width } = link.getBoundingClientRect();
+    row.scrollLeft += left + width / 2 - row.clientWidth / 2;
+  };
 
   const update = () => {
     const line = headerHeight() + bar.offsetHeight;
     const { top, bottom } = features.getBoundingClientRect();
     bar.classList.toggle("shown", top <= headerHeight() + 1 && bottom > line);
-    // The chapter in view is the last one whose first step has reached the bar.
+    // The chapter in view is the last one whose start has reached the bar.
     const current = sections.findLastIndex((section) => section.getBoundingClientRect().top <= line + 1);
+    if (current === marked) return;
+    marked = current;
     links.forEach((link, index) => {
       if (index === current) link.setAttribute("aria-current", "true");
       else link.removeAttribute("aria-current");
     });
+    reveal(links[Math.max(current, 0)]!);
   };
   document.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);

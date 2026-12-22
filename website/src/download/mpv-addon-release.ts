@@ -47,7 +47,7 @@ async function findMpvAddon(): Promise<MpvAddon | undefined> {
   const katari = await latestRelease();
   if (!katari?.mpvRequirement) throw new Error("the newest Katari release names no mpv add-on");
   const requirement = JSON.parse(await fetchFromGitHub(katari.mpvRequirement)) as Requirement;
-  if (requirement.format !== 1) throw new Error(`${katari.tag}'s mpv requirement has format ${requirement.format}`);
+  if (requirement.format !== 1) throw new Error(`Katari ${katari.version}'s mpv requirement has format ${requirement.format}`);
   const releases = (JSON.parse(await fetchFromGitHub(RELEASES)) as GitHubRelease[])
     .filter((release) => !release.draft && !release.prerelease && release.tag_name.startsWith(TAG_PREFIX))
     .slice(0, MAX_RELEASES_READ);

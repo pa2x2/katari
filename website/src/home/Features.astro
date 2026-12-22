@@ -1,0 +1,57 @@
+---
+/**
+ * The four chapters one under the other, each opening on a heavy ink rule with its name and its Japanese word. The page scrolls through them as through any other; only a feature's own screenshots move sideways.
+ */
+import { chapters } from "./chapters.ts";
+import FeatureSection from "./FeatureSection.astro";
+---
+
+{
+  chapters.map((chapter) => (
+    <section class="chapter" id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
+      <h2 id={`${chapter.id}-title`}>
+        {chapter.title}
+        <span class="word" lang="ja" aria-hidden="true" data-pagefind-ignore>
+          {chapter.word}
+        </span>
+      </h2>
+      {chapter.features.map((feature) => (
+        <FeatureSection feature={feature} />
+      ))}
+    </section>
+  ))
+}
+
+<style>
+  .chapter {
+    max-width: var(--page-width);
+    margin: 0 auto;
+    padding: 3.5rem var(--gutter) 1.5rem;
+  }
+
+  h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.9rem;
+    margin: 0;
+    padding-top: 1.1rem;
+    border-top: 6px solid var(--line);
+    color: var(--text-strong);
+    font-size: clamp(2rem, 4vw, 2.75rem);
+  }
+
+  .word {
+    color: var(--text-muted);
+    font-size: 0.5em;
+    font-weight: 500;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 60rem) {
+    .chapter {
+      padding-top: 2.5rem;
+    }
+  }
+</style>
