@@ -42,6 +42,7 @@ SELECT
     Entry.background_url,
     Entry.content_rating,
     Entry.suggested_reading_mode,
+    Entry.alternative_titles,
     Entry.memo,
     Entry.update_strategy,
     EXISTS (SELECT 1 FROM entries_placeholder_details WHERE entry_id = Entry._id) AS placeholder_details,

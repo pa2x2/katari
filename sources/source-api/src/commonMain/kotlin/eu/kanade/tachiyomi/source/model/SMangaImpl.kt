@@ -11,6 +11,8 @@ class SMangaImpl : SManga {
 
     override lateinit var title: String
 
+    override var altTitles: List<String> = emptyList()
+
     override var thumbnail_url: String? = null
 
     override var banner: String? = null

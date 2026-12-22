@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.chapter.model.NoChaptersException
+import tachiyomi.domain.entry.adapter.otherThan
 import tachiyomi.domain.entry.adapter.toSEntry
 import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.ChapterListWalk
@@ -182,6 +183,7 @@ class SyncEntryWithSource(
                 backgroundUrl = networkEntry.backgroundUrl?.takeIf { it.isNotBlank() } ?: entry.backgroundUrl,
                 contentRating = networkEntry.contentRating ?: entry.contentRating,
                 suggestedReadingMode = networkEntry.readingMode ?: entry.suggestedReadingMode,
+                alternativeTitles = networkEntry.alternativeTitles.otherThan(updatedTitle ?: entry.title),
                 coverLastModified = coverLastModified ?: entry.coverLastModified,
                 updateStrategy = networkEntry.updateStrategy ?: entry.updateStrategy,
                 initialized = true,

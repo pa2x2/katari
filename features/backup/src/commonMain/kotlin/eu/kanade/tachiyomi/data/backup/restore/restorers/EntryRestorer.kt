@@ -335,6 +335,9 @@ internal fun Entry.restoredOnto(dbEntry: Entry): Entry {
         backgroundUrl = details.backgroundUrl ?: dbEntry.backgroundUrl ?: backgroundUrl,
         contentRating = details.contentRating ?: dbEntry.contentRating ?: contentRating,
         suggestedReadingMode = details.suggestedReadingMode ?: dbEntry.suggestedReadingMode ?: suggestedReadingMode,
+        alternativeTitles = details.alternativeTitles.ifEmpty {
+            dbEntry.alternativeTitles.ifEmpty { alternativeTitles }
+        },
         coverLastModified = details.coverLastModified,
         updateStrategy = details.updateStrategy,
         initialized = initialized || dbEntry.initialized,

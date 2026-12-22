@@ -786,6 +786,7 @@ class EntryViewModel(
         data class DeleteChapters(val chapters: List<EntryChapter>) : Dialog
 
         data class EditDisplayName(val entry: Entry, val initialValue: String) : Dialog
+        data object OtherNames : Dialog
         data object SettingsSheet : Dialog
         data object FullCover : Dialog
     }
@@ -804,6 +805,10 @@ class EntryViewModel(
 
     fun showCoverDialog() {
         updateSuccessState { it.copy(dialog = Dialog.FullCover) }
+    }
+
+    fun showOtherNames() {
+        updateSuccessState { it.copy(dialog = Dialog.OtherNames) }
     }
 
     fun showEditDisplayNameDialog() {

@@ -22,6 +22,7 @@ fun Entry.toSEntry(): SEntry {
         it.backgroundUrl = backgroundUrl
         it.contentRating = contentRating
         it.readingMode = suggestedReadingMode
+        it.alternativeTitles = alternativeTitles
         it.updateStrategy = updateStrategy
         it.initialized = initialized
         it.memo = memo

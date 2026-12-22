@@ -11,6 +11,18 @@ interface SManga : Serializable {
 
     var title: String
 
+    /**
+     * Alternative titles of the manga: official translations, romanizations or other titles it is known by in
+     * different regions or languages.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep them, so by default it stays empty.
+     *
+     * @since tachiyomix 1.7
+     */
+    var altTitles: List<String>
+        get() = emptyList()
+        set(_) {}
+
     var thumbnail_url: String?
 
     /**
@@ -69,6 +81,7 @@ interface SManga : Serializable {
     fun copy() = create().also {
         it.url = url
         it.title = title
+        it.altTitles = altTitles
         it.artist = artist
         it.author = author
         it.description = description

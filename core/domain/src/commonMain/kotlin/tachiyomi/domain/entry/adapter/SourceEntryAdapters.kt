@@ -19,6 +19,7 @@ fun SEntry.toEntry(sourceId: Long): Entry {
         backgroundUrl = backgroundUrl?.ifBlank { null },
         contentRating = contentRating,
         suggestedReadingMode = readingMode,
+        alternativeTitles = alternativeTitles.otherThan(title),
         updateStrategy = updateStrategy ?: EntryUpdateStrategy.ALWAYS_UPDATE,
         initialized = initialized,
         memo = memo,
@@ -26,3 +27,9 @@ fun SEntry.toEntry(sourceId: Long): Entry {
         mergedBySource = merged,
     )
 }
+
+/** The names a source gives an entry titled [title], without blank ones, repeats and [title] itself. */
+fun List<String>.otherThan(title: String): List<String> =
+    map(String::trim)
+        .filter { it.isNotEmpty() && !it.equals(title.trim(), ignoreCase = true) }
+        .distinctBy(String::lowercase)

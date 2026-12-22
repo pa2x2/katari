@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.core.common.preference.TriState
+import tachiyomi.domain.entry.adapter.otherThan
 import java.io.ObjectStreamException
 import kotlin.time.Instant
 import java.io.Serializable as JavaSerializable
@@ -54,10 +55,31 @@ data class Entry(
     val contentRating: EntryContentRating? = null,
     /** How the source says the title is read, null when unknown or mixed; a refresh that sends none keeps it. */
     val suggestedReadingMode: EntryReadingMode? = null,
+    /** The other names the source gives the title, never blank, repeated or [title] itself; each refresh replaces them. */
+    val alternativeTitles: List<String> = emptyList(),
 ) : JavaSerializable {
 
     val displayTitle: String
         get() = displayName?.takeIf { it.isNotBlank() } ?: title
+
+    /** Every name the title goes by: the source's, its alternatives and the person's own. */
+    val allTitles: List<String>
+        get() = listOf(title) + alternativeTitles + listOfNotNull(displayName)
+
+    /**
+     * The names a source that gives alternatives has for the entry, beside the one it's shown under: its own title is
+     * among them once the person named the entry themselves.
+     */
+    val otherNames: List<String>
+        get() = if (alternativeTitles.isEmpty()) {
+            emptyList()
+        } else {
+            (
+                listOf(
+                    title,
+                ) + alternativeTitles
+                ).otherThan(displayTitle)
+        }
 
     /** The name the download folder is made from; unlike [title], it doesn't change once [downloadTitle] is set. */
     val downloadFolderTitle: String

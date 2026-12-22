@@ -7,6 +7,8 @@ import tachiyomi.domain.entry.model.Entry
 
 data class SourceMigrationDiscoveryRequest(
     val sourceTitle: String,
+    /** The entry's other names, each searched for only in a source where the ones before it found nothing. */
+    val alternativeTitles: List<String>,
     val entryType: EntryType,
     val targetSourceIds: List<Long>,
     val depth: SourceMigrationSearchDepth = SourceMigrationSearchDepth.STANDARD,

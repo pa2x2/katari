@@ -14,6 +14,8 @@ class SEntryImpl : SEntry {
 
     override lateinit var title: String
 
+    override var alternativeTitles: List<String> = emptyList()
+
     override var artist: String? = null
 
     override var author: String? = null

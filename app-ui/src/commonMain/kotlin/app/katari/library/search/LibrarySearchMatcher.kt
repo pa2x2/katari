@@ -65,14 +65,8 @@ internal class LibrarySearchMatcher(
     private fun GeneralQueryNode.matches(item: LibraryItem): Boolean {
         val categoryNames = item.categories.mapNotNull(categoryNamesById::get)
         val match = item.memberEntries.any { entry ->
-            listOfNotNull(
-                entry.title,
-                entry.displayName,
-                entry.author,
-                entry.artist,
-                entry.description,
-                *entry.genre.orEmpty().toTypedArray(),
-            ).any { it.contains(value, ignoreCase = true) }
+            val credits = listOfNotNull(entry.author, entry.artist, entry.description)
+            (entry.allTitles + credits + entry.genre.orEmpty()).any { it.contains(value, ignoreCase = true) }
         } ||
             (item.sources.map(LibraryItemSource::name) + categoryNames).any { it.contains(value, ignoreCase = true) }
         return if (negated) !match else match
@@ -89,7 +83,7 @@ internal class LibrarySearchMatcher(
     private fun FieldQueryNode.matches(item: LibraryItem): Boolean {
         val members = item.memberEntries
         val match = when (field) {
-            EntryField.TITLE -> matchText(members.flatMap { listOf(it.title, it.displayName) })
+            EntryField.TITLE -> matchText(members.flatMap(Entry::allTitles))
             EntryField.AUTHOR -> matchText(members.map(Entry::author))
             EntryField.ARTIST -> matchText(members.map(Entry::artist))
             EntryField.DESCRIPTION -> matchText(members.map(Entry::description))

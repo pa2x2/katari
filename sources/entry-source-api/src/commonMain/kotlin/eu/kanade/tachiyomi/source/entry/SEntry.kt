@@ -15,6 +15,17 @@ interface SEntry {
     /** User-visible entry title. */
     var title: String
 
+    /**
+     * Other names the entry is known by, such as official translations, romanizations and its names in other regions;
+     * empty when the source gives none. The host leaves out blank names, repeats and [title] itself. A details refresh
+     * replaces the names the host has, so one that leaves this empty clears them.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep them, so by default it stays empty.
+     */
+    var alternativeTitles: List<String>
+        get() = emptyList()
+        set(_) {}
+
     /** Artist or illustrator name, when known. */
     var artist: String?
 
@@ -91,6 +102,7 @@ interface SEntry {
     fun copy() = create().also {
         it.url = url
         it.title = title
+        it.alternativeTitles = alternativeTitles.toList()
         it.artist = artist
         it.author = author
         it.description = description

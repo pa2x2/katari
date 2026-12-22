@@ -45,6 +45,7 @@ object EntryMapper {
             backgroundUrl = entry.background_url,
             contentRating = entry.content_rating,
             suggestedReadingMode = entry.suggested_reading_mode,
+            alternativeTitles = entry.alternative_titles,
         )
     }
 
@@ -81,6 +82,7 @@ object EntryMapper {
         backgroundUrl: String?,
         contentRating: Long?,
         suggestedReadingMode: Long?,
+        alternativeTitles: List<String>,
     ): Entry = Entry(
         id = id,
         source = source,
@@ -113,6 +115,7 @@ object EntryMapper {
         backgroundUrl = backgroundUrl,
         contentRating = contentRating?.toEntryContentRating(),
         suggestedReadingMode = suggestedReadingMode?.toEntryReadingMode(),
+        alternativeTitles = alternativeTitles,
     )
 
     fun mapChapter(chapter: Chapters): EntryChapter {

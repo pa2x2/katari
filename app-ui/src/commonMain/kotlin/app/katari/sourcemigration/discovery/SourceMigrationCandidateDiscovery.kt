@@ -5,10 +5,13 @@ import app.katari.entry.interactions.catalogue.EntryCatalogueSearchRequest
 import app.katari.entry.interactions.catalogue.EntryCatalogueSearchResult
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceResolution
 import app.katari.entry.interactions.catalogue.EntryCatalogueUnavailableReason
+import app.katari.sourcemigration.discovery.model.SourceMigrationDiscoveredCandidate
 import app.katari.sourcemigration.discovery.model.SourceMigrationDiscoveryRequest
 import app.katari.sourcemigration.discovery.model.SourceMigrationDiscoveryResult
+import app.katari.sourcemigration.discovery.model.SourceMigrationSearchDepth
 import app.katari.sourcemigration.discovery.model.SourceMigrationSourceFailure
 import app.katari.sourcemigration.session.model.SourceMigrationDiscoveryFailureReason
+import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -45,9 +48,8 @@ class SourceMigrationCandidateDiscovery internal constructor(
                 }
             }.awaitAll()
         }
-        val entries = sourceResults.flatMap(SourceResult::entries)
         return SourceMigrationDiscoveryResult(
-            candidates = ranker.rank(request.sourceTitle, entries),
+            candidates = ranker.rank(sourceResults.flatMap(SourceResult::candidates)),
             failures = sourceResults.mapNotNull(SourceResult::failure),
         )
     }
@@ -98,52 +100,56 @@ class SourceMigrationCandidateDiscovery internal constructor(
         sourceId: Long,
         sourcePriority: Int,
     ): SourceResult {
-        val entries = mutableListOf<Pair<Int, Entry>>()
-        return try {
-            for (query in queryFactory.queries(request.sourceTitle, request.depth)) {
-                when (
-                    val result = catalogue.search(
-                        EntryCatalogueSearchRequest(
-                            sourceId = sourceId,
-                            query = query,
-                            requiredType = request.entryType,
-                        ),
-                    )
-                ) {
-                    is EntryCatalogueSearchResult.Success -> {
-                        entries += result.entries.map { sourcePriority to it }
-                    }
-                    is EntryCatalogueSearchResult.Unavailable -> {
-                        return SourceResult(entries = entries, failure = result.toFailure(sourceId))
-                    }
-                    is EntryCatalogueSearchResult.Failed -> {
-                        return SourceResult(
-                            entries = entries,
-                            failure = SourceMigrationSourceFailure(
-                                sourceId = sourceId,
-                                reason = SourceMigrationDiscoveryFailureReason.SEARCH_FAILED,
-                                retryable = true,
-                                detail = result.cause.message,
-                            ),
-                        )
-                    }
+        var result = searchSource(
+            request.sourceTitle,
+            queryFactory.queries(request.sourceTitle, request.depth),
+            request.entryType,
+            sourceId,
+            sourcePriority,
+        )
+        for (name in request.alternativeTitles) {
+            if (result.candidates.isNotEmpty() || result.failure != null) break
+            // One query a name, whatever the depth: an entry can have dozens
+            val queries = queryFactory.queries(name, SourceMigrationSearchDepth.STANDARD)
+            result = searchSource(name, queries, request.entryType, sourceId, sourcePriority)
+        }
+        return result
+    }
+
+    /** Searches [sourceId] with [queries], which look for [title]. */
+    private suspend fun searchSource(
+        title: String,
+        queries: List<String>,
+        entryType: EntryType,
+        sourceId: Long,
+        sourcePriority: Int,
+    ): SourceResult {
+        val entries = mutableListOf<Entry>()
+        var failure: SourceMigrationSourceFailure? = null
+        try {
+            for (query in queries) {
+                val request = EntryCatalogueSearchRequest(sourceId = sourceId, query = query, requiredType = entryType)
+                when (val result = catalogue.search(request)) {
+                    is EntryCatalogueSearchResult.Success -> entries += result.entries
+                    is EntryCatalogueSearchResult.Unavailable -> failure = result.toFailure(sourceId)
+                    is EntryCatalogueSearchResult.Failed -> failure = searchFailure(sourceId, result.cause)
                 }
+                if (failure != null) break
             }
-            SourceResult(entries = entries)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            SourceResult(
-                entries = entries,
-                failure = SourceMigrationSourceFailure(
-                    sourceId = sourceId,
-                    reason = SourceMigrationDiscoveryFailureReason.SEARCH_FAILED,
-                    retryable = true,
-                    detail = error.message,
-                ),
-            )
+            failure = searchFailure(sourceId, error)
         }
+        return SourceResult(candidates = ranker.candidates(title, sourcePriority, entries), failure = failure)
     }
+
+    private fun searchFailure(sourceId: Long, cause: Throwable) = SourceMigrationSourceFailure(
+        sourceId = sourceId,
+        reason = SourceMigrationDiscoveryFailureReason.SEARCH_FAILED,
+        retryable = true,
+        detail = cause.message,
+    )
 
     private fun EntryCatalogueSearchResult.Unavailable.toFailure(sourceId: Long): SourceMigrationSourceFailure {
         val failureReason = when (reason) {
@@ -161,7 +167,7 @@ class SourceMigrationCandidateDiscovery internal constructor(
     }
 
     private data class SourceResult(
-        val entries: List<Pair<Int, Entry>> = emptyList(),
+        val candidates: List<SourceMigrationDiscoveredCandidate> = emptyList(),
         val failure: SourceMigrationSourceFailure? = null,
     )
 

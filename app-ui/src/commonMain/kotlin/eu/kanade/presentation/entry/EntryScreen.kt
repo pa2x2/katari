@@ -156,6 +156,7 @@ fun EntryScreen(
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
     onTitlesClicked: (() -> Unit)?,
+    onOtherNamesClicked: () -> Unit,
     onOpenMergedEntryClicked: () -> Unit,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
@@ -253,6 +254,7 @@ fun EntryScreen(
             onEditDisplayNameClicked = onEditDisplayNameClicked,
             onManageMergeClicked = onManageMergeClicked,
             onTitlesClicked = onTitlesClicked,
+            onOtherNamesClicked = onOtherNamesClicked,
             onOpenMergedEntryClicked = onOpenMergedEntryClicked,
             onMigrateClicked = onMigrateClicked,
             onMissingSourceClicked = onMissingSourceClicked,
@@ -319,6 +321,7 @@ fun EntryScreen(
             onEditDisplayNameClicked = onEditDisplayNameClicked,
             onManageMergeClicked = onManageMergeClicked,
             onTitlesClicked = onTitlesClicked,
+            onOtherNamesClicked = onOtherNamesClicked,
             onOpenMergedEntryClicked = onOpenMergedEntryClicked,
             onMigrateClicked = onMigrateClicked,
             onMissingSourceClicked = onMissingSourceClicked,
@@ -395,6 +398,7 @@ private fun EntryScreenSmallImpl(
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
     onTitlesClicked: (() -> Unit)?,
+    onOtherNamesClicked: () -> Unit,
     onOpenMergedEntryClicked: () -> Unit,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
@@ -589,6 +593,7 @@ private fun EntryScreenSmallImpl(
                                 onSearch,
                             ),
                             onTitlesClick = onTitlesClicked,
+                            onOtherNamesClick = onOtherNamesClicked,
                             doSearch = onSearch,
                         )
                     }
@@ -767,6 +772,7 @@ fun EntryScreenLargeImpl(
     onEditDisplayNameClicked: (() -> Unit)?,
     onManageMergeClicked: (() -> Unit)?,
     onTitlesClicked: (() -> Unit)?,
+    onOtherNamesClicked: () -> Unit,
     onOpenMergedEntryClicked: () -> Unit,
     onMigrateClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
@@ -946,6 +952,7 @@ fun EntryScreenLargeImpl(
                                 onSearch,
                             ),
                             onTitlesClick = onTitlesClicked,
+                            onOtherNamesClick = onOtherNamesClicked,
                             doSearch = onSearch,
                         )
                         state.mergedEntry?.let { mergedEntry ->

@@ -49,6 +49,7 @@ import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.DeleteChaptersDialog
 import eu.kanade.presentation.entry.components.EditDisplayNameDialog
 import eu.kanade.presentation.entry.components.EntryDownloadSettingsDialog
+import eu.kanade.presentation.entry.components.OtherNamesSheet
 import eu.kanade.presentation.entry.components.ScanlatorFilterDialog
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
 import eu.kanade.presentation.entry.toRequest
@@ -434,6 +435,7 @@ class EntryScreen(
             updatesAnchor = updatesAnchor,
             onEditDisplayNameClicked = viewModel::showEditDisplayNameDialog.takeIf { libraryChoicesHere },
             onManageMergeClicked = viewModel.merge::showManageSheet.takeIf { successState.isPartOfMerge },
+            onOtherNamesClicked = viewModel::showOtherNames,
             onTitlesClicked = viewModel.merge::showTitlesSheet.takeIf { successState.isMerged },
             onOpenMergedEntryClicked = onOpenMergedEntry,
             onMigrateClicked = onMigrate,
@@ -532,6 +534,17 @@ class EntryScreen(
                     onConfirm = viewModel::updateDisplayName,
                 )
             }
+            EntryViewModel.Dialog.OtherNames -> OtherNamesSheet(
+                entryTitle = successState.entry.displayTitle,
+                names = successState.entry.otherNames,
+                onSearch = { name ->
+                    onDismissRequest()
+                    scope.launch { performSearch(navigator, name, global = true, successState.entry.type) }
+                },
+                onCopy = { name -> textClipboard.copy(name, name) },
+                onSetAsDisplayName = viewModel::updateDisplayName.takeIf { libraryChoicesHere },
+                onDismissRequest = onDismissRequest,
+            )
             EntryViewModel.Dialog.SettingsSheet -> EntryChapterSettingsDialog(
                 onDismissRequest = onDismissRequest,
                 entry = successState.entry,

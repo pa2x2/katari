@@ -370,6 +370,7 @@ class EntryRepositoryImpl(
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+                alternativeTitles = entry.alternativeTitles,
             ).awaitAsOne()
         }
     }
@@ -459,6 +460,7 @@ class EntryRepositoryImpl(
             backgroundUrl = entry.backgroundUrl,
             contentRating = entry.contentRating?.toColumn(),
             suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+            alternativeTitles = entry.alternativeTitles,
         )
         entriesQueries.updateNetworkEntry(
             profileId = profileId,
@@ -481,6 +483,7 @@ class EntryRepositoryImpl(
             backgroundUrl = entry.backgroundUrl,
             contentRating = entry.contentRating?.toColumn(),
             suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+            alternativeTitles = entry.alternativeTitles,
         )
         return entriesQueries.getEntryByUrlAndSource(
             profileId = profileId,
@@ -540,6 +543,7 @@ class EntryRepositoryImpl(
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+                alternativeTitles = entry.alternativeTitles,
                 lastUpdate = entry.lastUpdate,
                 nextUpdate = entry.nextUpdate,
                 initialized = entry.initialized,
@@ -619,6 +623,7 @@ class EntryRepositoryImpl(
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+                alternativeTitles = entry.alternativeTitles,
                 entryId = entry.id,
                 profileId = profileId,
             ) > 0L

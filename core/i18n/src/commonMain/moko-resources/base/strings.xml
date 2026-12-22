@@ -245,6 +245,8 @@
     <string name="action_keep">Keep</string>
     <string name="action_merge">Merge</string>
     <string name="action_set_display_name">Set display name</string>
+    <string name="action_set_as_display_name">Set as display name</string>
+    <string name="other_names_title">Also known as</string>
     <string name="action_manage_merge">Manage merge</string>
     <string name="action_unmerge">Unmerge</string>
 

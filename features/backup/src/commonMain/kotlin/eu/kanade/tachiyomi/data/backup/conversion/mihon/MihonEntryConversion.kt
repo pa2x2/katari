@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupChapterGroup
 import eu.kanade.tachiyomi.data.backup.models.BackupEntry
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.SEntry
+import tachiyomi.domain.entry.adapter.otherThan
 import tachiyomi.domain.entry.model.chapterVolumeKey
 import tachiyomi.domain.entry.model.volumeChapterGroups
 
@@ -39,6 +40,7 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     nextUpdate = nextUpdate,
     contentRating = contentRating?.toLong(),
     suggestedReadingMode = readingMode?.toLong(),
+    alternativeTitles = altTitles.otherThan(title),
     type = EntryType.MANGA,
 )
 

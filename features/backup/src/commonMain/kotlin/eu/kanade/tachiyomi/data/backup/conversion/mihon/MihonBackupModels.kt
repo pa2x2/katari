@@ -107,6 +107,8 @@ internal class MihonManga(
     @ProtoNumber(112) val memo: ByteArray = JsonObjectEmptyBytes,
     /** Epoch millis. */
     @ProtoNumber(113) val nextUpdate: Long = 0,
+    /** Since tachiyomix 1.7. */
+    @ProtoNumber(114) val altTitles: List<String> = emptyList(),
     /** Since tachiyomix 1.7: 0 Everyone to 3 Adults, the order `entries.content_rating` stores; null when unknown. */
     @ProtoNumber(117) val contentRating: Int? = null,
     /** Since tachiyomix 1.7: 0 right to left, 1 left to right, 2 long strip, the codes Katari stores too. */

@@ -82,6 +82,11 @@ class MigrateSearchViewModel(
         return migrationSources.mapNotNull(sourcesById::get)
     }
 
+    /** The entry's other names, as long as its title is what's searched for rather than something typed instead. */
+    override fun fallbackQueries(query: String): List<String> {
+        return state.value.from?.takeIf { it.title == query }?.alternativeTitles.orEmpty()
+    }
+
     override fun filterSearchResults(entries: List<Entry>): List<Entry> {
         val type = entryType ?: return emptyList()
         return entries.filter { it.type == type }

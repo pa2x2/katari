@@ -81,6 +81,8 @@ class BackupEntry(
     @ProtoNumber(51) var contentRating: Long? = null,
     /** The source's suggested reading mode as `entries.suggested_reading_mode` stores it; null when unknown. */
     @ProtoNumber(52) var suggestedReadingMode: Long? = null,
+    /** The other names the source gives the title. */
+    @ProtoNumber(53) var alternativeTitles: List<String> = emptyList(),
     @ProtoNumber(100) var type: EntryType = EntryType.MANGA,
 ) {
     fun toEntry(): Entry {
@@ -114,6 +116,7 @@ class BackupEntry(
             backgroundUrl = backgroundUrl,
             contentRating = contentRating?.toEntryContentRating(),
             suggestedReadingMode = suggestedReadingMode?.toEntryReadingMode(),
+            alternativeTitles = alternativeTitles,
         )
     }
 }
@@ -331,6 +334,7 @@ fun Entry.toBackupEntry(): BackupEntry {
         backgroundUrl = backgroundUrl,
         contentRating = contentRating?.toColumn(),
         suggestedReadingMode = suggestedReadingMode?.toColumn(),
+        alternativeTitles = alternativeTitles,
     )
 }
 

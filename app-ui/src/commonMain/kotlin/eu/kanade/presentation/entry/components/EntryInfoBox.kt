@@ -61,6 +61,7 @@ fun EntryInfoBox(
     onCoverClick: () -> Unit,
     onSourceClick: () -> Unit,
     onTitlesClick: (() -> Unit)?,
+    onOtherNamesClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     backdropBleed: PaddingValues = PaddingValues(),
@@ -100,6 +101,7 @@ fun EntryInfoBox(
                     onCoverClick = onCoverClick,
                     onSourceClick = onSourceClick,
                     onTitlesClick = onTitlesClick,
+                    onOtherNamesClick = onOtherNamesClick,
                     doSearch = doSearch,
                 )
             } else {
@@ -114,6 +116,7 @@ fun EntryInfoBox(
                     onCoverClick = onCoverClick,
                     onSourceClick = onSourceClick,
                     onTitlesClick = onTitlesClick,
+                    onOtherNamesClick = onOtherNamesClick,
                     doSearch = doSearch,
                 )
             }
@@ -133,6 +136,7 @@ private fun EntryAndSourceTitlesLarge(
     onCoverClick: () -> Unit,
     onSourceClick: () -> Unit,
     onTitlesClick: (() -> Unit)?,
+    onOtherNamesClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
 ) {
     val spacing = KatariTheme.spacing
@@ -156,6 +160,7 @@ private fun EntryAndSourceTitlesLarge(
         Spacer(modifier = Modifier.height(spacing.l))
         EntryContentInfo(
             title = entry.displayTitle,
+            otherNames = entry.otherNames,
             author = entry.author,
             artist = entry.artist,
             status = entry.status,
@@ -165,6 +170,7 @@ private fun EntryAndSourceTitlesLarge(
             titleCount = titleCount,
             onSourceClick = onSourceClick,
             onTitlesClick = onTitlesClick,
+            onOtherNamesClick = onOtherNamesClick,
             doSearch = doSearch,
             textAlign = TextAlign.Center,
         )
@@ -183,6 +189,7 @@ private fun EntryAndSourceTitlesSmall(
     onCoverClick: () -> Unit,
     onSourceClick: () -> Unit,
     onTitlesClick: (() -> Unit)?,
+    onOtherNamesClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
 ) {
     val spacing = KatariTheme.spacing
@@ -215,6 +222,7 @@ private fun EntryAndSourceTitlesSmall(
         ) {
             EntryContentInfo(
                 title = entry.displayTitle,
+                otherNames = entry.otherNames,
                 author = entry.author,
                 artist = entry.artist,
                 status = entry.status,
@@ -224,6 +232,7 @@ private fun EntryAndSourceTitlesSmall(
                 titleCount = titleCount,
                 onSourceClick = onSourceClick,
                 onTitlesClick = onTitlesClick,
+                onOtherNamesClick = onOtherNamesClick,
                 doSearch = doSearch,
             )
         }
@@ -233,6 +242,7 @@ private fun EntryAndSourceTitlesSmall(
 @Composable
 private fun ColumnScope.EntryContentInfo(
     title: String,
+    otherNames: List<String>,
     author: String?,
     artist: String?,
     status: EntryStatus,
@@ -242,6 +252,7 @@ private fun ColumnScope.EntryContentInfo(
     titleCount: Int,
     onSourceClick: () -> Unit,
     onTitlesClick: (() -> Unit)?,
+    onOtherNamesClick: () -> Unit,
     doSearch: (query: String, global: Boolean) -> Unit,
     textAlign: TextAlign? = null,
 ) {
@@ -266,6 +277,11 @@ private fun ColumnScope.EntryContentInfo(
     )
 
     Spacer(modifier = Modifier.height(spacing.xxs))
+
+    if (otherNames.isNotEmpty()) {
+        OtherNamesLink(names = otherNames, onClick = onOtherNamesClick)
+        Spacer(modifier = Modifier.height(spacing.xxs))
+    }
 
     if (titleCount > 1 && onTitlesClick != null) {
         MergedTitlesLink(count = titleCount, onClick = onTitlesClick)

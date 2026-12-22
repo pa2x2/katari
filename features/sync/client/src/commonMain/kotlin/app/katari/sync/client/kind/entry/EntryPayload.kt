@@ -56,6 +56,11 @@ data class EntryPayload(
      * didn't know suggestions.
      */
     @ProtoNumber(19) val suggestedReadingMode: Int? = null,
+    /**
+     * The other names the source gives the entry. Outside [metadata] for the same reason as [contentRating]; empty when
+     * it gives none or when the writing device didn't know them.
+     */
+    @ProtoNumber(20) val alternativeTitles: List<String> = emptyList(),
 )
 
 /**

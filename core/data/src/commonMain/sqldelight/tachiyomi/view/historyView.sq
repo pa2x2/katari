@@ -37,7 +37,7 @@ JOIN (
 ) AS max_last_read
 ON chapters.entry_id = max_last_read.entry_id;
 
--- A merged entry's records all pass when any of its titles matches, by title or display name, so the search shows
+-- A merged entry's records all pass when any of its titles matches, by any name it goes by, so the search shows
 -- the same row as History without one.
 history:
 SELECT
@@ -87,6 +87,14 @@ AND (
         AND (
             lower(MATCHED.title) LIKE ('%' || lower(:query) || '%')
             OR lower(MATCHED.display_name) LIKE ('%' || lower(:query) || '%')
+            OR EXISTS (
+                -- The entry is joined again because a correlated table can't be json_each's argument
+                SELECT 1
+                FROM entries NAMED
+                JOIN json_each(NAMED.alternative_titles) NAME
+                WHERE NAMED._id = MATCHED._id
+                AND lower(NAME.value) LIKE ('%' || lower(:query) || '%')
+            )
         )
     )
 )

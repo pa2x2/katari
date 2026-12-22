@@ -32,7 +32,7 @@ object StringListColumnAdapter : ColumnAdapter<List<String>, String> {
     )
 }
 
-/** A list kept as a JSON array, for values such as scanlator names that may contain the separator of a joined list. */
+/** A list kept as a JSON array, for values such as scanlators' or titles' names that may contain the separator of a joined list. */
 object JsonStringListColumnAdapter : ColumnAdapter<List<String>, String> {
     private val serializer = ListSerializer(String.serializer())
 
@@ -75,6 +75,7 @@ fun createDatabase(driver: SqlDriver): Database = Database(
         genreAdapter = StringListColumnAdapter,
         update_strategyAdapter = UpdateStrategyColumnAdapter,
         memoAdapter = MemoColumnAdapter,
+        alternative_titlesAdapter = JsonStringListColumnAdapter,
     ),
     chaptersAdapter = Chapters.Adapter(
         memoAdapter = MemoColumnAdapter,

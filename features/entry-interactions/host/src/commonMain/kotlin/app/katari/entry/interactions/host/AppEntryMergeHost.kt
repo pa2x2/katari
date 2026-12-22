@@ -346,6 +346,7 @@ internal class AppEntryMergeHost(
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+                alternativeTitles = entry.alternativeTitles,
             )
             entriesQueries.updateNetworkEntry(
                 profileId = profileId,
@@ -368,6 +369,7 @@ internal class AppEntryMergeHost(
                 backgroundUrl = entry.backgroundUrl,
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
+                alternativeTitles = entry.alternativeTitles,
             )
             return entriesQueries.getEntryByUrlAndSource(
                 profileId = profileId,

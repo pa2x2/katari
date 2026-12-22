@@ -92,6 +92,6 @@ class MergeTargetSearchControllerTest {
 
     private data class TestTarget(
         override val mergeSearchTitle: String,
-        override val mergeSearchableTitle: String = mergeSearchTitle,
+        override val mergeSearchableTitles: List<String> = listOf(mergeSearchTitle),
     ) : MergeSearchTarget
 }

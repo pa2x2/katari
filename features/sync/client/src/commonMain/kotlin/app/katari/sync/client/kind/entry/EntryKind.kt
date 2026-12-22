@@ -144,6 +144,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 },
                 contentRating = row.content_rating?.toInt() ?: previous?.contentRating,
                 suggestedReadingMode = row.suggested_reading_mode?.toInt() ?: previous?.suggestedReadingMode,
+                alternativeTitles = row.alternative_titles.ifEmpty { previous?.alternativeTitles.orEmpty() },
             )
         }
     }
@@ -172,8 +173,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         chapterFlags = latest(local.chapterFlags, incoming.chapterFlags),
         metadata = fieldOfNewer(serializer, local, incoming) { it.metadata },
         customCover = latest(local.customCover, incoming.customCover),
-        // A record from a device that doesn't know the name, the details, the rating or the suggested reading mode, or
-        // holds only stand-ins for the details, never takes them away
+        // A record from a device that doesn't know the name, the details, the rating, the suggested reading mode or the
+        // other names, or holds only stand-ins for the details, never takes them away
         sourceName = fieldOfNewer(serializer, local, incoming) { it.sourceName }
             ?: local.sourceName
             ?: incoming.sourceName,
@@ -189,6 +190,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         suggestedReadingMode = fieldOfNewer(serializer, local, incoming) { it.suggestedReadingMode }
             ?: local.suggestedReadingMode
             ?: incoming.suggestedReadingMode,
+        alternativeTitles = fieldOfNewer(serializer, local, incoming) { it.alternativeTitles }
+            .ifEmpty { local.alternativeTitles.ifEmpty { incoming.alternativeTitles } },
     )
 
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
@@ -242,6 +245,7 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 backgroundUrl = metadata.backgroundUrl,
                 contentRating = payload.contentRating?.toLong(),
                 suggestedReadingMode = payload.suggestedReadingMode?.toLong(),
+                alternativeTitles = payload.alternativeTitles,
                 favorite = favorite,
                 dateAdded = payload.dateAdded.value,
                 displayName = payload.displayName.value,

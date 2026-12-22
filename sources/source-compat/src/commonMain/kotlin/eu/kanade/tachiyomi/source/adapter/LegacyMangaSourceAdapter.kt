@@ -429,6 +429,7 @@ private fun SManga.toSEntry(fallback: SEntry?): SEntry = SEntry.create().also {
     val resolvedUrl = readInitialized { url } ?: fallbackUrl.orEmpty()
     it.url = resolvedUrl
     it.title = readInitialized { title } ?: fallbackTitle ?: resolvedUrl
+    it.alternativeTitles = altTitles
     it.artist = artist
     it.author = author
     it.description = description
@@ -453,6 +454,7 @@ private inline fun <T> readInitialized(block: () -> T): T? {
 private fun SEntry.toSManga(): SManga = SManga.create().also {
     it.url = url
     it.title = title
+    it.altTitles = alternativeTitles
     it.artist = artist
     it.author = author
     it.description = description
