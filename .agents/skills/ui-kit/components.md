@@ -19,6 +19,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | What a full-screen viewer shows in place of its picture while it has none, such as the player's loading or problem screen | `ViewerStandIn` | Follows the theme as `ViewerPanel` does; the media content colours inside are its own, so controls shared with the picture's overlays read on it |
 | Controls along a full-screen viewer's side, such as a reader's side slider, lined up with its panels | `Modifier.viewerSidesPadding` | The larger side inset on both sides, as `ViewerPanel` keeps |
 | The screen's main action, floating | `FloatingActionButton`, `SmallFloatingActionButton` | The small one is a secondary jump stacked above the main one; `loading` shows the wait indicator in place of the icon while what the action opens is still being checked |
+| A control with states of its own beside the floating action, such as download beside Resume | `FloatingControl` | Holds the control, such as a `DownloadIndicator`; a plain icon action is a `SmallFloatingActionButton` |
 | A prompt and its actions raised from the bottom edge, such as unsaved changes | `BottomActionBar` | Its contents line up with the screen's frame. A screen's main actions go in `Scaffold(actions)` instead |
 | Actions on a selection | `SelectionActionBar`, `SelectionAction` | Raised from the bottom in narrow windows, floating from Medium |
 | A screen with no app bar names itself to the window | `ReportScreenTitle` | App bars report their own title |
@@ -247,6 +248,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | How much covers grow in the current window | `entryCoverScale` | Multiply phone-size metrics by it |
 | What artwork from data shows while it loads | `rememberArtworkPlaceholder` | |
 | Artwork laid faintly behind a header | `ArtworkBackdrop` | |
+| Landscape artwork leading a page at its full width, such as a film's still above its title | `LeadArtwork` | `LeadArtworkPlace.UnderAppBar` runs it edge to edge under a transparent app bar, `Card` keeps it in the content; `progress` shows how far the person got |
 | An engine's or provider's artwork on a tile | `ArtworkTile` | |
 | A logo from data, such as a source's icon | `LogoFrame` | |
 | The first letter of a name standing in for a missing icon | `LetterTile` | |

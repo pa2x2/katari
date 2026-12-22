@@ -57,6 +57,7 @@ import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
 import eu.kanade.tachiyomi.ui.entry.olderchapters.OlderChaptersStatus
 import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewModel
+import eu.kanade.tachiyomi.ui.entry.refresh.EntryRefreshFailure
 import eu.kanade.tachiyomi.ui.entry.refresh.EntrySourceRefresh
 import eu.kanade.tachiyomi.util.lang.toStoredDisplayName
 import kotlinx.collections.immutable.ImmutableList
@@ -719,6 +720,13 @@ class EntryViewModel(
     suspend fun continueEntry(context: PlatformContext, entry: Entry): EntryContinueResult =
         entryContinueFeature.continueEntry(context, entry)
 
+    /** A single title's chapter, waiting for its source to give it while the page is still asking. */
+    suspend fun awaitOnlyChapter(): EntryChapter? {
+        successState?.onlyChapter?.let { return it.chapter }
+        sourceRefresh.await()
+        return members.displayedChapters().firstOrNull()
+    }
+
     fun isContinueApplicable(entry: Entry): Boolean = entryContinueFeature.isApplicable(entry.type)
 
     fun migrationAvailable(): Boolean {
@@ -857,6 +865,8 @@ class EntryViewModel(
             val scanlatorFilterState: EntryScanlatorFilterStateResult,
             val duplicateCandidates: List<DuplicateEntryCandidate> = emptyList(),
             val isRefreshingData: Boolean = false,
+            /** Why each member's last refresh from this screen failed, until one succeeds. */
+            val refreshFailures: Map<Long, EntryRefreshFailure> = emptyMap(),
             val dialog: Dialog? = null,
             val hasPromptedToAddBefore: Boolean = false,
             val hideMissingChapters: Boolean = false,
@@ -955,8 +965,19 @@ class EntryViewModel(
                 get() = chapterPresentation.hasPreviews
 
             /** The chapter the continue action opens, if there is one. */
+            val continueTarget: EntryChapterList.Item?
+                get() = continueTargetChapterId?.let { id -> chapters.firstOrNull { it.chapter.id == id } }
+
             val continueTargetChapter: EntryChapter?
-                get() = continueTargetChapterId?.let { id -> chapters.firstOrNull { it.chapter.id == id }?.chapter }
+                get() = continueTarget?.chapter
+
+            /** A title that is always one chapter; merged with others, it is a series as any other. */
+            val isSingleTitle: Boolean
+                get() = entry.singleChapter && !isPartOfMerge
+
+            /** A single title's only chapter, once its source has given it. */
+            val onlyChapter: EntryChapterList.Item?
+                get() = chapters.firstOrNull().takeIf { isSingleTitle }
 
             /** Whether the user can pick how this merge's titles relate: a merge its source supplies holds parts. */
             val canChooseMergeKind: Boolean

@@ -63,6 +63,9 @@ import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
 import eu.kanade.tachiyomi.ui.entry.cover.EntryCoverViewer
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryDialogs
+import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
+import eu.kanade.tachiyomi.ui.entry.mainaction.mainAction
+import eu.kanade.tachiyomi.ui.entry.mainaction.mainActionMemberId
 import eu.kanade.tachiyomi.ui.entry.merge.EntryMergeSheets
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.missingsource.EntryMissingSourceSheet
@@ -71,6 +74,7 @@ import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesDialog
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesViewModel
+import eu.kanade.tachiyomi.ui.entry.related.relatedEntriesUi
 import eu.kanade.tachiyomi.ui.entry.search.performGenreSearch
 import eu.kanade.tachiyomi.ui.entry.search.performSearch
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
@@ -342,6 +346,16 @@ class EntryScreen(
         }
         val libraryChoicesHere = successState.entry.favorite && successState.mergedEntry == null
 
+        val openOnlyChapter = { startsOver: Boolean ->
+            scope.launch {
+                val chapter = viewModel.awaitOnlyChapter() ?: return@launch
+                if (startsOver) viewModel.marks.startOver(chapter)
+                val result = openChapter(context, entryOpenFeature, successState.entry, chapter)
+                openMessages.report(successState.entry.type, result)
+            }
+            Unit
+        }
+
         EntryScreen(
             state = successState,
             snackbarHostState = viewModel.snackbarHostState,
@@ -401,13 +415,25 @@ class EntryScreen(
             },
             onFilterButtonClicked = viewModel::showSettingsDialog,
             onRefresh = viewModel.sourceRefresh::fetchAll,
-            onContinueReading = {
-                scope.launch {
-                    val result = viewModel.continueEntry(context, successState.entry)
-                    openMessages.report(successState.entry.type, result)
+            mainAction = successState.mainAction(installsExtensions = missingSource.isOffered)
+                .takeIf { viewModel.isContinueApplicable(successState.entry) },
+            onMainAction = { action ->
+                when (action) {
+                    EntryMainAction.Start, EntryMainAction.Resume, EntryMainAction.Again -> if (
+                        successState.isSingleTitle
+                    ) {
+                        openOnlyChapter(false)
+                    } else {
+                        scope.launch {
+                            val result = viewModel.continueEntry(context, successState.entry)
+                            openMessages.report(successState.entry.type, result)
+                        }
+                    }
+                    EntryMainAction.SignIn -> viewModel.sourceRefresh.signIn(successState.mainActionMemberId)
+                    EntryMainAction.Retry -> viewModel.sourceRefresh.fetchAll()
+                    EntryMainAction.InstallExtension -> missingSource.showSheet()
                 }
-                Unit
-            }.takeIf { viewModel.isContinueApplicable(successState.entry) },
+            },
             onSearch = { query, global ->
                 scope.launch { performSearch(navigator, query, global, successState.entry.type) }
             },
@@ -487,6 +513,21 @@ class EntryScreen(
                 }
                 ).takeIf { viewModel.preview.isOpenApplicable(successState.entry.type) },
             onOlderChaptersRetry = viewModel::retryOlderChapters,
+            onStartOver = { openOnlyChapter(true) },
+            relatedEntries = if (
+                successState.isSingleTitle &&
+                relatedEntriesAvailability is EntryRelatedEntriesAvailability.Available
+            ) {
+                relatedEntriesUi(
+                    viewModel = relatedEntriesViewModel,
+                    source = successState.source,
+                    sourceId = successState.entry.source,
+                    isReady = !successState.isRefreshingData,
+                    onEntryClick = { opener.open(it, fromSource = true) },
+                )
+            } else {
+                null
+            },
         )
 
         viewModel.chapterWork.Overlays()

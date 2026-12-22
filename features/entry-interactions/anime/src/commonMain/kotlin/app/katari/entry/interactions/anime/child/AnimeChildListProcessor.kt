@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.anime.child
 
-import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.interactions.anime.state.durationMs
 import app.katari.entry.interactions.anime.state.hasPartialAnimeProgress
 import app.katari.entry.interactions.anime.state.positionMs
@@ -61,14 +60,10 @@ internal class AnimeChildListProcessor(
                 val playbackState = playbackStateByChapterId[episode.id] ?: return@mapNotNull null
                 if (!playbackState.hasPartialAnimeProgress) return@mapNotNull null
 
-                val position = formatPlaybackTimestamp(playbackState.positionMs)
-                val label = if (playbackState.durationMs > 0L) {
-                    EntryChildProgressLabel.Text("$position / ${formatPlaybackTimestamp(playbackState.durationMs)}")
-                } else {
-                    EntryChildProgressLabel.Text(position)
-                }
-
-                episode.id to label
+                episode.id to EntryChildProgressLabel.Playback(
+                    positionMs = playbackState.positionMs,
+                    durationMs = playbackState.durationMs.takeIf { it > 0L },
+                )
             }.toMap()
         }
     }

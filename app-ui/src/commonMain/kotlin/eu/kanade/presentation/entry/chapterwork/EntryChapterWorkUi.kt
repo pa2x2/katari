@@ -11,7 +11,14 @@ import eu.kanade.tachiyomi.ui.entry.chapterwork.statusText
 
 /** How the entry screen shows and changes its chapters' background work, one [ChapterWorkKindUi] per kind it offers. */
 @Immutable
-class EntryChapterWorkUi(val kinds: List<ChapterWorkKindUi>)
+class EntryChapterWorkUi(val kinds: List<ChapterWorkKindUi>) {
+    /** The work on [chapter] alone, for its row or its title's page. */
+    fun rowWork(chapter: EntryChapterList.Item): List<ChapterRowWork> = kinds.map { kind ->
+        ChapterRowWork(kind.presentation, kind.statuses[chapter.id]) { action ->
+            kind.onAction(listOf(chapter), action)
+        }
+    }
+}
 
 /** One kind of work on the entry screen's chapters: their statuses and what their menus ask of it. */
 @Immutable

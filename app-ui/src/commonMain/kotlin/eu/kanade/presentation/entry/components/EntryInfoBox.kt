@@ -217,25 +217,9 @@ private fun ColumnScope.EntryContentInfo(
     doSearch: (query: String, global: Boolean) -> Unit,
     textAlign: TextAlign? = null,
 ) {
-    val textClipboard = LocalAppUiGraph.current.textClipboard
     val statusPresentation = status.presentation()
     val spacing = KatariTheme.spacing
-    Text(
-        text = title.ifBlank { stringResource(MR.strings.unknown_title) },
-        role = TextRole.DetailTitle,
-        modifier = Modifier.clickableNoIndication(
-            onLongClick = {
-                if (title.isNotBlank()) {
-                    textClipboard.copy(
-                        title,
-                        title,
-                    )
-                }
-            },
-            onClick = { if (title.isNotBlank()) doSearch(title, true) },
-        ),
-        textAlign = textAlign,
-    )
+    EntryTitle(title, doSearch, textAlign = textAlign)
 
     Spacer(modifier = Modifier.height(spacing.xxs))
 
@@ -244,30 +228,13 @@ private fun ColumnScope.EntryContentInfo(
         Spacer(modifier = Modifier.height(spacing.xxs))
     }
 
-    EntryPersonLine(
-        icon = MaterialSymbols.Rounded.Person,
-        name = author?.takeIf { it.isNotBlank() } ?: stringResource(MR.strings.unknown_author),
-        onClick = { if (!author.isNullOrBlank()) doSearch(author, true) },
-        onLongClick = {
-            if (!author.isNullOrBlank()) {
-                textClipboard.copy(
-                    author,
-                    author,
-                )
-            }
-        },
+    EntryPeople(
+        author = author?.takeIf(String::isNotBlank),
+        artist = artist,
+        doSearch = doSearch,
+        unknownAuthor = stringResource(MR.strings.unknown_author),
         textAlign = textAlign,
     )
-
-    if (!artist.isNullOrBlank() && author != artist) {
-        EntryPersonLine(
-            icon = MaterialSymbols.Rounded.Brush,
-            name = artist,
-            onClick = { doSearch(artist, true) },
-            onLongClick = { textClipboard.copy(artist, artist) },
-            textAlign = textAlign,
-        )
-    }
 
     Spacer(modifier = Modifier.height(spacing.xxs))
 
@@ -287,55 +254,9 @@ private fun ColumnScope.EntryContentInfo(
             overflow = TextOverflow.Ellipsis,
             maxLines = 1,
         )
-        Text(text = DOT_SEPARATOR, role = TextRole.Body, tone = ContentTone.Secondary)
-        if (isStubSource) {
-            Icon(
-                imageVector = MaterialSymbols.RoundedFilled.Warning,
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(end = spacing.xs)
-                    .size(KatariTheme.sizes.iconSmall),
-                tone = ContentTone.Error,
-            )
-        }
-        Text(
-            text = sourceName,
-            modifier = Modifier.clickableNoIndication(onClick = onSourceClick),
-            role = TextRole.Body,
-            tone = ContentTone.Secondary,
-            overflow = TextOverflow.Ellipsis,
-            maxLines = 1,
-        )
-    }
-}
-
-@Composable
-private fun EntryPersonLine(
-    icon: ImageVector,
-    name: String,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    textAlign: TextAlign?,
-) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            modifier = Modifier.size(KatariTheme.sizes.iconSmall),
-            tone = ContentTone.Secondary,
-        )
-        Text(
-            text = name,
-            role = TextRole.Body,
-            tone = ContentTone.Secondary,
-            modifier = Modifier.clickableNoIndication(onLongClick = onLongClick, onClick = onClick),
-            textAlign = textAlign,
-        )
+        Text(text = ENTRY_FACTS_SEPARATOR, role = TextRole.Body, tone = ContentTone.Secondary)
+        EntrySourceName(sourceName, isMissing = isStubSource, onClick = onSourceClick)
     }
 }
 
 private const val TABLET_COVER_WIDTH_FRACTION = 0.65f
-private const val DOT_SEPARATOR = " • "

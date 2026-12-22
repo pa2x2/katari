@@ -53,6 +53,7 @@ internal class BookChildListProcessor(
                     EntryChildProgressLabel.Resource(
                         resource = MR.strings.book_chapter_progress,
                         args = listOf((progression * 100).roundToInt().coerceIn(0, 100)),
+                        fraction = progression.toFloat().coerceIn(0f, 1f),
                     )
                 } ?: EntryChildProgressLabel.Resource(MR.strings.label_started)
                 chapter.id to label

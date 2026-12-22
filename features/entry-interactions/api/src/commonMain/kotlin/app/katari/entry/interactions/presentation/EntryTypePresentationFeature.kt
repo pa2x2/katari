@@ -27,6 +27,8 @@ data class EntryTypePresentation(
     val fillerChildLabel: StringResource,
     /** Opens one child from its details, such as Play for an episode. */
     val openChildLabel: StringResource,
+    /** Opens one finished child from its beginning, such as Watch again for a film. */
+    val openChildAgainLabel: StringResource,
     val childListTitle: StringResource,
     val childCountPlural: PluralsResource,
     val completedChildCountPlural: PluralsResource,
@@ -150,6 +152,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
     filterUnconsumedLabel = MR.strings.action_filter_unseen,
     fillerChildLabel = MR.strings.chapter_kind_filler,
     openChildLabel = MR.strings.action_open,
+    openChildAgainLabel = MR.strings.action_open_again,
     childListTitle = MR.strings.items,
     childCountPlural = MR.plurals.entry_num_items,
     completedChildCountPlural = MR.plurals.activity_completed_items,

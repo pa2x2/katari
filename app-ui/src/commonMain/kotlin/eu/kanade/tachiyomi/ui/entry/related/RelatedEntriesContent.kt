@@ -2,7 +2,10 @@ package eu.kanade.tachiyomi.ui.entry.related
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.items
@@ -13,20 +16,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import app.katari.entry.interactions.child.EntryRelatedEntryGroup
+import app.katari.presentation.kit.content.BadgeGroup
+import app.katari.presentation.kit.content.CoverFrame
+import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
 import app.katari.presentation.kit.layout.coverShelfWidth
+import app.katari.presentation.kit.list.CoverRow
+import app.katari.presentation.kit.list.CoverRowSlot
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.browse.components.CatalogBadges
 import eu.kanade.presentation.entry.components.toGridCoverType
+import eu.kanade.presentation.entry.entryByline
 import eu.kanade.presentation.library.components.CommonEntryItemDefaults
 import eu.kanade.presentation.library.components.EntryComfortableGridItem
 import eu.kanade.presentation.library.components.EntryCompactGridItem
@@ -120,28 +133,74 @@ internal fun RelatedEntryShelves(
     RowList(contentPadding = PaddingValues(vertical = KatariTheme.spacing.s)) {
         itemsIndexed(groups) { index, group ->
             if (index > 0) RowGroupGap()
-            RowGroupHeader(text = group.title ?: stringResource(MR.strings.related_entries))
-            RowGroupItem(position = RowGroupPosition.Alone) {
-                LazyRow(
-                    contentPadding = PaddingValues(KatariTheme.spacing.s),
-                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-                ) {
-                    items(
-                        items = group.entries,
-                        key = { "${it.type}:${it.id}" },
-                    ) { initialEntry ->
-                        val entry by entryState(initialEntry)
-                        Box(modifier = Modifier.width(coverWidth)) {
-                            RelatedEntryItem(
-                                entry,
-                                sourceItemOrientation,
-                                showsTypeBadge,
-                                onClick = { onEntryClick(entry) },
-                            )
-                        }
+            RelatedEntryShelf(group, coverWidth, sourceItemOrientation, showsTypeBadge, entryState, onEntryClick)
+        }
+    }
+}
+
+/** One group of related entries as a shelf of covers [coverWidth] wide under its title. */
+@Composable
+internal fun RelatedEntryShelf(
+    group: EntryRelatedEntryGroup,
+    coverWidth: Dp,
+    sourceItemOrientation: EntryItemOrientation,
+    showsTypeBadge: Boolean,
+    entryState: @Composable (Entry) -> State<Entry>,
+    onEntryClick: (Entry) -> Unit,
+) {
+    Column {
+        RowGroupHeader(text = group.title ?: stringResource(MR.strings.related_entries))
+        RowGroupItem(position = RowGroupPosition.Alone) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(KatariTheme.spacing.s),
+                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+            ) {
+                items(
+                    items = group.entries,
+                    key = { "${it.type}:${it.id}" },
+                ) { initialEntry ->
+                    val entry by entryState(initialEntry)
+                    Box(modifier = Modifier.width(coverWidth)) {
+                        RelatedEntryItem(
+                            entry,
+                            sourceItemOrientation,
+                            showsTypeBadge,
+                            onClick = { onEntryClick(entry) },
+                        )
                     }
                 }
             }
+        }
+    }
+}
+
+/** A related entry as a row, with who made it and how long it is under its title. */
+@Composable
+internal fun RelatedEntryRow(
+    initialEntry: Entry,
+    sourceItemOrientation: EntryItemOrientation,
+    showsTypeBadge: Boolean,
+    entryState: @Composable (Entry) -> State<Entry>,
+    onEntryClick: (Entry) -> Unit,
+) {
+    val entry by entryState(initialEntry)
+    val wide = sourceItemOrientation == EntryItemOrientation.HORIZONTAL
+    CoverRow(
+        cover = {
+            sourceItemOrientation.toGridCoverType()(
+                data = entry.coverData(),
+                modifier = Modifier.fillMaxSize().alpha(entry.coverAlpha()),
+                frame = CoverFrame.Thumbnail,
+            )
+        },
+        coverSlot = if (wide) CoverRowSlot.Wide else CoverRowSlot.Book,
+        onClick = { onEntryClick(entry) },
+        trailing = { BadgeGroup { entry.Badges(showsTypeBadge) } },
+    ) {
+        Text(text = entry.displayTitle, role = TextRole.ItemTitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        entryByline(entry)?.let {
+            Text(text = it, role = TextRole.Supporting, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

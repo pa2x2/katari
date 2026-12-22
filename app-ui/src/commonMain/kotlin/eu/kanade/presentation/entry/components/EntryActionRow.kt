@@ -15,6 +15,7 @@ import app.katari.presentation.kit.button.ActionButton
 import app.katari.presentation.kit.button.ActionButtonRow
 import app.katari.presentation.kit.sheet.PopoverAnchor
 import app.katari.presentation.kit.sheet.popoverAnchor
+import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.entry.activity.EntryActivityButton
@@ -27,13 +28,13 @@ import tachiyomi.presentation.core.i18n.stringResource
  * The row of actions under an entry's header; an action is coloured while what it controls is in effect. On a title
  * opened on its own, the library holds the merged entry [mergedEntryTitle] instead, so the library button names it and
  * [onAddToLibraryClicked] opens it. Once the title has [activity], the time spent on it is one more action, which opens
- * the activity sheet.
+ * the activity sheet. [updatesLabel] is null for a title that never gets anything new.
  */
 @Composable
 fun EntryActionRow(
     favorite: Boolean,
     mergedEntryTitle: String?,
-    updatesLabel: EntryUpdatesLabel,
+    updatesLabel: EntryUpdatesLabel?,
     onAddToLibraryClicked: () -> Unit,
     onMergeWithClicked: (() -> Unit)?,
     onWebViewClicked: (() -> Unit)?,
@@ -41,7 +42,7 @@ fun EntryActionRow(
     onRelatedEntriesClicked: (() -> Unit)?,
     onDuplicatesClicked: (() -> Unit)?,
     onUpdatesClicked: (() -> Unit)?,
-    updatesAnchor: PopoverAnchor,
+    updatesAnchor: PopoverAnchor = rememberPopoverAnchor(),
     onEditCategory: (() -> Unit)?,
     activity: EntryActivitySummary?,
     onActivityClicked: () -> Unit,
@@ -76,17 +77,19 @@ fun EntryActionRow(
                 onClick = onMergeWithClicked,
             )
         }
-        ActionButton(
-            label = updatesLabel.text,
-            icon = MaterialSymbols.Rounded.Update,
-            tone = when (updatesLabel.emphasis) {
-                EntryUpdatesLabel.Emphasis.Quiet -> QuietTone
-                EntryUpdatesLabel.Emphasis.Highlighted -> ContentTone.Primary
-                EntryUpdatesLabel.Emphasis.Error -> ContentTone.Error
-            },
-            onClick = { onUpdatesClicked?.invoke() },
-            modifier = Modifier.popoverAnchor(updatesAnchor),
-        )
+        if (updatesLabel != null) {
+            ActionButton(
+                label = updatesLabel.text,
+                icon = MaterialSymbols.Rounded.Update,
+                tone = when (updatesLabel.emphasis) {
+                    EntryUpdatesLabel.Emphasis.Quiet -> QuietTone
+                    EntryUpdatesLabel.Emphasis.Highlighted -> ContentTone.Primary
+                    EntryUpdatesLabel.Emphasis.Error -> ContentTone.Error
+                },
+                onClick = { onUpdatesClicked?.invoke() },
+                modifier = Modifier.popoverAnchor(updatesAnchor),
+            )
+        }
         if (onWebViewClicked != null) {
             ActionButton(
                 label = stringResource(MR.strings.action_web_view),

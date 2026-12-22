@@ -1,6 +1,8 @@
 package app.katari.presentation.kit.button
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
@@ -10,6 +12,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.surface.Surface
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import androidx.compose.material3.SmallFloatingActionButton as MaterialSmallFloatingActionButton
 
@@ -61,5 +65,25 @@ fun SmallFloatingActionButton(
         modifier = modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
     ) {
         Icon(icon, contentDescription = contentDescription)
+    }
+}
+
+/**
+ * A floating holder beside the screen's main action for a control that draws its own states, such as a download button
+ * whose ring fills while it runs. It animates in and out like [FloatingActionButton].
+ */
+@Composable
+fun FloatingControl(
+    modifier: Modifier = Modifier,
+    visible: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
+        container = SurfaceContainer.Highest,
+        shape = FloatingActionButtonDefaults.smallShape,
+        shadow = true,
+    ) {
+        Box(Modifier.size(KatariTheme.sizes.touchTarget), contentAlignment = Alignment.Center) { content() }
     }
 }
