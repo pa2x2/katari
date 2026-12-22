@@ -12,15 +12,19 @@ import app.katari.sync.ui.handoff.LeftOfflineViewModel
 import app.katari.sync.ui.question.EntryQuestion
 import app.katari.sync.ui.question.EntryQuestionViewModel
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** What sync shows on an entry's screen: the note beside Resume, and the question waiting about the entry. */
 class EntrySync(
-    val handOffNote: HandOffNote?,
+    private val handOffNote: HandOffNote?,
     val question: EntryQuestion?,
     val onChooseQuestion: () -> Unit,
 ) {
+    /** The note beside the main button while its [action] opens the entry, where the other devices' progress matters. */
+    fun handOffNoteFor(action: EntryMainAction?): HandOffNote? = handOffNote.takeIf { action?.opensContent == true }
+
     companion object {
         val NONE = EntrySync(handOffNote = null, question = null, onChooseQuestion = {})
     }

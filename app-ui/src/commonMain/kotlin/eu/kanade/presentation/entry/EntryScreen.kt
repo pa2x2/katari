@@ -356,7 +356,7 @@ fun EntryScreen(
                     chapterHighlightGeneration++
                 },
                 onAction = onMainAction,
-                handOffNote = sync.handOffNote,
+                handOffNote = sync.handOffNoteFor(mainAction),
                 mergeNote = continueMergeNote(
                     kind = state.mergeKind,
                     target = state.continueTargetChapter,

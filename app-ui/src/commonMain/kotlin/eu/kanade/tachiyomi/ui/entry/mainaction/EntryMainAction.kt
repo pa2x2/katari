@@ -17,6 +17,11 @@ enum class EntryMainAction {
 
     /** Opens a locked single title's page at its source, to unlock it there. */
     OpenInWebView,
+    ;
+
+    /** Whether it opens the entry's content, rather than fix what keeps it from opening. */
+    val opensContent: Boolean
+        get() = this == Start || this == Resume || this == Again
 }
 
 /**

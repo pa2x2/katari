@@ -127,7 +127,7 @@ internal fun SingleTitleScreen(
                 progress = progress,
                 action = mainAction,
                 onAction = onMainAction,
-                handOffNote = sync.handOffNote,
+                handOffNote = sync.handOffNoteFor(mainAction),
                 loading = state.chapters.isEmpty() && state.isRefreshingData,
                 expanded = scrollState.isAtRestOrScrollingBack(),
                 onDownload = onDownload.takeIf { lock == null },
