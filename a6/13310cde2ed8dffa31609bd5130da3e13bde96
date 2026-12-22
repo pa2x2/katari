@@ -1,0 +1,95 @@
+.agents/skills/ui-kit/components.md
+  s_e8b56610b2605c::t_dad74c9c9b12b7 237
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryTypePresentation.kt
+  s_e8b56610b2605c::t_5ca5f390ffaedd 15,49,51-54,56-59,62,64,66-70,73,75
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/activity/EntryActivitySheet.kt
+  s_e8b56610b2605c::t_9b1524167aa4a1 53,72,88,115,121,175,182,184-188,206
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryDownloadSettingsDialog.kt
+  s_e8b56610b2605c::t_7ce4df7a91d227 47-49
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/history/HistoryViewModelStateProvider.kt
+  s_e8b56610b2605c::t_62719a98c18b20 110,126
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/history/components/HistoryItem.kt
+  s_e8b56610b2605c::t_ccd36da92611ec 101
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/history/components/HistoryItemProvider.kt
+  s_e8b56610b2605c::t_af6ae62df7e2b9 31,45
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/LibraryBadges.kt
+  s_e8b56610b2605c::t_1fc059a2ad01bf 12,16,19,85-88,92-100
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/NewChaptersRow.kt
+  s_e8b56610b2605c::t_64bef2655af0b3 23,50
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesUiItem.kt
+  s_e8b56610b2605c::t_044ba34f451a35 171,173-185
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/immersive/EntryImmersiveContent.kt
+  s_e8b56610b2605c::t_b75c70cd7f6180 63,315
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/DownloadQueueRow.kt
+  s_e8b56610b2605c::t_eaeb9c5a1a1f7c 66-67,100,122,129,131-132
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/download/notification/PostedChapterWorkNotifications.kt
+  s_e8b56610b2605c::t_638a5a1efe1f7f 97
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_e8b56610b2605c::t_a43f4bd2f551c2 299
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/queues/chapterwork/ChapterWorkQueueTab.kt
+  s_e8b56610b2605c::t_3b9e7cc07cb48d 47,155
+core/data/src/commonMain/kotlin/tachiyomi/data/history/HistoryMapper.kt
+  s_e8b56610b2605c::t_8b328d349f167e 37,49
+core/data/src/commonMain/kotlin/tachiyomi/data/updates/UpdatesMapper.kt
+  s_e8b56610b2605c::t_9b815a7240f9cb 35,47,87,94
+core/data/src/commonMain/sqldelight/tachiyomi/data/activity.sq
+  s_e8b56610b2605c::t_e67d11b5d6a1c2 454-455,463
+core/data/src/commonMain/sqldelight/tachiyomi/migrations/123.sqm
+  s_e8b56610b2605c::t_4424e4980119a0 22-131
+core/data/src/commonMain/sqldelight/tachiyomi/view/historyView.sq
+  s_e8b56610b2605c::t_45441666dbeddd 21-28,62-63,114-115
+core/data/src/commonMain/sqldelight/tachiyomi/view/updatesView.sq
+  s_e8b56610b2605c::t_bbd8e717eb5ab4 47-54
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/model/EntryChapterName.kt
+  s_e8b56610b2605c::t_26d4dadba4bd4e 1-7
+core/domain/src/commonMain/kotlin/tachiyomi/domain/history/model/HistoryWithRelations.kt
+  s_e8b56610b2605c::t_a9360996afe5e1 19-20
+core/domain/src/commonMain/kotlin/tachiyomi/domain/updates/model/UpdatesWithRelations.kt
+  s_e8b56610b2605c::t_1c1486f3dae09d 20-21
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/Badge.kt
+  s_e8b56610b2605c::t_8ab73d16c9ca1b 5,8,10,17,24-26,81-102,131,162,169-185
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloadEntryMapping.kt
+  s_e8b56610b2605c::t_c5af48c431224a 15,52
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/download/AnimeDownloadManager.kt
+  s_e8b56610b2605c::t_728aa5cbbee7c1 39,476
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/EntryChapterWorkNotificationPresenter.kt
+  s_e8b56610b2605c::t_f6ee659281821a 29-30
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadModels.kt
+  s_e8b56610b2605c::t_08359749903b6c 81-82
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/download/BookDownloadEntryMapping.kt
+  s_e8b56610b2605c::t_bbb7d8a9afa8b7 15,48
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/download/BookDownloadManager.kt
+  s_e8b56610b2605c::t_53cdd7fbd33d1c 35,272
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/failure/BookReaderChapterHeading.kt
+  s_e8b56610b2605c::t_364f5ddcc7ca71 5,24
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/Downloader.kt
+  s_e8b56610b2605c::t_f10bdc0d7a571b 77,618
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/MangaDownloadEntryMapping.kt
+  s_e8b56610b2605c::t_8c54d4b6eb47db 14,49
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/work/EntryChapterWorkRun.kt
+  s_e8b56610b2605c::t_775ffb9f3eb832 14,48-52
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadNotificationManager.kt
+  s_e8b56610b2605c::t_6ce47ee5d3ef42 57
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/library/DefaultEntryLibraryUpdateNotificationFeature.kt
+  s_e8b56610b2605c::t_adeef91d3677ed 123-124,129,138
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/library/EntryLibraryUpdateNotificationText.kt
+  s_e8b56610b2605c::t_386cab833befbc 7,10,13
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/state/DefaultEntryUpdateEligibilityFeature.kt
+  s_e8b56610b2605c::t_d7eed588376d2b 16-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a613310cde2ed8dffa31609bd5130da3e13bde96",
+  "prompts": {},
+  "sessions": {
+    "s_e8b56610b2605c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72438810-9fd8-485d-ac1c-19576db50bf8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
