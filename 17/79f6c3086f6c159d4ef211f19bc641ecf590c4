@@ -1,0 +1,69 @@
+website/src/download/DownloadButtons.astro
+  s_741bc477047861::t_ff466cca7e9a67 29
+website/src/download/latest-release.ts
+  s_741bc477047861::t_84174bfd7a8b4e 18-19,64
+website/src/download/mpv-addon-release.ts
+  s_741bc477047861::t_951e847d53c9c2 50
+website/src/guide/GuideContents.astro
+  s_741bc477047861::t_197462750e6f0c 157
+website/src/guide/GuidePage.astro
+  s_741bc477047861::t_3541fbc64651cd 37,92
+website/src/guide/PageSections.astro
+  s_741bc477047861::t_4928892d954a48 142
+website/src/guide/PlatformLabel.astro
+  s_741bc477047861::t_4580a1862309da 6,13-15,34
+website/src/guide/guide.css
+  s_741bc477047861::t_2ec3803943aeea 12-17
+website/src/home/ChapterBar.astro
+  s_741bc477047861::t_2be725fdd7eaaf 24,29-36,41,43-44,49
+website/src/home/ChapterTiles.astro
+  s_741bc477047861::t_29bd77b574d37a 45,47-50,68,79-85,91-95,97-100
+website/src/home/GoodToKnow.astro
+  s_741bc477047861::t_6e2c5cdddc32c4 27
+website/src/home/Hero.astro
+  s_741bc477047861::t_24d83461d9534a 26-29,58-59,137,141-151,283-287
+website/src/home/LatestVersions.astro
+  s_741bc477047861::t_bc8752cb7d9ab4 27,111
+website/src/pages/404.astro
+  s_741bc477047861::t_12a79902e39494 7
+website/src/pages/credits.astro
+  s_741bc477047861::t_b968cd03633f3b 12,51
+website/src/pages/developers/index.astro
+  s_741bc477047861::t_45f476a09cbd59 152
+website/src/pages/docs/extension-compatibility.astro
+  s_741bc477047861::t_0cb5f8d562564a 60
+website/src/pages/docs/index.astro
+  s_741bc477047861::t_3ba7970a61fe25 40,108
+website/src/pages/docs/sync.astro
+  s_741bc477047861::t_598ae86c78ff9a 257,261
+website/src/pages/docs/translation.astro
+  s_741bc477047861::t_0ffcf9fc607aa6 31-32
+website/src/pages/download.astro
+  s_741bc477047861::t_d464ccfe08b4b5 31,45
+website/src/pages/index.astro
+  s_741bc477047861::t_f2327e280acf06 26
+website/src/pages/pon.astro
+  s_741bc477047861::t_a38edb66b8e2af 41,132,148
+website/src/pages/privacy.astro
+  s_741bc477047861::t_6422e06db4d55d 8,192
+website/src/site/Header.astro
+  s_741bc477047861::t_0f60b5dd75aba9 28,158-159,161,190
+website/src/site/Page.astro
+  s_741bc477047861::t_3753b7d605b5c8 46,52-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1779f6c3086f6c159d4ef211f19bc641ecf590c4",
+  "prompts": {},
+  "sessions": {
+    "s_741bc477047861": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ed513f59-1a8f-4d53-9c7a-41a6d4d2fe4d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
