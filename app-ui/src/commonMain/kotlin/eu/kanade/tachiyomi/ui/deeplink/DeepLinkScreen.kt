@@ -16,6 +16,7 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -27,6 +28,7 @@ class DeepLinkScreen(
     override fun Content() {
         val context = currentPlatformContext()
         val navigator = LocalNavigator.currentOrThrow
+        val opener = rememberEntryOpener()
         val viewModel = assistedMetroViewModel<DeepLinkViewModel, DeepLinkViewModel.Factory> {
             create(query = query)
         }
@@ -50,12 +52,9 @@ class DeepLinkScreen(
                     val resultState = state as DeepLinkViewModel.State.Result
                     val entry = resultState.entry
                     if (resultState.chapterId == null) {
-                        navigator.replace(
-                            EntryScreen(
-                                entryId = entry.id,
-                                fromSource = true,
-                            ),
-                        )
+                        LaunchedEffect(entry.id) {
+                            opener.open(entry, fromSource = true, replacesScreen = true)
+                        }
                     } else if (!viewModel.canOpen(entry)) {
                         navigator.replace(EntryScreen(entryId = entry.id, fromSource = true))
                     } else {

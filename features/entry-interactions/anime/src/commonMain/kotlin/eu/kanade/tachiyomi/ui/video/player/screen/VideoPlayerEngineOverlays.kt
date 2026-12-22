@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.video.player.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.interactions.runtime.usage.WaitsOnUser
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -15,7 +16,6 @@ import eu.kanade.tachiyomi.ui.video.player.components.settingsSection
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerEpisodeLine
 import eu.kanade.tachiyomi.ui.video.player.engine.EngineProblem
 import eu.kanade.tachiyomi.ui.video.player.engine.VideoPlayerEngine
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import eu.kanade.tachiyomi.ui.video.player.recovery.sourceChoice
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource

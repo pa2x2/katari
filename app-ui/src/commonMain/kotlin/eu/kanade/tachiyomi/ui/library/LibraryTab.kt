@@ -68,10 +68,10 @@ import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
-import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
@@ -102,6 +102,7 @@ data object LibraryTab : Tab {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val opener = rememberEntryOpener()
         val context = currentPlatformContext()
         val scope = rememberCoroutineScope()
         val openMessages = rememberEntryOpenMessages()
@@ -222,7 +223,7 @@ data object LibraryTab : Tab {
                         scope.launch {
                             val randomItem = viewModel.getRandomLibraryItemForCurrentPage()
                             if (randomItem != null) {
-                                navigator.push(EntryScreen(randomItem.entry.id))
+                                opener.open(randomItem.entry)
                             } else {
                                 snackbarHostState.showSnackbar(
                                     context.stringResource(MR.strings.information_no_entries_found),
@@ -290,7 +291,7 @@ data object LibraryTab : Tab {
                             }
                         },
                         onClickItem = { item ->
-                            navigator.push(EntryScreen(item.entry.id))
+                            opener.open(item.entry)
                         },
                         onContinueReadingClicked = { item: LibraryItem ->
                             scope.launch {

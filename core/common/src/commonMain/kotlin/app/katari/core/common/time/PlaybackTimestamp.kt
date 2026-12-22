@@ -1,8 +1,9 @@
-package eu.kanade.tachiyomi.ui.video.player.playback
+package app.katari.core.common.time
 
 import java.util.Locale
 
-internal fun formatPlaybackTimestamp(positionMs: Long): String {
+/** A position in a video or its length as a player shows it, such as 14:48 or 1:02:09. */
+fun formatPlaybackTimestamp(positionMs: Long): String {
     val totalSeconds = (positionMs.coerceAtLeast(0L) / 1000L)
     val seconds = totalSeconds % 60L
     val totalMinutes = totalSeconds / 60L

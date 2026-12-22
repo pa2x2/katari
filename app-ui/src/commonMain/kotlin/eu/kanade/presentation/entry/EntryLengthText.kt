@@ -1,0 +1,20 @@
+package eu.kanade.presentation.entry
+
+import androidx.compose.runtime.Composable
+import app.katari.core.common.time.formatPlaybackTimestamp
+import eu.kanade.tachiyomi.source.entry.EntryLength
+import tachiyomi.domain.entry.model.Entry
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
+
+/** How long a title is, such as 14:48 or 9 pages. */
+@Composable
+fun EntryLength.text(): String = when (this) {
+    is EntryLength.Duration -> formatPlaybackTimestamp(value.inWholeMilliseconds)
+    is EntryLength.Pages -> pluralStringResource(MR.plurals.pref_pages, count, count)
+}
+
+/** Who made a title and how long it is, as far as its source says; null when it says neither. */
+@Composable
+fun entryByline(entry: Entry): String? =
+    listOfNotNull(entry.author?.takeIf(String::isNotBlank), entry.length?.text()).joinToString(" · ").ifEmpty { null }

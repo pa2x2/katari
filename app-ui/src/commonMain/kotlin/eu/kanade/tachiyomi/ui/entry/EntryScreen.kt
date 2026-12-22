@@ -68,6 +68,7 @@ import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.missingsource.EntryMissingSourceSheet
 import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceViewModel
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesDialog
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesViewModel
 import eu.kanade.tachiyomi.ui.entry.search.performGenreSearch
@@ -113,6 +114,7 @@ class EntryScreen(
         val graph = LocalAppUiGraph.current
         val entryOpenFeature = remember { graph.entryOpenFeature }
         val openMessages = rememberEntryOpenMessages()
+        val opener = rememberEntryOpener()
         val entryConsumptionFeature = remember { graph.entryConsumptionFeature }
         val entryDownloadActionFeature = remember { graph.entryDownloadActionFeature }
         val entryBookmarkFeature = remember { graph.entryBookmarkFeature }
@@ -498,7 +500,7 @@ class EntryScreen(
                 onDismissRequest = { showRelatedEntriesDialog = false },
                 onEntryClick = { relatedEntry ->
                     showRelatedEntriesDialog = false
-                    navigator.push(EntryScreen(relatedEntry.id, fromSource = true))
+                    opener.open(relatedEntry, fromSource = true)
                 },
             )
         }

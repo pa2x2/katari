@@ -17,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -28,18 +27,15 @@ import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.content.EntryMetrics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.surface.ArtworkBackdrop
 import app.katari.presentation.kit.surface.ContentOn
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.ui.di.LocalAppUiGraph
-import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import eu.kanade.tachiyomi.data.coil.SourceImage
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.i18n.*
@@ -68,21 +64,7 @@ fun EntryInfoBox(
     }
 
     Box(modifier = modifier) {
-        ArtworkBackdrop(modifier = Modifier.matchParentSize(), bleed = backdropBleed) { imageModifier ->
-            AsyncImage(
-                model = ImageRequest.Builder(LocalPlatformContext.current)
-                    .data(entry.backgroundUrl?.let { SourceImage(entry.source, it) } ?: entry)
-                    // The cover above decodes this image at its own size at the same moment. In a shared memory cache
-                    // entry, whichever decode finished last would be what later covers of this entry are drawn from,
-                    // such as the merge sheet's, so they would differ from one visit to the next.
-                    .memoryCacheKeyExtra(MEMORY_CACHE_PRESENTATION, BACKDROP_PRESENTATION)
-                    .crossfade(true)
-                    .build(),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = imageModifier,
-            )
-        }
+        EntryArtworkBackdrop(entry, Modifier.matchParentSize(), bleed = backdropBleed)
 
         ContentOn(SurfaceContainer.Surface) {
             if (!coverAbove) {
@@ -357,5 +339,3 @@ private fun EntryPersonLine(
 
 private const val TABLET_COVER_WIDTH_FRACTION = 0.65f
 private const val DOT_SEPARATOR = " • "
-private const val MEMORY_CACHE_PRESENTATION = "presentation"
-private const val BACKDROP_PRESENTATION = "backdrop"

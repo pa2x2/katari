@@ -10,7 +10,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.more.stats.earlier.StatisticsEarlierActivityScreenContent
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -21,6 +21,7 @@ data class StatisticsEarlierActivityScreen(
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val opener = rememberEntryOpener()
         val viewModel =
             assistedMetroViewModel<StatisticsEarlierActivityViewModel, StatisticsEarlierActivityViewModel.Factory> {
                 create(typeName)
@@ -40,7 +41,7 @@ data class StatisticsEarlierActivityScreen(
                 selectedType = viewModel.type,
                 types = viewModel.types,
                 paddingValues = paddingValues,
-                onEntryClick = { navigator.push(EntryScreen(it)) },
+                onEntryClick = { opener.open(it) },
             )
         }
     }

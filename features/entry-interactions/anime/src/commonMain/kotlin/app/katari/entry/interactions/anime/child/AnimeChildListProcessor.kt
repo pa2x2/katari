@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.anime.child
 
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.interactions.anime.state.durationMs
 import app.katari.entry.interactions.anime.state.hasPartialAnimeProgress
 import app.katari.entry.interactions.anime.state.positionMs
@@ -7,7 +8,6 @@ import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.EntryChildProgressRequest
 import app.katari.entry.interactions.runtime.EntryChildListProcessor
 import app.katari.entry.interactions.runtime.EntryChildProgressProcessor
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf

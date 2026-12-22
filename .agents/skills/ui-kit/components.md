@@ -23,7 +23,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Actions on a selection | `SelectionActionBar`, `SelectionAction` | Raised from the bottom in narrow windows, floating from Medium |
 | A screen with no app bar names itself to the window | `ReportScreenTitle` | App bars report their own title |
 | A screen whose whole content is empty | `EmptyScreen` | Pon, a message and optional actions; its `EmptyReason` says whether nothing was added, nothing happened lately or nothing matched, and Pon shows it |
-| A screen still loading | `LoadingScreen` | `message` names the step it waits on, `progress` adds a bar, `action` offers a way past the wait; the indicator never moves. `onMedia` over video or artwork |
+| A screen still loading | `LoadingScreen`, `LoadingSubject` | `message` names the step it waits on, `progress` adds a bar, `action` offers a way past the wait, `subject` shows what is being opened, such as a film's cover and title; the indicator never moves. `onMedia` over video or artwork |
 | A full screen saying what was opened can't be shown | `ProblemScreen` | `ProblemCard` for a problem inside content that keeps showing |
 | A screen's content, under its bars, saying something failed, such as a source that can't be reached | `ProblemContent` | Pon's error pose, an optional heading, the message and actions, the first one main. Never an `EmptyScreen` for a failure |
 | A full screen that explains something and asks to accept it, such as a crash report | `InfoScreen` | Headed by a `PageArt`: an icon, or Pon for a page that speaks for Katari itself, such as the crash report |

@@ -18,6 +18,7 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import kotlinx.coroutines.launch
 
 /** [entryType] is the type of the entry the search starts from; the search starts narrowed to the sources offering it. */
@@ -35,6 +36,7 @@ class GlobalSearchScreen(
         }
 
         val navigator = LocalNavigator.currentOrThrow
+        val opener = rememberEntryOpener()
         val scope = rememberCoroutineScope()
 
         val viewModel = assistedMetroViewModel<GlobalSearchViewModel, GlobalSearchViewModel.Factory> {
@@ -54,7 +56,7 @@ class GlobalSearchScreen(
                     is GlobalSearchItemResult.Success -> {
                         val item = result.result.singleOrNull()
                         if (item != null) {
-                            navigator.replace(EntryScreen(item.id, fromSource = true))
+                            opener.open(item.entry, fromSource = true, replacesScreen = true)
                         } else {
                             showSingleLoadingScreen = false
                         }
@@ -78,7 +80,7 @@ class GlobalSearchScreen(
                     navigator.push(CatalogScreen(it.id, state.searchQuery))
                 },
                 onClickItem = { item ->
-                    navigator.push(EntryScreen(item.id, fromSource = true))
+                    opener.open(item.entry, fromSource = true)
                 },
                 onLongClickItem = { item ->
                     navigator.push(EntryScreen(item.id, fromSource = true))

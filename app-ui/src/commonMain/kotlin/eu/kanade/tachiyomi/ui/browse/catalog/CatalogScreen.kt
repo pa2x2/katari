@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,10 +50,12 @@ import eu.kanade.presentation.browse.components.CatalogEntryActionsMenu
 import eu.kanade.presentation.browse.components.DeleteBrowsePresetDialog
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
+import eu.kanade.presentation.browse.components.entryOpenLabel
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
+import eu.kanade.presentation.more.settings.screen.browse.singletitles.SourceSingleTitlesDialog
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
@@ -65,6 +68,7 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.entry.search.EntryGenreSearchOrigin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
@@ -129,6 +133,7 @@ data class CatalogScreen(
             return
         }
 
+        val opener = rememberEntryOpener()
         val scope = rememberCoroutineScope()
         val haptic = LocalHapticFeedback.current
         val snackbarHostState = remember { SnackbarHostState() }
@@ -224,6 +229,17 @@ data class CatalogScreen(
                 )
             }
         } else {
+            var showSingleTitles by rememberSaveable { mutableStateOf(false) }
+            if (showSingleTitles) {
+                SourceSingleTitlesDialog(
+                    sourceId = sourceId,
+                    sourceName = viewModel.sourceName,
+                    onDismissRequest = { showSingleTitles = false },
+                )
+            }
+            val listsSingleTitles by remember(catalogList) {
+                derivedStateOf { catalogList.itemSnapshotList.items.any { it.value?.entry?.singleChapter == true } }
+            }
             val layout by collectSourceLayout(viewModel.sourcePreferences, sourceId)
             val sizing = rememberSourceCoverSizing(viewModel.sourcePreferences, sourceId, layout)
             val displayAction = rememberCoverLayoutAction(layout.displayMode) {
@@ -250,6 +266,7 @@ data class CatalogScreen(
                             onLongPressActionsClick = {
                                 navigator.push(BrowseLongPressActionsScreen(sourceId))
                             },
+                            onSingleTitlesClick = { showSingleTitles = true }.takeIf { listsSingleTitles },
                             onSearch = viewModel::search,
                             onSaveSearch = { viewModel.showSaveSearchDialog() }.takeIf {
                                 feedsEnabled && state.searchCanBeSaved
@@ -310,8 +327,7 @@ data class CatalogScreen(
                         snackbarHostState = snackbarHostState,
                         contentPadding = paddingValues,
                         onItemClick = { item ->
-                            val entryId = (item as CatalogListItem.EntryItem).entry.id
-                            navigator.push(EntryScreen(entryId, fromSource = true))
+                            opener.open(item.entry, fromSource = true)
                         },
                         onItemLongClick = { item ->
                             scope.launch {
@@ -319,6 +335,9 @@ data class CatalogScreen(
                                     viewModel.onItemLongClick(item)
                                 }
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                if (outcome == BrowseLongPressOutcome.OpenDetails) {
+                                    navigator.push(EntryScreen(item.entry.id, fromSource = true))
+                                }
                                 if (outcome == BrowseLongPressOutcome.StartImmersive) {
                                     val selectedIndex = (0 until catalogList.itemCount).firstOrNull { index ->
                                         val candidate = catalogList.peek(index)?.value
@@ -345,6 +364,7 @@ data class CatalogScreen(
                                     },
                                     onMergeWith = { viewModel.showMergeTargetPicker(entryItem) }
                                         .takeIf { chooser.offersMergeWith },
+                                    openLabel = entryOpenLabel(chooser.entry),
                                     onOpen = {
                                         viewModel.dismissDialog()
                                         navigator.push(EntryScreen(chooser.entry.id, fromSource = true))

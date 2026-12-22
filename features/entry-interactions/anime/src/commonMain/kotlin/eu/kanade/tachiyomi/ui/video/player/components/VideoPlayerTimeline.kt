@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.entry.viewer.chrome.ui.pointer.mediaControl
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaTimeline
@@ -15,7 +16,6 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
 import eu.kanade.tachiyomi.ui.video.player.playback.coerceToPlaybackDuration
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToLong

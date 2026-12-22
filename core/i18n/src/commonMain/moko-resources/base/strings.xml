@@ -2193,7 +2193,12 @@
     <string name="pref_browse_long_press_action_use_profile_default">Use profile default</string>
     <string name="pref_browse_long_press_action_library_available">Always available</string>
     <string name="pref_browse_long_press_action_preview_available">Used when preview is available for the item</string>
-    <string name="pref_browse_long_press_action_open_series_available">Used for a feed\'s releases</string>
+    <string name="pref_browse_long_press_action_details_available">Used where opening an item starts it at once: a feed\'s releases and single titles</string>
+    <!-- Titles that are always one chapter or episode, such as a film, a book or a gallery; also a settings page about them -->
+    <string name="single_titles">Single titles</string>
+    <string name="single_titles_summary">Films, books, galleries and other titles that are always one chapter or episode can open at once when you pick them.</string>
+    <string name="single_titles_open_content">Open the content</string>
+    <string name="single_titles_open_details">Open the details</string>
     <string name="pref_browse_long_press_action_immersive_supported">Available for this source</string>
     <string name="pref_browse_long_press_action_immersive_unsupported">Currently skipped — this source has no manga or anime</string>
     <string name="pref_manga_preview_page_count">Preview page count</string>

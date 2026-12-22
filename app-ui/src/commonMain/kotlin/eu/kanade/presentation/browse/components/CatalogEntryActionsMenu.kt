@@ -5,13 +5,14 @@ import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import eu.kanade.presentation.entry.components.EntryActionIcons
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * What a long press on a catalogue entry offers, as a menu at the entry: the library action, merging it with a library
  * entry (null [onMergeWith] for a title already in a merge), and opening it (null [onOpen] where the title is already
- * open, such as in the immersive view), named Open series where the item is a release ([opensSeries]). The caller
+ * open, such as in the immersive view), named [openLabel] for what it leads to. The caller
  * composes it inside the entry's cell only while it is open, so it anchors there.
  */
 @Composable
@@ -22,7 +23,7 @@ fun CatalogEntryActionsMenu(
     onMergeWith: (() -> Unit)?,
     onOpen: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    opensSeries: Boolean = false,
+    openLabel: String = stringResource(MR.strings.action_open),
 ) {
     DropdownMenu(expanded = true, onDismissRequest = onDismissRequest, modifier = modifier) {
         DropdownMenuItem(
@@ -39,10 +40,15 @@ fun CatalogEntryActionsMenu(
         }
         if (onOpen != null) {
             DropdownMenuItem(
-                label = stringResource(if (opensSeries) MR.strings.action_open_series else MR.strings.action_open),
+                label = openLabel,
                 onClick = onOpen,
                 icon = EntryActionIcons.openFullEntry,
             )
         }
     }
 }
+
+/** What opening [entry]'s details page is called beside a tap that may open its content. */
+@Composable
+fun entryOpenLabel(entry: Entry): String =
+    stringResource(if (entry.singleChapter) MR.strings.action_details else MR.strings.action_open)
