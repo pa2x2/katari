@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.Keep
+import app.katari.presentation.core.entry.CommonEntryItemDefaults
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text

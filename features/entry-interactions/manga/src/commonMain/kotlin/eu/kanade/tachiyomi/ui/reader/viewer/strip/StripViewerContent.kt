@@ -14,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
+import app.katari.entry.interactions.viewer.single.FinishedSingleTitle
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
 import app.katari.presentation.kit.gesture.TapZoneRole
 import app.katari.presentation.kit.layout.PageStrip
@@ -180,15 +182,29 @@ internal fun StripViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
                         Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Box(Modifier.widthIn(max = KatariTheme.sizes.readableWidth).padding(KatariTheme.spacing.xxl)) {
-                            ViewerChapterTransition(
-                                transition = item.transition,
-                                downloadManager = downloadManager,
-                                displayMode = bindings.chapterTransition.state.collectAsState().value.effectiveValue,
-                                placement = ChapterTransitionPlacement.WEBTOON,
-                                onRetry = ::requestTransitionChapterLoad,
-                                onSignIn = signIn,
+                        val displayMode by bindings.chapterTransition.state.collectAsState()
+                        val viewedTitle by singleTitle.title.collectAsState()
+                        if (viewedTitle != null) {
+                            FinishedSingleTitle(
+                                singleTitle,
+                                onAgain = ::openFirstPage,
+                                modifier = Modifier.padding(KatariTheme.spacing.xxl),
                             )
+                        } else {
+                            Box(
+                                Modifier
+                                    .widthIn(max = KatariTheme.sizes.readableWidth)
+                                    .padding(KatariTheme.spacing.xxl),
+                            ) {
+                                ViewerChapterTransition(
+                                    transition = item.transition,
+                                    downloadManager = downloadManager,
+                                    displayMode = displayMode.effectiveValue,
+                                    placement = ChapterTransitionPlacement.WEBTOON,
+                                    onRetry = ::requestTransitionChapterLoad,
+                                    onSignIn = signIn,
+                                )
+                            }
                         }
                     }
                 }

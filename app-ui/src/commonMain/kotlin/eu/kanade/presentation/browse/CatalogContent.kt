@@ -13,7 +13,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.paging.LoadState
@@ -24,6 +26,10 @@ import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.presentation.core.entry.CommonEntryItemDefaults
+import app.katari.presentation.core.entry.EntryComfortableGridItem
+import app.katari.presentation.core.entry.EntryCompactGridItem
+import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
@@ -43,14 +49,12 @@ import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
 import eu.kanade.presentation.browse.components.CatalogBadges
+import eu.kanade.presentation.browse.components.CatalogCoverMarks
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
-import eu.kanade.presentation.entry.components.toGridCoverType
-import eu.kanade.presentation.library.components.CommonEntryItemDefaults
-import eu.kanade.presentation.library.components.EntryComfortableGridItem
-import eu.kanade.presentation.library.components.EntryCompactGridItem
 import eu.kanade.presentation.library.components.EntryListItem
 import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
+import eu.kanade.tachiyomi.ui.browse.catalog.entry
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import tachiyomi.domain.library.model.LibraryDisplayMode
@@ -157,9 +161,8 @@ fun CatalogContent(
     }
 
     val columns = coverGridCells(sizing.size, wideCovers = sourceItemOrientation == EntryItemOrientation.HORIZONTAL)
-    val badges: @Composable (CatalogListItem) -> Unit = { item ->
-        CatalogBadges(isFavorite = item.favorite, entryType = item.entryType.takeIf { showsTypeBadge })
-    }
+    val marks = CatalogCoverMarks(type = showsTypeBadge, series = catalogList.listsSingleTitles())
+    val badges: @Composable (CatalogListItem) -> Unit = { item -> CatalogBadges(item.entry, marks) }
     when (displayMode) {
         LibraryDisplayMode.ComfortableGrid -> CatalogComfortableGrid(
             catalogList = catalogList,
@@ -456,4 +459,13 @@ internal fun catalogItemIndex(
     itemCount: Int,
 ): Int {
     return (lazyItemIndex - prependItemCount).coerceIn(0, (itemCount - 1).coerceAtLeast(0))
+}
+
+/** Whether what has loaded of the list has a title that is always one chapter. */
+@Composable
+fun LazyPagingItems<StateFlow<CatalogListItem?>>.listsSingleTitles(): Boolean {
+    val lists by remember(this) {
+        derivedStateOf { itemSnapshotList.items.any { it.value?.entry?.singleChapter == true } }
+    }
+    return lists
 }

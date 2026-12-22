@@ -1,0 +1,354 @@
+---
+/**
+ * A feature's screenshots. A wide window lays them out as a manga page's panels, with slanted gutters between them. Each
+ * panel has the shape of the part of the screenshot it keeps (panel-shape.ts), and the panels of one row share a height,
+ * so the layout never decides what is cut; pressing one opens the whole screenshot. A narrower window has no room for
+ * that, so there they stand whole in one row. A row too long for its space scrolls sideways and cuts the next
+ * screenshot at the edge, which says there is more; the arrows under it are for a mouse, which has no easy way to
+ * scroll sideways, and show only while the row overflows.
+ */
+import { getImage } from "astro:assets";
+import { isPlanned } from "../media/planned-captures.ts";
+import type { PanelLayout, Shot } from "./chapters.ts";
+import { deviceOf, keptPart, panelAspect, pictureOf } from "./panel-shape.ts";
+import ShotView from "./ShotView.astro";
+
+interface Props {
+  shots: Shot[];
+  layout: PanelLayout;
+  label: string;
+  mirrored: boolean;
+}
+
+const { shots, layout, label, mirrored } = Astro.props;
+
+const row = layout === "under-lead" ? shots.slice(1) : shots;
+const rowAspect = row.reduce((sum, shot) => sum + panelAspect(shot), 0);
+// The share of the window a row takes, for picking the image sizes: beside the text, or across the page.
+const rowWidth = layout === "under-text" || (layout === "under-lead" && mirrored) ? 96 : 68;
+
+const panels = await Promise.all(
+  shots.map(async (shot) => {
+    const picture = pictureOf(shot);
+    const phone = deviceOf(shot) === "phone";
+    // The slant beside a phone's screenshot shows the screenshot's outermost column drawn out sideways. A copy squeezed
+    // to a few columns is enough for it, but one squeezed as much in height would blur where a page ends, and a lossy
+    // one would turn its noise into stripes.
+    const edge =
+      phone && !isPlanned(picture)
+        ? await getImage({ src: picture, width: 48, height: 240, fit: "fill", format: "png" })
+        : undefined;
+    const { above, height } = keptPart(shot);
+    const style = {
+      "--aspect": panelAspect(shot),
+      "--pull-up": `${(-100 * above) / (panelAspect(shot) * height)}%`,
+      "--edge-image": edge && `url("${edge.src}")`,
+      "--edge-height": `${100 / height}%`,
+      "--edge-top": `${height < 1 ? (100 * above) / (1 - height) : 0}%`,
+    };
+    const width = row.includes(shot) ? Math.ceil((rowWidth * panelAspect(shot)) / rowAspect) : 68;
+    return { shot, phone, style, width };
+  }),
+);
+---
+
+<div class="shot-row" data-shot-row>
+  <ul class:list={[layout, { mirrored: mirrored && layout === "under-lead" }]} aria-label={`Screenshots: ${label}`} data-zoom-group>
+    {
+      panels.map(({ shot, phone, style, width }) => (
+        <li class={phone ? "phone" : "wide"} style={style}>
+          <ShotView shot={shot} panelWidth={`${width}vw`} />
+        </li>
+      ))
+    }
+  </ul>
+  <div class="arrows" hidden data-pagefind-ignore>
+    <button type="button" aria-label="Previous screenshots" data-direction="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button type="button" aria-label="More screenshots" data-direction="1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const root of document.querySelectorAll<HTMLElement>("[data-shot-row]")) {
+    const row = root.querySelector("ul")!;
+    const arrows = root.querySelector<HTMLElement>(".arrows")!;
+    const [previous, next] = arrows.querySelectorAll("button");
+
+    const update = () => {
+      const end = row.scrollWidth - row.clientWidth;
+      arrows.hidden = end <= 1;
+      previous!.disabled = row.scrollLeft <= 1;
+      next!.disabled = row.scrollLeft >= end - 1;
+    };
+    for (const button of [previous!, next!]) {
+      button.addEventListener("click", () => {
+        const step = row.querySelector("li")!.offsetWidth;
+        row.scrollBy({ left: Number(button.dataset.direction) * step, behavior: calm.matches ? "instant" : "smooth" });
+      });
+    }
+    row.addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(row);
+  }
+</script>
+
+<style>
+  .shot-row {
+    min-width: 0;
+  }
+
+  /* Runs to the page's edge, so a cut screenshot is cut by the page rather than by an unseen box inside it. The padding
+     above and below leaves room for the shadow a pointed-at screenshot casts, which the scrolling would clip. */
+  ul {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin: 0 calc(-1 * var(--gutter)) 0 0;
+    padding: 0.5rem var(--gutter) 0.5rem 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    list-style: none;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  li {
+    --shot-width: min(17rem, 72vw);
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  /* Lower than a phone's screenshot, so ahead of one it would open the row on a gap above and below itself. */
+  .wide {
+    --shot-width: min(36rem, 84vw);
+    order: 1;
+  }
+
+  .arrows {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.75rem;
+  }
+
+  .arrows[hidden] {
+    display: none;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 0;
+    background: var(--tint);
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 22%, var(--bg));
+  }
+
+  button:disabled {
+    background: var(--surface);
+    color: var(--text-muted);
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  svg {
+    width: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+  }
+
+  /* Under the text the row takes the whole width, both edges the page's own. */
+  @media (max-width: 60rem) {
+    ul {
+      margin-left: calc(-1 * var(--gutter));
+      padding-left: var(--gutter);
+      scroll-padding-left: var(--gutter);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .arrows {
+      display: none;
+    }
+  }
+
+  @media (width >= 80rem) {
+    ul {
+      --slant: 2rem;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: var(--tier) 0;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    /* A panel's width is its aspect's share of the row plus the slants beside the picture, which gives every panel of the
+       row the same height. A slant cuts the panel's top right or bottom left corner. */
+    li {
+      --ink: var(--line);
+      --edge: var(--frame);
+      --slant-left: 0px;
+      --slant-right: 0px;
+      /* Times 100, because shares adding up to less than 1 would leave part of the row empty. */
+      flex: calc(100 * var(--aspect)) 1 calc(var(--slant-left) + var(--slant-right));
+      min-width: 0;
+    }
+
+    li,
+    .wide {
+      --shot-width: 100%;
+      order: 0;
+    }
+
+    /* Neighbours share a slanted gutter: each reaches into the next by the slant, and the cut corners part them. */
+    :is(.strip, .under-text) li + li,
+    .under-lead li:nth-child(n + 3) {
+      --slant-left: var(--slant);
+      margin-left: calc(var(--gap) - var(--slant));
+    }
+
+    :is(.strip, .under-text) li:not(:last-child),
+    .under-lead li:nth-child(n + 2):not(:last-child) {
+      --slant-right: var(--slant);
+    }
+
+    /* A clip's colours change as it plays, and what fills a slant beside it can't follow them. */
+    ul:has(:global(.clip)) {
+      --slant: 0px;
+    }
+
+    /* The lead takes a row of its own. With the text on the right only the lead makes room for it, and the panels under
+       both take the page's width. */
+    .under-lead li:first-child {
+      flex: 0 0 100%;
+    }
+
+    .under-lead.mirrored li:first-child {
+      flex-basis: calc(100% - var(--text-width) - var(--gap));
+      margin-right: calc(var(--text-width) + var(--gap));
+    }
+
+    /* The frame is the panel's shape filled with ink, and the screenshot the same shape one frame smaller, since a border
+       can't follow a slant. */
+    li :global(.shot) {
+      position: relative;
+      height: 100%;
+    }
+
+    li :global(.shot::before) {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      clip-path: polygon(0 0, calc(100% - var(--slant-right)) 0, 100% 100%, var(--slant-left) 100%);
+    }
+
+    li:has([data-zoom], .clip):is(:hover, :focus-within) {
+      --ink: var(--accent);
+      --edge: 6px;
+    }
+
+    li :global(.shot .panel-frame.frame) {
+      position: relative;
+      height: 100%;
+      border: 0;
+      box-shadow: none;
+      clip-path: polygon(
+        var(--edge) var(--edge),
+        calc(100% - var(--slant-right) - var(--edge)) var(--edge),
+        calc(100% - var(--edge)) calc(100% - var(--edge)),
+        calc(var(--slant-left) + var(--edge)) calc(100% - var(--edge))
+      );
+      transition: clip-path 0.15s;
+    }
+
+    /* The picture stands between the slants, so they cut none of it, and its outermost columns fill them. */
+    .phone :global(.shot .panel-frame.frame) {
+      padding: 0 var(--slant-right) 0 var(--slant-left);
+    }
+
+    .phone :global(.shot .frame::before),
+    .phone :global(.shot .frame::after) {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--edge-image) 0 var(--edge-top) / 10000% var(--edge-height);
+    }
+
+    .phone :global(.shot .frame::before) {
+      left: 0;
+      width: var(--slant-left);
+    }
+
+    .phone :global(.shot .frame::after) {
+      right: 0;
+      width: var(--slant-right);
+      background-position-x: 100%;
+    }
+
+    .phone :global(.shot :is(picture, .stack, .clip-window)) {
+      display: block;
+      overflow: hidden;
+      aspect-ratio: var(--aspect);
+    }
+
+    .phone :global(.shot :is(img, video)) {
+      margin-top: var(--pull-up);
+    }
+
+    /* A lead stands inside its frame instead of under it: a book's page numbers are at the window's very edge. */
+    .wide:first-child :global(.shot .panel-frame.frame) {
+      padding: var(--frame);
+    }
+
+    /* A window or a film fills its panel to the corners: a slant there takes a bit of backdrop and no words. */
+    .wide:not(:first-child) :global(.shot .panel-frame.frame) {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: var(--aspect);
+    }
+
+    .wide:not(:first-child) :global(.shot picture) {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .wide:not(:first-child) :global(.shot .panel-frame img) {
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Hung from the panel's frame into the gutter, so it covers next to nothing of the screenshot. */
+    li :global(.shot figcaption) {
+      position: absolute;
+      bottom: -1.3rem;
+      left: calc(var(--slant-left) + 0.75rem);
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    li :global(.shot.compare figcaption) {
+      right: 0.75rem;
+    }
+
+    /* A window's lower left corner holds the profile and its sync state, so the lead's caption hangs on the right. */
+    .under-lead li:first-child :global(.shot figcaption) {
+      right: 0.75rem;
+      left: auto;
+    }
+  }
+</style>

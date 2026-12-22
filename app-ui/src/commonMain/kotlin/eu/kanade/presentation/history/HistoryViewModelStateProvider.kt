@@ -107,6 +107,7 @@ class HistoryViewModelStateProvider : PreviewParameterProvider<HistoryViewModel.
                         chapterNumber = Random.nextDouble(),
                         readAt = Date.from(Clock.System.now().toJavaInstant()),
                         readDuration = Random.nextLong(),
+                        isSingleTitle = false,
                         coverData = randomCover(),
                     ),
                 )
@@ -122,6 +123,7 @@ class HistoryViewModelStateProvider : PreviewParameterProvider<HistoryViewModel.
                         chapterNumber = Random.nextDouble(),
                         readAt = Date.from(Clock.System.now().toJavaInstant()),
                         readDuration = Random.nextLong(),
+                        isSingleTitle = false,
                         coverData = randomCover(),
                     ),
                 )

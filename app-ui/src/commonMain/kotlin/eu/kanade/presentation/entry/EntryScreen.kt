@@ -92,6 +92,9 @@ import eu.kanade.presentation.entry.components.entryChapterPreview
 import eu.kanade.presentation.entry.components.entryChapterTitle
 import eu.kanade.presentation.entry.components.olderChaptersItem
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
+import eu.kanade.presentation.entry.components.preview.SharedEntryPreviewSection
+import eu.kanade.presentation.entry.single.SingleTitlePages
+import eu.kanade.presentation.entry.single.SingleTitleScreen
 import eu.kanade.presentation.entry.updates.EntryUpdatesLabel
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
@@ -99,7 +102,9 @@ import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterVersionRow
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
+import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
 import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewState
+import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesUi
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
@@ -136,7 +141,8 @@ fun EntryScreen(
 
     onFilterButtonClicked: () -> Unit,
     onRefresh: () -> Unit,
-    onContinueReading: (() -> Unit)?,
+    mainAction: EntryMainAction?,
+    onMainAction: (EntryMainAction) -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -186,6 +192,10 @@ fun EntryScreen(
     onPreviewPageLoad: (Int) -> Unit,
     onPreviewPageClick: ((Long, Int) -> Unit)?,
     onOlderChaptersRetry: () -> Unit,
+
+    // For a title that is always one chapter
+    onStartOver: () -> Unit,
+    relatedEntries: RelatedEntriesUi?,
 ) {
     val textClipboard = LocalAppUiGraph.current.textClipboard
     var previewSheetChapterId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -207,6 +217,50 @@ fun EntryScreen(
         if (it.isNotEmpty()) {
             textClipboard.copy(it, it)
         }
+    }
+
+    if (state.isSingleTitle) {
+        SingleTitleScreen(
+            state = state,
+            snackbarHostState = snackbarHostState,
+            activity = activity.summary,
+            onActivityClicked = onActivityClicked,
+            sync = sync,
+            navigateUp = navigateUp,
+            mainAction = mainAction,
+            onMainAction = onMainAction,
+            onStartOver = onStartOver,
+            onDownload = onDownloadChapter,
+            downloadProgressProvider = downloadProgressProvider,
+            chapterWork = chapterWork,
+            onAddToLibraryClicked = onAddToLibraryClicked,
+            onWebViewClicked = onWebViewClicked,
+            onWebViewLongClicked = onWebViewLongClicked,
+            onDuplicatesClicked = onDuplicatesClicked,
+            onTagSearch = onTagSearch,
+            onCopyTagToClipboard = onCopyTagToClipboard,
+            onRefresh = onRefresh,
+            onSearch = onSearch,
+            onSourceClicked = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSearch),
+            onCoverClicked = onCoverClicked,
+            onShareClicked = onShareClicked,
+            onEditCategoryClicked = onEditCategoryClicked,
+            onEditDisplayNameClicked = onEditDisplayNameClicked,
+            onEditNotesClicked = onEditNotesClicked,
+            onMergeWithClicked = onMergeWithClicked,
+            onMigrateClicked = onMigrateClicked,
+            onMarkAsReadClicked = onMultiMarkAsReadClicked,
+            pages = SingleTitlePages(
+                state = entryPreviewState,
+                size = entryPreviewSize,
+                onLoad = { onPreviewExpandedChange(true) },
+                onRetry = onPreviewRetry,
+                onPageLoad = onPreviewPageLoad,
+                onPageClick = onPreviewPageClick,
+            ).takeIf { entryPreviewEnabled },
+            relatedEntries = relatedEntries,
+        )
+        return
     }
 
     val windowLayout = currentWindowLayout()
@@ -234,7 +288,8 @@ fun EntryScreen(
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterClicked = onFilterButtonClicked,
             onRefresh = onRefresh,
-            onContinueReading = onContinueReading,
+            mainAction = mainAction,
+            onMainAction = onMainAction,
             onSearch = onSearch,
             onCoverClicked = onCoverClicked,
             onShareClicked = onShareClicked,
@@ -300,7 +355,8 @@ fun EntryScreen(
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterButtonClicked = onFilterButtonClicked,
             onRefresh = onRefresh,
-            onContinueReading = onContinueReading,
+            mainAction = mainAction,
+            onMainAction = onMainAction,
             onSearch = onSearch,
             onCoverClicked = onCoverClicked,
             onShareClicked = onShareClicked,
@@ -372,7 +428,8 @@ private fun EntryScreenSmallImpl(
 
     onFilterClicked: () -> Unit,
     onRefresh: () -> Unit,
-    onContinueReading: (() -> Unit)?,
+    mainAction: EntryMainAction?,
+    onMainAction: (EntryMainAction) -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -514,35 +571,30 @@ private fun EntryScreenSmallImpl(
         },
         snackbarHostState = snackbarHostState,
         floatingActionButton = {
-            onContinueReading?.let { continueAction ->
-                // Shown once progress is known, so it doesn't offer to start what is already being read.
-                val isFABVisible = state.hasUnreadChapters && !isAnySelected && state.childProgressLoaded
-                val targetListIndex = state.chapterListIndex(state.continueTargetChapterId)?.plus(rowsBeforeChapters)
-                EntryContinueActions(
-                    listState = chapterListState,
-                    continueTargetListIndex = targetListIndex,
-                    topOcclusionPx = topBarHeight,
-                    isReading = state.hasStartedReading,
-                    targetChapter = state.continueTargetChapter,
-                    entryType = state.entry.type,
-                    visible = isFABVisible,
-                    onTargetReached = {
-                        highlightedChapterId = state.continueTargetChapterId
-                        chapterHighlightGeneration++
-                    },
-                    onContinueReading = continueAction,
-                    handOffNote = sync.handOffNote,
-                    mergeNote = continueMergeNote(
-                        kind = state.mergeKind,
-                        target = state.continueTargetChapter,
-                        readingMemberId = state.readingMemberId,
-                        memberIds = state.memberIds,
-                        readMemberIds = state.readMemberIds,
-                        memberNameById = state.memberNameById,
-                        memberTitleById = state.memberTitleById,
-                    ),
-                )
-            }
+            val targetListIndex = state.chapterListIndex(state.continueTargetChapterId)?.plus(rowsBeforeChapters)
+            EntryContinueActions(
+                listState = chapterListState,
+                continueTargetListIndex = targetListIndex,
+                topOcclusionPx = topBarHeight,
+                action = mainAction.takeIf { !isAnySelected },
+                targetChapter = state.continueTargetChapter,
+                entryType = state.entry.type,
+                onTargetReached = {
+                    highlightedChapterId = state.continueTargetChapterId
+                    chapterHighlightGeneration++
+                },
+                onAction = onMainAction,
+                handOffNote = sync.handOffNote,
+                mergeNote = continueMergeNote(
+                    kind = state.mergeKind,
+                    target = state.continueTargetChapter,
+                    readingMemberId = state.readingMemberId,
+                    memberIds = state.memberIds,
+                    readMemberIds = state.readMemberIds,
+                    memberNameById = state.memberNameById,
+                    memberTitleById = state.memberTitleById,
+                ),
+            )
         },
     ) { contentPadding ->
         val topPadding = contentPadding.calculateTopPadding()
@@ -637,14 +689,17 @@ private fun EntryScreenSmallImpl(
                             onTagSearch = onTagSearch,
                             onCopyTagToClipboard = onCopyTagToClipboard,
                             onEditNotes = onEditNotesClicked,
-                            entryPreviewEnabled = entryPreviewEnabled,
-                            entryPreviewSize = entryPreviewSize,
-                            entryPreviewState = entryPreviewState,
-                            onPreviewExpandedChange = onPreviewExpandedChange,
-                            onPreviewRetry = onPreviewRetry,
-                            onPreviewPageLoad = onPreviewPageLoad,
-                            onPreviewPageClick = onPreviewPageClick,
                         )
+                        if (entryPreviewEnabled) {
+                            SharedEntryPreviewSection(
+                                state = entryPreviewState,
+                                size = entryPreviewSize,
+                                onExpandedChange = onPreviewExpandedChange,
+                                onRetry = onPreviewRetry,
+                                onPageLoad = onPreviewPageLoad,
+                                onPageClick = onPreviewPageClick,
+                            )
+                        }
                     }
 
                     if (state.childListApplicable) {
@@ -741,7 +796,8 @@ fun EntryScreenLargeImpl(
 
     onFilterButtonClicked: () -> Unit,
     onRefresh: () -> Unit,
-    onContinueReading: (() -> Unit)?,
+    mainAction: EntryMainAction?,
+    onMainAction: (EntryMainAction) -> Unit,
     onSearch: (query: String, global: Boolean) -> Unit,
 
     // For cover dialog
@@ -877,35 +933,30 @@ fun EntryScreenLargeImpl(
         },
         snackbarHostState = snackbarHostState,
         floatingActionButton = {
-            onContinueReading?.let { continueAction ->
-                // Shown once progress is known, so it doesn't offer to start what is already being read.
-                val isFABVisible = state.hasUnreadChapters && !isAnySelected && state.childProgressLoaded
-                val targetListIndex = state.chapterListIndex(state.continueTargetChapterId)?.plus(1)
-                EntryContinueActions(
-                    listState = chapterListState,
-                    continueTargetListIndex = targetListIndex,
-                    topOcclusionPx = topBarHeight,
-                    isReading = state.hasStartedReading,
-                    targetChapter = state.continueTargetChapter,
-                    entryType = state.entry.type,
-                    visible = isFABVisible,
-                    onTargetReached = {
-                        highlightedChapterId = state.continueTargetChapterId
-                        chapterHighlightGeneration++
-                    },
-                    onContinueReading = continueAction,
-                    handOffNote = sync.handOffNote,
-                    mergeNote = continueMergeNote(
-                        kind = state.mergeKind,
-                        target = state.continueTargetChapter,
-                        readingMemberId = state.readingMemberId,
-                        memberIds = state.memberIds,
-                        readMemberIds = state.readMemberIds,
-                        memberNameById = state.memberNameById,
-                        memberTitleById = state.memberTitleById,
-                    ),
-                )
-            }
+            val targetListIndex = state.chapterListIndex(state.continueTargetChapterId)?.plus(1)
+            EntryContinueActions(
+                listState = chapterListState,
+                continueTargetListIndex = targetListIndex,
+                topOcclusionPx = topBarHeight,
+                action = mainAction.takeIf { !isAnySelected },
+                targetChapter = state.continueTargetChapter,
+                entryType = state.entry.type,
+                onTargetReached = {
+                    highlightedChapterId = state.continueTargetChapterId
+                    chapterHighlightGeneration++
+                },
+                onAction = onMainAction,
+                handOffNote = sync.handOffNote,
+                mergeNote = continueMergeNote(
+                    kind = state.mergeKind,
+                    target = state.continueTargetChapter,
+                    readingMemberId = state.readingMemberId,
+                    memberIds = state.memberIds,
+                    readMemberIds = state.readMemberIds,
+                    memberNameById = state.memberNameById,
+                    memberTitleById = state.memberTitleById,
+                ),
+            )
         },
     ) { contentPadding ->
         PullRefresh(
@@ -971,14 +1022,17 @@ fun EntryScreenLargeImpl(
                             onTagSearch = onTagSearch,
                             onCopyTagToClipboard = onCopyTagToClipboard,
                             onEditNotes = onEditNotesClicked,
-                            entryPreviewEnabled = entryPreviewEnabled,
-                            entryPreviewSize = entryPreviewSize,
-                            entryPreviewState = entryPreviewState,
-                            onPreviewExpandedChange = onPreviewExpandedChange,
-                            onPreviewRetry = onPreviewRetry,
-                            onPreviewPageLoad = onPreviewPageLoad,
-                            onPreviewPageClick = onPreviewPageClick,
                         )
+                        if (entryPreviewEnabled) {
+                            SharedEntryPreviewSection(
+                                state = entryPreviewState,
+                                size = entryPreviewSize,
+                                onExpandedChange = onPreviewExpandedChange,
+                                onRetry = onPreviewRetry,
+                                onPageLoad = onPreviewPageLoad,
+                                onPageClick = onPreviewPageClick,
+                            )
+                        }
                     }
                 },
                 end = {
@@ -1318,13 +1372,7 @@ private fun LazyListScope.sharedChapterItems(
                     onChapterSwipe = {
                         onChapterSwipe(item, it)
                     },
-                    workProvider = {
-                        chapterWork.kinds.map { kind ->
-                            ChapterRowWork(kind.presentation, kind.statuses[item.id]) { action ->
-                                kind.onAction(listOf(item), action)
-                            }
-                        }
-                    },
+                    workProvider = { chapterWork.rowWork(item) },
                     downloadElsewhere = if (onDownloadChapter != null) entryChaptersElsewhere(listOf(item)) else null,
                     origin = versionRow?.sourceName,
                     copies = versionRow?.takeIf { it.otherCount > 0 }?.let { row ->

@@ -25,12 +25,11 @@ import tachiyomi.core.common.Constants
  */
 internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination? = when (intent.action) {
     Constants.SHORTCUT_LIBRARY -> HomeDestination.Library(profileId)
-    Constants.SHORTCUT_MANGA,
-    Constants.SHORTCUT_ANIME,
-    -> intent.extras
-        ?.takeIf { it.containsKey(Constants.ENTRY_EXTRA) }
-        ?.getLong(Constants.ENTRY_EXTRA)
-        ?.let { HomeDestination.Entry(profileId, it) }
+    Constants.SHORTCUT_MANGA ->
+        intent.extras
+            ?.takeIf { it.containsKey(Constants.ENTRY_EXTRA) }
+            ?.getLong(Constants.ENTRY_EXTRA)
+            ?.let { HomeDestination.Entry(profileId, it) }
     Constants.SHORTCUT_UPDATES -> HomeDestination.Updates(profileId)
     Constants.SHORTCUT_HISTORY -> HomeDestination.History(profileId)
     Constants.SHORTCUT_SOURCES -> HomeDestination.Sources
@@ -44,6 +43,10 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
         intent.getLongExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, -1L)
             .takeIf { it != -1L }
             ?.let(HomeDestination::SourceSettings)
+    EntrySourceNavigation.ACTION_OPEN_ENTRY ->
+        intent.getLongExtra(Constants.ENTRY_EXTRA, -1L).takeIf { it != -1L }?.let(HomeDestination::ViewedEntry)
+    EntrySourceNavigation.ACTION_OPEN_RELATED_ENTRY ->
+        intent.getLongExtra(Constants.ENTRY_EXTRA, -1L).takeIf { it != -1L }?.let(HomeDestination::RelatedEntry)
     TranslationSettingsNavigation.ACTION_OPEN_SETTINGS -> HomeDestination.TranslationSettings
     BackupNavigation.ACTION_OPEN_DESTINATION ->
         intent.getStringExtra(BackupNavigation.EXTRA_DESTINATION)?.let(HomeDestination::BackupDestination)
@@ -112,6 +115,10 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
         HomeDestination.Settings -> intent.setAction(Intent.ACTION_APPLICATION_PREFERENCES)
         is HomeDestination.SourceSettings -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_SOURCE_SETTINGS)
             .putExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, destination.sourceId)
+        is HomeDestination.ViewedEntry -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_ENTRY)
+            .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
+        is HomeDestination.RelatedEntry -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_RELATED_ENTRY)
+            .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
         HomeDestination.TranslationSettings -> intent.setAction(TranslationSettingsNavigation.ACTION_OPEN_SETTINGS)
         is HomeDestination.ViewerSettings -> intent.setAction(ViewerSettingsNavigation.ACTION_OPEN_SETTINGS)
             .putExtra(ViewerSettingsNavigation.EXTRA_SURFACE_ID, destination.surfaceId)

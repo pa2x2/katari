@@ -1,16 +1,22 @@
 package app.katari.presentation.kit.button
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.surface.Surface
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import androidx.compose.material3.SmallFloatingActionButton as MaterialSmallFloatingActionButton
@@ -41,10 +47,11 @@ fun FloatingActionButton(
             }
         },
         onClick = onClick,
-        modifier = modifier.clickCursor().animateFloatingActionButton(
-            visible = visible,
-            alignment = Alignment.BottomEnd,
-        ),
+        // Material hides the text from accessibility services and leaves naming the button to its icon
+        modifier = modifier
+            .clickCursor()
+            .animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd)
+            .semantics { contentDescription = label },
         expanded = expanded,
         containerColor = KatariTheme.colors.secondaryContainer,
         contentColor = KatariTheme.colors.onSecondaryContainer,
@@ -73,5 +80,25 @@ fun SmallFloatingActionButton(
         contentColor = KatariTheme.colors.onSecondaryContainer,
     ) {
         Icon(icon, contentDescription = contentDescription)
+    }
+}
+
+/**
+ * A floating holder beside the screen's main action for a control that draws its own states, such as a download button
+ * whose ring fills while it runs. It animates in and out like [FloatingActionButton].
+ */
+@Composable
+fun FloatingControl(
+    modifier: Modifier = Modifier,
+    visible: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
+        container = SurfaceContainer.Highest,
+        shape = FloatingActionButtonDefaults.smallShape,
+        shadow = true,
+    ) {
+        Box(Modifier.size(KatariTheme.sizes.touchTarget), contentAlignment = Alignment.Center) { content() }
     }
 }

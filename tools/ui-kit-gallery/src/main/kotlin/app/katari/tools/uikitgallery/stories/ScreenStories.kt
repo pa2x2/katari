@@ -3,6 +3,7 @@ package app.katari.tools.uikitgallery.stories
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,6 +24,7 @@ import app.katari.presentation.kit.feedback.GuidePageHeading
 import app.katari.presentation.kit.feedback.GuideScreen
 import app.katari.presentation.kit.feedback.InfoScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.LoadingSubject
 import app.katari.presentation.kit.feedback.PageArt
 import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemScreen
@@ -45,6 +47,8 @@ import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.surface.ArtworkBackdrop
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.GroupCard
+import app.katari.presentation.kit.surface.LeadArtwork
+import app.katari.presentation.kit.surface.LeadArtworkPlace
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.currentWindowLayout
@@ -84,6 +88,12 @@ internal val ScreenStories = listOf(
             message = "Asking the source for its chapters",
             progress = { 0.4f },
             action = { Button("Stop waiting", {}, style = ButtonStyle.Text) },
+        )
+    },
+    window("loading-subject", "LoadingScreen of what is being opened", "LoadingSubject") {
+        LoadingScreen(
+            message = "Asking the source",
+            subject = { LoadingSubject("A Silent Voice", "2 h 10 min") { SampleCover(1, it) } },
         )
     },
     window("problem-screen", "ProblemScreen", "ProblemScreen", "ProblemContent") {
@@ -200,6 +210,18 @@ internal val ScreenStories = listOf(
                 RowList(contentPadding = padding) {
                     item { RowGroup { repeat(8) { index -> row { SettingsRow("Row ${index + 1}") } } } }
                 }
+            }
+        }
+    },
+    window("lead-artwork", "LeadArtwork, under the app bar and as a card", "LeadArtwork") {
+        Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.l)) {
+            LeadArtwork(
+                LeadArtworkPlace.UnderAppBar(KatariTheme.sizes.touchTarget, PaddingValues()),
+                {},
+                progress = 0.4f,
+            ) { SampleArt(1, it) }
+            Column(Modifier.padding(horizontal = KatariTheme.spacing.l)) {
+                LeadArtwork(LeadArtworkPlace.Card, {}, progress = 0.4f) { SampleArt(3, it) }
             }
         }
     },

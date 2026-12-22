@@ -8,6 +8,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.katari.presentation.core.library.visualName
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupNote
@@ -15,7 +16,6 @@ import app.katari.presentation.kit.list.TriStateRow
 import app.katari.presentation.kit.sheet.SheetBackdrop
 import app.katari.presentation.kit.sheet.TabbedSheet
 import app.katari.presentation.kit.theme.KatariTheme
-import eu.kanade.presentation.category.visualName
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource

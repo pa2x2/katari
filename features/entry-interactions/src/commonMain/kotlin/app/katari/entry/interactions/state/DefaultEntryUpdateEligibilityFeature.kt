@@ -13,8 +13,9 @@ internal class DefaultEntryUpdateEligibilityFeature : EntryUpdateEligibilityFeat
 
 private fun EntryUpdateEligibilityRequest.toContext(): EntryUpdateEligibilityContext {
     return EntryUpdateEligibilityContext(
-        oneShotAlreadyFetched = entry.updateStrategy == EntryUpdateStrategy.ONLY_FETCH_ONCE &&
-            totalCount?.let { it > 0L } == true,
+        // Merged with others, a title that is always one chapter counts theirs too and is checked as any series
+        oneShotAlreadyFetched = totalCount?.let { it > 0L } == true &&
+            (entry.updateStrategy == EntryUpdateStrategy.ONLY_FETCH_ONCE || (entry.singleChapter && totalCount == 1L)),
         completed = entry.status == EntryStatus.COMPLETED,
         hasUnconsumed = unconsumedCount?.let { it != 0L } == true,
         notStartedWithChildren = totalCount?.let { it > 0L } == true && hasStarted == false,

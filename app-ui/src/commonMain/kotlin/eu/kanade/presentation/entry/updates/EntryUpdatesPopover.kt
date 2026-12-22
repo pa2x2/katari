@@ -12,6 +12,7 @@ import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import app.katari.entry.interactions.newchapters.EntryNewChapters
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.PauseCircle
+import app.katari.presentation.core.library.visualName
 import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
@@ -24,7 +25,6 @@ import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
 import app.katari.presentation.kit.theme.KatariTheme
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.library.update.labelRes
 import eu.kanade.presentation.library.update.sourcePauseEndText
 import eu.kanade.presentation.util.relativeTimeSpanString

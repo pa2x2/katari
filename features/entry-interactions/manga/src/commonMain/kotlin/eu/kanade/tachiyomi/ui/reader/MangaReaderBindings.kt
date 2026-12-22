@@ -29,6 +29,7 @@ import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
@@ -129,6 +130,7 @@ object MangaReaderBindings {
         pageImageExport: ReaderImageExport,
         progressOffers: EntryProgressOffers,
         readingSessionReports: ReadingSessionReports,
+        singleTitles: ViewedSingleTitles,
     ): ViewModelAssistedFactory = object : ViewModelAssistedFactory {
         override fun create(extras: CreationExtras): ViewModel = ReaderViewModel(
             savedState = extras.createSavedStateHandle(),
@@ -172,6 +174,7 @@ object MangaReaderBindings {
             pageImageExport = pageImageExport,
             progressOffers = progressOffers,
             sessionReport = readingSessionReports.start(EntryType.MANGA),
+            singleTitles = singleTitles,
         )
     }
 }

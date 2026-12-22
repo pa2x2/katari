@@ -12,12 +12,12 @@ import androidx.compose.ui.util.fastMap
 import app.katari.coverlayout.DisplayModes
 import app.katari.coverlayout.labelRes
 import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.core.library.visualName
 import app.katari.presentation.kit.layout.labelRes
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.library.grouping.LibraryGroupingSheet
 import eu.kanade.presentation.library.grouping.libraryGroupingSummary
 import eu.kanade.presentation.library.grouping.showLibraryGroupingTabsLabel
@@ -230,6 +230,10 @@ class SettingsLibraryScreen : SearchableSettings() {
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.mergedBadge,
                 title = stringResource(MR.strings.merged_entries),
+            ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = libraryPreferences.lengthBadge,
+                title = stringResource(MR.strings.action_display_length_badge),
             ),
         ),
     )

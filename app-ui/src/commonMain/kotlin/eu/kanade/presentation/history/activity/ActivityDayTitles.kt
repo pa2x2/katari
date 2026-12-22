@@ -11,6 +11,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
+import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.button.InlineIconButton
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
@@ -19,7 +20,6 @@ import app.katari.presentation.kit.list.RowGroupSeparator
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.InlineEntryTypeIndicator
-import eu.kanade.presentation.entry.components.EntryCover
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityDay
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityDayTitle

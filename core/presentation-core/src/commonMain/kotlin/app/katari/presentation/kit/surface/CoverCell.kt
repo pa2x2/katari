@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.selection.secondaryClickAsLongClick
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
@@ -21,7 +22,7 @@ fun CoverCell(
     Surface(
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = modifier,
+        modifier = modifier.secondaryClickAsLongClick(onLongClick),
         container = if (selected) SurfaceContainer.Selected else SurfaceContainer.None,
         shape = KatariTheme.shapes.medium,
     ) {

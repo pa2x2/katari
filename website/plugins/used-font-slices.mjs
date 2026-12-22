@@ -1,14 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const STYLESHEET = "/@fontsource/murecho/500.css";
+const STYLESHEET = /\/@fontsource\/murecho\/\d+\.css$/;
 // Each face with the comment Fontsource names it by.
 const FACE = /(?:\/\*[^*]*\*\/\s*)?@font-face\s*\{[^}]*\}/g;
 // Japanese slices are numbered, such as murecho-113-500-normal.woff2; the Latin faces are named.
 const SLICE = /-\d+-\d+-normal\.woff2/;
 
 /**
- * Murecho's stylesheet for the weight the site sets Japanese in declares about 120 numbered slices of Japanese besides
+ * Murecho's stylesheet for a weight the site sets Japanese in declares about 120 numbered slices of Japanese besides
  * its Latin faces: about 100 KB of CSS that every page loads before it can draw, for the handful of Japanese characters
  * the site sets in the font. This keeps the Latin faces and only the slices holding a character that the site's sources
  * use and the Latin faces don't cover.
@@ -20,7 +20,7 @@ export function usedFontSlices(sourceDirectory) {
     name: "used-font-slices",
     enforce: "pre",
     transform(code, id) {
-      if (!id.split("?")[0].endsWith(STYLESHEET)) return;
+      if (!STYLESHEET.test(id.split("?")[0])) return;
       const sources = textFiles(sourceDirectory);
       for (const file of sources) this.addWatchFile(file);
       const faces = [...code.matchAll(FACE)].map(([text]) => ({ text, ranges: unicodeRanges(text), slice: SLICE.test(text) }));

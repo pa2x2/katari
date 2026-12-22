@@ -44,7 +44,14 @@ SELECT
     entries.cover_last_modified AS coverLastModified,
     chapters.date_upload AS dateUpload,
     chapters.date_fetch AS datefetch,
-    excluded_scanlators.scanlator AS excludedScanlator
+    excluded_scanlators.scanlator AS excludedScanlator,
+    -- Merged with others, a title that is always one chapter is a series as any other
+    entries.single_chapter != 0 AND NOT EXISTS (
+        SELECT 1
+        FROM merged_entries
+        WHERE merged_entries.profile_id = entries.profile_id
+        AND merged_entries.entry_id = entries._id
+    ) AS isSingleTitle
 FROM entries JOIN chapters
 ON entries._id = chapters.entry_id
 LEFT JOIN chapter_groups

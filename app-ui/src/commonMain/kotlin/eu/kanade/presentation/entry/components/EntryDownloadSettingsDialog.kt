@@ -44,7 +44,9 @@ fun EntryDownloadSettingsDialog(
                     .verticalScroll(rememberScrollState())
                     .padding(vertical = KatariTheme.spacing.s),
             ) {
-                RowGroupNote(stringResource(MR.strings.download_apply_to_selected, selectedCount))
+                if (selectedCount > 1) {
+                    RowGroupNote(stringResource(MR.strings.download_apply_to_selected, selectedCount))
+                }
                 if (selectedCount >= 5) {
                     RowGroupNote(stringResource(MR.strings.download_storage_warning), tone = ContentTone.Error)
                 }

@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,9 +45,10 @@ internal fun ReaderAppBars(
 
     chapterNavigatorType: ChapterNavigatorType,
     verticalNavigatorHeight: Float,
-    onNextChapter: () -> Unit,
+    /** Null, as [onPreviousChapter], for a title that is always one chapter. */
+    onNextChapter: (() -> Unit)?,
     enabledNext: Boolean,
-    onPreviousChapter: () -> Unit,
+    onPreviousChapter: (() -> Unit)?,
     enabledPrevious: Boolean,
     currentPage: Int,
     totalPages: Int,
@@ -59,6 +59,8 @@ internal fun ReaderAppBars(
     onDismissReturnPosition: () -> Unit,
     menuBounds: ReaderMenuBounds,
 ) {
+    // A title of one chapter and one page has nowhere to go
+    val showsPosition = totalPages > 1 || onNextChapter != null || onPreviousChapter != null
     ReaderChrome(
         visible = visible,
         tools = tools,
@@ -66,19 +68,16 @@ internal fun ReaderAppBars(
         topBar = {
             ReaderChromeTopBar(
                 title = mangaTitle,
+                onOpenTitle = onClickTopAppBar,
                 navigateUp = navigateUp,
                 tools = tools,
                 toolItems = toolItems,
-                modifier = with(menuBounds) {
-                    Modifier
-                        .measuresTopMenu()
-                        .clickable(enabled = !tools.arranging, onClick = onClickTopAppBar)
-                },
+                modifier = with(menuBounds) { Modifier.measuresTopMenu() },
                 subtitle = chapterTitle,
             )
         },
         middleContent = {
-            if (!chapterNavigatorType.isHorizontal()) {
+            if (showsPosition && !chapterNavigatorType.isHorizontal()) {
                 val sliderOnLeft = chapterNavigatorType == ChapterNavigatorType.VERTICAL_LEFT
                 CompositionLocalProvider(
                     LocalLayoutDirection provides if (sliderOnLeft) LayoutDirection.Ltr else LayoutDirection.Rtl,
@@ -131,7 +130,7 @@ internal fun ReaderAppBars(
                         )
                     }
                 },
-                position = if (chapterNavigatorType.isHorizontal()) {
+                position = if (showsPosition && chapterNavigatorType.isHorizontal()) {
                     {
                         ChapterNavigator(
                             type = chapterNavigatorType,

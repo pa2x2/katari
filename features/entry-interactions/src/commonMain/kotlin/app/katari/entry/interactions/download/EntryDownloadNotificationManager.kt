@@ -54,7 +54,7 @@ internal class EntryDownloadNotificationManager(
             ),
         )
         val progressText = item.presentation.description()?.let(messageResolver)
-        val subtitle = listOfNotNull(item.subtitle.takeIf(String::isNotBlank), progressText)
+        val subtitle = listOfNotNull(item.subtitle?.takeIf(String::isNotBlank), progressText)
             .joinToString(" • ")
             .ifBlank { null }
         presenter.showProgress(

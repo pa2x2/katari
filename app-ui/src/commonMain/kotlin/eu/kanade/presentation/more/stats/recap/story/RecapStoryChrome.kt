@@ -127,7 +127,7 @@ internal fun RecapBottomBar(
             }
             if (canReplay) {
                 Button(
-                    label = stringResource(MR.strings.statistics_recap_watch_again),
+                    label = stringResource(MR.strings.action_watch_again),
                     onClick = onReplay,
                     style = ButtonStyle.Tonal,
                 )

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.map
 import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.entry.EntryMapper
+import tachiyomi.data.entry.toColumn
 import tachiyomi.data.query.chunkedForSqlQuery
 import tachiyomi.domain.entry.model.DuplicateEntryCandidate
 import tachiyomi.domain.entry.model.Entry
@@ -343,6 +344,8 @@ internal class AppEntryMergeHost(
                 mergedBySource = entry.mergedBySource,
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
+                singleChapter = entry.singleChapter,
+                length = entry.length?.toColumn(),
             )
             entriesQueries.updateNetworkEntry(
                 profileId = profileId,
@@ -363,6 +366,8 @@ internal class AppEntryMergeHost(
                 updateDetails = entry.initialized,
                 mergedBySource = entry.mergedBySource,
                 backgroundUrl = entry.backgroundUrl,
+                singleChapter = entry.singleChapter,
+                length = entry.length?.toColumn(),
             )
             return entriesQueries.getEntryByUrlAndSource(
                 profileId = profileId,

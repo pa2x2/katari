@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Delete
+import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog
@@ -26,7 +27,6 @@ import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.presentation.entry.components.EntryCover
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID

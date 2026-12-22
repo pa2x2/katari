@@ -369,6 +369,8 @@ class EntryRepositoryImpl(
                 mergedBySource = entry.mergedBySource,
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
+                singleChapter = entry.singleChapter,
+                length = entry.length?.toColumn(),
             ).awaitAsOne()
         }
     }
@@ -456,6 +458,8 @@ class EntryRepositoryImpl(
             mergedBySource = entry.mergedBySource,
             downloadTitle = entry.downloadTitle,
             backgroundUrl = entry.backgroundUrl,
+            singleChapter = entry.singleChapter,
+            length = entry.length?.toColumn(),
         )
         entriesQueries.updateNetworkEntry(
             profileId = profileId,
@@ -476,7 +480,18 @@ class EntryRepositoryImpl(
             updateDetails = entry.initialized,
             mergedBySource = entry.mergedBySource,
             backgroundUrl = entry.backgroundUrl,
+            singleChapter = entry.singleChapter,
+            length = entry.length?.toColumn(),
         )
+        if (entry.singleChapter) {
+            entriesQueries.markListedAsSingleChapter(
+                length = entry.length?.toColumn(),
+                profileId = profileId,
+                source = entry.source,
+                url = entry.url,
+                type = entry.type.name.lowercase(),
+            )
+        }
         return entriesQueries.getEntryByUrlAndSource(
             profileId = profileId,
             url = entry.url,
@@ -533,6 +548,8 @@ class EntryRepositoryImpl(
                 status = entry.status.value.toLong(),
                 thumbnailUrl = entry.thumbnailUrl,
                 backgroundUrl = entry.backgroundUrl,
+                singleChapter = entry.singleChapter,
+                length = entry.length?.toColumn(),
                 lastUpdate = entry.lastUpdate,
                 nextUpdate = entry.nextUpdate,
                 initialized = entry.initialized,
@@ -610,6 +627,8 @@ class EntryRepositoryImpl(
                 mergedBySource = entry.mergedBySource,
                 downloadTitle = entry.downloadTitle,
                 backgroundUrl = entry.backgroundUrl,
+                singleChapter = entry.singleChapter,
+                length = entry.length?.toColumn(),
                 entryId = entry.id,
                 profileId = profileId,
             ) > 0L

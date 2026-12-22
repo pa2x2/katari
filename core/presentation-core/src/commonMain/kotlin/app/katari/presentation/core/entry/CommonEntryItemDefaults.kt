@@ -1,4 +1,4 @@
-package eu.kanade.presentation.library.components
+package app.katari.presentation.core.entry
 
 import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.theme.KatariSpacing

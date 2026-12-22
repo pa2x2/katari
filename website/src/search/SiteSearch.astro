@@ -243,6 +243,8 @@ const { section } = Astro.props;
 <style>
   .site-search {
     position: relative;
+    font-family: var(--ui);
+    font-weight: 500;
   }
 
   svg {
@@ -272,7 +274,7 @@ const { section } = Astro.props;
     gap: 0.5rem;
     width: 15rem;
     padding: 0 0.7rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--field-line);
     border-radius: 0;
     background: var(--surface);
     color: var(--text-muted);
@@ -305,9 +307,9 @@ const { section } = Astro.props;
 
   kbd {
     padding: 0 0.4rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--field-line);
     border-radius: 0;
-    font-family: var(--body);
+    font-family: var(--ui);
     font-size: 0.75rem;
   }
 
@@ -400,7 +402,7 @@ const { section } = Astro.props;
 
   .results :global(strong) {
     display: block;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .results :global(strong em) {
@@ -429,7 +431,7 @@ const { section } = Astro.props;
   .results :global(mark) {
     background: none;
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 700;
   }
 
   /* Below this width the header has no room for the field beside its links. */

@@ -39,6 +39,12 @@ internal val LocalBookDocumentChapterGroupTitles = staticCompositionLocalOf { em
 internal val LocalBookDocumentEntryCompleted = staticCompositionLocalOf { false }
 
 /**
+ * What stands in for the last boundary of a title that is always one chapter, which has none before its start; null
+ * for a series. Provided around the reader surface like the transition mode.
+ */
+internal val LocalBookDocumentSingleTitleEnd = staticCompositionLocalOf<(@Composable (Modifier) -> Unit)?> { null }
+
+/**
  * Opens a source's sign-in page, where the reader's host has a web view, provided around the reader like the transition
  * mode.
  */

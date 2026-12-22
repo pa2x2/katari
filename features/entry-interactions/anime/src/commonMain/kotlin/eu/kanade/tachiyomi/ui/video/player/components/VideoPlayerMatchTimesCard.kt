@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
 import androidx.compose.runtime.Composable
+import app.katari.core.common.time.formatPlaybackTimestamp
 import app.katari.presentation.kit.control.MediaMarkedSpan
 import app.katari.presentation.kit.control.MediaMarksLine
 import app.katari.presentation.kit.list.ControlRow
@@ -14,7 +15,6 @@ import app.katari.presentation.kit.progress.ProgressSize
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerMatchTimes
 import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerChapterName
-import eu.kanade.tachiyomi.ui.video.player.playback.formatPlaybackTimestamp
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

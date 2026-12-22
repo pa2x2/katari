@@ -5,6 +5,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.BookmarkAdd
 import app.katari.icons.materialsymbols.rounded.Fullscreen
 import app.katari.icons.materialsymbols.rounded.Newsmode
+import app.katari.icons.materialsymbols.rounded.PlayCircle
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.platform.presentation.platformPresentation
@@ -25,6 +26,7 @@ internal fun CatalogToolbar(
     onWebViewClick: (() -> Unit)?,
     onSettingsClick: (() -> Unit)?,
     onLongPressActionsClick: () -> Unit,
+    onSingleTitlesClick: (() -> Unit)?,
     onSearch: (String) -> Unit,
     onSaveSearch: (() -> Unit)?,
     onAddSearchAsFeed: (() -> Unit)?,
@@ -96,6 +98,15 @@ internal fun CatalogToolbar(
                             icon = platformPresentation.pointerIcon,
                         ),
                     )
+                    onSingleTitlesClick?.let {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.single_titles),
+                                onClick = it,
+                                icon = MaterialSymbols.Rounded.PlayCircle,
+                            ),
+                        )
+                    }
                 },
             )
         },

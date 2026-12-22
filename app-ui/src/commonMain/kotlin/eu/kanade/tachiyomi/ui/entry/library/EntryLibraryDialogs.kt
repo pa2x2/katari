@@ -3,9 +3,9 @@ package eu.kanade.tachiyomi.ui.entry.library
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.katari.presentation.core.library.ChangeCategoryDialog
+import app.katari.presentation.core.library.RemoveFromLibraryDialog
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
-import eu.kanade.presentation.browse.components.RemoveMangaDialog
-import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.entry.components.SetIntervalDialog
 import eu.kanade.presentation.library.DeleteLibraryEntriesDialog
@@ -47,10 +47,10 @@ fun EntryLibraryDialogs(
             )
         }
         is EntryLibraryDialog.RemoveFromLibrary -> {
-            RemoveMangaDialog(
+            RemoveFromLibraryDialog(
                 onDismissRequest = onDismissRequest,
                 onConfirm = model::removeFromLibrary,
-                mangaToRemove = dialog.entry,
+                entry = dialog.entry,
             )
         }
         is EntryLibraryDialog.RemoveMergedEntry -> {

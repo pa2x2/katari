@@ -2,19 +2,27 @@ package app.katari.presentation.kit.content
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
@@ -70,6 +78,36 @@ fun Badge(
     tone: BadgeTone = BadgeTone.Secondary,
 ) {
     BadgeContent(text = "", icon = icon, modifier = modifier, tone = tone)
+}
+
+/**
+ * A badge that says something is there without counting it, such as on a library cover of a film not watched yet. It
+ * takes the height of the badges beside it.
+ */
+@Composable
+fun DotBadge(
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    tone: BadgeTone = BadgeTone.Secondary,
+) {
+    val height = with(LocalDensity.current) { MaterialTheme.typography.bodySmall.lineHeight.toDp() } +
+        BADGE_PADDING_VERTICAL * 2
+    Box(
+        modifier = modifier
+            .height(height)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) {
+        // The ring keeps the dot apart from artwork of its own colour, as a badge's text does for the others
+        val (color, ringColor) = tone.colors()
+        Box(
+            Modifier
+                .size(DOT_BADGE_SIZE)
+                .background(ringColor, KatariTheme.shapes.full)
+                .padding(DOT_BADGE_RING)
+                .background(color, KatariTheme.shapes.full),
+        )
+    }
 }
 
 /**
@@ -129,20 +167,7 @@ private fun BadgeContent(
     modifier: Modifier,
     tone: BadgeTone,
 ) {
-    val colors = KatariTheme.colors
-    val (color, contentColor) = when (tone) {
-        BadgeTone.Primary -> colors.primary to colors.onPrimary
-        BadgeTone.Secondary -> colors.secondary to colors.onSecondary
-        BadgeTone.Tertiary -> colors.tertiary to colors.onTertiary
-        BadgeTone.Error -> colors.error to colors.onError
-        BadgeTone.Muted -> when (currentSurfaceContainer()) {
-            // The fill of a selected chip or tile, which a badge of the same colour would vanish into
-            SurfaceContainer.Selected, SurfaceContainer.SecondaryContainer ->
-                colors.onSecondaryContainer to colors.secondaryContainer
-            else -> colors.secondaryContainer to colors.onSecondaryContainer
-        }
-        BadgeTone.Neutral -> colors.surfaceContainerHighest to colors.onSurface
-    }
+    val (color, contentColor) = tone.colors()
     val iconContentPlaceholder = "[icon]"
     val annotatedText = buildAnnotatedString {
         if (icon != null) appendInlineContent(iconContentPlaceholder)
@@ -173,10 +198,33 @@ private fun BadgeContent(
         inlineContent = inlineContent,
         modifier = modifier
             .background(color, KatariTheme.shapes.full)
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = 6.dp, vertical = BADGE_PADDING_VERTICAL),
         color = contentColor,
         fontWeight = FontWeight.SemiBold,
         maxLines = 1,
         style = MaterialTheme.typography.bodySmall,
     )
 }
+
+/** The badge's fill and what is drawn on it. */
+@Composable
+private fun BadgeTone.colors(): Pair<Color, Color> {
+    val colors = KatariTheme.colors
+    return when (this) {
+        BadgeTone.Primary -> colors.primary to colors.onPrimary
+        BadgeTone.Secondary -> colors.secondary to colors.onSecondary
+        BadgeTone.Tertiary -> colors.tertiary to colors.onTertiary
+        BadgeTone.Error -> colors.error to colors.onError
+        BadgeTone.Muted -> when (currentSurfaceContainer()) {
+            // The fill of a selected chip or tile, which a badge of the same colour would vanish into
+            SurfaceContainer.Selected, SurfaceContainer.SecondaryContainer ->
+                colors.onSecondaryContainer to colors.secondaryContainer
+            else -> colors.secondaryContainer to colors.onSecondaryContainer
+        }
+        BadgeTone.Neutral -> colors.surfaceContainerHighest to colors.onSurface
+    }
+}
+
+private val BADGE_PADDING_VERTICAL = 2.dp
+private val DOT_BADGE_SIZE = 16.dp
+private val DOT_BADGE_RING = 2.dp

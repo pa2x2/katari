@@ -89,7 +89,7 @@ internal class VideoPlayerWatchUiState(
     /** A mouse rests on one of the controls, which keeps them from hiding after a while. */
     var pointerOverControls by mutableStateOf(false)
 
-    /** How far the bars reach in from the player's edges, for a mouse; null until they have been laid out. */
+    /** How far the bars reach in from the player's edges; null until they have been laid out. */
     var barReach by mutableStateOf<VideoPlayerBarReach?>(null)
 
     /**

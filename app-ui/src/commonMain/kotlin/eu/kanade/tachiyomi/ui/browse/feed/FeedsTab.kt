@@ -74,6 +74,7 @@ import eu.kanade.domain.source.model.SourceFeedContentMode
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.toListing
 import eu.kanade.presentation.browse.components.CatalogEntryActionsMenu
+import eu.kanade.presentation.browse.components.entryOpenLabel
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.catalog.BrowseLongPressOutcome
@@ -91,6 +92,7 @@ import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import kotlinx.coroutines.channels.Channel
@@ -402,14 +404,15 @@ private fun Screen.FeedsTabContent(
     }
     val openMessages = rememberEntryOpenMessages()
     val context = currentPlatformContext()
-    // A release opens its chapter where its entry's type opens chapters here, and its series otherwise
+    val opener = rememberEntryOpener()
+    // A release opens its chapter where its entry's type opens chapters here
     val openItem: (FeedListItem) -> Unit = { item ->
         val entry = (item.entry as CatalogListItem.EntryItem).entry
         val chapter = item.chapterToRead()
         if (chapter != null && graph.entryOpenFeature.isApplicable(entry.type)) {
             scope.launch { openMessages.report(entry.type, graph.entryOpenFeature.open(context, entry, chapter)) }
         } else {
-            openSeries(item)
+            opener.open(entry, fromSource = true)
         }
     }
 
@@ -640,11 +643,15 @@ private fun Screen.FeedsTabContent(
                                                 onMergeWith = {
                                                     actionModel.showMergeTargetPicker(chooser.entry)
                                                 }.takeIf { chooser.offersMergeWith },
+                                                openLabel = if (item.isRelease) {
+                                                    stringResource(MR.strings.action_open_series)
+                                                } else {
+                                                    entryOpenLabel(chooser.entry)
+                                                },
                                                 onOpen = {
                                                     actionModel.dismissDialog()
                                                     openSeries(item)
                                                 },
-                                                opensSeries = item.isRelease,
                                             )
                                         }
                                     },
@@ -662,7 +669,7 @@ private fun Screen.FeedsTabContent(
                                                     )
                                                     onFeedViewModeChange(FeedViewMode.Immersive)
                                                 }
-                                                BrowseLongPressOutcome.OpenSeries -> openSeries(item)
+                                                BrowseLongPressOutcome.OpenDetails -> openSeries(item)
                                                 BrowseLongPressOutcome.Handled -> Unit
                                             }
                                         }

@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDownward
+import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.BadgeTone
@@ -30,7 +31,6 @@ import app.katari.sourcemigration.review.SourceMigrationReviewGroup
 import app.katari.sourcemigration.review.SourceMigrationReviewMapping
 import app.katari.sourcemigration.review.SourceMigrationReviewMember
 import app.katari.sourcemigration.session.model.SourceMigrationItemState
-import eu.kanade.presentation.entry.components.EntryCover
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 

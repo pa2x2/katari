@@ -30,6 +30,7 @@ import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import app.katari.entry.interactions.settings.DefaultSubtitleLookPage
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntryWebViewFeature
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.subtitlesearch.api.SubtitleSearch
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -151,6 +152,7 @@ object AnimePlayerBindings {
         subtitleSearch: SubtitleSearch,
         subtitleTargets: SubtitleTargetLookup,
         readingSessionReports: ReadingSessionReports,
+        singleTitles: ViewedSingleTitles,
         @AppCoroutineScope appScope: CoroutineScope,
     ): ViewModelAssistedFactory = object : ViewModelAssistedFactory {
         override fun create(extras: CreationExtras): ViewModel = VideoPlayerViewModel(
@@ -185,6 +187,7 @@ object AnimePlayerBindings {
             subtitleSearch = subtitleSearch,
             subtitleTargets = subtitleTargets,
             sessionReport = readingSessionReports.start(EntryType.ANIME),
+            singleTitles = singleTitles,
             persistenceScope = appScope,
         )
     }

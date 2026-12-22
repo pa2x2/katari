@@ -16,7 +16,7 @@ import eu.kanade.presentation.history.activity.HistoryActivityScreenContent
 import eu.kanade.presentation.more.stats.components.formatStatisticsDay
 import eu.kanade.presentation.more.stats.components.formatStatisticsDays
 import eu.kanade.presentation.util.Screen
-import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalDate
@@ -36,6 +36,7 @@ data class HistoryActivityScreen(
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val opener = rememberEntryOpener()
         val viewModel = assistedMetroViewModel<HistoryActivityViewModel, HistoryActivityViewModel.Factory> {
             create(startLocalDate, endLocalDate, typeName, entryIds)
         }
@@ -71,7 +72,7 @@ data class HistoryActivityScreen(
                 types = viewModel.types,
                 oneTitle = viewModel.isEntryScope,
                 paddingValues = paddingValues,
-                onEntryClick = { navigator.push(EntryScreen(it)) },
+                onEntryClick = { opener.open(it) },
                 onRetry = viewModel::retry,
                 onLoadMore = viewModel::loadMore,
             )

@@ -43,7 +43,7 @@ class DownloadElsewhereAmount(val label: String, val chapters: suspend () -> Lis
 
 /**
  * A request for [chapters], headed by the chapter's name for one and by how many there are for several, then by
- * [entryTitle] when they are all of one entry.
+ * [entryTitle] when they are all of one entry and the chapter isn't named after it.
  */
 @Composable
 fun chaptersElsewhere(
@@ -54,6 +54,6 @@ fun chaptersElsewhere(
 ): DownloadElsewhereRequest.Chapters {
     val what = chapters.singleOrNull()?.name
         ?: pluralStringResource(presentation.childCountPlural, chapters.size, chapters.size)
-    val subject = entryTitle?.let { "$what · $it" } ?: what
+    val subject = listOfNotNull(what, entryTitle).distinct().joinToString(" · ")
     return DownloadElsewhereRequest.Chapters(chapters, sourceId, subject)
 }

@@ -25,6 +25,7 @@ import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.BadgedBox
 import app.katari.presentation.kit.content.CoverBadges
+import app.katari.presentation.kit.content.DotBadge
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.IconBadge
 import app.katari.presentation.kit.content.InlineIcon
@@ -134,12 +135,13 @@ internal val FoundationStories = listOf(
     specimens(
         "badges",
         "Badges",
-        "Badge", "BadgeGroup", "CoverBadges", "NotificationBadge", "BadgedBox", "IconBadge", "ShortcutKeyCaps",
+        "Badge", "DotBadge", "BadgeGroup", "CoverBadges", "NotificationBadge", "BadgedBox", "IconBadge",
+        "ShortcutKeyCaps",
     ) {
         Specimen("Tones") {
             SideBySide { BadgeTone.entries.forEach { Badge(it.name, tone = it) } }
         }
-        Specimen("With an icon, an icon alone, grouped") {
+        Specimen("With an icon, an icon alone, grouped, a dot") {
             SideBySide {
                 Badge("12", icon = MaterialSymbols.Rounded.Download)
                 Badge(MaterialSymbols.Rounded.Folder)
@@ -148,6 +150,7 @@ internal val FoundationStories = listOf(
                     Badge("128", tone = BadgeTone.Primary)
                     Badge("EN")
                 }
+                DotBadge("Not watched yet")
             }
         }
         Specimen("CoverBadges on covers of three widths") {

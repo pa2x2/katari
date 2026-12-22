@@ -18,6 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.presentation.core.entry.EntryCover
+import app.katari.presentation.core.entry.coverErrorPainter
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.BrowseMetrics
@@ -33,10 +35,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.sourcemigration.list.models.MigratingEntry
 import app.katari.sourcemigration.list.models.MigrationMergeContext
-import app.katari.ui.resources.Res
-import app.katari.ui.resources.cover_error
-import eu.kanade.presentation.entry.components.EntryCover
-import org.jetbrains.compose.resources.painterResource
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.i18n.*
@@ -156,7 +154,7 @@ fun MigrationListItemResult(
                         .padding(KatariTheme.spacing.xs),
                 ) {
                     Image(
-                        painter = painterResource(Res.drawable.cover_error),
+                        painter = coverErrorPainter(),
                         contentDescription = stringResource(MR.strings.label_more),
                         modifier = Modifier
                             .fillMaxWidth()

@@ -55,6 +55,10 @@ internal class VideoPlayerScreenHost(
     /** What the episode's web menu offers, which leaves out what the platform can't do, such as sharing on desktop. */
     val webViewActions: List<EntryChildWebViewAction>,
     val onClose: () -> Unit,
+    /** Leaves the player for the details page of the title it shows. */
+    val onOpenEntry: () -> Unit,
+    /** Leaves the player for another title, picked at the end of the one it shows. */
+    val onOpenRelated: (entryId: Long) -> Unit,
     /** Hides the system bars again where the platform shows them over the player. */
     val onHideSystemUi: () -> Unit,
     /** The player's own settings screen, from the settings sheet's menu. */

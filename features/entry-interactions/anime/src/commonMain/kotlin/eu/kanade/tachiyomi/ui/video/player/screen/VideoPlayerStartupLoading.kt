@@ -35,6 +35,7 @@ internal fun VideoPlayerStartupLoading(
             current.episodeName,
             current.episodeNumber,
         ),
+        onOpenTitle = host.onOpenEntry,
         onBack = host.onClose,
         step = current.step,
         sourceChoice = choices?.sourceChoice()?.let { SourceChoiceAction(it) { pickerVisible = true } },

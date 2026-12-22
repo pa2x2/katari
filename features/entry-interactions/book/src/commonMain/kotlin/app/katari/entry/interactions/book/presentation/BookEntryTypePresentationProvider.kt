@@ -24,6 +24,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         filterUnconsumedLabel = MR.strings.action_filter_unread,
         fillerChildLabel = MR.strings.chapter_kind_extra,
         openChildLabel = MR.strings.action_read_chapter,
+        openChildAgainLabel = MR.strings.action_read_again,
         childListTitle = MR.strings.chapters,
         childCountPlural = MR.plurals.manga_num_chapters,
         completedChildCountPlural = MR.plurals.activity_completed_chapters,

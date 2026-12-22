@@ -47,6 +47,7 @@ import app.katari.presentation.kit.button.DownloadIndicator
 import app.katari.presentation.kit.button.DownloadIndicatorState
 import app.katari.presentation.kit.button.DownloadedShare
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.button.FloatingControl
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.button.IconButtonSize
 import app.katari.presentation.kit.button.IconButtonStyle
@@ -211,17 +212,19 @@ internal val ButtonStories = listOf(
         "Floating and download buttons",
         "FloatingActionButton",
         "SmallFloatingActionButton",
+        "FloatingControl",
         "ResumeButton",
         "DownloadIndicator",
         "FloatingChip",
         "FloatingNote",
     ) {
-        Specimen("FloatingActionButton: with its label, folded, loading") {
+        Specimen("FloatingActionButton: with its label, folded, loading; a small one; a control") {
             SideBySide {
                 FloatingActionButton("Resume", MaterialSymbols.RoundedFilled.PlayArrow, {})
                 FloatingActionButton("Resume", MaterialSymbols.RoundedFilled.PlayArrow, {}, expanded = false)
                 FloatingActionButton("Resume", MaterialSymbols.RoundedFilled.PlayArrow, {}, loading = true)
                 SmallFloatingActionButton(MaterialSymbols.Rounded.ArrowDownward, "Jump", {})
+                FloatingControl { SampleDownload(DownloadIndicatorState.DOWNLOADING) }
             }
         }
         Specimen("ResumeButton: no progress, a third, nearly done") {

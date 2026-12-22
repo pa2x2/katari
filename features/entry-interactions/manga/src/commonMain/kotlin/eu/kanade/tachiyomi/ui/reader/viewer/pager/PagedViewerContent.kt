@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -31,6 +33,7 @@ import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.reader.eink.collectScreenOn
 import app.katari.entry.interactions.reader.eink.eInkSwipeTurns
 import app.katari.entry.interactions.viewer.EntryChildDirection
+import app.katari.entry.interactions.viewer.single.FinishedSingleTitle
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
@@ -220,15 +223,24 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
             }
         }
         is ReaderViewerItem.Transition -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Box(Modifier.widthIn(max = KatariTheme.sizes.readableWidth).padding(KatariTheme.spacing.xxl)) {
-                ViewerChapterTransition(
-                    transition = item.transition,
-                    downloadManager = downloadManager,
-                    displayMode = settings.bindings.chapterTransition.state.collectAsState().value.effectiveValue,
-                    placement = ChapterTransitionPlacement.PAGER,
-                    onRetry = ::requestTransitionChapterLoad,
-                    onSignIn = signIn,
+            val viewedTitle by singleTitle.title.collectAsState()
+            if (viewedTitle != null) {
+                FinishedSingleTitle(
+                    singleTitle,
+                    onAgain = ::openFirstPage,
+                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(KatariTheme.spacing.xxl),
                 )
+            } else {
+                Box(Modifier.widthIn(max = KatariTheme.sizes.readableWidth).padding(KatariTheme.spacing.xxl)) {
+                    ViewerChapterTransition(
+                        transition = item.transition,
+                        downloadManager = downloadManager,
+                        displayMode = settings.bindings.chapterTransition.state.collectAsState().value.effectiveValue,
+                        placement = ChapterTransitionPlacement.PAGER,
+                        onRetry = ::requestTransitionChapterLoad,
+                        onSignIn = signIn,
+                    )
+                }
             }
             // A transition carries the number of the page it borders in the chapter being read
             val from by item.transition.from.stateFlow.collectAsState()

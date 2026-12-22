@@ -40,7 +40,7 @@ internal fun VideoPlayerAddonProblemOverlay(
     networkConnectivity: NetworkConnectivity,
     onBack: () -> Unit,
     sourceChoice: SourceChoiceAction?,
-    heading: VideoPlayerHeadingText?,
+    heading: VideoPlayerHeadingContent?,
     onInstalled: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

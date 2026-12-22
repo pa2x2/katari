@@ -7,6 +7,7 @@ import app.katari.entry.interactions.book.document.reader.transition.boundaryCha
 import app.katari.entry.interactions.book.document.reader.transition.isSeamlessWhenNeededBoundary
 import app.katari.entry.interactions.book.document.reader.transition.rendersCompactHiddenBoundary
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
+import app.katari.entry.interactions.viewer.EntryChildDirection
 import tachiyomi.domain.entry.model.EntryChapter
 
 /** Natural document sections bound measurement without inventing page breaks between arbitrary blocks. */
@@ -45,15 +46,18 @@ internal fun BookDocumentViewerDataset<EntryChapter>.paginationWindow(
  * two chapters: hidden mode renders pure spacing once a contiguous destination is prepared, and
  * when-needed mode joins contiguous chapters seamlessly. Boundaries that still need the reader's
  * attention - terminal, failed, preparing, unrequested or gapped destinations - keep their page,
- * because settling on it is what requests the destination chapter.
+ * because settling on it is what requests the destination chapter. A [singleTitle] opens on its first page, as it never
+ * has a chapter before that to tell of.
  */
 internal fun List<BookDocumentViewerItem<EntryChapter>>.withoutResolvedBoundaries(
     displayMode: ChapterTransitionMode,
     preparedChapterIds: Set<Long>,
+    singleTitle: Boolean,
     loadStateOf: (Long) -> BookDocumentChapterLoadState?,
 ): List<BookDocumentViewerItem<EntryChapter>> = filterNot { item ->
     if (item !is BookDocumentViewerItem.Transition) return@filterNot false
-    val destination = item.transition.to ?: return@filterNot false
+    val destination = item.transition.to
+        ?: return@filterNot singleTitle && item.transition.direction == EntryChildDirection.PREVIOUS
     if (destination.id !in preparedChapterIds) return@filterNot false
     val loadState = loadStateOf(destination.id)
     val chapterGap = boundaryChapterGap(item.transition)

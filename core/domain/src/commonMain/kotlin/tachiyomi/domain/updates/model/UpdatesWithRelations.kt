@@ -17,6 +17,8 @@ data class UpdatesWithRelations(
     val chapterUrl: String,
     /** The chapter's still from its source, such as an episode's frame; null when the source gave none. */
     val chapterPreviewUrl: String?,
+    /** Whether the entry is always one chapter, whose [chapterName] then says nothing. */
+    val isSingleTitle: Boolean,
     val read: Boolean,
     val bookmark: Boolean,
     val started: Boolean,

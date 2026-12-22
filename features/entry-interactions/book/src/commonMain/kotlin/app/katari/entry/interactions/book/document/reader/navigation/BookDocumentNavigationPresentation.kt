@@ -19,13 +19,23 @@ internal data class BookDocumentNavigationPresentation(
     val selectedIndex: Int,
 )
 
-/** Source chapters remain reachable regardless of the shape or size of their internal contents. */
+/** Whether there is something to list: a series' chapters, or the parts of a title that is always one chapter. */
+internal val BookDocumentReaderState.hasContents: Boolean
+    get() = !singleTitle || publicationNavigation.values.any { it.withoutRedundantChapterStart().isNotEmpty() }
+
+/**
+ * Source chapters remain reachable regardless of the shape or size of their internal contents. A title that is always
+ * one chapter lists only that chapter's contents, as the chapter itself is the whole title.
+ */
 internal fun BookDocumentReaderState.documentNavigationPresentation(): BookDocumentNavigationPresentation {
     val rows = navigationPresentation.chapters.flatMap { chapter ->
-        listOf(navigationPresentation.chapterRow(chapter, BookDocumentNavigationTarget(chapter))) +
-            publicationNavigation[chapter.id].orEmpty()
-                .withoutRedundantChapterStart()
-                .navigationRows(chapter, 1)
+        val contents = publicationNavigation[chapter.id].orEmpty().withoutRedundantChapterStart()
+        if (singleTitle) {
+            contents.navigationRows(chapter, 0)
+        } else {
+            listOf(navigationPresentation.chapterRow(chapter, BookDocumentNavigationTarget(chapter))) +
+                contents.navigationRows(chapter, 1)
+        }
     }
     val sections = loadedSections[currentChapterId]?.sections.orEmpty()
     fun progression(locator: BookLocator, saved: Boolean = false): Float? {

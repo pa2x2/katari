@@ -12,6 +12,7 @@ import app.katari.entry.interactions.download.EntryDownloadQueueItem
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadStatus
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 
@@ -48,7 +49,7 @@ internal fun AnimeDownload.toEntryDownloadQueueItem(): EntryDownloadQueueItem {
         identity = EntryDownloadIdentity.from(anime, episode),
         state = statusSnapshot.toEntryDownloadState(),
         title = anime.title,
-        subtitle = episode.name,
+        subtitle = anime.nameOf(episode),
         dateUpload = episode.dateUpload,
         chapterNumber = episode.chapterNumber,
         progress = progressSnapshot,

@@ -46,9 +46,6 @@ import com.mikepenz.markdown.utils.getUnescapedTextInNode
 import eu.kanade.presentation.components.DISALLOWED_MARKDOWN_TYPES
 import eu.kanade.presentation.components.MARKDOWN_INLINE_IMAGE_TAG
 import eu.kanade.presentation.components.MarkdownRender
-import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
-import eu.kanade.presentation.entry.components.preview.SharedEntryPreviewSection
-import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewState
 import org.intellij.markdown.MarkdownElementTypes
 import org.intellij.markdown.MarkdownTokenTypes
 import org.intellij.markdown.ast.findChildOfType
@@ -58,8 +55,8 @@ import tachiyomi.presentation.core.util.clickableNoIndication
 import kotlin.math.roundToInt
 
 /**
- * An entry's notes, description and tags, collapsed to a few lines until tapped, followed by its page preview. Tags
- * scroll in one line while collapsed and wrap onto several lines while expanded, or always with [alwaysWrapTags].
+ * An entry's notes, description and tags, collapsed to a few lines until tapped. Tags scroll in one line while
+ * collapsed and wrap onto several lines while expanded, or always with [alwaysWrapTags].
  */
 @Composable
 fun ExpandableEntryDescription(
@@ -71,13 +68,6 @@ fun ExpandableEntryDescription(
     onTagSearch: (String) -> Unit,
     onCopyTagToClipboard: (tag: String) -> Unit,
     onEditNotes: () -> Unit,
-    entryPreviewEnabled: Boolean,
-    entryPreviewSize: PreviewSizeUi,
-    entryPreviewState: EntryPreviewState,
-    onPreviewExpandedChange: (Boolean) -> Unit,
-    onPreviewRetry: () -> Unit,
-    onPreviewPageLoad: (Int) -> Unit,
-    onPreviewPageClick: ((Long, Int) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
@@ -104,16 +94,6 @@ fun ExpandableEntryDescription(
                 wrap = expanded || alwaysWrapTags,
                 onTagSearch = onTagSearch,
                 onCopyTagToClipboard = onCopyTagToClipboard,
-            )
-        }
-        if (entryPreviewEnabled) {
-            SharedEntryPreviewSection(
-                state = entryPreviewState,
-                size = entryPreviewSize,
-                onExpandedChange = onPreviewExpandedChange,
-                onRetry = onPreviewRetry,
-                onPageLoad = onPreviewPageLoad,
-                onPageClick = onPreviewPageClick,
             )
         }
     }
