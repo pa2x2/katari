@@ -1,0 +1,79 @@
+settings.gradle.kts
+  s_7d66755106e99b::t_0a8b59f4cba28e 274
+tools/ui-kit-gallery/build.gradle.kts
+  s_7d66755106e99b::t_e31de3e7a148a8 1-41
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/Main.kt
+  s_e8b56610b2605c::t_5568c83f3556a5 1-58
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/capture/Capture.kt
+  s_7d66755106e99b::t_c922ef752b7d8a 1-108
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/capture/ComponentCoverage.kt
+  s_e8b56610b2605c::t_668c84964703cd 1-18
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stage/GalleryThemeGraph.kt
+  s_e8b56610b2605c::t_ec5266cf47f243 1-38
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stage/Stage.kt
+  s_7d66755106e99b::t_f5e29bdd63c8db 1-91
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stage/StageSettings.kt
+  s_e8b56610b2605c::t_5485b5f1102d3f 1-30
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/ButtonStories.kt
+  s_e8b56610b2605c::t_44880187892053 1-335
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/ControlStories.kt
+  s_e8b56610b2605c::t_5034ad7a9697b5 1-239
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/DashboardStories.kt
+  s_7d66755106e99b::t_122c6a29d3fda9 1-119
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/EntryStories.kt
+  s_e8b56610b2605c::t_486b65ca1ba716 1-167
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/FeedbackStories.kt
+  s_e8b56610b2605c::t_46989fea1245b4 1-167
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/FieldStories.kt
+  s_e8b56610b2605c::t_c3f5070557ff95 1-150
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/FoundationStories.kt
+  s_e8b56610b2605c::t_791a5269a2d484 1-225
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/MediaStories.kt
+  s_7d66755106e99b::t_c750e85ebb1d4e 1-272
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/NavigationStories.kt
+  s_e8b56610b2605c::t_21aa339760f6fd 1-299
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/OverlayStories.kt
+  s_e8b56610b2605c::t_a085a43bf85775 1-281
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/RowStories.kt
+  s_7d66755106e99b::t_050b9b303d1274 1-381
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/SampleArt.kt
+  s_e8b56610b2605c::t_249d3828f1f9b5 1-33
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/ScreenStories.kt
+  s_7d66755106e99b::t_01021c9b275d64 1-222
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/StoryGroups.kt
+  s_e8b56610b2605c::t_11b3254f59a408 1-19
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/SurfaceStories.kt
+  s_e8b56610b2605c::t_1098e8e164f3cd 1-109
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/ThemeStories.kt
+  s_e8b56610b2605c::t_3a45299f5bb4fe 1-58
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/story/Specimen.kt
+  s_e8b56610b2605c::t_26f97e26bb700f 1-39
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/story/Story.kt
+  s_e8b56610b2605c::t_819aa83bac4e0e 1-32
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/window/GalleryControls.kt
+  s_e8b56610b2605c::t_4cf3d89588caaf 1-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "29e993c53c269dbfdac980ab8fdfd2962ea98bd9",
+  "prompts": {},
+  "sessions": {
+    "s_7d66755106e99b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5063961-4161-429b-9372-9ecf4ff1afd6",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_e8b56610b2605c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72438810-9fd8-485d-ac1c-19576db50bf8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
