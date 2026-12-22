@@ -1,4 +1,4 @@
-package app.katari.presentation.core.entry
+package app.katari.entry.ui.grid
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable

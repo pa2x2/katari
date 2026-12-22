@@ -11,8 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.fastMap
 import app.katari.coverlayout.DisplayModes
 import app.katari.coverlayout.labelRes
+import app.katari.entry.ui.library.visualName
 import app.katari.platform.presentation.platformPresentation
-import app.katari.presentation.core.library.visualName
 import app.katari.presentation.kit.layout.labelRes
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator

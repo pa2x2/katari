@@ -12,9 +12,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Delete
-import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.Dialog

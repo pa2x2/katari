@@ -29,7 +29,6 @@ kotlin {
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.icons.customMaterialSymbols)
                 implementation(projects.core.icons.mascot)
-                implementation(projects.sources.entrySourceApi)
                 api(projects.core.i18n)
 
                 // Compose

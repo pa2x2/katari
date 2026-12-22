@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.core.entry.EntryCover
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.entryCoverScale

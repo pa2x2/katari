@@ -1,4 +1,4 @@
-package app.katari.presentation.core.entry
+package app.katari.entry.ui.grid
 
 import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.theme.KatariSpacing

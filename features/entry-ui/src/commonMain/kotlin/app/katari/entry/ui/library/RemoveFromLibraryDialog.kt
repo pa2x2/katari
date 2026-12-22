@@ -1,4 +1,4 @@
-package app.katari.presentation.core.library
+package app.katari.entry.ui.library
 
 import androidx.compose.runtime.Composable
 import app.katari.icons.materialsymbols.MaterialSymbols

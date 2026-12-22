@@ -11,8 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.util.fastMap
 import app.katari.entry.interactions.download.EntryDownloadSetting
 import app.katari.entry.interactions.newchapters.EntryNewChapterAction
+import app.katari.entry.ui.library.visualName
 import app.katari.platform.presentation.platformPresentation
-import app.katari.presentation.core.library.visualName
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.download.ownNewChapterChoicesRow

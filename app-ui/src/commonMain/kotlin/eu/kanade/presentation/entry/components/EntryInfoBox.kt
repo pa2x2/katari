@@ -20,12 +20,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import app.katari.entry.ui.cover.EntryCover
+import app.katari.entry.ui.cover.toGridCoverType
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Brush
 import app.katari.icons.materialsymbols.rounded.Person
 import app.katari.icons.materialsymbols.roundedfilled.Warning
-import app.katari.presentation.core.entry.EntryCover
-import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.content.EntryMetrics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text

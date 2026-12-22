@@ -8,7 +8,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.katari.presentation.core.library.visualName
+import app.katari.entry.ui.library.visualName
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupNote

@@ -2,8 +2,8 @@ package eu.kanade.presentation.browse.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import app.katari.presentation.core.entry.InLibraryBadge
-import app.katari.presentation.core.entry.SingleOrSeriesBadge
+import app.katari.entry.ui.cover.InLibraryBadge
+import app.katari.entry.ui.cover.SingleOrSeriesBadge
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
 

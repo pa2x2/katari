@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.core.entry.EntryCover
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 

@@ -9,9 +9,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Delete
-import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text

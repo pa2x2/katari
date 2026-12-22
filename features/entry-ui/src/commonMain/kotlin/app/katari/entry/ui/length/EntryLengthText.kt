@@ -1,4 +1,4 @@
-package app.katari.presentation.core.entry
+package app.katari.entry.ui.length
 
 import androidx.compose.runtime.Composable
 import app.katari.core.common.time.formatPlaybackTimestamp

@@ -1,6 +1,7 @@
-package app.katari.presentation.core.entry
+package app.katari.entry.ui.cover
 
 import androidx.compose.runtime.Composable
+import app.katari.entry.ui.length.text
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CollectionsBookmark
 import app.katari.icons.materialsymbols.rounded.Stacks

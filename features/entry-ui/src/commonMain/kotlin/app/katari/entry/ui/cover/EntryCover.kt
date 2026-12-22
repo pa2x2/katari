@@ -1,4 +1,4 @@
-package app.katari.presentation.core.entry
+package app.katari.entry.ui.cover
 
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
@@ -6,13 +6,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import app.katari.entry.ui.resources.Res
+import app.katari.entry.ui.resources.cover_error
 import app.katari.presentation.kit.content.CoverBacking
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.content.rememberArtworkPlaceholder
 import app.katari.presentation.kit.pointer.pressable
-import app.katari.presentation.kit.resources.Res
-import app.katari.presentation.kit.resources.cover_error
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import org.jetbrains.compose.resources.painterResource

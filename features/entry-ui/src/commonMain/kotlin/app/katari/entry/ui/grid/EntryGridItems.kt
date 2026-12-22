@@ -1,4 +1,4 @@
-package app.katari.presentation.core.entry
+package app.katari.entry.ui.grid
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.CoverBadges
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.coverFrame

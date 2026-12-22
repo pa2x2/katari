@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import app.katari.presentation.core.library.visualName
+import app.katari.entry.ui.library.visualName
 import app.katari.sync.ui.arrival.change.ChangeLookups
 import app.katari.sync.ui.arrival.change.ChangePart
 import app.katari.sync.ui.arrival.change.FilterChange
