@@ -140,6 +140,7 @@ internal fun PagerPage(
                             TiledPageImage(
                                 image = image,
                                 layout = shown.layout,
+                                preview = preview.image,
                                 view = { zoom.tileView() },
                                 onFailed = contentState::fail,
                                 enhancer = shown.enhancer,
@@ -157,6 +158,7 @@ internal fun PagerPage(
                         is PageImage.Animated -> AnimatedPageImage(
                             image = image,
                             layout = shown.layout,
+                            preview = preview.image,
                             displayProfile = DisplayProfile.bytes,
                             visibility = animationVisibility,
                             onFailed = contentState::fail,

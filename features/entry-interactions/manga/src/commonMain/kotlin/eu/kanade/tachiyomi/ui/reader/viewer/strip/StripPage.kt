@@ -102,6 +102,7 @@ internal fun StripPage(
                     StripPageImage(
                         image = image,
                         layout = shown.layout,
+                        preview = preview.image,
                         width = width,
                         onFailed = contentState::fail,
                         enhancer = shown.enhancer,
@@ -124,6 +125,7 @@ internal fun StripPage(
                 is PageImage.Animated -> AnimatedPageImage(
                     image = image,
                     layout = shown.layout,
+                    preview = preview.image,
                     displayProfile = DisplayProfile.bytes,
                     visibility = animationVisibility,
                     onFailed = contentState::fail,

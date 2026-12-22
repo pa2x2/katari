@@ -138,6 +138,7 @@ internal fun MangaImmersivePage(
                     is PageImage.Still -> TiledPageImage(
                         image = image,
                         layout = shown.layout,
+                        preview = preview.image,
                         view = { zoom.tileView() },
                         onFailed = contentState::fail,
                         enhancer = shown.enhancer,
@@ -147,6 +148,7 @@ internal fun MangaImmersivePage(
                     is PageImage.Animated -> AnimatedPageImage(
                         image = image,
                         layout = shown.layout,
+                        preview = preview.image,
                         displayProfile = DisplayProfile.bytes,
                         visibility = animationVisibility,
                         onFailed = contentState::fail,
