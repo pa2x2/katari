@@ -5,8 +5,10 @@ package app.katari.showcase.capture.library
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import app.katari.showcase.capture.HomeTab
+import app.katari.showcase.capture.ShowcaseDevice.awaitGone
 import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.find
+import app.katari.showcase.capture.ShowcaseDevice.scrollTo
 import app.katari.showcase.capture.ShowcaseDevice.tap
 import app.katari.showcase.capture.openEntry
 import app.katari.showcase.capture.openProfile
@@ -21,7 +23,11 @@ class EntryScenes {
     fun activity() {
         openProfile("Personal")
         openEntry("The Adventures of Sherlock Holmes")
-        tap(By.textContains("since"))
+        tap(By.text("About"))
+        // The chapters slide out as the tab slides in, and a drag before they are gone stops them and brings them back.
+        awaitGone(By.textContains("% read"))
+        scrollTo(By.text("Time spent"))
+        tap(By.text("Time spent"))
         find(By.text("Your activity"))
         capture("entry-activity")
     }
@@ -34,6 +40,8 @@ class EntryScenes {
         tap(By.text("Sources"))
         tap(By.text("Blender Studio"))
         tap(By.text("Caminandes"))
+        // A series that isn't in the library opens at what it is about.
+        tap(By.text("Episodes"))
         find(By.text("Llama Drama"))
         capture("episodes")
     }
