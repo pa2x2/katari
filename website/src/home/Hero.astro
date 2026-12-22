@@ -28,7 +28,7 @@ const platforms = await offeredPlatforms();
         <a href="/docs/first-steps/">First steps</a> shows how.
       </p>
       <div class="get" data-download-buttons data-names-platform={platforms.length > 1 ? "" : undefined}>
-        <a class="button" href="/download/">
+        <a class="button main" href="/download/">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14" /></svg>
           <span class="label">Download</span>
         </a>
@@ -169,7 +169,8 @@ const platforms = await offeredPlatforms();
   .platforms {
     margin: 0;
     color: var(--text-strong);
-    font-weight: 600;
+    font-family: var(--ui);
+    font-weight: 700;
   }
 
   /* Pon steps out over the panel's frame, the way a character breaks a border at a story's big moment. */

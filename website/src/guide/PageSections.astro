@@ -74,7 +74,9 @@ const { sections } = Astro.props;
 
 <style>
   .sections {
-    font-size: 0.92rem;
+    font-family: var(--ui);
+    font-size: 0.9rem;
+    font-weight: 500;
   }
 
   summary {
@@ -82,8 +84,9 @@ const { sections } = Astro.props;
     justify-content: space-between;
     gap: 1rem;
     padding: 0.7rem 1rem;
-    border: 1px solid var(--border);
-    border-radius: 0;
+    background: var(--tint);
+    color: var(--accent);
+    font-weight: 700;
     cursor: pointer;
     list-style: none;
   }
@@ -125,9 +128,8 @@ const { sections } = Astro.props;
     display: none;
     margin: 0 0 0.6rem;
     color: var(--text-strong);
-    font-family: var(--body);
     font-size: 0.9rem;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   ul {
@@ -150,7 +152,7 @@ const { sections } = Astro.props;
   }
 
   a[aria-current="location"] {
-    border-left-color: var(--accent);
+    border-left-color: var(--here);
     color: var(--text-strong);
   }
 

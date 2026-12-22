@@ -60,7 +60,7 @@ const Frame = enlarged ? "button" : "div";
           alt={alt}
           formats={["avif"]}
           fallbackFormat="webp"
-          widths={upright ? [320, 480, 720] : [640, 960, 1280]}
+          widths={upright ? [320, 480, 720, 1080] : [640, 960, 1280]}
           sizes={sizes}
           loading={eager ? "eager" : "lazy"}
         />
@@ -105,9 +105,9 @@ const Frame = enlarged ? "button" : "div";
     display: flex;
     align-items: center;
     height: 1.7rem;
-    font-family: var(--body);
+    font-family: var(--ui);
     font-size: 0.72rem;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1;
   }
 

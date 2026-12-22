@@ -67,7 +67,7 @@ const newest = versions.reduce((latest, version) => (version.published > latest.
 
 <style>
   /* Beside the personal-project note under the hero, right-aligned to the spread's edge: the release that came out
-     last with a button to its notes, and every product's newest version as a boxed link under it. */
+     last with a button to its notes, and every product's newest version as a link under it. */
   .versions {
     display: grid;
     justify-items: end;
@@ -103,36 +103,26 @@ const newest = versions.reduce((latest, version) => (version.published > latest.
   .button {
     padding: 0.45rem 1rem;
     font-size: 0.95rem;
-    box-shadow: 3px 3px 0 var(--line);
   }
 
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.3rem 1.25rem;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
   li a {
-    display: block;
-    padding: 0.2rem 0.75rem;
-    border: 2px solid var(--line);
-    color: var(--text);
+    font-family: var(--ui);
     font-size: 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  li a:hover {
-    border-color: var(--accent);
-    color: var(--text-strong);
+    font-weight: 700;
+    text-underline-offset: 0.2em;
   }
 
   .number {
-    color: var(--text-muted);
-    font-weight: 400;
+    font-weight: 500;
   }
 
   @media (max-width: 60rem) {
