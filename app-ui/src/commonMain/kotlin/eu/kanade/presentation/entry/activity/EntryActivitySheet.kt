@@ -15,7 +15,6 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.FactLines
 import app.katari.presentation.kit.content.Figure
 import app.katari.presentation.kit.content.LeadFigure
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
@@ -23,6 +22,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.components.StatisticsRhythmBars
 import eu.kanade.presentation.more.stats.components.StatisticsShareBar
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter

@@ -15,7 +15,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.content.Figure
 import app.katari.presentation.kit.content.FigureGrid
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.surface.DashboardCard
 import app.katari.presentation.kit.theme.ContentTone
@@ -23,6 +22,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.components.presentation
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.data.StatsLabelCount
 import eu.kanade.presentation.more.stats.data.StatsLibraryInsights
 import eu.kanade.tachiyomi.source.entry.EntryType

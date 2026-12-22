@@ -1,4 +1,4 @@
-package app.katari.presentation.kit.content
+package eu.kanade.presentation.more.stats
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -7,7 +7,7 @@ import androidx.compose.ui.unit.dp
  * Fixed geometry of statistics charts and the rows that show figures beside them, which the spacing scale has no step
  * for. Charts draw and hit-test with the same values, so both read them here.
  */
-object StatisticsMetrics {
+internal object StatisticsMetrics {
     /** Height of the activity chart's plot, and of the space it holds while it first loads. */
     val chartHeight: Dp = 180.dp
 

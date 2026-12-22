@@ -1,4 +1,4 @@
-package app.katari.presentation.kit.content
+package eu.kanade.presentation.more.stats.recap
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Shape
@@ -10,7 +10,7 @@ import androidx.compose.ui.unit.dp
  * [pageHeight] and captured at three pixels per dp, so these values are positions on the shared 1080 by 1920 image
  * rather than spacing that adapts to the screen.
  */
-object StoryMetrics {
+internal object StoryMetrics {
     val pageWidth: Dp = 360.dp
     val pageHeight: Dp = 640.dp
     val pageSideMargin: Dp = 28.dp
@@ -54,7 +54,7 @@ object StoryMetrics {
     fun coverShape(width: Dp): Shape = RoundedCornerShape(width / COVER_CORNER_DIVISOR)
 
     /** Shadow a cover of [width] casts on the page. */
-    internal fun coverShadow(width: Dp): Dp = (width / COVER_SHADOW_DIVISOR).coerceAtMost(coverShadowMax)
+    fun coverShadow(width: Dp): Dp = (width / COVER_SHADOW_DIVISOR).coerceAtMost(coverShadowMax)
 
     private val coverShadowMax: Dp = 12.dp
 

@@ -7,9 +7,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.chartBar
 import app.katari.presentation.kit.theme.KatariTheme
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivitySpan
 

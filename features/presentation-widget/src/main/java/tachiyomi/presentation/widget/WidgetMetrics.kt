@@ -1,4 +1,4 @@
-package app.katari.presentation.kit.widget
+package tachiyomi.presentation.widget
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -9,7 +9,7 @@ import app.katari.presentation.kit.theme.KatariSpacing
  * Geometry of the home-screen widgets. Glance lays them out outside the app's Compose theme, so they read these plain
  * values instead of KatariTheme; the grid's row and column count is derived from the same values.
  */
-object WidgetMetrics {
+internal object WidgetMetrics {
     /** Size of an entry's cover in the updates grid. */
     val coverWidth: Dp = 58.dp
     val coverHeight: Dp = 87.dp

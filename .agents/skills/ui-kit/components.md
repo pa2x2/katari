@@ -75,7 +75,6 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | A row whose body the caller lays out, such as a segmented choice or a pair of buttons | `ControlRow` | `supportingText` under the body says what the choice does, with a tone for a warning |
 | Chips under a group header, such as quick filters in a sheet | `ChipsRow` | Without a title, chips lined up with the cards on their own, such as a view switch under a status line |
 | An explanation or note in a sheet or dialog | `InfoRow` | |
-| How much of one kind of data came over from elsewhere, such as a row of what another app's backup brings over | `CoverageRow` | A mark for all, part or none, an amount line and a bar; `details` opens under it, such as the lists of what came over and what didn't |
 | A part of a whole and how much it took, compact inside a card, such as an episode watched that day | `TallyRow` | An optional mark after the value, such as finished; `heading` for a row naming the rows under it, such as a session's span; `underCover` for rows unfolded under a `CoverRow` |
 | A choice of colour swatches | `ColorChoiceRow`, `ColorSwatches` | Swatches alone where tabs already name the colour |
 | A choice of one of nine places over a picture, three by three | `PositionChoiceRow` | Such as where subtitles rest; an action beside the title, such as putting them back |
@@ -274,7 +273,6 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Marks for something the person moves over media: its frame, the guides it lines up with and how to move it | `MediaPlacementMarks` | Such as subtitles in the subtitle editor; it takes no input |
 | A row of tool buttons over media whose labels drop out when it runs short of room | `MediaToolbar`, `MediaToolbarButton` | `Modifier.mediaToolbarSlot` puts a button at the end, orders its label's dropping or gives it only the leftover room |
 | A playback position bar over video | `MediaTimeline` | `markedSpans` tint the parts that can be skipped, such as an intro; `waiting` pulses it while the video hasn't arrived, such as a feed clip's, in place of a spinner |
-| The playback time beside a player's timeline, which a click switches, such as to the time left | `MediaPosition` | Keeps the width of `widest` so the bar doesn't shift as the time runs |
 | A still bar of the parts of a video marked to skip, such as a service's intro and credits times | `MediaMarksLine` | Tinted as on `MediaTimeline`; `setAside` parts greyed |
 | A player's volume among its controls | `MediaVolumeControl` | `MediaVolumeSlider.WhilePointed` opens the slider only while the mouse points at a lone button, such as a feed clip's; `wheelStep` lets the wheel over it change the level |
 | A level a gesture is changing, such as brightness | `MediaLevelIndicator` | |

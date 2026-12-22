@@ -20,7 +20,6 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.padding
 import androidx.glance.unit.ColorProvider
 import app.katari.core.metro.metroGraph
-import app.katari.presentation.kit.widget.WidgetMetrics
 import coil3.annotation.ExperimentalCoilApi
 import coil3.asDrawable
 import coil3.imageLoader

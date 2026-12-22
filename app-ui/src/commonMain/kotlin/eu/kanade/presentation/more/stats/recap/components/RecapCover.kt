@@ -6,7 +6,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import app.katari.presentation.core.entry.EntryCover
 import app.katari.presentation.kit.content.CoverFrame
-import app.katari.presentation.kit.content.storyCoverFrame
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 
 /** A title's cover as recap pages show it: lifted off the page, and holdable to hide the title. */

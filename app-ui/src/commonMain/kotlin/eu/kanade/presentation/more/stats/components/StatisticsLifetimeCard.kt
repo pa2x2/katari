@@ -20,7 +20,6 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ChevronRight
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LegendSwatch
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.chartBar
 import app.katari.presentation.kit.pointer.pressable
@@ -28,6 +27,7 @@ import app.katari.presentation.kit.surface.DashboardCard
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.LocalDate

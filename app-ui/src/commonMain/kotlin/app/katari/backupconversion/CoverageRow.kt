@@ -1,4 +1,4 @@
-package app.katari.presentation.kit.list
+package app.katari.backupconversion
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +10,7 @@ import app.katari.icons.materialsymbols.roundedfilled.Cancel
 import app.katari.icons.materialsymbols.roundedfilled.CheckCircle
 import app.katari.icons.materialsymbols.roundedfilled.DoNotDisturbOn
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -21,7 +22,7 @@ import app.katari.presentation.kit.theme.KatariTheme
  * under it while [expanded].
  */
 @Composable
-fun CoverageRow(
+internal fun CoverageRow(
     title: String,
     amount: String,
     carried: Int,
