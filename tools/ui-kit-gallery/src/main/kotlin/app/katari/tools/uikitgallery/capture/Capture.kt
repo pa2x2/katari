@@ -10,6 +10,9 @@ import app.katari.tools.uikitgallery.stage.StageSize
 import app.katari.tools.uikitgallery.stories.StoryGroups
 import app.katari.tools.uikitgallery.story.Story
 import app.katari.tools.uikitgallery.story.StoryLayout
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.IRect
 import org.jetbrains.skia.Image
@@ -19,6 +22,7 @@ import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
 import kotlin.system.exitProcess
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The settings drawn side by side into one picture, named [name]. */
 private class Sheet(val name: String, val settings: List<StageSettings>)
@@ -41,13 +45,14 @@ private val WINDOW_SHEETS = listOf(
 )
 
 /**
- * Draws the stories whose id starts with one of the second argument's prefixes into the first argument's folder. Fails
- * after the last one when a story crashed: Compose reports that to the thread and draws the rest of the picture without
- * it.
+ * Draws the stories whose id starts with one of the first argument's prefixes into the second argument's folder, in
+ * place of their earlier pictures. Fails after the last one when a story crashed: Compose reports that to the thread
+ * and draws the rest of the picture without it.
  */
 fun main(arguments: Array<String>) {
-    val folder = File(arguments[0]).apply { mkdirs() }
-    val prefixes = arguments[1].split(',').filter(String::isNotBlank)
+    val prefixes = arguments[0].storyPrefixes()
+    val folder = File(arguments[1]).apply { mkdirs() }
+    folder.pictures(prefixes).forEach(File::delete)
     var drawing = ""
     val crashed = ConcurrentHashMap.newKeySet<String>()
     Thread.setDefaultUncaughtExceptionHandler { _, crash ->
@@ -58,12 +63,12 @@ fun main(arguments: Array<String>) {
         .filter { story -> prefixes.isEmpty() || prefixes.any(story.id::startsWith) }
         .forEach { story ->
             drawing = story.id
+            println(story.id)
             val sheets = if (story.layout == StoryLayout.Specimens) SPECIMEN_SHEETS else WINDOW_SHEETS
             sheets.forEach { sheet ->
                 val pictures = sheet.settings.map { draw(story, it) }
                 File(folder, "${story.id}.${sheet.name}.png").writeBytes(sideBySide(pictures).png())
             }
-            println(story.id)
         }
     if (crashed.isNotEmpty()) System.err.println("Crashed: ${crashed.sorted().joinToString()}")
     // Compose's threads would keep the process waiting
@@ -83,12 +88,16 @@ private fun draw(story: Story, settings: StageSettings): Image {
 /** [contentHeight] is how tall the page is in pixels, which may be more than the picture shows. */
 private class Page(val picture: Image, val contentHeight: Int)
 
+@OptIn(ExperimentalCoroutinesApi::class)
 private fun draw(story: Story, settings: StageSettings, density: Float, height: Int): Page {
     var contentHeight = 0
+    // Waits follow the frames instead of the machine's speed, so an unchanged story is the same picture every time
+    val clock = TestCoroutineScheduler()
     val scene = ImageComposeScene(
         width = (settings.size.width * density).toInt(),
         height = (height * density).toInt(),
         density = Density(density),
+        coroutineContext = UnconfinedTestDispatcher(clock),
     ) {
         Stage(story, settings, onContentHeight = { contentHeight = it })
     }
@@ -97,7 +106,8 @@ private fun draw(story: Story, settings: StageSettings, density: Float, height: 
         var picture = scene.render(0)
         for (frame in 1..SETTLING_FRAMES) {
             Thread.sleep(LOADING_WAIT_MILLIS)
-            picture = scene.render(frame * FRAME_NANOS)
+            clock.advanceTimeBy(FRAME)
+            picture = scene.render(frame * FRAME.inWholeNanoseconds)
         }
         Page(picture, contentHeight)
     }
@@ -128,4 +138,4 @@ private const val PHONE_DENSITY = 2f
 private const val WIDE_FROM = 1000
 private const val SETTLING_FRAMES = 12
 private const val LOADING_WAIT_MILLIS = 10L
-private const val FRAME_NANOS = 100_000_000L
+private val FRAME = 100.milliseconds
