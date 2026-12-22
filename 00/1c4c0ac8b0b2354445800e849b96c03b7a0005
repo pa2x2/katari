@@ -1,0 +1,61 @@
+app/proguard-rules.pro
+  s_0cca75852ec376::t_67f8cb4407240c 26-27
+core/common/build.gradle.kts
+  s_46fdde4073d4f0::t_b63aee9d5c9d2c 89-95
+core/common/consumer-proguard.pro
+  s_46fdde4073d4f0::t_58ac061d83f3ff 8
+core/common/src/androidMain/kotlin/eu/kanade/tachiyomi/util/ImageDecoder.kt
+  s_4564c3bb85706e::t_999ef936ee4945 1-50
+core/common/src/desktopMain/kotlin/eu/kanade/tachiyomi/util/ImageDecoder.kt
+  s_46fdde4073d4f0::t_7561a21ef02eab 1-21
+sources/extension-runtime/android-compat/README.md
+  s_4564c3bb85706e::t_76a03c799ab26f 75-77,144
+sources/extension-runtime/android-compat/build.gradle.kts
+  s_46fdde4073d4f0::t_c2d50079b7a01b 26-28,35-36
+sources/extension-runtime/android-compat/src/main/java/android/graphics/Bitmap.java
+  s_46fdde4073d4f0::t_38643a3cddbf01 252,255-256
+sources/extension-runtime/android-compat/src/main/kotlin/app/katari/extension/compat/image/AppImageReader.kt
+  s_0cca75852ec376::t_de1a0681e957e6 1-76
+sources/extension-runtime/android-compat/src/main/kotlin/app/katari/extension/compat/image/AppImageReaderSpi.kt
+  s_4564c3bb85706e::t_3d7c32befd52ad 1-61
+sources/extension-runtime/android-compat/src/main/kotlin/app/katari/extension/compat/image/WebpImageWriter.kt
+  s_4564c3bb85706e::t_4c0ff6c86519e1 1-48
+sources/extension-runtime/android-compat/src/main/kotlin/app/katari/extension/compat/image/WebpImageWriterSpi.kt
+  s_4564c3bb85706e::t_22f9d3308c681c 1-36
+sources/extension-runtime/android-compat/src/main/resources/META-INF/services/javax.imageio.spi.ImageReaderSpi
+  s_46fdde4073d4f0::t_8802ab89f05a5c 1-3
+sources/extension-runtime/android-compat/src/main/resources/META-INF/services/javax.imageio.spi.ImageWriterSpi
+  s_46fdde4073d4f0::t_9fdcfc2c156675 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "001c4c0ac8b0b2354445800e849b96c03b7a0005",
+  "prompts": {},
+  "sessions": {
+    "s_0cca75852ec376": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6cf7a19c-583e-4ece-a5f3-cac31b3958f9",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_4564c3bb85706e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebb75e91-29af-4b40-984d-471b3919b9b2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_46fdde4073d4f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b22d6831-e966-482d-bbc3-9649d819bdf7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
