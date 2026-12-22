@@ -23,8 +23,12 @@ private const val METADATA_NSFW = "tachiyomi.extension.nsfw"
 
 private const val METADATA_NAME = "tachiyomix.name"
 private const val METADATA_EXTENSION_LIB = "tachiyomix.extensionLib"
+private const val METADATA_EXTENSION_LIB_PRE_RELEASE = "tachiyomix.extensionLibPreRelease"
 private const val METADATA_CONTENT_WARNING = "tachiyomix.contentWarning"
 private const val METADATA_MIGRATOR_CLASS = "tachiyomix.migratorClass"
+
+/** The first tachiyomix whose updates can bring related manga. */
+private val RELATED_IN_UPDATES = LibVersion(major = 1, minor = 7)
 
 internal fun describeTachiyomiPackage(
     packageName: String,
@@ -33,8 +37,7 @@ internal fun describeTachiyomiPackage(
     label: () -> String,
     kind: ExtensionKind,
 ): ExtensionDescription {
-    val libVersionName = extensionLibValue(metaData.get(METADATA_EXTENSION_LIB))
-        ?: versionName.substringBeforeLast('.')
+    val libVersionName = declaredLibVersionName(metaData) ?: versionName.substringBeforeLast('.')
     return ExtensionDescription(
         name = (metaData.getString(METADATA_NAME) ?: label())
             .removePrefix("Tachiyomi: ")
@@ -56,9 +59,16 @@ internal fun describeTachiyomiPackage(
     )
 }
 
+/** The library the manifest declares, a pre-release written the way repository indexes write it (`1.7pr1`). */
+private fun declaredLibVersionName(metaData: ExtensionMetaData): String? {
+    val libVersionName = extensionLibValue(metaData.get(METADATA_EXTENSION_LIB)) ?: return null
+    val preRelease = metaData.getInt(METADATA_EXTENSION_LIB_PRE_RELEASE)
+    return if (preRelease > 0) "$libVersionName$PRE_RELEASE_MARK$preRelease" else libVersionName
+}
+
 /** What a `tachiyomi.extension` package's classes provide, all loaded through [classLoader]. */
 internal fun createTachiyomiContents(description: ExtensionDescription, classLoader: ClassLoader) = ExtensionContents(
-    sources = createTachiyomiSources(description.sourceClassNames, classLoader),
+    sources = createTachiyomiSources(description, classLoader),
     migrators = description.migratorClassName?.let { PackageMigrators(it, classLoader) },
 )
 
@@ -66,13 +76,15 @@ internal fun createTachiyomiContents(description: ExtensionDescription, classLoa
  * Instantiates a `tachiyomi.extension` package's source classes: legacy sources wrapped as Entry SDK ones, Entry SDK
  * sources behind [containExtensionCode], so that each source's calls are contained either way.
  */
-private fun createTachiyomiSources(classNames: List<String>, classLoader: ClassLoader): List<UnifiedSource> {
-    return classNames.flatMap { sourceClass ->
+private fun createTachiyomiSources(description: ExtensionDescription, classLoader: ClassLoader): List<UnifiedSource> {
+    val libVersion = description.libVersionName?.let(LibVersion::parse)
+    val relatesInUpdates = libVersion != null && libVersion >= RELATED_IN_UPDATES
+    return description.sourceClassNames.flatMap { sourceClass ->
         when (val obj = newInstance(sourceClass, classLoader)) {
             is UnifiedSource -> listOf(containExtensionCode(obj))
             is EntrySourceFactory -> obj.createSources().map(::containExtensionCode)
-            is Source -> listOf(obj.asUnifiedSource())
-            is SourceFactory -> obj.createSources().map { it.asUnifiedSource() }
+            is Source -> listOf(obj.asUnifiedSource(relatesInUpdates))
+            is SourceFactory -> obj.createSources().map { it.asUnifiedSource(relatesInUpdates) }
             else -> throw Exception("Unknown source class type: ${obj.javaClass}")
         }
     }

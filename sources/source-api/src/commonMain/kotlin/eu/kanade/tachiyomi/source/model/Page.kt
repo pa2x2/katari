@@ -16,6 +16,21 @@ open class Page(
 ) : ProgressListener {
 
     /**
+     * A page without a number: the app numbers a chapter's pages by their place in the list.
+     *
+     * @since tachiyomix 1.7
+     */
+    // Upstream's is a primary constructor, which Kotlin also gives a version without parameters
+    @JvmOverloads
+    constructor(
+        url: String = "",
+        imageUrl: String? = null,
+        musicKey: String? = null,
+    ) : this(index = 0, url = url, imageUrl = imageUrl) {
+        this.musicKey = musicKey
+    }
+
+    /**
      * Key of the music playing while this page is shown, turned into a request with
      * [musicRequest][eu.kanade.tachiyomi.source.online.HttpSource.musicRequest] right before it's played or
      * downloaded. It must stay valid as long as the page list is cached, so it can't be a url that expires.

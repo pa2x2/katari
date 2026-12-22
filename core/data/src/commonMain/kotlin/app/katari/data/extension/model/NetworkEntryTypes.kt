@@ -9,7 +9,6 @@ internal fun List<String>.toSupportedEntryTypes(): Set<EntryType>? {
         .takeIf { it.isNotEmpty() }
 }
 
-internal fun String.legacyMangaEntryTypes(): Set<EntryType>? {
-    val family = split('.').take(2).joinToString(".")
-    return setOf(EntryType.MANGA).takeIf { family == "1.6" }
-}
+/** Tachiyomi's library, whose indexes don't list entry types, has only manga; Katari's own started at 2.0. */
+internal fun String.legacyMangaEntryTypes(): Set<EntryType>? =
+    setOf(EntryType.MANGA).takeIf { substringBefore('.') == "1" }

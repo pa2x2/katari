@@ -5,7 +5,7 @@ import eu.kanade.tachiyomi.network.ProgressListener
 import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.PreferenceScreen
 import eu.kanade.tachiyomi.source.Source
-import eu.kanade.tachiyomi.source.asEntryImagePage
+import eu.kanade.tachiyomi.source.asEntryImagePages
 import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import eu.kanade.tachiyomi.source.entry.ChapterCounts
 import eu.kanade.tachiyomi.source.entry.ChapterNumberRecognitionSource
@@ -38,15 +38,21 @@ import eu.kanade.tachiyomi.source.entry.SourceHomePage
 import eu.kanade.tachiyomi.source.entry.SourceMetadata
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.source.entry.WebViewSource
+import eu.kanade.tachiyomi.source.entryStatusOf
 import eu.kanade.tachiyomi.source.failure.runExtensionCode
+import eu.kanade.tachiyomi.source.mangaStatusOf
 import eu.kanade.tachiyomi.source.model.MangasPage
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
 import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.source.toEntryContentRating
 import eu.kanade.tachiyomi.source.toEntryFilterList
+import eu.kanade.tachiyomi.source.toEntryReadingMode
 import eu.kanade.tachiyomi.source.toEntryUpdateStrategy
+import eu.kanade.tachiyomi.source.toLegacyContentRating
 import eu.kanade.tachiyomi.source.toLegacyPage
+import eu.kanade.tachiyomi.source.toLegacyReadingMode
 import eu.kanade.tachiyomi.source.toLegacyUpdateStrategy
 import eu.kanade.tachiyomi.source.withLegacyFilterValues
 import kotlinx.coroutines.async
@@ -70,9 +76,9 @@ val LEGACY_MANGA_SOURCE_SUPPORTED_ENTRY_TYPES: Set<EntryType> = setOf(EntryType.
 /**
  * Wraps a legacy manga [Source] as a [UnifiedSource].
  *
- * All returned items report [EntryType.MANGA]. [CatalogueSource] and
- * [LegacyConfigurableSource] capabilities are bridged so that catalogue browsing
- * and extension preferences keep working. The settings screen reads preferences
+ * All returned items report [EntryType.MANGA]. Every [Source] can be browsed: since
+ * tachiyomix 1.7 a source needs no [CatalogueSource] for it. [LegacyConfigurableSource]
+ * is bridged so that extension preferences keep working. The settings screen reads preferences
  * through the host's [eu.kanade.tachiyomi.source.entry.EntryPreferenceProvider],
  * which resolves the same file the extension opens by its own `source_<id>`.
  *
@@ -83,7 +89,7 @@ val LEGACY_MANGA_SOURCE_SUPPORTED_ENTRY_TYPES: Set<EntryType> = setOf(EntryType.
  */
 open class LegacyMangaSourceAdapter(
     val source: Source,
-) : UnifiedSource,
+) : EntryCatalogueSource,
     SourceMetadata,
     EntryItemOrientationProvider,
     ChapterNumberRecognitionSource,
@@ -91,6 +97,10 @@ open class LegacyMangaSourceAdapter(
 
     override val id: Long get() = source.id
     override val name: String get() = source.name
+
+    // A source without CatalogueSource has only the language tag of tachiyomix 1.7
+    override val lang: String get() = source.lang.ifEmpty { source.language }
+    override val supportsLatest: Boolean get() = source.supportsLatest
     override val supportedEntryTypes: Set<EntryType> = LEGACY_MANGA_SOURCE_SUPPORTED_ENTRY_TYPES
     override val itemOrientation: EntryItemOrientation = EntryItemOrientation.VERTICAL
 
@@ -165,7 +175,7 @@ open class LegacyMangaSourceAdapter(
         selection: PlaybackSelection,
     ): EntryMedia {
         return EntryMedia.ImagePages(
-            pages = runExtensionCode { source.getPageList(chapter.toSChapter()) }.map { it.asEntryImagePage() },
+            pages = runExtensionCode { source.getPageList(chapter.toSChapter()) }.asEntryImagePages(),
         )
     }
 
@@ -178,47 +188,30 @@ open class LegacyMangaSourceAdapter(
     override suspend fun resolveUri(uri: String): ResolvedUri? = runExtensionCode { source.resolveEntryUri(uri) }
 }
 
-/**
- * Wraps a legacy manga [CatalogueSource] as an [EntryCatalogueSource].
- */
-open class LegacyMangaCatalogueSourceAdapter(
-    source: CatalogueSource,
-) : LegacyMangaSourceAdapter(source), EntryCatalogueSource {
-
-    private val catalogueSource: CatalogueSource get() = source as CatalogueSource
-
-    override val lang: String get() = catalogueSource.lang
-    override val supportsLatest: Boolean get() = catalogueSource.supportsLatest
-}
-
 private interface LegacyRelatedEntriesBridge : RelatedEntriesSource {
 
-    val legacyRelatedSource: CatalogueSource
+    val source: Source
 
     override suspend fun getRelatedEntries(entry: SEntry): List<RelatedEntryGroup> {
         require(entry.type == EntryType.MANGA) {
             "Legacy manga source only supports manga entries"
         }
-        val entries = runExtensionCode { legacyRelatedSource.fetchRelatedMangaList(entry.toSManga()) }.map {
-            it.toSEntry(fallback = null)
-        }
+        val manga = entry.toSManga()
+        val entries = runExtensionCode { source.relatedManga(manga) }.map { it.toSEntry(fallback = null) }
         return listOf(RelatedEntryGroup(title = null, entries = entries))
     }
 }
 
-internal open class LegacyMangaRelatedCatalogueSourceAdapter(
-    source: CatalogueSource,
-) : LegacyMangaCatalogueSourceAdapter(source), LegacyRelatedEntriesBridge {
-
-    override val legacyRelatedSource: CatalogueSource get() = source as CatalogueSource
-}
+internal open class LegacyMangaRelatedSourceAdapter(
+    source: Source,
+) : LegacyMangaSourceAdapter(source), LegacyRelatedEntriesBridge
 
 /**
  * Wraps a legacy manga [HttpSource] and exposes Entry-era browser capabilities.
  */
-open class LegacyMangaWebViewCatalogueSourceAdapter(
+open class LegacyMangaWebViewSourceAdapter(
     source: HttpSource,
-) : LegacyMangaCatalogueSourceAdapter(source), ResumableEntryImageSource, ChapterWebViewSource, SourceHomePage {
+) : LegacyMangaSourceAdapter(source), ResumableEntryImageSource, ChapterWebViewSource, SourceHomePage {
 
     private val httpSource: HttpSource get() = source as HttpSource
 
@@ -256,12 +249,9 @@ open class LegacyMangaWebViewCatalogueSourceAdapter(
         runExtensionCode { httpSource.getMusic(page.toLegacyPage()) }
 }
 
-internal open class LegacyMangaRelatedWebViewCatalogueSourceAdapter(
+internal open class LegacyMangaRelatedWebViewSourceAdapter(
     source: HttpSource,
-) : LegacyMangaWebViewCatalogueSourceAdapter(source), LegacyRelatedEntriesBridge {
-
-    override val legacyRelatedSource: CatalogueSource get() = source as CatalogueSource
-}
+) : LegacyMangaWebViewSourceAdapter(source), LegacyRelatedEntriesBridge
 
 /**
  * Wraps a legacy manga [LegacyConfigurableSource] as a unified [ConfigurableSource].
@@ -278,35 +268,16 @@ open class LegacyMangaConfigurableSourceAdapter(
     }
 }
 
-/**
- * Wraps a legacy manga source that is both a [CatalogueSource] and a
- * [LegacyConfigurableSource].
- */
-open class LegacyMangaConfigurableCatalogueSourceAdapter(
-    source: CatalogueSource,
-) : LegacyMangaCatalogueSourceAdapter(source), ConfigurableSource {
-
-    private val configurableSource: LegacyConfigurableSource
-        get() = source as LegacyConfigurableSource
-
-    override fun setupPreferenceScreen(screen: PreferenceScreen) {
-        runExtensionCode { configurableSource.setupPreferenceScreen(screen) }
-    }
-}
-
-internal open class LegacyMangaRelatedConfigurableCatalogueSourceAdapter(
-    source: CatalogueSource,
-) : LegacyMangaConfigurableCatalogueSourceAdapter(source), LegacyRelatedEntriesBridge {
-
-    override val legacyRelatedSource: CatalogueSource get() = source as CatalogueSource
-}
+internal open class LegacyMangaRelatedConfigurableSourceAdapter(
+    source: Source,
+) : LegacyMangaConfigurableSourceAdapter(source), LegacyRelatedEntriesBridge
 
 /**
  * Wraps a legacy manga [HttpSource] that also has source preferences.
  */
-open class LegacyMangaWebViewConfigurableCatalogueSourceAdapter(
+open class LegacyMangaWebViewConfigurableSourceAdapter(
     source: HttpSource,
-) : LegacyMangaConfigurableCatalogueSourceAdapter(
+) : LegacyMangaConfigurableSourceAdapter(
     source,
 ),
     ResumableEntryImageSource,
@@ -349,69 +320,52 @@ open class LegacyMangaWebViewConfigurableCatalogueSourceAdapter(
         runExtensionCode { httpSource.getMusic(page.toLegacyPage()) }
 }
 
-internal open class LegacyMangaRelatedWebViewConfigurableCatalogueSourceAdapter(
+internal open class LegacyMangaRelatedWebViewConfigurableSourceAdapter(
     source: HttpSource,
-) : LegacyMangaWebViewConfigurableCatalogueSourceAdapter(source), LegacyRelatedEntriesBridge {
-
-    override val legacyRelatedSource: CatalogueSource get() = source as CatalogueSource
-}
+) : LegacyMangaWebViewConfigurableSourceAdapter(source), LegacyRelatedEntriesBridge
 
 /**
  * Adapts a legacy manga [Source] to the unified source contract.
  *
- * The returned instance implements [EntryCatalogueSource] and/or
- * [ConfigurableSource] when the legacy source supports those capabilities.
+ * The returned instance implements [ConfigurableSource], [WebViewSource], [RelatedEntriesSource] and
+ * [eu.kanade.tachiyomi.source.entry.UnmeteredSource] when the legacy source has those capabilities.
+ *
+ * @param relatesInUpdates whether the source was built when its updates could already bring related manga; see
+ * [relatedManga].
  */
-fun Source.asUnifiedSource(): UnifiedSource {
+fun Source.asUnifiedSource(relatesInUpdates: Boolean = false): UnifiedSource {
     val unmetered = this is LegacyUnmeteredSource
+    val related = canRelateManga(relatesInUpdates)
     return when {
-        this is HttpSource && this is LegacyConfigurableSource && hasDirectRelatedMangaSupport() ->
+        this is HttpSource && this is LegacyConfigurableSource && related ->
             if (unmetered) {
-                LegacyMangaUnmeteredRelatedWebViewConfigurableCatalogueSourceAdapter(this)
+                LegacyMangaUnmeteredRelatedWebViewConfigurableSourceAdapter(this)
             } else {
-                LegacyMangaRelatedWebViewConfigurableCatalogueSourceAdapter(this)
-            }
-        this is HttpSource && hasDirectRelatedMangaSupport() ->
-            if (unmetered) {
-                LegacyMangaUnmeteredRelatedWebViewCatalogueSourceAdapter(this)
-            } else {
-                LegacyMangaRelatedWebViewCatalogueSourceAdapter(this)
-            }
-        this is CatalogueSource && this is LegacyConfigurableSource && hasDirectRelatedMangaSupport() ->
-            if (unmetered) {
-                LegacyMangaUnmeteredRelatedConfigurableCatalogueSourceAdapter(this)
-            } else {
-                LegacyMangaRelatedConfigurableCatalogueSourceAdapter(this)
-            }
-        this is CatalogueSource && hasDirectRelatedMangaSupport() ->
-            if (unmetered) {
-                LegacyMangaUnmeteredRelatedCatalogueSourceAdapter(this)
-            } else {
-                LegacyMangaRelatedCatalogueSourceAdapter(this)
+                LegacyMangaRelatedWebViewConfigurableSourceAdapter(this)
             }
         this is HttpSource && this is LegacyConfigurableSource ->
             if (unmetered) {
-                LegacyMangaUnmeteredWebViewConfigurableCatalogueSourceAdapter(this)
+                LegacyMangaUnmeteredWebViewConfigurableSourceAdapter(this)
             } else {
-                LegacyMangaWebViewConfigurableCatalogueSourceAdapter(this)
+                LegacyMangaWebViewConfigurableSourceAdapter(this)
+            }
+        this is HttpSource && related ->
+            if (unmetered) {
+                LegacyMangaUnmeteredRelatedWebViewSourceAdapter(this)
+            } else {
+                LegacyMangaRelatedWebViewSourceAdapter(this)
             }
         this is HttpSource ->
             if (unmetered) {
-                LegacyMangaUnmeteredWebViewCatalogueSourceAdapter(this)
+                LegacyMangaUnmeteredWebViewSourceAdapter(this)
             } else {
-                LegacyMangaWebViewCatalogueSourceAdapter(this)
+                LegacyMangaWebViewSourceAdapter(this)
             }
-        this is CatalogueSource && this is LegacyConfigurableSource ->
+        this is LegacyConfigurableSource && related ->
             if (unmetered) {
-                LegacyMangaUnmeteredConfigurableCatalogueSourceAdapter(this)
+                LegacyMangaUnmeteredRelatedConfigurableSourceAdapter(this)
             } else {
-                LegacyMangaConfigurableCatalogueSourceAdapter(this)
-            }
-        this is CatalogueSource ->
-            if (unmetered) {
-                LegacyMangaUnmeteredCatalogueSourceAdapter(this)
-            } else {
-                LegacyMangaCatalogueSourceAdapter(this)
+                LegacyMangaRelatedConfigurableSourceAdapter(this)
             }
         this is LegacyConfigurableSource ->
             if (unmetered) {
@@ -419,15 +373,36 @@ fun Source.asUnifiedSource(): UnifiedSource {
             } else {
                 LegacyMangaConfigurableSourceAdapter(this)
             }
+        related ->
+            if (unmetered) LegacyMangaUnmeteredRelatedSourceAdapter(this) else LegacyMangaRelatedSourceAdapter(this)
         unmetered -> LegacyMangaUnmeteredSourceAdapter(this)
         else -> LegacyMangaSourceAdapter(this)
     }
 }
 
-private fun CatalogueSource.hasDirectRelatedMangaSupport(): Boolean {
-    if (disableRelatedMangas || !supportsRelatedMangas) return false
+/**
+ * Whether the source may have related manga. Keiyoushi's sources answer for themselves; one that only can since
+ * tachiyomix 1.7 tells with each update, so it has to be asked to find out.
+ */
+private fun Source.canRelateManga(relatesInUpdates: Boolean): Boolean = when {
+    this !is CatalogueSource -> relatesInUpdates
+    disableRelatedMangas -> false
+    implementsRelatedManga() -> supportsRelatedMangas
+    else -> relatesInUpdates
+}
 
-    return generateSequence(javaClass as Class<*>?) { it.superclass }
+/**
+ * Manga related to [manga], from Keiyoushi's own call where the source has it, and otherwise from an update, whose
+ * details are asked for only because it has to ask for something: a source that defers them never requests them.
+ */
+private suspend fun Source.relatedManga(manga: SManga): List<SManga> {
+    if (this is CatalogueSource && implementsRelatedManga()) return fetchRelatedMangaList(manga)
+    val update = getMangaUpdate(manga, chapters = emptyList(), fetchDetails = true, fetchChapters = false)
+    return update.related?.invoke().orEmpty()
+}
+
+private fun CatalogueSource.implementsRelatedManga(): Boolean =
+    generateSequence(javaClass as Class<*>?) { it.superclass }
         .takeWhile { it != HttpSource::class.java && it != Any::class.java }
         .any { type ->
             type.declaredMethods.any { method ->
@@ -437,7 +412,6 @@ private fun CatalogueSource.hasDirectRelatedMangaSupport(): Boolean {
                     method.parameterTypes[1] == Continuation::class.java
             }
         }
-}
 
 private fun MangasPage.toEntryPageResult(): EntryPageResult<SEntry> =
     EntryPageResult(mangas.map { it.toSEntry(fallback = null) }, hasNextPage)
@@ -455,9 +429,11 @@ internal fun SManga.toSEntry(fallback: SEntry?): SEntry = SEntry.create().also {
     it.author = author
     it.description = description
     it.genre = genres.ifEmpty { null }
-    it.status = status
+    it.status = entryStatusOf(status)
     it.thumbnailUrl = thumbnail_url
     it.backgroundUrl = banner
+    it.contentRating = contentRating?.toEntryContentRating()
+    it.readingMode = readingMode?.toEntryReadingMode()
     it.rating = rating?.let { rating -> EntryRating(rating.score, rating.votes) }
     it.counts = stats.let { stats -> EntryCounts(stats.views, stats.likes, stats.followers) }
     it.facts = extraInfo.map { info -> EntryFact(info.label, info.value) }
@@ -486,9 +462,11 @@ internal fun SEntry.toSManga(): SManga = SManga.create().also {
     it.author = author
     it.description = description
     it.genres = genre.orEmpty()
-    it.status = status
+    it.status = mangaStatusOf(status)
     it.thumbnail_url = thumbnailUrl
     it.banner = backgroundUrl
+    it.contentRating = contentRating?.toLegacyContentRating()
+    it.readingMode = readingMode?.toLegacyReadingMode()
     it.rating = rating?.let { rating -> SManga.Rating(rating.score, rating.votes) }
     it.stats = counts.let { counts -> SManga.Stats(counts.views, counts.likes, counts.followers) }
     it.extraInfo = facts.map { fact -> SManga.ExtraInfo(fact.label, fact.value) }

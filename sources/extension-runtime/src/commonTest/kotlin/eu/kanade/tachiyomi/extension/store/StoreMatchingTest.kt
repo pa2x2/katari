@@ -32,7 +32,7 @@ class StoreMatchingTest {
     fun `a newer listing built with a library this app can't run isn't offered as an update`() {
         val installed = installed(versionCode = 2, signatures = listOf("key-a"))
         val runnable = available(store("a", signingKey = "key-a"), versionCode = 3)
-        val newerLib = available(store("a-mirror", signingKey = "key-a"), versionCode = 4, libVersionName = "1.7")
+        val newerLib = available(store("a-mirror", signingKey = "key-a"), versionCode = 4, libVersionName = "1.99")
 
         installed.findUpdate(listOf(runnable, newerLib), kinds) shouldBe runnable
         installed.findUpdate(listOf(newerLib), kinds) shouldBe null

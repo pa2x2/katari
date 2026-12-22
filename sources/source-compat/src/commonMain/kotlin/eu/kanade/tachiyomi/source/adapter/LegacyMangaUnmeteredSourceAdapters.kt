@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.source.adapter
 
-import eu.kanade.tachiyomi.source.CatalogueSource
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.entry.UnmeteredSource
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -9,38 +8,30 @@ internal class LegacyMangaUnmeteredSourceAdapter(
     source: Source,
 ) : LegacyMangaSourceAdapter(source), UnmeteredSource
 
-internal class LegacyMangaUnmeteredCatalogueSourceAdapter(
-    source: CatalogueSource,
-) : LegacyMangaCatalogueSourceAdapter(source), UnmeteredSource
+internal class LegacyMangaUnmeteredRelatedSourceAdapter(
+    source: Source,
+) : LegacyMangaRelatedSourceAdapter(source), UnmeteredSource
 
-internal class LegacyMangaUnmeteredRelatedCatalogueSourceAdapter(
-    source: CatalogueSource,
-) : LegacyMangaRelatedCatalogueSourceAdapter(source), UnmeteredSource
-
-internal class LegacyMangaUnmeteredWebViewCatalogueSourceAdapter(
+internal class LegacyMangaUnmeteredWebViewSourceAdapter(
     source: HttpSource,
-) : LegacyMangaWebViewCatalogueSourceAdapter(source), UnmeteredSource
+) : LegacyMangaWebViewSourceAdapter(source), UnmeteredSource
 
-internal class LegacyMangaUnmeteredRelatedWebViewCatalogueSourceAdapter(
+internal class LegacyMangaUnmeteredRelatedWebViewSourceAdapter(
     source: HttpSource,
-) : LegacyMangaRelatedWebViewCatalogueSourceAdapter(source), UnmeteredSource
+) : LegacyMangaRelatedWebViewSourceAdapter(source), UnmeteredSource
 
 internal class LegacyMangaUnmeteredConfigurableSourceAdapter(
     source: Source,
 ) : LegacyMangaConfigurableSourceAdapter(source), UnmeteredSource
 
-internal class LegacyMangaUnmeteredConfigurableCatalogueSourceAdapter(
-    source: CatalogueSource,
-) : LegacyMangaConfigurableCatalogueSourceAdapter(source), UnmeteredSource
+internal class LegacyMangaUnmeteredRelatedConfigurableSourceAdapter(
+    source: Source,
+) : LegacyMangaRelatedConfigurableSourceAdapter(source), UnmeteredSource
 
-internal class LegacyMangaUnmeteredRelatedConfigurableCatalogueSourceAdapter(
-    source: CatalogueSource,
-) : LegacyMangaRelatedConfigurableCatalogueSourceAdapter(source), UnmeteredSource
-
-internal class LegacyMangaUnmeteredWebViewConfigurableCatalogueSourceAdapter(
+internal class LegacyMangaUnmeteredWebViewConfigurableSourceAdapter(
     source: HttpSource,
-) : LegacyMangaWebViewConfigurableCatalogueSourceAdapter(source), UnmeteredSource
+) : LegacyMangaWebViewConfigurableSourceAdapter(source), UnmeteredSource
 
-internal class LegacyMangaUnmeteredRelatedWebViewConfigurableCatalogueSourceAdapter(
+internal class LegacyMangaUnmeteredRelatedWebViewConfigurableSourceAdapter(
     source: HttpSource,
-) : LegacyMangaRelatedWebViewConfigurableCatalogueSourceAdapter(source), UnmeteredSource
+) : LegacyMangaRelatedWebViewConfigurableSourceAdapter(source), UnmeteredSource

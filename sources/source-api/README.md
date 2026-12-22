@@ -4,7 +4,7 @@ This module is **not Katari's extension SDK**. Katari's SDK is [`entry-source-ap
 `core:common` and `book-api`; new extensions are written against it.
 
 `source-api` reproduces, inside Katari, the `eu.kanade.tachiyomi.source.*` classes that manga extensions built for
-Mihon and Tachiyomi (Tachiyomi extensions-lib 1.6, Keiyoushi's extensions) were compiled against. Those extensions
+Mihon and Tachiyomi (Tachiyomi extensions-lib 1.6 and 1.7, Keiyoushi's extensions) were compiled against. Those extensions
 ship without these classes and link against whatever the host app provides, so:
 
 - what matters here is binary compatibility with already-built APKs, not API design;
