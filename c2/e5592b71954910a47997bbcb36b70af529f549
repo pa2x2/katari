@@ -1,0 +1,77 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/BrowseTab.kt
+  s_46fdde4073d4f0::t_b4766ffd1b9771 25,81
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/globalsearch/GlobalSearchScreen.kt
+  s_4564c3bb85706e::t_c819beb4e85773 20-21,76-82
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/deeplink/DeepLinkScreen.kt
+  s_0cca75852ec376::t_95bfc40dffeeac 9-11,21,27-30,33,40,43-50,54-60,64-75,77,79-98
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/deeplink/DeepLinkViewModel.kt
+  s_46fdde4073d4f0::t_ceda9cc251216b 18-19,22,27-28,32-33,35-37,46,49-52,56-60,65-103,112,116-121
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/deeplink/LinkNotOpened.kt
+  s_4564c3bb85706e::t_0c64f359cfe5aa 1-50
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/deeplink/LinkSourceList.kt
+  s_4564c3bb85706e::t_718582e108d711 1-18
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/deeplink/SearchScreens.kt
+  s_4564c3bb85706e::t_85de698e8d3ca9 1-20
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryTab.kt
+  s_46fdde4073d4f0::t_57375541152a0f 70,336
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/destination/HomeDestinationNavigation.kt
+  s_4564c3bb85706e::t_f685315d9ec9a0 10,61
+app/src/main/java/eu/kanade/tachiyomi/ui/main/MainIntentDestinations.kt
+  s_4564c3bb85706e::t_31158545ae50b9 14,65,67-69
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_4564c3bb85706e::t_df4f1de2af55b6 2762-2763
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/source/DefaultEntryDeepLinkFeature.kt
+  s_46fdde4073d4f0::t_e2fdde6d11eb88 7-8,26,29-33,35-40,43-47,49-50,52-55
+features/entry-interactions/src/commonTest/kotlin/app/katari/entry/interactions/source/DefaultEntryDeepLinkFeatureTest.kt
+  s_46fdde4073d4f0::t_468f553907bce1 1-32
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/ResolvableSource.kt
+  s_46fdde4073d4f0::t_10c7e3ac077632 23,29,38-50
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/adapter/LegacyMangaSourceAdapter.kt
+  s_46fdde4073d4f0::t_9eaf351be71707 28,32-33,79-80,89-90,171-178,445,501
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/aniyomi/AniyomiSourceAdapter.kt
+  s_4564c3bb85706e::t_c83e94eb31ddb7 7-8,21,24-25,41-45,55,107-114
+sources/source-compat/src/commonTest/kotlin/eu/kanade/tachiyomi/source/adapter/LegacyMangaLinksTest.kt
+  s_4564c3bb85706e::t_ec1920e9757b72 1-60
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/source/EntryDeepLinkFeature.kt
+  s_46fdde4073d4f0::t_663fb3bdaeba73 5,7-11,15-16
+sources/entry-source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/entry/ResolvedUri.kt
+  s_4564c3bb85706e::t_4bfeb3345b6037 1-15
+sources/source-api/src/commonMain/kotlin/eu/kanade/tachiyomi/source/ResolvableSource.kt
+  s_46fdde4073d4f0::t_94d5e7701b856a 1-31
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/adapter/LegacyMangaLinks.kt
+  s_46fdde4073d4f0::t_0635694a9bf110 1-35
+sources/source-compat/src/commonMain/kotlin/eu/kanade/tachiyomi/source/aniyomi/link/AniyomiLinks.kt
+  s_46fdde4073d4f0::t_1a9222c4917a8a 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c2e5592b71954910a47997bbcb36b70af529f549",
+  "prompts": {},
+  "sessions": {
+    "s_0cca75852ec376": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6cf7a19c-583e-4ece-a5f3-cac31b3958f9",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_4564c3bb85706e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebb75e91-29af-4b40-984d-471b3919b9b2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_46fdde4073d4f0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b22d6831-e966-482d-bbc3-9649d819bdf7",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
