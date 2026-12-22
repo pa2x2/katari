@@ -1,0 +1,33 @@
+app/src/main/java/app/katari/android/link/AndroidLinkOpener.kt
+  s_e8b56610b2605c::t_3c42f2897c3c48 35
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_e8b56610b2605c::t_7c5361bd98c2c4 2788
+desktop/src/main/kotlin/app/katari/desktop/link/XdgLinkOpener.kt
+  s_e8b56610b2605c::t_4d422645c93dc8 11,50
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerEpisodeChangeError.kt
+  s_e8b56610b2605c::t_f2b0729979e169 52
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/failure/BookReaderChapterHeading.kt
+  s_e8b56610b2605c::t_c97f0cc79429b5 9-12
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/failure/BookReaderFailureScreen.kt
+  s_e8b56610b2605c::t_bff44509c04fbc 37-38,58-65,68-71
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/screen/MangaReaderScreen.kt
+  s_e8b56610b2605c::t_53e268517e52e0 81,109
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/startup/ReaderStartupStatusScreen.kt
+  s_e8b56610b2605c::t_731daa372c9086 38-39,44,52-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ba22062a0dd1f6a09ff54db6c5e7e25525389537",
+  "prompts": {},
+  "sessions": {
+    "s_e8b56610b2605c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72438810-9fd8-485d-ac1c-19576db50bf8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
