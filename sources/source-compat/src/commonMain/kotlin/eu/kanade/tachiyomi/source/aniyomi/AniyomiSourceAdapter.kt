@@ -4,6 +4,8 @@ import eu.kanade.tachiyomi.animesource.AnimeSource
 import eu.kanade.tachiyomi.source.aniyomi.catalogue.toEntryFilterList
 import eu.kanade.tachiyomi.source.aniyomi.catalogue.withAnimeFilterValues
 import eu.kanade.tachiyomi.source.aniyomi.entry.toEntryPageResult
+import eu.kanade.tachiyomi.source.aniyomi.link.entryUriType
+import eu.kanade.tachiyomi.source.aniyomi.link.resolveEntryUri
 import eu.kanade.tachiyomi.source.aniyomi.playback.AniyomiPlayback
 import eu.kanade.tachiyomi.source.aniyomi.refresh.mergedEntries
 import eu.kanade.tachiyomi.source.aniyomi.refresh.refreshEpisodes
@@ -16,8 +18,11 @@ import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryPageResult
 import eu.kanade.tachiyomi.source.entry.EntryRefresh
 import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.source.entry.EntryUriType
 import eu.kanade.tachiyomi.source.entry.MergedEntrySource
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
+import eu.kanade.tachiyomi.source.entry.ResolvableSource
+import eu.kanade.tachiyomi.source.entry.ResolvedUri
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import eu.kanade.tachiyomi.source.entry.SourceMetadata
@@ -33,11 +38,11 @@ internal interface AniyomiSourceHolder {
 
 /**
  * An Aniyomi [AnimeSource] as an Entry SDK source of anime under [id], the key Katari stores it under; the extension's
- * own ID stays inside. This class holds what every source has. Katari tells capabilities apart by type, so those only
- * some sources have come from the bridges in AniyomiCapabilityBridges, combined in AniyomiSourceAdapters. Closing it
- * stops the extension's loopback server and the loads it still runs, for when the extension is unloaded. Calls that run
- * the extension's code go through [callExtension] or [runExtensionCode], so an extension whose code can't link fails
- * only those calls.
+ * own ID stays inside. This class holds what every source has, and links, of which an extension that opens none
+ * recognises none. Katari tells other capabilities apart by type, so those only some sources have come from the bridges
+ * in AniyomiCapabilityBridges, combined in AniyomiSourceAdapters. Closing it stops the extension's loopback server and
+ * the loads it still runs, for when the extension is unloaded. Calls that run the extension's code go through
+ * [callExtension] or [runExtensionCode], so an extension whose code can't link fails only those calls.
  */
 internal open class AniyomiSourceAdapter(
     final override val source: AnimeSource,
@@ -47,6 +52,7 @@ internal open class AniyomiSourceAdapter(
     DeferredStreamSource,
     SourceMetadata,
     ChapterNumberRecognitionSource,
+    ResolvableSource,
     AniyomiSourceHolder,
     AutoCloseable {
 
@@ -97,6 +103,14 @@ internal open class AniyomiSourceAdapter(
 
     override suspend fun resolveStream(chapter: SEntryChapter, stream: VideoStream): VideoStream =
         callExtension { playback.resolve(chapter, stream) }
+
+    override fun getUriType(uri: String): EntryUriType = runExtensionCode { source.entryUriType(uri) }
+
+    override suspend fun getEntry(uri: String): SEntry? = resolveUri(uri)?.entry
+
+    override suspend fun getChapter(uri: String): SEntryChapter? = resolveUri(uri)?.chapter
+
+    override suspend fun resolveUri(uri: String): ResolvedUri? = callExtension { source.resolveEntryUri(uri) }
 
     override fun close() {
         if (playbackHolder.isInitialized()) playback.close()

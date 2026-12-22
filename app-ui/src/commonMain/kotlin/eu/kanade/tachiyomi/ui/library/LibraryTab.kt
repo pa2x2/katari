@@ -66,8 +66,8 @@ import eu.kanade.presentation.more.settings.screen.data.RestoreStatusNotice
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
+import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
@@ -333,7 +333,7 @@ data object LibraryTab : Tab {
                             )
                         },
                         onGlobalSearchClicked = {
-                            navigator.push(GlobalSearchScreen(viewModel.state.value.searchQuery ?: ""))
+                            navigator.push(searchScreen(viewModel.state.value.searchQuery ?: ""))
                         },
                         getDisplayMode = { viewModel.getDisplayMode() },
                         sizing = sizing,

@@ -25,9 +25,12 @@ import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryRefresh
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
+import eu.kanade.tachiyomi.source.entry.EntryUriType
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.source.entry.RelatedEntriesSource
 import eu.kanade.tachiyomi.source.entry.RelatedEntryGroup
+import eu.kanade.tachiyomi.source.entry.ResolvableSource
+import eu.kanade.tachiyomi.source.entry.ResolvedUri
 import eu.kanade.tachiyomi.source.entry.ResumableEntryImageSource
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
@@ -73,6 +76,8 @@ val LEGACY_MANGA_SOURCE_SUPPORTED_ENTRY_TYPES: Set<EntryType> = setOf(EntryType.
  * through the host's [eu.kanade.tachiyomi.source.entry.EntryPreferenceProvider],
  * which resolves the same file the extension opens by its own `source_<id>`.
  *
+ * Every wrapped source is a [ResolvableSource]; one whose extension opens no links recognises none.
+ *
  * Calls that run the extension's code go through [runExtensionCode], so an extension whose
  * code can't link fails only those calls.
  */
@@ -81,7 +86,8 @@ open class LegacyMangaSourceAdapter(
 ) : UnifiedSource,
     SourceMetadata,
     EntryItemOrientationProvider,
-    ChapterNumberRecognitionSource {
+    ChapterNumberRecognitionSource,
+    ResolvableSource {
 
     override val id: Long get() = source.id
     override val name: String get() = source.name
@@ -162,6 +168,14 @@ open class LegacyMangaSourceAdapter(
             pages = runExtensionCode { source.getPageList(chapter.toSChapter()) }.map { it.asEntryImagePage() },
         )
     }
+
+    override fun getUriType(uri: String): EntryUriType = runExtensionCode { source.entryUriType(uri) }
+
+    override suspend fun getEntry(uri: String): SEntry? = resolveUri(uri)?.entry
+
+    override suspend fun getChapter(uri: String): SEntryChapter? = resolveUri(uri)?.chapter
+
+    override suspend fun resolveUri(uri: String): ResolvedUri? = runExtensionCode { source.resolveEntryUri(uri) }
 }
 
 /**
@@ -428,7 +442,7 @@ private fun CatalogueSource.hasDirectRelatedMangaSupport(): Boolean {
 private fun MangasPage.toEntryPageResult(): EntryPageResult<SEntry> =
     EntryPageResult(mangas.map { it.toSEntry(fallback = null) }, hasNextPage)
 
-private fun SManga.toSEntry(fallback: SEntry?): SEntry = SEntry.create().also {
+internal fun SManga.toSEntry(fallback: SEntry?): SEntry = SEntry.create().also {
     val fallbackUrl = fallback?.let { readInitialized { it.url } }
     val fallbackTitle = fallback?.let { readInitialized { it.title } }
     val resolvedUrl = readInitialized { url } ?: fallbackUrl.orEmpty()
@@ -484,7 +498,7 @@ private fun SEntry.toSManga(): SManga = SManga.create().also {
     it.memo = memo
 }
 
-private fun SChapter.toSEntryChapter(): SEntryChapter = SEntryChapter.create().also {
+internal fun SChapter.toSEntryChapter(): SEntryChapter = SEntryChapter.create().also {
     it.url = url
     it.name = name
     it.dateUpload = date_upload

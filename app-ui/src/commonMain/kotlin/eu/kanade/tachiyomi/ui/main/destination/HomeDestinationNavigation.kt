@@ -5,9 +5,9 @@ import app.katari.sync.ui.question.SyncQuestionsScreen
 import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationScreen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
+import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.open.SingleTitleOpeningScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
@@ -58,7 +58,7 @@ suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
         is HomeDestination.Translator -> push(TranslatorScreen(destination.text))
         is HomeDestination.Search -> fromRoot { push(DeepLinkScreen(destination.query)) }
         is HomeDestination.GlobalSearch ->
-            fromRoot { push(GlobalSearchScreen(destination.query, destination.extensionFilter)) }
+            fromRoot { push(searchScreen(destination.query, destination.extensionFilter)) }
     }
 }
 

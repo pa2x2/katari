@@ -4,6 +4,8 @@ import eu.kanade.tachiyomi.source.entry.EntryUriType
 import eu.kanade.tachiyomi.source.entry.ResolvableSource
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.coroutines.CancellationException
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.NoChaptersException
 import tachiyomi.domain.entry.adapter.toEntry
 import tachiyomi.domain.entry.interactor.NetworkToLocalEntry
@@ -14,17 +16,6 @@ import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.source.service.awaitInitialized
 
-internal enum class EntryDeepLinkMatchState {
-    MATCHED,
-    NOT_MATCHED,
-    FAILED,
-}
-
-internal data class EntryDeepLinkContext(
-    val hasResolver: Boolean,
-    val matchState: EntryDeepLinkMatchState,
-)
-
 internal class DefaultEntryDeepLinkFeature(
     private val sourceManager: SourceManager,
     private val networkToLocalEntry: NetworkToLocalEntry,
@@ -32,45 +23,36 @@ internal class DefaultEntryDeepLinkFeature(
     private val sourceRefresh: EntrySourceRefreshFeature,
 ) : EntryDeepLinkFeature {
 
-    override suspend fun resolve(uri: String): EntryDeepLinkResolution {
+    override suspend fun sourcesFor(uri: String): Set<Long> {
         // A link that starts the app would otherwise find no source to open it
         sourceManager.awaitInitialized()
-        val resolvers = sourceManager.getAll().filterIsInstance<ResolvableSource>()
-        if (resolvers.isEmpty()) {
-            return EntryDeepLinkResolution.NoMatch
-        }
-
-        val match = try {
-            resolvers.firstNotNullOfOrNull { source ->
-                source.getUriType(uri).takeUnless { it == EntryUriType.Unknown }?.let { source to it }
-            }
-        } catch (error: Throwable) {
-            if (error is CancellationException) throw error
-            return EntryDeepLinkResolution.Failed(error)
-        }
-        match ?: return EntryDeepLinkResolution.NoMatch
-
-        return try {
-            resolveMatched(uri, match.first, match.second)
-        } catch (error: Throwable) {
-            if (error is CancellationException) throw error
-            EntryDeepLinkResolution.Failed(error)
-        }
+        return sourceManager.getAll()
+            .filterIsInstance<ResolvableSource>()
+            .filter { recognises(it, uri) }
+            .mapTo(mutableSetOf()) { it.id }
     }
 
-    private suspend fun resolveMatched(
-        uri: String,
-        source: ResolvableSource,
-        uriType: EntryUriType,
-    ): EntryDeepLinkResolution {
-        val entry = source.getEntry(uri)?.let { networkToLocalEntry(it.toEntry(source.id)) }
-            ?: return EntryDeepLinkResolution.NoMatch
-        val child = if (uriType == EntryUriType.Chapter) {
-            source.getChapter(uri)?.let { getChapter(it, entry) }
+    /** One source failing to tell mustn't keep the others from opening the link. */
+    private fun recognises(source: ResolvableSource, uri: String): Boolean = try {
+        source.getUriType(uri) != EntryUriType.Unknown
+    } catch (error: Exception) {
+        logcat(LogPriority.ERROR, error) { "${source.name} couldn't tell whether it opens a link" }
+        false
+    }
+
+    override suspend fun resolve(uri: String, sourceId: Long): EntryDeepLinkResolution = try {
+        val source = sourceManager.get(sourceId) as? ResolvableSource ?: throw SourceNotInstalledException()
+        val resolved = source.resolveUri(uri)
+        if (resolved == null) {
+            EntryDeepLinkResolution.NothingFound
         } else {
-            null
+            val entry = networkToLocalEntry(resolved.entry.toEntry(source.id))
+            EntryDeepLinkResolution.Resolved(entry, resolved.chapter?.let { getChapter(it, entry) }?.id)
         }
-        return EntryDeepLinkResolution.Resolved(entry, child?.id)
+    } catch (error: Exception) {
+        if (error is CancellationException) throw error
+        logcat(LogPriority.ERROR, error) { "Failed to open a link" }
+        EntryDeepLinkResolution.Failed(error)
     }
 
     private suspend fun getChapter(sourceChild: SEntryChapter, entry: Entry): EntryChapter? {

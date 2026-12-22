@@ -2759,6 +2759,8 @@
     <string name="no_pinned_sources_book">None of your pinned sources offers books</string>
     <string name="no_pinned_sources_generic">None of your pinned sources offers titles of this kind</string>
     <string name="action_search_all_sources">Search all sources</string>
+    <!-- A button beside Retry on the error of a source that couldn't open a pasted web address: searches the sources for it -->
+    <string name="action_search_instead">Search instead</string>
     <string name="chapter_not_found">Chapter not found</string>
     <string name="local_invalid_format">Invalid chapter format</string>
     <string name="local_archive_library_missing">Reading archives needs libarchive, which isn’t installed on this system</string>

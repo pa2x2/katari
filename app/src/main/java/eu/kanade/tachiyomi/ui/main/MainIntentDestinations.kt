@@ -11,6 +11,7 @@ import app.katari.sourcemigration.work.SourceMigrationNavigation
 import app.katari.translation.api.host.TranslationSettingsNavigation
 import eu.kanade.tachiyomi.data.backup.BackupNavigation
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
+import eu.kanade.tachiyomi.ui.deeplink.isWebAddress
 import eu.kanade.tachiyomi.ui.library.update.LibraryUpdateSettingsNavigation
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportNavigation
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
@@ -61,8 +62,11 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
         surfaceId = intent.getStringExtra(ViewerSettingsNavigation.EXTRA_SURFACE_ID),
         highlight = intent.getStringExtra(ViewerSettingsNavigation.EXTRA_HIGHLIGHT),
     )
+    // A shared address opens what it leads to; any other text is there to be translated
     Intent.ACTION_SEND ->
-        intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf(String::isNotBlank)?.let(HomeDestination::Translator)
+        intent.getStringExtra(Intent.EXTRA_TEXT)?.takeIf(String::isNotBlank)?.let { text ->
+            if (isWebAddress(text)) HomeDestination.Search(text.trim()) else HomeDestination.Translator(text)
+        }
     // Google Search and Assistant send their own action for "search *query* on Katari"
     Intent.ACTION_SEARCH, GOOGLE_SEARCH_ACTION ->
         intent.getStringExtra(SearchManager.QUERY)?.takeIf(String::isNotEmpty)?.let(HomeDestination::Search)
