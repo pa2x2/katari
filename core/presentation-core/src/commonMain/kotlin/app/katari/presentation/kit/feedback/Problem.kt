@@ -3,7 +3,6 @@ package app.katari.presentation.kit.feedback
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +21,7 @@ import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.button.SharedButtonRow
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
@@ -49,7 +49,8 @@ data class ProblemAction(
 
 /**
  * A full screen saying that what the user opened can't be shown, such as a chapter its source refused. The bar names
- * what was being opened ([title] and [subtitle]) and leads back; the centre is a [ProblemContent].
+ * what was being opened ([title] and [subtitle]) and leads back; the centre is a [ProblemContent]. A problem inside
+ * content that keeps showing is a [ProblemCard].
  */
 @Composable
 fun ProblemScreen(
@@ -77,10 +78,10 @@ fun ProblemScreen(
 }
 
 /**
- * Fills a screen's content, under its bars, with a problem: Pon's disguise bursting in smoke, what failed in
- * [heading] when the screen doesn't already say it, why in [message], and whose words [message] are in [attribution]
- * when they come from elsewhere, such as a source. Such as a source that can't be reached or statistics that couldn't
- * load. A window too short for the whole of Pon gets its bust. With a mouse, the message and attribution can be
+ * Fills a screen's content, under its bars, with something that failed, such as a source that can't be reached or
+ * statistics that couldn't load: Pon's disguise bursting in smoke, what failed in [heading] when the screen doesn't
+ * already say it, why in [message], and whose words [message] are in [attribution] when they come from elsewhere, such
+ * as a source. A window too short for the whole of Pon gets its bust. With a mouse, the message and attribution can be
  * selected and copied.
  */
 @Composable
@@ -156,14 +157,9 @@ fun ProblemCard(
                 headingRole = TextRole.SheetTitle,
             )
             if (actions.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = KatariTheme.spacing.xl),
-                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
-                ) {
+                SharedButtonRow(Modifier.padding(top = KatariTheme.spacing.xl), mainFirst = true) {
                     actions.forEachIndexed { index, action ->
-                        ProblemActionButton(action, main = index == 0, modifier = Modifier.weight(1f))
+                        ProblemActionButton(action, main = index == 0)
                     }
                 }
             }
@@ -226,7 +222,7 @@ private fun ProblemExplanation(
 }
 
 @Composable
-private fun ProblemActionButton(action: ProblemAction, main: Boolean, modifier: Modifier) {
+private fun ProblemActionButton(action: ProblemAction, main: Boolean, modifier: Modifier = Modifier) {
     Button(
         label = action.label,
         onClick = action.onClick,

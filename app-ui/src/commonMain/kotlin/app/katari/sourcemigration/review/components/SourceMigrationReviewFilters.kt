@@ -1,15 +1,8 @@
 package app.katari.sourcemigration.review.components
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.chip.ChipRow
 import app.katari.presentation.kit.chip.FilterChip
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sourcemigration.review.SourceMigrationReviewFilter
 import app.katari.sourcemigration.review.SourceMigrationReviewState
 import tachiyomi.i18n.*
@@ -31,13 +24,7 @@ internal fun SourceMigrationReviewFilters(
         discoveryActive -> DISCOVERY_FILTERS
         else -> REVIEW_FILTERS
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = KatariTheme.spacing.m),
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-    ) {
+    ChipRow(wrap = false) {
         filters.forEach { filter ->
             FilterChip(
                 label = filterLabel(filter, state),

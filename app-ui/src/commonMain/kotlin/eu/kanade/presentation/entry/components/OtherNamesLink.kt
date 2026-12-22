@@ -10,10 +10,10 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
-import tachiyomi.presentation.core.util.clickableNoIndication
 
 /** The first of an entry's other [names] and how many more there are, opening the list of them. */
 @Composable
@@ -23,7 +23,7 @@ internal fun OtherNamesLink(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.clickableNoIndication(onClick = onClick),
+        modifier = modifier.pressable(onClick = onClick, ripple = false),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

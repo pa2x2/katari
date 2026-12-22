@@ -2,7 +2,7 @@ package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.runtime.Composable
 import app.katari.core.platform.currentPlatformContext
-import app.katari.presentation.core.library.visualName
+import app.katari.entry.ui.library.visualName
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource

@@ -10,6 +10,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.feedback.EmptyScreen
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
@@ -17,7 +18,6 @@ import eu.kanade.presentation.category.components.CategoryFloatingActionButton
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreScreenState
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun ExtensionStoresScreen(

@@ -24,12 +24,12 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.unit.ColorProvider
-import app.katari.presentation.kit.widget.WidgetMetrics
 import app.katari.presentation.kit.widget.widgetMessageStyle
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 import tachiyomi.presentation.widget.R
+import tachiyomi.presentation.widget.WidgetMetrics
 import tachiyomi.presentation.widget.util.calculateRowAndColumnCount
 
 @Composable

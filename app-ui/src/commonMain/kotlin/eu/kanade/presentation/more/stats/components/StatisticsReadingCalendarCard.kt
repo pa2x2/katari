@@ -1,7 +1,6 @@
 package eu.kanade.presentation.more.stats.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,13 +28,14 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.chartCell
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.DashboardCard
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.data.StatsReadingCalendar
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
@@ -151,12 +151,9 @@ internal fun StatisticsReadingCalendarCard(
                                                 Modifier
                                             },
                                         )
-                                        .then(
-                                            if (duration > 0L) {
-                                                Modifier.clickable(onClickLabel = label) { onOpenDay(day) }
-                                            } else {
-                                                Modifier
-                                            },
+                                        .pressable(
+                                            onClick = { onOpenDay(day) }.takeIf { duration > 0L },
+                                            onClickLabel = label,
                                         )
                                         .semantics { contentDescription = label },
                                 )

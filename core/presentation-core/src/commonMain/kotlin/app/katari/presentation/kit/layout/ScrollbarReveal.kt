@@ -18,11 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import app.katari.presentation.kit.layout.scroll.ScrollbarFadeDelayMillis
+import app.katari.presentation.kit.layout.scroll.ScrollbarFadeDurationMillis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
-import tachiyomi.presentation.core.util.ScrollbarFadeDelayMillis
-import tachiyomi.presentation.core.util.ScrollbarFadeDurationMillis
 import kotlin.time.Duration.Companion.milliseconds
 
 /**

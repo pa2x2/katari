@@ -6,7 +6,10 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.surface.currentFill
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.SHAPE_CONTRAST
+import app.katari.presentation.kit.theme.readableOn
 
 /**
  * A progress bar as wide as the room it is given; without [progress] it runs indeterminately. [progress] is 0..1.
@@ -23,10 +26,12 @@ fun LinearProgressIndicator(
     if (progress == null) {
         androidx.compose.material3.LinearProgressIndicator(filling)
     } else if (onContainer) {
+        val color = KatariTheme.colors.primary.readableOn(currentFill(), SHAPE_CONTRAST)
         androidx.compose.material3.LinearProgressIndicator(
             progress = progress,
             modifier = filling,
-            trackColor = KatariTheme.colors.primary.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
+            color = color,
+            trackColor = color.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
             gapSize = KatariTheme.sizes.none,
             drawStopIndicator = {},
         )
@@ -53,10 +58,12 @@ fun CircularProgressIndicator(
     if (progress == null) {
         androidx.compose.material3.CircularProgressIndicator(sized)
     } else if (onContainer) {
+        val color = KatariTheme.colors.primary.readableOn(currentFill(), SHAPE_CONTRAST)
         androidx.compose.material3.CircularProgressIndicator(
             progress = progress,
             modifier = sized,
-            trackColor = KatariTheme.colors.primary.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
+            color = color,
+            trackColor = color.copy(alpha = ON_CONTAINER_TRACK_ALPHA),
             gapSize = KatariTheme.sizes.none,
         )
     } else {

@@ -15,3 +15,10 @@ internal fun SelectionFill(selected: Boolean, modifier: Modifier = Modifier, con
         content = content,
     )
 }
+
+/** Tells [content] it sits on the selection's fill while [selected], where something else draws that fill. */
+@Composable
+internal fun OnSelectionFill(selected: Boolean, content: @Composable () -> Unit) {
+    val container = if (selected) SurfaceContainer.Selected else SurfaceContainer.None
+    OnContainerFill(container) { ContentOn(container, content) }
+}

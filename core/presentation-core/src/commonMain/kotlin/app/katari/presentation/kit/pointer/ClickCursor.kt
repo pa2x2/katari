@@ -7,5 +7,5 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 
 /** The hand cursor over a row, tile, card or picture a click acts on, in a window worked with a mouse. */
 @Composable
-fun Modifier.clickCursor(enabled: Boolean = true): Modifier =
+internal fun Modifier.clickCursor(enabled: Boolean = true): Modifier =
     if (enabled && LocalWindowHasMouse.current) pointerHoverIcon(PointerIcon.Hand) else this

@@ -14,6 +14,7 @@ import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.layout.CardFlow
 import app.katari.presentation.kit.layout.ScreenFrame
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
@@ -39,7 +40,6 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.library.model.CoverSize
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun GlobalSearchScreen(

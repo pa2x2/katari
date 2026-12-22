@@ -24,6 +24,7 @@ import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.RowListHeader
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.refresh.PullRefresh
@@ -49,7 +50,6 @@ import eu.kanade.tachiyomi.ui.browse.extension.ExtensionUiModel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun ExtensionScreen(

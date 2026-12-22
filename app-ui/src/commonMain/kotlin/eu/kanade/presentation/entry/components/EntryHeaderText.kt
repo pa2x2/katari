@@ -18,6 +18,7 @@ import app.katari.icons.materialsymbols.roundedfilled.Star
 import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -28,7 +29,6 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.clickableNoIndication
 
 /**
  * The lines heading an entry's page: its title, other names, people, a line of [facts] ending in its source, and its
@@ -82,9 +82,10 @@ private fun EntryTitle(title: String, onSearch: (String) -> Unit) {
     Text(
         text = title.ifBlank { stringResource(MR.strings.unknown_title) },
         role = TextRole.DetailTitle,
-        modifier = Modifier.clickableNoIndication(
-            onLongClick = { if (title.isNotBlank()) textClipboard.copy(title, title) },
+        modifier = Modifier.pressable(
             onClick = { if (title.isNotBlank()) onSearch(title) },
+            onLongClick = { if (title.isNotBlank()) textClipboard.copy(title, title) },
+            ripple = false,
         ),
     )
 }
@@ -106,9 +107,10 @@ private fun EntryPeople(entry: Entry, onSearch: (String) -> Unit) {
                 tone = ContentTone.Secondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickableNoIndication(
-                    onLongClick = { textClipboard.copy(name, name) },
+                modifier = Modifier.pressable(
                     onClick = { onSearch(name) },
+                    onLongClick = { textClipboard.copy(name, name) },
+                    ripple = false,
                 ),
             )
         }
@@ -131,7 +133,7 @@ private fun EntrySourceName(name: String, isMissing: Boolean, onClick: () -> Uni
         }
         Text(
             text = name,
-            modifier = Modifier.clickableNoIndication(onClick = onClick),
+            modifier = Modifier.pressable(onClick = onClick, ripple = false),
             role = TextRole.Body,
             tone = ContentTone.Secondary,
             overflow = TextOverflow.Ellipsis,
@@ -170,7 +172,7 @@ private fun MoreTitlesLink(titleCount: Int, onClick: () -> Unit) {
     val titles = pluralStringResource(MR.plurals.merge_target_titles, titleCount, titleCount)
     Row(
         modifier = Modifier
-            .clickableNoIndication(onClick = onClick)
+            .pressable(onClick = onClick, ripple = false)
             .padding(start = KatariTheme.spacing.xs)
             .clearAndSetSemantics { contentDescription = titles },
         verticalAlignment = Alignment.CenterVertically,

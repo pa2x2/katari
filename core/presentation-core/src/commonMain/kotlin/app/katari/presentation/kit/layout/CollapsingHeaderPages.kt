@@ -75,6 +75,7 @@ class CollapsingHeaderState internal constructor(collapsedPx: Float) {
     }
 }
 
+/** Keeps how far the header of a [CollapsingHeaderPages] has scrolled away, such as through a rotation. */
 @Composable
 fun rememberCollapsingHeaderState(): CollapsingHeaderState =
     rememberSaveable(saver = CollapsingHeaderState.Saver) { CollapsingHeaderState(0f) }

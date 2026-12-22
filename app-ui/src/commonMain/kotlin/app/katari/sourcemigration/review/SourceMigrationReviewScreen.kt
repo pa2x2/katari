@@ -20,6 +20,7 @@ import app.katari.icons.materialsymbols.rounded.PlayArrow
 import app.katari.icons.materialsymbols.rounded.Search
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.button.shouldExpandFAB
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.ProblemContent
@@ -36,7 +37,6 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.shouldExpandFAB
 
 class SourceMigrationReviewScreen(
     private val sessionId: SourceMigrationSessionId,

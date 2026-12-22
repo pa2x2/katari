@@ -19,16 +19,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.layout.scroll.FastScrollLazyVerticalGrid
 import app.katari.presentation.kit.theme.KatariTheme
-import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
 
 /**
- * A scrolling grid of entries, such as a library page, a catalog or a feed, in the [columns] of [coverGridCells],
- * [coverListCells] or [RowGridColumn]. It keeps clear of the screen's side room itself, so [contentPadding] only adds
- * to it, such as the room under the app bar. A window worked with a mouse shows a scrollbar at its end edge;
- * [fastScroll] gives a touch window a draggable thumb for long grids. [content] is given how many columns the grid lays
- * out, for items that size themselves by it, such as a preview that fills whole lines. With [sizing], whose size its
- * [coverGridCells] follow, the person resizes the covers on the grid itself and the grid reports its column count.
+ * A scrolling grid of entries, such as a library page, a catalog or a feed, instead of a `LazyVerticalGrid`. Its
+ * columns are the [columns] of [coverGridCells], [coverListCells] or [RowGridColumn]. It keeps clear of the screen's
+ * side room itself, so [contentPadding] only adds to it, such as the room under the app bar. A window worked with a
+ * mouse shows a scrollbar at its end edge; [fastScroll] gives a touch window a draggable thumb for long grids.
+ * [content] is given how many columns the grid lays out, for items that size themselves by it, such as a preview that
+ * fills whole lines. With [sizing], whose size its [coverGridCells] follow, the person resizes the covers on the grid
+ * itself and the grid reports its column count.
  */
 @Composable
 fun CoverGrid(

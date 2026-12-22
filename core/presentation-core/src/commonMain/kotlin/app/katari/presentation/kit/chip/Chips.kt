@@ -12,10 +12,10 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.icons.materialsymbols.rounded.Close
@@ -35,6 +36,9 @@ import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.touchMargin
+import app.katari.presentation.kit.surface.OnContainerFill
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
@@ -67,23 +71,8 @@ fun FilterChip(
         selected = selected,
         onClick = onClick,
         label = {
-            if (tag == null && count == null) {
-                ChipLabel(label)
-            } else {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    ChipLabel(label)
-                    tag?.let { Badge(text = it, tone = BadgeTone.Muted) }
-                    count?.let {
-                        Badge(
-                            text = it.toString(),
-                            modifier = Modifier.clearAndSetSemantics {},
-                            tone = BadgeTone.Primary,
-                        )
-                    }
-                }
+            OnContainerFill(if (selected) SurfaceContainer.Selected else SurfaceContainer.None) {
+                FilterChipLabel(label, tag, count)
             }
         },
         modifier = modifier,
@@ -98,6 +87,28 @@ fun FilterChip(
             else -> null
         },
     )
+}
+
+@Composable
+private fun FilterChipLabel(label: String, tag: String?, count: Int?) {
+    if (tag == null && count == null) {
+        ChipLabel(label)
+        return
+    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ChipLabel(label)
+        tag?.let { Badge(text = it, tone = BadgeTone.Muted) }
+        count?.let {
+            Badge(
+                text = it.toString(),
+                modifier = Modifier.clearAndSetSemantics {},
+                tone = BadgeTone.Primary,
+            )
+        }
+    }
 }
 
 /**
@@ -189,9 +200,17 @@ fun InputChip(
                     MaterialSymbols.Rounded.Close,
                     contentDescription = stringResource(MR.strings.action_remove),
                     modifier = Modifier
-                        .size(KatariTheme.sizes.iconSmall)
-                        .clip(KatariTheme.shapes.full)
-                        .clickable(enabled = enabled, onClick = it),
+                        .touchMargin(RemoveSideMargin, RemoveEndMargin)
+                        .clickCursor(enabled)
+                        .clickable(
+                            interactionSource = null,
+                            indication = ripple(bounded = false, radius = InputChipDefaults.Height / 2),
+                            enabled = enabled,
+                            role = Role.Button,
+                            onClick = it,
+                        )
+                        .padding(horizontal = RemoveSideMargin, vertical = RemoveEndMargin)
+                        .size(KatariTheme.sizes.iconSmall),
                 )
             }
         },
@@ -246,6 +265,7 @@ fun TriStateChip(
     ) {
         Row(
             modifier = Modifier
+                .clickCursor()
                 .combinedClickable(
                     role = Role.Checkbox,
                     onLongClickLabel = onLongClickLabel,
@@ -318,3 +338,7 @@ private fun ChipLabel(label: String, struckThrough: Boolean = false, tone: Conte
         Text(label, tone = tone, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+// The × reaches from the label to the chip's end, and a little past the chip's edges, as the chip's own press does
+private val RemoveSideMargin = 7.dp
+private val RemoveEndMargin = 11.dp

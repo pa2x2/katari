@@ -48,7 +48,6 @@ import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.navigation.AppBar
@@ -543,8 +542,8 @@ private fun Screen.FeedsTabContent(
                     onRemove = {
                         scope.launch {
                             val removed = viewModel.removeFeed(activeFeed.id) ?: return@launch
-                            val result = snackbarHostState.showSnackbar(feedRemovedMessage, actionLabel = undoLabel)
-                            if (result == SnackbarResult.ActionPerformed) viewModel.restoreFeed(removed)
+                            val picked = snackbarHostState.showSnackbar(feedRemovedMessage, actionLabel = undoLabel)
+                            if (picked) viewModel.restoreFeed(removed)
                         }
                     },
                     onSeeFeeds = { viewModel.showCreateDialog(activeSource.id) },

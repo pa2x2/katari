@@ -11,7 +11,6 @@ import app.katari.entry.interactions.merge.EntryMergePrepareIntent
 import app.katari.entry.interactions.merge.EntryMergeSubject
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -134,7 +133,7 @@ class EntryMergeModel(
             dismiss()
             val titles = edit.storedOrder.map { it.entry.entry }
             scope.launch {
-                val undo = snackbarHostState.showSnackbar(
+                val picked = snackbarHostState.showSnackbar(
                     message = context.pluralStringResource(
                         MR.plurals.merge_unmerged,
                         titles.size,
@@ -144,7 +143,7 @@ class EntryMergeModel(
                     actionLabel = context.stringResource(MR.strings.action_undo),
                     duration = SnackbarDuration.Long,
                 )
-                if (undo == SnackbarResult.ActionPerformed) launchIO { remerge(titles, edit.main.entry.entry) }
+                if (picked) launchIO { remerge(titles, edit.main.entry.entry) }
             }
         }
     }

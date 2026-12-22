@@ -31,6 +31,7 @@ interface EntryDownloadInteraction {
     suspend fun renameEntry(entry: Entry, newTitle: String)
     fun reorderQueue(items: List<EntryDownloadQueueItem>)
     fun reorderSeries(entryType: EntryType, entryId: Long, moveToTop: Boolean)
+    fun retryDownloads(items: List<EntryDownloadQueueItem>)
     fun cancelQueuedDownloads(items: List<EntryDownloadQueueItem>)
 
     suspend fun queue(entry: Entry, chapters: List<EntryChapter>, autoStart: Boolean = true)

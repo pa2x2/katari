@@ -13,6 +13,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 
@@ -41,7 +42,7 @@ fun FloatingChip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (loading) {
-                LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall))
+                LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall), tone = ContentTone.Inherit)
             } else {
                 Icon(imageVector = icon, contentDescription = null)
             }

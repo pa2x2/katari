@@ -55,6 +55,7 @@ internal fun SingleTitleScreen(
     onStartOver: () -> Unit,
     onDownload: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
+    downloadFailureProvider: (chapterId: Long) -> String?,
     chapterWork: EntryChapterWorkUi,
     onAddToLibraryClicked: () -> Unit,
     onWebViewClicked: (() -> Unit)?,
@@ -132,6 +133,7 @@ internal fun SingleTitleScreen(
                 expanded = scrollState.isAtRestOrScrollingBack(),
                 onDownload = onDownload.takeIf { lock == null },
                 downloadProgressProvider = downloadProgressProvider,
+                downloadFailureProvider = downloadFailureProvider,
                 chapterWork = chapterWork,
             )
         },

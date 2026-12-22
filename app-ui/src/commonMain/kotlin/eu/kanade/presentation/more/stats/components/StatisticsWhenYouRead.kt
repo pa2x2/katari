@@ -6,12 +6,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLocale
-import app.katari.presentation.kit.content.StatisticsMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.surface.DashboardCard
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.domain.ui.bestDateTimePattern
+import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.data.StatsActivityRhythm
 import eu.kanade.presentation.util.rememberHourSkeleton
 import tachiyomi.i18n.*

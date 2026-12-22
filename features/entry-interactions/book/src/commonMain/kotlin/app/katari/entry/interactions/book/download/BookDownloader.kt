@@ -56,7 +56,7 @@ internal class BookDownloader(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            return failure(BookDownloadFailure.Reason.NETWORK, error.message)
+            return failure(BookDownloadFailure.Reason.NETWORK, error)
         } ?: return failure(
             BookDownloadFailure.Reason.CONTENT_UNAVAILABLE,
             "The source did not return BOOK content.",
@@ -103,7 +103,7 @@ internal class BookDownloader(
                     } else {
                         BookDownloadFailure.Reason.NETWORK
                     },
-                    error.message,
+                    error,
                 )
             }
             primaryMaterialized.use { primaryResource ->
@@ -138,7 +138,7 @@ internal class BookDownloader(
                     )
                 }
                 val staging = provider.beginPackage(source.name, download.entry, download.chapter).getOrElse { error ->
-                    return failure(BookDownloadFailure.Reason.STORAGE, error.message)
+                    return failure(BookDownloadFailure.Reason.STORAGE, error)
                 }
                 val budgetTracker = resourceBudget.tracker()
                 try {
@@ -212,7 +212,8 @@ internal class BookDownloader(
                             is BookResourceDownloadException -> BookDownloadFailure.Reason.NETWORK
                             else -> BookDownloadFailure.Reason.STORAGE
                         },
-                        error.message,
+                        // Wraps what the source raised only to tell it from a problem with the package
+                        if (error is BookResourceDownloadException) error.cause ?: error else error,
                     )
                 }
                 download.progress = 100
@@ -222,7 +223,7 @@ internal class BookDownloader(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            return failure(BookDownloadFailure.Reason.CONTENT_UNAVAILABLE, error.message)
+            return failure(BookDownloadFailure.Reason.CONTENT_UNAVAILABLE, error)
         } finally {
             session.close()
         }
@@ -283,6 +284,9 @@ internal class BookDownloader(
 
     private fun failure(reason: BookDownloadFailure.Reason, message: String? = null) =
         BookDownloadFailure(reason, message)
+
+    private fun failure(reason: BookDownloadFailure.Reason, error: Throwable) =
+        BookDownloadFailure(reason, error.message, error)
 }
 
 private data class ResolvedBookResourceDependencies(

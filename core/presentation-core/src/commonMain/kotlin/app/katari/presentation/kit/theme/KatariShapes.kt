@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
  * panels, as on a comic page.
  */
 @Immutable
-class KatariShapes private constructor(
+internal class KatariShapes private constructor(
     val extraSmall: Shape,
     val small: Shape,
     val medium: Shape,

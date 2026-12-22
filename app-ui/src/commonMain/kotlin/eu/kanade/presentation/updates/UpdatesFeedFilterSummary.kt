@@ -1,6 +1,5 @@
 package eu.kanade.presentation.updates
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,15 +9,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.ui.library.visualName
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.FilterListOff
-import app.katari.presentation.core.library.visualName
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
@@ -138,7 +138,7 @@ internal fun LazyListScope.updatesFeedFooterItem(
                         stringResource(MR.strings.action_clear),
                     ).joinToString(" · "),
                     modifier = Modifier
-                        .clickable(onClick = onClearFilters)
+                        .pressable(onClick = onClearFilters)
                         .padding(vertical = KatariTheme.spacing.xs),
                     role = TextRole.Supporting,
                     tone = ContentTone.Primary,

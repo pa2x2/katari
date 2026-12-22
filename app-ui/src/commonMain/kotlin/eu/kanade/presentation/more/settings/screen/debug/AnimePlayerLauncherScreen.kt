@@ -12,6 +12,7 @@ import app.katari.entry.interactions.navigation.EntryOpenFeature
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
@@ -38,7 +39,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
-import tachiyomi.presentation.core.util.plus
 
 class AnimePlayerLauncherScreen : Screen() {
 

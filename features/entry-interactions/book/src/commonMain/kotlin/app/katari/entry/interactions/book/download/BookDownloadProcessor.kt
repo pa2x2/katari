@@ -61,6 +61,8 @@ internal class BookDownloadProcessor(
 
     override fun startDownloads() = manager.startDownloads()
 
+    override fun retryDownloads(chapterIds: Collection<Long>) = manager.startDownloads(chapterIds)
+
     override fun pauseDownloads() = manager.pauseDownloads()
 
     override fun clearQueue() = manager.clearQueue()
@@ -104,7 +106,7 @@ internal class BookDownloadProcessor(
         if (startNow) {
             manager.startDownloadsNow(chapters.map(EntryChapter::id))
         } else {
-            manager.startDownloads()
+            manager.startDownloads(chapters.map(EntryChapter::id))
         }
     }
 

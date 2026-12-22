@@ -9,7 +9,6 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.NoResults
-import app.katari.presentation.kit.list.CoverageRow
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupSubheader

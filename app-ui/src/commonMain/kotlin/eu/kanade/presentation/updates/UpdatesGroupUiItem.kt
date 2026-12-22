@@ -95,6 +95,7 @@ internal fun UpdatesGroupUiItem(
         },
         trailing = if (!selectionMode && items.all { it.downloadAvailable }) {
             {
+                val differentReasons = stringResource(MR.strings.download_failed_for_different_reasons)
                 EntryChapterDownloadIndicator(
                     enabled = true,
                     modifier = Modifier.padding(start = KatariTheme.spacing.xs),
@@ -108,9 +109,19 @@ internal fun UpdatesGroupUiItem(
                             failed = states.count { it == EntryDownloadState.ERROR },
                         )
                     },
+                    downloadFailureProvider = {
+                        val reasons = items.mapNotNull { it.downloadFailureProvider() }.distinct()
+                        if (reasons.size > 1) differentReasons else reasons.singleOrNull()
+                    },
                     onClick = { action ->
                         val targets = when (action) {
-                            ChapterDownloadAction.START, ChapterDownloadAction.START_NOW -> items.filter {
+                            ChapterDownloadAction.START -> items.filter {
+                                it.downloadStateProvider() == EntryDownloadState.NOT_DOWNLOADED
+                            }
+                            ChapterDownloadAction.RETRY -> items.filter {
+                                it.downloadStateProvider() == EntryDownloadState.ERROR
+                            }
+                            ChapterDownloadAction.START_NOW -> items.filter {
                                 it.downloadStateProvider() != EntryDownloadState.DOWNLOADED
                             }
                             ChapterDownloadAction.DELETE -> items.filter {

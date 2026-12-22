@@ -31,7 +31,7 @@ enum class CoverFrame {
     /** Leading a row, where [Cover]'s corners or a frame would eat into the art. */
     Thumbnail,
 
-    /** Left to the cover's container, such as a story page's [storyCoverFrame]. */
+    /** Left to the cover's container, such as a page of the year's recap. */
     None,
 }
 

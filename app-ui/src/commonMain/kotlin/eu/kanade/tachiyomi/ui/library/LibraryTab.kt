@@ -22,10 +22,10 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.core.common.HomeScreenTabs
 import app.katari.core.platform.currentPlatformContext
 import app.katari.coverlayout.rememberCoverLayoutAction
+import app.katari.entry.ui.library.ChangeCategoryDialog
 import app.katari.missingextensions.ui.MissingExtensionsLibraryNotice
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.missingextensions.ui.OtherDeviceExtensionsLibraryNotice
-import app.katari.presentation.core.library.ChangeCategoryDialog
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedContent

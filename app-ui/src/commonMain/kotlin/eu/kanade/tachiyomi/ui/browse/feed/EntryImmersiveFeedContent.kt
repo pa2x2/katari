@@ -29,7 +29,6 @@ import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.sheet.PopoverAnchor
 import app.katari.presentation.kit.surface.Pill
 import app.katari.presentation.kit.theme.KatariTheme
@@ -80,12 +79,12 @@ internal fun EntryImmersiveFeedContent(
         val error = timelineState.error ?: return@LaunchedEffect
         if (timelineState.itemRefs.isEmpty() || error.hasOwnNotice()) return@LaunchedEffect
         val signIn = errors.signIn(error)
-        val result = snackbarHostState.showSnackbar(
+        val picked = snackbarHostState.showSnackbar(
             message = errors.message(error),
             actionLabel = if (signIn != null) signInLabel else retryLabel,
             duration = SnackbarDuration.Indefinite,
         )
-        if (result == SnackbarResult.ActionPerformed) signIn?.invoke() ?: timelineModel.refresh()
+        if (picked) signIn?.invoke() ?: timelineModel.refresh()
     }
 
     if (!timelineState.stateLoaded ||

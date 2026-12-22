@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.list
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,14 +39,16 @@ import app.katari.presentation.kit.content.InlineIcon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.RowListScope
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.sheet.LocalSheetColumns
 import app.katari.presentation.kit.surface.HorizontalDivider
+import app.katari.presentation.kit.surface.OnSelectionFill
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.VerticalDivider
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.LocalContentDimmed
 import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.core.common.preference.Preference
 
@@ -127,11 +128,12 @@ internal val RowGroupPosition.hasSliceBelow: Boolean
     get() = this == RowGroupPosition.First || this == RowGroupPosition.Middle
 
 /**
- * One row's slice of a row group card. The rows inside keep their own padding against the card's edge rather than the
- * screen's. [selected] fills the slice, such as the open category in a two-pane settings list, and [inSelectedCard]
- * marks every slice of the card that holds such a row, whose frame then takes the accent. A row that [continuesAbove]
- * belongs to the row above it, such as one update of an expanded group, so no divider separates them. A [lifted] row is
- * held out of the card, such as while it is dragged to a new place: it becomes a raised card of its own.
+ * One row's slice of a row group card, the card that groups rows of a lazy list, typically a `RowList`. The rows inside
+ * keep their own padding against the card's edge rather than the screen's. [selected] fills the slice, such as the open
+ * category in a two-pane settings list, and [inSelectedCard] marks every slice of the card that holds such a row, whose
+ * frame then takes the accent. A row that [continuesAbove] belongs to the row above it, such as one update of an
+ * expanded group, so no divider separates them. A [lifted] row is held out of the card, such as while it is dragged to
+ * a new place: it becomes a raised card of its own.
  */
 @Composable
 fun RowGroupItem(
@@ -237,7 +239,7 @@ fun RowGroupSummaryHeader(
             .fillMaxWidth()
             .then(
                 if (onClick != null) {
-                    Modifier.clickCursor().clickable(onClickLabel = onClickLabel, onClick = onClick)
+                    Modifier.pressable(onClickLabel = onClickLabel, onClick = onClick)
                 } else {
                     Modifier
                 },
@@ -246,10 +248,15 @@ fun RowGroupSummaryHeader(
             .padding(top = spacing.l, bottom = spacing.s),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(text = title, modifier = Modifier.weight(1f), role = TextRole.SectionTitle, maxLines = 1)
-            Text(text = value, role = TextRole.SectionTitle, maxLines = 1)
-        }
+        TrailingControlsLayout(
+            leading = {},
+            words = { Text(text = title, role = TextRole.SectionTitle) },
+            trailing = { Text(text = value, role = TextRole.SectionTitle, maxLines = 1) },
+            leadingGap = KatariTheme.sizes.none,
+            trailingGap = spacing.s,
+            stackedGap = KatariTheme.sizes.none,
+            stackedAtStart = true,
+        )
         if (detail != null) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(spacing.m),
@@ -309,7 +316,7 @@ internal fun NoteText(text: String, showIcon: Boolean, tone: ContentTone, modifi
                 MaterialSymbols.Rounded.Info,
                 contentDescription = null,
                 role = TextRole.Supporting,
-                tone = ContentTone.Secondary,
+                tone = if (tone == ContentTone.Error) ContentTone.Error else ContentTone.Secondary,
             )
         }
         Text(text, role = TextRole.Supporting, tone = tone)
@@ -406,15 +413,19 @@ class RowGroupScope internal constructor() {
 
 // The card's side margin, where content set between cards lines up with their edges.
 @Composable
-internal fun rowGroupEdgeInset() = if (LocalRowGroupFramed.current) KatariTheme.spacing.m else LocalRowInset.current
+internal fun rowGroupEdgeInset() = if (isBetweenCards()) KatariTheme.spacing.m else LocalRowInset.current
 
 // The card's side margin plus the row inset inside it; unframed rows keep the inset around them.
 @Composable
-internal fun rowGroupTextInset() = if (LocalRowGroupFramed.current) {
+internal fun rowGroupTextInset() = if (isBetweenCards()) {
     KatariTheme.spacing.m + KatariTheme.spacing.l
 } else {
     LocalRowInset.current
 }
+
+// Chips or a grid of choices may also sit in a card, where they line up with its rows
+@Composable
+private fun isBetweenCards() = LocalRowGroupFramed.current && !LocalInRowGroup.current
 
 /**
  * The fill of row group cards. A sheet is already raised a step above the screen, so it sets a lighter fill for the
@@ -455,7 +466,11 @@ internal val LocalInRowGroup = staticCompositionLocalOf { false }
 @Composable
 internal fun RowIconTile(icon: ImageVector, alert: Boolean = false) {
     Surface(
-        container = if (alert) SurfaceContainer.ErrorContainer else SurfaceContainer.SecondaryContainer,
+        container = when {
+            LocalContentDimmed.current -> SurfaceContainer.Disabled
+            alert -> SurfaceContainer.ErrorContainer
+            else -> SurfaceContainer.SecondaryContainer
+        },
         shape = KatariTheme.shapes.small,
     ) {
         Box(modifier = Modifier.size(IconTileSize), contentAlignment = Alignment.Center) {
@@ -599,7 +614,7 @@ private fun <T> RowGroupLine(
                                 LocalRowInset provides KatariTheme.spacing.l,
                                 LocalInRowGroup provides true,
                             ) {
-                                itemContent(item)
+                                OnSelectionFill(selected(item)) { itemContent(item) }
                             }
                         }
                     },
@@ -623,12 +638,17 @@ private fun RowGroupLineCells(
     fill: @Composable (column: Int) -> Unit,
     cell: @Composable (column: Int) -> Unit,
 ) {
+    val rowCells = remember(count) { arrayOfNulls<RowCell>(count) }
     Layout(
         contents = listOf(
             { repeat(count) { fill(it) } },
             {
                 repeat(count) { column ->
-                    Box(Modifier.onFocusChanged { onCellFocus(column, it.hasFocus) }) { cell(column) }
+                    val rowCell = remember { RowCell() }
+                    rowCells[column] = rowCell
+                    Box(Modifier.onFocusChanged { onCellFocus(column, it.hasFocus) }) {
+                        CompositionLocalProvider(LocalRowCell provides rowCell) { cell(column) }
+                    }
                 }
             },
             { repeat(count - 1) { VerticalDivider() } },
@@ -641,6 +661,7 @@ private fun RowGroupLineCells(
             cell.measure(Constraints(minWidth = widths[column], maxWidth = widths[column]))
         }
         val height = cellPlaceables.maxOfOrNull { it.height } ?: 0
+        rowCells.forEach { it?.height = height }
         val fillPlaceables = fills.mapIndexed { column, fill ->
             fill.measure(Constraints.fixed(widths[column], height))
         }

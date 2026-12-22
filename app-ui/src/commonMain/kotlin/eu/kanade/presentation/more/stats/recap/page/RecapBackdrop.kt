@@ -6,8 +6,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.lerp
-import app.katari.presentation.kit.content.StoryMetrics
 import app.katari.presentation.kit.theme.StoryPalette
+import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.motion.ambientSwing
 
 /**

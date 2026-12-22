@@ -17,7 +17,10 @@ interface DocumentPicker {
     fun launch(suggestedName: String? = null): Boolean
 }
 
-/** [onResult] receives null when the user picked nothing. */
+/**
+ * The system's picker for a file or folder, such as a backup to restore or the folder downloads go in. [onResult]
+ * receives null when the user picked nothing.
+ */
 @Composable
 expect fun rememberDocumentPicker(
     request: DocumentPickerRequest,

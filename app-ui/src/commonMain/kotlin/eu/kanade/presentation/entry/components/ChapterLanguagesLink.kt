@@ -11,6 +11,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -18,7 +19,6 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.entry.model.EntryLanguages
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
-import tachiyomi.presentation.core.util.clickableNoIndication
 
 /**
  * The languages of a series whose chapters are listed and how many are hidden, such as "English · 2 languages hidden",
@@ -37,7 +37,7 @@ internal fun ChapterLanguagesLink(
     val hiddenCount = languages.hidden.size
     val hidden = pluralStringResource(MR.plurals.chapter_languages_hidden, hiddenCount, hiddenCount)
     Row(
-        modifier = modifier.clickableNoIndication(onClick = onClick),
+        modifier = modifier.pressable(onClick = onClick, ripple = false),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

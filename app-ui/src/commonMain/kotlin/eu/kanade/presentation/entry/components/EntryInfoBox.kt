@@ -11,9 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import app.katari.presentation.core.entry.EntryCover
-import app.katari.presentation.core.entry.toGridCoverType
-import app.katari.presentation.kit.content.entryHeaderCoverWidth
+import app.katari.entry.ui.cover.EntryCover
+import app.katari.entry.ui.cover.toGridCoverType
 import app.katari.presentation.kit.surface.ContentOn
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme

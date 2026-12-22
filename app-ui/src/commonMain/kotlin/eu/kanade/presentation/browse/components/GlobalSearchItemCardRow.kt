@@ -11,9 +11,9 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import app.katari.presentation.core.entry.CommonEntryItemDefaults
-import app.katari.presentation.core.entry.EntryComfortableGridItem
-import app.katari.presentation.core.entry.toGridCoverType
+import app.katari.entry.ui.cover.toGridCoverType
+import app.katari.entry.ui.grid.CommonEntryItemDefaults
+import app.katari.entry.ui.grid.EntryComfortableGridItem
 import app.katari.presentation.kit.layout.coverShelfWidth
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.theme.KatariTheme

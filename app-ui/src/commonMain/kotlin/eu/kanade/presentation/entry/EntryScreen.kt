@@ -29,6 +29,7 @@ import app.katari.presentation.kit.layout.FramedScrollColumn
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.TwoPanes
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.selection.ItemSelection
@@ -75,7 +76,6 @@ import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.*
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun EntryScreen(
@@ -93,6 +93,7 @@ fun EntryScreen(
     onChapterWebViewClicked: ((EntryChapterList.Item) -> Unit)?,
     onDownloadChapter: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
+    downloadFailureProvider: (chapterId: Long) -> String?,
     chapterWork: EntryChapterWorkUi,
     onAddToLibraryClicked: () -> Unit,
     onMergeWithClicked: (() -> Unit)?,
@@ -203,6 +204,7 @@ fun EntryScreen(
             onStartOver = onStartOver,
             onDownload = onDownloadChapter,
             downloadProgressProvider = downloadProgressProvider,
+            downloadFailureProvider = downloadFailureProvider,
             chapterWork = chapterWork,
             onAddToLibraryClicked = onAddToLibraryClicked,
             onWebViewClicked = onWebViewClicked,
@@ -491,6 +493,7 @@ fun EntryScreen(
                         onChapterClicked = onChapterClicked,
                         onDownloadChapter = onDownloadChapter,
                         downloadProgressProvider = downloadProgressProvider,
+                        downloadFailureProvider = downloadFailureProvider,
                         chapterWork = chapterWork,
                         onChapterSelected = onChapterSelected,
                         onChapterSwipe = onChapterSwipe,

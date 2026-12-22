@@ -60,6 +60,8 @@ internal class MangaDownloadProcessor(
         downloadManager.startDownloads()
     }
 
+    override fun retryDownloads(chapterIds: Collection<Long>) = downloadManager.startDownloads(chapterIds)
+
     override fun pauseDownloads() {
         downloadManager.pauseDownloads()
     }
@@ -114,7 +116,7 @@ internal class MangaDownloadProcessor(
         if (startNow) {
             downloadManager.startDownloadsNow(chapters.map(EntryChapter::id))
         } else {
-            downloadManager.startDownloads()
+            downloadManager.startDownloads(chapters.map(EntryChapter::id))
         }
     }
 

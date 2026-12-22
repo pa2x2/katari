@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.toRect
 import app.katari.core.image.release
 import app.katari.entry.interactions.manga.reader.image.filter.PageFilters
 import app.katari.entry.interactions.manga.reader.image.layout.PageImageLayout
@@ -58,10 +57,7 @@ internal class ZoomedTiles(private val image: PageImage.Still, private val layou
             val scaleY = boxSize.height.toFloat() / displayedSize.height * magnification
             val version = decodedVersion(image.version.value, scaleX)
             val sampleSize = sampleSizeFor(scaleX / version.density)
-            val renderer = PageRenderer(image.size, layout, scaleX, scaleY, filters) { source ->
-                val covered = PageTile(source, sampleSize).withApron(image.size)
-                image.decode(covered, sampleSize, version)?.let { DecodedTile(it, covered.toRect()) }
-            }
+            val renderer = PageRenderer(image.size, layout, scaleX, scaleY, filters)
             // Each pass finishes before taking the latest view, so a page panned without pause still gets its tiles
             snapshotFlow { view().visible }.conflate().collect { visible ->
                 val current = shown.takeIf {
@@ -69,7 +65,8 @@ internal class ZoomedTiles(private val image: PageImage.Still, private val layou
                 }
                 val kept = current?.tiles.orEmpty()
                 val wanted = tilesShowing(visible, magnification, renderer.size)
-                val rendered = renderer.renderAll(wanted.filter { it !in kept }).associateBy { it.shown }
+                val missing = wanted.filter { it !in kept }
+                val rendered = image.renderTiles(missing, renderer, version, sampleSize).associateBy { it.shown }
                 replace(Rendering(magnification, filters, version, kept.filterKeys { it in wanted } + rendered))
             }
         }

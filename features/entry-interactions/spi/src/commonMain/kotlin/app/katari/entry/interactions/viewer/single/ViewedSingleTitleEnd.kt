@@ -18,15 +18,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitle.RelatedTitles
+import app.katari.entry.ui.cover.InLibraryBadge
+import app.katari.entry.ui.cover.SingleOrSeriesBadge
+import app.katari.entry.ui.cover.toGridCoverType
+import app.katari.entry.ui.grid.EntryComfortableGridItem
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Favorite
 import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.roundedfilled.Favorite
-import app.katari.presentation.core.entry.EntryComfortableGridItem
-import app.katari.presentation.core.entry.InLibraryBadge
-import app.katari.presentation.core.entry.SingleOrSeriesBadge
-import app.katari.presentation.core.entry.toGridCoverType
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
@@ -101,7 +101,7 @@ fun ViewedSingleTitleEnd(
             Button(
                 label = stringResource(if (entry.favorite) MR.strings.in_library else MR.strings.add_to_library),
                 onClick = single::toggleLibrary,
-                style = ButtonStyle.Outlined,
+                style = ButtonStyle.Tonal,
                 icon = if (entry.favorite) {
                     MaterialSymbols.RoundedFilled.Favorite
                 } else {
@@ -111,7 +111,7 @@ fun ViewedSingleTitleEnd(
             Button(
                 label = stringResource(MR.strings.action_details),
                 onClick = single::openDetails,
-                style = ButtonStyle.Outlined,
+                style = ButtonStyle.Tonal,
                 icon = MaterialSymbols.Rounded.Info,
             )
             onDismiss?.let {

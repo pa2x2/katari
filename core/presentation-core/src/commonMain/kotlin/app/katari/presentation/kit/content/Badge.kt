@@ -16,11 +16,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,7 +27,10 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.surface.currentSurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 
 /** Badges laid side by side, such as on a list row. */
@@ -59,6 +61,10 @@ enum class BadgeTone {
     Neutral,
 }
 
+/**
+ * A short label or count on a small fill, such as a language on a list row or a cover's unread count, led by an
+ * optional [icon].
+ */
 @Composable
 fun Badge(
     text: String,
@@ -108,25 +114,54 @@ fun DotBadge(
     }
 }
 
-/** A small count or dot pinned to a navigation item or icon; [count] null shows only the dot. */
+/**
+ * A small count or dot pinned to a navigation item or icon; [count] null shows only the dot, and one past two digits
+ * shows as "99+", so the badge stays about as wide as the icon it marks.
+ */
 @Composable
 fun NotificationBadge(modifier: Modifier = Modifier, count: Int? = null) {
     // Material draws the small dot only when content is null; an empty content lambda still gets the count's size
     androidx.compose.material3.Badge(
         modifier = modifier,
-        content = count?.let { { Text(it.toString()) } },
+        content = count?.let { { Text(if (it > MAX_COUNT) "$MAX_COUNT+" else it.toString()) } },
     )
 }
 
-/** Pins [badge], such as a [NotificationBadge], to the top end corner of [content], usually an icon. */
+/**
+ * Pins [badge], such as a [NotificationBadge], to the top end corner of [content], usually an icon. A count hangs over
+ * the corner rather than covering the icon, and the box stays as large as the content.
+ */
 @Composable
 fun BadgedBox(
     badge: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    androidx.compose.material3.BadgedBox(badge = { badge() }, modifier = modifier) { content() }
+    Layout(contents = listOf(content, badge), modifier = modifier) { (contentSlot, badgeSlot), constraints ->
+        val contents = contentSlot.map { it.measure(constraints) }
+        val badges = badgeSlot.map { it.measure(Constraints()) }
+        val width = contents.maxOfOrNull { it.width } ?: constraints.minWidth
+        val height = contents.maxOfOrNull { it.height } ?: constraints.minHeight
+        layout(width, height) {
+            contents.forEach { it.placeRelative(0, 0) }
+            badges.forEach { placeBadge(it, cornerX = width, cornerY = 0) }
+        }
+    }
 }
+
+/** Places [badge] over the top end corner of an icon at [cornerX] and [cornerY], with as much of it as fits inside. */
+internal fun Placeable.PlacementScope.placeBadge(badge: Placeable, cornerX: Int, cornerY: Int) {
+    val overlap = BadgeOverlap.roundToPx()
+    badge.placeRelative(
+        x = cornerX - overlap.coerceAtMost(badge.width),
+        y = cornerY - badge.height + overlap.coerceAtMost(badge.height),
+    )
+}
+
+private const val MAX_COUNT = 99
+
+// A dot fits inside the icon's corner whole, while a count covers only this much of it
+private val BadgeOverlap = 8.dp
 
 /** Badge text, optionally led by an icon sized to the text so both badge forms share one height. */
 @Composable
@@ -184,7 +219,12 @@ private fun BadgeTone.colors(): Pair<Color, Color> {
         BadgeTone.Secondary -> colors.secondary to colors.onSecondary
         BadgeTone.Tertiary -> colors.tertiary to colors.onTertiary
         BadgeTone.Error -> colors.error to colors.onError
-        BadgeTone.Muted -> colors.secondaryContainer to colors.onSecondaryContainer
+        BadgeTone.Muted -> when (currentSurfaceContainer()) {
+            // The fill of a selected chip or tile, which a badge of the same colour would vanish into
+            SurfaceContainer.Selected, SurfaceContainer.SecondaryContainer ->
+                colors.onSecondaryContainer to colors.secondaryContainer
+            else -> colors.secondaryContainer to colors.onSecondaryContainer
+        }
         BadgeTone.Neutral -> colors.surfaceContainerHighest to colors.onSurface
     }
 }

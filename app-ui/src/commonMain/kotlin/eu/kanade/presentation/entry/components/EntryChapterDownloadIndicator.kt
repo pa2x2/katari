@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Devices
+import app.katari.presentation.kit.button.DownloadFailureTexts
 import app.katari.presentation.kit.button.DownloadIndicator
 import app.katari.presentation.kit.button.DownloadIndicatorAction
 import app.katari.presentation.kit.button.DownloadIndicatorMenuItem
@@ -23,6 +24,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 enum class ChapterDownloadAction {
     START,
     START_NOW,
+    RETRY,
     CANCEL,
     DELETE,
 }
@@ -30,7 +32,8 @@ enum class ChapterDownloadAction {
 /**
  * A chapter's or group's download button. Its menu adds each kind of background [work] on them, and asking
  * another device of the account to download them ([downloadElsewhere]) on a screen that offers it. A group gives
- * [downloadedShareProvider] so that its ring shows each of its chapters.
+ * [downloadedShareProvider] so that its ring shows each of its chapters. [downloadFailureProvider] says why the
+ * download failed, or why a group's did.
  */
 @Composable
 fun EntryChapterDownloadIndicator(
@@ -42,6 +45,7 @@ fun EntryChapterDownloadIndicator(
     work: List<ChapterRowWork> = emptyList(),
     downloadElsewhere: DownloadElsewhereRequest? = null,
     downloadedShareProvider: () -> DownloadedShare? = { null },
+    downloadFailureProvider: () -> String? = { null },
 ) {
     if (onClick == null) return
 
@@ -80,6 +84,8 @@ fun EntryChapterDownloadIndicator(
         },
         downloadProgressProvider = downloadProgressProvider,
         downloadedShareProvider = downloadedShareProvider,
+        failureReasonProvider = downloadFailureProvider,
+        failureTexts = downloadFailureTexts(isGroup = downloadedShareProvider() != null),
         startContentDescription = stringResource(MR.strings.action_download),
         errorContentDescription = stringResource(MR.strings.error),
         queuedContentDescription = stringResource(MR.strings.download_state_queued),
@@ -97,6 +103,7 @@ fun EntryChapterDownloadIndicator(
                 when (it) {
                     DownloadIndicatorAction.START -> ChapterDownloadAction.START
                     DownloadIndicatorAction.START_NOW -> ChapterDownloadAction.START_NOW
+                    DownloadIndicatorAction.RETRY -> ChapterDownloadAction.RETRY
                     DownloadIndicatorAction.CANCEL -> ChapterDownloadAction.CANCEL
                     DownloadIndicatorAction.DELETE -> ChapterDownloadAction.DELETE
                 },
@@ -104,3 +111,11 @@ fun EntryChapterDownloadIndicator(
         },
     )
 }
+
+@Composable
+private fun downloadFailureTexts(isGroup: Boolean) = DownloadFailureTexts(
+    retry = stringResource(if (isGroup) MR.strings.action_retry_failed else MR.strings.action_retry),
+    cancel = stringResource(if (isGroup) MR.strings.action_cancel_failed else MR.strings.action_cancel_download),
+    downloadRest = stringResource(MR.strings.action_download_rest),
+    failedShare = { share -> stringResource(MR.strings.download_state_partly_failed, share.failed, share.total) },
+)

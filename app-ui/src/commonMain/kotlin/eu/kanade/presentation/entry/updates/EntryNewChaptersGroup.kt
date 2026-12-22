@@ -7,7 +7,7 @@ import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import app.katari.entry.interactions.newchapters.EntryNewChapters
 import app.katari.entry.interactions.newchapters.statusLabel
 import app.katari.entry.interactions.newchapters.statusWarns
-import app.katari.presentation.core.library.visualName
+import app.katari.entry.ui.library.visualName
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.theme.ContentTone

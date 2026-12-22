@@ -172,13 +172,13 @@ class SettingsDataScreen : SearchableSettings() {
                                 label = stringResource(MR.strings.pref_create_backup),
                                 onClick = { navigator.push(CreateBackupScreen()) },
                                 modifier = Modifier.weight(1f),
-                                style = ButtonStyle.Outlined,
+                                style = ButtonStyle.Tonal,
                             )
                             Button(
                                 label = stringResource(MR.strings.pref_restore_backup),
                                 onClick = { restoreBackup() },
                                 modifier = Modifier.weight(1f),
-                                style = ButtonStyle.Outlined,
+                                style = ButtonStyle.Tonal,
                             )
                         }
                     }

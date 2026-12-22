@@ -9,10 +9,10 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.Layout
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.button.SharedButtonRow
 import app.katari.presentation.kit.button.shareOrStack
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -41,27 +41,20 @@ internal val LocalScreenMainAction = compositionLocalOf<ScreenAction?> { null }
 /** [actions] sharing the width, or stacked with the main one on top where a label doesn't fit ([shareOrStack]). */
 @Composable
 internal fun ActionButtons(actions: List<ScreenAction>, modifier: Modifier = Modifier) {
-    val gap = KatariTheme.spacing.s
-    Layout(
-        content = {
-            actions.forEach { action ->
-                Button(
-                    label = action.label,
-                    onClick = action.onClick,
-                    style = action.style,
-                    enabled = action.enabled,
-                    loading = action.loading,
-                )
-            }
-        },
-        modifier = modifier,
-    ) { measurables, constraints ->
-        val buttons = shareOrStack(measurables, constraints.maxWidth, gap.roundToPx())
-        layout(constraints.maxWidth, buttons.height) { buttons.place(this, 0, 0) }
+    SharedButtonRow(modifier) {
+        actions.forEach { action ->
+            Button(
+                label = action.label,
+                onClick = action.onClick,
+                style = action.style,
+                enabled = action.enabled,
+                loading = action.loading,
+            )
+        }
     }
 }
 
-/** [actions] at the end of an app bar: small, with an outlined one shown as text, as the bar's other actions are. */
+/** [actions] at the end of an app bar: small, all but the main one shown as text, as the bar's other actions are. */
 @Composable
 internal fun AppBarScreenActions(actions: List<ScreenAction>) {
     Row(
@@ -75,7 +68,7 @@ internal fun AppBarScreenActions(actions: List<ScreenAction>) {
             Button(
                 label = action.label,
                 onClick = action.onClick,
-                style = if (action.style == ButtonStyle.Outlined) ButtonStyle.Text else action.style,
+                style = if (action.style == ButtonStyle.Filled) ButtonStyle.Filled else ButtonStyle.Text,
                 enabled = action.enabled,
                 loading = action.loading,
                 size = ButtonSize.Small,

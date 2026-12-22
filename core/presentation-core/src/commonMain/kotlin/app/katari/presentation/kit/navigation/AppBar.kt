@@ -232,6 +232,11 @@ internal fun ReportAppBarTitle(title: String?) {
     LocalAppBarScreenTitle.current?.let { screenTitle -> SideEffect { screenTitle.title = title } }
 }
 
+/**
+ * A title for an [AppBar]'s title slot, over an optional [subtitle], such as Notes over the name of the entry they are
+ * about. [titleSuffix] follows the title, such as the mark of a setting kept per profile. It names the screen to its
+ * window.
+ */
 @Composable
 fun AppBarTitle(
     title: String?,
@@ -317,7 +322,7 @@ fun UpButton(onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVect
  * Content under an [AppBar] in the same top bar, such as filter chips or a summary line, kept clear of the system bars,
  * a camera cutout and a side dock, and inside the screen's frame, like the bar's own contents. It is filled like the
  * bar, so content scrolling under the top bar stays hidden; [actionMode] matches the raised fill of a bar in action
- * mode.
+ * mode. Use it instead of a surface or row of your own under the bar.
  */
 @Composable
 fun AppBarExtension(modifier: Modifier = Modifier, actionMode: Boolean = false, content: @Composable () -> Unit) {

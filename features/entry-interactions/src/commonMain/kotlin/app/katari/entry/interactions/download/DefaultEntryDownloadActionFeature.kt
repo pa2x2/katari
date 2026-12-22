@@ -105,17 +105,6 @@ internal class DefaultEntryDownloadActionFeature(
         }
     }
 
-    override fun retry(requests: List<EntryDownloadActionRequest>): EntryDownloadActionResult {
-        return when (val availability = individualSelectionAvailability(requests)) {
-            EntryDownloadActionAvailability.Available -> {
-                interaction.startDownloads()
-                EntryDownloadActionResult.Performed
-            }
-            is EntryDownloadActionAvailability.Inapplicable -> availability.asActionResult()
-            is EntryDownloadActionAvailability.Blocked -> availability.asActionResult()
-        }
-    }
-
     override suspend fun resolveBulkDownloadCandidates(
         request: EntryBulkDownloadRequest,
     ): EntryBulkDownloadResolutionResult {

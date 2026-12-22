@@ -108,7 +108,7 @@ internal class PermissionStep(
                     Button(
                         label = stringResource(MR.strings.onboarding_permission_action_grant),
                         onClick = onButtonClick,
-                        style = ButtonStyle.Outlined,
+                        style = ButtonStyle.Tonal,
                     )
                 }
             },

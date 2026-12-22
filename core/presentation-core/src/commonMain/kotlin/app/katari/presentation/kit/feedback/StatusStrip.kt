@@ -83,7 +83,7 @@ fun StatusStrip(
                     modifier = if (fills) Modifier.fillMaxWidth() else Modifier,
                     role = TextRole.Caption,
                     textAlign = if (actionLabel != null) TextAlign.Start else TextAlign.Center,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (progress != null) {

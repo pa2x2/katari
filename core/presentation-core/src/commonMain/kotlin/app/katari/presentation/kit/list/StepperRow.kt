@@ -18,10 +18,11 @@ import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.core.common.preference.Preference
 
 /**
- * A number set a step at a time, such as a text size, with the value typed in where the stepper's field allows.
- * [subtitle] says more about it, such as how long a value lasts. [presets] are chips of the values most often picked,
- * under the title and stepper, such as the usual playback speeds, so they and the stepper read as one setting.
- * [setting] is the setting it sets, whose mark the app shows after the title ([SettingMarks]).
+ * A number set a step at a time, such as a text size, with the value typed in where the stepper's field allows. [kind]
+ * says what it adjusts, which picks A− and A+ or − and +, and [input] how the value is typed. [subtitle] says more
+ * about it, such as how long a value lasts. [presets] are chips of the values most often picked, under the title and
+ * stepper, such as the usual playback speeds, so they and the stepper read as one setting. [setting] is the setting it
+ * sets, whose mark the app shows after the title ([SettingMarks]).
  */
 @Composable
 fun StepperRow(

@@ -2,8 +2,6 @@ package app.katari.presentation.kit.list
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -15,6 +13,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.field.FieldMenu
+import app.katari.presentation.kit.field.fieldTextStyle
+import app.katari.presentation.kit.menu.DropdownMenuItem
 
 /**
  * A labelled field that opens a menu of [options]; [selectedIndex] outside them shows an empty field. [isError] marks
@@ -49,21 +50,17 @@ fun SelectRow(
             singleLine = true,
             isError = isError,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-            colors = ExposedDropdownMenuDefaults.textFieldColors(),
+            textStyle = fieldTextStyle(),
         )
-        ExposedDropdownMenu(
-            modifier = Modifier.exposedDropdownSize(),
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-        ) {
+        FieldMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             options.forEachIndexed { index, option ->
                 DropdownMenuItem(
-                    text = { Text(option) },
+                    label = option,
                     onClick = {
                         onSelect(index)
                         expanded = false
                     },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
+                    selected = index == selectedIndex,
                 )
             }
         }

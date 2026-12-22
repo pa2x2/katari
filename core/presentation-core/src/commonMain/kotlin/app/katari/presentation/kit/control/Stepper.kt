@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,17 +33,21 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Remove
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.field.clearFocusOnSoftKeyboardHide
+import app.katari.presentation.kit.field.showSoftKeyboard
 import app.katari.presentation.kit.list.LocalRowDensity
 import app.katari.presentation.kit.list.verticalPadding
 import app.katari.presentation.kit.sheet.LocalTabbedSheetPagerScrollLock
@@ -54,8 +59,6 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.style
 import kotlinx.coroutines.flow.collectLatest
-import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
-import tachiyomi.presentation.core.util.showSoftKeyboard
 
 /** What a [Stepper] adjusts, which its buttons show. */
 enum class StepperKind {
@@ -84,7 +87,7 @@ class StepperInput(
 /**
  * A value adjusted one meaningful step at a time, such as a text size. Tapping the value edits it as [input] types it;
  * while editing, the tabbed sheet it sits in stops paging so a swipe over the keyboard cannot switch tabs, and the row
- * it sits in, buttons included, stays in view above the keyboard.
+ * it sits in, buttons included, stays in view above the keyboard. A setting stepped this way is a `StepperRow`.
  */
 @Composable
 fun Stepper(
@@ -271,7 +274,10 @@ private fun StepperButton(
         Box(contentAlignment = Alignment.Center) {
             val tone = if (enabled) ContentTone.Primary else ContentTone.Disabled
             when (kind) {
-                StepperKind.TextSize -> Text(text = if (increases) "A+" else "A−", role = TextRole.Label, tone = tone)
+                // A sign after a letter takes the layout's direction, so right to left would read −A
+                StepperKind.TextSize -> CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Text(text = if (increases) "A+" else "A−", role = TextRole.Label, tone = tone)
+                }
                 StepperKind.Amount -> Icon(
                     imageVector = if (increases) MaterialSymbols.Rounded.Add else MaterialSymbols.Rounded.Remove,
                     contentDescription = contentDescription,

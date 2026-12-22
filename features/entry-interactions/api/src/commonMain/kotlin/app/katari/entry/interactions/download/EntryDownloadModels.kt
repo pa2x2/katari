@@ -22,6 +22,8 @@ data class EntryDownloadStatus(
     val entryId: Long? = null,
     val sourceId: Long? = null,
     val persistedContentChanged: Boolean = false,
+    /** Why the download failed; null in any other [state]. */
+    val failure: EntryDownloadFailure? = null,
 )
 
 data class EntryDownloadQueueGroup(
@@ -139,13 +141,10 @@ sealed interface EntryDownloadProgress {
 data class EntryDownloadPresentation(
     val phase: EntryDownloadPhase,
     val progress: EntryDownloadProgress = EntryDownloadProgress.None,
-    val failure: EntryDownloadMessage? = null,
+    val failure: EntryDownloadFailure? = null,
 ) {
     init {
         require(failure == null || phase == EntryDownloadPhase.FAILED)
-        require(failure == null || failure is EntryDownloadMessage.Resource) {
-            "Queue failures must use a localized download message"
-        }
         require(progress == EntryDownloadProgress.None || phase == EntryDownloadPhase.TRANSFERRING)
     }
 
@@ -177,7 +176,7 @@ sealed interface EntryDownloadEvent {
         val entryIdentity: EntryDownloadEntryIdentity?,
         val title: String?,
         val subtitle: String?,
-        val message: EntryDownloadMessage,
+        val failure: EntryDownloadFailure,
     ) : EntryDownloadEvent {
         init {
             require(entryIdentity == null || entryIdentity.entryType == entryType) {
@@ -193,6 +192,7 @@ sealed interface EntryDownloadEvent {
     ) : EntryDownloadEvent
 }
 
+/** What the download is doing; a failed one's reason is its [EntryDownloadPresentation.failure]. */
 fun EntryDownloadPresentation.description(): EntryDownloadMessage? = when (phase) {
     EntryDownloadPhase.IDLE -> null
     EntryDownloadPhase.QUEUED -> EntryDownloadMessage.Resource(MR.strings.download_state_queued)
@@ -207,5 +207,5 @@ fun EntryDownloadPresentation.description(): EntryDownloadMessage? = when (phase
     }
     EntryDownloadPhase.FINALIZING -> EntryDownloadMessage.Resource(MR.strings.download_state_finalizing)
     EntryDownloadPhase.COMPLETED -> EntryDownloadMessage.Resource(MR.strings.label_downloaded)
-    EntryDownloadPhase.FAILED -> failure ?: EntryDownloadMessage.Resource(MR.strings.error)
+    EntryDownloadPhase.FAILED -> EntryDownloadMessage.Resource(MR.strings.error)
 }

@@ -1,6 +1,8 @@
 package app.katari.presentation.kit.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -66,7 +68,12 @@ enum class TextRole {
 
 internal fun TextRole.style(typography: Typography): TextStyle = when (this) {
     TextRole.ScreenTitle -> typography.titleLarge
-    TextRole.SheetTitle -> typography.headlineSmall.copy(fontWeight = FontWeight.Medium)
+    TextRole.SheetTitle -> typography.headlineSmall.copy(
+        fontWeight = FontWeight.Medium,
+        // A step under the title of the screen the sheet or dialog opens over
+        fontSize = 20.sp,
+        lineHeight = 28.sp,
+    )
     TextRole.DetailTitle -> typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold)
     // Headings take the title family from titleLarge: titleMedium and titleSmall stay in the interface family for
     // Material's tabs and fields.
@@ -101,10 +108,12 @@ internal fun TextRole.style(typography: Typography): TextStyle = when (this) {
 }
 
 /** The colour a role uses unless the caller asks for a tone; [Color.Unspecified] inherits the content colour. */
-internal fun TextRole.defaultColor(colors: KatariColors): Color = when (this) {
-    TextRole.GroupLabel -> colors.primary
-    TextRole.Supporting -> colors.onSurfaceVariant
+@Composable
+@ReadOnlyComposable
+internal fun TextRole.defaultColor(): Color = when (this) {
+    TextRole.GroupLabel -> ContentTone.Primary.color()
+    TextRole.Supporting -> ContentTone.Secondary.color()
     // Read off the screen and typed elsewhere, so in full contrast even inside a dialog's quieter content colour
-    TextRole.TypedCode -> colors.onSurface
+    TextRole.TypedCode -> KatariTheme.colors.onSurface
     else -> Color.Unspecified
 }

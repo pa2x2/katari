@@ -10,12 +10,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.entry.ui.library.visualName
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.library.update.planning.LibraryUpdateSettings
 import app.katari.library.update.planning.LibraryUpdateSkipRule
 import app.katari.platform.presentation.platformPresentation
-import app.katari.presentation.core.library.visualName
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.control.Switch
 import app.katari.presentation.kit.theme.ContentTone

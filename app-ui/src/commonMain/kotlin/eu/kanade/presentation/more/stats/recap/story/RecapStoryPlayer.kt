@@ -43,7 +43,6 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Explicit
 import app.katari.icons.materialsymbols.rounded.VisibilityOff
-import app.katari.presentation.kit.content.StoryMetrics
 import app.katari.presentation.kit.menu.CheckMenuItem
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -51,6 +50,7 @@ import app.katari.presentation.kit.navigation.FullWindowContent
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryPalette
 import app.katari.presentation.kit.theme.StoryTheme
+import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import eu.kanade.presentation.more.stats.recap.components.LocalRecapTitleTargets
 import eu.kanade.presentation.more.stats.recap.components.RecapTitleTargets
 import eu.kanade.presentation.more.stats.recap.motion.LocalRecapClock

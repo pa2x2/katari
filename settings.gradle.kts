@@ -209,6 +209,7 @@ include(
     ":features:entry-interactions:host",
     ":features:entry-interactions:manga",
     ":features:entry-interactions:spi",
+    ":features:entry-ui",
     ":features:entry-viewer-chrome-ui",
     ":features:entry-viewer-settings-api",
     ":features:entry-viewer-settings-ui",
@@ -271,4 +272,5 @@ include(
     ":tools:showcase:desktop-capture",
     ":tools:showcase:extension",
     ":tools:showcase:sync-server",
+    ":tools:ui-kit-gallery",
 )

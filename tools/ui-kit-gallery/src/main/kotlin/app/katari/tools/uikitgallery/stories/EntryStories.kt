@@ -1,0 +1,243 @@
+package app.katari.tools.uikitgallery.stories
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Download
+import app.katari.icons.materialsymbols.rounded.Translate
+import app.katari.presentation.kit.button.IconButton
+import app.katari.presentation.kit.content.CoverBacking
+import app.katari.presentation.kit.content.LibraryMetrics
+import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.coverFrame
+import app.katari.presentation.kit.content.rememberArtworkPlaceholder
+import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.ChapterCopies
+import app.katari.presentation.kit.list.ChapterLock
+import app.katari.presentation.kit.list.ChapterPreview
+import app.katari.presentation.kit.list.ChapterRow
+import app.katari.presentation.kit.list.ChapterWorkMark
+import app.katari.presentation.kit.list.ChapterWorkMarkState
+import app.katari.presentation.kit.list.CoverRow
+import app.katari.presentation.kit.list.CoverRowSlot
+import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.coverChoiceItems
+import app.katari.presentation.kit.sheet.Sheet
+import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.surface.CoverCell
+import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.tools.uikitgallery.story.Specimen
+import app.katari.tools.uikitgallery.story.specimens
+import app.katari.tools.uikitgallery.story.window
+
+internal val EntryStories = listOf(
+    specimens("chapter-rows", "Chapter rows", "ChapterRow", "ChapterMarks", "ChapterWorkMarks", "ChapterPreview") {
+        Specimen("Unread, read, bookmarked, part read, selected", bleeds = true) {
+            RowGroup {
+                row {
+                    ChapterRow("Chapter 128 – The Dragon's Homecoming", false, false, {
+                    }, date = "Today", scanlator = "Evening Star")
+                }
+                row { ChapterRow("Chapter 127", true, false, {}, date = "14/12/2026", scanlator = "Evening Star") }
+                row {
+                    ChapterRow("Chapter 126", false, true, {
+                    }, date = "7/12/2026", progress = "Page 12", progressFraction = 0.4f)
+                }
+                row { ChapterRow("Chapter 125", false, false, {}, date = "30/11/2026", selected = true) }
+                row {
+                    ChapterRow(
+                        "Chapter 124",
+                        false,
+                        false,
+                        {},
+                        date = "23/11/2026",
+                        workMarks = ChapterWorkMarkState.entries.map {
+                            ChapterWorkMark(MaterialSymbols.Rounded.Translate, it, it.name)
+                        },
+                        trailing = { IconButton(MaterialSymbols.Rounded.Download, "Download", {}) },
+                    )
+                }
+                row {
+                    ChapterRow("Chapter 123", false, false, {}, date = "16/11/2026", copies = ChapterCopies(2, true) {})
+                }
+                row {
+                    ChapterRow("Chapter 123", false, false, {
+                    }, date = "17/11/2026", origin = "Another source", depth = 1)
+                }
+                row { ChapterRow("Chapter 122, off", false, false, {}, date = "9/11/2026", enabled = false) }
+            }
+        }
+        Specimen("Locked, opening on a date, with a note, music and a language", bleeds = true) {
+            RowGroup {
+                row {
+                    ChapterRow(
+                        "Chapter 131",
+                        false,
+                        false,
+                        {},
+                        date = "Today",
+                        lock = ChapterLock("Locked", scheduled = false),
+                        note = "3 coins, or free with a pass",
+                    )
+                }
+                row {
+                    ChapterRow(
+                        "Chapter 130",
+                        false,
+                        false,
+                        {},
+                        date = "Yesterday",
+                        lock = ChapterLock("Unlocks in 9 days", scheduled = true),
+                    )
+                }
+                row { ChapterRow("Chapter 129", false, false, {}, date = "14/12/2026", hasMusic = true) }
+                row { ChapterRow("Capítulo 129", false, false, {}, date = "15/12/2026", language = "pt-BR") }
+            }
+        }
+        Specimen("Stills of another shape than most of the list's", bleeds = true) {
+            RowGroup {
+                listOf(1f, 2f, null).forEachIndexed { index, shape ->
+                    row {
+                        ChapterRow(
+                            "Chapter ${index + 1}",
+                            false,
+                            false,
+                            {},
+                            date = "8/12/2026",
+                            preview = { SampleArt(index, it) },
+                            previewAspectRatio = shape,
+                            previewSlotAspectRatio = 1f,
+                        )
+                    }
+                }
+            }
+        }
+        Specimen("Episodes with stills", bleeds = true) {
+            RowGroup {
+                row {
+                    ChapterRow(
+                        "Episode 4 – The Land Where Souls Rest", false, false, {
+                        }, date = "Yesterday", duration = "24 min",
+                        progress = "11 min left", progressFraction = 0.55f, preview = {
+                            SampleArt(1, it)
+                        }, onPreviewClick = {},
+                    )
+                }
+                row {
+                    ChapterRow(
+                        "Episode 3", true, false, {}, date = "8/12/2026", duration = "24 min", kind = "Recap",
+                        summary = "A long journey north begins, and with it a story about what the hero left behind.",
+                        preview = { SampleArt(2, it) },
+                    )
+                }
+            }
+        }
+        Specimen("ChapterPreview with the entry's cover") {
+            Box(Modifier.width(LibraryMetrics.rowStill.width)) {
+                ChapterPreview({ SampleArt(3, it) }, onClick = {}, cover = { SampleCover(4, it) })
+            }
+        }
+    },
+    specimens("cover-rows", "Cover rows", "CoverRow", "coverChoiceItems") {
+        Specimen("Book, wide and still slots; a row continuing the one above; selected", bleeds = true) {
+            RowGroup {
+                row { SampleCoverRow(1) }
+                row { SampleCoverRow(1, covered = false) }
+                row { SampleCoverRow(2, slot = CoverRowSlot.Wide) }
+                row { SampleCoverRow(3, slot = CoverRowSlot.Still) }
+                row { SampleCoverRow(4, selected = true) }
+            }
+        }
+    },
+    window("cover-choices", "Covers to choose between", "coverChoiceItems") {
+        Sheet({}) {
+            Column {
+                SheetHeader("Move to")
+                RowList {
+                    coverChoiceItems(
+                        items = listOf("Frieren", "Frieren: Beyond Journey's End", "Sousou no Frieren"),
+                        selected = { it == "Frieren" },
+                        onClick = {},
+                        cover = { SampleArt(it.length) },
+                        trailing = { IconButton(MaterialSymbols.Rounded.Download, "Download", {}) },
+                    ) { title ->
+                        Text(title, role = TextRole.ItemTitle)
+                        Text("142 chapters", role = TextRole.Supporting)
+                    }
+                }
+            }
+        }
+    },
+    specimens("cover-cells", "Cover grid cells", "CoverCell", "Modifier.coverFrame", "rememberArtworkPlaceholder") {
+        Specimen("rememberArtworkPlaceholder") {
+            Image(rememberArtworkPlaceholder(), null, Modifier.size(KatariTheme.sizes.artworkLarge))
+        }
+        Specimen("Plain, selected; a cover still loading, one that has none") {
+            Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+                CoverCell({}, Modifier.weight(1f)) { SampleCell(1, "Frieren") }
+                CoverCell({
+                }, Modifier.weight(1f), selected = true) {
+                    SampleCell(2, "A title long enough to need two lines or more")
+                }
+                CoverCell({}, Modifier.weight(1f)) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).coverFrame(backing = CoverBacking.Placeholder))
+                }
+                CoverCell({}, Modifier.weight(1f)) {
+                    Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).coverFrame(backing = CoverBacking.Empty))
+                }
+            }
+        }
+    },
+)
+
+@Composable
+private fun SampleCell(seed: Int, title: String) {
+    Column {
+        SampleCover(seed)
+        Text(
+            title,
+            Modifier.padding(KatariTheme.spacing.xs),
+            role = TextRole.CoverTitle,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun SampleCoverRow(
+    seed: Int,
+    covered: Boolean = true,
+    slot: CoverRowSlot = CoverRowSlot.Book,
+    selected: Boolean = false,
+) {
+    CoverRow(
+        cover = if (covered) ({ if (slot == CoverRowSlot.Still) SampleArt(seed) else SampleCover(seed) }) else null,
+        coverSlot = slot,
+        selected = selected,
+        onClick = {},
+        trailing = { IconButton(MaterialSymbols.Rounded.Download, "Download", {}) },
+    ) {
+        if (covered) {
+            Text(
+                "The Apothecary Diaries",
+                role = TextRole.ItemTitle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Text("Chapter 71 – Honey", role = TextRole.Supporting)
+    }
+}

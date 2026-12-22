@@ -6,6 +6,7 @@ import app.katari.core.image.decode.imageFileFormat
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
 import app.katari.entry.interactions.download.EntryDownloadEvent
+import app.katari.entry.interactions.download.EntryDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadMessage
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadSetting
@@ -123,6 +124,9 @@ internal class Downloader(
     private var canceledJob: Job? = null
     private val _isRunningFlow = MutableStateFlow(false)
     val isRunningFlow = _isRunningFlow.asStateFlow()
+
+    // Counts retries: a failed download is queued again in place, which the queue's own flow doesn't tell the run
+    private val requeues = MutableStateFlow(0)
     private val initialized = CompletableDeferred<Unit>()
 
     /**
@@ -169,6 +173,21 @@ internal class Downloader(
 
             return pending.isNotEmpty()
         }
+    }
+
+    /**
+     * Queues those of [chapterIds] that failed again. Their pages are asked for anew, as the links of the failed
+     * attempt may have expired; the images it saved are kept.
+     */
+    fun requeueFailed(chapterIds: Collection<Long>) {
+        val failed = queueState.value.filter { it.status == DownloadState.ERROR && it.chapter.id in chapterIds }
+        if (failed.isEmpty()) return
+        failed.forEach { download ->
+            download.pages = null
+            download.failure = null
+            download.status = DownloadState.QUEUE
+        }
+        requeues.update { it + 1 }
     }
 
     /**
@@ -237,7 +256,8 @@ internal class Downloader(
             val activeDownloadsFlow = combine(
                 queueState,
                 downloadPreferences.parallelSourceLimit.changes(),
-            ) { a, b -> a to b }.transformLatest { (queue, parallelCount) ->
+                requeues,
+            ) { queue, parallelCount, _ -> queue to parallelCount }.transformLatest { (queue, parallelCount) ->
                 while (true) {
                     val activeDownloads = queue.asSequence()
                         // Ignore completed downloads, leave them in the queue
@@ -311,7 +331,7 @@ internal class Downloader(
         val slots = Semaphore(downloadPreferences.parallelPageLimit.get())
         while (true) {
             // A canceled job can mark a chapter as downloading after it's been reset, so that counts as waiting too
-            val download = queueState
+            val download = combine(queueState, requeues) { queue, _ -> queue }
                 .map { queue ->
                     queue.firstOrNull {
                         it.source == source &&
@@ -351,7 +371,7 @@ internal class Downloader(
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
-            reportError(download = download)
+            reportError(download, e)
             // Still queued when it failed before its pages, and the queue runner would start it again at once
             download.status = DownloadState.ERROR
             stopIfCurrent(owner)
@@ -455,17 +475,14 @@ internal class Downloader(
         pagesStarted: CompletableDeferred<Unit>,
     ) {
         val mangaDir = provider.getEntryDir(download.entry.downloadFolderTitle, download.source).getOrElse {
-            reportError(EntryDownloadMessage.Resource(MR.strings.download_notifier_storage_error), download)
+            reportError(download, EntryDownloadFailure.Known(MR.strings.download_notifier_storage_error))
             download.status = DownloadState.ERROR
             return
         }
 
         val availSpace = mangaDir.availableBytes()
         if (availSpace != -1L && availSpace < MIN_DISK_SPACE) {
-            reportError(
-                EntryDownloadMessage.Resource(MR.strings.download_notifier_insufficient_storage),
-                download,
-            )
+            reportError(download, EntryDownloadFailure.Known(MR.strings.download_notifier_insufficient_storage))
             download.status = DownloadState.ERROR
             return
         }
@@ -490,7 +507,7 @@ internal class Downloader(
         }
 
         val tmpDir = mangaDir.createDirectory(chapterDirname + TMP_DIR_SUFFIX) ?: run {
-            reportError(EntryDownloadMessage.Resource(MR.strings.download_notifier_storage_error), download)
+            reportError(download, EntryDownloadFailure.Known(MR.strings.download_notifier_storage_error))
             download.status = DownloadState.ERROR
             return
         }
@@ -566,7 +583,7 @@ internal class Downloader(
             if (error is CancellationException) throw error
             // If the page list threw, it will resume here
             logcat(LogPriority.ERROR, error)
-            reportError(download = download)
+            reportError(download, error)
             download.status = DownloadState.ERROR
         }
     }
@@ -610,7 +627,8 @@ internal class Downloader(
             currentCoroutineContext().ensureActive()
             // Leave this page undownloaded and go on with the remaining ones
             page.progress = 0
-            reportError(download = download)
+            logcat(LogPriority.ERROR, e) { "Failed to download page ${page.number} of ${download.chapter.name}" }
+            reportError(download, e)
         }
     }
 
@@ -620,18 +638,18 @@ internal class Downloader(
         return "%0${digitCount}d".format(Locale.ENGLISH, page.number)
     }
 
-    private fun reportError(
-        message: EntryDownloadMessage = EntryDownloadMessage.Resource(MR.strings.download_notifier_unknown_error),
-        download: MangaDownload? = null,
-    ) {
-        download?.failure = message
+    private fun reportError(download: MangaDownload, error: Throwable) =
+        reportError(download, EntryDownloadFailure.Raised(error, download.entry.source))
+
+    private fun reportError(download: MangaDownload, failure: EntryDownloadFailure) {
+        download.failure = failure
         _events.tryEmit(
             EntryDownloadEvent.Error(
                 entryType = EntryType.MANGA,
-                entryIdentity = download?.entry?.let(EntryDownloadEntryIdentity::from),
-                title = download?.entry?.title,
-                subtitle = download?.let { it.entry.nameOf(it.chapter) },
-                message = message,
+                entryIdentity = EntryDownloadEntryIdentity.from(download.entry),
+                title = download.entry.title,
+                subtitle = download.entry.nameOf(download.chapter),
+                failure = failure,
             ),
         )
     }

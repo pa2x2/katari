@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.dialog.DialogBackHandler
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.field.isSoftKeyboardVisible
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.LocalSettingOverrides
 import app.katari.presentation.kit.list.ProvideRowDensity
@@ -35,7 +36,6 @@ import app.katari.presentation.kit.window.WindowWidth
 import app.katari.presentation.kit.window.currentWindowLayout
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.isSoftKeyboardVisible
 import kotlin.reflect.KClass
 
 /**

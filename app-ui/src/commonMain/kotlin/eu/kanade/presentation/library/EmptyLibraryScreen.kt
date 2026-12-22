@@ -57,7 +57,7 @@ fun EmptyLibraryScreen(
                 label = stringResource(MR.strings.pref_restore_backup),
                 onClick = onRestoreBackup,
                 modifier = Modifier.fillMaxWidth(),
-                style = ButtonStyle.Outlined,
+                style = ButtonStyle.Tonal,
                 icon = MaterialSymbols.Rounded.SettingsBackupRestore,
             )
         }

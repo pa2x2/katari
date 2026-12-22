@@ -18,7 +18,6 @@ import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadStatus
 import app.katari.entry.interactions.download.sampleProgress
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -26,6 +25,7 @@ import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.EntryDownloadChoices
 import eu.kanade.presentation.entry.components.toChoices
+import eu.kanade.tachiyomi.ui.download.DownloadFailureMessages
 import eu.kanade.tachiyomi.ui.entry.EntryStateAccess
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterSelection
@@ -74,6 +74,7 @@ class EntryChapterDownloads(
     private val entryDownloadOptionsFeature: EntryDownloadOptionsFeature,
     private val entryRepository: EntryRepository,
     private val olderChapters: EntryOlderChapters,
+    private val failureMessages: DownloadFailureMessages,
 ) {
 
     @AssistedFactory
@@ -98,6 +99,9 @@ class EntryChapterDownloads(
     // the chapter list
     private val downloadProgress = mutableStateMapOf<Long, Int>()
 
+    // Worded as it arrives, since the words can depend on the connection there was then
+    private val downloadFailures = mutableStateMapOf<Long, String>()
+
     private val isFavorited: Boolean
         get() = state.loaded?.entry?.favorite ?: false
 
@@ -115,6 +119,9 @@ class EntryChapterDownloads(
     }
 
     fun progress(chapterId: Long): Int = downloadProgress[chapterId] ?: 0
+
+    /** Why the chapter's download failed; null unless it did. */
+    fun failure(chapterId: Long): String? = downloadFailures[chapterId]
 
     /** [chapters] of [entry] or its members as list items, with their download states. */
     suspend fun chapterItems(chapters: List<EntryChapter>, entry: Entry): List<EntryChapterList.Item> {
@@ -141,7 +148,7 @@ class EntryChapterDownloads(
                 activeDownload != null -> activeDownload.state
                 else -> EntryDownloadState.NOT_DOWNLOADED
             }
-            activeDownload?.let(::updateDownloadProgress)
+            activeDownload?.let(::updateDownloadDetails)
 
             EntryChapterList.Item(
                 chapter = chapter,
@@ -235,13 +242,8 @@ class EntryChapterDownloads(
         action: ChapterDownloadAction,
     ) {
         when (action) {
-            ChapterDownloadAction.START -> {
+            ChapterDownloadAction.START, ChapterDownloadAction.RETRY -> {
                 start(items, false)
-                if (items.any { it.downloadState == EntryDownloadState.ERROR }) {
-                    val _ = entryDownloadActionFeature.retry(
-                        items.map { EntryDownloadActionRequest.forEntry(it.entry) },
-                    )
-                }
             }
             ChapterDownloadAction.START_NOW -> {
                 start(items, true)
@@ -326,12 +328,12 @@ class EntryChapterDownloads(
 
             if (!isFavorited && !loaded.hasPromptedToAddBefore) {
                 state.update { it.copy(hasPromptedToAddBefore = true) }
-                val result = snackbarHostState.showSnackbar(
+                val picked = snackbarHostState.showSnackbar(
                     message = context.stringResource(MR.strings.snack_add_to_library),
                     actionLabel = context.stringResource(MR.strings.action_add),
                     withDismissAction = true,
                 )
-                if (result == SnackbarResult.ActionPerformed && !isFavorited) {
+                if (picked && !isFavorited) {
                     library.toggleFavorite()
                 }
             }
@@ -359,7 +361,13 @@ class EntryChapterDownloads(
         state.update { it.copy(entry = entry, chapters = chapters).rebuildChapterPresentation() }
     }
 
-    private fun updateDownloadProgress(download: EntryDownloadStatus) {
+    private fun updateDownloadDetails(download: EntryDownloadStatus) {
+        val failure = download.failure
+        if (failure != null) {
+            downloadFailures[download.chapterId] = failureMessages.message(context, failure)
+        } else {
+            downloadFailures.remove(download.chapterId)
+        }
         if (download.state == EntryDownloadState.DOWNLOADING) {
             downloadProgress[download.chapterId] = download.progress
         } else {
@@ -368,7 +376,7 @@ class EntryChapterDownloads(
     }
 
     private fun updateDownloadState(download: EntryDownloadStatus) {
-        updateDownloadProgress(download)
+        updateDownloadDetails(download)
         state.update { loaded ->
             val item = loaded.chapter(download) ?: return@update loaded
             if (item.downloadState == download.state) return@update loaded

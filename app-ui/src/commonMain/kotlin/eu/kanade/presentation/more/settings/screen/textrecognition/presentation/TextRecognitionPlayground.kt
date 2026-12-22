@@ -71,7 +71,7 @@ internal fun TextRecognitionPlayground(
                 label = stringResource(MR.strings.action_choose_image),
                 onClick = onChooseImage,
                 modifier = Modifier.weight(1f),
-                style = ButtonStyle.Outlined,
+                style = ButtonStyle.Tonal,
                 icon = MaterialSymbols.Rounded.Image,
             )
         }

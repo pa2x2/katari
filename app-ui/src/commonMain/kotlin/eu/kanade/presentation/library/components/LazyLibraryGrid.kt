@@ -8,11 +8,11 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.katari.presentation.core.entry.CommonEntryItemDefaults
+import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.theme.KatariTheme
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 internal fun LazyLibraryGrid(

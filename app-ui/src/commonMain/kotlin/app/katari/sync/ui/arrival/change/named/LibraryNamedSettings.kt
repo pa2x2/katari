@@ -4,8 +4,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import app.katari.coverlayout.labelRes
+import app.katari.entry.ui.library.visualName
 import app.katari.library.update.planning.LibraryUpdateSkipRule
-import app.katari.presentation.core.library.visualName
 import app.katari.sync.ui.arrival.change.listChange
 import app.katari.sync.ui.arrival.change.setChanges
 import app.katari.sync.ui.arrival.change.switchChange

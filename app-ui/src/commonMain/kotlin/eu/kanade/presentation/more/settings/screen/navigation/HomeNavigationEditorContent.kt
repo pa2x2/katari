@@ -93,7 +93,7 @@ internal fun HomeNavigationEditorContent(
     val overflowClearance = with(LocalDensity.current) { overflowBounds.height.toDp() } + KatariTheme.spacing.l
 
     fun showValidationMessage(message: String) {
-        snackbarHostState.currentSnackbarData?.dismiss()
+        snackbarHostState.dismissCurrent()
         scope.launch {
             snackbarHostState.showSnackbar(
                 message = message,
@@ -125,7 +125,7 @@ internal fun HomeNavigationEditorContent(
 
     fun applyDrop(tab: HomeScreenTabs, target: HomeNavigationDropTarget?) {
         if (target == null) return
-        snackbarHostState.currentSnackbarData?.dismiss()
+        snackbarHostState.dismissCurrent()
         if (target.section == HomeNavigationSection.Hidden && tab == draft.startupTab) {
             showValidationMessage(startupRequiredMessage)
             return

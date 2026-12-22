@@ -1,11 +1,13 @@
 package app.katari.presentation.kit.menu
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.runtime.Composable
@@ -25,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ArrowRight
+import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.RadioButtonChecked
 import app.katari.icons.materialsymbols.rounded.RadioButtonUnchecked
 import app.katari.presentation.kit.automation.exposeTestTags
@@ -32,8 +35,12 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.layout.ApartFromScreen
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.HorizontalDivider
+import app.katari.presentation.kit.surface.OnContainerFill
+import app.katari.presentation.kit.surface.OnSelectionFill
+import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -43,9 +50,11 @@ import androidx.compose.material3.DropdownMenu as MaterialDropdownMenu
 import androidx.compose.material3.DropdownMenuItem as MaterialDropdownMenuItem
 
 /**
- * Every app menu has the same fixed width, so menus opened from neighbouring buttons line up. [wide] gives room to
- * menus whose items carry their own actions, such as saved presets that can each be edited and deleted. Picking an
- * item closes the menu, so callers only act on the pick; check and radio items keep it open to set several.
+ * A menu of items, such as [DropdownMenuItem]s, opened from a button. Every app menu has the same width, so menus
+ * opened from neighbouring buttons line up, until an item needs more, as large text or a shortcut's keys do. [wide]
+ * gives that room at once to menus whose items carry their own actions, such as saved presets that can each be edited
+ * and deleted. Picking an item closes the menu, so callers only act on the pick; check and radio items keep it open to
+ * set several.
  */
 @Composable
 fun DropdownMenu(
@@ -57,13 +66,12 @@ fun DropdownMenu(
     wide: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val width = if (wide) WideMenuWidth else MenuWidth
     MaterialDropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
         // The menu is a popup, a window of its own, so the app root's exposure of test tags doesn't reach its items.
         modifier = modifier
-            .sizeIn(minWidth = width, maxWidth = width)
+            .widthIn(if (wide) WideMenuWidth else MenuWidth, WideMenuWidth)
             .exposeTestTags()
             .testTag(DROPDOWN_MENU_TEST_TAG),
         offset = offset,
@@ -82,7 +90,9 @@ fun DropdownMenu(
             CompositionLocalProvider(LocalDismissMenu provides onDismissRequest) {
                 // A menu opened over selectable text, such as a reader's, would otherwise give the text's selection
                 // its items, which it can't place: they are in the popup's own window, and a press on one crashes
-                DisableSelection { KeyboardShortcutLayer { content() } }
+                DisableSelection {
+                    KeyboardShortcutLayer { OnContainerFill(SurfaceContainer.High) { content() } }
+                }
             }
         }
     }
@@ -131,17 +141,19 @@ private fun MenuItem(
     val dismissMenu = LocalDismissMenu.current
     MaterialDropdownMenuItem(
         text = {
-            if (supportingLabel == null) {
-                Text(label)
-            } else {
-                Column {
-                    Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        supportingLabel,
-                        role = TextRole.Supporting,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+            OnSelectionFill(selected) {
+                if (supportingLabel == null) {
+                    Text(label)
+                } else {
+                    Column {
+                        Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            supportingLabel,
+                            role = TextRole.Supporting,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         },
@@ -152,9 +164,11 @@ private fun MenuItem(
         modifier = modifier
             .padding(horizontal = KatariTheme.spacing.xs)
             .clip(KatariTheme.shapes.small)
+            .clickCursor(enabled)
             .then(if (selected) Modifier.background(KatariTheme.colors.selected) else Modifier),
-        leadingIcon = leading ?: icon?.let { { Icon(imageVector = it, contentDescription = null) } },
-        trailingIcon = trailing,
+        leadingIcon = (leading ?: icon?.let { { Icon(imageVector = it, contentDescription = null) } })
+            ?.let { { OnSelectionFill(selected, it) } },
+        trailingIcon = trailing?.let { { OnSelectionFill(selected, it) } },
         enabled = enabled,
     )
 }
@@ -185,6 +199,7 @@ fun CheckMenuItem(
     )
 }
 
+/** One option of a set where only one can be chosen, such as a sort order, marked while [selected]. */
 @Composable
 fun RadioMenuItem(
     label: String,
@@ -212,6 +227,31 @@ fun RadioMenuItem(
             }
         },
     )
+}
+
+/**
+ * What went wrong with the item a menu is for, above the actions that deal with it, such as why a chapter's download
+ * failed over Retry and Cancel. It isn't picked. [title] says what [text] is about where the item alone doesn't, such
+ * as how many of a group's chapters failed. A problem outside a menu is a `NoticeCard`.
+ */
+@Composable
+fun DropdownMenuProblem(text: String, modifier: Modifier = Modifier, title: String? = null) {
+    Row(
+        modifier = modifier.padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+    ) {
+        Icon(imageVector = MaterialSymbols.Rounded.Error, contentDescription = null, tone = ContentTone.Error)
+        // Centers the first line on the taller icon
+        Column(Modifier.padding(top = KatariTheme.spacing.xs)) {
+            if (title != null) Text(title)
+            Text(
+                text,
+                role = if (title == null) null else TextRole.Supporting,
+                maxLines = PROBLEM_MAX_LINES,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
 }
 
 /** The break between groups of related items in one menu, such as a list of feeds and the actions that manage them. */
@@ -256,3 +296,6 @@ fun NestedMenuItem(
 
 internal val MenuWidth = 196.dp
 private val WideMenuWidth = 280.dp
+
+// A source's error can be a whole page of text
+private const val PROBLEM_MAX_LINES = 8

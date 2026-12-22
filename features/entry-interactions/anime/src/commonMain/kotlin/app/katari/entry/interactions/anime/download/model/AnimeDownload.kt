@@ -69,7 +69,7 @@ internal data class AnimeDownload(
 
 internal data class AnimeDownloadFailure(
     val reason: Reason,
-    val message: String? = null,
+    val error: Throwable? = null,
 ) {
     enum class Reason {
         SOURCE_NOT_FOUND,
@@ -85,7 +85,8 @@ internal data class AnimeDownloadFailure(
         LIVE_STREAM,
         COPY_PROTECTED,
         INSUFFICIENT_STORAGE,
-        NETWORK,
-        UNKNOWN,
+
+        /** What [error] says, which the source or the download raised. */
+        RAISED,
     }
 }

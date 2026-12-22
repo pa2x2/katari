@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CloudSync
-import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.LoadingScreen
@@ -69,7 +68,7 @@ class FirstSyncScreen : Screen() {
                 )
             },
             actions = listOf(
-                ScreenAction(stringResource(MR.strings.action_cancel), navigator::pop, ButtonStyle.Outlined),
+                ScreenAction(stringResource(MR.strings.action_cancel), navigator::pop, ButtonStyle.Tonal),
                 ScreenAction(
                     label = stringResource(MR.strings.sync_action_start_sync),
                     onClick = model::start,

@@ -58,16 +58,16 @@ enum class PonPose(internal val full: PonTones, internal val bust: PonTones) {
     Read(PonFull.Read, PonBust.Read),
 }
 
-/** How much of Pon shows. */
-enum class PonCut(internal val bust: Boolean, internal val size: Dp) {
+/** How much of Pon shows. Its height is given, so Pon is as large in a pose that reaches out sideways, such as smoke. */
+enum class PonCut(internal val bust: Boolean, internal val height: Dp) {
     /** All of Pon, about 160 dp tall: a screen with room for it. */
-    Whole(bust = false, size = 160.dp),
+    Whole(bust = false, height = 160.dp),
 
-    /** Head and shoulders, 96 dp wide: a heading, or a screen too short for the whole of Pon. */
-    Bust(bust = true, size = 96.dp),
+    /** Head and shoulders, about 96 dp wide: a heading, or a screen too short for the whole of Pon. */
+    Bust(bust = true, height = 82.dp),
 
-    /** Head and shoulders, 72 dp wide: a line in a list or sheet. */
-    SmallBust(bust = true, size = 72.dp),
+    /** Head and shoulders, about 72 dp wide: a line in a list or sheet. */
+    SmallBust(bust = true, height = 61.5.dp),
 }
 
 /** A face Pon makes when only its head shows. */
@@ -110,11 +110,10 @@ enum class PonFace(internal val tones: PonFaceTones) {
 fun Pon(pose: PonPose, cut: PonCut, modifier: Modifier = Modifier) {
     val drawing = ponDrawing(pose, cut)
     val aspect = drawing.vector.defaultWidth / drawing.vector.defaultHeight
-    val size = if (cut.bust) Modifier.size(cut.size, cut.size / aspect) else Modifier.size(cut.size * aspect, cut.size)
     Image(
         painter = rememberPonPainter(drawing, moving = !KatariTheme.reducedMotion),
         contentDescription = null,
-        modifier = modifier.then(size).fade(drawing),
+        modifier = modifier.size(cut.height * aspect, cut.height).fade(drawing),
     )
 }
 

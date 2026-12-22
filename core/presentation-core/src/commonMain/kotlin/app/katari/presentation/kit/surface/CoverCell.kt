@@ -9,7 +9,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 
 /**
  * A cell of a cover grid around a cover and its title. [selected] fills the cell; its corners are the cover's plus the
- * cell's padding, so the fill stays concentric with the cover.
+ * cell's padding, so the fill stays concentric with the cover. A grid's columns come from `coverGridCells`.
  */
 @Composable
 fun CoverCell(

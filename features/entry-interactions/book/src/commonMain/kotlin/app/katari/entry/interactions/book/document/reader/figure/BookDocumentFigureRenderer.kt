@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.book.document.reader.figure
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +41,7 @@ import app.katari.entry.interactions.book.document.resource.readProseImageHeader
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceLoader
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import kotlinx.coroutines.Dispatchers
@@ -130,8 +129,9 @@ internal fun BookDocumentFigureRenderer(
                     },
                     contentScale = ContentScale.Fit,
                     modifier = imageModifier
-                        .clickable { selection?.handleReaderTap { viewing = true } ?: run { viewing = true } }
-                        .clickCursor()
+                        .pressable(
+                            onClick = { selection?.handleReaderTap { viewing = true } ?: run { viewing = true } },
+                        )
                         .secondaryClicks { position ->
                             // A selection keeps its own menu, wherever the click lands
                             val opens = resourceLoader != null && selection?.hasSelection != true
@@ -169,9 +169,9 @@ internal fun BookDocumentFigureRenderer(
                     onAnchorClick = onAnchorClick,
                     onExternalLinkClick = onExternalLinkClick,
                     standIn = true,
-                    modifier = Modifier.clickable {
-                        selection?.handleReaderTap { retryGeneration++ } ?: run { retryGeneration++ }
-                    },
+                    modifier = Modifier.pressable(
+                        onClick = { selection?.handleReaderTap { retryGeneration++ } ?: run { retryGeneration++ } },
+                    ),
                 )
             }
         }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -35,7 +36,7 @@ fun Pill(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading?.invoke()
-            Text(text = text, role = role, maxLines = 1)
+            Text(text = text, role = role, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
     if (onClick != null) {
@@ -54,6 +55,7 @@ fun Pill(
 /** The state of an engine, model or service, such as Ready or Setup required. */
 enum class StatusTone { Ready, Checking, ActionRequired, Unavailable }
 
+/** The status of something as a toned label, such as whether a translation engine is ready. */
 @Composable
 fun StatusPill(
     text: String,
@@ -63,12 +65,14 @@ fun StatusPill(
     Surface(
         modifier = modifier,
         container = when (tone) {
-            StatusTone.Ready -> SurfaceContainer.TertiaryContainer
+            StatusTone.Ready -> SurfaceContainer.SuccessContainer
             StatusTone.Checking -> SurfaceContainer.Highest
             StatusTone.ActionRequired -> SurfaceContainer.SecondaryContainer
-            StatusTone.Unavailable -> SurfaceContainer.ErrorContainer
+            StatusTone.Unavailable -> SurfaceContainer.UnavailableContainer
         },
         shape = KatariTheme.shapes.full,
+        // Monochrome has no other colour around to set the red and the green against
+        outlined = tone == StatusTone.Unavailable && KatariTheme.colors.isMonochrome,
     ) {
         Text(
             text = text,

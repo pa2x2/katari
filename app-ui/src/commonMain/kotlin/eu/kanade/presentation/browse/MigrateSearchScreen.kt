@@ -9,6 +9,7 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import app.katari.presentation.kit.layout.CardFlow
 import app.katari.presentation.kit.layout.ScreenFrame
+import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.GlobalSearchCardRow
@@ -30,7 +31,6 @@ import eu.kanade.tachiyomi.ui.browse.source.globalsearch.SourceFilter
 import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.CoverSize
-import tachiyomi.presentation.core.util.plus
 
 @Composable
 fun MigrateSearchScreen(

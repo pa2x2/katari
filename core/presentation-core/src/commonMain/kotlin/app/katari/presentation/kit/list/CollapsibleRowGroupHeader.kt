@@ -37,6 +37,8 @@ import app.katari.presentation.kit.theme.TextRole
 /**
  * The header of a row group card that opens and closes, such as one member of a merged chapter list or one volume of a
  * chapter list. Tapping flips [expanded], and [onLongClick] acts on the whole group, such as selecting its rows.
+ * [opensPage] is for a group shown on a page of its own instead. Use it instead of a clickable row with an arrow of
+ * your own.
  */
 @Composable
 fun CollapsibleRowGroupHeader(
@@ -54,8 +56,8 @@ fun CollapsibleRowGroupHeader(
     CompositionLocalProvider(LocalRowInset provides rowGroupTextInset()) {
         CollapsibleHeaderContent(
             title = title,
-            titleRole = TextRole.Label,
-            titleTone = if (error) ContentTone.Error else ContentTone.Secondary,
+            titleRole = TextRole.GroupLabel,
+            titleTone = if (error) ContentTone.Error else ContentTone.Inherit,
             summary = summary,
             expanded = expanded,
             opensPage = opensPage,
@@ -114,8 +116,8 @@ fun CollapsibleRowGroupSubheader(
 ) {
     CollapsibleHeaderContent(
         title = title,
-        titleRole = TextRole.GroupLabel,
-        titleTone = if (error) ContentTone.Error else ContentTone.Inherit,
+        titleRole = TextRole.Label,
+        titleTone = if (error) ContentTone.Error else ContentTone.Secondary,
         summary = summary,
         expanded = expanded,
         opensPage = opensPage,
@@ -187,7 +189,14 @@ private fun CollapsibleHeaderContent(
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, role = titleRole, tone = titleTone, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = title,
+                role = titleRole,
+                tone = titleTone,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                wholeWords = true,
+            )
             if (summary.isNotEmpty()) {
                 TonedText(
                     spans = summary,

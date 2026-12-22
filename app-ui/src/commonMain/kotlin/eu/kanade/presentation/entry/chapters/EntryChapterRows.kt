@@ -58,6 +58,7 @@ internal fun LazyListScope.entryChapterRows(
     onChapterClicked: ((EntryChapter) -> Unit)?,
     onDownloadChapter: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     downloadProgressProvider: (chapterId: Long) -> Int,
+    downloadFailureProvider: (chapterId: Long) -> String?,
     chapterWork: EntryChapterWorkUi,
     onChapterSelected: (EntryChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
@@ -174,6 +175,7 @@ internal fun LazyListScope.entryChapterRows(
                     downloadIndicatorEnabled = !isAnyChapterSelected && onDownloadChapter != null,
                     downloadStateProvider = { item.downloadState },
                     downloadProgressProvider = { downloadProgressProvider(item.id) },
+                    downloadFailureProvider = { downloadFailureProvider(item.id) },
                     highlightTrigger = chapterHighlightGeneration.takeIf {
                         item.chapter.id == highlightedChapterId
                     },

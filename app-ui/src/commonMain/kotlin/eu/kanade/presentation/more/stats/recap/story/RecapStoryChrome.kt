@@ -19,12 +19,12 @@ import app.katari.icons.materialsymbols.rounded.Share
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
-import app.katari.presentation.kit.content.StoryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.chartBar
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.StoryPalette
+import eu.kanade.presentation.more.stats.recap.StoryMetrics
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -129,7 +129,7 @@ internal fun RecapBottomBar(
                 Button(
                     label = stringResource(MR.strings.action_watch_again),
                     onClick = onReplay,
-                    style = ButtonStyle.Outlined,
+                    style = ButtonStyle.Tonal,
                 )
             }
         } else if (onShare != null) {

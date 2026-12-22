@@ -1,8 +1,8 @@
 package eu.kanade.tachiyomi.ui.browse.feed
 
 import androidx.compose.runtime.Composable
-import app.katari.presentation.core.library.ChangeCategoryDialog
-import app.katari.presentation.core.library.RemoveFromLibraryDialog
+import app.katari.entry.ui.library.ChangeCategoryDialog
+import app.katari.entry.ui.library.RemoveFromLibraryDialog
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
 import cafe.adriel.voyager.core.screen.Screen

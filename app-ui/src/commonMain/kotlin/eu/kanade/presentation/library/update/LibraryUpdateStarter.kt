@@ -11,10 +11,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
-import app.katari.presentation.kit.feedback.MascotSnackbarVisuals
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
-import app.katari.presentation.kit.feedback.SnackbarResult
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.ui.di.LocalAppUiGraph
 import kotlinx.coroutines.flow.filterNotNull
@@ -121,11 +119,11 @@ private fun rememberStarter(
             onRefused = {
                 scope.launch {
                     val view = currentOnViewRunning
-                    val result = snackbarHostState.showSnackbar(
+                    val picked = snackbarHostState.showSnackbar(
                         message = context.stringResource(MR.strings.update_already_running),
                         actionLabel = view?.let { context.stringResource(MR.strings.library_update_view_running) },
                     )
-                    if (result == SnackbarResult.ActionPerformed) view?.invoke()
+                    if (picked) view?.invoke()
                 }
             },
         )
@@ -149,20 +147,18 @@ private fun LibraryUpdateResultSnackbar(
         val summary = reportRepository.subscribeLatestSummary()
             .filterNotNull()
             .first { it.run.startedAt >= requestedAt && !it.isRunning }
-        val result = snackbarHostState.showSnackbar(
-            MascotSnackbarVisuals(
-                message = context.libraryUpdateResultMessage(summary),
-                mascot = summary.resultFace(),
-                actionLabel = context.stringResource(MR.strings.library_update_check_skipped).takeIf {
-                    summary.skipped > 0
-                },
-                withDismissAction = true,
-                duration = SnackbarDuration.Long,
-            ),
+        val picked = snackbarHostState.showSnackbar(
+            message = context.libraryUpdateResultMessage(summary),
+            actionLabel = context.stringResource(MR.strings.library_update_check_skipped).takeIf {
+                summary.skipped > 0
+            },
+            withDismissAction = true,
+            duration = SnackbarDuration.Long,
+            mascot = summary.resultFace(),
         )
         // Clearing the request restarts this effect, so it has to wait until the snackbar is done.
         currentOnShown()
-        if (result == SnackbarResult.ActionPerformed) currentOnCheckSkipped()
+        if (picked) currentOnCheckSkipped()
     }
 }
 

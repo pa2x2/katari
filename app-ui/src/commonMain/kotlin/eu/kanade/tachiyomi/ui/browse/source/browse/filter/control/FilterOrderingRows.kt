@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.browse.source.browse.filter.control
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +27,7 @@ import app.katari.presentation.kit.control.SegmentedIconButtons
 import app.katari.presentation.kit.list.currentRowInset
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.RadioMenuItem
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -99,7 +99,7 @@ private fun FilterMenuRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { expanded = true }
+                    .pressable(onClick = { expanded = true })
                     .padding(start = currentRowInset, top = spacing.s, bottom = spacing.s, end = spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(spacing.l),

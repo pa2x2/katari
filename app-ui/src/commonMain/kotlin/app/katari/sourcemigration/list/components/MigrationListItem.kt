@@ -18,8 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
-import app.katari.presentation.core.entry.EntryCover
-import app.katari.presentation.core.entry.coverErrorPainter
+import app.katari.entry.ui.cover.EntryCover
+import app.katari.entry.ui.cover.coverErrorPainter
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.BrowseMetrics

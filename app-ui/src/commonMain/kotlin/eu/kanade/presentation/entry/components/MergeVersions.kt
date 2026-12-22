@@ -21,6 +21,7 @@ import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -33,7 +34,6 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.clickableNoIndication
 
 /**
  * Says at the end of the chapters' heading how many titles a versions merge holds and, in red, that one of them couldn't
@@ -50,7 +50,7 @@ internal fun MergeVersionsToggle(
     Row(
         modifier = modifier
             .heightIn(min = KatariTheme.sizes.touchTarget)
-            .clickableNoIndication(onClick = onClick),
+            .pressable(onClick = onClick, ripple = false),
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {

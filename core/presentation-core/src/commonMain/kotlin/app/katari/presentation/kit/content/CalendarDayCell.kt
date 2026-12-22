@@ -1,7 +1,6 @@
 package app.katari.presentation.kit.content
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
@@ -9,8 +8,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -39,8 +39,7 @@ fun CalendarDayCell(
                 },
             )
             .clip(shape)
-            .clickCursor()
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .circleLayout(),
         contentAlignment = Alignment.Center,
     ) {
@@ -50,7 +49,10 @@ fun CalendarDayCell(
             tone = if (past) ContentTone.Disabled else ContentTone.Inherit,
             textAlign = TextAlign.Center,
         )
-        EventDots(count = events, modifier = Modifier.offset(y = KatariTheme.spacing.m))
+        // Clear of the digits, which grow with the text size from the middle of the cell
+        val digitsHalf =
+            with(LocalDensity.current) { TextRole.SectionTitle.drawingStyle.fontSize.toDp() } * DIGIT_HALF_HEIGHT
+        EventDots(count = events, modifier = Modifier.offset(y = digitsHalf + KatariTheme.spacing.s))
     }
 }
 
@@ -62,3 +64,6 @@ private fun Modifier.circleLayout() = layout { measurable, constraints ->
         placeable.placeRelative(x = (diameter - placeable.width) / 2, y = (diameter - placeable.height) / 2)
     }
 }
+
+// Of the font size: half as tall as a digit stands
+private const val DIGIT_HALF_HEIGHT = 0.36f

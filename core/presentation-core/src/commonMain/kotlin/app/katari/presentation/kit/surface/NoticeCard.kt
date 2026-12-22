@@ -2,11 +2,11 @@ package app.katari.presentation.kit.surface
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -26,13 +26,14 @@ import app.katari.presentation.kit.theme.TextRole
 enum class NoticeTone { Info, Warning }
 
 /**
- * A notice that sits among a screen's or sheet's cards, inset like them, such as an extension no store updates any
- * more or a source paused for library updates. [icon] replaces the tone's own icon, such as a check mark on Info for
- * work that finished well. [onClick] makes the whole card the way to resolve it, such as granting a permission;
- * [actionLabel] instead puts one action at its end, such as Resume. [dismissLabel] puts a way to put the notice off
- * before that action, such as Not now on the Library's suggestion to install missing extensions. The actions stay
- * beside the text while it keeps a readable line, and go under it where they would squeeze it. [progress] (0..1) adds
- * a bar under the text for work the notice follows, such as a restore.
+ * A notice or warning that sits among a screen's or sheet's cards, inset like them, such as an extension no store
+ * updates any more or a source paused for library updates. [icon] replaces the tone's own icon, such as a check mark on
+ * Info for work that finished well. [onClick] makes the whole card the way to resolve it, such as granting a
+ * permission; [actionLabel] instead puts one action at its end, such as Resume. [dismissLabel] puts a way to put the
+ * notice off before that action, such as Not now on the Library's suggestion to install missing extensions. The actions
+ * stay beside the text while it keeps a readable line, and go under it where they would squeeze it. [progress] (0..1)
+ * adds a bar under the text for work the notice follows, such as a restore. Use it instead of a card with an icon of
+ * your own.
  */
 @Composable
 fun NoticeCard(
@@ -54,7 +55,7 @@ fun NoticeCard(
                 leading = { Icon(icon ?: tone.icon, contentDescription = null) },
                 words = { Text(text = text, role = TextRole.Body) },
                 trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    FlowRow(horizontalArrangement = Arrangement.End) {
                         dismissLabel?.let {
                             Button(label = it, onClick = onDismiss, style = ButtonStyle.Text, size = ButtonSize.Small)
                         }
