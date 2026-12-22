@@ -95,6 +95,7 @@ private val DRAWS_NOTHING = setOf(
     "currentWindowLayout",
     "DockedScreen",
     "ProvideTextRole",
+    "ProvideWindowHasMouse",
     "KatariTheme",
     "KatariPreviewTheme",
     "EInkScreen",

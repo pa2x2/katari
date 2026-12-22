@@ -29,7 +29,8 @@ private val SPECIMEN_SHEETS = listOf(
         "stress",
         listOf(
             StageSettings(size = StageSize.SmallPhone, fontScale = StageFontScale.Largest),
-            StageSettings(dark = false, rightToLeft = true),
+            // A narrow desktop window: scrollbars, hover buttons and the rest a mouse brings where room is short
+            StageSettings(dark = false, rightToLeft = true, mouse = true),
         ),
     ),
 )

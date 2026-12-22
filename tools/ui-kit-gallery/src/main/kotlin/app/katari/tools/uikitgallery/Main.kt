@@ -33,7 +33,7 @@ fun main() = application {
         title = "UI kit gallery",
         onPreviewKeyEvent = controlsKeys::onKeyEvent,
     ) {
-        StageTheme(StageSettings(theme = settings.theme, dark = settings.dark), controlsKeys) {
+        StageTheme(StageSettings(theme = settings.theme, dark = settings.dark, mouse = true), controlsKeys) {
             GalleryControls(story, onStoryPick = { story = it }, settings, onSettingsChange = { settings = it })
         }
     }

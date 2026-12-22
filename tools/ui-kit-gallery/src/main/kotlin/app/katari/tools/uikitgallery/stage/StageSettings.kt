@@ -8,10 +8,14 @@ data class StageSettings(
     val dark: Boolean = true,
     val amoled: Boolean = false,
     val size: StageSize = StageSize.Phone,
+    val mouse: Boolean = size == StageSize.Desktop,
     val fontScale: StageFontScale = StageFontScale.Default,
     val rightToLeft: Boolean = false,
     val reducedMotion: Boolean = false,
-)
+) {
+    /** In a window of [size], worked as one that size usually is. */
+    fun sized(size: StageSize) = copy(size = size, mouse = StageSettings(size = size).mouse)
+}
 
 /** A window in dp, one for each layout the kit switches to. */
 enum class StageSize(val title: String, val width: Int, val height: Int) {

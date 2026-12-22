@@ -21,6 +21,7 @@ import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.feedback.AppMessages
 import app.katari.presentation.kit.feedback.AppMessagesHost
 import app.katari.presentation.kit.feedback.LocalAppMessages
+import app.katari.presentation.kit.pointer.ProvideWindowHasMouse
 import app.katari.presentation.kit.shortcut.KeyboardShortcutRegistry
 import app.katari.presentation.kit.shortcut.KeyboardShortcutsHost
 import app.katari.presentation.kit.surface.ContentOn
@@ -83,7 +84,9 @@ fun StageTheme(settings: StageSettings, shortcuts: KeyboardShortcutRegistry, con
         KatariTheme {
             ContentOn(SurfaceContainer.Background) {
                 ProvideTextRole(TextRole.Supporting) {
-                    KeyboardShortcutsHost(shortcuts) { AppMessagesHost(messages, content) }
+                    ProvideWindowHasMouse(settings.mouse) {
+                        KeyboardShortcutsHost(shortcuts) { AppMessagesHost(messages, content) }
+                    }
                 }
             }
         }
