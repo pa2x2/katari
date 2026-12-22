@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.ui.video.player.picture.toggled
 import eu.kanade.tachiyomi.ui.video.player.rotatedVideoPlayerOrientation
 import eu.kanade.tachiyomi.ui.video.player.tools.videoPlayerToolItems
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.numberLabel
 
 /**
  * The player controls over the video: top bar, transport, timeline with scrubbing, seek preview, [markers] and the
@@ -130,7 +131,7 @@ internal fun VideoPlayerControlsLayer(
                 current.entryTitle,
                 current.memberTitle,
                 current.chapterName,
-                current.childWindow.current.chapterNumber,
+                current.childWindow.current.numberLabel,
             ),
             playbackSnapshot = ui.playbackSnapshot,
             displayedPositionMs = displayedPositionMs,

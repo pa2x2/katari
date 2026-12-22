@@ -1,7 +1,9 @@
 package tachiyomi.domain.history.model
 
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryCover
+import tachiyomi.domain.entry.model.chapterNumberLabel
 import java.util.Date
 
 data class HistoryWithRelations(
@@ -12,9 +14,14 @@ data class HistoryWithRelations(
     val title: String,
     val chapterName: String,
     val chapterNumber: Double,
-    /** Title of the group the chapter belongs to, such as a volume; null when it belongs to none. */
-    val chapterGroupTitle: String? = null,
+    /** See [tachiyomi.domain.entry.model.EntryChapter.numberText]. */
+    val chapterNumberText: String? = null,
+    /** The heading of the group the chapter belongs to, such as a volume; null when it belongs to none. */
+    val chapterGroupTitle: ChapterGroupTitle? = null,
     val readAt: Date?,
     val readDuration: Long,
     val coverData: EntryCover,
-)
+) {
+    val chapterNumberLabel: String?
+        get() = chapterNumberLabel(chapterNumber, chapterNumberText)
+}

@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.ui.video.player.server.playingServer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.PictureFraming
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -79,7 +80,7 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                 current.entryTitle,
                 current.memberTitle,
                 current.chapterName,
-                current.childWindow.current.chapterNumber,
+                current.childWindow.current.numberLabel,
             ),
             onBack = host.onClose,
             step = current.serverNotice?.let(VideoPlayerViewModel.LoadingStep::FallingBack)

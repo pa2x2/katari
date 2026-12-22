@@ -175,6 +175,7 @@ class EntryChapterRepositoryImpl(
                 access = chapter.access.toColumn(),
                 unlockAt = chapter.access.unlockAtColumn,
                 note = chapter.note,
+                numberText = chapter.numberText,
             ).awaitAsOne()
         }
     }
@@ -291,6 +292,7 @@ class EntryChapterRepositoryImpl(
             access = chapter.access.toColumn(),
             unlockAt = chapter.access.unlockAtColumn,
             note = chapter.note,
+            numberText = chapter.numberText,
         ).awaitAsOne()
         return chapter.copy(id = id)
     }
@@ -333,6 +335,7 @@ class EntryChapterRepositoryImpl(
             access = chapter.access.toColumn(),
             unlockAt = chapter.access.unlockAtColumn,
             note = chapter.note,
+            numberText = chapter.numberText,
             chapterId = chapterId,
         )
         updateChapter(chapter, chapterId)

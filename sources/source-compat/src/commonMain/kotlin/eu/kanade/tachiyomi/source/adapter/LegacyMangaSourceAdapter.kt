@@ -49,6 +49,9 @@ import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import tachiyomi.domain.entry.model.chapterVolume
+import tachiyomi.domain.entry.model.chapterVolumeKey
+import tachiyomi.domain.entry.model.volumeGroups
 import kotlin.coroutines.Continuation
 import kotlin.time.Instant
 import eu.kanade.tachiyomi.source.ConfigurableSource as LegacyConfigurableSource
@@ -135,9 +138,12 @@ open class LegacyMangaSourceAdapter(
                 } else {
                     null
                 }
+                val refreshedEntry = if (fetchDetails) update.manga().toSEntry(fallback = entry) else entry
+                val refreshedChapters = chapters?.await() ?: existingChapters
                 EntryRefresh(
-                    entry = if (fetchDetails) update.manga().toSEntry(fallback = entry) else entry,
-                    chapters = chapters?.await() ?: existingChapters,
+                    entry = refreshedEntry,
+                    chapters = refreshedChapters,
+                    chapterGroups = refreshedChapters.volumeGroups(),
                 )
             }
         }
@@ -463,7 +469,8 @@ private fun SChapter.toSEntryChapter(): SEntryChapter = SEntryChapter.create().a
     it.url = url
     it.name = name
     it.dateUpload = date_upload
-    it.chapterNumber = chapter_number.toDouble()
+    it.number = number
+    it.group = chapterVolumeKey(volume)
     it.scanlators = scanlators
     it.previewUrl = thumbnail?.url
     // 1:1 is also what a tachiyomix extension leaves when it doesn't know the shape, and none sends it on purpose
@@ -478,7 +485,8 @@ private fun SEntryChapter.toSChapter(): SChapter = SChapter.create().also {
     it.url = url
     it.name = name
     it.date_upload = dateUpload
-    it.chapter_number = chapterNumber.toFloat()
+    it.number = number
+    it.volume = chapterVolume(group)
     it.scanlators = scanlators
     it.thumbnail = previewUrl?.let { url -> SChapter.Thumbnail(url, previewAspectRatio?.toDouble() ?: 1.0) }
     it.hasMusic = hasMusic

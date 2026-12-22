@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.source.lnreader.entry
 
+import app.katari.core.common.chapter.ChapterNumberText
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import eu.kanade.tachiyomi.source.entry.SEntryChapterGroup
 import eu.kanade.tachiyomi.source.lnreader.runtime.asNumber
@@ -39,7 +40,7 @@ private fun JsonObject.toChapter(position: Int, group: String?, page: ChapterPag
     SEntryChapter.create().also { chapter ->
         chapter.url = text("path")!!
         chapter.name = text("name")?.trim()?.takeIf(String::isNotEmpty) ?: "Chapter $position"
-        chapter.chapterNumber = number() ?: -1.0
+        chapter.number = number()?.let(ChapterNumberText::of) ?: SEntryChapter.UNKNOWN_NUMBER
         chapter.scanlators = when (val scanlator = get("scanlator")) {
             is JsonArray -> scanlator.mapNotNull { it.asText() }
             else -> listOfNotNull(scanlator.asText())

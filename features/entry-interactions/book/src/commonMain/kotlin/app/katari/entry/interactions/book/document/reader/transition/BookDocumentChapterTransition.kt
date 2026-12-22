@@ -11,6 +11,7 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransition
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionDestinationSlot
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionItem
@@ -19,6 +20,7 @@ import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLo
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionUiModel
 import app.katari.entry.viewer.chrome.ui.transition.lockedTransitionChild
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.groupId
 import tachiyomi.i18n.*
@@ -34,7 +36,8 @@ internal val LocalBookDocumentChapterTransitionMode = staticCompositionLocalOf {
 }
 
 /** Titles of the reader's chapter groups, provided around the reader surface like the transition mode. */
-internal val LocalBookDocumentChapterGroupTitles = staticCompositionLocalOf { emptyMap<ChapterGroupId, String>() }
+internal val LocalBookDocumentChapterGroupTitles =
+    staticCompositionLocalOf { emptyMap<ChapterGroupId, ChapterGroupTitle>() }
 
 /**
  * The chapters locked at their source after a chapter, by its ID, before the next one reading reaches, provided around
@@ -182,12 +185,15 @@ internal fun BookDocumentChapterTransition(
  * destination in none of its entry's groups; null when both are in the same group or the entry has none.
  */
 @Composable
-private fun EntryChapter.enteredGroupTitle(destination: EntryChapter, titles: Map<ChapterGroupId, String>): String? {
+private fun EntryChapter.enteredGroupTitle(
+    destination: EntryChapter,
+    titles: Map<ChapterGroupId, ChapterGroupTitle>,
+): String? {
     val sameEntry = entryId == destination.entryId
     val destinationKey = destination.groupKey
     return when {
         sameEntry && groupKey == destinationKey -> null
-        destinationKey != null -> titles[destination.groupId] ?: destinationKey
+        destinationKey != null -> titles[destination.groupId]?.let { chapterGroupTitle(it) } ?: destinationKey
         sameEntry -> stringResource(MR.strings.chapter_group_other_chapters)
         else -> null
     }

@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import kotlinx.serialization.json.JsonObject
+import tachiyomi.domain.entry.model.chapterVolumeKey
 
 internal data class LocalEntryMetadata(
     var url: String,
@@ -60,7 +61,8 @@ internal fun SEntry.toLocalEntryMetadata(): LocalEntryMetadata {
 internal data class LocalEntryChapterMetadata(
     var url: String,
     var name: String,
-    var chapterNumber: Double = -1.0,
+    var number: String? = null,
+    var volume: String? = null,
     var scanlators: List<String> = emptyList(),
     var dateUpload: Long = 0,
     var memo: JsonObject = JsonObject.EMPTY,
@@ -69,7 +71,8 @@ internal data class LocalEntryChapterMetadata(
         it.url = url
         it.name = name
         it.dateUpload = dateUpload
-        it.chapterNumber = chapterNumber
+        it.number = number
+        it.group = chapterVolumeKey(volume)
         it.scanlators = scanlators
         it.memo = memo
     }

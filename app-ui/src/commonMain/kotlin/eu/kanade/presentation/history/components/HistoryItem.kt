@@ -100,7 +100,7 @@ fun HistoryListItem(
             Text(
                 text = historyItem.entryType.historySubtitle(
                     childName = historyItem.history.chapterName,
-                    childNumber = historyItem.history.chapterNumber,
+                    childNumber = historyItem.history.chapterNumberLabel,
                     consumedAt = historyItem.history.readAt,
                     consumedDuration = historyItem.history.readDuration,
                     childGroupTitle = historyItem.history.chapterGroupTitle,

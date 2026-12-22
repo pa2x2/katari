@@ -38,6 +38,7 @@ internal fun MergeVersionsHeader(
 ) {
     val failed = versions.filter { it.failure != null }
     val newest = versions.firstOrNull(EntryMergeVersion::newest)
+    val newestNumber = newest?.latest?.let { entryChapterShortNumber(entry.type, it) }
     val summary = when {
         failed.size == 1 -> TonedSpan(
             stringResource(MR.strings.merge_version_failed, failed.single().name),
@@ -47,12 +48,8 @@ internal fun MergeVersionsHeader(
             pluralStringResource(MR.plurals.merge_refresh_failures, failed.size, failed.size),
             ContentTone.Error,
         )
-        newest?.latest != null -> TonedSpan(
-            stringResource(
-                MR.strings.merge_versions_newest,
-                newest.name,
-                entryChapterShortNumber(entry, newest.latest),
-            ),
+        newestNumber != null -> TonedSpan(
+            stringResource(MR.strings.merge_versions_newest, newest.name, newestNumber),
         )
         else -> null
     }
@@ -80,9 +77,8 @@ private fun MergeVersionRow(entry: Entry, version: EntryMergeVersion, actions: E
         failureText(failure)
     } else {
         listOfNotNull(
-            version.latest?.let {
-                stringResource(MR.strings.merge_version_reaches, entryChapterShortNumber(entry, it))
-            },
+            version.latest?.let { entryChapterShortNumber(entry.type, it) }
+                ?.let { stringResource(MR.strings.merge_version_reaches, it) },
             version.lastNewAt?.let { stringResource(MR.strings.merge_version_new, relativeDateText(it)) },
         ).joinToString(" · ")
     }

@@ -14,6 +14,8 @@ SELECT
     ENT.cover_last_modified,
     chapters.name AS chapterName,
     chapters.chapter_number AS chapterNumber,
+    chapters.number_text AS chapterNumberText,
+    chapter_groups.group_key AS chapterGroupKey,
     chapter_groups.title AS chapterGroupTitle,
     history.last_read AS readAt,
     history.time_read AS readDuration,
@@ -50,6 +52,8 @@ SELECT
     cover_last_modified,
     chapterName,
     chapterNumber,
+    chapterNumberText,
+    chapterGroupKey,
     chapterGroupTitle,
     readAt,
     readDuration
@@ -101,6 +105,8 @@ SELECT
     cover_last_modified,
     chapterName,
     chapterNumber,
+    chapterNumberText,
+    chapterGroupKey,
     chapterGroupTitle,
     readAt,
     readDuration

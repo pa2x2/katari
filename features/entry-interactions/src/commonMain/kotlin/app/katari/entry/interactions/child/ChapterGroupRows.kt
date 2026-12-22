@@ -3,6 +3,7 @@ package app.katari.entry.interactions.child
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.heading
 import tachiyomi.domain.entry.service.MergeKind
 
 /**
@@ -15,7 +16,7 @@ internal fun List<EntryChildListRow>.withChapterGroupHeaders(request: EntryChild
 
     val descending = request.entry.sortDescending()
     val groupsByMember = request.chapterGroups.groupBy(EntryChapterGroup::entryId)
-    val titles = request.chapterGroups.associate { ChapterGroupId(it.entryId, it.key) to it.title }
+    val titles = request.chapterGroups.associate { ChapterGroupId(it.entryId, it.key) to it.heading }
     val keysWithChapters = request.allChapters.groupBy { it.entryId }
         .mapValues { (_, chapters) -> chapters.mapTo(mutableSetOf()) { it.groupKey } }
 
@@ -39,7 +40,7 @@ internal fun List<EntryChildListRow>.withChapterGroupHeaders(request: EntryChild
             val next = emptyGroups.first()
             if (position != null && (if (descending) next.position < position else next.position > position)) return
             emptyGroups.removeFirst()
-            rows += EntryChildListRow.GroupHeader(next.entryId, next.key, next.title)
+            rows += EntryChildListRow.GroupHeader(next.entryId, next.key, next.heading)
         }
     }
 

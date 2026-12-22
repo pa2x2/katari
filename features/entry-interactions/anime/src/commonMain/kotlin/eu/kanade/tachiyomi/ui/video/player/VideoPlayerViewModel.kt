@@ -114,6 +114,7 @@ import tachiyomi.domain.entry.model.PlaybackPreferences
 import tachiyomi.domain.entry.model.PlayerEngineOverride
 import tachiyomi.domain.entry.model.PlayerQualityMode
 import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
@@ -409,7 +410,7 @@ internal class VideoPlayerViewModel(
                 title = heading.title,
                 memberTitle = heading.memberTitle,
                 episodeName = chapter?.name,
-                episodeNumber = chapter?.chapterNumber ?: -1.0,
+                episodeNumber = chapter?.numberLabel,
             )
             if (mutableState.value is State.Loading) mutableState.value = loadingState
             resolvePlayback(initial = true, preservePositionMs = start?.coerceAtLeast(0L))
@@ -1770,7 +1771,7 @@ internal class VideoPlayerViewModel(
             val title: String? = null,
             val memberTitle: String? = null,
             val episodeName: String? = null,
-            val episodeNumber: Double = -1.0,
+            val episodeNumber: String? = null,
             val step: LoadingStep? = null,
             val choices: PlaybackDescriptor? = null,
             val failedServerKeys: Set<String> = emptySet(),
@@ -1844,7 +1845,7 @@ internal class VideoPlayerViewModel(
             val memberTitle: String?,
             val episodeName: String?,
             /** Negative while unknown, as an [EntryChapter]'s is. */
-            val episodeNumber: Double,
+            val episodeNumber: String?,
             val webView: EntryChildWebViewResolution.Available?,
             val choices: PlaybackDescriptor? = null,
             val failedServerKeys: Set<String> = emptySet(),

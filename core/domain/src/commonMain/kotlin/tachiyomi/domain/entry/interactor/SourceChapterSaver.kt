@@ -6,6 +6,7 @@ import eu.kanade.tachiyomi.source.entry.SEntryChapterGroup
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import tachiyomi.domain.entry.adapter.copyFrom
 import tachiyomi.domain.entry.adapter.toDomainChapter
+import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
@@ -54,7 +55,7 @@ internal class SourceChapterSaver(
         val chapterNumbers = if (source is ChapterNumberRecognitionSource) {
             recognizeChapterNumbers(entry.title, distinctSourceChapters)
         } else {
-            distinctSourceChapters.map { it.chapterNumber }
+            distinctSourceChapters.map { ChapterNumber.of(it.number) }
         }
         val partUrls = distinctSourceChapters.mapTo(mutableSetOf(), SEntryChapter::url)
         val firstSourceOrder = when (placement) {
@@ -86,7 +87,7 @@ internal class SourceChapterSaver(
                 chapter = sourceChapter,
                 sourceOrder = firstSourceOrder + index,
                 resolvedName = sourceChapter.name.ifBlank { sourceChapter.url },
-                chapterNumber = chapterNumbers[index],
+                number = chapterNumbers[index],
                 // A key the part doesn't declare names no group
                 groupKey = sourceChapter.group?.takeIf { it in declaredKeys },
                 groupPosition = sourceChapter.group?.takeIf { it in declaredKeys }?.let(groupPositions::get),
@@ -162,7 +163,7 @@ internal class SourceChapterSaver(
             val existingChapter = chapterMatcher.match(
                 sourceUrl = sourceChapter.chapter.url,
                 resolvedName = sourceChapter.resolvedName,
-                chapterNumber = sourceChapter.chapterNumber,
+                chapterNumber = sourceChapter.number.decimal,
                 sourceOrder = sourceChapter.sourceOrder,
             )
 
@@ -174,7 +175,8 @@ internal class SourceChapterSaver(
                 )
                 chaptersToInsert += chapterToInsert.copy(
                     dateUpload = resolveDateUpload(sourceDateUpload = sourceDateUpload),
-                    chapterNumber = sourceChapter.chapterNumber,
+                    chapterNumber = sourceChapter.number.decimal,
+                    numberText = sourceChapter.number.text,
                     groupKey = sourceChapter.groupKey,
                     groupPosition = sourceChapter.groupPosition,
                 )
@@ -186,7 +188,8 @@ internal class SourceChapterSaver(
 
             val listedChapter = existingChapter.copyFrom(sourceChapter.chapter, sourceChapter.sourceOrder)
                 .copy(
-                    chapterNumber = sourceChapter.chapterNumber,
+                    chapterNumber = sourceChapter.number.decimal,
+                    numberText = sourceChapter.number.text,
                     groupKey = sourceChapter.groupKey,
                     groupPosition = sourceChapter.groupPosition,
                     dateUpload = resolveDateUpload(
@@ -299,17 +302,22 @@ internal class SourceChapterSaver(
 
     /**
      * Recognizes the chapter numbers from the whole list, since names alone don't always tell. A number the source
-     * gave is kept as it is, so chapters aren't rewritten only because recognition formats it.
+     * gave is kept as it wrote it, and a chapter it says has none (a null number) stays without one.
      */
-    private fun recognizeChapterNumbers(entryTitle: String, chapters: List<SEntryChapter>): List<Double> {
+    private fun recognizeChapterNumbers(entryTitle: String, chapters: List<SEntryChapter>): List<ChapterNumber> {
+        val sourceNumbers = chapters.map { ChapterNumber.of(it.number) }
         val numberings = ChapterRecognition.parseChapterNumbers(
             entryTitle,
-            chapters.map { ChapterRecognition.SourceChapter(it.name, it.chapterNumber) },
+            chapters.zip(sourceNumbers) { chapter, number ->
+                ChapterRecognition.SourceChapter(chapter.name, number.decimal)
+            },
         )
-        return chapters.zip(numberings) { chapter, numbering ->
-            chapter.chapterNumber.takeIf(ChapterRecognition::isKnown)
-                ?: numbering.chapter?.let(ChapterRecognition::toDouble)
-                ?: -1.0
+        return chapters.indices.map { index ->
+            when {
+                chapters[index].number == null -> ChapterNumber.NONE
+                sourceNumbers[index] !== ChapterNumber.NONE -> sourceNumbers[index]
+                else -> ChapterNumber.of(numberings[index].chapter)
+            }
         }
     }
 
@@ -321,7 +329,7 @@ internal class SourceChapterSaver(
         val chapter: SEntryChapter,
         val sourceOrder: Long,
         val resolvedName: String,
-        val chapterNumber: Double,
+        val number: ChapterNumber,
         val groupKey: String?,
         val groupPosition: Int?,
     )

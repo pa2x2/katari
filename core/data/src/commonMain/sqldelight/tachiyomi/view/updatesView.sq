@@ -8,6 +8,7 @@ SELECT
     chapters._id AS chapterId,
     chapters.name AS chapterName,
     chapters.scanlators,
+    chapter_groups.group_key AS chapterGroupKey,
     chapter_groups.title AS chapterGroupTitle,
     chapters.url AS chapterUrl,
     chapters.preview_url AS chapterPreviewUrl,

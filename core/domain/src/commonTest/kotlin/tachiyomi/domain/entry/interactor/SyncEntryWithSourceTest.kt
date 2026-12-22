@@ -2,6 +2,7 @@ package tachiyomi.domain.entry.interactor
 
 import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import eu.kanade.tachiyomi.source.entry.ChapterKind
+import eu.kanade.tachiyomi.source.entry.ChapterNumberRecognitionSource
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryPageResult
@@ -106,9 +107,9 @@ class SyncEntryWithSourceTest {
         )
         val source = TestSource(
             chapters = listOf(
-                sourceChapter(url = "/3", name = "Chapter 3", chapterNumber = 3.0),
-                sourceChapter(url = "/2", name = "Chapter 2", chapterNumber = 2.0),
-                sourceChapter(url = "/1", name = "Chapter 1", chapterNumber = 1.0),
+                sourceChapter(url = "/3", name = "Chapter 3", number = "3"),
+                sourceChapter(url = "/2", name = "Chapter 2", number = "2"),
+                sourceChapter(url = "/1", name = "Chapter 1", number = "1"),
             ),
         )
         val removed = slot<List<Long>>()
@@ -138,9 +139,9 @@ class SyncEntryWithSourceTest {
         )
         val source = TestSource(
             chapters = listOf(
-                sourceChapter(url = "/episode-1", name = "Episode 1", chapterNumber = 1.0),
-                sourceChapter(url = "/episode-2", name = "Episode 2", chapterNumber = 2.0),
-                sourceChapter(url = "/episode-3", name = "Episode 3", chapterNumber = 3.0),
+                sourceChapter(url = "/episode-1", name = "Episode 1", number = "1"),
+                sourceChapter(url = "/episode-2", name = "Episode 2", number = "2"),
+                sourceChapter(url = "/episode-3", name = "Episode 3", number = "3"),
             ),
         )
         val updates = slot<List<EntryChapter>>()
@@ -203,9 +204,9 @@ class SyncEntryWithSourceTest {
         val result = sync(
             source = TestSource(
                 chapters = listOf(
-                    sourceChapter(url = "/3", name = "Chapter 3", chapterNumber = 3.0),
-                    sourceChapter(url = "/2", name = "Chapter 2", chapterNumber = 2.0),
-                    sourceChapter(url = "/1", name = "Chapter 1", chapterNumber = 1.0),
+                    sourceChapter(url = "/3", name = "Chapter 3", number = "3"),
+                    sourceChapter(url = "/2", name = "Chapter 2", number = "2"),
+                    sourceChapter(url = "/1", name = "Chapter 1", number = "1"),
                 ),
             ),
             repository = chapterRepository,
@@ -237,10 +238,10 @@ class SyncEntryWithSourceTest {
         val result = sync(
             source = TestSource(
                 chapters = listOf(
-                    sourceChapter(url = "/3", name = "Chapter 3", chapterNumber = 3.0)
+                    sourceChapter(url = "/3", name = "Chapter 3", number = "3")
                         .apply { access = ChapterAccess.Locked },
-                    sourceChapter(url = "/2", name = "Chapter 2", chapterNumber = 2.0),
-                    sourceChapter(url = "/1", name = "Chapter 1", chapterNumber = 1.0),
+                    sourceChapter(url = "/2", name = "Chapter 2", number = "2"),
+                    sourceChapter(url = "/1", name = "Chapter 1", number = "1"),
                 ),
             ),
             repository = repository,
@@ -363,6 +364,31 @@ class SyncEntryWithSourceTest {
             listOf(EntryChapterGroup(entryId = 1L, key = "v1", title = "Volume 1: Awakening", position = 0))
     }
 
+    @Test
+    fun `only a number the source doesn't know is read from the chapter's name`() = runTest {
+        val source = object :
+            UnifiedSource by TestSource(
+                chapters = listOf(
+                    sourceChapter(url = "/letter", name = "Chapter 12", number = "12a"),
+                    sourceChapter(url = "/unknown", name = "Chapter 7", number = SEntryChapter.UNKNOWN_NUMBER),
+                    sourceChapter(url = "/unnumbered", name = "Side story 3", number = null),
+                ),
+            ),
+            ChapterNumberRecognitionSource {}
+        val inserted = slot<List<EntryChapter>>()
+
+        val _ = sync(source, repository = chapterRepository(emptyList(), inserted = inserted))(
+            entry(),
+            fetchDetails = false,
+        )
+
+        inserted.captured.map { Triple(it.url, it.chapterNumber, it.numberText) } shouldBe listOf(
+            Triple("/letter", 12.1, "12a"),
+            Triple("/unknown", 7.0, null),
+            Triple("/unnumbered", -1.0, null),
+        )
+    }
+
     private fun sync(
         source: UnifiedSource,
         repository: EntryChapterRepository = chapterRepository(emptyList()),
@@ -446,11 +472,11 @@ class SyncEntryWithSourceTest {
     private fun sourceChapter(
         url: String = "/chapter",
         name: String = "Chapter 1",
-        chapterNumber: Double = 1.0,
+        number: String? = "1",
     ): SEntryChapter = SEntryChapter.create().apply {
         this.url = url
         this.name = name
-        this.chapterNumber = chapterNumber
+        this.number = number
     }
 }
 

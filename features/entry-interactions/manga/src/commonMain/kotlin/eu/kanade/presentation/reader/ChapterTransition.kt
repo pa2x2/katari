@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransition
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionDestinationSlot
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionItem
@@ -163,7 +164,7 @@ private fun ReaderChapter.enteredGroupTitle(destination: ReaderChapter): String?
     val sameEntry = chapter.manga_id == destination.chapter.manga_id
     return when {
         sameEntry && group == destination.group -> null
-        destination.group != null -> destination.group.title
+        destination.group != null -> chapterGroupTitle(destination.group.title)
         sameEntry -> stringResource(MR.strings.chapter_group_other_chapters)
         else -> null
     }

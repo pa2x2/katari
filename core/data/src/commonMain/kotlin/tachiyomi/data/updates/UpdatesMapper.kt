@@ -2,6 +2,7 @@ package tachiyomi.data.updates
 
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryCover
 import tachiyomi.domain.entry.model.joinedScanlators
@@ -19,6 +20,7 @@ object UpdatesMapper {
         chapterId: Long,
         chapterName: String,
         scanlators: List<String>,
+        chapterGroupKey: String?,
         chapterGroupTitle: String?,
         chapterUrl: String,
         chapterPreviewUrl: String?,
@@ -41,7 +43,7 @@ object UpdatesMapper {
         chapterId = chapterId,
         chapterName = chapterName,
         scanlator = scanlators.joinedScanlators(),
-        chapterGroupTitle = chapterGroupTitle,
+        chapterGroupTitle = ChapterGroupTitle.ofNullable(chapterGroupKey, chapterGroupTitle),
         chapterUrl = chapterUrl,
         chapterPreviewUrl = chapterPreviewUrl,
         chapterPreviewAspectRatio = chapterPreviewAspectRatio,
@@ -70,6 +72,7 @@ object UpdatesMapper {
         chapterId: Long,
         chapterName: String,
         scanlators: List<String>,
+        chapterGroupKey: String?,
         chapterGroupTitle: String?,
         chapterUrl: String,
         chapterPreviewUrl: String?,
@@ -89,8 +92,8 @@ object UpdatesMapper {
     ): UpdatesFeedRow = UpdatesFeedRow(
         update = mapUpdatesWithRelations(
             profileId, entryId, entryType, entryTitle, entryDownloadTitle, chapterId, chapterName, scanlators,
-            chapterGroupTitle, chapterUrl, chapterPreviewUrl, chapterPreviewAspectRatio, read, bookmark, started,
-            progressPosition, source,
+            chapterGroupKey, chapterGroupTitle, chapterUrl, chapterPreviewUrl, chapterPreviewAspectRatio, read,
+            bookmark, started, progressPosition, source,
             favorite, thumbnailUrl, coverLastModified, dateUpload, dateFetch,
         ),
         categoryIds = categoryIds

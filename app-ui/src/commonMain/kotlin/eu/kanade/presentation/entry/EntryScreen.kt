@@ -84,12 +84,12 @@ import eu.kanade.presentation.entry.components.MergeVersionsHeader
 import eu.kanade.presentation.entry.components.MergedEntryRow
 import eu.kanade.presentation.entry.components.MergedMemberHeader
 import eu.kanade.presentation.entry.components.MissingChapterCountListItem
+import eu.kanade.presentation.entry.components.chapterPreview
 import eu.kanade.presentation.entry.components.chapterSelectionActions
 import eu.kanade.presentation.entry.components.continueMergeNote
 import eu.kanade.presentation.entry.components.entryChapterDate
 import eu.kanade.presentation.entry.components.entryChapterKindLabel
 import eu.kanade.presentation.entry.components.entryChapterLock
-import eu.kanade.presentation.entry.components.entryChapterPreview
 import eu.kanade.presentation.entry.components.entryChapterTitle
 import eu.kanade.presentation.entry.components.olderChaptersItem
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
@@ -200,7 +200,8 @@ fun EntryScreen(
         } else {
             EntryChapterSheet(
                 entry = state.entry,
-                item = item,
+                owner = item.entry,
+                chapter = item.chapter,
                 lockTime = state.lockTime,
                 onDismissRequest = { previewSheetChapterId = null },
                 onOpen = onChapterClicked?.let { open -> { open(item.chapter) } },
@@ -1294,9 +1295,11 @@ private fun LazyListScope.sharedChapterItems(
                         ?.takeIf { item.chapter.read }
                         ?.let(formatDuration),
                     scanlator = item.chapter.scanlator.takeIf { !it.isNullOrBlank() },
-                    kind = entryChapterKindLabel(item),
+                    kind = entryChapterKindLabel(item.entry.type, item.chapter),
                     summary = item.chapter.summary.takeIf { entry.showsChapterPreviews },
-                    preview = entryChapterPreview(item).takeIf { entry.showsChapterPreviews },
+                    preview = chapterPreview(item.entry.source, item.chapter.previewUrl).takeIf {
+                        entry.showsChapterPreviews
+                    },
                     previewAspectRatio = item.chapter.previewAspectRatio,
                     previewSlotAspectRatio = previewSlotAspectRatio,
                     onPreviewClick = { onChapterPreviewClicked(item) },

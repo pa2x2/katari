@@ -36,6 +36,7 @@ import tachiyomi.core.metadata.comicinfo.COMIC_INFO_FILE
 import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.core.metadata.tachiyomi.MangaDetails
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.volumeGroups
 import tachiyomi.domain.entry.service.ChapterRecognition
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
@@ -161,14 +162,13 @@ class LocalSource(
         fetchChapters: Boolean,
     ): EntryRefresh {
         require(entry.type == EntryType.MANGA) { "Local source only supports manga entries" }
-        return EntryRefresh(
-            entry = if (fetchDetails) getEntryDetails(entry.toLocalEntryMetadata()).toSEntry() else entry,
-            chapters = if (fetchChapters) {
-                getChapterMetadataList(entry.toLocalEntryMetadata()).map { it.toSEntryChapter() }
-            } else {
-                existingChapters
-            },
-        )
+        val refreshedEntry = if (fetchDetails) getEntryDetails(entry.toLocalEntryMetadata()).toSEntry() else entry
+        val chapters = if (fetchChapters) {
+            getChapterMetadataList(entry.toLocalEntryMetadata()).map { it.toSEntryChapter() }
+        } else {
+            existingChapters
+        }
+        return EntryRefresh(entry = refreshedEntry, chapters = chapters, chapterGroups = chapters.volumeGroups())
     }
 
     override suspend fun getMedia(
@@ -306,8 +306,7 @@ class LocalSource(
                     }.orEmpty(),
                     dateUpload = chapterFile.lastModified(),
                 ).apply {
-                    chapterNumber = ChapterRecognition
-                        .parseChapterNumber(entry.title, name, chapterNumber)
+                    number = ChapterRecognition.parseChapterNumber(entry.title, name)
 
                     try {
                         val format = Format.valueOf(chapterFile)

@@ -145,9 +145,11 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.groupId
+import tachiyomi.domain.entry.model.heading
 import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
@@ -497,7 +499,7 @@ internal class ReaderViewModel(
 
         val groupTitles = mergedEntryIds
             .flatMap { entryId -> entryChapterGroupRepository.getByEntryId(entryId) }
-            .associate { ChapterGroupId(it.entryId, it.key) to it.title }
+            .associate { ChapterGroupId(it.entryId, it.key) to it.heading }
         return chaptersForReader
             .sortedForReading(entry, reading, mergedEntryIds)
             .run {
@@ -515,7 +517,12 @@ internal class ReaderViewModel(
                 ReaderChapter(
                     chapter = chapter.toReaderChapter(),
                     manga = mangaById[chapter.entryId],
-                    group = chapter.groupKey?.let { ReaderChapterGroup(it, groupTitles[chapter.groupId] ?: it) },
+                    group = chapter.groupKey?.let {
+                        ReaderChapterGroup(
+                            it,
+                            groupTitles[chapter.groupId] ?: ChapterGroupTitle.of(it, title = it),
+                        )
+                    },
                     openingTime = sessionReport.openingTime,
                     lockedAfter = lockedAfter,
                 ).apply {

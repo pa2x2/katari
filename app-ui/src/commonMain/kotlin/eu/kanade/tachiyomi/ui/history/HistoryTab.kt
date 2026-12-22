@@ -15,12 +15,14 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.entry.components.EntryChapterSheet
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.history.HistoryScreen
 import eu.kanade.presentation.history.components.HistoryDeleteAllDialog
 import eu.kanade.presentation.history.components.HistoryDeleteDialog
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
+import eu.kanade.tachiyomi.ui.entry.chapters.rememberChapterSourcePage
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
@@ -89,6 +91,7 @@ data object HistoryTab : Tab {
             otherReadingDevice = viewModel::otherReadingDevice,
         )
 
+        val openChapterPage = rememberChapterSourcePage(onReturned = viewModel::refreshVisitedEntry)
         val onDismissRequest = { viewModel.setDialog(null) }
         when (val dialog = state.dialog) {
             is HistoryViewModel.Dialog.Delete -> {
@@ -101,6 +104,22 @@ data object HistoryTab : Tab {
                 HistoryDeleteAllDialog(
                     onDismissRequest = onDismissRequest,
                     onDelete = viewModel::removeAllHistory,
+                )
+            }
+            is HistoryViewModel.Dialog.LockedChapter -> {
+                EntryChapterSheet(
+                    entry = dialog.entry,
+                    owner = dialog.owner,
+                    chapter = dialog.chapter,
+                    lockTime = dialog.lockTime,
+                    onDismissRequest = onDismissRequest,
+                    onOpen = null,
+                    onOpenInWebView = openChapterPage?.let { open ->
+                        {
+                            viewModel.visitSource(dialog.owner)
+                            open(dialog.owner, dialog.chapter)
+                        }
+                    },
                 )
             }
             null -> {}

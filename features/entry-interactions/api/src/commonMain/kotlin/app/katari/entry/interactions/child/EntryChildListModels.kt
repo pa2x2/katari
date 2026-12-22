@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.child
 
 import dev.icerock.moko.resources.StringResource
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
@@ -60,7 +61,7 @@ sealed interface EntryChildListRow {
     data class GroupHeader(
         val entryId: Long,
         val groupKey: String?,
-        val title: String?,
+        val title: ChapterGroupTitle?,
     ) : EntryChildListRow
 
     data class MissingCount(

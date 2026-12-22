@@ -56,6 +56,7 @@ import eu.kanade.presentation.reader.appbars.ReaderMenuBounds
 import eu.kanade.presentation.reader.appbars.mangaReaderToolItems
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.MangaReaderSettingsPanel
+import eu.kanade.tachiyomi.data.database.models.numberLabel
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupErrorScreen
@@ -337,7 +338,7 @@ private fun AppBars(
         chapterTitle = viewerSubtitle(
             title = mangaTitle,
             name = chapter?.name,
-            number = chapter?.chapter_number?.toDouble() ?: -1.0,
+            number = chapter?.numberLabel,
             numberLabel = MR.strings.display_mode_chapter,
         ),
         navigateUp = host.onNavigateUp,

@@ -166,6 +166,9 @@ internal class MihonChapter(
     @ProtoNumber(9) val chapterNumber: Float = 0F,
     @ProtoNumber(10) val sourceOrder: Long = 0,
     @ProtoNumber(13) val memo: ByteArray = JsonObjectEmptyBytes,
+    /** The volume and number as tachiyomix 1.7 sources write them, such as 12a; "nan" where they don't know. */
+    @ProtoNumber(14) val volume: String? = null,
+    @ProtoNumber(15) val number: String? = null,
     /** Each scanlator, which tachiyomix 1.7 sources list; a backup from before has only [scanlator]. */
     @ProtoNumber(16) val scanlators: List<String> = emptyList(),
     /** Whether tachiyomix 1.7 sources say it can be read now, in the codes `chapters.access` keeps too. */

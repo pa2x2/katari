@@ -34,6 +34,7 @@ class ComicInfoDateTest {
         title = null,
         series = null,
         number = null,
+        volume = null,
         summary = null,
         writer = null,
         penciller = null,

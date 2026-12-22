@@ -3,9 +3,12 @@ package eu.kanade.tachiyomi.data.backup.conversion.mihon
 import eu.kanade.tachiyomi.data.backup.conversion.CustomInfo
 import eu.kanade.tachiyomi.data.backup.conversion.validMemo
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
+import eu.kanade.tachiyomi.data.backup.models.BackupChapterGroup
 import eu.kanade.tachiyomi.data.backup.models.BackupEntry
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.SEntry
+import tachiyomi.domain.entry.model.chapterVolumeKey
+import tachiyomi.domain.entry.model.volumeChapterGroups
 
 internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     source = source,
@@ -20,6 +23,8 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     thumbnailUrl = thumbnailUrl,
     dateAdded = dateAdded,
     chapters = chapters.map { it.toBackupChapter() },
+    chapterGroups = volumeChapterGroups(chapters.map { chapterVolumeKey(it.volume) })
+        .map { BackupChapterGroup(key = it.key, title = it.title) },
     categories = categories,
     favorite = favorite,
     chapterFlags = chapterFlags.toLong(),
@@ -94,6 +99,8 @@ private fun MihonChapter.toBackupChapter(): BackupChapter = BackupChapter(
     dateFetch = dateFetch,
     dateUpload = dateUpload,
     chapterNumber = chapterNumber.toDouble(),
+    numberText = number,
+    groupKey = chapterVolumeKey(volume),
     sourceOrder = sourceOrder,
     memo = memo.validMemo(),
     previewUrl = thumbnailUrl?.takeIf(String::isNotBlank),

@@ -1,5 +1,6 @@
 package tachiyomi.source.local.metadata
 
+import app.katari.core.common.chapter.ChapterNumberText
 import tachiyomi.core.metadata.comicinfo.ComicInfo
 import tachiyomi.core.metadata.comicinfo.ComicInfoPublishingStatus
 import tachiyomi.core.metadata.comicinfo.toComicInfoManga
@@ -17,6 +18,7 @@ internal fun LocalEntryMetadata.getComicInfo() = ComicInfo(
     publishingStatus = ComicInfo.PublishingStatusTachiyomi(ComicInfoPublishingStatus.toComicInfoValue(status)),
     title = null,
     number = null,
+    volume = null,
     web = null,
     manga = readingMode?.toComicInfoManga(),
     translator = null,
@@ -69,7 +71,8 @@ internal fun LocalEntryMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
 
 internal fun LocalEntryChapterMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
     comicInfo.title?.let { name = it.value }
-    comicInfo.number?.value?.toDoubleOrNull()?.let { chapterNumber = it }
+    ChapterNumberText.normalize(comicInfo.number?.value)?.let { number = it }
+    comicInfo.volume?.let { volume = it.value }
     // ComicInfo separates the people in a credit with commas
     comicInfo.translator?.let { translator ->
         scanlators = translator.value.split(',').map(String::trim).filter(String::isNotEmpty)

@@ -15,6 +15,8 @@ data class Chapter(
     val name: String,
     val dateUpload: Long,
     val chapterNumber: Double,
+    /** See [tachiyomi.domain.entry.model.EntryChapter.numberText]. */
+    val numberText: String?,
     val scanlators: List<String>,
     val memo: JsonObject,
 ) {
@@ -30,6 +32,7 @@ data class Chapter(
             url = other.url,
             dateUpload = other.dateUpload,
             chapterNumber = other.chapterNumber,
+            numberText = other.numberText,
             scanlators = other.scanlators,
         )
     }
@@ -46,6 +49,7 @@ data class Chapter(
             name = "",
             dateUpload = -1,
             chapterNumber = -1.0,
+            numberText = null,
             scanlators = emptyList(),
             memo = JsonObject.EMPTY,
         )

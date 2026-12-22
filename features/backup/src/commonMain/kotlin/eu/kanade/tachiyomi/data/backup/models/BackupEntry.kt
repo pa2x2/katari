@@ -13,6 +13,7 @@ import tachiyomi.data.entry.toColumn
 import tachiyomi.data.entry.toEntryContentRating
 import tachiyomi.data.entry.toEntryReadingMode
 import tachiyomi.data.entry.unlockAtColumn
+import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryProgressLocator
 import tachiyomi.domain.entry.model.EntryStatus
@@ -155,13 +156,17 @@ class BackupChapter(
     @ProtoNumber(22) var access: Long = 0,
     @ProtoNumber(23) var unlockAt: Long? = null,
     @ProtoNumber(24) var note: String? = null,
+    /** The number as its source writes it, where [chapterNumber] can't say it, such as 12a for 12.1. */
+    @ProtoNumber(25) var numberText: String? = null,
 ) {
     fun toEntryChapter(entryId: Long): tachiyomi.domain.entry.model.EntryChapter {
+        val number = ChapterNumber.of(chapterNumber, numberText)
         return tachiyomi.domain.entry.model.EntryChapter.create().copy(
             entryId = entryId,
             url = url,
             name = name,
-            chapterNumber = chapterNumber,
+            chapterNumber = number.decimal,
+            numberText = number.text,
             // A backup made before chapters listed their scanlators has only the one name
             scanlators = scanlators.ifEmpty { listOfNotNull(scanlator?.takeIf(String::isNotBlank)) },
             read = read,
@@ -352,6 +357,7 @@ fun tachiyomi.domain.entry.model.EntryChapter.toBackupChapter(): BackupChapter {
         access = access.toColumn(),
         unlockAt = access.unlockAtColumn,
         note = note,
+        numberText = numberText,
     )
 }
 

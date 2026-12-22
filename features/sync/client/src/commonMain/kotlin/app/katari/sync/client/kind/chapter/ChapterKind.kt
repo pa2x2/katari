@@ -23,6 +23,7 @@ import app.katari.sync.client.record.RecordRef
 import app.katari.sync.client.record.SyncedKind
 import app.katari.sync.data.ChapterRow
 import kotlinx.serialization.json.JsonObject
+import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.joinedScanlators
 
 /**
@@ -185,6 +186,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         } else {
             ChapterAvailability(access = row.access, unlockAt = row.unlock_at, note = row.note)
         },
+        numberText = row.number_text,
     )
 
     /**
@@ -218,6 +220,9 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
             availability = fieldOfNewer(serializer, local, incoming) { it.availability }
                 ?: local.availability
                 ?: incoming.availability,
+            numberText = fieldOfNewer(serializer, local, incoming) { it.numberText }
+                ?: local.numberText
+                ?: incoming.numberText,
         )
     }
 
@@ -256,6 +261,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
         written?.group?.let { queries.addChapterGroup(entryId, it.key, it.title, it.position) }
         val chapterId = if (existing == null) {
             val place = payload.sourceOrder
+            val number = ChapterNumber.of(metadata.number, payload.numberText)
             if (place != null && queries.chapterHoldsPlace(entryId, place).awaitAsOne()) {
                 queries.freeChapterPlace(entryId, place).await()
             }
@@ -265,7 +271,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 name = metadata.name,
                 read = payload.read.value,
                 bookmark = payload.bookmark.value,
-                chapterNumber = metadata.number,
+                chapterNumber = number.decimal,
                 scanlators = payload.scanlators?.names
                     ?: listOfNotNull(metadata.scanlator?.takeIf(String::isNotBlank)),
                 dateUpload = metadata.dateUpload,
@@ -282,6 +288,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 access = payload.availability?.access ?: 0,
                 unlockAt = payload.availability?.unlockAt,
                 note = payload.availability?.note,
+                numberText = number.text,
             ).awaitAsOne().also { if (details == null) queries.notePlaceholderChapterDetails(it) }
         } else {
             written?.let {

@@ -8,6 +8,7 @@ import app.katari.entry.interactions.child.EntryChildListRequest
 import app.katari.entry.interactions.child.EntryChildListResult
 import app.katari.entry.interactions.child.EntryChildListRow
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
@@ -134,7 +135,7 @@ internal sealed class VideoPlayerEpisodeListEntry {
     @Immutable
     data class GroupHeader(
         val group: ChapterGroupId,
-        val title: String?,
+        val title: ChapterGroupTitle?,
         val episodeCount: Int,
         val unwatchedCount: Int,
         /** Inside its merged member's card. */

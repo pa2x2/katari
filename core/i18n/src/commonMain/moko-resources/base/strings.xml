@@ -2897,6 +2897,8 @@
     <string name="action_set_as_default">Set as default</string>
     <string name="no_chapters_error">No chapters found</string>
     <string name="no_items_error">No items found</string>
+    <!-- Heads the chapters of a volume; the volume may carry a decimal or a letter, such as 3.5 or 3a -->
+    <string name="chapter_volume">Volume %1$s</string>
     <!-- Header over the chapters a source puts in none of its groups (volumes, arcs…) -->
     <string name="chapter_group_other_chapters">Other chapters</string>
     <string name="chapter_group_other_episodes">Other episodes</string>

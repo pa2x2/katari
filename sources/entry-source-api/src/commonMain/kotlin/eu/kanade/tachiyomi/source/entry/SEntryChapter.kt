@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.source.entry
 
+import app.katari.core.common.chapter.ChapterNumberText
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -22,8 +23,27 @@ interface SEntryChapter {
      */
     var dateText: String?
 
-    /** Parsed child number, or `-1.0` when unknown. */
+    /**
+     * The chapter's number as a decimal, or `-1.0` when it has none or it isn't known. Kept for chapters implemented
+     * before SDK 5.2.
+     */
+    @Deprecated("Set number instead")
     var chapterNumber: Double
+
+    /**
+     * The chapter's number as the source writes it, such as `"12"`, `"12.5"` or `"12a"`, which the host shows as it is
+     * and lists after 12. Null for a chapter without one, such as a side story; [UNKNOWN_NUMBER], which a new chapter
+     * holds, when the source doesn't know it. Only an unknown number is recognized from the name, for a
+     * [ChapterNumberRecognitionSource].
+     *
+     * Chapters implemented before SDK 5.2 keep only [chapterNumber], so by default the number is that decimal.
+     */
+    @Suppress("DEPRECATION")
+    var number: String?
+        get() = ChapterNumberText.of(chapterNumber) ?: UNKNOWN_NUMBER
+        set(value) {
+            chapterNumber = ChapterNumberText.toDecimal(value) ?: -1.0
+        }
 
     /**
      * Scanlator, release group, or another provider attribution, when known: the [scanlators] joined into one name.
@@ -114,7 +134,7 @@ interface SEntryChapter {
         name = other.name
         url = other.url
         dateUpload = other.dateUpload
-        chapterNumber = other.chapterNumber
+        number = other.number
         scanlators = other.scanlators
         summary = other.summary
         previewUrl = other.previewUrl
@@ -133,7 +153,7 @@ interface SEntryChapter {
         it.url = url
         it.name = name
         it.dateUpload = dateUpload
-        it.chapterNumber = chapterNumber
+        it.number = number
         it.scanlators = scanlators
         it.summary = summary
         it.previewUrl = previewUrl
@@ -149,6 +169,9 @@ interface SEntryChapter {
 
     /** Factory for [SEntryChapter]. */
     companion object {
+        /** A [number] the source doesn't know. */
+        const val UNKNOWN_NUMBER: String = ChapterNumberText.UNKNOWN
+
         /** Creates an empty mutable source child item. */
         fun create(): SEntryChapter = SEntryChapterImpl()
     }

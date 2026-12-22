@@ -176,7 +176,7 @@ insertChapter:
 INSERT INTO chapters(
     entry_id, url, name, read, bookmark, chapter_number, scanlators, date_upload, date_fetch, source_order, memo,
     summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at,
-    note
+    note, number_text
 )
 VALUES (
     :entryId, :url, :name, :read, :bookmark, :chapterNumber, :scanlators, :dateUpload,
@@ -203,7 +203,8 @@ VALUES (
     :hasMusic,
     :access,
     :unlockAt,
-    :note
+    :note,
+    :numberText
 )
 RETURNING _id;
 

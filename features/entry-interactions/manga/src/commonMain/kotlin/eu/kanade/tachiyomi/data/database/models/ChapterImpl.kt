@@ -2,6 +2,7 @@
 
 package eu.kanade.tachiyomi.data.database.models
 
+import app.katari.core.common.chapter.ChapterNumberText
 import app.katari.core.common.extensions.EMPTY
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.domain.entry.model.joinedScanlators
@@ -34,7 +35,15 @@ internal class ChapterImpl : Chapter {
 
     override var date_upload: Long = 0
 
-    override var chapter_number: Float = 0f
+    // Backed by number, as SChapterImpl is
+    @Deprecated("Provide SChapter.number instead")
+    override var chapter_number: Float
+        get() = ChapterNumberText.toDecimal(number)?.toFloat() ?: -1f
+        set(value) {
+            number = ChapterNumberText.of(value.toDouble())
+        }
+
+    override var number: String? = null
 
     override var source_order: Int = 0
 

@@ -12,7 +12,10 @@ data class EntryChapter(
     val name: String,
     val read: Boolean,
     val bookmark: Boolean,
+    /** Its number as a decimal, which it is sorted, compared and counted by; -1 without one. */
     val chapterNumber: Double,
+    /** Its number as its source writes it, where [chapterNumber] can't say it, such as 12a for 12.1; null otherwise. */
+    val numberText: String?,
     /** Each scanlator credited for the chapter, in its source's order; empty when unknown. */
     val scanlators: List<String>,
     val dateUpload: Long,
@@ -53,6 +56,7 @@ data class EntryChapter(
             url = other.url,
             dateUpload = other.dateUpload,
             chapterNumber = other.chapterNumber,
+            numberText = other.numberText,
             scanlators = other.scanlators,
             memo = other.memo,
             summary = other.summary,
@@ -77,6 +81,7 @@ data class EntryChapter(
             read = false,
             bookmark = false,
             chapterNumber = -1.0,
+            numberText = null,
             scanlators = emptyList(),
             dateUpload = -1,
             dateFetch = 0,

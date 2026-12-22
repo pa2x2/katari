@@ -17,6 +17,7 @@ data class ComicInfo(
     val title: Title?,
     val series: Series?,
     val number: Number?,
+    val volume: Volume?,
     val summary: Summary?,
     val writer: Writer?,
     val penciller: Penciller?,
@@ -55,6 +56,10 @@ data class ComicInfo(
     @Serializable
     @XmlSerialName("Number", "", "")
     data class Number(@XmlValue(true) val value: String = "")
+
+    @Serializable
+    @XmlSerialName("Volume", "", "")
+    data class Volume(@XmlValue(true) val value: String = "")
 
     @Serializable
     @XmlSerialName("Summary", "", "")

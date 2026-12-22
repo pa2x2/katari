@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.source.entry
 
+import app.katari.core.common.chapter.ChapterNumberText
 import app.katari.core.common.extensions.EMPTY
 import kotlinx.serialization.json.JsonObject
 
@@ -16,7 +17,15 @@ class SEntryChapterImpl : SEntryChapter {
 
     override var dateUpload: Long = 0
 
-    override var chapterNumber: Double = (-1).toDouble()
+    // Backed by number, so a source that sets only chapterNumber still gives the chapter one
+    @Deprecated("Set number instead")
+    override var chapterNumber: Double
+        get() = ChapterNumberText.toDecimal(number) ?: -1.0
+        set(value) {
+            number = ChapterNumberText.of(value) ?: SEntryChapter.UNKNOWN_NUMBER
+        }
+
+    override var number: String? = SEntryChapter.UNKNOWN_NUMBER
 
     // Backed by scanlators, so a source that sets only scanlator still fills the list
     override var scanlator: String?

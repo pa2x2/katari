@@ -140,6 +140,7 @@ object EntryMapper {
             access = chapter.access,
             unlockAt = chapter.unlock_at,
             note = chapter.note,
+            numberText = chapter.number_text,
         )
     }
 
@@ -168,6 +169,7 @@ object EntryMapper {
         access: Long,
         unlockAt: Long?,
         note: String?,
+        numberText: String?,
     ): EntryChapter = EntryChapter(
         id = id,
         entryId = entryId,
@@ -177,6 +179,7 @@ object EntryMapper {
         read = read,
         bookmark = bookmark,
         chapterNumber = chapterNumber,
+        numberText = numberText,
         sourceOrder = sourceOrder,
         dateFetch = dateFetch,
         dateUpload = dateUpload,

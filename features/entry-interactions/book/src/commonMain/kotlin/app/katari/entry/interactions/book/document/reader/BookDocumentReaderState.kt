@@ -9,6 +9,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryChapter
 
 internal data class BookDocumentReaderState(
@@ -23,7 +24,7 @@ internal data class BookDocumentReaderState(
     /** Kept here rather than read from [readingOrder], whose chapters don't change while the reader is open. */
     val bookmarkedChapterIds: Set<Long> = emptySet(),
     /** Titles of the groups the chapters belong to, which transitions into another group name. */
-    val chapterGroupTitles: Map<ChapterGroupId, String> = emptyMap(),
+    val chapterGroupTitles: Map<ChapterGroupId, ChapterGroupTitle> = emptyMap(),
     val entryCompleted: Boolean,
     val loadedSections: Map<Long, BookDocumentPublicationSections<EntryChapter>>,
     val publicationNavigation: Map<Long, List<BookNavigationItem>> = emptyMap(),

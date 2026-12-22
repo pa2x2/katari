@@ -15,29 +15,24 @@ import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.util.rememberTimeFormatter
 import eu.kanade.tachiyomi.data.coil.SourceImage
 import eu.kanade.tachiyomi.source.entry.ChapterKind
-import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
+import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.formatChapterNumber
+import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The title a chapter shows under the entry's display mode: its name, or its number. */
+/** The title a chapter shows under the entry's display mode: its name, or its number when it has one. */
 @Composable
 fun entryChapterTitle(entry: Entry, chapter: EntryChapter): String {
-    return if (entry.displayMode == Entry.CHAPTER_DISPLAY_NUMBER) {
-        stringResource(
-            entry.type.entryTypePresentation().childNumberDisplayLabel,
-            formatChapterNumber(chapter.chapterNumber),
-        )
-    } else {
-        chapter.name
-    }
+    val number = chapter.numberLabel.takeIf { entry.displayMode == Entry.CHAPTER_DISPLAY_NUMBER } ?: return chapter.name
+    return stringResource(entry.type.entryTypePresentation().childNumberDisplayLabel, number)
 }
 
-/** A chapter's number in short, such as "Ch. 39", which says how far a title reaches. */
+/** A chapter's number in short, such as "Ch. 39", which says how far a title reaches; null without one. */
 @Composable
-fun entryChapterShortNumber(entry: Entry, chapter: EntryChapter): String =
-    stringResource(entry.type.entryTypePresentation().childNumberShortLabel, formatChapterNumber(chapter.chapterNumber))
+fun entryChapterShortNumber(entryType: EntryType, chapter: EntryChapter): String? = chapter.numberLabel?.let { number ->
+    stringResource(entryType.entryTypePresentation().childNumberShortLabel, number)
+}
 
 /** When the chapter came out: the source's own wording when it gave no date, since the stored date is then a guess. */
 @Composable
@@ -61,15 +56,12 @@ fun entryChapterLock(chapter: EntryChapter, now: Long): ChapterLock? {
 
 /** The tag naming a chapter outside the main story, such as "Filler"; null for a regular one. */
 @Composable
-fun entryChapterKindLabel(item: EntryChapterList.Item): String? {
-    return when (item.chapter.kind) {
+fun entryChapterKindLabel(entryType: EntryType, chapter: EntryChapter): String? {
+    return when (chapter.kind) {
         ChapterKind.REGULAR -> null
-        ChapterKind.FILLER -> stringResource(item.entry.type.entryTypePresentation().fillerChildLabel)
+        ChapterKind.FILLER -> stringResource(entryType.entryTypePresentation().fillerChildLabel)
     }
 }
-
-fun entryChapterPreview(item: EntryChapterList.Item): (@Composable (Modifier) -> Unit)? =
-    chapterPreview(sourceId = item.entry.source, url = item.chapter.previewUrl)
 
 /** Draws a chapter's still from its source, which may only serve it with its own headers; null without one. */
 fun chapterPreview(sourceId: Long, url: String?): (@Composable (Modifier) -> Unit)? {

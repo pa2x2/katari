@@ -6,12 +6,13 @@ import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentation
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.util.lang.toTimestampString
-import tachiyomi.domain.entry.model.formatChapterNumber
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import java.time.format.DateTimeFormatter
@@ -46,14 +47,17 @@ fun EntryType.InlineEntryTypeIndicator(
     )
 }
 
-/** [childGroupTitle], such as a volume, leads the line when the child belongs to a group. */
+/**
+ * [childNumber] is the number as shown, null for a child without one. [childGroupTitle], such as a volume, leads the
+ * line when the child belongs to a group.
+ */
 @Composable
 fun EntryType.historySubtitle(
     childName: String,
-    childNumber: Double,
+    childNumber: String?,
     consumedAt: Date?,
     consumedDuration: Long,
-    childGroupTitle: String?,
+    childGroupTitle: ChapterGroupTitle?,
     timeFormatter: DateTimeFormatter,
 ): String {
     val subtitle = when (val presentation = entryTypePresentation().historySubtitle) {
@@ -77,10 +81,10 @@ fun EntryType.historySubtitle(
             }
         }
         is EntryHistorySubtitlePresentation.NumberAndTimestamp -> {
-            if (childNumber > -1) {
+            if (childNumber != null) {
                 stringResource(
                     presentation.label,
-                    formatChapterNumber(childNumber),
+                    childNumber,
                     consumedAt?.toTimestampString(timeFormatter) ?: "",
                 )
             } else {
@@ -95,7 +99,7 @@ fun EntryType.historySubtitle(
             }
         }
     }
-    return childGroupTitle?.let { "$it · $subtitle" } ?: subtitle
+    return childGroupTitle?.let { "${chapterGroupTitle(it)} · $subtitle" } ?: subtitle
 }
 
 @Composable

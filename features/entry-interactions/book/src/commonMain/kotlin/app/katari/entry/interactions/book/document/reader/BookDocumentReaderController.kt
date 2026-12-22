@@ -61,6 +61,7 @@ import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryStatus
+import tachiyomi.domain.entry.model.heading
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 
@@ -528,7 +529,7 @@ internal class BookDocumentReaderController(
         fonts.refresh()
         val chapterGroupTitles = readingOrder.chapters.map(EntryChapter::entryId).distinct()
             .flatMap { entryId -> dependencies.chapterGroupRepository.getByEntryId(entryId) }
-            .associate { ChapterGroupId(it.entryId, it.key) to it.title }
+            .associate { ChapterGroupId(it.entryId, it.key) to it.heading }
         readerState = BookDocumentReaderState(
             entryTitle = session.entry.displayTitle,
             readingOrder = readingOrder,

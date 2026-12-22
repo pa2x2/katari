@@ -6,6 +6,8 @@ import tachiyomi.core.metadata.comicinfo.comicInfoDateOf
 import tachiyomi.core.metadata.comicinfo.toComicInfoManga
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.chapterSourceNumber
+import tachiyomi.domain.entry.model.chapterVolume
 
 internal fun createComicInfo(
     entry: Entry,
@@ -17,13 +19,11 @@ internal fun createComicInfo(
     return ComicInfo(
         title = ComicInfo.Title(chapter.name),
         series = ComicInfo.Series(entry.title),
-        number = chapter.chapterNumber.takeIf { it >= 0 }?.let {
-            if ((it.rem(1) == 0.0)) {
-                ComicInfo.Number(it.toInt().toString())
-            } else {
-                ComicInfo.Number(it.toString())
-            }
-        },
+        number = chapter.takeIf { it.isRecognizedNumber }
+            ?.let { chapterSourceNumber(it.chapterNumber, it.numberText) }
+            ?.let { ComicInfo.Number(it) },
+        // The schema's volume is a whole number
+        volume = chapterVolume(chapter.groupKey)?.takeIf { it.all(Char::isDigit) }?.let { ComicInfo.Volume(it) },
         web = ComicInfo.Web(chapter.url.trim()),
         manga = entry.suggestedReadingMode?.toComicInfoManga(),
         summary = entry.description?.let { ComicInfo.Summary(it) },

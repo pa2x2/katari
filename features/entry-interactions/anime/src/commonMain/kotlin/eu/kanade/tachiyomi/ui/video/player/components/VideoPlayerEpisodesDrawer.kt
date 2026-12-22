@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.anime.state.durationMs
 import app.katari.entry.interactions.anime.state.positionMs
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.entry.viewer.chrome.ui.lock.chapterLock
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredroundedfilled.ViewList
@@ -158,7 +159,9 @@ private fun LazyListScope.videoPlayerEpisodeItems(
                 )
             }
             is VideoPlayerEpisodeListEntry.GroupHeader -> {
-                val title = entry.title ?: stringResource(MR.strings.chapter_group_other_episodes)
+                val title =
+                    entry.title?.let { chapterGroupTitle(it) }
+                        ?: stringResource(MR.strings.chapter_group_other_episodes)
                 val summary = if (entry.episodeCount == 0) {
                     stringResource(MR.strings.chapter_group_no_episodes_yet)
                 } else {

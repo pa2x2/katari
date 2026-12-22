@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterMarks
 import app.katari.presentation.kit.list.ChapterWorkMarks
@@ -172,7 +173,7 @@ internal fun UnifiedUpdatesUiItem(
             val subtitleText = when (update) {
                 is UpdateItem.EntryUpdate ->
                     update.update.chapterGroupTitle
-                        ?.let { "$it · ${update.update.chapterName}" }
+                        ?.let { "${chapterGroupTitle(it)} · ${update.update.chapterName}" }
                         ?: update.update.chapterName
             }
             Text(

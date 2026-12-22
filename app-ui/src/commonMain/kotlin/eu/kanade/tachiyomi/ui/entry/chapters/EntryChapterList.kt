@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.entry.chapters
 import androidx.compose.runtime.Immutable
 import app.katari.entry.interactions.download.EntryDownloadState
 import tachiyomi.domain.entry.model.ChapterGroupId
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -37,7 +38,7 @@ sealed class EntryChapterList {
     @Immutable
     data class GroupHeader(
         val group: ChapterGroupId,
-        val title: String?,
+        val title: ChapterGroupTitle?,
         val childCount: Int,
         val unreadCount: Int,
         val expanded: Boolean,

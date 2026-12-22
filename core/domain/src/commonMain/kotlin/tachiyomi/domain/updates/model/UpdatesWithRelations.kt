@@ -1,6 +1,7 @@
 package tachiyomi.domain.updates.model
 
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryCover
 
 data class UpdatesWithRelations(
@@ -12,8 +13,8 @@ data class UpdatesWithRelations(
     val chapterId: Long,
     val chapterName: String,
     val scanlator: String?,
-    /** Title of the group the chapter belongs to, such as a volume; null when it belongs to none. */
-    val chapterGroupTitle: String? = null,
+    /** The heading of the group the chapter belongs to, such as a volume; null when it belongs to none. */
+    val chapterGroupTitle: ChapterGroupTitle? = null,
     val chapterUrl: String,
     /** The chapter's still from its source, such as an episode's frame; null when the source gave none. */
     val chapterPreviewUrl: String?,

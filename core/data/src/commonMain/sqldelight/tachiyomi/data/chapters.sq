@@ -38,6 +38,8 @@ CREATE TABLE chapters(
     unlock_at INTEGER,
     -- a short note its source shows with the chapter, such as its price
     note TEXT,
+    -- its number as its source writes it, where chapter_number can't say it, such as 12a for 12.1; null otherwise
+    number_text TEXT,
     FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
 );
 
@@ -220,12 +222,12 @@ DELETE FROM chapters
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
 
 insert:
-INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note)
-VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note);
+INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note, number_text)
+VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note, :numberText);
 
 insertReturningId:
-INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note)
-VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note)
+INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note, number_text)
+VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note, :numberText)
 RETURNING _id;
 
 update:
@@ -259,7 +261,8 @@ SET name = :name,
     has_music = :hasMusic,
     access = :access,
     unlock_at = :unlockAt,
-    note = :note
+    note = :note,
+    number_text = :numberText
 WHERE _id = :chapterId;
 
 selectLastInsertedRowId:

@@ -2,10 +2,12 @@ package tachiyomi.domain.entry.adapter
 
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
+import tachiyomi.domain.entry.model.ChapterNumber
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.model.chapterPreviewAspectRatio
+import tachiyomi.domain.entry.model.chapterSourceNumber
 
 fun Entry.toSEntry(): SEntry {
     return SEntry.create().also {
@@ -33,12 +35,14 @@ fun SEntryChapter.toDomainChapter(
     sourceOrder: Long = 0L,
     dateFetch: Long = 0L,
 ): EntryChapter {
+    val number = ChapterNumber.of(number)
     return EntryChapter.create().copy(
         entryId = entryId,
         url = url,
         name = name.ifBlank { url },
         dateUpload = dateUpload,
-        chapterNumber = chapterNumber,
+        chapterNumber = number.decimal,
+        numberText = number.text,
         scanlators = creditedScanlators(),
         sourceOrder = sourceOrder,
         dateFetch = dateFetch,
@@ -60,7 +64,7 @@ fun EntryChapter.toSEntryChapter(): SEntryChapter {
         it.url = url
         it.name = name
         it.dateUpload = dateUpload
-        it.chapterNumber = chapterNumber
+        it.number = chapterSourceNumber(chapterNumber, numberText)
         it.scanlators = scanlators
         it.summary = summary
         it.previewUrl = previewUrl
@@ -76,11 +80,13 @@ fun EntryChapter.toSEntryChapter(): SEntryChapter {
 }
 
 fun EntryChapter.copyFrom(sourceChapter: SEntryChapter, sourceOrder: Long): EntryChapter {
+    val number = ChapterNumber.of(sourceChapter.number)
     return copy(
         url = sourceChapter.url,
         name = sourceChapter.name.ifBlank { sourceChapter.url },
         dateUpload = sourceChapter.dateUpload,
-        chapterNumber = sourceChapter.chapterNumber,
+        chapterNumber = number.decimal,
+        numberText = number.text,
         sourceOrder = sourceOrder,
         scanlators = sourceChapter.creditedScanlators(),
         memo = sourceChapter.memo,

@@ -3,6 +3,8 @@
 package eu.kanade.tachiyomi.data.database.models
 
 import eu.kanade.tachiyomi.source.model.SChapter
+import tachiyomi.domain.entry.model.ChapterNumber
+import tachiyomi.domain.entry.model.chapterNumberLabel
 import java.io.Serializable
 import tachiyomi.domain.chapter.model.Chapter as DomainChapter
 
@@ -21,11 +23,15 @@ internal interface Chapter : SChapter, Serializable {
     var source_order: Int
 }
 
-internal val Chapter.isRecognizedNumber: Boolean
-    get() = chapter_number >= 0f
+internal val Chapter.decimalNumber: Double
+    get() = ChapterNumber.of(number).decimal
+
+internal val Chapter.numberLabel: String?
+    get() = ChapterNumber.of(number).let { chapterNumberLabel(it.decimal, it.text) }
 
 internal fun Chapter.toDomainChapter(): DomainChapter? {
     if (id == null || manga_id == null) return null
+    val number = ChapterNumber.of(number)
     return DomainChapter(
         id = id!!,
         mangaId = manga_id!!,
@@ -36,7 +42,8 @@ internal fun Chapter.toDomainChapter(): DomainChapter? {
         url = url,
         name = name,
         dateUpload = date_upload,
-        chapterNumber = chapter_number.toDouble(),
+        chapterNumber = number.decimal,
+        numberText = number.text,
         scanlators = scanlators,
         memo = memo,
     )

@@ -2,6 +2,7 @@
 
 package eu.kanade.tachiyomi.source.model
 
+import app.katari.core.common.chapter.ChapterNumberText
 import kotlinx.serialization.json.JsonObject
 import java.io.Serializable
 import kotlin.time.Instant
@@ -62,7 +63,51 @@ interface SChapter : Serializable {
         get() = null
         set(_) {}
 
+    /**
+     * Volume number in string format.
+     *
+     * Typically validated using the pattern:
+     * ```
+     * ^(?:-?\d+(?:\.\d+)?[a-z]?|nan)$
+     * ```
+     *
+     * `null` for unnumbered volumes and the literal `"nan"` for unknown or ambiguous values, which the app may attempt to
+     * infer on its own.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays `"nan"`.
+     *
+     * @see number
+     * @since tachiyomix 1.7
+     */
+    var volume: String?
+        get() = ChapterNumberText.UNKNOWN
+        set(_) {}
+
+    @Deprecated("Provide SChapter.number instead")
     var chapter_number: Float
+
+    /**
+     * Chapter number in string format.
+     *
+     * Typically validated using the pattern:
+     * ```
+     * ^(?:-?\d+(?:\.\d+)?[a-z]?|nan)$
+     * ```
+     *
+     * `null` for unnumbered chapters and the literal `"nan"` for unknown or ambiguous values, which the app may attempt to
+     * infer on its own.
+     *
+     * Implementations built before tachiyomix 1.7 keep only [chapter_number], so by default the number is that one.
+     *
+     * @see volume
+     * @since tachiyomix 1.7
+     */
+    @Suppress("DEPRECATION")
+    var number: String?
+        get() = ChapterNumberText.of(chapter_number.toDouble()) ?: ChapterNumberText.UNKNOWN
+        set(value) {
+            chapter_number = ChapterNumberText.toDecimal(value)?.toFloat() ?: -1f
+        }
 
     @Deprecated("Provide SChapter.scanlators instead")
     var scanlator: String?
@@ -100,7 +145,8 @@ interface SChapter : Serializable {
         name = other.name
         url = other.url
         date_upload = other.date_upload
-        chapter_number = other.chapter_number
+        volume = other.volume
+        number = other.number
         scanlators = other.scanlators
         memo = other.memo
         thumbnail = other.thumbnail

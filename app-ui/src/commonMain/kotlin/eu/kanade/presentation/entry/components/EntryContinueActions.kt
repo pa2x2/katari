@@ -25,7 +25,6 @@ import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -123,14 +122,7 @@ fun EntryContinueActions(
 /** Names the chapter it continues with, such as "Resume · Ch. 861", when that chapter has a number to show. */
 @Composable
 private fun continueLabel(isReading: Boolean, targetChapter: EntryChapter?, entryType: EntryType): String {
-    val number = targetChapter
-        ?.takeIf { it.isRecognizedNumber }
-        ?.let {
-            stringResource(
-                entryType.entryTypePresentation().childNumberShortLabel,
-                formatChapterNumber(it.chapterNumber),
-            )
-        }
+    val number = targetChapter?.let { entryChapterShortNumber(entryType, it) }
     return when {
         number == null -> stringResource(if (isReading) MR.strings.action_resume else MR.strings.action_start)
         isReading -> stringResource(MR.strings.action_resume_child, number)

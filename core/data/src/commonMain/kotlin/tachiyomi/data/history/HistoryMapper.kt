@@ -1,6 +1,7 @@
 package tachiyomi.data.history
 
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryCover
 import tachiyomi.domain.history.model.History
 import tachiyomi.domain.history.model.HistoryWithRelations
@@ -31,6 +32,8 @@ object HistoryMapper {
         coverLastModified: Long,
         chapterName: String,
         chapterNumber: Double,
+        chapterNumberText: String?,
+        chapterGroupKey: String?,
         chapterGroupTitle: String?,
         readAt: Date?,
         readDuration: Long,
@@ -42,7 +45,8 @@ object HistoryMapper {
         title = title,
         chapterName = chapterName,
         chapterNumber = chapterNumber,
-        chapterGroupTitle = chapterGroupTitle,
+        chapterNumberText = chapterNumberText,
+        chapterGroupTitle = ChapterGroupTitle.ofNullable(chapterGroupKey, chapterGroupTitle),
         readAt = readAt,
         readDuration = readDuration,
         coverData = EntryCover(

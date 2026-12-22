@@ -28,7 +28,7 @@ internal fun ShowcaseChapter.toChapter(work: ShowcaseWork, baseUrl: String): SEn
     SEntryChapter.create().apply {
         url = "/${work.id}/$number"
         name = this@toChapter.name
-        chapterNumber = number.toDouble()
+        number = this@toChapter.number.toString()
         dateUpload = publishedAt()
         summary = this@toChapter.summary
         previewUrl = still?.let { "$baseUrl/$it" }
