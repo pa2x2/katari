@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.interactor
 
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.ChapterListPartsSource
 import eu.kanade.tachiyomi.source.entry.ChapterListRest
 import eu.kanade.tachiyomi.source.entry.EmptyChapterListSource
@@ -184,6 +185,8 @@ class SyncEntryWithSource(
                 contentRating = networkEntry.contentRating ?: entry.contentRating,
                 suggestedReadingMode = networkEntry.readingMode ?: entry.suggestedReadingMode,
                 alternativeTitles = networkEntry.alternativeTitles.otherThan(updatedTitle ?: entry.title),
+                language = statedLanguage(networkEntry.language),
+                originalLanguage = statedLanguage(networkEntry.originalLanguage),
                 coverLastModified = coverLastModified ?: entry.coverLastModified,
                 updateStrategy = networkEntry.updateStrategy ?: entry.updateStrategy,
                 initialized = true,
@@ -324,7 +327,7 @@ class SyncEntryWithSource(
         val visibleChapterIds = if (insertedChapters.isEmpty() && saved.opened.isEmpty()) {
             emptySet()
         } else {
-            entryChapterRepository.getChaptersByEntryIdAwait(entry.id, applyScanlatorFilter = true)
+            entryChapterRepository.getChaptersByEntryIdAwait(entry.id, leaveOutHidden = true)
                 .mapTo(mutableSetOf(), EntryChapter::id)
         }
         // Back catalogue listed for the first time is no new release to report, and a locked chapter is none until it

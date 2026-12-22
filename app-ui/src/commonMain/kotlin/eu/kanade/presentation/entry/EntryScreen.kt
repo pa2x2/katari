@@ -138,6 +138,7 @@ fun EntryScreen(
     onTagSearch: (String) -> Unit,
 
     onFilterButtonClicked: () -> Unit,
+    onLanguagesClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: (() -> Unit)?,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -204,6 +205,7 @@ fun EntryScreen(
                 owner = item.entry,
                 chapter = item.chapter,
                 lockTime = state.lockTime,
+                showLanguage = state.languages.showsSeveral,
                 onDismissRequest = { previewSheetChapterId = null },
                 onOpen = onChapterClicked?.let { open -> { open(item.chapter) } },
                 onOpenInWebView = onChapterWebViewClicked?.let { open -> { open(item) } },
@@ -240,6 +242,7 @@ fun EntryScreen(
             onTagSearch = onTagSearch,
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterClicked = onFilterButtonClicked,
+            onLanguagesClicked = onLanguagesClicked,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
             onSearch = onSearch,
@@ -307,6 +310,7 @@ fun EntryScreen(
             onTagSearch = onTagSearch,
             onCopyTagToClipboard = onCopyTagToClipboard,
             onFilterButtonClicked = onFilterButtonClicked,
+            onLanguagesClicked = onLanguagesClicked,
             onRefresh = onRefresh,
             onContinueReading = onContinueReading,
             onSearch = onSearch,
@@ -380,6 +384,7 @@ private fun EntryScreenSmallImpl(
     onCopyTagToClipboard: (tag: String) -> Unit,
 
     onFilterClicked: () -> Unit,
+    onLanguagesClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: (() -> Unit)?,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -674,6 +679,8 @@ private fun EntryScreenSmallImpl(
                                 catchUpMillis = remember(activity.catchUp, state.chapterProgress) {
                                     activity.catchUp.catchUpMillis(state.chapterProgress.unreadChapterIds)
                                 },
+                                languages = state.languages,
+                                onLanguagesClick = onLanguagesClicked,
                                 onClick = onFilterClicked,
                             )
                         }
@@ -694,6 +701,7 @@ private fun EntryScreenSmallImpl(
                             versionRows = state.versionRows,
                             previewSlotAspectRatio = state.chapterPreviewSlotAspectRatio,
                             lockTime = state.lockTime,
+                            showLanguages = state.languages.showsSeveral,
                             childProgressLabels = state.childProgressLabels,
                             readChapterDurations = activity.readChapterDurations,
                             highlightedChapterId = highlightedChapterId,
@@ -754,6 +762,7 @@ fun EntryScreenLargeImpl(
     onCopyTagToClipboard: (tag: String) -> Unit,
 
     onFilterButtonClicked: () -> Unit,
+    onLanguagesClicked: () -> Unit,
     onRefresh: () -> Unit,
     onContinueReading: (() -> Unit)?,
     onSearch: (query: String, global: Boolean) -> Unit,
@@ -1024,6 +1033,8 @@ fun EntryScreenLargeImpl(
                                         catchUpMillis = remember(activity.catchUp, state.chapterProgress) {
                                             activity.catchUp.catchUpMillis(state.chapterProgress.unreadChapterIds)
                                         },
+                                        languages = state.languages,
+                                        onLanguagesClick = onLanguagesClicked,
                                         onClick = onFilterButtonClicked,
                                     )
                                 }
@@ -1044,6 +1055,7 @@ fun EntryScreenLargeImpl(
                                     versionRows = state.versionRows,
                                     previewSlotAspectRatio = state.chapterPreviewSlotAspectRatio,
                                     lockTime = state.lockTime,
+                                    showLanguages = state.languages.showsSeveral,
                                     childProgressLabels = state.childProgressLabels,
                                     readChapterDurations = activity.readChapterDurations,
                                     highlightedChapterId = highlightedChapterId,
@@ -1181,6 +1193,8 @@ private fun LazyListScope.sharedChapterItems(
     previewSlotAspectRatio: Float?,
     /** The time the chapters' locks are read at; a locked chapter opens its sheet rather than itself. */
     lockTime: Long,
+    /** Whether the chapters are in several languages, so each row says its own. */
+    showLanguages: Boolean,
     childProgressLabels: Map<Long, EntryChildProgressLabel>,
     readChapterDurations: Map<Long, Long>,
     highlightedChapterId: Long?,
@@ -1302,6 +1316,7 @@ private fun LazyListScope.sharedChapterItems(
                         ?.takeIf { item.chapter.read }
                         ?.let(formatDuration),
                     scanlator = item.chapter.scanlator.takeIf { !it.isNullOrBlank() },
+                    language = item.chapter.language.takeIf { showLanguages },
                     kind = entryChapterKindLabel(item.entry.type, item.chapter),
                     summary = item.chapter.summary.takeIf { entry.showsChapterPreviews },
                     preview = chapterPreview(item.entry.source, item.chapter.previewUrl).takeIf {

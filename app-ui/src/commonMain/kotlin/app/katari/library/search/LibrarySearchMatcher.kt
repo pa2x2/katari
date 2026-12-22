@@ -89,6 +89,7 @@ internal class LibrarySearchMatcher(
             EntryField.DESCRIPTION -> matchText(members.map(Entry::description))
             EntryField.GENRE -> matchText(members.flatMap { it.genre.orEmpty() })
             EntryField.NOTES -> matchText(members.map(Entry::notes))
+            EntryField.ORIGINAL_LANGUAGE -> matchText(members.map(Entry::originalLanguage))
             EntryField.LANGUAGE, EntryField.SOURCE, EntryField.SOURCE_ID -> item.sources.any { matchesSource(item, it) }
         }
 
@@ -97,7 +98,10 @@ internal class LibrarySearchMatcher(
 
     private fun FieldQueryNode.matchesSource(item: LibraryItem, source: LibraryItemSource): Boolean {
         return when (field) {
-            EntryField.LANGUAGE -> matchText(listOf(source.language.takeIf(String::isNotBlank)))
+            EntryField.LANGUAGE -> {
+                val seriesLanguages = item.memberEntries.filter { it.source == source.id }.map(Entry::language)
+                matchText(seriesLanguages + source.language.takeIf(String::isNotBlank))
+            }
             EntryField.SOURCE -> {
                 matchText(listOf(source.name)) ||
                     (value.equals(LOCAL_SOURCE_ID_ALIAS, ignoreCase = true) && source.id == LOCAL_SOURCE_ID) ||

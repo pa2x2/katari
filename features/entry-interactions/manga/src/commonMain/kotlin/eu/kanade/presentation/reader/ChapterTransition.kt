@@ -72,14 +72,16 @@ internal fun ChapterTransition(
     val currentItem = current?.let {
         ReaderEntryChildTransitionItem(
             name = it.name,
-            subtitle = it.scanlator,
+            credit = it.scanlator,
+            language = transition.from.shownLanguage,
             availableOffline = currChapterDownloaded,
         )
     }
     val destinationItem = destination?.let {
         ReaderEntryChildTransitionItem(
             name = it.name,
-            subtitle = it.scanlator,
+            credit = it.scanlator,
+            language = transition.to?.shownLanguage,
             availableOffline = goingToChapterDownloaded,
         )
     }

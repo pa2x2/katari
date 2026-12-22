@@ -245,7 +245,7 @@ class EntryRepositoryImpl(
 
     override suspend fun getLibraryLastRead(profileId: Long): Map<Long, Long> {
         return handler.awaitList {
-            libraryViewQueries.libraryLastRead(profileId) { entryId, lastRead ->
+            historyQueries.libraryLastRead(profileId) { entryId, lastRead ->
                 entryId to lastRead
             }
         }.toMap()
@@ -253,7 +253,7 @@ class EntryRepositoryImpl(
 
     override fun observeLibraryLastRead(profileId: Long): Flow<Map<Long, Long>> {
         return handler.subscribeToList {
-            libraryViewQueries.libraryLastRead(profileId) { entryId, lastRead ->
+            historyQueries.libraryLastRead(profileId) { entryId, lastRead ->
                 entryId to lastRead
             }
         }.map(List<Pair<Long, Long>>::toMap)
@@ -371,6 +371,8 @@ class EntryRepositoryImpl(
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
                 alternativeTitles = entry.alternativeTitles,
+                language = entry.language,
+                originalLanguage = entry.originalLanguage,
             ).awaitAsOne()
         }
     }
@@ -461,6 +463,8 @@ class EntryRepositoryImpl(
             contentRating = entry.contentRating?.toColumn(),
             suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
             alternativeTitles = entry.alternativeTitles,
+            language = entry.language,
+            originalLanguage = entry.originalLanguage,
         )
         entriesQueries.updateNetworkEntry(
             profileId = profileId,
@@ -484,6 +488,8 @@ class EntryRepositoryImpl(
             contentRating = entry.contentRating?.toColumn(),
             suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
             alternativeTitles = entry.alternativeTitles,
+            language = entry.language,
+            originalLanguage = entry.originalLanguage,
         )
         return entriesQueries.getEntryByUrlAndSource(
             profileId = profileId,
@@ -544,6 +550,8 @@ class EntryRepositoryImpl(
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
                 alternativeTitles = entry.alternativeTitles,
+                language = entry.language,
+                originalLanguage = entry.originalLanguage,
                 lastUpdate = entry.lastUpdate,
                 nextUpdate = entry.nextUpdate,
                 initialized = entry.initialized,
@@ -624,6 +632,8 @@ class EntryRepositoryImpl(
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
                 alternativeTitles = entry.alternativeTitles,
+                language = entry.language,
+                originalLanguage = entry.originalLanguage,
                 entryId = entry.id,
                 profileId = profileId,
             ) > 0L

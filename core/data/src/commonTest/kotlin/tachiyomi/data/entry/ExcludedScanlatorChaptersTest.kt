@@ -50,7 +50,7 @@ class ExcludedScanlatorChaptersTest {
             val database = createDatabase(driver)
             val chapters = EntryChapterRepositoryImpl(AndroidDatabaseHandler(database, driver), mockk(relaxed = true))
 
-            chapters.getChaptersByEntryIdAwait(1, applyScanlatorFilter = true).map { it.id }
+            chapters.getChaptersByEntryIdAwait(1, leaveOutHidden = true).map { it.id }
                 .shouldContainExactlyInAnyOrder(4L, 5L, 6L)
             chapters.getContinueCandidatesByEntryIds(listOf(1L)).map { it.id }
                 .shouldContainExactlyInAnyOrder(4L, 5L, 6L)

@@ -42,6 +42,34 @@ interface SManga : Serializable {
 
     var status: Int
 
+    /**
+     * Primary language of the manga.
+     *
+     * Expected to be a valid IETF BCP 47 language tag, for example `"en"`, `"en-US"`, `"zh-Hant"` or `"es-419"`;
+     * `"mul"` for multiple languages and `"und"` when undetermined.
+     *
+     * A `null` value should be treated as [eu.kanade.tachiyomi.source.Source.language].
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays `null`.
+     *
+     * @see SChapter.language
+     * @since tachiyomix 1.7
+     */
+    var language: String?
+        get() = null
+        set(_) {}
+
+    /**
+     * Language the manga was originally published in, following the same format as [language]. `null` if unknown.
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays `null`.
+     *
+     * @since tachiyomix 1.7
+     */
+    var originalLanguage: String?
+        get() = null
+        set(_) {}
+
     var description: String?
 
     @Deprecated("Provide SManga.genres instead")
@@ -84,6 +112,8 @@ interface SManga : Serializable {
         it.altTitles = altTitles
         it.artist = artist
         it.author = author
+        it.language = language
+        it.originalLanguage = originalLanguage
         it.description = description
         it.genres = genres
         it.status = status

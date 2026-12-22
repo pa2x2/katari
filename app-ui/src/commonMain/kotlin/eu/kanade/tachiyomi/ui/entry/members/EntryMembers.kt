@@ -11,10 +11,8 @@ import app.katari.library.search.librarySearchQuery
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
-import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.entry.components.mergedSourceNames
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
-import eu.kanade.tachiyomi.source.getDisplayNameForEntryInfo
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -32,6 +30,7 @@ import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.mergeKind
 import tachiyomi.domain.source.model.SourceDisplayInfo
+import tachiyomi.domain.source.service.SourceInfoNames
 import tachiyomi.domain.source.service.SourceManager
 
 /**
@@ -50,7 +49,7 @@ class EntryMembers(
     private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val entryMergeMetadataRefreshFeature: EntryMergeMetadataRefreshFeature,
     private val sourceManager: SourceManager,
-    private val sourcePreferences: SourcePreferences,
+    private val sourceNames: SourceInfoNames,
 ) {
 
     @AssistedFactory
@@ -139,8 +138,8 @@ class EntryMembers(
             .map(Entry::source)
             .distinct()
             .map(sourceManager::getDisplayInfo)
-        val sourceNameById = sources.associate { it.id to it.getDisplayNameForEntryInfo(sourcePreferences) }
-        val sourceName = mergedSourceNames(sourceNameById.values.toList())
+        val sourceNameByMemberId = shown.associate { it.id to sourceNames.of(it) }
+        val sourceName = mergedSourceNames(sourceNameByMemberId.values.distinct())
         val mergeTargetId = mergeTargetId(editor, entry)
         return EntryMembersPresentation(
             sourceName = sourceName,
@@ -150,11 +149,7 @@ class EntryMembers(
             contentRating = shown.mapNotNull(Entry::contentRating).maxOrNull(),
             memberIds = memberIds,
             memberTitleById = members.associate { it.id to it.displayTitle },
-            memberSourceNameById = if (sources.size > 1) {
-                members.associate { it.id to sourceNameById.getValue(it.source) }
-            } else {
-                emptyMap()
-            },
+            memberSourceNameById = if (sources.size > 1) sourceNameByMemberId else emptyMap(),
             mergeTargetId = mergeTargetId,
             mergeGroupMemberIds = mergeGroupMemberIds,
             mergeKind = members.find { it.id == mergeTargetId }?.mergeKind(members) ?: MergeKind.PARTS,
@@ -183,7 +178,7 @@ class EntryMembers(
             // A merged entry from a source holds no chapters; its members are in the merge already
             !memberEntry.initialized || (
                 !memberEntry.mergedBySource &&
-                    entryChapterRepository.getChaptersByEntryIdAwait(memberEntry.id, applyScanlatorFilter = false)
+                    entryChapterRepository.getChaptersByEntryIdAwait(memberEntry.id, leaveOutHidden = false)
                         .isEmpty()
                 )
         }

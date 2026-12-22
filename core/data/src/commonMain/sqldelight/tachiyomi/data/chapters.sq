@@ -40,6 +40,8 @@ CREATE TABLE chapters(
     note TEXT,
     -- its number as its source writes it, where chapter_number can't say it, such as 12a for 12.1; null otherwise
     number_text TEXT,
+    -- the language it is in as a tag, from its source or else its series'; null when neither says
+    language TEXT,
     FOREIGN KEY(entry_id) REFERENCES entries(_id) ON DELETE CASCADE
 );
 
@@ -51,9 +53,11 @@ CREATE UNIQUE INDEX idx_chapters_entry_url ON chapters(entry_id, url);
 CREATE UNIQUE INDEX idx_chapters_entry_id_id ON chapters(entry_id, _id);
 -- Covers getChapterCountsByEntryIds, so counting a library's chapters reads no chapter rows. _id comes second so an
 -- entry's chapters read through it come in the order the other indexes give them.
-CREATE INDEX idx_chapters_entry_counts ON chapters(entry_id, _id, read, bookmark, date_upload);
+CREATE INDEX idx_chapters_entry_counts ON chapters(entry_id, _id, read, bookmark, date_upload, language);
 -- Covers lockedChapters: few chapters are locked, so leaving them out of a count reads only this small index.
 CREATE INDEX idx_chapters_locked ON chapters(entry_id, _id) WHERE access >= 2;
+-- Lists an entry's languages, and tells whether another of its chapters is in one, without reading chapter rows.
+CREATE INDEX idx_chapters_language ON chapters(entry_id, language) WHERE language IS NOT NULL;
 
 getChapterById:
 SELECT *
@@ -70,8 +74,11 @@ SELECT C.*
 FROM chapters C
 WHERE C.entry_id = :entryId
 AND (
-    :applyScanlatorFilter = 0
-    OR NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = C.entry_id AND X.chapterId = C._id)
+    :leaveOutHidden = 0
+    OR (
+        NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = C.entry_id AND X.chapterId = C._id)
+        AND (C.language IS NULL OR NOT EXISTS (SELECT 1 FROM hidden_entry_languages H WHERE H.entry_id = C.entry_id AND H.language = C.language))
+    )
 );
 
 getChaptersByEntryIds:
@@ -79,7 +86,13 @@ getChaptersByEntryIds:
 SELECT *
 FROM chapters
 WHERE entry_id IN :entryIds
-AND (:applyScanlatorFilter = 0 OR NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id))
+AND (
+    :leaveOutHidden = 0
+    OR (
+        NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
+        AND (chapters.language IS NULL OR NOT EXISTS (SELECT 1 FROM hidden_entry_languages H WHERE H.entry_id = chapters.entry_id AND H.language = chapters.language))
+    )
+)
 ORDER BY entry_id, _id;
 
 getChaptersFetchedSince:
@@ -89,6 +102,8 @@ WHERE entry_id IN :entryIds AND date_fetch >= :since
 ORDER BY entry_id, source_order;
 
 getChapterCountsByEntryIds:
+-- Leaves out what the entry's own page does, and locked chapters. Listing those chapters once costs a large library far
+-- less than looking each of its chapters up in the views.
 SELECT
     entry_id,
     count(*) AS total,
@@ -97,15 +112,19 @@ SELECT
     coalesce(max(date_upload), 0) AS latestUpload
 FROM chapters
 WHERE entry_id IN :entryIds
+AND (language IS NULL OR NOT EXISTS (SELECT 1 FROM hidden_entry_languages H WHERE H.entry_id = chapters.entry_id AND H.language = chapters.language))
+AND _id NOT IN (SELECT chapterId FROM lockedChapters)
+AND _id NOT IN (SELECT chapterId FROM excludedChapters)
 GROUP BY entry_id;
 
 getContinueCandidatesByEntryIds:
 -- The chapters Continue can land on: unread ones, and read ones whose progress isn't finished, that no excluded
--- scanlators hide and that aren't locked
+-- scanlators or hidden language leave out and that aren't locked
 SELECT *
 FROM chapters
 WHERE entry_id IN :entryIds
 AND NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
+AND (chapters.language IS NULL OR NOT EXISTS (SELECT 1 FROM hidden_entry_languages H WHERE H.entry_id = chapters.entry_id AND H.language = chapters.language))
 AND NOT EXISTS (SELECT 1 FROM lockedChapters L WHERE L.entryId = chapters.entry_id AND L.chapterId = chapters._id)
 AND (
     read = 0
@@ -142,10 +161,12 @@ WHERE _id IN (
     AND read = 0
     AND NOT EXISTS (SELECT 1 FROM entry_progress_state WHERE entry_progress_state.chapter_id = unread._id)
     AND NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = unread.entry_id AND X.chapterId = unread._id)
+    AND (unread.language IS NULL OR NOT EXISTS (SELECT 1 FROM hidden_entry_languages H WHERE H.entry_id = unread.entry_id AND H.language = unread.language))
     AND NOT EXISTS (SELECT 1 FROM lockedChapters L WHERE L.entryId = unread.entry_id AND L.chapterId = unread._id)
     GROUP BY entry_id
 )
 AND NOT EXISTS (SELECT 1 FROM excludedChapters X WHERE X.entryId = chapters.entry_id AND X.chapterId = chapters._id)
+AND (chapters.language IS NULL OR NOT EXISTS (SELECT 1 FROM hidden_entry_languages H WHERE H.entry_id = chapters.entry_id AND H.language = chapters.language))
 AND NOT EXISTS (SELECT 1 FROM lockedChapters L WHERE L.entryId = chapters.entry_id AND L.chapterId = chapters._id)
 ORDER BY entry_id, _id;
 
@@ -178,11 +199,12 @@ AND chapters.access = 3
 AND chapters.unlock_at <= :now
 AND (entry_update_status.last_checked_at IS NULL OR entry_update_status.last_checked_at < chapters.unlock_at);
 
-chapterTableInvalidation:
-SELECT _id
-FROM chapters
-ORDER BY _id
-LIMIT 1;
+shownChaptersInvalidation:
+-- Read only to be told when chapters change, or which of them an entry leaves out
+SELECT
+    EXISTS (SELECT 1 FROM chapters),
+    EXISTS (SELECT 1 FROM excluded_scanlators),
+    EXISTS (SELECT 1 FROM hidden_entry_languages);
 
 getChapterSummaryByEntryId:
 SELECT count(*) AS total, max(chapter_number) AS latestChapterNumber
@@ -222,12 +244,12 @@ DELETE FROM chapters
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
 
 insert:
-INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note, number_text)
-VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note, :numberText);
+INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note, number_text, language)
+VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note, :numberText, :language);
 
 insertReturningId:
-INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note, number_text)
-VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note, :numberText)
+INSERT INTO chapters(entry_id, url, name, scanlators, read, bookmark, chapter_number, source_order, date_fetch, date_upload, memo, summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at, note, number_text, language)
+VALUES (:entryId, :url, :name, :scanlators, :read, :bookmark, :chapterNumber, :sourceOrder, :dateFetch, :dateUpload, :memo, :summary, :previewUrl, :previewAspectRatio, :kind, :groupKey, :groupPosition, :dateText, :hasMusic, :access, :unlockAt, :note, :numberText, :language)
 RETURNING _id;
 
 update:
@@ -262,7 +284,8 @@ SET name = :name,
     access = :access,
     unlock_at = :unlockAt,
     note = :note,
-    number_text = :numberText
+    number_text = :numberText,
+    language = :language
 WHERE _id = :chapterId;
 
 selectLastInsertedRowId:

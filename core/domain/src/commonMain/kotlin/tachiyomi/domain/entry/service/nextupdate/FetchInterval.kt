@@ -38,7 +38,7 @@ class FetchInterval(
             val lastUpdate = if (foundRelease) today else entry.lastUpdate.toLocalDateOrNull(timeZone)
             ReleaseSchedule.fixed(-entry.fetchInterval, lastUpdate ?: today)
         } else {
-            val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entry.id, applyScanlatorFilter = true)
+            val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entry.id, leaveOutHidden = true)
             ReleaseSchedule.estimate(chapters, timeZone, today)
         }
 

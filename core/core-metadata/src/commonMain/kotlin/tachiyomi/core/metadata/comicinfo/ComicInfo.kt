@@ -29,6 +29,7 @@ data class ComicInfo(
     val genre: Genre?,
     val tags: Tags?,
     val web: Web?,
+    val language: LanguageIso?,
     val manga: Manga?,
     val year: Year?,
     val month: Month?,
@@ -104,6 +105,10 @@ data class ComicInfo(
     @Serializable
     @XmlSerialName("Web", "", "")
     data class Web(@XmlValue(true) val value: String = "")
+
+    @Serializable
+    @XmlSerialName("LanguageISO", "", "")
+    data class LanguageIso(@XmlValue(true) val value: String = "")
 
     /** Whether the book is manga; only "YesAndRightToLeft" also says how it reads. */
     @Serializable

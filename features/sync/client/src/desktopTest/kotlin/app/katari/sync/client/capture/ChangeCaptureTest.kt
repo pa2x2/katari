@@ -201,6 +201,9 @@ class ChangeCaptureTest {
             expect("new chapter mode", "entry.new-chapter-mode") {
                 db.entry_new_chapter_modesQueries.upsert(1, "download", "always")
             }
+            expect("language choice", "entry.language-choice") {
+                db.entry_language_choicesQueries.upsert(1, "fr", true)
+            }
             expect("translation languages", "entry.translation-languages") {
                 db.entry_translation_languagesQueries.upsert(1, "ja", "en", 0)
             }

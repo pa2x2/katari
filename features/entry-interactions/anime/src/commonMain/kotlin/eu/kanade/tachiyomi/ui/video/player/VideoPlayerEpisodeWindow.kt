@@ -22,6 +22,6 @@ internal fun List<EntryChapter>.episodeWindow(
     now: Long,
 ): EntryChildWindow<EntryChapter>? {
     return filter { it.id == episodeId || (isShown(it) && !it.isLockedAt(now)) }
-        .sortedForReading(entry, reading)
+        .sortedForReading(entry, reading, complete = this)
         .entryChildWindow(episodeId, EntryChapter::id)
 }

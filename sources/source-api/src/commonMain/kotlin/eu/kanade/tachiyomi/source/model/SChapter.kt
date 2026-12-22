@@ -126,6 +126,22 @@ interface SChapter : Serializable {
             scanlator = value.joinToString().ifEmpty { null }
         }
 
+    /**
+     * Language of the chapter content.
+     *
+     * Expected to be a valid IETF BCP 47 language tag, for example `"en"`, `"en-US"`, `"zh-Hant"` or `"es-419"`;
+     * `"mul"` for multiple languages and `"und"` when undetermined.
+     *
+     * A `null` value should be treated as [SManga.language].
+     *
+     * Implementations built before tachiyomix 1.7 have nowhere to keep it, so by default it stays `null`.
+     *
+     * @since tachiyomix 1.7
+     */
+    var language: String?
+        get() = null
+        set(_) {}
+
     var date_upload: Long
 
     /**
@@ -148,6 +164,7 @@ interface SChapter : Serializable {
         volume = other.volume
         number = other.number
         scanlators = other.scanlators
+        language = other.language
         memo = other.memo
         thumbnail = other.thumbnail
         hasMusic = other.hasMusic

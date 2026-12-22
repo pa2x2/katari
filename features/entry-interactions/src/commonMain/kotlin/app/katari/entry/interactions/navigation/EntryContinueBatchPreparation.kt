@@ -4,6 +4,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryLanguageRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.service.EntryChildOwnershipResolutionPort
 import tachiyomi.domain.entry.service.MergeKind
@@ -30,6 +31,7 @@ internal class DefaultEntryContinueBatchPreparation(
     private val childOwnership: EntryChildOwnershipResolutionPort,
     private val chapterRepository: EntryChapterRepository,
     private val progressRepository: EntryProgressRepository,
+    private val languageRepository: EntryLanguageRepository,
     private val chapterVisibility: EntryContinueChapterVisibility,
 ) : EntryContinueBatchPreparation {
     override suspend fun prepare(entries: List<Entry>): Map<Long, EntryContinuePreparedInput> {
@@ -80,25 +82,30 @@ internal class DefaultEntryContinueBatchPreparation(
             ownersByEntryId.getValue(entry.id).map(Entry::id)
         }
 
-        // A versions merge goes on after the last chapter read in any title, so it needs the read chapters too
-        val versionOwnerIds = ownerIdsOf(entries.filter { mergeKindByEntryId[it.id] == MergeKind.VERSIONS })
+        // A versions merge goes on after the last chapter read in any title, and a title in several languages past the
+        // chapters read in another one, so both need the read chapters too
+        val (versionEntries, partEntries) = entries.partition { mergeKindByEntryId[it.id] == MergeKind.VERSIONS }
+        val severalLanguagesIds = languageRepository.getByEntryIds(ownerIdsOf(partEntries))
+            .filterValues { languages -> languages.count { !it.hidden } > 1 }
+            .keys
+        val wholeOwnerIds = ownerIdsOf(versionEntries) + severalLanguagesIds
         val (narrowedEntries, fullEntries) = entries.partition { entry ->
             availabilityOnly &&
                 mergeKindByEntryId[entry.id] == MergeKind.PARTS &&
                 chapterVisibility.showsEveryChapter(listOwnerByEntryId.getValue(entry.id))
         }
-        val candidateOwnerIds = ownerIdsOf(fullEntries) - versionOwnerIds
-        val narrowedOwnerIds = ownerIdsOf(narrowedEntries) - candidateOwnerIds - versionOwnerIds
+        val candidateOwnerIds = ownerIdsOf(fullEntries) - wholeOwnerIds
+        val narrowedOwnerIds = ownerIdsOf(narrowedEntries) - candidateOwnerIds - wholeOwnerIds
 
         val narrowedChapters = chapterRepository.getContinueAvailabilityCandidatesByEntryIds(narrowedOwnerIds)
         val chaptersByEntryId = (
             chapterRepository.getContinueCandidatesByEntryIds(candidateOwnerIds) +
-                chapterRepository.getChaptersByEntryIdsAwait(versionOwnerIds, applyScanlatorFilter = true) +
+                chapterRepository.getChaptersByEntryIdsAwait(wholeOwnerIds, leaveOutHidden = true) +
                 narrowedChapters
             )
             .groupBy(EntryChapter::entryId)
         // An owner with nothing Continue can land on needs no progress
-        val fullProgressOwnerIds = (candidateOwnerIds + versionOwnerIds).filterTo(mutableSetOf()) {
+        val fullProgressOwnerIds = (candidateOwnerIds + wholeOwnerIds).filterTo(mutableSetOf()) {
             it in chaptersByEntryId
         }
         val progressByEntryId = (

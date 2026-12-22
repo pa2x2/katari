@@ -38,6 +38,9 @@ CREATE TABLE entries (
     content_rating INTEGER,
     suggested_reading_mode INTEGER,
     alternative_titles TEXT AS List<String> NOT NULL DEFAULT '[]',
+    -- the language its source says it is in, and the one it was first published in, as tags
+    language TEXT,
+    original_language TEXT,
     FOREIGN KEY (profile_id) REFERENCES profiles(_id) ON DELETE CASCADE
 );
 
@@ -305,14 +308,16 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url, content_rating, suggested_reading_mode, alternative_titles
+    background_url, content_rating, suggested_reading_mode, alternative_titles, language,
+    original_language
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles
+    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language,
+    :originalLanguage
 );
 
 insertReturningId:
@@ -321,14 +326,16 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     notes, memo, type, library_pinned, merged_by_source, download_title,
-    background_url, content_rating, suggested_reading_mode, alternative_titles
+    background_url, content_rating, suggested_reading_mode, alternative_titles, language,
+    original_language
 )
 VALUES (
     :profileId, :source, :url, :title, :displayName, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :notes, :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles
+    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language,
+    :originalLanguage
 )
 RETURNING _id;
 
@@ -348,6 +355,8 @@ UPDATE entries SET
     content_rating = coalesce(:contentRating, content_rating),
     suggested_reading_mode = coalesce(:suggestedReadingMode, suggested_reading_mode),
     alternative_titles = coalesce(:alternativeTitles, alternative_titles),
+    language = coalesce(:language, language),
+    original_language = coalesce(:originalLanguage, original_language),
     favorite = coalesce(:favorite, favorite),
     last_update = coalesce(:lastUpdate, last_update),
     next_update = coalesce(:nextUpdate, next_update),
@@ -388,6 +397,8 @@ updateFromSourceSync {
         content_rating = :contentRating,
         suggested_reading_mode = :suggestedReadingMode,
         alternative_titles = :alternativeTitles,
+        language = :language,
+        original_language = :originalLanguage,
         last_update = :lastUpdate,
         next_update = :nextUpdate,
         initialized = :initialized,
@@ -442,14 +453,16 @@ INSERT INTO entries(
     status, thumbnail_url, favorite, last_update, next_update, initialized, viewer,
     chapter_flags, cover_last_modified, date_added, update_strategy, calculate_interval,
     memo, type, library_pinned, merged_by_source, download_title,
-    background_url, content_rating, suggested_reading_mode, alternative_titles
+    background_url, content_rating, suggested_reading_mode, alternative_titles, language,
+    original_language
 )
 SELECT
     :profileId, :source, :url, :title, NULL, :artist, :author, :description, :genre,
     :status, :thumbnailUrl, :favorite, :lastUpdate, :nextUpdate, :initialized, :viewerFlags,
     :chapterFlags, :coverLastModified, :dateAdded, :updateStrategy, :calculateInterval,
     :memo, :type, :libraryPinned, :mergedBySource, :downloadTitle,
-    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles
+    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language,
+    :originalLanguage
 WHERE NOT EXISTS(
     SELECT 0 FROM entries
     WHERE profile_id = :profileId
@@ -475,6 +488,8 @@ SET
         ELSE suggested_reading_mode
     END,
     alternative_titles = CASE WHEN :updateDetails THEN :alternativeTitles ELSE alternative_titles END,
+    language = CASE WHEN :updateDetails THEN :language ELSE language END,
+    original_language = CASE WHEN :updateDetails THEN :originalLanguage ELSE original_language END,
     update_strategy = CASE WHEN :updateDetails THEN :updateStrategy ELSE update_strategy END,
     initialized = :updateDetails,
     memo = :memo,

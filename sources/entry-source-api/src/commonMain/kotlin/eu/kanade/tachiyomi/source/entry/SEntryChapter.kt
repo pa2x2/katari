@@ -63,6 +63,19 @@ interface SEntryChapter {
             scanlator = value.joinToString().ifEmpty { null }
         }
 
+    /**
+     * The language the chapter is in, as a BCP 47 tag such as `"en"`, `"pt-BR"` or `"zh-Hant"`, for a series whose
+     * chapters aren't all in one. Null when it is in the series' [SEntry.language] or the source doesn't say.
+     *
+     * The host lets the person choose which languages of a series they see, and starts with those they use sources in.
+     * Give each language's copy of a chapter its own [url].
+     *
+     * Chapters implemented before SDK 5.2 have nowhere to keep it, so by default it stays null.
+     */
+    var language: String?
+        get() = null
+        set(_) {}
+
     /** Short synopsis of this chapter or episode, when the source has one. */
     var summary: String?
 
@@ -136,6 +149,7 @@ interface SEntryChapter {
         dateUpload = other.dateUpload
         number = other.number
         scanlators = other.scanlators
+        language = other.language
         summary = other.summary
         previewUrl = other.previewUrl
         previewAspectRatio = other.previewAspectRatio
@@ -155,6 +169,7 @@ interface SEntryChapter {
         it.dateUpload = dateUpload
         it.number = number
         it.scanlators = scanlators
+        it.language = language
         it.summary = summary
         it.previewUrl = previewUrl
         it.previewAspectRatio = previewAspectRatio

@@ -15,6 +15,7 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.model.EntryLanguages
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -30,6 +31,8 @@ fun EntryChapterHeader(
     unreadCount: Int,
     /** Expected time to finish the [unreadCount] chapters; null when there's too little to estimate from. */
     catchUpMillis: Long?,
+    languages: EntryLanguages,
+    onLanguagesClick: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -81,6 +84,10 @@ fun EntryChapterHeader(
                 overflow = TextOverflow.Ellipsis,
                 role = TextRole.Supporting,
             )
+        }
+
+        if (languages.hidden.isNotEmpty()) {
+            ChapterLanguagesLink(languages, onClick = { if (enabled) onLanguagesClick() })
         }
 
         MissingChaptersWarning(missingChapterCount, entryType)

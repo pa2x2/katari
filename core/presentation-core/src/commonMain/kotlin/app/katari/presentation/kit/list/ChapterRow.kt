@@ -75,6 +75,9 @@ import androidx.compose.ui.semantics.selected as selectedState
  * days", and a lock takes [trailing]'s place, since it can't be downloaded or played. A source's [note] on the chapter,
  * such as its price, gets a line of its own under the details.
  *
+ * A list of chapters in several languages passes each one's [language] tag, whose code, such as "PT-BR", leads the
+ * details; a list in one language leaves it out.
+ *
  * [workMarks] follow the details, one for each kind of background work done or under way on the chapter, such as its
  * translation. A chapter that [hasMusic] plays music under its pages, which a note after the title tells, in view
  * however long the title runs.
@@ -100,6 +103,7 @@ fun ChapterRow(
     duration: String? = null,
     progress: String? = null,
     scanlator: String? = null,
+    language: String? = null,
     kind: String? = null,
     summary: String? = null,
     preview: (@Composable (Modifier) -> Unit)? = null,
@@ -175,6 +179,7 @@ fun ChapterRow(
                     }
                     ChapterDetails(
                         read = read == true,
+                        languageCode = language?.uppercase(),
                         kind = kind,
                         date = date,
                         duration = duration,
@@ -277,7 +282,7 @@ fun ChapterMarks(
     }
 }
 
-/** The details line of a chapter: its [lock] and [kind] as a tag, then the rest joined by dots. */
+/** The details line of a chapter: its [lock], [languageCode] and [kind] as tags, then the rest joined by dots. */
 @Composable
 internal fun ChapterDetails(
     read: Boolean,
@@ -289,16 +294,19 @@ internal fun ChapterDetails(
     origin: String? = null,
     workMarks: List<ChapterWorkMark> = emptyList(),
     lock: ChapterLock? = null,
+    languageCode: String? = null,
+    languageName: String? = null,
 ) {
     val parts = listOfNotNull(
         lock?.let { it.state to DetailEmphasis.Lock },
+        languageName?.let { it to DetailEmphasis.None },
         date?.let { it to DetailEmphasis.None },
         duration?.let { it to DetailEmphasis.None },
         progress?.let { it to DetailEmphasis.Hint },
         scanlator?.let { it to DetailEmphasis.None },
         origin?.let { it to DetailEmphasis.None },
     )
-    if (parts.isEmpty() && kind == null && workMarks.isEmpty()) return
+    if (parts.isEmpty() && languageCode == null && kind == null && workMarks.isEmpty()) return
     val dimmed = ContentTone.Disabled.color()
     val warning = ContentTone.Warning.color()
     val text = buildAnnotatedString {
@@ -323,6 +331,7 @@ internal fun ChapterDetails(
                 tone = ContentTone.Warning,
             )
         }
+        if (languageCode != null) Badge(text = languageCode, tone = BadgeTone.Muted)
         if (kind != null) Badge(text = kind, tone = BadgeTone.Tertiary)
         if (text.isNotEmpty()) {
             Text(

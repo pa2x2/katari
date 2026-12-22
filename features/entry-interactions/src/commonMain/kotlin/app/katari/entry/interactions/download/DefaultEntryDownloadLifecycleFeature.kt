@@ -69,13 +69,15 @@ internal class DefaultEntryDownloadLifecycleFeature(
         val consumed = event.consumedIds.takeIf { removeAfterReadSlots >= 0 }.orEmpty()
         if (marked.isEmpty() && consumed.isEmpty()) return
         val merged = getEntryWithChapters.awaitMerged(event.visibleEntry)
-        // In a versions merge, the order runs through the title read there
-        val readFrom = merged.chapters.filter {
-            it.id in consumed || it.id in marked
-        }.map(EntryChapter::entryId).distinct()
+        val readThere = merged.chapters.filter { it.id in consumed || it.id in marked }
         val readingOrder = merged.chapters.sortedForReading(
             event.visibleEntry,
-            MergedReading(merged.kind, readingMemberId = readFrom.singleOrNull()),
+            // The order runs through the title read there, where the titles are versions, and the language
+            MergedReading(
+                merged.kind,
+                readingMemberId = readThere.map(EntryChapter::entryId).distinct().singleOrNull(),
+                language = readThere.mapNotNull(EntryChapter::language).distinct().singleOrNull(),
+            ),
         )
         // One made unread here since sync took it in is no longer consumed
         val stillRead = readingOrder.filter(EntryChapter::read)

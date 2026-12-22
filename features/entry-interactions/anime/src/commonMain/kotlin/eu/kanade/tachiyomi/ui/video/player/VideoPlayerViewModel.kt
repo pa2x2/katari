@@ -403,7 +403,7 @@ internal class VideoPlayerViewModel(
             val member = runCatching { entryRepository.getEntryById(chapter?.entryId ?: ownerEntryId) }.getOrNull()
             member?.let { sessionReport.sourceKnown(it.source) }
             val visible = runCatching { entryRepository.getEntryById(entryId) }.getOrNull()
-            loadingSourceName = member?.let { sourceNames.of(it.source) }
+            loadingSourceName = member?.let(sourceNames::of)
             val heading = headingTitles(visible = visible, member = member)
             loadingState = State.Loading(
                 title = heading.title,
@@ -1286,7 +1286,7 @@ internal class VideoPlayerViewModel(
         // Episodes of excluded scanlators are left out, as the manga reader leaves their chapters out, except the one
         // playing, which may have been opened directly
         val shownEpisodeIds = getEntryWithChapters
-            .awaitChapters(effectiveEntry, bypassMerge = bypassMerge, applyScanlatorFilter = true)
+            .awaitChapters(effectiveEntry, bypassMerge = bypassMerge, leaveOutHidden = true)
             .mapTo(hashSetOf(), EntryChapter::id)
         val episodes = allEpisodes.filter { it.id in shownEpisodeIds || it.id == playingEpisodeId }
         val memberIds = episodes.map(EntryChapter::entryId).distinct()
@@ -1295,14 +1295,10 @@ internal class VideoPlayerViewModel(
             runCatching { entryRepository.getEntryById(memberId) }.getOrNull() ?: fallbackEntries[memberId]
         }
         val memberTitleById = memberEntries.mapValues { (_, member) -> member?.displayTitle.orEmpty() }
-        val memberSourceIds = memberEntries.mapNotNull { (memberId, member) -> member?.let { memberId to it.source } }
-        val memberSourceNameById = if (memberSourceIds.map { it.second }.distinct().size > 1) {
-            memberSourceIds.associate { (memberId, sourceId) ->
-                memberId to sourceNames.of(sourceId)
-            }
-        } else {
-            emptyMap()
-        }
+        val memberSourceNameById = memberEntries.values.filterNotNull()
+            .takeIf { members -> members.distinctBy(Entry::source).size > 1 }
+            .orEmpty()
+            .associate { it.id to sourceNames.of(it) }
         val playbackStateByEpisodeId = memberIds
             .flatMap { memberId -> entryProgressRepository.getByEntryId(memberId) }
             .mapNotNull { state -> state.chapterId?.let { it to state } }

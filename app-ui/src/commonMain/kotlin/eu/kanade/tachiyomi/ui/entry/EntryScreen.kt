@@ -49,6 +49,7 @@ import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.DeleteChaptersDialog
 import eu.kanade.presentation.entry.components.EditDisplayNameDialog
 import eu.kanade.presentation.entry.components.EntryDownloadSettingsDialog
+import eu.kanade.presentation.entry.components.LanguageFilterDialog
 import eu.kanade.presentation.entry.components.OtherNamesSheet
 import eu.kanade.presentation.entry.components.ScanlatorFilterDialog
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
@@ -343,6 +344,7 @@ class EntryScreen(
             }
             Unit
         }
+        var showLanguagesDialog by rememberSaveable { mutableStateOf(false) }
         val libraryChoicesHere = successState.entry.favorite && successState.mergedEntry == null
 
         EntryScreen(
@@ -406,6 +408,7 @@ class EntryScreen(
                 }
             },
             onFilterButtonClicked = viewModel::showSettingsDialog,
+            onLanguagesClicked = { showLanguagesDialog = true },
             onRefresh = viewModel.sourceRefresh::fetchAll,
             onContinueReading = {
                 scope.launch {
@@ -566,6 +569,10 @@ class EntryScreen(
                 onScanlatorFilterClicked = {
                     showScanlatorsDialog = true
                 }.takeIf { successState.scanlatorFilterApplicable },
+                languageFilterActive = successState.languages.hidden.isNotEmpty(),
+                onLanguageFilterClicked = {
+                    showLanguagesDialog = true
+                }.takeIf { successState.languages.languages.size > 1 },
             )
             EntryViewModel.Dialog.FullCover -> EntryCoverViewer(
                 entryId = successState.entry.id,
@@ -612,6 +619,14 @@ class EntryScreen(
                 excludedScanlators = scanlatorFilterState.excludedScanlators,
                 onDismissRequest = { showScanlatorsDialog = false },
                 onConfirm = viewModel.displaySettings::setExcludedScanlators,
+            )
+        }
+        if (showLanguagesDialog) {
+            LanguageFilterDialog(
+                entryType = successState.entry.type,
+                languages = successState.languages,
+                onDismissRequest = { showLanguagesDialog = false },
+                onConfirm = viewModel.displaySettings::setHiddenLanguages,
             )
         }
     }

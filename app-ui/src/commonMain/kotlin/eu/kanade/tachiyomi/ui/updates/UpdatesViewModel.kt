@@ -57,6 +57,7 @@ import eu.kanade.tachiyomi.ui.library.update.report.NewerOtherDeviceUpdate
 import eu.kanade.tachiyomi.util.lang.toLocalDate
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -90,6 +91,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryCover
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryLanguageRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -125,6 +127,7 @@ class UpdatesViewModel(
     private val entryBookmarkFeature: EntryBookmarkFeature,
     private val getUpdates: GetUpdates,
     private val getEntry: GetEntry,
+    private val languages: EntryLanguageRepository,
     private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val entryChapterRepository: EntryChapterRepository,
     private val entryRepository: EntryRepository,
@@ -269,12 +272,12 @@ class UpdatesViewModel(
                         }
                     }
                 combine(
-                    getUpdates.subscribeFeed(profileId, limit).distinctUntilChanged(),
+                    getUpdates.subscribeFeed(profileId, limit).distinctUntilChanged().withSeriesInSeveralLanguages(),
                     // Only signals a recheck, so holding it back while hidden loses nothing
                     merge(downloadRuntime.changes, durableDownloadChanges).pausedWhileUnsubscribed(),
                     filters,
-                ) { feed, _, filter ->
-                    UpdatesData(feed, filter)
+                ) { (feed, inSeveralLanguages), _, filter ->
+                    UpdatesData(feed, inSeveralLanguages, filter)
                 }
             }.collectLatest { event ->
                 when (event) {
@@ -291,11 +294,11 @@ class UpdatesViewModel(
                         }
                     }
                     is ProfileScopedStateEvent.Value -> {
-                        val (feed, filter) = event.value
+                        val (feed, inSeveralLanguages, filter) = event.value
                         val filterIgnoringDownloads = filter.copy(downloaded = TriState.DISABLED)
                         val resolvedUpdates = feed.rows
                             .filter { row -> filterIgnoringDownloads.matches(row) { true } }
-                            .resolveUpdates()
+                            .resolveUpdates(inSeveralLanguages)
                         mutableState.update {
                             // Download states are read here rather than while the rows resolve: a state that changed
                             // during those reads would overwrite the status update reporting it, and a download's last
@@ -343,7 +346,14 @@ class UpdatesViewModel(
         }
     }
 
-    private suspend fun List<UpdatesFeedRow>.resolveUpdates(): List<ResolvedUpdate> {
+    /** Each feed with the entries whose updates say their language, those of series shown in several. */
+    private fun Flow<UpdatesFeed>.withSeriesInSeveralLanguages(): Flow<Pair<UpdatesFeed, Set<Long>>> =
+        flatMapLatest { feed ->
+            val stated = feed.rows.map { it.update }.filter { it.chapterLanguage != null }
+            languages.subscribeEntryIdsShowingSeveral(stated.map { it.entryId }).map { feed to it }
+        }
+
+    private suspend fun List<UpdatesFeedRow>.resolveUpdates(inSeveralLanguages: Set<Long>): List<ResolvedUpdate> {
         val visibleTargetCache = mutableMapOf<Long, Long>()
         val entryCache = mutableMapOf<Long, Entry?>()
 
@@ -376,6 +386,8 @@ class UpdatesViewModel(
                         visibleCoverData = entry?.asEntryCover() ?: updateWithRelations.coverData,
                         chapterPreviewUrl = updateWithRelations.chapterPreviewUrl.takeIf { row.showsChapterPreviews },
                         chapterPreviewAspectRatio = updateWithRelations.chapterPreviewAspectRatio,
+                        chapterLanguage = updateWithRelations.chapterLanguage
+                            .takeIf { update.entryId in inSeveralLanguages },
                         downloadAvailable = entryDownloadActionFeature.individualAvailability(
                             downloadActionRequest(update.entryType, update.sourceId),
                         ) == EntryDownloadActionAvailability.Available,
@@ -396,6 +408,7 @@ class UpdatesViewModel(
             visibleCoverData = visibleCoverData,
             chapterPreviewUrl = chapterPreviewUrl,
             chapterPreviewAspectRatio = chapterPreviewAspectRatio,
+            chapterLanguage = chapterLanguage,
             downloadStateProvider = { downloadStatus.state },
             downloadProgressProvider = { downloadProgress[chapterId] ?: 0 },
             downloadAvailable = downloadAvailable,
@@ -413,6 +426,7 @@ class UpdatesViewModel(
         val visibleCoverData: EntryCover,
         val chapterPreviewUrl: String?,
         val chapterPreviewAspectRatio: Float?,
+        val chapterLanguage: String?,
         val downloadAvailable: Boolean,
     )
 
@@ -717,6 +731,7 @@ class UpdatesViewModel(
 
     private data class UpdatesData(
         val feed: UpdatesFeed,
+        val inSeveralLanguages: Set<Long>,
         val filter: UpdatesFeedFilter,
     )
 
@@ -794,6 +809,8 @@ data class UpdatesItem(
     val chapterPreviewUrl: String?,
     /** The still's width divided by its height; null when its source didn't say. */
     val chapterPreviewAspectRatio: Float?,
+    /** The language the chapter is in, while its series shows several. */
+    val chapterLanguage: String?,
     val downloadStateProvider: () -> EntryDownloadState,
     val downloadProgressProvider: () -> Int,
     val downloadAvailable: Boolean = true,

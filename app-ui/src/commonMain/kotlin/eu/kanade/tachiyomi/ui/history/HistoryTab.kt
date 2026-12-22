@@ -112,6 +112,7 @@ data object HistoryTab : Tab {
                     owner = dialog.owner,
                     chapter = dialog.chapter,
                     lockTime = dialog.lockTime,
+                    showLanguage = dialog.showLanguage,
                     onDismissRequest = onDismissRequest,
                     onOpen = null,
                     onOpenInWebView = openChapterPage?.let { open ->

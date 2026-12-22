@@ -27,6 +27,26 @@ interface Source {
         get() = ""
 
     /**
+     * Primary language of the source.
+     *
+     * Expected to be a valid IETF BCP 47 language tag, for example `"en"`, `"en-US"`, `"zh-Hant"` or `"es-419"`;
+     * `"mul"` for multiple languages and `"und"` when undetermined.
+     *
+     * Sources built before tachiyomix 1.7 have only [lang], so by default it is that one, with its `"all"` and `"other"`
+     * as `"mul"` and `"und"`.
+     *
+     * @see SManga.language
+     * @see SChapter.language
+     * @since tachiyomix 1.7
+     */
+    val language: String
+        get() = when (val lang = lang) {
+            "all" -> "mul"
+            "other", "" -> "und"
+            else -> lang
+        }
+
+    /**
      * Whether the source has support for latest updates.
      */
     val supportsLatest: Boolean

@@ -36,6 +36,8 @@ class SEntryChapterImpl : SEntryChapter {
 
     override var scanlators: List<String> = emptyList()
 
+    override var language: String? = null
+
     override var summary: String? = null
 
     override var previewUrl: String? = null

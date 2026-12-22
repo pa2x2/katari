@@ -18,6 +18,7 @@ import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
+import tachiyomi.domain.entry.model.EntryLanguages
 import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.service.EntryChapterFilters
@@ -29,13 +30,15 @@ import tachiyomi.domain.entry.service.versionedForReading
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 data class EntryChapterPresentation(
+    /** Chapters left after excluded scanlators and hidden languages but before the list's filters. */
+    val unfilteredChapters: List<EntryChapter>,
     val processedChapters: PersistentList<EntryChapterList.Item>,
     val rows: PersistentList<EntryChapterList>,
     val selectedChapters: PersistentList<EntryChapterList.Item>,
     val aggregateMissingCount: Int,
     val hasUnreadChapters: Boolean,
     val hasReadChapters: Boolean,
-    /** Chapters left after excluded scanlators but before the read, download and bookmark filters. */
+    /** What [unfilteredChapters] hold in all and unread. */
     val progress: EntryChapterProgress,
     /** Whether any chapter, filtered out or not, is filler, which offers its filter. */
     val hasFiller: Boolean,
@@ -148,6 +151,7 @@ internal fun buildChapterPresentation(
     childListFeature: EntryChildListFeature,
     scanlatorFilterFeature: EntryScanlatorFilterFeature,
     scanlatorFilterState: EntryScanlatorFilterStateResult,
+    languages: EntryLanguages,
     hideMissingChapters: Boolean,
     downloadedOnly: Boolean,
     /** The time the chapters' locks are read at, so a scheduled chapter whose time has come reads as open. */
@@ -171,9 +175,10 @@ internal fun buildChapterPresentation(
         }
         is EntryScanlatorFilterStateResult.Inapplicable -> chapters
     }
+    val unfilteredChapters = scanlatorFilteredChapters.filterNot { languages.hides(it.chapter) }
     val progress = if (reading.kind == MergeKind.VERSIONS) {
         // A versions merge counts each chapter once, read when any title's copy is and locked when every copy is
-        val versioned = scanlatorFilteredChapters.map(EntryChapterList.Item::chapter)
+        val versioned = unfilteredChapters.map(EntryChapterList.Item::chapter)
             .versionedForReading(entry, memberIds, reading)
         EntryChapterProgress(
             totalCount = versioned.size,
@@ -185,8 +190,8 @@ internal fun buildChapterPresentation(
         )
     } else {
         EntryChapterProgress(
-            totalCount = scanlatorFilteredChapters.size,
-            unreadChapterIds = scanlatorFilteredChapters.filterNot { it.chapter.read || it.chapter.isLockedAt(now) }
+            totalCount = unfilteredChapters.size,
+            unreadChapterIds = unfilteredChapters.filterNot { it.chapter.read || it.chapter.isLockedAt(now) }
                 .mapTo(hashSetOf()) { it.chapter.id },
         )
     }
@@ -202,7 +207,7 @@ internal fun buildChapterPresentation(
         ?.key
     val groupByChapterId = chapters.map(EntryChapterList.Item::chapter).chapterSections()
     val expandedGroupIds = groupExpansion.shown(groupByChapterId[continueTargetChapterId])
-    val filteredChapters = scanlatorFilteredChapters.applyFilters(entry, reading, downloadedOnly, now)
+    val filteredChapters = unfilteredChapters.applyFilters(entry, reading, downloadedOnly, now)
     val itemByChapterId = filteredChapters.associateBy { it.chapter.id }
     val result = childListFeature.displayList(
         EntryChildListRequest(
@@ -218,6 +223,7 @@ internal fun buildChapterPresentation(
     )
     if (result is EntryChildListResult.Inapplicable) {
         return EntryChapterPresentation(
+            unfilteredChapters = unfilteredChapters.map(EntryChapterList.Item::chapter),
             processedChapters = persistentListOf(),
             rows = persistentListOf(),
             selectedChapters = persistentListOf(),
@@ -347,6 +353,7 @@ internal fun buildChapterPresentation(
         (row as? EntryChildListRow.Child)?.let { itemByChapterId[it.chapter.id] }
     }.toPersistentList()
     return EntryChapterPresentation(
+        unfilteredChapters = unfilteredChapters.map(EntryChapterList.Item::chapter),
         processedChapters = processedChapters,
         rows = rows,
         selectedChapters = processedChapters.filter(EntryChapterList.Item::selected).toPersistentList(),

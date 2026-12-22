@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -56,6 +57,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.entry.repository.EntryLanguageRepository
 import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.history.interactor.RemoveHistory
 import tachiyomi.domain.history.model.HistoryItem
@@ -74,6 +76,7 @@ class HistoryViewModel(
     private val sourceRefreshFeature: EntrySourceRefreshFeature,
     private val entryChapterRepository: EntryChapterRepository,
     private val getEntry: GetEntry,
+    private val languages: EntryLanguageRepository,
     private val getHistory: GetHistory,
     private val removeHistory: RemoveHistory,
     private val activeProfileProvider: ActiveProfileProvider,
@@ -115,7 +118,11 @@ class HistoryViewModel(
                             .resubscribeOnFailure(this@HistoryViewModel) {
                                 _events.send(Event.InternalError)
                             }
-                            .map { history -> history.toHistoryUiModels() }
+                            .flatMapLatest { history ->
+                                val stated = history.filter { it.chapterLanguage != null }
+                                languages.subscribeEntryIdsShowingSeveral(stated.map { it.entryId })
+                                    .map { inSeveralLanguages -> history.toHistoryUiModels(inSeveralLanguages) }
+                            }
                             .flowOn(Dispatchers.IO)
                     }
             }.collect { event ->
@@ -131,7 +138,10 @@ class HistoryViewModel(
         }
     }
 
-    private suspend fun List<HistoryWithRelations>.toHistoryUiModels(): List<HistoryUiModel> {
+    /** [inSeveralLanguages] are the entries whose chapters say their language, those of series shown in several. */
+    private suspend fun List<HistoryWithRelations>.toHistoryUiModels(
+        inSeveralLanguages: Set<Long>,
+    ): List<HistoryUiModel> {
         val visibleTargetCache = mutableMapOf<Long, Long>()
         val entryCache = mutableMapOf<Long, Entry?>()
         val timeZone = TimeZoneContext.System.currentTimeZone()
@@ -162,6 +172,8 @@ class HistoryViewModel(
                         visibleEntryId != historyItem.entryId && it != visibleTitle
                     },
                     visibleCoverData = visibleCoverData,
+                    chapterLanguage = historyWithRelations.chapterLanguage
+                        .takeIf { historyItem.entryId in inSeveralLanguages },
                 ),
             )
         }
@@ -205,7 +217,16 @@ class HistoryViewModel(
         val now = Clock.System.now().toEpochMilliseconds()
         if (chapter.isLockedAt(now)) {
             val owner = getEntry.await(chapter.entryId) ?: return null
-            setDialog(Dialog.LockedChapter(entry = entry, owner = owner, chapter = chapter, lockTime = now))
+            val inSeveralLanguages = languages.subscribeEntryIdsShowingSeveral(listOf(chapter.entryId)).first()
+            setDialog(
+                Dialog.LockedChapter(
+                    entry = entry,
+                    owner = owner,
+                    chapter = chapter,
+                    lockTime = now,
+                    showLanguage = inSeveralLanguages.isNotEmpty(),
+                ),
+            )
             return EntryOpenResult.Opened
         }
         return entryOpenFeature.open(context, entry, chapter)
@@ -276,6 +297,7 @@ class HistoryViewModel(
             val owner: Entry,
             val chapter: EntryChapter,
             val lockTime: Long,
+            val showLanguage: Boolean,
         ) : Dialog
     }
 

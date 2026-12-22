@@ -25,7 +25,7 @@ class GetNextChapters(
 
     suspend fun await(entryId: Long, onlyUnread: Boolean = true): List<EntryChapter> {
         val entry = getEntry.await(entryId) ?: return emptyList()
-        val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entryId, applyScanlatorFilter = true)
+        val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entryId, leaveOutHidden = true)
             .sortedForReading(entry, MergedReading.Parts)
 
         return if (onlyUnread) {

@@ -56,9 +56,17 @@ import kotlin.time.Clock
 
 data class ReaderEntryChildTransitionItem(
     val name: String,
-    val subtitle: String? = null,
+    /** Who made it, such as its scanlators. */
+    val credit: String? = null,
+    /** The tag of the language it is in, while the reader's children are in several. */
+    val language: String? = null,
     val availableOffline: Boolean = false,
-)
+) {
+    val details: String?
+        get() = listOfNotNull(language?.uppercase(), credit?.takeIf(String::isNotBlank))
+            .joinToString(" • ")
+            .takeIf(String::isNotEmpty)
+}
 
 sealed interface ReaderEntryChildTransitionLoadState {
     data object Idle : ReaderEntryChildTransitionLoadState
@@ -340,7 +348,7 @@ private fun TransitionChild(
                 },
             ),
         )
-        child.subtitle?.let {
+        child.details?.let {
             Text(
                 text = it,
                 modifier = Modifier.padding(top = KatariTheme.spacing.xxs),

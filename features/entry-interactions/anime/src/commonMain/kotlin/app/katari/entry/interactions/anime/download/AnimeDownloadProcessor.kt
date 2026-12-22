@@ -232,7 +232,7 @@ internal class AnimeDownloadProcessor(
         if (candidates != null) return candidates
         val episodes = entryChapterRepository.getChaptersByEntryIdAwait(
             entry.id,
-            applyScanlatorFilter = true,
+            leaveOutHidden = true,
         )
         val downloadedEpisodeIds = animeDownloadManager.getDownloadedEpisodeIds(episodes, entry)
         return episodes.filterNot { it.id in downloadedEpisodeIds }

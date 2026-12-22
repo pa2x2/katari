@@ -347,6 +347,8 @@ internal class AppEntryMergeHost(
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
                 alternativeTitles = entry.alternativeTitles,
+                language = entry.language,
+                originalLanguage = entry.originalLanguage,
             )
             entriesQueries.updateNetworkEntry(
                 profileId = profileId,
@@ -370,6 +372,8 @@ internal class AppEntryMergeHost(
                 contentRating = entry.contentRating?.toColumn(),
                 suggestedReadingMode = entry.suggestedReadingMode?.toColumn(),
                 alternativeTitles = entry.alternativeTitles,
+                language = entry.language,
+                originalLanguage = entry.originalLanguage,
             )
             return entriesQueries.getEntryByUrlAndSource(
                 profileId = profileId,

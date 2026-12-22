@@ -69,6 +69,8 @@ data class EntryBulkDownloadRequest(
     val sourceIds: Set<Long> = setOf(entry.source),
     /** The currently visible children, or `null` when the type provider must load the candidate pool. */
     val visibleCandidates: List<EntryChapter>? = null,
+    /** Every chapter the filters may have left out of [visibleCandidates]; `null` when those are all there are. */
+    val allChapters: List<EntryChapter>? = null,
     val memberEntryIds: List<Long> = emptyList(),
     /** How a merged entry's titles are read, which orders Next; the library downloads each title as parts. */
     val reading: MergedReading = MergedReading.Parts,

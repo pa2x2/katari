@@ -78,7 +78,7 @@ class EntryChapterRepositoryImpl(
             return handler.subscribeToList { query(entryIdChunks.single()) }
         }
         return handler.subscribeToList {
-            chaptersQueries.chapterTableInvalidation()
+            chaptersQueries.shownChaptersInvalidation()
         }.map { Unit }
             .mapLatest {
                 handler.await(inTransaction = true) {
@@ -101,11 +101,11 @@ class EntryChapterRepositoryImpl(
         }
     }
 
-    override suspend fun getChaptersByEntryIdAwait(entryId: Long, applyScanlatorFilter: Boolean): List<EntryChapter> {
+    override suspend fun getChaptersByEntryIdAwait(entryId: Long, leaveOutHidden: Boolean): List<EntryChapter> {
         return handler.awaitList {
             chaptersQueries.getChaptersByEntryId(
                 entryId,
-                applyScanlatorFilter.toLong(),
+                leaveOutHidden.toLong(),
                 EntryMapper::mapChapter,
             )
         }
@@ -113,11 +113,11 @@ class EntryChapterRepositoryImpl(
 
     override suspend fun getChaptersByEntryIdsAwait(
         entryIds: Collection<Long>,
-        applyScanlatorFilter: Boolean,
+        leaveOutHidden: Boolean,
     ): List<EntryChapter> {
         return entryIds.distinct().chunkedForSqlQuery().flatMap { chunk ->
             handler.awaitList {
-                chaptersQueries.getChaptersByEntryIds(chunk, applyScanlatorFilter.toLong(), EntryMapper::mapChapter)
+                chaptersQueries.getChaptersByEntryIds(chunk, leaveOutHidden.toLong(), EntryMapper::mapChapter)
             }
         }
     }
@@ -176,6 +176,7 @@ class EntryChapterRepositoryImpl(
                 unlockAt = chapter.access.unlockAtColumn,
                 note = chapter.note,
                 numberText = chapter.numberText,
+                language = chapter.language,
             ).awaitAsOne()
         }
     }
@@ -293,6 +294,7 @@ class EntryChapterRepositoryImpl(
             unlockAt = chapter.access.unlockAtColumn,
             note = chapter.note,
             numberText = chapter.numberText,
+            language = chapter.language,
         ).awaitAsOne()
         return chapter.copy(id = id)
     }
@@ -336,6 +338,7 @@ class EntryChapterRepositoryImpl(
             unlockAt = chapter.access.unlockAtColumn,
             note = chapter.note,
             numberText = chapter.numberText,
+            language = chapter.language,
             chapterId = chapterId,
         )
         updateChapter(chapter, chapterId)

@@ -283,6 +283,7 @@ class EntryChapterDownloads(
                 action = bulkAction,
                 sourceIds = loaded.chapters.mapTo(mutableSetOf(loaded.entry.source)) { it.entry.source },
                 visibleCandidates = candidateItems.map(EntryChapterList.Item::chapter),
+                allChapters = loaded.unfilteredChapters,
                 memberEntryIds = loaded.memberIds,
                 reading = loaded.reading,
             ),

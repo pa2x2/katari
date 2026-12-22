@@ -59,7 +59,9 @@ fun buildMergeTargets(
             entry = MergeEditorEntry(
                 id = item.entry.id,
                 entry = item.entry,
-                subtitle = mergedSourceNames(item.sources.map { sourceNames.of(it.id) }),
+                subtitle = mergedSourceNames(
+                    item.memberEntries.filter { it.source in item.sourceIds }.map(sourceNames::of).distinct(),
+                ),
                 titleCount = if (item.isMerged) item.memberEntries.size else 1,
             ),
         )

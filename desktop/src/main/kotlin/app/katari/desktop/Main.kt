@@ -99,6 +99,7 @@ private fun startApp(graph: DesktopGraph, instance: InstanceClaim.Running, launc
     AppProcessStart.startTelemetry(graph, TelemetryHost(DesktopBuildInfo.VERSION_NAME))
     launch.logIgnored()
     AppProcessStart.runAppUpgradeMigrations(graph)
+    AppProcessStart.startSourceLanguageRecord(graph)
     AppProcessStart.startSync(graph)
     // Before anything starts AWT, which fixes the window toolkit for the run
     graph.displayBackend.start()

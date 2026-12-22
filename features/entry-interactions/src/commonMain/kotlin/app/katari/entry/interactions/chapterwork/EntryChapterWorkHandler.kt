@@ -26,8 +26,8 @@ internal interface EntryChapterWorkHandler {
      */
     fun turnedOff(entry: Entry): Flow<Boolean>
 
-    /** What [entry]'s chapters would be worked on with now. */
-    suspend fun currentSetup(entry: Entry): EntryChapterWorkSetup
+    /** What [entry]'s chapters that state [chapterLanguage] would be worked on with now. */
+    suspend fun currentSetup(entry: Entry, chapterLanguage: String?): EntryChapterWorkSetup
 
     /** Whether work with [setup] sends data over the network, which the Wi-Fi rule holds. */
     fun usesNetwork(setup: String): Boolean

@@ -18,6 +18,11 @@ data class EntryChapter(
     val numberText: String?,
     /** Each scanlator credited for the chapter, in its source's order; empty when unknown. */
     val scanlators: List<String>,
+    /**
+     * The language it is in as a [eu.kanade.domain.source.language.sourceLanguageKey], from its source or else its
+     * entry's; null when neither says, or it is in several.
+     */
+    val language: String?,
     val dateUpload: Long,
     val dateFetch: Long,
     val sourceOrder: Long,
@@ -58,6 +63,7 @@ data class EntryChapter(
             chapterNumber = other.chapterNumber,
             numberText = other.numberText,
             scanlators = other.scanlators,
+            language = other.language,
             memo = other.memo,
             summary = other.summary,
             previewUrl = other.previewUrl,
@@ -83,6 +89,7 @@ data class EntryChapter(
             chapterNumber = -1.0,
             numberText = null,
             scanlators = emptyList(),
+            language = null,
             dateUpload = -1,
             dateFetch = 0,
             sourceOrder = 0,

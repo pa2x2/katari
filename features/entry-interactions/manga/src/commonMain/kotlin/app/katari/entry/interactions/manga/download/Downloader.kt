@@ -871,7 +871,7 @@ internal class Downloader(
             entry,
             chapter,
             categories,
-            source.name,
+            source,
         )
 
         // Remove the old file

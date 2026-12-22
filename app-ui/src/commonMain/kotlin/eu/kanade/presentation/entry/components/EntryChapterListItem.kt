@@ -34,6 +34,8 @@ fun EntryChapterListItem(
     date: String?,
     readProgress: String?,
     scanlator: String?,
+    /** Null while the list is in one language. */
+    language: String?,
     kind: String?,
     summary: String?,
     preview: (@Composable (Modifier) -> Unit)?,
@@ -111,6 +113,7 @@ fun EntryChapterListItem(
             duration = duration,
             progress = readProgress,
             scanlator = scanlator,
+            language = language,
             kind = kind,
             summary = summary,
             preview = preview,

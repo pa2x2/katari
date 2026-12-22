@@ -16,6 +16,8 @@ data class HistoryWithRelations(
     val chapterNumber: Double,
     /** See [tachiyomi.domain.entry.model.EntryChapter.numberText]. */
     val chapterNumberText: String? = null,
+    /** See [tachiyomi.domain.entry.model.EntryChapter.language]. */
+    val chapterLanguage: String? = null,
     /** The heading of the group the chapter belongs to, such as a volume; null when it belongs to none. */
     val chapterGroupTitle: ChapterGroupTitle? = null,
     val readAt: Date?,

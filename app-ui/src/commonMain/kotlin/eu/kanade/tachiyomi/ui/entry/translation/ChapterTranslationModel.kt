@@ -15,9 +15,11 @@ import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.model.TranslationModelDescriptor
 import app.katari.translation.api.provider.TranslationProviderDisclosure
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
+import eu.kanade.presentation.entry.translation.EntryTranslateGroup
 import eu.kanade.presentation.entry.translation.EntryTranslateSetupActions
 import eu.kanade.presentation.entry.translation.EntryTranslateSetupSheet
 import eu.kanade.presentation.entry.translation.EntryTranslateSetupState
+import eu.kanade.presentation.entry.translation.translateGroup
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkQueueing
 import kotlinx.coroutines.Job
@@ -156,18 +158,18 @@ class ChapterTranslationModel(
     }
 
     private suspend fun prepare(items: List<ChapterWorkItem>): EntryTranslateSetupState? {
-        val preparations = items.map { it.entry }.distinctBy { it.id }
-            .associateWith { entry -> feature.prepare(entry) ?: return null }
+        val preparations = items.map { it.translateGroup }.distinct()
+            .associateWith { feature.prepare(it.entry, it.language) ?: return null }
         return EntryTranslateSetupState(items, preparations, working = false)
     }
 
     private suspend fun enqueue(
         items: List<ChapterWorkItem>,
-        ready: Map<Entry, EntryTranslatePreparation.Ready>,
+        ready: Map<EntryTranslateGroup, EntryTranslatePreparation.Ready>,
     ) {
-        items.groupBy { it.entry }.forEach { (entry, group) ->
-            val setup = ready.getValue(entry).setup
-            feature.translate(entry, group.map { it.chapter }, setup, startNow = false)
+        items.groupBy { it.translateGroup }.forEach { (group, groupItems) ->
+            val setup = ready.getValue(group).setup
+            feature.translate(group.entry, groupItems.map { it.chapter }, setup, startNow = false)
         }
         host.queued(items, feature, MR.plurals.chapter_translation_queued)
     }

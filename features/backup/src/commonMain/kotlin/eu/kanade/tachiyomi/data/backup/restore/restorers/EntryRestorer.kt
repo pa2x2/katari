@@ -338,6 +338,8 @@ internal fun Entry.restoredOnto(dbEntry: Entry): Entry {
         alternativeTitles = details.alternativeTitles.ifEmpty {
             dbEntry.alternativeTitles.ifEmpty { alternativeTitles }
         },
+        language = details.language ?: dbEntry.language ?: language,
+        originalLanguage = details.originalLanguage ?: dbEntry.originalLanguage ?: originalLanguage,
         coverLastModified = details.coverLastModified,
         updateStrategy = details.updateStrategy,
         initialized = initialized || dbEntry.initialized,

@@ -13,6 +13,8 @@ data class UpdatesWithRelations(
     val chapterId: Long,
     val chapterName: String,
     val scanlator: String?,
+    /** The language the chapter is in; null when its source doesn't say. */
+    val chapterLanguage: String? = null,
     /** The heading of the group the chapter belongs to, such as a volume; null when it belongs to none. */
     val chapterGroupTitle: ChapterGroupTitle? = null,
     val chapterUrl: String,

@@ -46,13 +46,13 @@ WHERE _id = :entryId;
 insertEntry:
 INSERT INTO entries(
     profile_id, source, url, type, title, author, artist, description, genre, status, thumbnail_url, background_url,
-    content_rating, suggested_reading_mode, alternative_titles, favorite, date_added, display_name, notes,
-    library_pinned, viewer, chapter_flags, memo, update_strategy
+    content_rating, suggested_reading_mode, alternative_titles, language, original_language, favorite, date_added,
+    display_name, notes, library_pinned, viewer, chapter_flags, memo, update_strategy
 )
 VALUES (
     :profileId, :source, :url, :type, :title, :author, :artist, :description, :genre, :status, :thumbnailUrl,
-    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :favorite, :dateAdded, :displayName,
-    :notes, :libraryPinned, :viewer, :chapterFlags, :memo, :updateStrategy
+    :backgroundUrl, :contentRating, :suggestedReadingMode, :alternativeTitles, :language, :originalLanguage, :favorite,
+    :dateAdded, :displayName, :notes, :libraryPinned, :viewer, :chapterFlags, :memo, :updateStrategy
 )
 RETURNING _id;
 
@@ -176,7 +176,7 @@ insertChapter:
 INSERT INTO chapters(
     entry_id, url, name, read, bookmark, chapter_number, scanlators, date_upload, date_fetch, source_order, memo,
     summary, preview_url, preview_aspect_ratio, kind, group_key, group_position, date_text, has_music, access, unlock_at,
-    note, number_text
+    note, number_text, language
 )
 VALUES (
     :entryId, :url, :name, :read, :bookmark, :chapterNumber, :scanlators, :dateUpload,
@@ -204,7 +204,8 @@ VALUES (
     :access,
     :unlockAt,
     :note,
-    :numberText
+    :numberText,
+    :language
 )
 RETURNING _id;
 
@@ -507,6 +508,15 @@ ON CONFLICT(entry_id, action) DO UPDATE SET mode = excluded.mode;
 deleteEntryNewChapterMode:
 DELETE FROM entry_new_chapter_modes
 WHERE entry_id = :entryId AND action = :action;
+
+upsertEntryLanguageChoice:
+INSERT INTO entry_language_choices(entry_id, language, hidden)
+VALUES (:entryId, :language, :hidden)
+ON CONFLICT(entry_id, language) DO UPDATE SET hidden = excluded.hidden;
+
+deleteEntryLanguageChoice:
+DELETE FROM entry_language_choices
+WHERE entry_id = :entryId AND language = :language;
 
 excludedScanlatorExists:
 SELECT count(*) > 0

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.backup.conversion.mihon
 
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.data.backup.conversion.CustomInfo
 import eu.kanade.tachiyomi.data.backup.conversion.validMemo
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
@@ -23,7 +24,7 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     status = status.toEntryStatus(),
     thumbnailUrl = thumbnailUrl,
     dateAdded = dateAdded,
-    chapters = chapters.map { it.toBackupChapter() },
+    chapters = chapters.map { it.toBackupChapter(entryLanguage = statedLanguage(language)) },
     chapterGroups = volumeChapterGroups(chapters.map { chapterVolumeKey(it.volume) })
         .map { BackupChapterGroup(key = it.key, title = it.title) },
     categories = categories,
@@ -41,6 +42,8 @@ internal fun MihonManga.toBackupEntry(): BackupEntry = BackupEntry(
     contentRating = contentRating?.toLong(),
     suggestedReadingMode = readingMode?.toLong(),
     alternativeTitles = altTitles.otherThan(title),
+    language = language,
+    originalLanguage = originalLanguage,
     type = EntryType.MANGA,
 )
 
@@ -90,11 +93,12 @@ internal val MihonManga.hasHistoryWithoutChapters: Boolean
 private val MihonManga.chapterUrls: Set<String>
     get() = chapters.mapTo(hashSetOf()) { it.url }
 
-private fun MihonChapter.toBackupChapter(): BackupChapter = BackupChapter(
+private fun MihonChapter.toBackupChapter(entryLanguage: String?): BackupChapter = BackupChapter(
     url = url,
     name = name,
     scanlator = scanlator,
     scanlators = scanlators,
+    language = statedLanguage(language) ?: entryLanguage,
     read = read,
     bookmark = bookmark,
     lastPageRead = lastPageRead,

@@ -16,6 +16,10 @@ class SEntryImpl : SEntry {
 
     override var alternativeTitles: List<String> = emptyList()
 
+    override var language: String? = null
+
+    override var originalLanguage: String? = null
+
     override var artist: String? = null
 
     override var author: String? = null

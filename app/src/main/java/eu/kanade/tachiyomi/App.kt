@@ -176,6 +176,7 @@ class App :
         AppProcessStart.installLogging(graph)
 
         AppProcessStart.runAppUpgradeMigrations(graph)
+        AppProcessStart.startSourceLanguageRecord(graph)
         AppProcessStart.startSync(graph)
     }
 

@@ -124,7 +124,7 @@ internal class MangaDownloadProcessor(
         if (candidates != null) return candidates
         val chapters = entryChapterRepository.getChaptersByEntryIdAwait(
             entry.id,
-            applyScanlatorFilter = true,
+            leaveOutHidden = true,
         )
         val downloadedChapterIds = downloadManager.getDownloadedChapterIds(chapters, entry)
         return chapters.filterNot { it.id in downloadedChapterIds }

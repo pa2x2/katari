@@ -20,6 +20,7 @@ internal fun LocalEntryMetadata.getComicInfo() = ComicInfo(
     number = null,
     volume = null,
     web = null,
+    language = language?.let { ComicInfo.LanguageIso(it) },
     manga = readingMode?.toComicInfoManga(),
     translator = null,
     inker = null,
@@ -65,6 +66,7 @@ internal fun LocalEntryMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
         ?.let { artist = it }
 
     comicInfo.manga?.toEntryReadingMode()?.let { readingMode = it }
+    comicInfo.language?.let { language = it.value }
 
     status = ComicInfoPublishingStatus.toEntryStatus(comicInfo.publishingStatus?.value)
 }
@@ -77,5 +79,6 @@ internal fun LocalEntryChapterMetadata.copyFromComicInfo(comicInfo: ComicInfo) {
     comicInfo.translator?.let { translator ->
         scanlators = translator.value.split(',').map(String::trim).filter(String::isNotEmpty)
     }
+    comicInfo.language?.let { language = it.value }
     comicInfo.uploadDateMillis()?.let { dateUpload = it }
 }

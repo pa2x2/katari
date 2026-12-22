@@ -11,6 +11,7 @@ import app.katari.sync.client.kind.chapter.ChapterKind
 import app.katari.sync.client.kind.devicechoice.DeviceChoicesKind
 import app.katari.sync.client.kind.entry.EntryKind
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
+import app.katari.sync.client.kind.entrychoice.EntryLanguageChoiceKind
 import app.katari.sync.client.kind.entrychoice.EntryNewChapterModeKind
 import app.katari.sync.client.kind.entrychoice.EntryUpdateModeKind
 import app.katari.sync.client.kind.entrychoice.ExcludedScanlatorKind
@@ -65,6 +66,7 @@ object SyncKinds {
         EntryUpdateModeKind,
         EntryNewChapterModeKind,
         ExcludedScanlatorKind,
+        EntryLanguageChoiceKind,
         ViewerSettingKind,
         DownloadPreferencesKind,
         TranslationLanguagesKind,

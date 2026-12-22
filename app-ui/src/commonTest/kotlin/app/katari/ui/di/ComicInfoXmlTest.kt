@@ -23,6 +23,7 @@ class ComicInfoXmlTest {
               <Penciller>David Revoy</Penciller>
               <Genre>Fantasy, Comedy, Adventure</Genre>
               <Web>/pepper-carrot-ja/6</Web>
+              <LanguageISO>ja</LanguageISO>
               <Year>2015</Year>
               <Month>3</Month>
               <Day>28</Day>
@@ -52,6 +53,7 @@ class ComicInfoXmlTest {
             genre = ComicInfo.Genre("Fantasy, Comedy, Adventure"),
             tags = null,
             web = ComicInfo.Web("/pepper-carrot-ja/6"),
+            language = ComicInfo.LanguageIso("ja"),
             manga = null,
             year = ComicInfo.Year(2015),
             month = ComicInfo.Month(3),

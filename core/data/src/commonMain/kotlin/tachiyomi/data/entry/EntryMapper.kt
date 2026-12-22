@@ -46,6 +46,8 @@ object EntryMapper {
             contentRating = entry.content_rating,
             suggestedReadingMode = entry.suggested_reading_mode,
             alternativeTitles = entry.alternative_titles,
+            language = entry.language,
+            originalLanguage = entry.original_language,
         )
     }
 
@@ -83,6 +85,8 @@ object EntryMapper {
         contentRating: Long?,
         suggestedReadingMode: Long?,
         alternativeTitles: List<String>,
+        language: String?,
+        originalLanguage: String?,
     ): Entry = Entry(
         id = id,
         source = source,
@@ -116,6 +120,8 @@ object EntryMapper {
         contentRating = contentRating?.toEntryContentRating(),
         suggestedReadingMode = suggestedReadingMode?.toEntryReadingMode(),
         alternativeTitles = alternativeTitles,
+        language = language,
+        originalLanguage = originalLanguage,
     )
 
     fun mapChapter(chapter: Chapters): EntryChapter {
@@ -144,6 +150,7 @@ object EntryMapper {
             unlockAt = chapter.unlock_at,
             note = chapter.note,
             numberText = chapter.number_text,
+            language = chapter.language,
         )
     }
 
@@ -173,12 +180,14 @@ object EntryMapper {
         unlockAt: Long?,
         note: String?,
         numberText: String?,
+        language: String?,
     ): EntryChapter = EntryChapter(
         id = id,
         entryId = entryId,
         url = url,
         name = name,
         scanlators = scanlators,
+        language = language,
         read = read,
         bookmark = bookmark,
         chapterNumber = chapterNumber,

@@ -15,6 +15,7 @@ import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.service.MergedReading
+import tachiyomi.domain.entry.service.areInSeveralLanguages
 import tachiyomi.domain.entry.service.chapterSections
 import tachiyomi.domain.entry.service.sortedForReading
 
@@ -71,7 +72,7 @@ internal fun buildVideoPlayerEpisodeDisplayData(
         chapters = displayedEpisodes,
         playbackStateByChapterId = playbackStateByEpisodeId,
         primaryChapterId = selectPrimaryEpisodeIdForDisplay(
-            episodes = filteredEpisodes.sortedForReading(entry, reading, memberIds),
+            episodes = filteredEpisodes.sortedForReading(entry, reading, memberIds, complete = chapters),
             playbackStateByEpisodeId = playbackStateByEpisodeId,
         ),
         chapterListItems = rows.toEpisodeListItems(
@@ -79,6 +80,7 @@ internal fun buildVideoPlayerEpisodeDisplayData(
             sections = sections,
             merged = memberIds.size > 1,
             memberSourceNameById = memberSourceNameById,
+            severalLanguages = chapters.areInSeveralLanguages(),
             now = now,
         ),
         playingGroupId = sections[playingEpisodeId],
@@ -91,6 +93,7 @@ private fun List<EntryChildListRow>.toEpisodeListItems(
     sections: Map<Long, ChapterGroupId>,
     merged: Boolean,
     memberSourceNameById: Map<Long, String>,
+    severalLanguages: Boolean,
     now: Long,
 ): List<VideoPlayerEpisodeListEntry> {
     val unwatched = { episode: EntryChapter -> !episode.read && !episode.isLockedAt(now) }
@@ -98,7 +101,10 @@ private fun List<EntryChildListRow>.toEpisodeListItems(
     val episodesByGroup = episodes.groupBy { sections[it.id] }
     return mapNotNull { row ->
         when (row) {
-            is EntryChildListRow.Child -> VideoPlayerEpisodeListEntry.Item(row.chapter)
+            is EntryChildListRow.Child -> VideoPlayerEpisodeListEntry.Item(
+                row.chapter,
+                language = row.chapter.language.takeIf { severalLanguages },
+            )
             is EntryChildListRow.MemberHeader -> {
                 val memberEpisodes = episodesByMember[row.entryId].orEmpty()
                 VideoPlayerEpisodeListEntry.MemberHeader(
@@ -150,6 +156,8 @@ internal sealed class VideoPlayerEpisodeListEntry {
     @Immutable
     data class Item(
         val episode: EntryChapter,
+        /** The language it is in, while the list is in several. */
+        val language: String?,
     ) : VideoPlayerEpisodeListEntry()
 }
 

@@ -19,7 +19,7 @@ interface EntryChapterRepository {
 
     /**
      * The chapters of [entryIds] that Continue can land on: the unread ones, and the read ones with unfinished progress,
-     * that no excluded scanlators hide.
+     * that no excluded scanlators or hidden language leave out.
      */
     suspend fun getContinueCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter>
 
@@ -29,15 +29,15 @@ interface EntryChapterRepository {
      */
     suspend fun getContinueAvailabilityCandidatesByEntryIds(entryIds: Collection<Long>): List<EntryChapter>
 
-    suspend fun getChaptersByEntryIdAwait(entryId: Long, applyScanlatorFilter: Boolean = false): List<EntryChapter>
+    suspend fun getChaptersByEntryIdAwait(entryId: Long, leaveOutHidden: Boolean = false): List<EntryChapter>
 
     /**
-     * Every chapter of [entryIds], or with [applyScanlatorFilter] those no excluded scanlators hide, in each entry's
-     * [getChaptersByEntryIdAwait] order.
+     * Every chapter of [entryIds], or with [leaveOutHidden] those no excluded scanlators or hidden language leave
+     * out, in each entry's [getChaptersByEntryIdAwait] order.
      */
     suspend fun getChaptersByEntryIdsAwait(
         entryIds: Collection<Long>,
-        applyScanlatorFilter: Boolean = false,
+        leaveOutHidden: Boolean = false,
     ): List<EntryChapter>
 
     /** The chapters of [entryIds] first fetched at or after [since], each entry's newest first as its source lists them. */

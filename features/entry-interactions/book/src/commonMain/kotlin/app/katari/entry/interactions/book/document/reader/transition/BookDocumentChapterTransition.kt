@@ -54,6 +54,9 @@ internal val LocalBookDocumentLockedChapters = staticCompositionLocalOf<
  */
 internal val LocalBookDocumentOpenLockedChapter = staticCompositionLocalOf<((EntryChapter) -> Unit)?> { null }
 
+/** Whether chapters say their language, as those of an entry in several do, provided around the reader surface too. */
+internal val LocalBookDocumentShowsLanguages = staticCompositionLocalOf { false }
+
 /** Whether the entry being read is completed, provided around the reader surface like the transition mode. */
 internal val LocalBookDocumentEntryCompleted = staticCompositionLocalOf { false }
 
@@ -125,8 +128,9 @@ internal fun BookDocumentChapterTransition(
         transition.from.enteredGroupTitle(to, LocalBookDocumentChapterGroupTitles.current)
     }
     val entryCompleted = LocalBookDocumentEntryCompleted.current
-    val current = transition.from.toTransitionItem()
-    val destination = transition.to?.toTransitionItem()
+    val showsLanguages = LocalBookDocumentShowsLanguages.current
+    val current = transition.from.toTransitionItem(showsLanguages)
+    val destination = transition.to?.toTransitionItem(showsLanguages)
     val sharedLoadState = when (loadState) {
         null -> ReaderEntryChildTransitionLoadState.Idle
         BookDocumentChapterLoadState.Loading -> ReaderEntryChildTransitionLoadState.Loading(
@@ -199,7 +203,8 @@ private fun EntryChapter.enteredGroupTitle(
     }
 }
 
-private fun EntryChapter.toTransitionItem() = ReaderEntryChildTransitionItem(
+private fun EntryChapter.toTransitionItem(showLanguage: Boolean) = ReaderEntryChildTransitionItem(
     name = name,
-    subtitle = scanlator,
+    credit = scanlator,
+    language = language.takeIf { showLanguage },
 )

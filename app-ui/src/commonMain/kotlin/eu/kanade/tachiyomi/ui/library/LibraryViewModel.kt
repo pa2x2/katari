@@ -810,7 +810,7 @@ class LibraryViewModel(
             val mergedEntries = selectedItems.filter(LibraryItem::isMerged).map { item ->
                 RemovedMergedEntry(
                     name = item.title,
-                    titles = item.memberEntries.map { RemovedTitle(it, sourceNames.of(it.source)) },
+                    titles = item.memberEntries.map { RemovedTitle(it, sourceNames.of(it)) },
                 )
             }
             mutableState.update {

@@ -26,6 +26,27 @@ interface SEntry {
         get() = emptyList()
         set(_) {}
 
+    /**
+     * The language the entry can be read or watched in here, as a BCP 47 tag such as `"en"`, `"pt-BR"` or `"zh-Hant"`.
+     * Null when the source doesn't say or the entry has several, which each [SEntryChapter.language] then tells apart;
+     * a chapter that says none is in this language. A details refresh that leaves it null clears it.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
+     */
+    var language: String?
+        get() = null
+        set(_) {}
+
+    /**
+     * The language the entry was first published in, as a BCP 47 tag; null when the source doesn't know. A details
+     * refresh that leaves it null clears it.
+     *
+     * Entries implemented before SDK 5.2 have nowhere to keep it, so by default it stays `null`.
+     */
+    var originalLanguage: String?
+        get() = null
+        set(_) {}
+
     /** Artist or illustrator name, when known. */
     var artist: String?
 
@@ -103,6 +124,8 @@ interface SEntry {
         it.url = url
         it.title = title
         it.alternativeTitles = alternativeTitles.toList()
+        it.language = language
+        it.originalLanguage = originalLanguage
         it.artist = artist
         it.author = author
         it.description = description

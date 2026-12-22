@@ -25,7 +25,6 @@ import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBi
 import app.katari.entry.interactions.manga.reader.stored.MangaReaderStoredResults
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextSession
 import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessAheadPolicy
-import app.katari.entry.interactions.manga.reader.text.session.declaredContentLanguage
 import app.katari.entry.interactions.manga.reader.text.speech.MangaTranslationSpeechController
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
 import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateNewChapters
@@ -72,6 +71,7 @@ import app.katari.translation.api.host.TranslationHostActions
 import app.katari.tts.api.TtsFeature
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import app.katari.video.engine.spi.VideoEngine
+import eu.kanade.domain.source.language.contentLanguage
 import eu.kanade.tachiyomi.data.database.models.toDomainChapter
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
 import eu.kanade.tachiyomi.source.model.Page
@@ -112,6 +112,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
@@ -156,6 +157,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.EntryCustomCoverWriter
+import tachiyomi.domain.entry.service.areInSeveralLanguages
 import tachiyomi.domain.entry.service.readingPastLocks
 import tachiyomi.domain.entry.service.sortedForReading
 import tachiyomi.domain.entry.service.withoutDuplicateNumbers
@@ -337,13 +339,11 @@ internal class ReaderViewModel(
         ),
         installPlatformModels = textRecognitionHostActions::installPlatformModels,
         scope = viewModelScope,
-        declaredLanguage = series
-            .map { it?.source }
-            .distinctUntilChanged()
-            .map { sourceId ->
-                val source = sourceId?.let(sourceManager::get) as? EntryCatalogueSource
-                declaredContentLanguage(source?.lang)
-            },
+        declaredLanguage = combine(series, state.map { it.currentChapter?.language }) { entry, chapterLanguage ->
+            entry?.let {
+                contentLanguage(it, chapterLanguage, (sourceManager.get(it.source) as? EntryCatalogueSource)?.lang)
+            }?.let(LanguageTag::parse)
+        },
         pageLanguage = textTranslation.pageLanguage,
         storedTranslation = { page -> storedTranslations.of(page.chapter) },
         work = { series.value?.let { mangaWorkContext(it.title, it.description) } },
@@ -442,16 +442,8 @@ internal class ReaderViewModel(
     private suspend fun loadChapterList(manga: Entry): List<ReaderChapter> {
         val entry = getEntry.await(manga.id)
             ?: throw ReaderLoadException("Entry ${manga.id} not found", canRetry = false)
-        val merged = getEntryWithChapters.awaitMerged(manga, applyScanlatorFilter = true)
+        val merged = getEntryWithChapters.awaitMerged(manga, leaveOutHidden = true, keptChapterId = chapterId)
         val chapters = merged.chapters
-            .let { filtered ->
-                // A chapter opened directly, like from a notification, is shown even if its scanlator is excluded
-                if (filtered.any { it.id == chapterId }) {
-                    filtered
-                } else {
-                    filtered + getAllEntryChapters(manga, applyScanlatorFilter = false).filter { it.id == chapterId }
-                }
-            }
         val mergedEntryIds = chapters.map { it.entryId }.distinct()
         val progressByChapterId = mergedEntryIds
             .flatMap { entryId -> entryProgressRepository.getByEntryId(entryId) }
@@ -499,8 +491,9 @@ internal class ReaderViewModel(
         val groupTitles = mergedEntryIds
             .flatMap { entryId -> entryChapterGroupRepository.getByEntryId(entryId) }
             .associate { ChapterGroupId(it.entryId, it.key) to it.heading }
+        val severalLanguages = chapters.areInSeveralLanguages()
         return chaptersForReader
-            .sortedForReading(entry, reading, mergedEntryIds)
+            .sortedForReading(entry, reading, mergedEntryIds, complete = chapters)
             .run {
                 if (readerSettings.skipDuplicate.effectiveValue) withoutDuplicateNumbers(selectedChapter) else this
             }
@@ -524,6 +517,7 @@ internal class ReaderViewModel(
                     },
                     openingTime = sessionReport.openingTime,
                     lockedAfter = lockedAfter,
+                    showsLanguage = severalLanguages,
                 ).apply {
                     requestedPage = progressByChapterId[chapter.id]?.resumePageIndex?.toInt() ?: 0
                 }
@@ -1454,13 +1448,6 @@ internal class ReaderViewModel(
             progressWrites.withLock {}
             downloadManager.deletePendingChapters()
         }
-    }
-
-    /**
-     * Loads chapters for [entryId], including merged member entries when present.
-     */
-    private suspend fun getAllEntryChapters(entry: Entry, applyScanlatorFilter: Boolean): List<EntryChapter> {
-        return getEntryWithChapters.awaitChapters(entry, applyScanlatorFilter = applyScanlatorFilter)
     }
 
     @Immutable

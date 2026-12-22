@@ -96,6 +96,18 @@ object AppProcessStart {
     }
 
     /**
+     * Keeps the database's copy of the languages each profile uses sources in, once the upgrade migrations have moved
+     * the settings it is copied from.
+     */
+    @HostEntryPoint
+    fun startSourceLanguageRecord(graph: AppProcessGraph) {
+        Migrator.scope.launch {
+            val _ = Migrator.await()
+            graph.sourceLanguageRecord.start(graph.appScope)
+        }
+    }
+
+    /**
      * Resumes capturing preference and file edits for sync once the upgrade migrations have run, so their writes are
      * never edits (the database's edits are captured from its first write), records what a restore the last process
      * stopped in had written, and then starts what makes sync run by itself and what tells of it by notification. On a

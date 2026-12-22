@@ -20,6 +20,7 @@ object UpdatesMapper {
         chapterId: Long,
         chapterName: String,
         scanlators: List<String>,
+        chapterLanguage: String?,
         chapterGroupKey: String?,
         chapterGroupTitle: String?,
         chapterUrl: String,
@@ -43,6 +44,7 @@ object UpdatesMapper {
         chapterId = chapterId,
         chapterName = chapterName,
         scanlator = scanlators.joinedScanlators(),
+        chapterLanguage = chapterLanguage,
         chapterGroupTitle = ChapterGroupTitle.ofNullable(chapterGroupKey, chapterGroupTitle),
         chapterUrl = chapterUrl,
         chapterPreviewUrl = chapterPreviewUrl,
@@ -72,6 +74,7 @@ object UpdatesMapper {
         chapterId: Long,
         chapterName: String,
         scanlators: List<String>,
+        chapterLanguage: String?,
         chapterGroupKey: String?,
         chapterGroupTitle: String?,
         chapterUrl: String,
@@ -92,9 +95,9 @@ object UpdatesMapper {
     ): UpdatesFeedRow = UpdatesFeedRow(
         update = mapUpdatesWithRelations(
             profileId, entryId, entryType, entryTitle, entryDownloadTitle, chapterId, chapterName, scanlators,
-            chapterGroupKey, chapterGroupTitle, chapterUrl, chapterPreviewUrl, chapterPreviewAspectRatio, read,
-            bookmark, started, progressPosition, source,
-            favorite, thumbnailUrl, coverLastModified, dateUpload, dateFetch,
+            chapterLanguage, chapterGroupKey, chapterGroupTitle, chapterUrl, chapterPreviewUrl,
+            chapterPreviewAspectRatio, read, bookmark, started, progressPosition, source, favorite, thumbnailUrl,
+            coverLastModified, dateUpload, dateFetch,
         ),
         categoryIds = categoryIds
             .takeIf { it.isNotEmpty() }

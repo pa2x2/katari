@@ -57,6 +57,13 @@ data class Entry(
     val suggestedReadingMode: EntryReadingMode? = null,
     /** The other names the source gives the title, never blank, repeated or [title] itself; each refresh replaces them. */
     val alternativeTitles: List<String> = emptyList(),
+    /**
+     * The language the source says the title is in, as a [eu.kanade.domain.source.language.sourceLanguageKey]; null
+     * when it doesn't say or the title is in several. Each refresh replaces it, and [originalLanguage] too.
+     */
+    val language: String? = null,
+    /** The language the title was first published in; null when unknown. */
+    val originalLanguage: String? = null,
 ) : JavaSerializable {
 
     val displayTitle: String

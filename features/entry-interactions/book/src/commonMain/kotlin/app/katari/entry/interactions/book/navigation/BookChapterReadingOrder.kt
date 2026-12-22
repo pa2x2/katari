@@ -11,7 +11,11 @@ import tachiyomi.domain.entry.service.ReadableChapter
  * The document reader observes locations on the main thread, so finding an adjacent chapter or
  * activating a chapter must not repeatedly walk a large catalogue.
  */
-internal class BookChapterReadingOrder(readable: List<ReadableChapter>) {
+internal class BookChapterReadingOrder(
+    readable: List<ReadableChapter>,
+    /** Whether the entry's chapters are in several languages, so each says which it is in. */
+    val showsLanguages: Boolean,
+) {
     val chapters = readable.map(ReadableChapter::chapter)
 
     private val lockedAfterByChapterId = readable.filter { it.lockedAfter.isNotEmpty() }

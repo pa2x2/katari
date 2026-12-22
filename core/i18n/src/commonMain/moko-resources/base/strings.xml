@@ -2911,6 +2911,7 @@
     <string name="chapter_group_no_items_yet">No items yet</string>
     <string name="are_you_sure">Are you sure?</string>
     <string name="exclude_scanlators">Exclude scanlators</string>
+    <string name="exclude_languages">Exclude languages</string>
     <!-- Who made a book's chapters or an anime's episodes, named like a manga's scanlator in the chapter filter -->
     <string name="scanlator_translator">Translator</string>
     <string name="scanlator_release_group">Release group</string>

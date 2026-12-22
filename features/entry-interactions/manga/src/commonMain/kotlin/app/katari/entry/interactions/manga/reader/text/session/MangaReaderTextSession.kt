@@ -50,8 +50,8 @@ import kotlinx.coroutines.launch
  *
  * The session recognizes only pages it is told are visible, stops at the first prerequisite the user must resolve,
  * and resumes on its own once that prerequisite is met. Pages are read in the [pageLanguage] kept for the series, or
- * else in the source's [declaredLanguage], which is null until the series is known or when the source spans several
- * languages; a different page language reads them again.
+ * else in the [declaredLanguage] the source says the chapter being read is in, which is null until the series is known
+ * or when the source doesn't say; a different page language reads them again.
  *
  * Pages with a [storedTranslation] made from the same raw file are drawn from it instead, whatever the current
  * settings, and only its gaps are translated live. Live translations are made in light of the series, described by

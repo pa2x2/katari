@@ -20,7 +20,14 @@ internal data class ReaderChapter(
     val openingTime: TimeSource,
     /** The chapters locked at their source between this one and the next the reader opens, which it skips. */
     val lockedAfter: List<EntryChapter> = emptyList(),
+    /** Null when its source doesn't say. */
+    val language: String? = null,
+    /** Set while the series' chapters are in several languages, so each says its own. */
+    val showsLanguage: Boolean = false,
 ) {
+
+    val shownLanguage: String?
+        get() = language.takeIf { showsLanguage }
 
     val stateFlow = MutableStateFlow<State>(State.Wait)
     var state: State
@@ -49,7 +56,8 @@ internal data class ReaderChapter(
         group: ReaderChapterGroup? = null,
         openingTime: TimeSource = TimeSource.Monotonic,
         lockedAfter: List<EntryChapter> = emptyList(),
-    ) : this(chapter.toDbChapter(), manga, group, openingTime, lockedAfter)
+        showsLanguage: Boolean = false,
+    ) : this(chapter.toDbChapter(), manga, group, openingTime, lockedAfter, chapter.language, showsLanguage)
 
     fun ref() {
         references++

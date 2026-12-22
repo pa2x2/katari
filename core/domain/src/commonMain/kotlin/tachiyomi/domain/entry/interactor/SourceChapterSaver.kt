@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.interactor
 
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.ChapterNumberRecognitionSource
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import eu.kanade.tachiyomi.source.entry.SEntryChapterGroup
@@ -88,6 +89,7 @@ internal class SourceChapterSaver(
                 sourceOrder = firstSourceOrder + index,
                 resolvedName = sourceChapter.name.ifBlank { sourceChapter.url },
                 number = chapterNumbers[index],
+                language = statedLanguage(sourceChapter.language) ?: entry.language,
                 // A key the part doesn't declare names no group
                 groupKey = sourceChapter.group?.takeIf { it in declaredKeys },
                 groupPosition = sourceChapter.group?.takeIf { it in declaredKeys }?.let(groupPositions::get),
@@ -164,6 +166,7 @@ internal class SourceChapterSaver(
                 sourceUrl = sourceChapter.chapter.url,
                 resolvedName = sourceChapter.resolvedName,
                 chapterNumber = sourceChapter.number.decimal,
+                language = sourceChapter.language,
                 sourceOrder = sourceChapter.sourceOrder,
             )
 
@@ -177,6 +180,7 @@ internal class SourceChapterSaver(
                     dateUpload = resolveDateUpload(sourceDateUpload = sourceDateUpload),
                     chapterNumber = sourceChapter.number.decimal,
                     numberText = sourceChapter.number.text,
+                    language = sourceChapter.language,
                     groupKey = sourceChapter.groupKey,
                     groupPosition = sourceChapter.groupPosition,
                 )
@@ -190,6 +194,7 @@ internal class SourceChapterSaver(
                 .copy(
                     chapterNumber = sourceChapter.number.decimal,
                     numberText = sourceChapter.number.text,
+                    language = sourceChapter.language,
                     groupKey = sourceChapter.groupKey,
                     groupPosition = sourceChapter.groupPosition,
                     dateUpload = resolveDateUpload(
@@ -330,6 +335,7 @@ internal class SourceChapterSaver(
         val sourceOrder: Long,
         val resolvedName: String,
         val number: ChapterNumber,
+        val language: String?,
         val groupKey: String?,
         val groupPosition: Int?,
     )

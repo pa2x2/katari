@@ -11,10 +11,10 @@ import tachiyomi.domain.entry.model.EntryChapter
  */
 interface EntryTranslateFeature : EntryChapterWorkFeature {
     /**
-     * Resolves what [entry]'s chapters would be translated with from its languages and the profile's settings, and
-     * what the user must resolve first. `null` when the feature does not apply to [entry].
+     * Resolves what [entry]'s chapters that state [chapterLanguage] would be translated with from its languages and the
+     * profile's settings, and what the user must resolve first. `null` when the feature does not apply to [entry].
      */
-    suspend fun prepare(entry: Entry): EntryTranslatePreparation?
+    suspend fun prepare(entry: Entry, chapterLanguage: String?): EntryTranslatePreparation?
 
     /**
      * Queues [chapters] to be translated with [setup]. Chapters not downloaded yet wait for their download, which must

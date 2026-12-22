@@ -9,9 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CheckCircle
 import app.katari.icons.materialsymbols.rounded.Group
+import app.katari.icons.materialsymbols.rounded.Language
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
@@ -57,6 +59,9 @@ fun EntryChapterSettingsDialog(
     onLockedFilterChanged: ((TriState) -> Unit)?,
     scanlatorFilterActive: Boolean,
     onScanlatorFilterClicked: (() -> Unit)?,
+    languageFilterActive: Boolean,
+    /** Null when the entry's chapters are in one language. */
+    onLanguageFilterClicked: (() -> Unit)?,
     onSortModeChanged: (Long) -> Unit,
     onDisplayModeChanged: (Long) -> Unit,
     /** Null when no chapter of the entry has a preview or summary, which hides the switch. */
@@ -119,6 +124,8 @@ fun EntryChapterSettingsDialog(
                     onLockedFilterChanged = onLockedFilterChanged,
                     scanlatorFilterActive = scanlatorFilterActive,
                     onScanlatorFilterClicked = onScanlatorFilterClicked,
+                    languageFilterActive = languageFilterActive,
+                    onLanguageFilterClicked = onLanguageFilterClicked,
                     scanlatorLabel = presentation.scanlatorLabel,
                     unconsumedFilterLabel = presentation.filterUnconsumedLabel,
                 )
@@ -167,6 +174,8 @@ private fun ColumnScope.FilterPage(
     onLockedFilterChanged: ((TriState) -> Unit)?,
     scanlatorFilterActive: Boolean,
     onScanlatorFilterClicked: (() -> Unit)?,
+    languageFilterActive: Boolean,
+    onLanguageFilterClicked: (() -> Unit)?,
     scanlatorLabel: dev.icerock.moko.resources.StringResource,
     unconsumedFilterLabel: dev.icerock.moko.resources.StringResource,
 ) {
@@ -212,10 +221,21 @@ private fun ColumnScope.FilterPage(
         }
         if (onScanlatorFilterClicked != null) {
             row {
-                ScanlatorFilterItem(
+                ExclusionFilterItem(
                     title = stringResource(scanlatorLabel),
+                    icon = MaterialSymbols.Rounded.Group,
                     active = scanlatorFilterActive,
                     onClick = onScanlatorFilterClicked,
+                )
+            }
+        }
+        if (onLanguageFilterClicked != null) {
+            row {
+                ExclusionFilterItem(
+                    title = stringResource(MR.strings.languages),
+                    icon = MaterialSymbols.Rounded.Language,
+                    active = languageFilterActive,
+                    onClick = onLanguageFilterClicked,
                 )
             }
         }
@@ -223,8 +243,9 @@ private fun ColumnScope.FilterPage(
 }
 
 @Composable
-private fun ScanlatorFilterItem(
+private fun ExclusionFilterItem(
     title: String,
+    icon: ImageVector,
     active: Boolean,
     onClick: () -> Unit,
 ) {
@@ -232,7 +253,7 @@ private fun ScanlatorFilterItem(
         title = title,
         leading = {
             Icon(
-                imageVector = MaterialSymbols.Rounded.Group,
+                imageVector = icon,
                 contentDescription = null,
                 tone = if (active) ContentTone.Active else ContentTone.Inherit,
             )

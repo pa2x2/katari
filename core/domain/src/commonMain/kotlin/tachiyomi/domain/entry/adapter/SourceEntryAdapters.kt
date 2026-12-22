@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.adapter
 
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import eu.kanade.tachiyomi.source.entry.SEntry
 import tachiyomi.domain.entry.model.Entry
@@ -20,6 +21,8 @@ fun SEntry.toEntry(sourceId: Long): Entry {
         contentRating = contentRating,
         suggestedReadingMode = readingMode,
         alternativeTitles = alternativeTitles.otherThan(title),
+        language = statedLanguage(language),
+        originalLanguage = statedLanguage(originalLanguage),
         updateStrategy = updateStrategy ?: EntryUpdateStrategy.ALWAYS_UPDATE,
         initialized = initialized,
         memo = memo,

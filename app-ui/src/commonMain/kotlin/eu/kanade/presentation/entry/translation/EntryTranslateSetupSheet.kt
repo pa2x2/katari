@@ -60,8 +60,8 @@ fun EntryTranslateSetupSheet(
                     .padding(vertical = KatariTheme.spacing.m),
                 verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
             ) {
-                val showTitles = state.preparations.size > 1
-                state.preparations.forEach { (entry, preparation) ->
+                val showTitles = state.shown.size > 1
+                state.shown.forEach { (entry, preparation) ->
                     if (showTitles) RowGroupHeader(entry.title)
                     PlanText(preparation.plan)
                     when (preparation) {

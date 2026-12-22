@@ -11,6 +11,7 @@ internal fun Chapter.toDbChapter(): DbChapter = ChapterImpl().also {
     it.url = url
     it.name = name
     it.scanlators = scanlators
+    it.language = language
     it.read = read
     it.bookmark = bookmark
     it.date_fetch = dateFetch

@@ -58,20 +58,28 @@ fun List<EntryChapter>.sortedForMergedDisplay(
 
 /**
  * [this] chapters in the order they are read, oldest first: a versions merge reads each chapter once
- * ([versionedForReading]); parts are read title by title.
+ * ([versionedForReading]); parts are read title by title, each chapter in one language ([inOneLanguageEach]).
+ * [complete] is every chapter the titles have, when [this] leaves some out, so leaving out the copy that would be read
+ * brings no other language's in.
  */
 fun List<EntryChapter>.sortedForReading(
     entry: Entry,
     reading: MergedReading,
     mergedEntryIds: List<Long> = map(EntryChapter::entryId).distinct(),
+    complete: List<EntryChapter> = this,
 ): List<EntryChapter> {
     return when (reading.kind) {
         MergeKind.VERSIONS -> versionedForReading(entry, mergedEntryIds, reading).map(VersionedChapter::shown)
-        MergeKind.PARTS -> sortedByMemberAndGroup(
-            memberIds = entry.mergedMembersForReading(mergedEntryIds),
-            comparator = getChapterSort(entry, sortDescending = false),
-            descending = false,
-        )
+        MergeKind.PARTS -> {
+            val read = complete.sortedByMemberAndGroup(
+                memberIds = entry.mergedMembersForReading(mergedEntryIds),
+                comparator = getChapterSort(entry, sortDescending = false),
+                descending = false,
+            ).inOneLanguageEach(reading.language)
+            if (complete === this) return read
+            val ids = mapTo(hashSetOf(), EntryChapter::id)
+            read.filter { it.id in ids }
+        }
     }
 }
 

@@ -14,4 +14,6 @@ data class HistoryUiItem(
     /** The merged member's own title; null unless it differs from [visibleTitle]. */
     val memberTitle: String?,
     val visibleCoverData: EntryCover,
+    /** The language the chapter is in, while its series shows several. */
+    val chapterLanguage: String? = null,
 )

@@ -8,6 +8,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
+import tachiyomi.domain.entry.service.readInAnotherLanguage
 import tachiyomi.domain.entry.service.sortedForReading
 
 internal class DefaultEntryDownloadActionFeature(
@@ -127,6 +128,7 @@ internal class DefaultEntryDownloadActionFeature(
                     request.action,
                     request.memberEntryIds,
                     request.reading,
+                    complete = request.allChapters ?: pool,
                 )
                     .takeIf(List<EntryChapter>::isNotEmpty)
                     ?.let(EntryBulkDownloadResolutionResult::Candidates)
@@ -230,15 +232,22 @@ private fun List<EntryChapter>.selectBulkDownloadCandidates(
     action: EntryBulkDownloadAction,
     memberEntryIds: List<Long>,
     reading: MergedReading,
+    complete: List<EntryChapter>,
 ): List<EntryChapter> {
     return when (action.type) {
         EntryBulkDownloadActionType.NEXT -> {
-            val ordered =
-                sortedForReading(entry, reading, memberEntryIds.ifEmpty { map(EntryChapter::entryId).distinct() })
+            val ordered = sortedForReading(
+                entry,
+                reading,
+                memberEntryIds.ifEmpty { map(EntryChapter::entryId).distinct() },
+                complete,
+            )
             // A versions merge goes on after the last chapter read, as Continue does
             val from = if (reading.kind == MergeKind.VERSIONS) ordered.indexOfLast(EntryChapter::read) + 1 else 0
+            val readElsewhere =
+                if (reading.kind == MergeKind.PARTS) complete.readInAnotherLanguage() else emptySet()
             ordered.drop(from)
-                .filterNot(EntryChapter::read)
+                .filterNot { it.read || it.id in readElsewhere }
                 .let { chapters -> action.limit?.let(chapters::take) ?: chapters }
         }
         EntryBulkDownloadActionType.UNREAD -> filterNot(EntryChapter::read)

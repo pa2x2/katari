@@ -109,10 +109,13 @@ internal class MihonManga(
     @ProtoNumber(113) val nextUpdate: Long = 0,
     /** Since tachiyomix 1.7. */
     @ProtoNumber(114) val altTitles: List<String> = emptyList(),
+    /** Since tachiyomix 1.7, as [originalLanguage] is: the title's language as a tag. */
+    @ProtoNumber(116) val language: String? = null,
     /** Since tachiyomix 1.7: 0 Everyone to 3 Adults, the order `entries.content_rating` stores; null when unknown. */
     @ProtoNumber(117) val contentRating: Int? = null,
     /** Since tachiyomix 1.7: 0 right to left, 1 left to right, 2 long strip, the codes Katari stores too. */
     @ProtoNumber(119) val readingMode: Int? = null,
+    @ProtoNumber(121) val originalLanguage: String? = null,
     /** On a TachiyomiSY or Komikku merged entry, its members and itself. */
     @ProtoNumber(600) val mergedEntries: List<MihonMergeReference> = emptyList(),
     /** TachiyomiSY's and Komikku's search metadata for sources such as E-Hentai; only that it's there is read. */
@@ -173,6 +176,8 @@ internal class MihonChapter(
     @ProtoNumber(15) val number: String? = null,
     /** Each scanlator, which tachiyomix 1.7 sources list; a backup from before has only [scanlator]. */
     @ProtoNumber(16) val scanlators: List<String> = emptyList(),
+    /** Its language as a tag, which tachiyomix 1.7 sources give; null for the title's. */
+    @ProtoNumber(17) val language: String? = null,
     /** Whether tachiyomix 1.7 sources say it can be read now, in the codes `chapters.access` keeps too. */
     @ProtoNumber(18) val contentAccess: Int = 0,
     @ProtoNumber(19) val note: String? = null,

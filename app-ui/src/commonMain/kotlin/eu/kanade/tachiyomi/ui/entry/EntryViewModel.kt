@@ -95,9 +95,11 @@ import tachiyomi.domain.entry.model.DuplicateEntryCandidate
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
+import tachiyomi.domain.entry.model.EntryLanguages
 import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
+import tachiyomi.domain.entry.repository.EntryLanguageRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.MergedMemberExpansionRepository
@@ -107,7 +109,6 @@ import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.SectionExpansion
 import tachiyomi.domain.entry.service.canChooseMergeKind
 import tachiyomi.domain.entry.service.expansionSession
-import tachiyomi.domain.entry.service.readingMemberId
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.update.model.EntryUpdateOutcome
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
@@ -128,6 +129,7 @@ class EntryViewModel(
     private val entryContinueFeature: EntryContinueFeature,
     private val entryChildListFeature: EntryChildListFeature,
     private val entryScanlatorFilterFeature: EntryScanlatorFilterFeature,
+    private val entryLanguageRepository: EntryLanguageRepository,
     private val entryMergeCandidateFeature: EntryMergeCandidateFeature,
     private val getEntry: GetEntry,
     private val setEntryDefaultChapterFlags: SetEntryDefaultChapterFlags,
@@ -272,9 +274,10 @@ class EntryViewModel(
 
     init {
         observeChildProgressLabels()
-        observeReadingMember()
+        observeReading()
         observeMemberFailures()
         observeScanlatorFilter()
+        observeLanguages()
         observeContinueTarget()
         observeUnlocks()
         observeExpandedMembers()
@@ -331,6 +334,7 @@ class EntryViewModel(
             val scanlatorFilterState = entryScanlatorFilterFeature.state(
                 EntryScanlatorFilterScope(entry, mergePresentation.memberIds),
             )
+            val languages = EntryLanguages(entryLanguageRepository.getByEntryIds(mergePresentation.memberIds))
 
             if (!entry.favorite) {
                 setEntryDefaultChapterFlags.await(listOf(entry.id))
@@ -372,6 +376,7 @@ class EntryViewModel(
                     childListFeature = entryChildListFeature,
                     scanlatorFilterFeature = entryScanlatorFilterFeature,
                     scanlatorFilterState = scanlatorFilterState,
+                    languages = languages,
                     duplicateCandidates = emptyList(),
                     isRefreshingData = needRefreshInfo || needRefreshChapter,
                     dialog = null,
@@ -606,17 +611,23 @@ class EntryViewModel(
             .takeIf { sourceRefresh.opensWebView },
     )
 
-    /** A versions merge lists and continues from the title last read from, so it follows the members' progress. */
+    /**
+     * A versions merge lists and continues from the title last read from, and chapters in several languages go on in
+     * the one last read, so both follow the progress.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun observeReadingMember() {
+    private fun observeReading() {
         gatedScope.launchIO {
             mutableState
                 .filterIsInstance<State.Success>()
-                .map { it.memberIds.takeIf { _ -> it.mergeKind == MergeKind.VERSIONS }.orEmpty() }
+                .map { state ->
+                    val follows = state.mergeKind == MergeKind.VERSIONS || state.languages.showsSeveral
+                    state.mergeKind to state.memberIds.takeIf { follows }.orEmpty()
+                }
                 .distinctUntilChanged()
-                .flatMapLatest { memberIds ->
+                .flatMapLatest { (mergeKind, memberIds) ->
                     if (memberIds.isEmpty()) {
-                        flowOf(null)
+                        flowOf(MergedReading(mergeKind, readingMemberId = null))
                     } else {
                         // Which copies another title has too follows the chapters, so it is decided again as they change
                         val chapters = mutableState.filterIsInstance<State.Success>()
@@ -626,13 +637,16 @@ class EntryViewModel(
                             states.flatMap { it }
                         }
                             .combine(chapters) { progress, (entry, chapters) ->
-                                chapters.readingMemberId(entry, progress)
+                                MergedReading.fromProgress(mergeKind, entry, chapters, progress)
                             }
                     }
                 }
                 .distinctUntilChanged()
-                .collectLatest { readingMemberId ->
-                    updateSuccessState { it.copy(readingMemberId = readingMemberId).rebuildChapterPresentation() }
+                .collectLatest { reading ->
+                    updateSuccessState {
+                        it.copy(readingMemberId = reading.readingMemberId, readingLanguage = reading.language)
+                            .rebuildChapterPresentation()
+                    }
                 }
         }
     }
@@ -689,6 +703,17 @@ class EntryViewModel(
                     updateSuccessState {
                         it.copy(scanlatorFilterState = scanlatorFilterState).rebuildChapterPresentation()
                     }
+                }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun observeLanguages() {
+        gatedScope.launchIO {
+            members.displayedIdChanges()
+                .flatMapLatest { (_, memberIds) -> entryLanguageRepository.subscribeByEntryIds(memberIds) }
+                .collectLatest { languages ->
+                    updateSuccessState { it.copy(languages = EntryLanguages(languages)).rebuildChapterPresentation() }
                 }
         }
     }
@@ -872,6 +897,8 @@ class EntryViewModel(
             val mergeKind: MergeKind,
             /** In a versions merge, the title last read from, whose copies the list shows first. */
             val readingMemberId: Long? = null,
+            /** See [MergedReading.language]. */
+            val readingLanguage: String? = null,
             /** The chapters of a versions merge whose other titles' copies are unfolded. */
             val expandedVersionIds: Set<Long> = emptySet(),
             /** Whether a versions merge's header lists its titles. */
@@ -889,6 +916,7 @@ class EntryViewModel(
             val childListFeature: EntryChildListFeature,
             val scanlatorFilterFeature: EntryScanlatorFilterFeature,
             val scanlatorFilterState: EntryScanlatorFilterStateResult,
+            val languages: EntryLanguages = EntryLanguages.None,
             val duplicateCandidates: List<DuplicateEntryCandidate> = emptyList(),
             val isRefreshingData: Boolean = false,
             val dialog: Dialog? = null,
@@ -906,7 +934,7 @@ class EntryViewModel(
                 entry = entry,
                 chapters = chapters,
                 memberIds = memberIds,
-                reading = MergedReading(mergeKind, readingMemberId),
+                reading = MergedReading(mergeKind, readingMemberId, language = readingLanguage),
                 memberTitleById = memberTitleById,
                 memberSourceNameById = memberSourceNameById,
                 expandedMemberIds = memberExpansion.shown(chapters.memberOf(continueTargetChapterId)),
@@ -919,6 +947,7 @@ class EntryViewModel(
                 childListFeature = childListFeature,
                 scanlatorFilterFeature = scanlatorFilterFeature,
                 scanlatorFilterState = scanlatorFilterState,
+                languages = languages,
                 hideMissingChapters = hideMissingChapters,
                 downloadedOnly = downloadedOnly,
                 now = lockTime,
@@ -957,15 +986,23 @@ class EntryViewModel(
                 get() = chapterPresentation.processedChapters
 
             val reading: MergedReading
-                get() = MergedReading(mergeKind, readingMemberId)
+                get() = MergedReading(mergeKind, readingMemberId, language = readingLanguage)
 
             /** Each listed copy's place among its chapter's copies in a versions merge, by chapter ID. */
             val versionRows: Map<Long, EntryChapterVersionRow>
                 get() = chapterPresentation.versionRows
 
-            val readingChapters by lazy {
-                processedChapters.sortedForReading(entry, memberIds, reading, childListFeature)
-            }
+            /** The listed chapters in the order someone reading [chapter] reads them. */
+            fun readingChaptersAround(chapter: EntryChapter): List<EntryChapterList.Item> =
+                processedChapters.sortedForReading(
+                    entry,
+                    memberIds,
+                    reading.copy(language = chapter.language ?: reading.language),
+                    childListFeature,
+                )
+
+            val unfilteredChapters: List<EntryChapter>
+                get() = chapterPresentation.unfilteredChapters
 
             val isAnySelected: Boolean
                 get() = chapterPresentation.isAnySelected
@@ -1069,6 +1106,7 @@ class EntryViewModel(
                         childListFeature = childListFeature,
                         scanlatorFilterFeature = scanlatorFilterFeature,
                         scanlatorFilterState = scanlatorFilterState,
+                        languages = languages,
                         hideMissingChapters = hideMissingChapters,
                         downloadedOnly = downloadedOnly,
                         now = lockTime,
@@ -1092,7 +1130,8 @@ class EntryViewModel(
                 get() = scanlatorFilterState is EntryScanlatorFilterStateResult.Available
 
             val filterActive: Boolean
-                get() = scanlatorFilterActive || EntryChapterFilters(entry, downloadedOnly).active
+                get() = scanlatorFilterActive || languages.hidden.isNotEmpty() ||
+                    EntryChapterFilters(entry, downloadedOnly).active
 
             val isPartOfMerge: Boolean
                 get() = mergeGroupMemberIds.size > 1

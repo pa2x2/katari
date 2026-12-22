@@ -22,6 +22,7 @@ fun EntryChapter.toReaderChapter(): Chapter {
         chapterNumber = chapterNumber,
         numberText = numberText,
         scanlators = scanlators,
+        language = language,
         memo = memo,
     )
 }
@@ -37,6 +38,7 @@ internal fun Chapter.toEntryChapter(): EntryChapter {
         chapterNumber = chapterNumber,
         numberText = numberText,
         scanlators = scanlators,
+        language = language,
         dateUpload = dateUpload,
         dateFetch = dateFetch,
         sourceOrder = sourceOrder,

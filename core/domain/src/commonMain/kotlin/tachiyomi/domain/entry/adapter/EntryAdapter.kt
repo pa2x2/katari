@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.adapter
 
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.SEntry
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
 import tachiyomi.domain.entry.model.ChapterNumber
@@ -23,6 +24,8 @@ fun Entry.toSEntry(): SEntry {
         it.contentRating = contentRating
         it.readingMode = suggestedReadingMode
         it.alternativeTitles = alternativeTitles
+        it.language = language
+        it.originalLanguage = originalLanguage
         it.updateStrategy = updateStrategy
         it.initialized = initialized
         it.memo = memo
@@ -45,6 +48,7 @@ fun SEntryChapter.toDomainChapter(
         chapterNumber = number.decimal,
         numberText = number.text,
         scanlators = creditedScanlators(),
+        language = statedLanguage(language),
         sourceOrder = sourceOrder,
         dateFetch = dateFetch,
         memo = memo,
@@ -67,6 +71,7 @@ fun EntryChapter.toSEntryChapter(): SEntryChapter {
         it.dateUpload = dateUpload
         it.number = chapterSourceNumber(chapterNumber, numberText)
         it.scanlators = scanlators
+        it.language = language
         it.summary = summary
         it.previewUrl = previewUrl
         it.previewAspectRatio = previewAspectRatio
@@ -90,6 +95,7 @@ fun EntryChapter.copyFrom(sourceChapter: SEntryChapter, sourceOrder: Long): Entr
         numberText = number.text,
         sourceOrder = sourceOrder,
         scanlators = sourceChapter.creditedScanlators(),
+        language = statedLanguage(sourceChapter.language),
         memo = sourceChapter.memo,
         summary = sourceChapter.summary?.ifBlank { null },
         previewUrl = sourceChapter.previewUrl?.ifBlank { null },

@@ -9,6 +9,7 @@ enum class EntryField(vararg val aliases: String) {
     SOURCE("source", "src"),
     NOTES("notes", "note"),
     LANGUAGE("language", "lang"),
+    ORIGINAL_LANGUAGE("original"),
     SOURCE_ID("source_id", "sourceid", "src_id", "srcid"),
     ;
 

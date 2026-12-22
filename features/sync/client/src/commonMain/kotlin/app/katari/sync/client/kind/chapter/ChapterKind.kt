@@ -187,6 +187,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
             ChapterAvailability(access = row.access, unlockAt = row.unlock_at, note = row.note)
         },
         numberText = row.number_text,
+        language = row.language,
     )
 
     /**
@@ -223,6 +224,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
             numberText = fieldOfNewer(serializer, local, incoming) { it.numberText }
                 ?: local.numberText
                 ?: incoming.numberText,
+            language = fieldOfNewer(serializer, local, incoming) { it.language } ?: local.language ?: incoming.language,
         )
     }
 
@@ -289,6 +291,7 @@ object ChapterKind : SyncedKind<ChapterPayload>(LocalReads.CHAPTER, 1, ChapterPa
                 unlockAt = payload.availability?.unlockAt,
                 note = payload.availability?.note,
                 numberText = number.text,
+                language = payload.language,
             ).awaitAsOne().also { if (details == null) queries.notePlaceholderChapterDetails(it) }
         } else {
             written?.let {

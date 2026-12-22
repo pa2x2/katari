@@ -3,6 +3,8 @@ package app.katari.sync.client.kind.replacement.carry
 import app.katari.sync.client.identity.RecordKeys
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesKind
 import app.katari.sync.client.kind.entrychoice.DownloadPreferencesPayload
+import app.katari.sync.client.kind.entrychoice.EntryLanguageChoiceKind
+import app.katari.sync.client.kind.entrychoice.EntryLanguageChoicePayload
 import app.katari.sync.client.kind.entrychoice.EntryNewChapterModeKind
 import app.katari.sync.client.kind.entrychoice.EntryNewChapterModePayload
 import app.katari.sync.client.kind.entrychoice.EntryUpdateModeKind
@@ -28,7 +30,8 @@ import tachiyomi.domain.entry.migration.MigrationTranslationChoices
  * The person's choices about an entry, carried over a replacement to the entry that replaced it. A migration carries
  * the ones local migration does: viewer settings, playback preferences, the translation choices
  * [MigrationTranslationChoices] names and the new-chapter choices [MigrationNewChapterModes] names. The update mode,
- * excluded scanlators, download preferences and intro picks stay with the old entry, as they do when migrating here; a move, being the same entry, takes them all.
+ * excluded scanlators, chosen languages, download preferences and intro picks stay with the old entry, as they do when
+ * migrating here; a move, being the same entry, takes them all.
  */
 internal class CarriedEntryChoices(private val carry: ReplacementCarry) {
 
@@ -52,6 +55,11 @@ internal class CarriedEntryChoices(private val carry: ReplacementCarry) {
             is ExcludedScanlatorPayload -> if (carry.isMove) {
                 carried(ExcludedScanlatorKind, from.scanlator) { to ->
                     from.copy(entryKey = carry.to, removed = pick(from.removed, to?.removed))
+                }
+            }
+            is EntryLanguageChoicePayload -> if (carry.isMove) {
+                carried(EntryLanguageChoiceKind, from.language) { to ->
+                    from.copy(entryKey = carry.to, hidden = pick(from.hidden, to?.hidden))
                 }
             }
             is DownloadPreferencesPayload -> if (carry.isMove) {

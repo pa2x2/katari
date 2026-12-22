@@ -45,6 +45,7 @@ internal fun Chapter.toDomainChapter(): DomainChapter? {
         chapterNumber = number.decimal,
         numberText = number.text,
         scanlators = scanlators,
+        language = language,
         memo = memo,
     )
 }

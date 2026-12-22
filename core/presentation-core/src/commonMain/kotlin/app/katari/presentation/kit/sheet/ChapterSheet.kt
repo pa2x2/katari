@@ -30,11 +30,10 @@ import kotlin.math.max
 
 /**
  * What a source says about one chapter or episode, opened from its row's still or info button: the [preview], its
- * [title] and details line as in the row, the source's whole [note] and [summary], and [action], such as Play, at the
- * bottom. A chapter with a [lock] says how to unlock it, which [action] then helps with, such as by opening its page in
- * the web view. The still
- * goes across the top, or beside the text in a sheet wide enough for two columns or in a short window, where under the
- * still the text would be pushed out of the sheet.
+ * [title] and details line as in the row but with the name of its [language], the source's whole [note] and [summary],
+ * and [action], such as Play, at the bottom. A chapter with a [lock] says how to unlock it, which [action] then helps
+ * with, such as by opening its page in the web view. The still goes across the top, or beside the text in a sheet wide
+ * enough for two columns or in a short window, where under the still the text would be pushed out of the sheet.
  *
  * The still shows whole, in its own shape, [previewAspectRatio]: as wide as its column, or a taller one centred at a
  * square's height, and never past half the window's height. A still of unknown shape fills a 16:9 frame.
@@ -47,6 +46,7 @@ fun ChapterSheet(
     onDismissRequest: () -> Unit,
     action: DialogAction,
     modifier: Modifier = Modifier,
+    language: String? = null,
     kind: String? = null,
     date: String? = null,
     duration: String? = null,
@@ -60,7 +60,7 @@ fun ChapterSheet(
     val spacing = KatariTheme.spacing
     Sheet(onDismissRequest = onDismissRequest, modifier = modifier) {
         val text = @Composable { textModifier: Modifier ->
-            ChapterText(title, kind, date, duration, scanlator, summary, lock, note, textModifier)
+            ChapterText(title, language, kind, date, duration, scanlator, summary, lock, note, textModifier)
         }
         Column(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -115,6 +115,7 @@ private const val STILL_MAX_WINDOW_SHARE = 0.5f
 @Composable
 private fun ChapterText(
     title: String,
+    language: String?,
     kind: String?,
     date: String?,
     duration: String?,
@@ -133,6 +134,7 @@ private fun ChapterText(
             }
             ChapterDetails(
                 read = false,
+                languageName = language,
                 kind = kind,
                 date = date,
                 duration = duration,

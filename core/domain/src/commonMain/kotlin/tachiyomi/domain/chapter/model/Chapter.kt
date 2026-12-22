@@ -18,6 +18,7 @@ data class Chapter(
     /** See [tachiyomi.domain.entry.model.EntryChapter.numberText]. */
     val numberText: String?,
     val scanlators: List<String>,
+    val language: String?,
     val memo: JsonObject,
 ) {
     val isRecognizedNumber: Boolean
@@ -34,6 +35,7 @@ data class Chapter(
             chapterNumber = other.chapterNumber,
             numberText = other.numberText,
             scanlators = other.scanlators,
+            language = other.language,
         )
     }
 
@@ -51,6 +53,7 @@ data class Chapter(
             chapterNumber = -1.0,
             numberText = null,
             scanlators = emptyList(),
+            language = null,
             memo = JsonObject.EMPTY,
         )
     }

@@ -504,9 +504,7 @@ internal class BookDocumentReaderController(
     private suspend fun showAuthorizedInitialSession(session: OpenedBookReaderSession) {
         bookDirection.value = session.preparedPublication.publication.readingDirection
         bookWriting.value = session.preparedPublication.publication.writingMode
-        val readingOrder = BookChapterReadingOrder(
-            dependencies.chapterNavigationResolver.resolveAll(session.entry, session.chapter.id),
-        )
+        val readingOrder = dependencies.chapterNavigationResolver.resolveAll(session.entry, session.chapter.id)
         val window = readingOrder.window(session.chapter.id)
             ?: return showError(host.context.stringResource(MR.strings.book_document_chapter_missing))
         val sections = session.toDocumentSections(retainedSessions.locator(session.chapter.id))

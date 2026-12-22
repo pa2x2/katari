@@ -15,6 +15,7 @@ import tachiyomi.data.entry.EntryChapterListWalkRepositoryImpl
 import tachiyomi.data.entry.EntryChapterRepositoryImpl
 import tachiyomi.data.entry.EntryChapterWorkQueueRepositoryImpl
 import tachiyomi.data.entry.EntryCoverHashesRepositoryImpl
+import tachiyomi.data.entry.EntryLanguageRepositoryImpl
 import tachiyomi.data.entry.EntryNewChapterModesRepositoryImpl
 import tachiyomi.data.entry.EntryProgressRepositoryImpl
 import tachiyomi.data.entry.EntryRepositoryImpl
@@ -47,6 +48,7 @@ import tachiyomi.domain.entry.repository.EntryChapterListWalkRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryChapterWorkQueueRepository
 import tachiyomi.domain.entry.repository.EntryCoverHashesRepository
+import tachiyomi.domain.entry.repository.EntryLanguageRepository
 import tachiyomi.domain.entry.repository.EntryNewChapterModesRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
@@ -106,6 +108,9 @@ interface RepositoryBindings {
 
     @Binds
     val EntryTranslationLanguagesRepositoryImpl.entryTranslationLanguagesRepository: EntryTranslationLanguagesRepository
+
+    @Binds
+    val EntryLanguageRepositoryImpl.entryLanguageRepository: EntryLanguageRepository
 
     @Binds
     val EntryNewChapterModesRepositoryImpl.entryNewChapterModesRepository: EntryNewChapterModesRepository

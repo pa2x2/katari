@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
+import app.katari.presentation.kit.content.Badge
+import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterMarks
 import app.katari.presentation.kit.list.ChapterWorkMarks
@@ -170,6 +172,7 @@ internal fun UnifiedUpdatesUiItem(
                 unreadLabel = stringResource(update.entryType.entryTypePresentation().unconsumedIndicatorLabel),
                 role = chapterRole,
             )
+            item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
             val subtitleText = when (update) {
                 is UpdateItem.EntryUpdate ->
                     update.update.chapterGroupTitle

@@ -1,6 +1,6 @@
 package tachiyomi.domain.entry.model
 
-/** An entry's chapters as the library counts them, every chapter included whatever its scanlator. */
+/** An entry's chapters as the library counts them: without its excluded scanlators, hidden languages and locked ones. */
 data class EntryChapterCounts(
     val total: Long,
     val read: Long,

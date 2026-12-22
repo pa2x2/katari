@@ -81,6 +81,7 @@ internal class BookDownloader(
         val session = SourceBookContentSession(
             source = source,
             entry = download.entry,
+            chapter = download.chapter,
             media = media,
             externalResolver = AppBookExternalResourceResolver(
                 files = files,

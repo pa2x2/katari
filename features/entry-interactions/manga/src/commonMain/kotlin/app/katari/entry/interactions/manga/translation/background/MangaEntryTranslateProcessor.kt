@@ -3,7 +3,6 @@ package app.katari.entry.interactions.manga.translation.background
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkProgress
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
-import app.katari.entry.interactions.manga.reader.text.session.declaredContentLanguage
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationSetup
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationStore
 import app.katari.entry.interactions.manga.translation.context.mangaWorkContext
@@ -12,7 +11,9 @@ import app.katari.entry.interactions.translate.EntryTranslatePreparation
 import app.katari.entry.interactions.translate.EntryTranslateProcessor
 import app.katari.entry.interactions.translate.EntryTranslateSetup
 import app.katari.entry.interactions.translation.EntryTranslationLanguageChoices
+import app.katari.language.api.tag.LanguageTag
 import app.katari.translation.api.request.ResolvedTranslationRoute
+import eu.kanade.domain.source.language.contentLanguage
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -35,11 +36,13 @@ internal class MangaEntryTranslateProcessor(
 
     override suspend fun prepare(
         entry: Entry,
+        chapterLanguage: String?,
         languages: EntryTranslationLanguageChoices,
     ): EntryTranslatePreparation {
         val source = sourceManager.get(entry.source) as? EntryCatalogueSource
+        val declared = contentLanguage(entry, chapterLanguage, source?.lang)
         return preparer().prepare(
-            pageLanguage = languages.contentLanguage ?: declaredContentLanguage(source?.lang),
+            pageLanguage = languages.contentLanguage ?: declared?.let(LanguageTag::parse),
             targetLanguage = languages.targetLanguage,
         )
     }

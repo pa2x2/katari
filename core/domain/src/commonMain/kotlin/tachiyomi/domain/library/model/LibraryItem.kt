@@ -36,9 +36,12 @@ data class LibraryItem(
     val isMultiSource: Boolean
         get() = sources.size > 1
 
-    /** Distinct non-blank source languages, in member order. */
+    /** Distinct non-blank languages of the members, their own where their source says one, else the source's. */
     val languages: List<String>
-        get() = sources.map(LibraryItemSource::language).filter(String::isNotBlank).distinct()
+        get() = memberEntries
+            .mapNotNull { member -> sources.find { it.id == member.source }?.let { member.language ?: it.language } }
+            .filter(String::isNotBlank)
+            .distinct()
 
     val title: String
         get() = entry.displayTitle

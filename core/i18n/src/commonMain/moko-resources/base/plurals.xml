@@ -501,6 +501,11 @@
         <item quantity="one">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
         <item quantity="other">Choices differ where nothing is picked. Picking one applies it to all %d.</item>
     </plurals>
+    <!-- Under a series' chapter count, after the languages whose chapters are listed: "English · 2 languages hidden" -->
+    <plurals name="chapter_languages_hidden">
+        <item quantity="one">%d language hidden</item>
+        <item quantity="other">%d languages hidden</item>
+    </plurals>
     <plurals name="updates_hidden">
         <item quantity="one">%d hidden</item>
         <item quantity="other">%d hidden</item>

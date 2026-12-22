@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.backup.models
 
 import app.katari.core.common.extensions.JsonObjectEmptyBytes
 import app.katari.entry.interactions.state.EntryProgressStateSnapshot
+import eu.kanade.domain.source.language.statedLanguage
 import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
@@ -83,6 +84,9 @@ class BackupEntry(
     @ProtoNumber(52) var suggestedReadingMode: Long? = null,
     /** The other names the source gives the title. */
     @ProtoNumber(53) var alternativeTitles: List<String> = emptyList(),
+    /** The language the source says the title is in, and the one it was first published in, as tags. */
+    @ProtoNumber(54) var language: String? = null,
+    @ProtoNumber(55) var originalLanguage: String? = null,
     @ProtoNumber(100) var type: EntryType = EntryType.MANGA,
 ) {
     fun toEntry(): Entry {
@@ -117,6 +121,8 @@ class BackupEntry(
             contentRating = contentRating?.toEntryContentRating(),
             suggestedReadingMode = suggestedReadingMode?.toEntryReadingMode(),
             alternativeTitles = alternativeTitles,
+            language = statedLanguage(language),
+            originalLanguage = statedLanguage(originalLanguage),
         )
     }
 }
@@ -161,6 +167,8 @@ class BackupChapter(
     @ProtoNumber(24) var note: String? = null,
     /** The number as its source writes it, where [chapterNumber] can't say it, such as 12a for 12.1. */
     @ProtoNumber(25) var numberText: String? = null,
+    /** The language it is in as a tag, its title's when its source didn't say; null when neither does. */
+    @ProtoNumber(26) var language: String? = null,
 ) {
     fun toEntryChapter(entryId: Long): tachiyomi.domain.entry.model.EntryChapter {
         val number = ChapterNumber.of(chapterNumber, numberText)
@@ -172,6 +180,7 @@ class BackupChapter(
             numberText = number.text,
             // A backup made before chapters listed their scanlators has only the one name
             scanlators = scanlators.ifEmpty { listOfNotNull(scanlator?.takeIf(String::isNotBlank)) },
+            language = statedLanguage(language),
             read = read,
             bookmark = bookmark,
             dateFetch = dateFetch,
@@ -335,6 +344,8 @@ fun Entry.toBackupEntry(): BackupEntry {
         contentRating = contentRating?.toColumn(),
         suggestedReadingMode = suggestedReadingMode?.toColumn(),
         alternativeTitles = alternativeTitles,
+        language = language,
+        originalLanguage = originalLanguage,
     )
 }
 
@@ -362,6 +373,7 @@ fun tachiyomi.domain.entry.model.EntryChapter.toBackupChapter(): BackupChapter {
         unlockAt = access.unlockAtColumn,
         note = note,
         numberText = numberText,
+        language = language,
     )
 }
 

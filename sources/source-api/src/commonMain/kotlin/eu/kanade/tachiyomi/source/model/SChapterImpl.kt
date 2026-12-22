@@ -42,6 +42,8 @@ class SChapterImpl : SChapter {
 
     override var scanlators: List<String> = emptyList()
 
+    override var language: String? = null
+
     override var date_upload: Long = 0
 
     override var memo: JsonObject = JsonObject.EMPTY

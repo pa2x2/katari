@@ -145,6 +145,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 contentRating = row.content_rating?.toInt() ?: previous?.contentRating,
                 suggestedReadingMode = row.suggested_reading_mode?.toInt() ?: previous?.suggestedReadingMode,
                 alternativeTitles = row.alternative_titles.ifEmpty { previous?.alternativeTitles.orEmpty() },
+                language = row.language ?: previous?.language,
+                originalLanguage = row.original_language ?: previous?.originalLanguage,
             )
         }
     }
@@ -173,8 +175,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
         chapterFlags = latest(local.chapterFlags, incoming.chapterFlags),
         metadata = fieldOfNewer(serializer, local, incoming) { it.metadata },
         customCover = latest(local.customCover, incoming.customCover),
-        // A record from a device that doesn't know the name, the details, the rating, the suggested reading mode or the
-        // other names, or holds only stand-ins for the details, never takes them away
+        // A record from a device that doesn't know the name, the details, the rating, the suggested reading mode, the
+        // other names or the languages, or holds only stand-ins for the details, never takes them away
         sourceName = fieldOfNewer(serializer, local, incoming) { it.sourceName }
             ?: local.sourceName
             ?: incoming.sourceName,
@@ -192,6 +194,10 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
             ?: incoming.suggestedReadingMode,
         alternativeTitles = fieldOfNewer(serializer, local, incoming) { it.alternativeTitles }
             .ifEmpty { local.alternativeTitles.ifEmpty { incoming.alternativeTitles } },
+        language = fieldOfNewer(serializer, local, incoming) { it.language } ?: local.language ?: incoming.language,
+        originalLanguage = fieldOfNewer(serializer, local, incoming) { it.originalLanguage }
+            ?: local.originalLanguage
+            ?: incoming.originalLanguage,
     )
 
     override val files: (EntryPayload) -> List<FileReference> = { payload ->
@@ -246,6 +252,8 @@ object EntryKind : SyncedKind<EntryPayload>(LocalReads.ENTRY, 1, EntryPayload.se
                 contentRating = payload.contentRating?.toLong(),
                 suggestedReadingMode = payload.suggestedReadingMode?.toLong(),
                 alternativeTitles = payload.alternativeTitles,
+                language = payload.language,
+                originalLanguage = payload.originalLanguage,
                 favorite = favorite,
                 dateAdded = payload.dateAdded.value,
                 displayName = payload.displayName.value,

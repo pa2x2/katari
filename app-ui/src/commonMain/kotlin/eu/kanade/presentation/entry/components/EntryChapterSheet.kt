@@ -1,9 +1,11 @@
 package eu.kanade.presentation.entry.components
 
 import androidx.compose.runtime.Composable
+import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.sheet.ChapterSheet
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.i18n.*
@@ -12,7 +14,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * What a source says about [chapter] of [owner], with the action that opens it. A chapter locked at [lockTime] can't be
  * opened, so its action opens its page at the source instead, where it can be unlocked. Its title follows the display
- * mode of [entry], the one listing it, which for a merged entry isn't its [owner].
+ * mode of [entry], the one listing it, which for a merged entry isn't its [owner]. With [showLanguage], it names the
+ * language the chapter is in.
  */
 @Composable
 fun EntryChapterSheet(
@@ -20,6 +23,7 @@ fun EntryChapterSheet(
     owner: Entry,
     chapter: EntryChapter,
     lockTime: Long,
+    showLanguage: Boolean,
     onDismissRequest: () -> Unit,
     onOpen: (() -> Unit)?,
     onOpenInWebView: (() -> Unit)?,
@@ -40,6 +44,8 @@ fun EntryChapterSheet(
             },
             enabled = open != null,
         ),
+        language = chapter.language?.takeIf { showLanguage }
+            ?.let { LocaleHelper.getSourceDisplayName(it, currentPlatformContext()) },
         kind = entryChapterKindLabel(owner.type, chapter),
         date = entryChapterDate(chapter),
         scanlator = chapter.scanlator?.takeIf { it.isNotBlank() },

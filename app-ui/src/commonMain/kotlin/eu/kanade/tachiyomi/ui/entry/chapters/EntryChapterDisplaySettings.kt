@@ -17,6 +17,7 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.domain.entry.interactor.SetEntryChapterFlags
 import tachiyomi.domain.entry.interactor.SetEntryDefaultChapterFlags
+import tachiyomi.domain.entry.interactor.SetHiddenEntryLanguages
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.withChosenMergeKind
@@ -38,6 +39,7 @@ class EntryChapterDisplaySettings(
     private val setEntryDefaultChapterFlags: SetEntryDefaultChapterFlags,
     private val libraryPreferences: LibraryPreferences,
     private val entryScanlatorFilterFeature: EntryScanlatorFilterFeature,
+    private val setHiddenEntryLanguages: SetHiddenEntryLanguages,
     private val entryTypePresentationFeature: EntryTypePresentationFeature,
 ) {
 
@@ -142,6 +144,11 @@ class EntryChapterDisplaySettings(
                 excludedScanlators = excludedScanlators,
             )
         }
+    }
+
+    fun setHiddenLanguages(hidden: Set<String>) {
+        if (state.loaded == null) return
+        scope.launchNonCancellable { setHiddenEntryLanguages.await(members.displayedIds(), hidden) }
     }
 
     fun setCurrentSettingsAsDefault(applyToExisting: Boolean) {

@@ -188,7 +188,7 @@ internal class BookReaderSessionFactory(
         } catch (error: IllegalStateException) {
             return failure(BookFailureReason.MALFORMED_CONTENT, error.message ?: "The book resource is ambiguous.")
         }
-        val contentSession = content.createSession(owner)
+        val contentSession = content.createSession(owner, chapter)
         val preparedPublication = try {
             preparer.prepare(contentSession, onProgress)
         } catch (error: CancellationException) {
@@ -338,15 +338,23 @@ internal class BookReaderSessionFactory(
         ),
     )
 
-    private fun PreparedBookContent.createSession(owner: Entry): BookContentSession = when (this) {
+    private fun PreparedBookContent.createSession(
+        owner: Entry,
+        chapter: EntryChapter,
+    ): BookContentSession = when (this) {
         is PreparedBookContent.Downloaded -> DownloadedBookContentSession(
             download = download,
             materializationStore = materializationStore,
-            sourceLanguages = bookSourceLanguages(sourceManager.get(download.manifest.sourceId)),
+            sourceLanguages = bookSourceLanguages(
+                sourceManager.get(download.manifest.sourceId),
+                owner,
+                chapter,
+            ),
         )
         is PreparedBookContent.Source -> SourceBookContentSession(
             source = source,
             entry = owner,
+            chapter = chapter,
             media = media,
             externalResolver = AppBookExternalResourceResolver(
                 files = files,

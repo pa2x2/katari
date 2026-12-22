@@ -10,8 +10,8 @@ internal class DefaultEntryTranslateFeature(
     private val work: DefaultEntryChapterWorkFeature,
     private val handler: EntryTranslateWorkHandler,
 ) : EntryTranslateFeature, EntryChapterWorkFeature by work {
-    override suspend fun prepare(entry: Entry): EntryTranslatePreparation? =
-        if (isApplicable(entry.type)) handler.prepare(entry) else null
+    override suspend fun prepare(entry: Entry, chapterLanguage: String?): EntryTranslatePreparation? =
+        if (isApplicable(entry.type)) handler.prepare(entry, chapterLanguage) else null
 
     override suspend fun translate(
         entry: Entry,

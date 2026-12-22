@@ -61,6 +61,12 @@ data class EntryPayload(
      * it gives none or when the writing device didn't know them.
      */
     @ProtoNumber(20) val alternativeTitles: List<String> = emptyList(),
+    /**
+     * The language the source says the entry is in, and the one it was first published in, as tags. Outside [metadata]
+     * for the same reason as [contentRating]; null when unknown or when the writing device didn't know languages.
+     */
+    @ProtoNumber(21) val language: String? = null,
+    @ProtoNumber(22) val originalLanguage: String? = null,
 )
 
 /**

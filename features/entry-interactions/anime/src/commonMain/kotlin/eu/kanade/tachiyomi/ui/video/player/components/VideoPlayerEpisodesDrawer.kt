@@ -191,6 +191,7 @@ private fun LazyListScope.videoPlayerEpisodeItems(
                     val onClick = if (lock == null) onEpisodeClick else onLockedEpisodeClick
                     VideoPlayerEpisodeRow(
                         episode = episode,
+                        language = entry.language,
                         playbackState = playbackStateByEpisodeId[episode.id],
                         opening = episode.id == openingEpisodeId,
                         enabled = openingEpisodeId == null && onClick != null,
@@ -245,6 +246,7 @@ private fun List<VideoPlayerEpisodeListEntry>.withoutCollapsedSections(
 @Composable
 private fun VideoPlayerEpisodeRow(
     episode: EntryChapter,
+    language: String?,
     playbackState: EntryProgressState?,
     opening: Boolean,
     enabled: Boolean,
@@ -261,6 +263,7 @@ private fun VideoPlayerEpisodeRow(
             pluralStringResource(MR.plurals.anime_episode_minutes_left, it.minutesLeft, it.minutesLeft)
         },
         progressFraction = progress?.fraction,
+        language = language,
         enabled = enabled,
         lock = lock,
         note = episode.note,
