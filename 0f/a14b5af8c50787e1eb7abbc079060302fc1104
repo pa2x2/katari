@@ -1,0 +1,49 @@
+README.md
+  s_4564c3bb85706e::t_f71cac0878dac5 45,47
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionCompatibilityDialog.kt
+  s_d12a76b8a184f8::t_22f46ebce58217 64-65
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/UnsupportedSdkText.kt
+  s_d12a76b8a184f8::t_9f09e8b6019d7e 17
+app/extension-compatibility.json
+  s_4564c3bb85706e::t_419a87d7d1f65e 7,19
+core/domain/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/kind/ExtensionFamilySupport.kt
+  s_d12a76b8a184f8::t_fe4f67e832667f 7,12
+gradle/build-logic/src/main/kotlin/app/katari/gradle/extensioncompatibility/ExtensionFamily.kt
+  s_d12a76b8a184f8::t_6bb5364cf1b893 18-23,37-42,44-54
+gradle/build-logic/src/main/kotlin/app/katari/gradle/extensioncompatibility/GenerateExtensionFamiliesTask.kt
+  s_4564c3bb85706e::t_c55a184709bca5 34-40,48-49,51-55,66-69
+gradle/build-logic/src/main/kotlin/app/katari/gradle/extensioncompatibility/ReadmeExtensionTable.kt
+  s_d12a76b8a184f8::t_057678fc904d65 37
+gradle/build-logic/src/main/kotlin/app/katari/gradle/extensioncompatibility/VersionRange.kt
+  s_4564c3bb85706e::t_2233af85e36cb1 1-39
+sources/extension-runtime/src/commonMain/kotlin/eu/kanade/tachiyomi/extension/kind/KindExtensionCompatibility.kt
+  s_d12a76b8a184f8::t_afb320f698b784 48
+website/src/compatibility/extension-families.ts
+  s_d12a76b8a184f8::t_5c97b1d8e694ed 11,23,28-32
+website/src/pages/docs/extension-compatibility.astro
+  s_d12a76b8a184f8::t_377cdaf2b8ff28 2,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0fa14b5af8c50787e1eb7abbc079060302fc1104",
+  "prompts": {},
+  "sessions": {
+    "s_4564c3bb85706e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ebb75e91-29af-4b40-984d-471b3919b9b2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_d12a76b8a184f8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "17184f9f-e803-4a2f-b875-db30da95afc3",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
