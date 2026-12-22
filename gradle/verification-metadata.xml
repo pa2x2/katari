@@ -28,14 +28,14 @@
             <sha256 value="5cad8197d5056c3bcc0fb10b21db9c1a8637aa224b8a080893ba15cac9fd0fc5" origin="intellij-dependencies .sha256"/>
          </artifact>
       </component>
-      <component group="io.github.pa2x2" name="image-decoder-android" version="1.3.0">
-         <artifact name="image-decoder-android-1.3.0.aar">
-            <sha256 value="e3fd738e49b34f4e0a35d9f8a89a2496d34446264b706ebd68c4ff665a920a7c" origin="image-decoder-1.3.0-SHA256SUMS.txt"/>
+      <component group="io.github.pa2x2" name="image-decoder-android" version="1.4.0">
+         <artifact name="image-decoder-android-1.4.0.aar">
+            <sha256 value="a2ecea4681f5f269b0043afaac90cbea26e6a69fc9db9fce9487b61a1158c787" origin="image-decoder-1.4.0-SHA256SUMS.txt"/>
          </artifact>
       </component>
-      <component group="io.github.pa2x2" name="image-decoder-jvm" version="1.3.0">
-         <artifact name="image-decoder-jvm-1.3.0.jar">
-            <sha256 value="695891c4807e57098ef6b0558f2743cea6ed0eaa2c445e39e674a5b0d0fbbf97" origin="image-decoder-1.3.0-SHA256SUMS.txt"/>
+      <component group="io.github.pa2x2" name="image-decoder-jvm" version="1.4.0">
+         <artifact name="image-decoder-jvm-1.4.0.jar">
+            <sha256 value="0056dc186b60ca474672039ae3ff6229ba73910d485a225a5ff7b46d0c3d2d7a" origin="image-decoder-1.4.0-SHA256SUMS.txt"/>
          </artifact>
       </component>
       <component group="io.github.pa2x2" name="quickjs-kt-android" version="1.0.18-fork.1">
