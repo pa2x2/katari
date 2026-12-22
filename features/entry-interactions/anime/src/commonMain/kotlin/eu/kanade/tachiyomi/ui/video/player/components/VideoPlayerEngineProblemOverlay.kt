@@ -16,7 +16,7 @@ internal fun VideoPlayerBothEnginesFailedOverlay(
     problem: EngineProblem.BothFailed,
     onBack: () -> Unit,
     sourceChoice: SourceChoiceAction?,
-    heading: VideoPlayerHeadingText?,
+    heading: VideoPlayerHeadingContent?,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -43,7 +43,7 @@ internal fun VideoPlayerOverrideFailedOverlay(
     onBack: () -> Unit,
     onTryOther: () -> Unit,
     sourceChoice: SourceChoiceAction?,
-    heading: VideoPlayerHeadingText?,
+    heading: VideoPlayerHeadingContent?,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

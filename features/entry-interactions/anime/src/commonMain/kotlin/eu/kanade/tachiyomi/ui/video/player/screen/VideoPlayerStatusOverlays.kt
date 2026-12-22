@@ -78,9 +78,10 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
             episodeName = videoPlayerEpisodeLine(
                 current.entryTitle,
                 current.memberTitle,
-                current.chapterName,
+                current.episodeName,
                 current.childWindow.current.chapterNumber,
             ),
+            onOpenTitle = host.onOpenEntry,
             onBack = host.onClose,
             step = current.serverNotice?.let(VideoPlayerViewModel.LoadingStep::FallingBack)
                 ?: VideoPlayerViewModel.LoadingStep.Opening(server = playingServer(playbackData)?.label),

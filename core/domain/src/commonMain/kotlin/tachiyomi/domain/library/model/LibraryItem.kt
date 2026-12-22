@@ -27,6 +27,10 @@ data class LibraryItem(
     val key: LibraryItemKey
         get() = LibraryItemKey(entry.type, entry.id)
 
+    /** Whether the title is always one chapter; merged with others it is a series. */
+    val isSingleTitle: Boolean
+        get() = entry.singleChapter && !isMerged
+
     val sourceId: Long
         get() = entry.source
 

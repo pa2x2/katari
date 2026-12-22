@@ -137,6 +137,7 @@ internal class DesktopBookReader(
                     webViewActions = webViewActions.offered,
                     showMessage = { message -> messages.show(message) },
                     onClose = navigation::close,
+                    onOpenEntry = { navigation.openEntry(book.request.entryId) },
                     onChildWebViewAction = { action, resolution, title ->
                         webViewActions.perform(context, action, resolution, title)
                     },
@@ -171,7 +172,7 @@ internal class DesktopBookReader(
             )
             ReportScreenTitle(
                 controller.readerState?.let { state ->
-                    "${state.entryTitle} · ${state.window.current.name}"
+                    if (state.singleTitle) state.entryTitle else "${state.entryTitle} · ${state.window.current.name}"
                 },
             )
             val state = controller.readerState

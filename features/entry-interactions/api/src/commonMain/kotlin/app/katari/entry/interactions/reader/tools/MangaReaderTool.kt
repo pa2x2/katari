@@ -7,6 +7,7 @@ import tachiyomi.i18n.*
 
 /** The manga reader's tools, which a profile arranges across its bars and menu. Stored by name: never rename one. */
 enum class MangaReaderTool(val title: StringResource) {
+    Library(MR.strings.add_to_library),
     Bookmark(MR.strings.action_bookmark),
     ReadingMode(MR.strings.pref_category_reading_mode),
     AutoScroll(MR.strings.pref_auto_scroll),
@@ -26,7 +27,7 @@ enum class MangaReaderTool(val title: StringResource) {
         /** The row's tools run from the most used to the least, so a narrow window moves the least used out first. */
         val catalogue = ViewerToolCatalogue(
             default = ViewerToolLayout(
-                topBar = listOf(Bookmark),
+                topBar = listOf(Library, Bookmark),
                 bottomRow = listOf(
                     ReadingMode,
                     AutoScroll,

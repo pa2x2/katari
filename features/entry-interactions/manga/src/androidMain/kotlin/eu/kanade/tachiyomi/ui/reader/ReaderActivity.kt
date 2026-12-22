@@ -58,6 +58,7 @@ import app.katari.entry.interactions.runtime.rememberEntryInteractionTextClipboa
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.entryChildWebViewActions
+import app.katari.entry.interactions.source.openEntry
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
@@ -398,9 +399,7 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     }
 
     private fun openMangaScreen() {
-        viewModel.manga?.id?.let { id ->
-            startActivity(mangaEntryIntent(id))
-        }
+        viewModel.manga?.id?.let(::openEntry)
     }
 
     private fun launchChapterWebViewAction(

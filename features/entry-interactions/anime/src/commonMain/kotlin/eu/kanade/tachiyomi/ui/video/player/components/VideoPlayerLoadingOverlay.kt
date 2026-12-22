@@ -23,6 +23,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun VideoPlayerLoadingOverlay(
     videoTitle: String?,
     episodeName: String?,
+    onOpenTitle: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     step: LoadingStep? = null,
@@ -45,6 +46,7 @@ internal fun VideoPlayerLoadingOverlay(
             VideoPlayerHeading(
                 videoTitle = videoTitle.orEmpty(),
                 episodeName = episodeName.orEmpty(),
+                onOpenTitle = onOpenTitle.takeIf { videoTitle != null },
                 onBack = onBack,
             )
         }

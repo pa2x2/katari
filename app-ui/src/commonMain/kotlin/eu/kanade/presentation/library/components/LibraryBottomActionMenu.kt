@@ -11,6 +11,7 @@ import app.katari.icons.materialsymbols.automirroredrounded.Label
 import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.icons.materialsymbols.rounded.DoneAll
 import app.katari.icons.materialsymbols.rounded.Download
+import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.Keep
 import app.katari.icons.materialsymbols.rounded.Person
 import app.katari.icons.materialsymbols.rounded.Refresh
@@ -49,6 +50,8 @@ fun LibraryBottomActionMenu(
 /** The actions on the library's selection, for its bar and for its covers' right-click menus. */
 @Composable
 fun librarySelectionActions(
+    /** Null unless one title is selected and a tap on it opens its content rather than its details. */
+    onDetailsClicked: (() -> Unit)?,
     onMergeClicked: (() -> Unit)?,
     /** Merging starts from one title, which Merge with… pairs with another, rather than joining the selection. */
     mergesOneTitle: Boolean,
@@ -69,6 +72,15 @@ fun librarySelectionActions(
     bookmarkedDownloadsSupported: Boolean,
 ): SelectionActions {
     val actions = buildList {
+        if (onDetailsClicked != null) {
+            add(
+                ItemAction(
+                    label = stringResource(MR.strings.action_details),
+                    icon = MaterialSymbols.Rounded.Info,
+                    onClick = onDetailsClicked,
+                ),
+            )
+        }
         if (onChangeCategoryClicked != null) {
             add(
                 ItemAction(

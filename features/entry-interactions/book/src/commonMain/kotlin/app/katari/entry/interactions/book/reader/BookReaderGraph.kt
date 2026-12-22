@@ -18,6 +18,7 @@ import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingsRegistry
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
@@ -79,6 +80,7 @@ class BookReaderDependencies internal constructor(
     eInkPanel: Lazy<EInkPanel>,
     progressOffers: Lazy<EntryProgressOffers>,
     readingSessionReports: Lazy<ReadingSessionReports>,
+    singleTitles: Lazy<ViewedSingleTitles>,
 ) {
     internal val hostResolver by hostResolver
     internal val sessionFactory by sessionFactory
@@ -111,4 +113,5 @@ class BookReaderDependencies internal constructor(
     internal val eInkPanel by eInkPanel
     internal val progressOffers by progressOffers
     internal val readingSessionReports by readingSessionReports
+    internal val singleTitles by singleTitles
 }

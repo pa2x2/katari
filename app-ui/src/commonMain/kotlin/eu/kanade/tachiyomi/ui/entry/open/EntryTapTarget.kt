@@ -7,10 +7,9 @@ import app.katari.entry.interactions.navigation.EntryOpenFeature
 import dev.zacsweers.metro.Inject
 import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.interactor.GetEntry
-import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.interactor.IsSingleTitle
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
-import tachiyomi.domain.entry.service.EntryChildOwnershipResolutionPort
 import tachiyomi.domain.source.service.SourceManager
 
 /** What a tap on a title opens. */
@@ -33,7 +32,7 @@ sealed interface EntryTapTarget {
 class GetEntryTapTarget(
     private val getEntry: GetEntry,
     private val chapterRepository: EntryChapterRepository,
-    private val childOwnership: EntryChildOwnershipResolutionPort,
+    private val isSingleTitle: IsSingleTitle,
     private val openFeature: EntryOpenFeature,
     private val sourceManager: SourceManager,
     private val downloads: EntryDownloadRuntimeFeature,
@@ -41,11 +40,10 @@ class GetEntryTapTarget(
 ) {
     suspend fun await(entryId: Long): EntryTapTarget {
         val entry = getEntry.await(entryId) ?: return EntryTapTarget.Details
-        if (!entry.singleChapter || !openFeature.isApplicable(entry.type)) return EntryTapTarget.Details
+        if (!isSingleTitle.await(entry) || !openFeature.isApplicable(entry.type)) return EntryTapTarget.Details
         if (customPreferences.singleTitleOpening(entry.source) == SingleTitleOpening.DETAILS) {
             return EntryTapTarget.Details
         }
-        if (entry.isMerged()) return EntryTapTarget.Details
         val chapter = chapterRepository.getChaptersByEntryIdAwait(entryId).firstOrNull()
         if (isSourceMissing(entry.source) && (chapter == null || !downloads.isDownloaded(entry, chapter))) {
             return EntryTapTarget.Details
@@ -57,7 +55,4 @@ class GetEntryTapTarget(
         val _ = sourceManager.isInitialized.first { it }
         return sourceManager.get(source) == null
     }
-
-    private suspend fun Entry.isMerged(): Boolean =
-        childOwnership.resolveChildOwnership(profileId, id).orderedOwners.size > 1
 }

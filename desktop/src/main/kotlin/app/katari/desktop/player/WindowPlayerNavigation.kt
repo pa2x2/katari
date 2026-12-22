@@ -2,11 +2,10 @@ package app.katari.desktop.player
 
 import app.katari.entry.interactions.player.AnimePlayerNavigation
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
-import cafe.adriel.voyager.core.screen.Screen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
-import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
+import eu.kanade.tachiyomi.ui.main.destination.showViewedEntry
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
 import kotlinx.coroutines.CoroutineScope
@@ -44,9 +43,15 @@ internal class WindowPlayerNavigation(
         scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Extensions)) }
     }
 
-    override fun openEntry(entryId: Long) = takePlayersPlace(EntryScreen(entryId))
+    override fun openEntry(entryId: Long) {
+        leavePlayer()
+        navigator.showViewedEntry(entryId)
+    }
 
-    override fun openSourceSettings(sourceId: Long) = takePlayersPlace(SourcePreferencesScreen(sourceId))
+    override fun openSourceSettings(sourceId: Long) {
+        leavePlayer()
+        navigator.push(SourcePreferencesScreen(sourceId))
+    }
 
     override fun openWebView(url: String, title: String?, sourceId: Long?) {
         navigator.push(webViewDestination.screen(url, title, sourceId, headers = emptyMap()))
@@ -56,7 +61,7 @@ internal class WindowPlayerNavigation(
 
     override fun bringToMainWindow() = player.bringToMainWindow(visit)
 
-    private fun takePlayersPlace(screen: Screen) {
-        if (navigator.lastItem === visit.screen) navigator.replace(screen) else navigator.push(screen)
+    private fun leavePlayer() {
+        if (navigator.lastItem === visit.screen) navigator.pop()
     }
 }

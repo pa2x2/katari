@@ -9,6 +9,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolState
+import app.katari.entry.viewer.chrome.ui.tools.libraryToolItem
 import app.katari.icons.custommaterialsymbols.CustomMaterialSymbols
 import app.katari.icons.custommaterialsymbols.rounded.CropOff
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -23,6 +24,7 @@ import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.icons.materialsymbols.roundedfilled.Bookmark
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.presentation.kit.theme.ContentTone
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -33,6 +35,9 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 @Composable
 internal fun mangaReaderToolItems(
+    /** The title being read while it is always one chapter; null for a series. */
+    singleTitle: Entry?,
+    onToggleLibrary: () -> Unit,
     bookmarked: Boolean,
     onToggleBookmarked: () -> Unit,
     readingMode: ReadingMode,
@@ -62,6 +67,7 @@ internal fun mangaReaderToolItems(
     webViewActions: List<EntryChildWebViewAction>,
     onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
 ): List<ViewerToolItem<MangaReaderTool>> = buildList {
+    add(libraryToolItem(MangaReaderTool.Library, singleTitle, onToggleLibrary))
     add(
         ViewerToolItem(
             tool = MangaReaderTool.Bookmark,
@@ -96,6 +102,7 @@ internal fun mangaReaderToolItems(
             icon = MaterialSymbols.AutoMirroredRounded.ViewList,
             name = stringResource(MangaReaderTool.TableOfContents.title),
             onClick = onClickChapterNavigation,
+            available = singleTitle == null,
         ),
     )
     if (onClickTextTranslation != null) {

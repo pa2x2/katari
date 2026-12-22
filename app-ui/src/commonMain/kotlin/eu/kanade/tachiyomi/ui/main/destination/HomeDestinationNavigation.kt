@@ -19,7 +19,7 @@ import eu.kanade.tachiyomi.ui.translator.TranslatorScreen
 
 /**
  * Opens [destination]'s screen in the home this navigator shows, which must already show the destination's profile.
- * The library, the settings' first page, a source's settings, the translation and readers' settings and the translator
+ * The library, a viewer's title, the settings' first page, a source's settings, the translation and readers' settings and the translator
  * open over whatever shows; the others open from the home's root.
  */
 suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
@@ -32,6 +32,7 @@ suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
             fromRoot { push(SettingsScreen(SettingsScreen.Destination.LibraryUpdates)) }
         is HomeDestination.StatisticsRecap -> fromRoot { push(StatisticsRecapScreen(destination.period)) }
         is HomeDestination.Entry -> fromRoot { push(EntryScreen(destination.entryId)) }
+        is HomeDestination.ViewedEntry -> showViewedEntry(destination.entryId)
         // The page the viewer leaves for, which the platform opens over it
         is HomeDestination.Chapter -> fromRoot { push(EntryScreen(destination.entryId)) }
         HomeDestination.Queues -> fromRoot { push(QueuesScreen()) }
@@ -57,6 +58,11 @@ suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
         is HomeDestination.GlobalSearch ->
             fromRoot { push(GlobalSearchScreen(destination.query, destination.extensionFilter)) }
     }
+}
+
+/** Shows the details page of the title a viewer over this navigator's screens left, unless it opened from that page. */
+fun Navigator.showViewedEntry(entryId: Long) {
+    if ((lastItem as? EntryScreen)?.entryId != entryId) push(EntryScreen(entryId))
 }
 
 private inline fun Navigator.fromRoot(open: Navigator.() -> Unit) {

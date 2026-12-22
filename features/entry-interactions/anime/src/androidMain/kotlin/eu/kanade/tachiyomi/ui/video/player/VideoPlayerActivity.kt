@@ -191,6 +191,7 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
             clipboard = dependencies.textClipboard,
             webViewActions = episodeWebViewActions.offered,
             onClose = ::finish,
+            onOpenEntry = { openEntry(viewModel.visibleEntryId) },
             onHideSystemUi = ::hideSystemUi,
             onOpenDefaultSettings = { openViewerSettings(AnimePlayerPreferences.PROVIDER_ID) },
             onProblemAction = { action ->

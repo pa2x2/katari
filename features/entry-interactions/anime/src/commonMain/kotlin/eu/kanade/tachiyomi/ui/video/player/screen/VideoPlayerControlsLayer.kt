@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.player.tools.PlayerTool
@@ -84,7 +85,10 @@ internal fun VideoPlayerControlsLayer(
         ui.isScrubbing = false
         ui.registerControllerInteraction(true)
     }.takeIf { host.locksControls }
+    val singleTitle by viewModel.singleTitle.title.collectAsState()
     val toolItems = videoPlayerToolItems(
+        singleTitle = singleTitle,
+        onToggleLibrary = viewModel.singleTitle::toggleLibrary,
         onLock = toggleLock,
         onEnterPictureInPicture = host.pictureInPicture::enterFromControls.takeIf { host.pictureInPicture.showsButton },
         onOpenSettings = { actions.openSettings(null) },
@@ -102,6 +106,7 @@ internal fun VideoPlayerControlsLayer(
             viewModel.setPictureFraming(current.playback.pictureFraming.toggled())
             ui.registerControllerInteraction(true)
         },
+        listsEpisodes = current.listsEpisodes,
         onOpenEpisodes = actions.openEpisodes,
         fullScreen = host.fullScreen?.isFullScreen,
         onToggleFullScreen = actions.toggleFullScreen,
@@ -120,9 +125,10 @@ internal fun VideoPlayerControlsLayer(
             episodeName = videoPlayerEpisodeLine(
                 current.entryTitle,
                 current.memberTitle,
-                current.chapterName,
+                current.episodeName,
                 current.childWindow.current.chapterNumber,
             ),
+            onOpenTitle = host.onOpenEntry,
             playbackSnapshot = ui.playbackSnapshot,
             displayedPositionMs = displayedPositionMs,
             isScrubbing = ui.isScrubbing,

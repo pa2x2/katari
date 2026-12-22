@@ -15,6 +15,7 @@ import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.library.update.planning.LibraryUpdateSettings
 import app.katari.library.update.planning.LibraryUpdateSkipRule
 import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.core.library.visualName
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.control.Switch
 import app.katari.presentation.kit.theme.ContentTone
@@ -23,7 +24,6 @@ import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.library.update.libraryUpdateRunSummaryText
 import eu.kanade.presentation.library.update.sourcePauseStateText

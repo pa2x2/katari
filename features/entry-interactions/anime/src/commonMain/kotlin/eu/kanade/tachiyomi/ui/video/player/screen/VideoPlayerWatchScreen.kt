@@ -318,8 +318,8 @@ internal fun VideoPlayerWatchScreen(
         mediaControls.attach(
             player = currentPlayer,
             metadata = VideoMetadata(
-                title = current.chapterName,
-                series = current.entryTitle,
+                title = current.episodeName ?: current.entryTitle,
+                series = current.entryTitle.takeIf { current.episodeName != null },
                 episodePreviewUrl = current.childWindow.current.previewUrl,
                 cover = current.entry.asEntryCover(),
             ),
@@ -468,10 +468,12 @@ internal fun VideoPlayerWatchScreen(
             registerControllerInteraction(false)
         },
         openEpisodes = {
-            temporarySpeedBoostActive = false
-            ui.settingsVisible = false
-            ui.episodesDrawerVisible = true
-            registerControllerInteraction(true)
+            if (current.listsEpisodes) {
+                temporarySpeedBoostActive = false
+                ui.settingsVisible = false
+                ui.episodesDrawerVisible = true
+                registerControllerInteraction(true)
+            }
         },
         dismissEpisodes = dismissEpisodes,
         skip = skip,
@@ -567,7 +569,7 @@ internal fun VideoPlayerWatchScreen(
                     title = videoPlayerWindowTitle(
                         current.entryTitle,
                         current.memberTitle,
-                        current.chapterName,
+                        current.episodeName,
                         current.childWindow.current.chapterNumber,
                     ),
                     endScreenVisible = endScreenVisible,
@@ -646,11 +648,13 @@ internal fun VideoPlayerWatchScreen(
         progressOffer?.takeIf { !isInPictureInPictureMode && !inOwnWindow }?.let { offer ->
             ProgressOfferNote(
                 deviceName = offer.deviceName,
-                place = stringResource(
-                    MR.strings.list_pair,
-                    offer.episodeName,
-                    formatPlaybackTimestamp(offer.positionMs),
-                ),
+                place = formatPlaybackTimestamp(offer.positionMs).let { time ->
+                    if (current.listsEpisodes) {
+                        stringResource(MR.strings.list_pair, offer.episodeName, time)
+                    } else {
+                        time
+                    }
+                },
                 onGoThere = { viewModel.goToProgressOffer()?.let(seekToPosition) },
                 onDismiss = viewModel.progressOffers::dismiss,
                 // At the top, clear of the controls and subtitles at the bottom

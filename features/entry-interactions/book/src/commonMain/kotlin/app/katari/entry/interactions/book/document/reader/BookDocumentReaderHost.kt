@@ -17,6 +17,8 @@ internal class BookDocumentReaderHost(
     /** Shows a short message about what the reader just did, outside its own snackbars. */
     val showMessage: (String) -> Unit,
     val onClose: () -> Unit,
+    /** Leaves the reader for the details page of the title it shows. */
+    val onOpenEntry: () -> Unit,
     /** Opens the chapter's web page as [EntryChildWebViewAction] says, titled with the book's title. */
     val onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available, title: String?) -> Unit,
     /** The reader's own settings screen, from the settings sheet's menu. */

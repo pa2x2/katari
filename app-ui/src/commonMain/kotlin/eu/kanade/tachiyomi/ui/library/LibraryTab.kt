@@ -25,6 +25,7 @@ import app.katari.coverlayout.rememberCoverLayoutAction
 import app.katari.missingextensions.ui.MissingExtensionsLibraryNotice
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.missingextensions.ui.OtherDeviceExtensionsLibraryNotice
+import app.katari.presentation.core.library.ChangeCategoryDialog
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedContent
@@ -42,7 +43,6 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
@@ -68,6 +68,7 @@ import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
+import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
@@ -154,6 +155,12 @@ data object LibraryTab : Tab {
         val actionLabels = state.selectedEntryTypes.entrySelectionActionLabels()
         val pinAction = state.selectionPinAction
         val selectionActions = librarySelectionActions(
+            onDetailsClicked = state.selectedLibraryItems.singleOrNull()?.takeIf(LibraryItem::isSingleTitle)?.let {
+                {
+                    viewModel.clearSelection()
+                    navigator.push(EntryScreen(it.entry.id))
+                }
+            },
             onPinClicked = viewModel::setSelectionPinned
                 .takeUnless { pinAction == LibraryPinSelectionAction.Hidden },
             pinSelection = pinAction == LibraryPinSelectionAction.Pin,

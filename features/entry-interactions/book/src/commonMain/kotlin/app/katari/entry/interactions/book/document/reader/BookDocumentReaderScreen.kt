@@ -45,6 +45,7 @@ import app.katari.entry.interactions.book.document.reader.navigation.BookDocumen
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentSeekControls
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentSeekState
 import app.katari.entry.interactions.book.document.reader.navigation.documentNavigationPresentation
+import app.katari.entry.interactions.book.document.reader.navigation.hasContents
 import app.katari.entry.interactions.book.document.reader.navigation.sectionStep
 import app.katari.entry.interactions.book.document.reader.search.BookDocumentBookSearch
 import app.katari.entry.interactions.book.document.reader.search.BookDocumentBookSearchSheet
@@ -88,6 +89,7 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.tools.BookReaderTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
+import app.katari.entry.interactions.viewer.single.ViewedSingleTitle
 import app.katari.entry.viewer.chrome.ui.bars.ReaderChrome
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
@@ -120,6 +122,7 @@ internal fun BookDocumentReaderScreen(
     selectionCoordinator: BookSelectionActionCoordinator?,
     keys: BookDocumentReaderKeys,
     eInkRefresh: EInkRefreshState,
+    singleTitle: ViewedSingleTitle,
     host: BookDocumentReaderHost,
     dependencies: BookReaderDependencies,
     onLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit,
@@ -246,12 +249,16 @@ internal fun BookDocumentReaderScreen(
         toolLayout,
         dependencies.settingsProvider.toolLayout::set,
     )
+    val viewedTitle by singleTitle.title.collectAsState()
     val toolItems = bookReaderToolItems(
+        singleTitle = viewedTitle,
+        onToggleLibrary = singleTitle::toggleLibrary,
         bookmarked = state.currentChapterId in state.bookmarkedChapterIds,
         onToggleBookmark = onToggleBookmark,
         onOpenSearch = { search.open(jumpHistory.location) },
         readingMode = readingModeSetting.effectiveValue,
         onClickReadingMode = { openSettings(ReaderSettingsSection.Reading) },
+        hasContents = state.hasContents,
         onClickTableOfContents = { onNavigationVisibilityChange(true) },
         onClickSettings = { openSettings(null) },
         childWebView = state.childWebView,
@@ -458,6 +465,7 @@ internal fun BookDocumentReaderScreen(
                                 onCloseSearch = closeSearch,
                                 tools = tools,
                                 toolItems = toolItems,
+                                onOpenEntry = host.onOpenEntry,
                                 onClose = host.onClose,
                             )
                         },
@@ -484,11 +492,13 @@ internal fun BookDocumentReaderScreen(
                     if (progressOffer != null && !state.chromeVisible) {
                         ProgressOfferNote(
                             deviceName = progressOffer.deviceName,
-                            place = stringResource(
-                                MR.strings.list_pair,
-                                progressOffer.chapter.name,
-                                stringResource(MR.strings.percent, progressOffer.percent),
-                            ),
+                            place = stringResource(MR.strings.percent, progressOffer.percent).let { percent ->
+                                if (state.singleTitle) {
+                                    percent
+                                } else {
+                                    stringResource(MR.strings.list_pair, progressOffer.chapter.name, percent)
+                                }
+                            },
                             onGoThere = onGoToProgressOffer,
                             onDismiss = onDismissProgressOffer,
                             modifier = Modifier

@@ -9,7 +9,7 @@ import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.SourceChoiceAction
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerBothEnginesFailedOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerErrorOverlay
-import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingText
+import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerHeadingContent
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerNoticePill
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerOverrideFailedOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.settingsSection
@@ -37,14 +37,15 @@ internal fun VideoPlayerEngineProblem(
     val sourceChoice = current.playback.playbackData.sourceChoice()?.let { choice ->
         SourceChoiceAction(choice) { actions.openSettings(choice.settingsSection) }
     }
-    val heading = VideoPlayerHeadingText(
+    val heading = VideoPlayerHeadingContent(
         videoTitle = current.entryTitle,
         episodeName = videoPlayerEpisodeLine(
             current.entryTitle,
             current.memberTitle,
-            current.chapterName,
+            current.episodeName,
             current.childWindow.current.chapterNumber,
         ),
+        onOpenTitle = host.onOpenEntry,
     )
     when (problem) {
         is EngineProblem.Playback -> VideoPlayerErrorOverlay(

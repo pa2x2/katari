@@ -83,6 +83,7 @@ internal fun VideoPlayerOverlay(
     locked: Boolean,
     videoTitle: String,
     episodeName: String,
+    onOpenTitle: () -> Unit,
     playbackSnapshot: VideoPlayerPlaybackSnapshot,
     displayedPositionMs: Long,
     isScrubbing: Boolean,
@@ -204,6 +205,7 @@ internal fun VideoPlayerOverlay(
                     VideoPlayerTopBar(
                         videoTitle = videoTitle,
                         episodeName = episodeName,
+                        onOpenTitle = onOpenTitle,
                         onBack = onBack,
                         tools = tools,
                         toolItems = toolItems,

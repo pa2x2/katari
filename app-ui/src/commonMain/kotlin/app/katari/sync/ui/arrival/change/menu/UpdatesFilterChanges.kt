@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import app.katari.presentation.core.library.visualName
 import app.katari.sync.ui.arrival.change.ChangeLookups
 import app.katari.sync.ui.arrival.change.ChangePart
 import app.katari.sync.ui.arrival.change.FilterChange
 import app.katari.sync.ui.arrival.change.KeyChange
 import app.katari.sync.ui.arrival.change.filterChanges
-import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.updates.unifiedUpdatesFilterOptions
 import tachiyomi.core.common.preference.Preference

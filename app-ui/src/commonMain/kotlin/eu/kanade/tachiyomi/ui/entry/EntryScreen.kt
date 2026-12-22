@@ -90,7 +90,7 @@ import tachiyomi.i18n.*
 import java.time.LocalDate
 
 class EntryScreen(
-    private val entryId: Long,
+    val entryId: Long,
     val fromSource: Boolean = false,
     private val bypassMerge: Boolean? = null,
 ) : Screen(), AssistContentScreen {

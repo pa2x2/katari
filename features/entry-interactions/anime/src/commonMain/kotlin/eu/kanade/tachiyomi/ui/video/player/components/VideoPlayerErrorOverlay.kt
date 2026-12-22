@@ -25,7 +25,7 @@ internal fun VideoPlayerErrorOverlay(
     modifier: Modifier = Modifier,
     onOpenWebView: (() -> Unit)? = null,
     sourceChoice: SourceChoiceAction? = null,
-    heading: VideoPlayerHeadingText? = null,
+    heading: VideoPlayerHeadingContent? = null,
     failedServers: List<String> = emptyList(),
     action: VideoProblemAction? = null,
     onAction: (VideoProblemAction) -> Unit = {},

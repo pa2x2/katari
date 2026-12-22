@@ -25,6 +25,8 @@ import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberCoverLayoutAction
 import app.katari.coverlayout.rememberSourceCoverSizing
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.presentation.core.library.ChangeCategoryDialog
+import app.katari.presentation.core.library.RemoveFromLibraryDialog
 import app.katari.presentation.core.util.collectAsLazyPagingItems
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -49,10 +51,8 @@ import eu.kanade.presentation.browse.components.BrowseFeedNameDialog
 import eu.kanade.presentation.browse.components.CatalogEntryActionsMenu
 import eu.kanade.presentation.browse.components.DeleteBrowsePresetDialog
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
-import eu.kanade.presentation.browse.components.RemoveMangaDialog
 import eu.kanade.presentation.browse.components.entryOpenLabel
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
-import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
 import eu.kanade.presentation.more.settings.screen.browse.singletitles.SourceSingleTitlesDialog
@@ -480,14 +480,14 @@ data class CatalogScreen(
             is CatalogViewModel.Dialog.LibraryActionChooser -> Unit
             CatalogViewModel.Dialog.CheckingDuplicates -> DuplicateDetectionLoadingDialog()
             is CatalogViewModel.Dialog.RemoveEntry -> {
-                RemoveMangaDialog(
+                RemoveFromLibraryDialog(
                     onDismissRequest = onDismissRequest,
                     onConfirm = {
                         viewModel.changeFavorite(
                             CatalogListItem.EntryItem(dialog.entry, viewModel.sourceItemOrientation),
                         )
                     },
-                    mangaToRemove = dialog.entry,
+                    entry = dialog.entry,
                 )
             }
             is CatalogViewModel.Dialog.DuplicateEntry -> {

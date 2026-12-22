@@ -117,9 +117,10 @@ internal class DesktopMangaReader(
         }
 
         val host = remember(controller, context) { screenHost(context, controller, latestNavigation) }
+        val singleTitle by viewModel.singleTitle.title.collectAsState()
         ReportScreenTitle(
             state.manga?.displayTitle?.let { series ->
-                val chapter = state.currentChapter?.chapter?.name
+                val chapter = state.currentChapter?.chapter?.name?.takeIf { singleTitle == null }
                 if (chapter == null) series else "$series · $chapter"
             },
         )
