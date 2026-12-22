@@ -1,0 +1,62 @@
+---
+/** One feature: what it does on the left and its screenshots in a row on the right, under the text on narrow windows. */
+import type { Feature } from "./chapters.ts";
+import DocsLinks from "./DocsLinks.astro";
+import Highlights from "./Highlights.astro";
+import ShotRow from "./ShotRow.astro";
+
+interface Props {
+  feature: Feature;
+}
+
+const { feature } = Astro.props;
+---
+
+<article id={feature.id}>
+  <div class="text">
+    <h3>{feature.title}</h3>
+    <p>{feature.text}</p>
+    <div class="highlights"><Highlights items={feature.highlights} /></div>
+    <DocsLinks paths={feature.docs} />
+  </div>
+  <ShotRow shots={feature.shots} label={feature.title} />
+</article>
+
+<style>
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 23rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem 4rem;
+    padding: 2.5rem 0;
+    /* A link to a chapter's first feature stops just past the chapter's name instead of showing the ends of its letters
+       under the bar. */
+    scroll-margin-top: -0.75rem;
+  }
+
+  h3 {
+    margin: 0 0 0.8rem;
+    color: var(--text-strong);
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+  }
+
+  .text > p {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+
+  .highlights {
+    margin-top: 0.9rem;
+  }
+
+  @media (max-width: 60rem) {
+    article {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 2rem 0;
+    }
+
+    .text {
+      max-width: 38rem;
+    }
+  }
+</style>

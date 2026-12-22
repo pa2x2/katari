@@ -27,21 +27,17 @@ import updates from "../captures/updates.png";
 import type { Device } from "../media/devices.ts";
 import { type CaptureImage, plannedCapture } from "../media/planned-captures.ts";
 
-export type Shot = (
+export type Shot =
   | { kind: "still"; image: CaptureImage; alt: string; caption: string; /** A phone when unset. */ device?: Exclude<Device, "browser"> }
   | { kind: "compare"; before: ImageMetadata; after: ImageMetadata; beforeLabel: string; afterLabel: string; alt: string; caption: string }
-  | { kind: "clip"; src: string; poster: ImageMetadata; label: string; caption: string }
-) & {
-  /** The index of the feature's highlight this shot shows, which lights up while it is on the stage. */
-  highlight: number;
-};
+  | { kind: "clip"; src: string; poster: ImageMetadata; label: string; caption: string };
 
 export interface Feature {
   id: string;
   title: string;
   text: string;
   highlights: string[];
-  /** In the order the stage shows them, one scroll step each. */
+  /** In the order the feature's row shows them. */
   shots: Shot[];
   /** Paths of the docs pages that explain the feature. */
   docs: string[];
@@ -78,9 +74,8 @@ export const chapters: Chapter[] = [
             image: mergedEntry,
             alt: "Pepper&Carrot as one entry holding its English and Japanese editions",
             caption: "Two editions, one entry",
-            highlight: 0,
           },
-          { kind: "still", image: updates, alt: "New episodes listed in the updates feed", caption: "The updates feed", highlight: 1 },
+          { kind: "still", image: updates, alt: "New episodes listed in the updates feed", caption: "The updates feed" },
         ],
       },
       {
@@ -93,13 +88,12 @@ export const chapters: Chapter[] = [
           "Has results hides the sources that found nothing",
         ],
         shots: [
-          { kind: "still", image: feed, alt: "A feed of popular books", caption: "Popular books as a feed", highlight: 0 },
+          { kind: "still", image: feed, alt: "A feed of popular books", caption: "Popular books as a feed" },
           {
             kind: "still",
             image: globalSearch,
             alt: "One search finding comics in two languages, books, and a film",
             caption: "Search every source",
-            highlight: 1,
           },
         ],
       },
@@ -113,9 +107,9 @@ export const chapters: Chapter[] = [
           "Each profile's library holds only its own titles",
         ],
         shots: [
-          { kind: "still", image: profiles, alt: "Choosing between two profiles", caption: "Pick a profile", highlight: 0 },
-          { kind: "still", image: library, alt: "The Personal profile's library", caption: "Personal", highlight: 1 },
-          { kind: "still", image: libraryFamily, alt: "The Family profile's library of children's classics", caption: "Family", highlight: 1 },
+          { kind: "still", image: profiles, alt: "Choosing between two profiles", caption: "Pick a profile" },
+          { kind: "still", image: library, alt: "The Personal profile's library", caption: "Personal" },
+          { kind: "still", image: libraryFamily, alt: "The Family profile's library of children's classics", caption: "Family" },
         ],
       },
     ],
@@ -137,16 +131,15 @@ export const chapters: Chapter[] = [
           "Films play in a full player, with speed, episodes and a small window",
         ],
         shots: [
-          { kind: "still", image: plannedCapture("comic-reader.png"), alt: "A comic page in the reader", caption: "A comic in the reader", highlight: 0 },
-          { kind: "still", image: bookPaper, alt: "A book in the paper theme", caption: "The paper theme", highlight: 1 },
-          { kind: "still", image: bookDusk, alt: "The same page in the dusk theme", caption: "The dusk theme", highlight: 1 },
+          { kind: "still", image: plannedCapture("comic-reader.png"), alt: "A comic page in the reader", caption: "A comic in the reader" },
+          { kind: "still", image: bookPaper, alt: "A book in the paper theme", caption: "The paper theme" },
+          { kind: "still", image: bookDusk, alt: "The same page in the dusk theme", caption: "The dusk theme" },
           {
             kind: "still",
             image: player,
             alt: "Sintel playing in the video player, with its speed, episodes and small-window buttons",
             caption: "A film in the player",
             device: "phone-landscape",
-            highlight: 2,
           },
         ],
       },
@@ -169,16 +162,14 @@ export const chapters: Chapter[] = [
             afterLabel: "English",
             alt: "A Japanese comic page with its speech bubbles translated into English",
             caption: "The same page in Japanese and in English",
-            highlight: 0,
           },
           {
             kind: "still",
             image: translationPopup,
             alt: "One speech bubble's translation, with buttons to hear it read aloud",
             caption: "One bubble, read aloud",
-            highlight: 1,
           },
-          { kind: "still", image: translator, alt: "The Translator turning a line of Japanese into English", caption: "The Translator", highlight: 2 },
+          { kind: "still", image: translator, alt: "The Translator turning a line of Japanese into English", caption: "The Translator" },
         ],
       },
     ],
@@ -201,15 +192,14 @@ export const chapters: Chapter[] = [
           "Choose which cards show, and in what order",
         ],
         shots: [
-          { kind: "still", image: statistics, alt: "Reading statistics for the last 30 days, with the daily goal", caption: "The last 30 days", highlight: 0 },
-          { kind: "still", image: statisticsYear, alt: "A year of reading, month by month", caption: "A year, month by month", highlight: 1 },
-          { kind: "still", image: entryActivity, alt: "Time spent on one book", caption: "Time spent on one book", highlight: 2 },
+          { kind: "still", image: statistics, alt: "Reading statistics for the last 30 days, with the daily goal", caption: "The last 30 days" },
+          { kind: "still", image: statisticsYear, alt: "A year of reading, month by month", caption: "A year, month by month" },
+          { kind: "still", image: entryActivity, alt: "Time spent on one book", caption: "Time spent on one book" },
           {
             kind: "still",
             image: statisticsCustomize,
             alt: "Customize, choosing the statistics cards, the daily goal and the recaps",
             caption: "Choose the cards",
-            highlight: 3,
           },
         ],
       },
@@ -220,8 +210,8 @@ export const chapters: Chapter[] = [
         text: "Every month and every year gets a recap that plays like a story.",
         highlights: ["The titles you spent the most time with, your longest streak, and the hour you read most", "Share it as a picture"],
         shots: [
-          { kind: "clip", src: recapClip, poster: recapTop, label: "The year's recap playing as a story, page by page", caption: "The recap plays as a story", highlight: 0 },
-          { kind: "still", image: recapShare, alt: "The year's recap as a picture to share", caption: "Shared as a picture", highlight: 1 },
+          { kind: "clip", src: recapClip, poster: recapTop, label: "The year's recap playing as a story, page by page", caption: "The recap plays as a story" },
+          { kind: "still", image: recapShare, alt: "The year's recap as a picture to share", caption: "Shared as a picture" },
         ],
       },
     ],
@@ -248,7 +238,6 @@ export const chapters: Chapter[] = [
             image: plannedCapture("desktop-book.png"),
             alt: "A book in Katari for Linux, two pages side by side on a wide window",
             caption: "A book two pages at a time",
-            highlight: 0,
             device: "window",
           },
           {
@@ -256,7 +245,6 @@ export const chapters: Chapter[] = [
             image: plannedCapture("desktop-pip.png"),
             alt: "An episode playing in the small picture-in-picture window",
             caption: "An episode in a small window",
-            highlight: 1,
             device: "picture-in-picture",
           },
           {
@@ -264,7 +252,6 @@ export const chapters: Chapter[] = [
             image: plannedCapture("desktop-keys.png"),
             alt: "The player listing every key it knows",
             caption: "Every key, one ? away",
-            highlight: 2,
             device: "window",
           },
         ],
@@ -286,7 +273,6 @@ export const chapters: Chapter[] = [
             image: plannedCapture("sync-desktop.png"),
             alt: "The same library in Katari for Linux",
             caption: "The same library on Linux",
-            highlight: 0,
             device: "window",
           },
           {
@@ -294,34 +280,21 @@ export const chapters: Chapter[] = [
             image: plannedCapture("sync-page.png"),
             alt: "The Sync page listing the account's devices",
             caption: "The Sync page",
-            highlight: 1,
           },
           {
             kind: "still",
             image: plannedCapture("sync-link-code.png"),
             alt: "Link a device showing a code to scan",
             caption: "Link a device",
-            highlight: 2,
           },
           {
             kind: "still",
             image: plannedCapture("sync-handoff.png"),
             alt: "The reader offering to go where another device got to",
             caption: "Pick up where you stopped",
-            highlight: 3,
           },
         ],
       },
     ],
   },
 ];
-
-// The stage lights each step's highlight, so a highlight no shot shows would never light up.
-for (const feature of chapters.flatMap((chapter) => chapter.features)) {
-  feature.highlights.forEach((highlight, index) => {
-    if (!feature.shots.some((shot) => shot.highlight === index)) throw new Error(`No screenshot of ${feature.id} shows "${highlight}"`);
-  });
-  for (const shot of feature.shots) {
-    if (!(shot.highlight in feature.highlights)) throw new Error(`${feature.id}'s "${shot.caption}" names highlight ${shot.highlight}, which it doesn't have`);
-  }
-}

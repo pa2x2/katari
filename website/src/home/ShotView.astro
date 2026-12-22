@@ -19,7 +19,7 @@ const { shot } = Astro.props;
       alt={shot.alt}
       caption={shot.caption}
       device={shot.device}
-      sizes={isUpright(shot.device ?? "phone") ? "(min-width: 44rem) 17rem, 75vw" : "(min-width: 44rem) 28rem, 92vw"}
+      sizes={isUpright(shot.device ?? "phone") ? "(min-width: 24rem) 17rem, 72vw" : "(min-width: 44rem) 36rem, 84vw"}
     />
   )
 }
