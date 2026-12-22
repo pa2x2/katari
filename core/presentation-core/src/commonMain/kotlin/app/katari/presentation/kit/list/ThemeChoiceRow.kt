@@ -52,14 +52,20 @@ fun ThemeChoiceRow(
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
+    val verticalPadding = LocalRowDensity.current.verticalPadding
     HorizontalScrollbarFrame(
         state = listState,
-        modifier = modifier.padding(vertical = LocalRowDensity.current.verticalPadding),
+        modifier = modifier.padding(top = verticalPadding),
+        ownMargin = verticalPadding,
     ) { rowModifier ->
         LazyRow(
             modifier = rowModifier,
             state = listState,
-            contentPadding = PaddingValues(horizontal = LocalRowInset.current),
+            contentPadding = PaddingValues(
+                start = LocalRowInset.current,
+                end = LocalRowInset.current,
+                bottom = verticalPadding,
+            ),
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
         ) {
             items(items = themes, key = { it.name }) { theme ->

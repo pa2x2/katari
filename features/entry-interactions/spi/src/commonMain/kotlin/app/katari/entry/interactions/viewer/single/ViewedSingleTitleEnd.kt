@@ -101,7 +101,7 @@ fun ViewedSingleTitleEnd(
             Button(
                 label = stringResource(if (entry.favorite) MR.strings.in_library else MR.strings.add_to_library),
                 onClick = single::toggleLibrary,
-                style = ButtonStyle.Outlined,
+                style = ButtonStyle.Tonal,
                 icon = if (entry.favorite) {
                     MaterialSymbols.RoundedFilled.Favorite
                 } else {
@@ -111,7 +111,7 @@ fun ViewedSingleTitleEnd(
             Button(
                 label = stringResource(MR.strings.action_details),
                 onClick = single::openDetails,
-                style = ButtonStyle.Outlined,
+                style = ButtonStyle.Tonal,
                 icon = MaterialSymbols.Rounded.Info,
             )
             onDismiss?.let {

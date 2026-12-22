@@ -19,7 +19,9 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.color
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -47,9 +49,8 @@ fun SegmentedRing(
     failed: Int = 0,
     wavelength: Dp? = null,
 ) {
-    val colors = KatariTheme.colors
-    val color = colors.onSurfaceVariant
-    val failedColor = colors.error
+    val color = ContentTone.Secondary.color()
+    val failedColor = ContentTone.Error.color()
     val wavePhase = if (wavelength != null) rememberWavePhase() else null
     Canvas(modifier = modifier.size(KatariTheme.sizes.icon)) {
         val wave = if (wavelength != null && wavePhase != null) RingWave(wavelength.toPx(), wavePhase.value) else null

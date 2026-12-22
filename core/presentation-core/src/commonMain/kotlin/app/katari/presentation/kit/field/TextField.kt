@@ -57,6 +57,7 @@ fun TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.then(behaviour.modifier).typingFocus(),
+        textStyle = fieldTextStyle(),
         enabled = enabled,
         readOnly = readOnly,
         label = label?.let { { Text(it) } },
@@ -102,6 +103,7 @@ fun TextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.then(behaviour.modifier).typingFocus(),
+        textStyle = fieldTextStyle(),
         enabled = enabled,
         readOnly = readOnly,
         label = label?.let { { Text(it) } },
@@ -139,6 +141,7 @@ fun TextField(
     OutlinedTextField(
         state = state,
         modifier = modifier.then(behaviour.modifier).typingFocus(),
+        textStyle = fieldTextStyle(),
         enabled = enabled,
         inputTransformation = inputTransformation,
         outputTransformation = outputTransformation,
@@ -173,6 +176,7 @@ fun SecureTextField(
     OutlinedSecureTextField(
         state = state,
         modifier = modifier.then(behaviour.modifier).typingFocus(),
+        textStyle = fieldTextStyle(),
         enabled = enabled,
         label = label?.let { { Text(it) } },
         trailingIcon = trailingIcon,

@@ -91,7 +91,7 @@ internal class FinishStep(private val startedFromBackup: Boolean) : OnboardingSt
                         label = stringResource(MR.strings.getting_started_guide),
                         onClick = { handler.openUri(GETTING_STARTED_URL) },
                         modifier = Modifier.fillMaxWidth(),
-                        style = if (offer != null) ButtonStyle.Outlined else ButtonStyle.Filled,
+                        style = if (offer != null) ButtonStyle.Tonal else ButtonStyle.Filled,
                     )
                 }
             }

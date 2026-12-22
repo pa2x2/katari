@@ -107,7 +107,7 @@ class PluginSpotless : Plugin<Project> {
             val uiKitBoundaryCheck = tasks.register<UiKitBoundaryCheckTask>("checkUiKitBoundaries") {
                 description =
                     "Checks that UI is built only from presentation-core kit components and tokens, " +
-                    "and that the ui-kit skill's index names every kit component."
+                    "that the ui-kit skill's index names every kit component, and that each has a story in the gallery."
                 group = "verification"
                 repositoryRoot.set(layout.projectDirectory)
                 report.set(layout.buildDirectory.file("reports/ui-kit-boundaries.txt"))

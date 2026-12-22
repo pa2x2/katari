@@ -55,8 +55,8 @@ fun OfferNote(
             },
             words = {
                 Column {
-                    Text(text = heading, role = TextRole.Supporting)
-                    Text(text = text, role = TextRole.Body)
+                    Text(text = heading, role = TextRole.ItemTitle)
+                    Text(text = text, role = TextRole.Supporting)
                 }
             },
             trailing = {

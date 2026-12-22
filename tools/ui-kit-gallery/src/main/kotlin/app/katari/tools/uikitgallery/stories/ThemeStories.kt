@@ -1,0 +1,58 @@
+package app.katari.tools.uikitgallery.stories
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.list.RowGroupItem
+import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.shortcut.KeyboardShortcutRegistry
+import app.katari.presentation.kit.surface.StatusPill
+import app.katari.presentation.kit.surface.StatusTone
+import app.katari.presentation.kit.surface.Surface
+import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.tools.uikitgallery.stage.LocalStageSettings
+import app.katari.tools.uikitgallery.stage.StageTheme
+import app.katari.tools.uikitgallery.story.SideBySide
+import app.katari.tools.uikitgallery.story.Specimen
+import app.katari.tools.uikitgallery.story.specimens
+import eu.kanade.domain.ui.model.AppTheme
+
+internal val ThemeStories = listOf(
+    specimens("colour-themes", "Every colour theme") {
+        val settings = LocalStageSettings.current
+        AppTheme.entries.filter { it.titleRes != null }.forEach { theme ->
+            StageTheme(settings.copy(theme = theme), remember { KeyboardShortcutRegistry() }) {
+                Surface(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(top = KatariTheme.spacing.s)) { Specimen(theme.name) { ThemeSample() } }
+                }
+            }
+        }
+    },
+)
+
+/** The kit's colour pairs a theme most often gets wrong: words on each of its fills. */
+@Composable
+private fun ThemeSample() {
+    Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+        SideBySide { StatusTone.entries.forEach { StatusPill(it.name, it) } }
+        SideBySide {
+            Button("Filled", {})
+            Button("Tonal", {}, style = ButtonStyle.Tonal)
+            Button("Text", {}, style = ButtonStyle.Text)
+            Button("Delete", {}, destructive = true)
+        }
+        Column {
+            RowGroupItem(RowGroupPosition.First) { SettingsRow("Row in a card", subtitle = "Its second line") }
+            RowGroupItem(RowGroupPosition.Last, selected = true) {
+                SettingsRow("Selected row", subtitle = "Its second line")
+            }
+        }
+    }
+}

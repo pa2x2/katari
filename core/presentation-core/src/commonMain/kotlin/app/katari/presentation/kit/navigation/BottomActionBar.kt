@@ -1,6 +1,7 @@
 package app.katari.presentation.kit.navigation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -11,9 +12,13 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.currentWindowLayout
 
 /**
@@ -45,6 +50,36 @@ fun BottomActionBar(
             horizontalArrangement = Arrangement.spacedBy(spacing.s),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
+        )
+    }
+}
+
+/**
+ * A [BottomActionBar] that says what its [actions] are about, such as changes that aren't saved yet beside Discard and
+ * Save, the main action last. The buttons move under the [message] where they would squeeze it.
+ */
+@Composable
+fun BottomActionBar(message: String, actions: List<ScreenAction>, modifier: Modifier = Modifier) {
+    BottomActionBar(modifier) {
+        TrailingControlsLayout(
+            leading = {},
+            words = { Text(text = message, role = TextRole.ItemTitle) },
+            trailing = {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s, Alignment.End)) {
+                    actions.forEach { action ->
+                        Button(
+                            label = action.label,
+                            onClick = action.onClick,
+                            style = action.style,
+                            enabled = action.enabled,
+                            loading = action.loading,
+                        )
+                    }
+                }
+            },
+            leadingGap = KatariTheme.sizes.none,
+            trailingGap = KatariTheme.spacing.s,
+            stackedGap = KatariTheme.sizes.none,
         )
     }
 }

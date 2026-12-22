@@ -32,7 +32,7 @@ abstract class UiKitBoundaryCheckTask : DefaultTask() {
         val findings = checkUiKitBoundaries(
             kotlinSources = kotlinSources,
             buildScripts = files.filter { it.name == "build.gradle.kts" }.map { it.toSource(root) },
-        ) + checkUiKitComponentIndex(kotlinSources, componentIndex)
+        ) + checkUiKitComponentIndex(kotlinSources, componentIndex) + checkUiKitStories(kotlinSources, componentIndex)
         val lines = findings.map { finding ->
             val location = finding.lineNumber?.let { "${finding.relativePath}:$it" } ?: finding.relativePath
             "- $location: ${finding.reason}"

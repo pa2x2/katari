@@ -1,18 +1,15 @@
 package app.katari.translation.ui.picker.language
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import app.katari.language.api.name.LanguageName
 import app.katari.language.api.tag.LanguageTag
+import app.katari.presentation.kit.chip.ChipRow
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.list.RowGroupHeader
-import app.katari.presentation.kit.theme.KatariTheme
 
 /** The [options] among [recentLanguages], most recent first, so recents never offer a language the list lacks. */
 fun translationRecentLanguageOptions(
@@ -35,16 +32,15 @@ fun TranslationLanguageShortcutsRow(
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         RowGroupHeader(title)
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = KatariTheme.spacing.m),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        ) {
-            items(shortcuts, key = { it.tag.value }) { option ->
-                FilterChip(
-                    label = option.nativeName ?: option.name,
-                    selected = option.tag == selected,
-                    onClick = { onSelect(option.tag) },
-                )
+        ChipRow(wrap = false) {
+            shortcuts.forEach { option ->
+                key(option.tag.value) {
+                    FilterChip(
+                        label = option.nativeName ?: option.name,
+                        selected = option.tag == selected,
+                        onClick = { onSelect(option.tag) },
+                    )
+                }
             }
         }
     }

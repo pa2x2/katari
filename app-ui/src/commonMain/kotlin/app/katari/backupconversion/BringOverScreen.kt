@@ -9,15 +9,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import app.katari.backupconversion.BringOverViewModel.Conversion
 import app.katari.backupconversion.BringOverViewModel.Finding
 import app.katari.backupconversion.BringOverViewModel.IssueSaved
 import app.katari.backupconversion.issue.BackupIssueDialog
 import app.katari.core.platform.currentPlatformContext
-import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.Description
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
@@ -54,7 +51,6 @@ import kotlinx.coroutines.launch
 import tachiyomi.domain.storage.DocumentUri
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
-import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -143,7 +139,7 @@ class BringOverScreen(private val file: DocumentUri? = null) : Screen(), Restore
                                         messages.show(MR.strings.file_picker_error)
                                     }
                                 },
-                                style = ButtonStyle.Outlined,
+                                style = ButtonStyle.Tonal,
                                 enabled = anything,
                             ),
                             ScreenAction(

@@ -54,8 +54,8 @@ fun CollapsibleRowGroupHeader(
     CompositionLocalProvider(LocalRowInset provides rowGroupTextInset()) {
         CollapsibleHeaderContent(
             title = title,
-            titleRole = TextRole.Label,
-            titleTone = if (error) ContentTone.Error else ContentTone.Secondary,
+            titleRole = TextRole.GroupLabel,
+            titleTone = if (error) ContentTone.Error else ContentTone.Inherit,
             summary = summary,
             expanded = expanded,
             opensPage = opensPage,
@@ -114,8 +114,8 @@ fun CollapsibleRowGroupSubheader(
 ) {
     CollapsibleHeaderContent(
         title = title,
-        titleRole = TextRole.GroupLabel,
-        titleTone = if (error) ContentTone.Error else ContentTone.Inherit,
+        titleRole = TextRole.Label,
+        titleTone = if (error) ContentTone.Error else ContentTone.Secondary,
         summary = summary,
         expanded = expanded,
         opensPage = opensPage,
@@ -187,7 +187,14 @@ private fun CollapsibleHeaderContent(
             )
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, role = titleRole, tone = titleTone, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = title,
+                role = titleRole,
+                tone = titleTone,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                wholeWords = true,
+            )
             if (summary.isNotEmpty()) {
                 TonedText(
                     spans = summary,

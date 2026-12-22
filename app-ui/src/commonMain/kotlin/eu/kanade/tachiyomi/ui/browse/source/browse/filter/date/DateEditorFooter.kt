@@ -81,7 +81,7 @@ internal fun DateEditorFooter(
                 label = stringResource(MR.strings.action_cancel),
                 onClick = onCancel,
                 modifier = Modifier.weight(1f),
-                style = ButtonStyle.Outlined,
+                style = ButtonStyle.Tonal,
             )
             Button(
                 label = when {

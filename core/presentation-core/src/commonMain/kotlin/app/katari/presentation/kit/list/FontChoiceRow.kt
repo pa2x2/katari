@@ -27,7 +27,8 @@ fun FontChoiceRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     RowFrame(
-        modifier = modifier.dialogSelectionFill(selected),
+        modifier = modifier,
+        chosen = selected,
         enabled = true,
         role = Role.RadioButton,
         onClick = onClick,

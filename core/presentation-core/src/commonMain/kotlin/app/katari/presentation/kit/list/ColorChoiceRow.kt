@@ -3,6 +3,8 @@ package app.katari.presentation.kit.list
 import androidx.annotation.ColorInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +12,15 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
@@ -56,7 +61,7 @@ fun ColorSwatches(
     FlowRow(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.l),
     ) {
         colors.forEach { color ->
             ColorSwatch(color = color, selected = color == selected, onClick = { onSelect(color) })
@@ -72,8 +77,20 @@ private fun ColorSwatch(
 ) {
     val shape = KatariTheme.shapes.medium
     val sizes = KatariTheme.sizes
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
+            // Up to halfway to the swatches around it
+            .touchMargin(KatariTheme.spacing.xs, KatariTheme.spacing.s)
+            .clickCursor()
+            .selectable(
+                selected = selected,
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .padding(horizontal = KatariTheme.spacing.xs, vertical = KatariTheme.spacing.s)
             .size(sizes.iconLarge)
             .clip(shape)
             .background(Color(color))
@@ -82,7 +99,6 @@ private fun ColorSwatch(
                 color = if (selected) KatariTheme.colors.primary else KatariTheme.colors.outlineVariant,
                 shape = shape,
             )
-            .clickCursor()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            .indication(interactionSource, ripple()),
     )
 }

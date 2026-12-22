@@ -36,18 +36,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.MoreVert
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.content.SMALLEST_WHOLE_WORDS
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.drawingStyle
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.menu.OverflowMenu
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.selection.SelectionActions
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -115,7 +120,7 @@ fun SelectionActionBar(
 
 /** How a [SelectionActionBar] captions its actions. */
 enum class SelectionActionLabels {
-    /** Every action is captioned, and More opens the rest. */
+    /** Every action is captioned, and More opens the rest. Captions too long for the bar's width show [OnLongPress]. */
     Shown,
 
     /** Icons only, with More as an overflow button; a long press reveals an action's caption for a moment. */
@@ -132,6 +137,11 @@ fun SelectionActionBar(
     modifier: Modifier = Modifier,
     labels: SelectionActionLabels = SelectionActionLabels.OnLongPress,
 ) {
+    val captions = if (labels == SelectionActionLabels.Shown && !captionsFit(actions)) {
+        SelectionActionLabels.OnLongPress
+    } else {
+        labels
+    }
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     var revealed by remember { mutableStateOf<Int?>(null) }
@@ -149,7 +159,7 @@ fun SelectionActionBar(
         actions.actions.forEachIndexed { index, action ->
             var choicesShown by remember { mutableStateOf(false) }
             val toggleChoices = { choicesShown = !choicesShown }
-            val onLongClick: () -> Unit = if (labels == SelectionActionLabels.OnLongPress) {
+            val onLongClick: () -> Unit = if (captions == SelectionActionLabels.OnLongPress) {
                 { revealLabel(index) }
             } else {
                 // Held down, a captioned action does nothing rather than acting as a tap on release
@@ -159,7 +169,7 @@ fun SelectionActionBar(
                 title = action.label,
                 icon = action.icon,
                 onClick = if (action.choices.isEmpty()) action.onClick else toggleChoices,
-                showLabel = labels == SelectionActionLabels.Shown,
+                showLabel = captions == SelectionActionLabels.Shown,
                 revealLabel = revealed == index,
                 onLongClick = onLongClick,
                 menu = if (action.choices.isEmpty()) {
@@ -183,7 +193,7 @@ fun SelectionActionBar(
                     group.forEach { DropdownMenuItem(label = it.label, onClick = it.onClick, icon = it.icon) }
                 }
             }
-            when (labels) {
+            when (captions) {
                 SelectionActionLabels.Shown -> {
                     var overflowShown by remember { mutableStateOf(false) }
                     SelectionAction(
@@ -205,6 +215,25 @@ fun SelectionActionBar(
             }
         }
     }
+}
+
+/** Whether every caption of [actions] keeps its words whole in its action's share of the bar. */
+@Composable
+private fun captionsFit(actions: SelectionActions): Boolean {
+    val more = stringResource(MR.strings.label_more)
+    val captions = actions.actions.map { it.label } + listOf(more).filter { actions.overflow.any { it.isNotEmpty() } }
+    val window = currentWindowLayout()
+    val share = if (window.width == WindowWidth.Compact) {
+        (window.size.width - KatariTheme.spacing.s * 2) / captions.size.coerceAtLeast(1)
+    } else {
+        FloatingActionWidth
+    } - KatariTheme.spacing.xxs * 2
+    val measurer = rememberTextMeasurer()
+    val style = TextRole.Badge.drawingStyle.let { it.copy(fontSize = it.fontSize * SMALLEST_WHOLE_WORDS) }
+    val longestWord = remember(captions, style, measurer) {
+        captions.flatMap { it.split(' ') }.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0
+    }
+    return with(LocalDensity.current) { longestWord.toDp() } <= share
 }
 
 /**
@@ -243,6 +272,7 @@ fun RowScope.SelectionAction(
                 },
             )
             .then(share)
+            .clickCursor()
             .combinedClickable(
                 interactionSource = null,
                 indication = ripple(bounded = false),
@@ -268,6 +298,7 @@ fun RowScope.SelectionAction(
                     textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 2,
+                    wholeWords = true,
                 )
             } else {
                 AnimatedVisibility(

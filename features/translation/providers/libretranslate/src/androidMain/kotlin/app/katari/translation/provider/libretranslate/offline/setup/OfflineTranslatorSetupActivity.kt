@@ -194,7 +194,7 @@ private fun OfflineTranslatorSetupScreen(
             label = stringResource(R.string.offline_translator_open_app),
             onClick = onOpenProvider,
             modifier = Modifier.fillMaxWidth(),
-            style = ButtonStyle.Outlined,
+            style = ButtonStyle.Tonal,
             enabled = !testing,
         )
     }

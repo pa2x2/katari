@@ -1,14 +1,22 @@
 package app.katari.presentation.kit.field
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
-import app.katari.presentation.kit.dialog.DialogActions
-import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
+import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.presentation.kit.theme.LocalContentColor
+import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -27,48 +35,30 @@ fun rememberDatePickerState(
     )
 }
 
-/**
- * A calendar. With a [title] it shows the title and the selected date above the calendar; without one it is just the
- * calendar, for a dialog that already has its own title.
- */
+/** A calendar to pick a day from, for a dialog or panel that has its own title. */
 @Composable
-fun DatePicker(
-    state: DatePickerState,
-    modifier: Modifier = Modifier,
-    title: String? = null,
-) {
-    if (title == null) {
+fun DatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
+    val colors = KatariTheme.colors
+    FittingPicker(CalendarWidth, modifier) {
         androidx.compose.material3.DatePicker(
             state = state,
-            modifier = modifier,
             title = null,
             headline = null,
             showModeToggle = false,
-        )
-    } else {
-        androidx.compose.material3.DatePicker(
-            state = state,
-            modifier = modifier,
-            title = {
-                // The padding Material gives its default title, which this one replaces.
-                Text(
-                    text = title,
-                    modifier = Modifier.padding(
-                        start = KatariTheme.spacing.xl,
-                        end = KatariTheme.spacing.m,
-                        top = KatariTheme.spacing.l,
-                    ),
-                )
-            },
-            showModeToggle = false,
+            colors = DatePickerDefaults.colors(
+                containerColor = Color.Transparent,
+                selectedDayContainerColor = colors.selected,
+                selectedDayContentColor = colors.onSecondaryContainer,
+                selectedYearContainerColor = colors.selected,
+                selectedYearContentColor = colors.onSecondaryContainer,
+            ),
         )
     }
 }
 
 /**
- * A calendar in its own dialog, closed by the paired actions every dialog has; [confirmLabel] names what picking the
- * date does, and stays disabled until a date is selected. Material's own dialog frames the calendar, which needs a
- * wider window than the kit [app.katari.presentation.kit.dialog.Dialog] gives.
+ * A calendar in its own dialog, under the day picked so far; [confirmLabel] names what picking the date does, and
+ * stays disabled until one is.
  */
 @Composable
 fun DatePickerDialog(
@@ -78,18 +68,35 @@ fun DatePickerDialog(
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    androidx.compose.material3.DatePickerDialog(
+    Dialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            DialogActions(
-                confirm = DialogAction(confirmLabel, onConfirm, enabled = state.selectedDateMillis != null),
-                dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
-                // Material's button row is already inset by a little at the end; this lines the actions up with the
-                // calendar's edges.
-                modifier = Modifier.padding(start = KatariTheme.spacing.m, end = KatariTheme.spacing.xs),
-            )
-        },
+        title = title,
+        confirm = DialogAction(confirmLabel, onConfirm, enabled = state.selectedDateMillis != null),
+        dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
     ) {
-        KeyboardShortcutLayer { DatePicker(state = state, title = title) }
+        Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
+            PickedDate(state)
+            // The days keep their own margin, so the calendar reaches into the dialog's on both sides
+            DatePicker(state, Modifier.fillMaxWidth().touchMargin(KatariTheme.spacing.m, KatariTheme.sizes.none))
+        }
     }
 }
+
+@Composable
+private fun PickedDate(state: DatePickerState) {
+    if (state.selectedDateMillis == null) {
+        Text(stringResource(MR.strings.no_date_picked), role = TextRole.DetailTitle)
+    } else {
+        ProvideTextRole(TextRole.DetailTitle) {
+            DatePickerDefaults.DatePickerHeadline(
+                selectedDateMillis = state.selectedDateMillis,
+                displayMode = state.displayMode,
+                dateFormatter = remember { DatePickerDefaults.dateFormatter() },
+                contentColor = LocalContentColor.current,
+            )
+        }
+    }
+}
+
+// The least Material lays its calendar out in
+private val CalendarWidth = 360.dp

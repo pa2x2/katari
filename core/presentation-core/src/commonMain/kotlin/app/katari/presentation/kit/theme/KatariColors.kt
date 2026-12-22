@@ -69,10 +69,21 @@ class KatariColors internal constructor(
     val success: Color
     val onSuccess: Color
 
+    /** Something ready to use, such as a connected server: green in every theme, as [unavailableContainer] is red. */
+    val successContainer: Color
+    val onSuccessContainer: Color
+
     val warning: Color
     val onWarning: Color
     val warningContainer: Color
     val onWarningContainer: Color
+
+    /**
+     * Something that can't be used, such as an engine whose server is gone: red in every theme, where [errorContainer]
+     * is the theme's own.
+     */
+    val unavailableContainer: Color
+    val onUnavailableContainer: Color
 
     /** Tint of a toolbar action whose filter is applied. */
     val active: Color
@@ -160,6 +171,12 @@ class KatariColors internal constructor(
         val success = ToneSet.of(SUCCESS_SEED.harmonize(primary), isDark)
         this.success = success.accent
         onSuccess = success.onAccent
+        val ready = ToneSet.of(READY_SEED, isDark)
+        successContainer = ready.container
+        onSuccessContainer = ready.onContainer
+        val unavailable = ToneSet.of(UNAVAILABLE_SEED, isDark)
+        unavailableContainer = unavailable.container
+        onUnavailableContainer = unavailable.onContainer
         val warning = ToneSet.of(WARNING_SEED.harmonize(primary), isDark)
         this.warning = warning.accent
         onWarning = warning.onAccent
@@ -241,6 +258,11 @@ private const val VIDEO_CHROME_ALPHA = 0.5f
 private val MEDIA_LIGHT = Color.White
 private val MEDIA_DARK = Color.Black
 private val SUCCESS_SEED = Color(0xFF4CAF50)
+
+// The fills behind a status aren't harmonized: next to an orange or a blue primary the green would turn to lime or mint
+// and the red to brown. The green is a quieter one than the accent's, which is neon as a light fill.
+private val READY_SEED = Color(0xFF5F9A62)
+private val UNAVAILABLE_SEED = Color(0xFFBA1A1A)
 private val WARNING_SEED = Color(0xFFFFB300)
 private val ACTIVE_SEED = Color(0xFFFFC107)
 

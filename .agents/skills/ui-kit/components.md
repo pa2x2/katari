@@ -20,7 +20,7 @@ The Component column holds only kit composables, in backticks; `checkUiKitBounda
 | Controls along a full-screen viewer's side, such as a reader's side slider, lined up with its panels | `Modifier.viewerSidesPadding` | The larger side inset on both sides, as `ViewerPanel` keeps |
 | The screen's main action, floating | `FloatingActionButton`, `SmallFloatingActionButton` | The small one is a secondary jump stacked above the main one; `loading` shows the wait indicator in place of the icon while what the action opens is still being checked |
 | A control with states of its own beside the floating action, such as download beside Resume | `FloatingControl` | Holds the control, such as a `DownloadIndicator`; a plain icon action is a `SmallFloatingActionButton` |
-| A prompt and its actions raised from the bottom edge, such as unsaved changes | `BottomActionBar` | Its contents line up with the screen's frame. A screen's main actions go in `Scaffold(actions)` instead |
+| A prompt and its actions raised from the bottom edge, such as unsaved changes | `BottomActionBar` | Its contents line up with the screen's frame. Give it a message and `ScreenAction`s, which move under a message they would squeeze. A screen's main actions go in `Scaffold(actions)` instead |
 | Actions on a selection | `SelectionActionBar`, `SelectionAction` | Raised from the bottom in narrow windows, floating from Medium |
 | A screen with no app bar names itself to the window | `ReportScreenTitle` | App bars report their own title |
 | A screen whose whole content is empty | `EmptyScreen` | Pon, a message and optional actions; its `EmptyReason` says whether nothing was added, nothing happened lately or nothing matched, and Pon shows it |

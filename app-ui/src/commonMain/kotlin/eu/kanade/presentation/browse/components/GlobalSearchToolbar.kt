@@ -1,17 +1,12 @@
 package eu.kanade.presentation.browse.components
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.FilterList
+import app.katari.presentation.kit.chip.ChipRow
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.control.ConnectedToggleGroup
 import app.katari.presentation.kit.navigation.AppBarExtension
@@ -44,17 +39,9 @@ fun GlobalSearchToolbar(
         )
 
         AppBarExtension {
-            Row(
-                modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .padding(
-                        start = KatariTheme.spacing.l,
-                        end = KatariTheme.spacing.l,
-                        top = KatariTheme.spacing.xs,
-                        bottom = KatariTheme.spacing.s,
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                verticalAlignment = Alignment.CenterVertically,
+            ChipRow(
+                wrap = false,
+                modifier = Modifier.padding(top = KatariTheme.spacing.xs, bottom = KatariTheme.spacing.s),
             ) {
                 // TODO: make this UX better; it only applies when triggering a new search
                 if (!hideSourceFilter) {

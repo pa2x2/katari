@@ -2,6 +2,8 @@ package app.katari.presentation.kit.list
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +11,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -20,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
@@ -74,8 +79,20 @@ fun PositionChoiceRow(
 private fun PositionPlace(label: String, selected: Boolean, onClick: () -> Unit) {
     val shape = KatariTheme.shapes.small
     val colors = KatariTheme.colors
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
+            .touchMargin(PlaceTouchMargin, PlaceTouchMargin)
+            .clickCursor()
+            .selectable(
+                selected = selected,
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .semantics { contentDescription = label }
+            .padding(PlaceTouchMargin)
             .size(width = PLACE_WIDTH, height = PLACE_HEIGHT)
             .clip(shape)
             .background(if (selected) colors.secondaryContainer else colors.surfaceContainerHighest)
@@ -84,9 +101,7 @@ private fun PositionPlace(label: String, selected: Boolean, onClick: () -> Unit)
                 color = if (selected) colors.primary else colors.outlineVariant,
                 shape = shape,
             )
-            .clickCursor()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = label },
+            .indication(interactionSource, ripple()),
         contentAlignment = Alignment.Center,
     ) {
         // A short bar standing for a line of text at that place
@@ -103,6 +118,9 @@ private const val GRID_SIDE = 3
 private const val PLACES = GRID_SIDE * GRID_SIDE
 
 private val PLACE_WIDTH = 44.dp
-private val PLACE_HEIGHT = 28.dp
+private val PLACE_HEIGHT = 36.dp
+
+// Half the gap between places
+private val PlaceTouchMargin = 2.dp
 private val BAR_WIDTH = 18.dp
 private val BAR_HEIGHT = 3.dp

@@ -104,8 +104,8 @@ internal fun infoActions(
     alternativeText: String? = null,
     onAlternativeClick: (() -> Unit)? = null,
 ): List<ScreenAction> = listOfNotNull(
-    onRejectClick?.let { onClick -> rejectText?.let { ScreenAction(it, onClick, ButtonStyle.Outlined) } },
-    onAlternativeClick?.let { onClick -> alternativeText?.let { ScreenAction(it, onClick, ButtonStyle.Outlined) } },
+    onRejectClick?.let { onClick -> rejectText?.let { ScreenAction(it, onClick, ButtonStyle.Tonal) } },
+    onAlternativeClick?.let { onClick -> alternativeText?.let { ScreenAction(it, onClick, ButtonStyle.Tonal) } },
     ScreenAction(acceptText, onAcceptClick, enabled = canAccept),
 )
 

@@ -13,9 +13,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import androidx.compose.material3.SmallFloatingActionButton as MaterialSmallFloatingActionButton
 
@@ -39,7 +41,7 @@ fun FloatingActionButton(
         text = { Text(label) },
         icon = {
             if (loading) {
-                LoadingIndicator(Modifier.size(KatariTheme.sizes.icon))
+                LoadingIndicator(Modifier.size(KatariTheme.sizes.icon), tone = ContentTone.Inherit)
             } else {
                 Icon(icon, contentDescription = null)
             }
@@ -47,9 +49,12 @@ fun FloatingActionButton(
         onClick = onClick,
         // Material hides the text from accessibility services and leaves naming the button to its icon
         modifier = modifier
+            .clickCursor()
             .animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd)
             .semantics { contentDescription = label },
         expanded = expanded,
+        containerColor = KatariTheme.colors.secondaryContainer,
+        contentColor = KatariTheme.colors.onSecondaryContainer,
     )
 }
 
@@ -67,7 +72,12 @@ fun SmallFloatingActionButton(
 ) {
     MaterialSmallFloatingActionButton(
         onClick = onClick,
-        modifier = modifier.animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd),
+        modifier = modifier.clickCursor().animateFloatingActionButton(
+            visible = visible,
+            alignment = Alignment.BottomEnd,
+        ),
+        containerColor = KatariTheme.colors.secondaryContainer,
+        contentColor = KatariTheme.colors.onSecondaryContainer,
     ) {
         Icon(icon, contentDescription = contentDescription)
     }

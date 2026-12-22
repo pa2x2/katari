@@ -27,6 +27,7 @@ import app.katari.presentation.kit.theme.colorscheme.TokyoNightColorScheme
 import app.katari.presentation.kit.theme.colorscheme.YinYangColorScheme
 import app.katari.presentation.kit.theme.colorscheme.YotsubaColorScheme
 import app.katari.presentation.kit.theme.colorscheme.rememberMonetColorScheme
+import app.katari.presentation.kit.theme.colorscheme.withReadableContent
 import app.katari.presentation.kit.window.ProvideWindowLayout
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
@@ -167,7 +168,7 @@ private fun getThemeColorScheme(
         isDark = isDark,
         isAmoled = isAmoled,
         overrideDarkSurfaceContainers = appTheme != AppTheme.MONET,
-    )
+    ).withReadableContent()
 }
 
 private val colorSchemes: Map<AppTheme, BaseColorScheme> = mapOf(

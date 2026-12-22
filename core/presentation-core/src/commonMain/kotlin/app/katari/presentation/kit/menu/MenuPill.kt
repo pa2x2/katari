@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDropDown
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -35,6 +36,7 @@ fun MenuPill(
         modifier = modifier
             .heightIn(min = KatariTheme.sizes.touchTarget)
             .clip(KatariTheme.shapes.full)
+            .clickCursor()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel),
         container = SurfaceContainer.SecondaryContainer,
         shape = KatariTheme.shapes.full,
