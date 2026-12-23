@@ -1,0 +1,45 @@
+features/translation/providers/libretranslate/src/androidMain/kotlin/app/katari/translation/provider/libretranslate/offline/OfflineTranslatorEngine.kt
+  s_810a7bfb829941::t_ece05871ef87cf 145-147
+features/translation/providers/libretranslate/src/commonMain/kotlin/app/katari/translation/provider/libretranslate/protocol/LibreTranslateHttpClient.kt
+  s_810a7bfb829941::t_b336d4230f816e 13,18,26,51,65-69
+features/translation/providers/libretranslate/src/commonMain/kotlin/app/katari/translation/provider/libretranslate/server/LibreTranslateServerEngine.kt
+  s_810a7bfb829941::t_ff74139c78856c 86-88
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/call/ServerCallException.kt
+  s_810a7bfb829941::t_b6e9dcdc86024f 19-22,24,36-40
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/call/ServerJsonCalls.kt
+  s_810a7bfb829941::t_b0643fd20fc77e 122
+features/translation/runtime/src/androidMain/kotlin/app/katari/translation/runtime/system/AndroidSystemTranslationContracts.kt
+  s_810a7bfb829941::t_39e5eaa9ba91a7 53-55
+features/translation/runtime/src/androidMain/kotlin/app/katari/translation/runtime/system/AndroidSystemTranslationEngine.kt
+  s_810a7bfb829941::t_1a9a38d345ea6b 116
+features/translation/runtime/src/androidMain/kotlin/app/katari/translation/runtime/system/AndroidTranslationManagerBridge.kt
+  s_810a7bfb829941::t_ad287cfc85d263 46-47,232-237
+features/translation/runtime/src/androidMain/kotlin/app/katari/translation/runtime/system/DefaultAndroidSystemTranslationPlatform.kt
+  s_810a7bfb829941::t_bffda64a28f74a 110-111
+features/translation/runtime/src/commonMain/kotlin/app/katari/translation/runtime/batch/TranslationBatchExecutor.kt
+  s_810a7bfb829941::t_efa924474fea98 3,20,35-36,87-97,100,134-140,143,160-162
+features/translation/runtime/src/commonMain/kotlin/app/katari/translation/runtime/feature/DefaultTranslationFeature.kt
+  s_810a7bfb829941::t_96ab723db2b8d7 166-169
+features/translation/spi/src/commonMain/kotlin/app/katari/translation/spi/engine/ContextualTranslationEngine.kt
+  s_810a7bfb829941::t_064568c9af8779 39
+features/translation/spi/src/commonMain/kotlin/app/katari/translation/spi/engine/TranslationEngine.kt
+  s_810a7bfb829941::t_9b7cfbe160999d 115-118
+features/translation/runtime/src/commonTest/kotlin/app/katari/translation/runtime/DefaultTranslationFeatureTest.kt
+  s_810a7bfb829941::t_636424bb5b8f47 243-264
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "349632c96bbb44413b5f967396b46aa2ba3a5a3c",
+  "prompts": {},
+  "sessions": {
+    "s_810a7bfb829941": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba4abd61-4dd7-41f1-a56b-a9f593003581",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
