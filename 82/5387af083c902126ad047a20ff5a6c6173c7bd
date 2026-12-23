@@ -1,0 +1,55 @@
+app-ui/src/commonMain/kotlin/app/katari/upgrade/MigrationGraph.kt
+  s_bc596c5d2d2e45::t_f1394b4fefb2ab 8,54
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/MergeRepairMigration.kt
+  s_bc596c5d2d2e45::t_57b79ddca65015 1-14
+app-ui/src/commonMain/kotlin/app/katari/upgrade/migrations/Migrations.kt
+  s_bc596c5d2d2e45::t_043839f7950089 32
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_apply.sq
+  s_bc596c5d2d2e45::t_bc2af36cf07959 46-50,673
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_local_rows.sq
+  s_bc596c5d2d2e45::t_b278e37c5d42f6 259-263,280
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_records.sq
+  s_bc596c5d2d2e45::t_8ae1e7deac2aa3 69-74
+core/data/src/commonMain/sqldelight/tachiyomi/data/merged_entries.sq
+  s_bc596c5d2d2e45::t_e3a4a40a4cd8c3 38-41
+features/entry-interactions/host/src/commonMain/kotlin/app/katari/entry/interactions/host/AppEntryMergeHost.kt
+  s_bc596c5d2d2e45::t_4441f9373786db 269,442,489,523,572,674,777-789
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/entry/EntrySourceMergeWrites.kt
+  s_bc596c5d2d2e45::t_48021f46c1761c 15,48,52
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/merge/MergeLink.kt
+  s_bc596c5d2d2e45::t_5bb16a0dbc65d7 1-72
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/merge/MergeMemberKind.kt
+  s_7defa484cbbf01::t_7b2d5979661a4f 25,50-51,81-82,86-87,89-91
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/merge/MergeRepair.kt
+  s_bc596c5d2d2e45::t_30c96a95e4d1fd 1-21
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/merge/MergeRows.kt
+  s_7defa484cbbf01::t_9386fe7b3f9ca6 1-121
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/SyncingTestDevice.kt
+  s_7defa484cbbf01::t_b78405ead7fbd9 228
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/kind/merge/MergeMemberTest.kt
+  s_bc596c5d2d2e45::t_7b9d6a83fa7fff 1-173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "825387af083c902126ad047a20ff5a6c6173c7bd",
+  "prompts": {},
+  "sessions": {
+    "s_7defa484cbbf01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e95b0c5c-633b-4379-9b7a-5961648ce7e2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_bc596c5d2d2e45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9442603-e701-4044-a05e-b55fd55498f3",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
