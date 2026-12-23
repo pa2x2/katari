@@ -74,9 +74,8 @@ class MergeEdits(
 
     private suspend fun reopened(edit: MergeEdit, editor: EntryMergeEditorProjection): MergeSave {
         val now = open(editor) ?: return MergeSave.Lapsed(refusal = null)
-        val joining = edit.titles.any { !it.inMerge }
-        // Another device merged the same titles meanwhile, which is what saving asked for
-        if (joining && now.titles.all { it.inMerge }) return MergeSave.Saved(now.mainId)
+        // Another device may have made the very same merge meanwhile
+        if (edit.makes(now)) return MergeSave.Saved(now.mainId)
         return MergeSave.Open(now.copy(notice = MergeEditNotice.TITLES_CHANGED))
     }
 

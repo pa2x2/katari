@@ -166,6 +166,14 @@ data class MergeEdit(
         // Reversing the listed order again, the main title kept on top, gives back the stored order
         get() = if (listedReversed) listOf(main) + titles.filter { it.id != mainId }.asReversed() else titles
 
+    /** Whether [stored], the same merge as it is stored now, is already what saving this edit would make. */
+    fun makes(stored: MergeEdit): Boolean =
+        stored.titles.all { it.inMerge } &&
+            movingHereIds.isEmpty() &&
+            mainId == stored.mainId &&
+            storedOrder.filter { it.leaving == null }.map(MergeEditTitle::id) ==
+            stored.storedOrder.map(MergeEditTitle::id)
+
     fun commitIntent(): EntryMergeCommitIntent {
         return EntryMergeCommitIntent(
             editReference = editReference,
