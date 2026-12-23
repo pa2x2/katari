@@ -195,13 +195,13 @@ internal val MediaStories = listOf(
                 PageCanvas(PageBackground.White, true, false, Modifier.weight(1f)) { SamplePage() }
             }
         }
-        Specimen("PageTextMarks: found, picked, translated") {
+        Specimen("PageTextMarks: found, picked, translated; a narrow, a crowded and an unspaced text") {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 SampleArt(4)
                 PageTextMarks(
                     regions = listOf(Rect(40f, 40f, 240f, 120f), Rect(40f, 160f, 240f, 240f)),
                     highlighted = Rect(40f, 160f, 240f, 240f),
-                    covers = listOf(SampleTranslation),
+                    covers = SampleTranslations,
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -365,7 +365,14 @@ private fun SamplePlayerControls() {
 
 private const val FAINT_RED = 0x55FF0000
 
-private val SampleTranslation = PageTextCover(Rect(320f, 40f, 640f, 160f), "Where did everyone go?", 0xFFFFFFFF.toInt())
+private const val WHITE = 0xFFFFFFFF.toInt()
+
+private val SampleTranslations = listOf(
+    PageTextCover(Rect(320f, 40f, 640f, 160f), "Where did everyone go?", WHITE),
+    PageTextCover(Rect(660f, 40f, 710f, 280f), "Unquestionably!", WHITE),
+    PageTextCover(Rect(320f, 180f, 400f, 220f), "They all went home while you were asleep, one by one.", WHITE),
+    PageTextCover(Rect(420f, 180f, 640f, 280f), "大家都到哪里去了?", WHITE),
+)
 
 private val SampleGuide =
     PlacementGuide(vertical = true, at = 320f, from = 0f, to = 400f, label = "Middle", reached = true)
