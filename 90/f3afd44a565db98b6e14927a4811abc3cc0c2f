@@ -1,0 +1,65 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/LibraryUpdateRunSummaryText.kt
+  s_e77b88eede4fea::t_46164b67ca002a 8,47,50,52-53,55-56,58-59,61,65-66
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/LibraryUpdateStarter.kt
+  s_e77b88eede4fea::t_bf824e9bd9c194 18-19,32,39-40,44,72,76,79,83-84,86-89,97,130-131,134,139-141,143,145,149,153,157,163-164,170,173
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/OtherDeviceUpdateReportContent.kt
+  s_2b9b4286d58f9b::t_1336394e2d90d2 52,85-97,101
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryTab.kt
+  s_e77b88eede4fea::t_2a6e27ceb04f92 140,142
+app/src/main/java/eu/kanade/tachiyomi/data/library/AndroidLibraryUpdateWorkChain.kt
+  s_e77b88eede4fea::t_c45f7e051068f3 67,76
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/service/LibraryUpdateQueue.kt
+  s_e77b88eede4fea::t_a1694c82b4f937 6,50-55
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/update/model/LibraryUpdateOutcomeCounts.kt
+  s_e77b88eede4fea::t_ca37120e5dc9b1 1-35
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/update/model/LibraryUpdateResult.kt
+  s_e77b88eede4fea::t_28b14156eab42a 1-22
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/update/model/LibraryUpdateRunSummary.kt
+  s_e77b88eede4fea::t_9b54a84a467d49 10,21-24
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/update/model/LibraryUpdateStart.kt
+  s_e77b88eede4fea::t_3b7eafc1a36b8d 5,8
+desktop/src/main/kotlin/app/katari/desktop/library/InProcessLibraryUpdateWorkChain.kt
+  s_e77b88eede4fea::t_94f6699b277bf7 48-49,77
+features/library-update/src/commonMain/kotlin/eu/kanade/tachiyomi/data/library/LibraryUpdateRun.kt
+  s_e77b88eede4fea::t_c71f5539d160bd 163-167
+features/library-update/src/commonMain/kotlin/eu/kanade/tachiyomi/data/library/queue/LibraryUpdateWorkChain.kt
+  s_e77b88eede4fea::t_29e2816aec7b4e 20-25
+features/library-update/src/commonMain/kotlin/eu/kanade/tachiyomi/data/library/queue/WorkChainLibraryUpdateQueue.kt
+  s_2b9b4286d58f9b::t_745b364b6546da 13-14,16-17,19,25,32,54-56,124-129,142-150,176,180-181
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/libraryupdate/LibraryUpdateKind.kt
+  s_2b9b4286d58f9b::t_f9fad88d546e75 22,64-67
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/libraryupdate/LibraryUpdatePayload.kt
+  s_e77b88eede4fea::t_86cfe689d7dd85 9,49-56,67-72
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesLibraryUpdateHeader.kt
+  s_e77b88eede4fea::t_f59453b6b80a52 76
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/updates/UpdatesViewModel.kt
+  s_e77b88eede4fea::t_132be56674ca42 230
+features/library-update/src/commonTest/kotlin/eu/kanade/tachiyomi/data/library/queue/WorkChainLibraryUpdateQueueTest.kt
+  s_e77b88eede4fea::t_3f2f7d4526552e 49,51,87,103,112
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/libraryupdate/OtherDeviceLibraryUpdatesTest.kt
+  s_e77b88eede4fea::t_40c8542c2044f4 46,63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "90f3afd44a565db98b6e14927a4811abc3cc0c2f",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_e77b88eede4fea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ccfe431-24ac-401f-ac54-ed290b0964a6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
