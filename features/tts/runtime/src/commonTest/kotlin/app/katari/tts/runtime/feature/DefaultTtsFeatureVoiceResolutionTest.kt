@@ -130,7 +130,6 @@ class DefaultTtsFeatureVoiceResolutionTest {
         },
         textLanguageDetectors = emptyList(),
         preferences = preferences,
-        selectedEngine = { ENGINE_ID },
         scope = this,
         audioFocus = object : TtsAudioFocus {
             override val isOffered = true
