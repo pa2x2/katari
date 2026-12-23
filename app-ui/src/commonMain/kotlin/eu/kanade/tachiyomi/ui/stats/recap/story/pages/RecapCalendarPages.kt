@@ -15,6 +15,7 @@ import kotlin.math.roundToInt
 internal fun StatisticsRecapIndex.monthTitlesPage(): StatisticsRecapPage.MonthTitles? {
     if (durationByMonth.size < MIN_ACTIVE_MONTHS) return null
     val months = periodMonths().map { month -> month to topTitleOf(month) }
+    if (months.all { (_, title) -> title == null }) return null
     return StatisticsRecapPage.MonthTitles(months, longestHold(months))
 }
 
