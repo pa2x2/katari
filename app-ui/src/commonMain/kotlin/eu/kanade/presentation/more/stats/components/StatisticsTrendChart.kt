@@ -333,7 +333,15 @@ internal fun StatisticsTrendChart(
                         dataHorizontalInset + pointSpacing * (index - visibleStartIndex)
                     }
 
-                    clipRect(horizontalInset, plotTop, size.width - horizontalInset, plotBottom) {
+                    // Bars stand closer together than the inset is wide on a phone, so clipping at the inset alone would
+                    // show the bar next to the range too. The plot can rest between two days, and the clip with it.
+                    val barsInset = dataHorizontalInset - pointSpacing / 2f
+                    clipRect(
+                        left = (barsInset + axisOffsetPx).coerceAtLeast(horizontalInset),
+                        top = plotTop,
+                        right = (size.width - barsInset + axisOffsetPx).coerceAtMost(size.width - horizontalInset),
+                        bottom = plotBottom,
+                    ) {
                         translate(left = displayedPlotOffsetPx) {
                             displayedNavigationPoints.forEachIndexed { index, point ->
                                 if (point.isTracked) return@forEachIndexed
@@ -383,7 +391,10 @@ internal fun StatisticsTrendChart(
                                     drawPath(bar, color = chartColors.seriesFill(typeColors.getValue(type.type)))
                                 }
                             }
-
+                        }
+                    }
+                    clipRect(horizontalInset, plotTop, size.width - horizontalInset, plotBottom) {
+                        translate(left = displayedPlotOffsetPx) {
                             if (selectedIndex in points.indices) {
                                 val selected = points[selectedIndex]
                                 val selectedNavigationIndex = navigationPoints.indexOfFirst {
