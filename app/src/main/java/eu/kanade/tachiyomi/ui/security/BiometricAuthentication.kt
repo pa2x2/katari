@@ -6,6 +6,8 @@ import androidx.fragment.app.FragmentActivity
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.util.system.isAuthenticationSupported
 import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
@@ -17,8 +19,12 @@ object BiometricAuthentication {
      * Avoids a second app-lock request while the system authentication UI temporarily backgrounds
      * Katari on Android versions that host device credential authentication in another activity.
      */
-    var isAuthenticating = false
-        internal set
+    val isAuthenticating: StateFlow<Boolean>
+        field = MutableStateFlow(false)
+
+    internal fun authenticating(active: Boolean) {
+        isAuthenticating.value = active
+    }
 
     internal fun promptInfo(
         title: String,

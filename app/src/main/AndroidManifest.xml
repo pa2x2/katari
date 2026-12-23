@@ -190,9 +190,11 @@
                 android:resource="@xml/searchable" />
         </activity>
 
+        <!-- An activity recreated on the way back asks once more; a second unlock screen over the first would end its prompt -->
         <activity
             android:name=".ui.security.UnlockActivity"
             android:exported="false"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.Tachiyomi" />
 
         <activity
