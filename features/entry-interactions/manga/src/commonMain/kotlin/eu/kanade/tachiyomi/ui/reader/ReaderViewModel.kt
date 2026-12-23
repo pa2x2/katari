@@ -54,6 +54,8 @@ import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.entry.interactions.viewer.EntryChildDirection
+import app.katari.entry.interactions.viewer.EntryChildTransition
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.entry.viewer.settings.ResolvedViewerSetting
 import app.katari.entry.viewer.settings.ViewerSettingBinder
@@ -94,6 +96,8 @@ import eu.kanade.tachiyomi.ui.reader.model.toEntryChapter
 import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.unref
 import eu.kanade.tachiyomi.ui.reader.navigation.MangaReaderJumpHistory
+import eu.kanade.tachiyomi.ui.reader.progress.ChapterReadingTracker
+import eu.kanade.tachiyomi.ui.reader.progress.PageReading
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupState
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupStep
 import eu.kanade.tachiyomi.ui.reader.startup.toReaderStartupFailure
@@ -150,6 +154,7 @@ import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.model.heading
 import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.entry.model.progressResourceKey
@@ -397,6 +402,13 @@ internal class ReaderViewModel(
     private var pendingProgress: PendingChapterProgress? = null
     private var pendingProgressSave: Job? = null
 
+    private val readingTracker = ChapterReadingTracker()
+
+    // The last page of a chapter reading has got to without finishing it: the controls went there, or its image isn't
+    // shown yet. Turning on past it finishes the chapter
+    private var unfinishedEnd: PendingChapterProgress? = null
+    private var finishOnceShown: Job? = null
+
     /**
      * The manga loaded in the reader. It can be null when instantiated for a short time.
      */
@@ -523,7 +535,8 @@ internal class ReaderViewModel(
                     lockedAfter = lockedAfter,
                     showsLanguage = severalLanguages,
                 ).apply {
-                    requestedPage = progressByChapterId[chapter.id]?.resumePageIndex?.toInt() ?: 0
+                    savedPage = progressByChapterId[chapter.id].savedPage
+                    requestedPage = savedPage
                 }
             }
     }
@@ -713,10 +726,11 @@ internal class ReaderViewModel(
     }
 
     /**
-     * Called when the user explicitly moves to another chapter through the reader controls.
+     * Called when the user explicitly moves to another chapter through the reader controls, to its page [pageIndex].
+     * Returns the index of the page to show, or null when the chapter didn't load.
      */
-    private suspend fun loadAdjacent(chapter: ReaderChapter, pageIndex: Int? = null): Boolean {
-        val loader = loader ?: return false
+    private suspend fun openChapter(chapter: ReaderChapter, pageIndex: Int): Int? {
+        val loader = loader ?: return null
 
         logcat { "Loading adjacent ${chapter.chapter.url}" }
 
@@ -725,13 +739,13 @@ internal class ReaderViewModel(
             withIOContext {
                 loadChapter(loader, chapter, pageIndex)
             }
-            return true
+            return chapter.requestedPage
         } catch (e: Throwable) {
             if (e is CancellationException) {
                 throw e
             }
             logcat(LogPriority.ERROR, e)
-            return false
+            return null
         } finally {
             mutableState.update { it.copy(isLoadingAdjacentChapter = false) }
         }
@@ -816,9 +830,9 @@ internal class ReaderViewModel(
     /**
      * Called every time a page changes on the reader. Used to mark the flag of chapters being
      * read, update tracking services, enqueue downloaded chapter deletion, and updating the active chapter if this
-     * [page]'s chapter is different from the currently active.
+     * [page]'s chapter is different from the currently active. [jumped] when the controls moved to the page.
      */
-    fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null) {
+    fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null, jumped: Boolean = false) {
         pageEnhancement.onShown(page, facing)
         // InsertPage doesn't change page progress
         if (page is InsertPage) {
@@ -835,7 +849,7 @@ internal class ReaderViewModel(
         readAhead.moveTo(lastShown, onlyOverWifi = readerSettings.loadAheadOnlyOverWifi.effectiveValue)
 
         showChapterPage(selectedChapter, page)
-        recordChapterProgress(selectedChapter, lastShown)
+        recordChapterProgress(selectedChapter, page, lastShown, jumped)
 
         if (selectedChapter == getCurrentChapter()) {
             prepareNextChapterIfNeeded((lastShown.index + 1).toDouble() / pages.size)
@@ -901,29 +915,92 @@ internal class ReaderViewModel(
     }
 
     /**
-     * Saves the last page read, and marks the chapter read on its last page.
+     * Saves the last page read, and marks the chapter read once reading has got to its last page and that page shows.
      *
      * Completing a chapter is saved right away. Other page changes are saved once the reader settles on a page, or
      * when [saveChapterProgress] is called, so flipping through pages doesn't report progress on every page.
      */
-    private fun recordChapterProgress(readerChapter: ReaderChapter, page: Page) {
-        if (page.status is Page.State.Error) return
-        val progress = PendingChapterProgress(readerChapter, page, observedAt = System.currentTimeMillis())
+    private fun recordChapterProgress(
+        readerChapter: ReaderChapter,
+        firstShown: ReaderPage,
+        page: ReaderPage,
+        jumped: Boolean,
+    ) {
+        leaveUnfinishedEnd(readerChapter)
+        val current = getCurrentChapter()
+        val reading = readingTracker.onPagesShown(
+            chapterId = readerChapter.chapter.id,
+            first = firstShown.index,
+            last = page.index,
+            endPage = readerChapter.pages?.lastIndex ?: return,
+            savedPage = readerChapter.savedPage,
+            turnedBackInto = chapterList.indexOf(readerChapter) < chapterList.indexOf(current),
+            jumped = jumped,
+        )
         // A page change in another chapter would replace that chapter's pending save
         if (pendingProgress?.chapter != readerChapter) saveChapterProgress()
+        if (reading == PageReading.LOOKED_BACK || page.status is Page.State.Error) return
         pendingProgressSave?.cancel()
 
-        if (readerChapter.pages?.lastIndex == page.index) {
-            readerChapter.chapter.id?.let(sessionReport::finished)
-            pendingProgress = null
-            writeChapterProgress(progress)
-        } else {
-            pendingProgress = progress
-            pendingProgressSave = viewModelScope.launch {
-                delay(PROGRESS_SAVE_DELAY)
-                saveChapterProgress()
+        val progress = PendingChapterProgress(readerChapter, page, observedAt = System.currentTimeMillis())
+        if (reading == PageReading.END && page.status == Page.State.Ready) {
+            finishChapter(progress)
+            return
+        }
+        if (reading != PageReading.PLACE) {
+            unfinishedEnd = progress
+            if (reading == PageReading.END) {
+                finishOnceShown = viewModelScope.launch {
+                    page.statusFlow.first { it == Page.State.Ready }
+                    finishChapter(progress)
+                }
             }
         }
+        readerChapter.savedPage = if (readerChapter.chapter.read) 0 else page.index
+        pendingProgress = progress
+        pendingProgressSave = viewModelScope.launch {
+            delay(PROGRESS_SAVE_DELAY)
+            saveChapterProgress()
+        }
+    }
+
+    /** The reader got to [transition]; past the chapter's end, the chapter is finished however its last page was reached. */
+    fun onTransitionReached(transition: EntryChildTransition<ReaderChapter>) {
+        if (transition.direction == EntryChildDirection.NEXT && transition.from == unfinishedEnd?.chapter) {
+            finishPassedChapter()
+        }
+    }
+
+    // Turning on from a last page into the next chapter finishes its chapter; turning back or away doesn't
+    private fun leaveUnfinishedEnd(chapterShown: ReaderChapter) {
+        val unfinished = unfinishedEnd ?: return
+        if (chapterList.indexOf(chapterShown) > chapterList.indexOf(unfinished.chapter)) {
+            finishPassedChapter()
+        } else {
+            clearUnfinishedEnd()
+        }
+    }
+
+    private fun finishPassedChapter() {
+        val unfinished = unfinishedEnd ?: return
+        if (unfinished.page.status is Page.State.Error) clearUnfinishedEnd() else finishChapter(unfinished)
+    }
+
+    private fun clearUnfinishedEnd() {
+        unfinishedEnd = null
+        finishOnceShown?.cancel()
+        finishOnceShown = null
+    }
+
+    private fun finishChapter(progress: PendingChapterProgress) {
+        clearUnfinishedEnd()
+        progress.chapter.chapter.id?.let(sessionReport::finished)
+        progress.chapter.savedPage = 0
+        if (pendingProgress?.chapter == progress.chapter) {
+            pendingProgressSave?.cancel()
+            pendingProgress = null
+        }
+        writeChapterProgress(progress, completed = true)
     }
 
     /**
@@ -932,15 +1009,15 @@ internal class ReaderViewModel(
     fun saveChapterProgress() {
         val progress = pendingProgress ?: return
         pendingProgress = null
-        writeChapterProgress(progress)
+        writeChapterProgress(progress, completed = false)
     }
 
-    private fun writeChapterProgress(progress: PendingChapterProgress) {
+    private fun writeChapterProgress(progress: PendingChapterProgress, completed: Boolean) {
         // On the app scope so it's saved even when the reader is closing. Immediate, and the mutex is fair, so the
         // writes land in the order they were made even when one of them suspends longer.
         appScope.launch(Dispatchers.Main.immediate) {
             progressWrites.withLock {
-                withIOContext { updateChapterProgress(progress.chapter, progress.page, progress.observedAt) }
+                withIOContext { updateChapterProgress(progress, completed) }
             }
         }
     }
@@ -948,11 +1025,12 @@ internal class ReaderViewModel(
     /**
      * Reports the observed chapter progress. Shared Feature participants decide which consequences are allowed.
      */
-    private suspend fun updateChapterProgress(readerChapter: ReaderChapter, page: Page, timestamp: Long) {
-        val pageIndex = page.index
+    private suspend fun updateChapterProgress(progress: PendingChapterProgress, completed: Boolean) {
+        val readerChapter = progress.chapter
+        val page = progress.page
+        val timestamp = progress.observedAt
         val entryChapter = readerChapter.chapter.toDomainChapter()?.toEntryChapter() ?: return
         val visibleEntry = manga?.let { getEntry.await(it.id) } ?: return
-        val completed = readerChapter.pages?.lastIndex == pageIndex
         if (completed) {
             readerChapter.chapter.read = true
             chapterToDownload = null
@@ -966,7 +1044,7 @@ internal class ReaderViewModel(
                     entryId = entryChapter.entryId,
                     chapterId = entryChapter.id,
                     resourceKey = entryChapter.progressResourceKey,
-                    pageIndex = pageIndex.toLong(),
+                    pageIndex = page.index.toLong(),
                     pageCount = pageCount.toLong(),
                     completed = readerChapter.chapter.read,
                     locatorUpdatedAt = timestamp,
@@ -1015,27 +1093,30 @@ internal class ReaderViewModel(
     }
 
     /**
-     * Called from the activity to load and set the next chapter as active.
+     * Called from the activity to load and set the next chapter as active. Returns the index of the page to show, or
+     * null when it didn't load; so do the other ways to another chapter below.
      */
-    suspend fun loadNextChapter(): Boolean {
-        val nextChapter = state.value.viewerChapters?.next ?: return false
-        return jumpHistory.rememberSuccessfulJump { loadAdjacent(nextChapter) }
-    }
+    suspend fun loadNextChapter(): Int? = state.value.viewerChapters?.next?.let { jumpTo(it, pageIndex = 0) }
 
     /**
      * Called from the activity to load and set the previous chapter as active.
      */
-    suspend fun loadPreviousChapter(): Boolean {
-        val prevChapter = state.value.viewerChapters?.previous ?: return false
-        return jumpHistory.rememberSuccessfulJump { loadAdjacent(prevChapter) }
-    }
+    suspend fun loadPreviousChapter(): Int? = state.value.viewerChapters?.previous?.let { jumpTo(it, pageIndex = 0) }
 
     /** Opens a chapter chosen from the table of contents at its saved reading position. */
-    suspend fun loadNavigationChapter(chapterId: Long): Boolean {
-        val chapter = chapterList.firstOrNull { it.chapter.id == chapterId } ?: return false
-        if (chapter == getCurrentChapter()) return false
-        return jumpHistory.rememberSuccessfulJump { loadAdjacent(chapter) }
+    suspend fun loadNavigationChapter(chapterId: Long): Int? {
+        val chapter = chapterList.firstOrNull { it.chapter.id == chapterId } ?: return null
+        if (chapter == getCurrentChapter()) return null
+        // Read afresh, as the table of contents names the stored place, which another device may have moved
+        saveChapterProgress()
+        chapter.savedPage = progressWrites.withLock {
+            withIOContext { entryProgressRepository.getByChapterIds(listOf(chapterId)) }
+        }.firstOrNull().savedPage
+        return jumpTo(chapter, chapter.savedPage)
     }
+
+    private suspend fun jumpTo(chapter: ReaderChapter, pageIndex: Int): Int? =
+        jumpHistory.rememberSuccessfulJump { openChapter(chapter, pageIndex) }
 
     /** Live status of the reader's navigable chapters, observed only while the table of contents is shown. */
     private fun observeChapterNavigation(): Flow<EntryReaderNavigationPresentation> = flow {
@@ -1049,7 +1130,7 @@ internal class ReaderViewModel(
     suspend fun returnToPreviousPosition(): Int? {
         val target = jumpHistory.returnTarget ?: return null
         val chapter = chapterList.firstOrNull { it.chapter.id == target.chapterId } ?: return null
-        if (chapter != getCurrentChapter() && !loadAdjacent(chapter, target.pageIndex)) return null
+        if (chapter != getCurrentChapter() && openChapter(chapter, target.pageIndex) == null) return null
         val pageIndex = target.pageIndex.coerceIn(0, chapter.pages?.lastIndex ?: return null)
         jumpHistory.dismiss()
         return pageIndex
@@ -1076,9 +1157,7 @@ internal class ReaderViewModel(
         val offer = state.value.progressOffer ?: return null
         dismissProgressOffer()
         val chapter = chapterList.firstOrNull { it.chapter.id == offer.chapterId } ?: return null
-        if (chapter != getCurrentChapter()) {
-            if (!jumpHistory.rememberSuccessfulJump { loadAdjacent(chapter, offer.pageIndex) }) return null
-        }
+        if (chapter != getCurrentChapter()) return jumpTo(chapter, offer.pageIndex)
         return offer.pageIndex.coerceIn(0, chapter.pages?.lastIndex ?: return null)
     }
 
@@ -1532,10 +1611,13 @@ internal class ReaderViewModel(
     }
 
     /** A page change waiting to be saved. [observedAt] is when the page was shown, in epoch milliseconds. */
-    private class PendingChapterProgress(val chapter: ReaderChapter, val page: Page, val observedAt: Long)
+    private class PendingChapterProgress(val chapter: ReaderChapter, val page: ReaderPage, val observedAt: Long)
 }
 
 private val PROGRESS_SAVE_DELAY = 2.seconds
+
+private val EntryProgressState?.savedPage: Int
+    get() = this?.resumePageIndex?.toInt() ?: 0
 
 private val <T> ViewerSettingBinding<T>.effectiveValue: T
     get() = state.value.effectiveValue

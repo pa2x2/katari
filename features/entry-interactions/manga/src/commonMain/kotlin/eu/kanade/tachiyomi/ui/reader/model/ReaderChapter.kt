@@ -44,7 +44,11 @@ internal data class ReaderChapter(
     /** The time spent asking the source for the chapter's page list. */
     val pageListWait = SourceWait(openingTime)
 
+    /** The page the chapter opens at. */
     var requestedPage: Int = 0
+
+    /** Its place as last saved, a page index: 0 when it has none or is finished. */
+    var savedPage: Int = 0
 
     var firstPagesPreloaded: Boolean = false
 

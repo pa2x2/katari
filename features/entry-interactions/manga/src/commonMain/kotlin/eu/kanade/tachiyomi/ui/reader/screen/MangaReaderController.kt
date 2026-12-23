@@ -11,6 +11,7 @@ import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.viewer.EntryChildTransition
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
@@ -78,10 +79,6 @@ internal class MangaReaderController(
 
     /** The current chapter's web page, once its source has resolved it. */
     var chapterWebView by mutableStateOf<EntryChildWebViewResolution.Available?>(null)
-        private set
-
-    /** Whether the slider or the return action is moving the viewer, which keeps the controls showing. */
-    var isNavigatingFromControls = false
         private set
 
     private var checkpointJob: Job? = null
@@ -251,55 +248,33 @@ internal class MangaReaderController(
         setMenuVisibility(!viewModel.state.value.menuVisible)
     }
 
-    fun moveToPageIndex(index: Int) {
+    /** Goes to a page of the current chapter; [keepsMenu] leaves the menu showing, for controls used from it. */
+    fun moveToPageIndex(index: Int, keepsMenu: Boolean = false) {
         val viewer = viewer.value ?: return
         val page = viewModel.state.value.currentChapter?.pages?.getOrNull(index) ?: return
-        viewer.moveToPage(page)
+        viewer.moveToPage(page, keepsMenu)
     }
 
     fun seekToPage(index: Int) {
         viewModel.jumpHistory.beginSeek(index)
-        isNavigatingFromControls = true
-        moveToPageIndex(index)
+        moveToPageIndex(index, keepsMenu = true)
     }
 
-    fun finishSeek() {
-        isNavigatingFromControls = false
-        viewModel.jumpHistory.finishSeek()
-    }
+    fun finishSeek() = viewModel.jumpHistory.finishSeek()
 
-    fun returnToPreviousPosition() {
-        scope.launch {
-            isNavigatingFromControls = true
-            try {
-                viewModel.returnToPreviousPosition()?.let(::moveToPageIndex)
-            } finally {
-                isNavigatingFromControls = false
-            }
-        }
-    }
+    fun returnToPreviousPosition() = moveWhereFound(keepsMenu = true) { viewModel.returnToPreviousPosition() }
 
-    fun goToProgressOffer() {
-        scope.launch {
-            isNavigatingFromControls = true
-            try {
-                viewModel.goToProgressOffer()?.let(::moveToPageIndex)
-            } finally {
-                isNavigatingFromControls = false
-            }
-        }
-    }
+    fun goToProgressOffer() = moveWhereFound(keepsMenu = true) { viewModel.goToProgressOffer() }
 
-    fun loadNextChapter() {
-        scope.launch { if (viewModel.loadNextChapter()) moveToPageIndex(0) }
-    }
+    fun loadNextChapter() = moveWhereFound(keepsMenu = false) { viewModel.loadNextChapter() }
 
-    fun loadPreviousChapter() {
-        scope.launch { if (viewModel.loadPreviousChapter()) moveToPageIndex(0) }
-    }
+    fun loadPreviousChapter() = moveWhereFound(keepsMenu = false) { viewModel.loadPreviousChapter() }
 
-    fun loadChapter(chapterId: Long) {
-        scope.launch { val _ = viewModel.loadNavigationChapter(chapterId) }
+    fun loadChapter(chapterId: Long) = moveWhereFound(keepsMenu = true) { viewModel.loadNavigationChapter(chapterId) }
+
+    /** Goes to the page index [find] gives, once it has loaded the page's chapter, or nowhere when it gives null. */
+    private fun moveWhereFound(keepsMenu: Boolean, find: suspend () -> Int?) {
+        scope.launch { find()?.let { moveToPageIndex(it, keepsMenu) } }
     }
 
     fun toggleCropBorders() {
@@ -310,10 +285,17 @@ internal class MangaReaderController(
         viewModel.onPageShown(page)
     }
 
-    fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null) {
-        viewModel.onPageSelected(page, facing)
+    /**
+     * Called from viewers when reading gets to [page], with [facing] beside it while two show; [jumped] when the
+     * controls moved there.
+     */
+    fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null, jumped: Boolean = false) {
+        viewModel.onPageSelected(page, facing, jumped)
         textInteraction.refreshSurfaces()
     }
+
+    /** Called from viewers when reading gets to a transition between chapters. */
+    fun onTransitionReached(transition: EntryChildTransition<ReaderChapter>) = viewModel.onTransitionReached(transition)
 
     /**
      * Called from viewers when another page decides the chapter music: the page at the top of a strip, the page read

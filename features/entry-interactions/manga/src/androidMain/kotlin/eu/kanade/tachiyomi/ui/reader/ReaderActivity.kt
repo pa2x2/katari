@@ -168,8 +168,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     private val viewer: Viewer? get() = if (::controller.isInitialized) controller.viewer.value as Viewer? else null
     private var appliedRuntimeSettings: ReaderRuntimeSettings? = null
 
-    val isNavigatingFromControls: Boolean get() = controller.isNavigatingFromControls
-
     /**
      * Called when the activity is created. Initializes the presenter and configuration.
      */
@@ -413,8 +411,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     }
 
     // What the viewers report and ask for, passed on to the controller
-
-    internal fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null) = controller.onPageSelected(page, facing)
 
     internal fun onPageTextSurfacesChanged() = controller.onPageTextSurfacesChanged()
 
