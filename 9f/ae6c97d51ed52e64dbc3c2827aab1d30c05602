@@ -1,0 +1,49 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/DuplicateEntrySheet.kt
+  s_2b9b4286d58f9b::t_df51c4e9295558 53,150-155,175-182,220-223,225-229
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeTargetPickerSheet.kt
+  s_2b9b4286d58f9b::t_90dea012061e3f 31,89,113,140
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/DuplicateDetectionSettingsScreen.kt
+  s_2b9b4286d58f9b::t_dbc4c652715e20 25-32,34-39
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/MergeWithFlow.kt
+  s_2b9b4286d58f9b::t_01f80fd355e1f9 98
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/model/DuplicateEntryCandidate.kt
+  s_2b9b4286d58f9b::t_3fa506affdbaad 10
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/model/DuplicateMatchReason.kt
+  s_2b9b4286d58f9b::t_04b52e8e41e798 3-15
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/duplicate/DuplicateEntryDetails.kt
+  s_2b9b4286d58f9b::t_e257c532ce1ebc 1-80
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/duplicate/DuplicateEntryNames.kt
+  s_2b9b4286d58f9b::t_9c24e3d8fb0736 1-39
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/duplicate/DuplicateFinder.kt
+  s_2b9b4286d58f9b::t_45c4f708b30252 1,3,5,11-12,17-18,22-27,29-45,48-49,51,54,56-58,60-64,67-70,74-76
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/duplicate/DuplicateTitle.kt
+  s_2b9b4286d58f9b::t_b2ce1bb98803e6 1-8,10,12-24,26-40,43-50
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/duplicate/ListedNames.kt
+  s_2b9b4286d58f9b::t_6e063ed5e40fe2 1-32
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/service/DuplicatePreferences.kt
+  s_2b9b4286d58f9b::t_c0b1b32600b8cc 15
+core/domain/src/commonTest/kotlin/tachiyomi/domain/entry/service/duplicate/DuplicateFinderTest.kt
+  s_2b9b4286d58f9b::t_88879469070353 1-58
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_2b9b4286d58f9b::t_b5c3ae5b5bb491 2815-2816,2833-2840,2842-2845
+features/entry-interactions/host/src/commonMain/kotlin/app/katari/entry/interactions/host/AppEntryHostBindings.kt
+  s_2b9b4286d58f9b::t_8b5e53c3b57450 47,75,78-82
+features/entry-interactions/host/src/commonMain/kotlin/app/katari/entry/interactions/host/AppEntryMergeDuplicateCandidateHost.kt
+  s_2b9b4286d58f9b::t_844c76477a36f5 14-17,19,24,79,126-130,133,135,137,143-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9fae6c97d51ed52e64dbc3c2827aab1d30c05602",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
