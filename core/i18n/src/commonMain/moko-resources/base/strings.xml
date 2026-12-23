@@ -2332,6 +2332,7 @@
     <string name="anime_playback_subtitle_position_bottom_right">Bottom right</string>
     <string name="anime_playback_next_episode">Next episode</string>
     <string name="anime_playback_playing">Playing</string>
+    <string name="anime_playback_continued_from">Continued from %1$s</string>
     <string name="anime_playback_show_controls">Show controls</string>
     <string name="anime_playback_hide_controls">Hide controls</string>
     <string name="anime_playback_back_to_player">Back to the player</string>

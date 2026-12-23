@@ -72,7 +72,6 @@ import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.asEntryCover
-import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -297,6 +296,7 @@ internal fun VideoPlayerWatchScreen(
         mode = markerSkipMode,
         offer = skipOffer,
         leavesEpisode = autoSkipLeavesEpisode,
+        placeMs = current.watchedPlaceMs,
         ui = ui,
         onSkip = { offer -> takeSkip(offer, autoSkipLeavesEpisode) },
     )
@@ -661,7 +661,7 @@ internal fun VideoPlayerWatchScreen(
             endScreenVisible = endScreenVisible,
             seekStepSeconds = seekStepSeconds,
             markerSkip = markerSkip,
-            onUndoSkip = seekToPosition,
+            onSeek = seekToPosition,
             positionMs = { currentPlayer.currentPositionMs },
         )
 

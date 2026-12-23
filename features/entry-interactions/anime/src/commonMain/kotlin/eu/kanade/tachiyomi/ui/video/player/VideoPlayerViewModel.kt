@@ -16,7 +16,7 @@ import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchScope
 import app.katari.entry.interactions.anime.onlinesubtitle.SubtitleTargetLookup
-import app.katari.entry.interactions.anime.state.resumePositionMs
+import app.katari.entry.interactions.anime.state.placeIn
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
 import app.katari.entry.interactions.anime.stream.isAdded
 import app.katari.entry.interactions.anime.stream.servedOnDevice
@@ -1503,18 +1503,17 @@ internal class VideoPlayerViewModel(
         playbackRevision: Long,
         serverNotice: ServerFallbackNotice? = null,
     ): State.Ready {
-        val resumePositionMs = preservePositionMs
-            ?: entryProgressRepository.get(
-                result.ownerEntry.id,
-                "",
-                result.chapter.progressResourceKey,
-            )?.resumePositionMs
-            ?: 0L
         val episodeDrawerData = resolveEpisodeDrawerData(
             entry = result.visibleEntry,
             ownerEntry = result.ownerEntry,
             playingEpisodeId = result.chapter.id,
         )
+        val savedProgress = entryProgressRepository.get(
+            result.ownerEntry.id,
+            "",
+            result.chapter.progressResourceKey,
+        ).takeIf { preservePositionMs == null }
+        val savedPlaceMs = savedProgress?.placeIn(episodeDrawerData.playbackStateByChapterId.values) ?: 0L
         val effectiveEntry = if (bypassMerge) result.ownerEntry else result.visibleEntry
         val now = Clock.System.now().toEpochMilliseconds()
         val childWindow = episodeDrawerData.chapters
@@ -1595,7 +1594,8 @@ internal class VideoPlayerViewModel(
             streamSource = result.source,
             playback = playback,
             picture = picture,
-            resumePositionMs = resumePositionMs,
+            resumePositionMs = preservePositionMs ?: savedPlaceMs,
+            watchedPlaceMs = savedPlaceMs.takeIf { it > 0L && savedProgress?.completed == true },
             isSourceSwitching = isSourceSwitching,
             playbackRevision = playbackRevision,
             engineRun = sessionEngineRun
@@ -1817,6 +1817,8 @@ internal class VideoPlayerViewModel(
             /** The series' upscaling, scaling filter and sharpening. */
             val picture: PictureEnhancementBindings,
             val resumePositionMs: Long,
+            /** Where an episode that counts as watched already went on from, null for any other start. */
+            val watchedPlaceMs: Long?,
             val isSourceSwitching: Boolean = false,
             val playbackRevision: Long = 0L,
             val episodeChange: EpisodeChange? = null,
