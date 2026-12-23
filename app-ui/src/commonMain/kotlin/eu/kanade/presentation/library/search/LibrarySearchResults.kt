@@ -24,6 +24,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.TravelExplore
@@ -106,6 +109,13 @@ internal fun LibrarySearchResults(
     val gridPadding = if (displayMode == LibraryDisplayMode.List) KatariTheme.sizes.none else KatariTheme.spacing.s
 
     var openedPageIds by rememberSaveable { mutableStateOf(emptySet<String>()) }
+    // Back ends a selection first, and leaves the search once every page is a preview again
+    val lastOpened = openedPageIds.lastOrNull { id -> sections.any { (page, _) -> page.id == id } }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = lastOpened != null && selection.isEmpty(),
+        onBackCompleted = { lastOpened?.let { openedPageIds -= it } },
+    )
     val gridState = rememberLazyGridState()
     BindScrollToTop(scrollToTopTarget, gridState) { gridState.animateScrollToItem(0) }
     val results: @Composable (cells: GridCells, contentPadding: PaddingValues) -> Unit =
