@@ -9,6 +9,7 @@ import app.katari.sourcemigration.dialog.MigrateEntryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.entry.components.SetIntervalDialog
 import eu.kanade.presentation.library.DeleteLibraryEntriesDialog
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import tachiyomi.domain.entry.model.Entry
 
 /**
@@ -22,6 +23,7 @@ fun EntryLibraryDialogs(
     onEditCategories: () -> Unit,
     onMerge: (entry: Entry, duplicate: Entry) -> Unit,
 ) {
+    CategoryEditReturnEffect(model.categoryEditReturn)
     val current by model.dialog.collectAsStateWithLifecycle()
     val onDismissRequest = { model.dismiss() }
     when (val dialog = current) {
@@ -30,7 +32,10 @@ fun EntryLibraryDialogs(
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,
                 onDismissRequest = onDismissRequest,
-                onEditCategories = { onEditCategories() },
+                onEditCategories = { picked ->
+                    model.leaveToEditCategories(dialog.entry, picked)
+                    onEditCategories()
+                },
                 onConfirm = { include, _ ->
                     model.moveEntryToCategoriesAndAddToLibrary(dialog.entry, include)
                 },

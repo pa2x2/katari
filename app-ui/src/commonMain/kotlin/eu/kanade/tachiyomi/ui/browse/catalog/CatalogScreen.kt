@@ -64,6 +64,7 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.FilterChanges
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.changeLabels
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.SourceFilterPresetActions
 import eu.kanade.tachiyomi.ui.browse.source.browse.preset.displayName
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
@@ -378,6 +379,7 @@ data class CatalogScreen(
         }
 
         MergeWithSheets(viewModel.mergeWith, snackbarHostState)
+        CategoryEditReturnEffect(viewModel.categoryEditReturn)
         val onDismissRequest = viewModel::dismissDialog
         val draftPreset = if (feedsEnabled) viewModel.draftPreset() else null
         val draftCustomPreset = if (feedsEnabled) viewModel.draftCustomPreset() else null
@@ -507,7 +509,10 @@ data class CatalogScreen(
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
                     onDismissRequest = onDismissRequest,
-                    onEditCategories = { navigator.push(CategoryScreen()) },
+                    onEditCategories = { picked ->
+                        viewModel.leaveToEditCategories(dialog.entry, picked)
+                        navigator.push(CategoryScreen())
+                    },
                     onConfirm = { include, _ ->
                         viewModel.addFavorite(dialog.entry, include)
                     },

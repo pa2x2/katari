@@ -11,6 +11,7 @@ import eu.kanade.presentation.browse.components.BrowseEntryPreviewSheet
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
@@ -24,6 +25,7 @@ internal fun Screen.FeedCatalogActionDialogs(
     snackbarHostState: SnackbarHostState,
 ) {
     MergeWithSheets(viewModel.mergeWith, snackbarHostState)
+    CategoryEditReturnEffect(viewModel.categoryEditReturn)
     val onDismissRequest = viewModel::dismissDialog
     when (dialog) {
         is CatalogViewModel.Dialog.EntryPreview -> {
@@ -65,7 +67,10 @@ internal fun Screen.FeedCatalogActionDialogs(
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,
                 onDismissRequest = onDismissRequest,
-                onEditCategories = { navigator.push(CategoryScreen()) },
+                onEditCategories = { picked ->
+                    viewModel.leaveToEditCategories(dialog.entry, picked)
+                    navigator.push(CategoryScreen())
+                },
                 onConfirm = { include, _ ->
                     viewModel.addFavorite(dialog.entry, include)
                 },
