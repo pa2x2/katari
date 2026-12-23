@@ -538,7 +538,6 @@
     <string name="artist">कलाकार</string>
     <string name="unknown_title">अज्ञात शीर्षक</string>
     <string name="possible_duplicates_title">संभावित डुप्लिकेट्स</string>
-    <string name="manga_interval_expected_update">नए अध्याय लगभग %1$s में रिलीज़ होने की संभावना है, लगभग हर %2$s में जांच की जा रही है।</string>
     <string name="manga_interval_expected_update_null">यह मंगा या तो पूरा हो चुका है, या कोई अनुमानित रिलीज़ तारीख उपलब्ध नहीं है।</string>
     <string name="manga_interval_expected_update_soon">जल्द ही</string>
     <string name="manga_interval_custom_amount">कस्टम अपडेट आवृत्ति:</string>

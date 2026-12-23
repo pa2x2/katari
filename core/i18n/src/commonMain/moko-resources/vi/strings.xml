@@ -514,7 +514,6 @@
     <string name="pref_relative_format_summary">\"%1$s\" thay vì là \"%2$s\"</string>
     <string name="exception_unknown_host">Không thể truy cập %s</string>
     <string name="exclude_scanlators">Loại trừ nhóm dịch</string>
-    <string name="manga_interval_expected_update">Các chương mới được dự đoán sẽ phát hành trong khoảng %1$s, kiểm tra mỗi %2$s.</string>
     <string name="action_add_anyway">Vẫn thêm</string>
     <string name="theme_nord">Phương bắc</string>
     <string name="label_upcoming">Sắp tới</string>

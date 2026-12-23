@@ -515,7 +515,6 @@
     <string name="onboarding_permission_install_apps_description">ソース拡張機能をインストールするために必要です。</string>
     <string name="onboarding_permission_notifications_description">ライブラリ更新などの通知を送信します。</string>
     <string name="onboarding_permission_action_grant">許可</string>
-    <string name="manga_interval_expected_update">新しい章はおよそ %1$s 後に公開されると予測されており、およそ %2$s ごとにチェックされます。</string>
     <string name="manga_interval_custom_amount">カスタム更新頻度：</string>
     <string name="onboarding_storage_help_action">ストレージ ガイド</string>
     <string name="manga_interval_expected_update_soon">間もなく</string>

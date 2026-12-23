@@ -517,7 +517,6 @@
     <string name="onboarding_storage_selected_folder">Direktori yang dipilih: %s</string>
     <string name="onboarding_storage_help_action">Panduan penyimpanan</string>
     <string name="onboarding_storage_help_info">Memperbarui dari versi lama dan tak yakin harus pilih mana? lihat panduan penyimpanan untuk informasi lebih lanjut.</string>
-    <string name="manga_interval_expected_update">Bab baru diperkirakan akan dirils sekitar %1$s, diperiksa setiap sekitar %2$s.</string>
     <string name="manga_interval_custom_amount">Frekuensi pembaruan khusus:</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Segera</string>

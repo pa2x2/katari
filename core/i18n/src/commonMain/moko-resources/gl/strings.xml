@@ -519,7 +519,6 @@
     <string name="pref_display_profile">Perfil de visualización personalizado</string>
     <string name="action_bar_up_description">Navegar arriba</string>
     <string name="library_sync_complete">A biblioteca sincronizouse correctamente</string>
-    <string name="manga_interval_expected_update">Prevese que o seguinte capítulo saia en %1$s, compróbase cada %2$s.</string>
     <string name="manga_interval_custom_amount">Frecuencia de actualización personalizada:</string>
     <string name="notification_updating_progress">Actualizando a biblioteca… (%s)</string>
     <string name="file_null_uri_error">Non se elixiu ningún arquivo</string>

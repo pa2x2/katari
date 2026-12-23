@@ -1205,6 +1205,9 @@
     <string name="chapter_work_new_not_downloaded">None: new chapters aren\'t downloaded</string>
     <string name="chapter_work_new_never">None in the background</string>
     <string name="chapter_work_new_only_yours">Only chapters you download: new chapters aren\'t downloaded</string>
+    <string name="entry_updates_next_check">Next check</string>
+    <!-- "In 5 days, near its expected release" -->
+    <string name="entry_updates_next_check_near_release">%s, near its expected release</string>
     <string name="entry_updates_fetch_once">Its source checks it only once. Always check overrides that.</string>
     <string name="entry_updates_release_estimate">Release estimate</string>
     <string name="entry_updates_label_failing">Failing</string>
@@ -2880,12 +2883,18 @@
     <string name="display_mode_chapter_short">Ch. %1$s</string>
     <string name="display_mode_episode_short">Ep. %1$s</string>
     <string name="display_mode_item_short">No. %1$s</string>
-    <!-- "... around 2 days" -->
-    <string name="manga_interval_expected_update">New chapters predicted to be released in around %1$s, checking around every %2$s.</string>
+    <!-- "... in about 2 days ... every 7 days" -->
+    <string name="manga_interval_expected_update">New chapters expected in about %1$s. They usually come every %2$s.</string>
+    <string name="manga_interval_expected_update_today">New chapters expected today. They usually come every %s.</string>
+    <string name="manga_interval_no_release">No release expected. The last chapter came out on %s.</string>
     <string name="manga_interval_expected_update_null">This manga is either completed, or there is no predicted release date.</string>
-    <string name="anime_interval_expected_update">New episodes predicted to be released in around %1$s, checking around every %2$s.</string>
+    <string name="anime_interval_expected_update">New episodes expected in about %1$s. They usually come every %2$s.</string>
+    <string name="anime_interval_expected_update_today">New episodes expected today. They usually come every %s.</string>
+    <string name="anime_interval_no_release">No release expected. The last episode came out on %s.</string>
     <string name="anime_interval_expected_update_null">This anime is either completed, or there is no predicted release date.</string>
-    <string name="item_interval_expected_update">New items predicted to be released in around %1$s, checking around every %2$s.</string>
+    <string name="item_interval_expected_update">New items expected in about %1$s. They usually come every %2$s.</string>
+    <string name="item_interval_expected_update_today">New items expected today. They usually come every %s.</string>
+    <string name="item_interval_no_release">No release expected. The last item came out on %s.</string>
     <string name="item_interval_expected_update_null">This entry is either completed, or there is no predicted release date.</string>
     <string name="manga_interval_expected_update_soon">Soon</string>
     <string name="manga_interval_custom_amount">Custom update frequency:</string>

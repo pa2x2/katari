@@ -1,16 +1,21 @@
 package tachiyomi.domain.entry.service.nextupdate
 
 import dev.zacsweers.metro.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Inject
@@ -59,6 +64,28 @@ class FetchInterval(
         )
     }
 
+    /**
+     * What to expect of each of [entries], by entry ID. Leaves out those with nothing to predict from: ones never
+     * checked, finished, not out yet or dropped by their source. A schedule the user set never counts as stopped.
+     */
+    fun expectedReleases(entries: List<Entry>): Flow<Map<Long, ExpectedRelease>> {
+        val scheduled = entries.filter { it.nextUpdate > 0L && it.status !in STATUSES_WITHOUT_SCHEDULE }
+        return entryChapterRepository.getLatestReleasesByEntryIds(scheduled.map(Entry::id)).map { latestReleases ->
+            val timeZone = TimeZoneContext.System.currentTimeZone()
+            val today = Clock.System.now().toLocalDateTime(timeZone).date
+            scheduled.associate { entry ->
+                val lastRelease = latestReleases[entry.id]?.toLocalDateOrNull(timeZone)
+                val stopped = entry.fetchInterval > 0 && lastRelease != null &&
+                    ReleaseSchedule.hasStopped(entry.fetchInterval, lastRelease, today)
+                entry.id to if (stopped) {
+                    ExpectedRelease.Stopped(Instant.fromEpochMilliseconds(latestReleases.getValue(entry.id)))
+                } else {
+                    ExpectedRelease.On(Instant.fromEpochMilliseconds(entry.nextUpdate))
+                }
+            }
+        }
+    }
+
     fun getWindow(localDate: LocalDate, timeZone: TimeZone): Pair<Long, Long> {
         val lowerBound = localDate.minus(GRACE_PERIOD, DateTimeUnit.DAY).atStartOfDayIn(timeZone)
         val upperBound = localDate.plus(GRACE_PERIOD, DateTimeUnit.DAY).atStartOfDayIn(timeZone)
@@ -74,5 +101,8 @@ class FetchInterval(
         const val MAX_INTERVAL = 28
 
         private const val GRACE_PERIOD = 1
+
+        private val STATUSES_WITHOUT_SCHEDULE =
+            setOf(EntryStatus.COMPLETED, EntryStatus.UPCOMING, EntryStatus.DROPPED)
     }
 }

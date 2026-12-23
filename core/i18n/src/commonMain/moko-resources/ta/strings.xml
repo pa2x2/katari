@@ -455,7 +455,6 @@
     <string name="snack_add_to_library">நூலகத்தில் சேர்க்கவா?</string>
     <string name="description_placeholder">விளக்கம் இல்லை</string>
     <string name="display_mode_chapter">அத்தியாயம் %1$s</string>
-    <string name="manga_interval_expected_update">புதிய அத்தியாயங்கள் சுமார் %1$s இல் வெளியிடப்படும் என்று கணிக்கப்பட்டுள்ளது, ஒவ்வொரு %2$s ஐச் சுற்றி உள்ளது.</string>
     <string name="manga_interval_expected_update_null">இந்த மங்கா முடிந்தது, அல்லது கணிக்கப்பட்ட வெளியீட்டு தேதி இல்லை.</string>
     <string name="manga_interval_expected_update_soon">விரைவில்</string>
     <string name="manga_interval_custom_amount">தனிப்பயன் புதுப்பிப்பு அதிர்வெண்:</string>

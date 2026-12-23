@@ -520,7 +520,6 @@
     <string name="onboarding_storage_help_action">Vodič spremišta</string>
     <string name="manga_interval_custom_amount">Prilagođena učestalost aktualiziranja:</string>
     <string name="ext_revoke_trust">Opozovi pouzdana nepoznata proširenja</string>
-    <string name="manga_interval_expected_update">Predviđa se da će nova poglavlja biti izdana za oko %1$s, provjera se svakih %2$s.</string>
     <string name="manga_interval_expected_update_soon">Uskoro</string>
     <string name="pref_webtoon_disable_zoom_out">Deaktiviraj smanjivanje zumiranja</string>
     <string name="pref_display_profile">Prilagođeni profil prikaza</string>

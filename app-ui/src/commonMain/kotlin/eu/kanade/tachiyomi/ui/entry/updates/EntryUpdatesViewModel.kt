@@ -7,7 +7,12 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import app.katari.entry.interactions.newchapters.EntryNewChapters
 import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
+import app.katari.entry.interactions.state.EntryUpdateEligibilityFeature
 import app.katari.library.update.pause.LibrarySourcePauses
+import app.katari.library.update.planning.LibraryUpdatePlanner
+import app.katari.library.update.planning.LibraryUpdatePlanningContext
+import app.katari.library.update.planning.LibraryUpdateSettings
+import app.katari.library.update.planning.NextAutomaticCheck
 import app.katari.ui.di.AppUiScope
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
@@ -24,23 +29,31 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.CategoryRepository
+import tachiyomi.domain.entry.interactor.GetLibraryEntries
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
+import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.library.service.LibraryUpdateSchedule
 import tachiyomi.domain.library.update.model.EntryUpdateStatus
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
 import tachiyomi.domain.source.service.SourceManager
+import kotlin.time.Instant
 
 /**
- * How library updates treat one entry, what the latest update that considered it decided, and what happens to its new
- * chapters.
+ * How library updates treat one entry, what the latest update that considered it decided, when the next automatic one
+ * checks it, and what happens to its new chapters.
  *
  * @param memberIds the entry's merged members, or the entry alone, whose sources may be paused.
  */
@@ -53,6 +66,10 @@ class EntryUpdatesViewModel(
     reportRepository: LibraryUpdateReportRepository,
     categoryRepository: CategoryRepository,
     private val entryRepository: EntryRepository,
+    getLibraryEntries: GetLibraryEntries,
+    libraryUpdateSchedule: LibraryUpdateSchedule,
+    fetchInterval: FetchInterval,
+    eligibility: EntryUpdateEligibilityFeature,
     libraryPreferences: LibraryPreferences,
     sourceManager: SourceManager,
     private val newChaptersFeature: EntryNewChaptersFeature,
@@ -93,8 +110,42 @@ class EntryUpdatesViewModel(
                 )
             }
                 .collectLatest { newState ->
-                    state.update { newState.copy(newChapters = it.newChapters, downloadSetNote = it.downloadSetNote) }
+                    state.update {
+                        newState.copy(
+                            newChapters = it.newChapters,
+                            downloadSetNote = it.downloadSetNote,
+                            expectedRelease = it.expectedRelease,
+                            nextCheck = it.nextCheck,
+                        )
+                    }
                 }
+        }
+        viewModelScope.launch {
+            entryRepository.getEntryByIdAsFlow(entryId)
+                .flatMapLatest { entry -> fetchInterval.expectedReleases(listOf(entry)) }
+                .collectLatest { releases -> state.update { it.copy(expectedRelease = releases[entryId]) } }
+        }
+        viewModelScope.launch {
+            val settingsReader = LibraryUpdateSettings.Reader(libraryPreferences, rulesRepository)
+            val nextCheckFinder = NextAutomaticCheck.Finder(
+                LibraryUpdatePlanner(eligibility),
+                settingsReader,
+                LibraryUpdatePlanningContext.Reader(reportRepository, fetchInterval),
+            )
+            val nextRunAt = entryRepository.getEntryByIdAsFlow(entryId)
+                .map { it.profileId }
+                .distinctUntilChanged()
+                .flatMapLatest(libraryUpdateSchedule::nextRunFlow)
+            combine(
+                getLibraryEntries.subscribe(memberIds),
+                nextRunAt,
+                // The finder reads these itself, so their changes only have it look again
+                settingsReader.changes(),
+                rulesRepository.subscribeEntryMode(entryId),
+                reportRepository.subscribeStatus(entryId),
+            ) { items, runAt, _, _, _ -> items.firstOrNull() to runAt?.let(Instant::fromEpochMilliseconds) }
+                .mapLatest { (item, runAt) -> item?.let { nextCheckFinder.find(it, runAt) } }
+                .collectLatest { nextCheck -> state.update { it.copy(nextCheck = nextCheck) } }
         }
         viewModelScope.launch {
             entryRepository.getEntryByIdAsFlow(entryId)
@@ -144,6 +195,10 @@ class EntryUpdatesViewModel(
         /** For naming the category a decision came from. */
         val categories: Map<Long, Category> = emptyMap(),
         val pausedSources: List<PausedSource> = emptyList(),
+        /** Null while loading and when nothing is predicted. */
+        val expectedRelease: ExpectedRelease? = null,
+        /** Null while loading and outside the library. */
+        val nextCheck: NextAutomaticCheck? = null,
         /** Null while loading and for an entry whose type has no automatic download. */
         val newChapters: EntryNewChapters? = null,
         /** Says the download choice was set to always so a kind of chapter work could work on new chapters. */

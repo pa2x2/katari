@@ -515,7 +515,6 @@
     <string name="onboarding_permission_action_grant">Udělit</string>
     <string name="onboarding_storage_folder_info">Vyberte složku, kde %1$s bude ukládat stahování kapitol, zálohy a další. \n \nJe doporučena vyhrazená složka.</string>
     <string name="onboarding_storage_selected_folder">Vybraná složka: %s</string>
-    <string name="manga_interval_expected_update">Předpoklad vydání nových kapitol za zhruba %1$s, kontrola co %2$s.</string>
     <string name="manga_interval_custom_amount">Vlastní frekvence aktualizace:</string>
     <string name="onboarding_storage_help_action">Průvodce uložištěm</string>
     <string name="theme_nord">Nord</string>

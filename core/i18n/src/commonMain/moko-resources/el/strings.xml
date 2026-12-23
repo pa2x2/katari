@@ -517,7 +517,6 @@
     <string name="onboarding_permission_action_grant">Παραχώρηση</string>
     <string name="onboarding_storage_help_info">Ενημερώνετε από μια παλαιότερη έκδοση και δεν είστε σίγουροι τι να επιλέξετε; Ανατρέξτε στον οδηγό αποθήκευσης για περισσότερες πληροφορίες.</string>
     <string name="onboarding_storage_help_action">Οδηγός αποθήκευσης</string>
-    <string name="manga_interval_expected_update">Τα νέα κεφάλαια προβλέπεται να κυκλοφορήσουν σε περίπου %1$s, ελέγχοντας κάθε %2$s.</string>
     <string name="manga_interval_custom_amount">Προσαρμοσμένη συχνότητα ενημέρωσης:</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Σύντομα</string>

@@ -1,7 +1,7 @@
 package app.katari.domain.upcoming
 
-import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryStatus
+import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 import tachiyomi.domain.library.model.LibraryItem
 import kotlin.time.Instant
 
@@ -9,12 +9,14 @@ import kotlin.time.Instant
 data class UpcomingRelease(val item: LibraryItem, val expectedAt: Instant)
 
 /**
- * The titles expected to release something from [from] on, soonest first. A merged title is expected on the earliest
- * day one of its shown sources is. With [includedCategories] only titles in one of them count; titles in
+ * The titles expected to release something from [from] on, soonest first, by what [expectedReleases] says of their
+ * entries. A merged title is expected on the earliest day one of its shown sources is, and one that stopped releasing
+ * isn't expected at all. With [includedCategories] only titles in one of them count; titles in
  * [excludedCategories] never do.
  */
 fun List<LibraryItem>.upcomingReleases(
     from: Instant,
+    expectedReleases: Map<Long, ExpectedRelease>,
     includedCategories: Collection<Long>,
     excludedCategories: Collection<Long>,
 ): List<UpcomingRelease> {
@@ -25,7 +27,7 @@ fun List<LibraryItem>.upcomingReleases(
         .mapNotNull { item ->
             item.memberEntries
                 .filter { it.source in item.sourceIds && it.status in RELEASING_STATUSES }
-                .mapNotNull(Entry::expectedNextUpdate)
+                .mapNotNull { (expectedReleases[it.id] as? ExpectedRelease.On)?.at }
                 .filter { it >= from }
                 .minOrNull()
                 ?.let { UpcomingRelease(item, it) }

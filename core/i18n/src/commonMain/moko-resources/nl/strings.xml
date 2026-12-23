@@ -540,7 +540,6 @@
     <string name="no_scanlators_found">Geen scanlators gevonden</string>
     <string name="action_view_upcoming">Toekomstige Updates Bekijken</string>
     <string name="upcoming_calendar_prev">Vorige Maand</string>
-    <string name="manga_interval_expected_update">Nieuwe hoofdstukken zijn geschat om uit te komen in ongeveer %1$s. Word ongeveer elke %2$s gecontroleerd.</string>
     <string name="pref_behavior">Gedrag</string>
     <string name="action_notes">Notities</string>
     <string name="action_edit_notes">Notities bewerken</string>

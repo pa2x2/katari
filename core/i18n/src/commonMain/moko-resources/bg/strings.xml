@@ -482,7 +482,6 @@
     <string name="action_next">Следващ</string>
     <string name="pref_hide_in_library_items">Скрий манги, които са вече в библиотеката</string>
     <string name="source_settings">Настройки на източници</string>
-    <string name="manga_interval_expected_update">Нови глави предвидени да бъдат качени след около %1$s, проверяване около всеки %2$s.</string>
     <string name="upcoming_calendar_prev">Предишен месец</string>
     <string name="ext_confirm_remove">Премахни разширение?</string>
     <string name="action_menu_overflow_description">Още настройки</string>

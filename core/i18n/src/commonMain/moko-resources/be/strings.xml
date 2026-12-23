@@ -464,7 +464,6 @@
     <string name="snack_add_to_library">Дадаць у бібліятэку?</string>
     <string name="description_placeholder">Няма апісання</string>
     <string name="display_mode_chapter">Раздзел %1$s</string>
-    <string name="manga_interval_expected_update">Выхад новых раздзелаў прагназуецца прыкладна праз %1$s, праверка кожныя %2$s.</string>
     <string name="manga_interval_expected_update_null">Гэты твор альбо завершаны, альбо дата яго выхаду невядомая.</string>
     <string name="manga_interval_expected_update_soon">Хутка</string>
     <string name="manga_interval_custom_amount">Наладжаная частата абнаўлення:</string>

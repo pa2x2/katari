@@ -490,7 +490,6 @@
     <string name="scanlator">Аматерски преводилац</string>
     <string name="no_scanlators_found">Ниједан аматерски преводилац није пронађен</string>
     <string name="exclude_scanlators">Не укључуј аматерске преводиоце</string>
-    <string name="manga_interval_expected_update">Предвиђа се да ће нова поглавља изаћи за %1$s, проверава се сваких %2$s.</string>
     <string name="manga_interval_expected_update_soon">Ускоро</string>
     <string name="onboarding_storage_action_select">Изабери путању</string>
     <string name="onboarding_action_finish">Започни</string>

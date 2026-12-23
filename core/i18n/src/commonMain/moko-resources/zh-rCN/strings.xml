@@ -520,7 +520,6 @@
     <string name="onboarding_permission_action_grant">允许</string>
     <string name="no_location_set">未设置存储位置</string>
     <string name="onboarding_permission_ignore_battery_opts">后台运行权限</string>
-    <string name="manga_interval_expected_update">预计 %1$s后更新，每 %2$s检查一次。</string>
     <string name="manga_interval_custom_amount">自定义更新频率：</string>
     <string name="onboarding_permission_install_apps">应用安装权限</string>
     <string name="onboarding_permission_install_apps_description">用来安装图源插件。</string>

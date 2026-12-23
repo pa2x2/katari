@@ -545,7 +545,6 @@
     <string name="cancelled">Rezignita</string>
     <string name="on_hiatus">En hiato</string>
     <string name="copied_to_clipboard_plain">Kopiita al tondujo</string>
-    <string name="manga_interval_expected_update">Novaj ĉapitroj prognozataj eldoni post ĉirkaŭ %1$s, kontrolas ĉirkaŭ ĉiu %2$s.</string>
     <string name="manga_interval_expected_update_null">Ĉi tiu mangao estas aŭ finita, aŭ ne havas prognozatan eldonotan daton.</string>
     <string name="manga_interval_custom_amount">Propra ĝisdatiga ofteco:</string>
     <string name="custom_cover">Propra kovrilo</string>

@@ -11,6 +11,7 @@ import app.katari.library.update.planning.LibraryUpdatePlanner
 import app.katari.library.update.planning.LibraryUpdatePlanningContext
 import app.katari.library.update.planning.LibraryUpdateRequest
 import app.katari.library.update.planning.LibraryUpdateSettings
+import app.katari.library.update.planning.passesWithTime
 import app.katari.profiles.core.ProfileScopedStateEvent
 import app.katari.profiles.core.observeProfileScopedState
 import app.katari.ui.di.AppUiScope
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
@@ -44,6 +46,7 @@ import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.interactor.GetLibraryEntries
+import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -66,7 +69,7 @@ class UpcomingViewModel(
     libraryPreferences: LibraryPreferences,
     rulesRepository: LibraryUpdateRulesRepository,
     reportRepository: LibraryUpdateReportRepository,
-    fetchInterval: FetchInterval,
+    private val fetchInterval: FetchInterval,
     eligibility: EntryUpdateEligibilityFeature,
 ) : GatedStateViewModel<UpcomingViewModel.State>(State()) {
 
@@ -84,12 +87,13 @@ class UpcomingViewModel(
                     val library = getLibraryEntries.subscribe(profileId)
                         .shareIn(this, SharingStarted.Lazily, replay = 1)
                     combine(
-                        library,
+                        library.mapLatest { items -> items to expectedReleases(items) },
                         categoryFilter().distinctUntilChanged(),
                         notCheckedReasons(library),
-                    ) { items, filter, notChecked ->
+                    ) { (items, expectedReleases), filter, notChecked ->
                         val releases = items.upcomingReleases(
                             from = startOfToday(),
+                            expectedReleases = expectedReleases,
                             includedCategories = filter.included,
                             excludedCategories = filter.excluded,
                         )
@@ -128,6 +132,13 @@ class UpcomingViewModel(
         }
     }
 
+    /** What to expect of the entries whose expected day hasn't passed, the only ones that can be upcoming. */
+    private suspend fun expectedReleases(items: List<LibraryItem>): Map<Long, ExpectedRelease> {
+        val startOfToday = startOfToday().toEpochMilliseconds()
+        val entries = items.flatMap(LibraryItem::memberEntries).filter { it.nextUpdate >= startOfToday }
+        return fetchInterval.expectedReleases(entries).first()
+    }
+
     /**
      * Why the next automatic update would leave out a title, by its entry id. Reasons that pass with
      * time are left out: an upcoming title is outside its release window by definition, and one not yet due will be.
@@ -144,7 +155,7 @@ class UpcomingViewModel(
                     context = contextReader.read(now),
                 )
                     .filterIsInstance<LibraryUpdateDecision.Leave>()
-                    .filter { it.reason !in PASSING_REASONS }
+                    .filterNot { it.reason.passesWithTime }
                     .associate { it.item.entry.id to it.reason }
             }
             .onStart { emit(emptyMap()) }
@@ -250,12 +261,5 @@ class UpcomingViewModel(
 
     sealed interface Dialog {
         data object FilterSheet : Dialog
-    }
-
-    private companion object {
-        val PASSING_REASONS = setOf(
-            EntryUpdateDecisionReason.OUTSIDE_RELEASE_PERIOD,
-            EntryUpdateDecisionReason.NOT_DUE,
-        )
     }
 }

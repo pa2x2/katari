@@ -512,7 +512,6 @@
     <string name="onboarding_permission_ignore_battery_opts">Utilizarea bateriei în fundal</string>
     <string name="onboarding_permission_action_grant">Acordă</string>
     <string name="no_location_set">Nici o locație pentru stocare nu a fost setată</string>
-    <string name="manga_interval_expected_update">Se preconizează că vor fi lansate noi capitole în aproximativ %1$s, verifică la fiecare %2$s.</string>
     <string name="manga_interval_expected_update_soon">În curând</string>
     <string name="manga_interval_custom_amount">Frecvența personalizată de actualizare:</string>
     <string name="onboarding_action_finish">Începe</string>

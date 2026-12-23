@@ -433,7 +433,6 @@
     <string name="snack_add_to_library">পুথিভঁৰাললৈ যোগ কৰিব নেকি?</string>
     <string name="description_placeholder">কোনো বিৱৰণ নাই</string>
     <string name="display_mode_chapter">অধ্যায় %1$s</string>
-    <string name="manga_interval_expected_update">%1$sৰ ভিতৰত নতুন অধ্যায় মুক্তি পাব বুলি অনুমান কৰা হৈছে, প্ৰতি %2$s ত পৰীক্ষা কৰি আছে।</string>
     <string name="manga_interval_expected_update_soon">শীঘ্ৰে</string>
     <string name="manga_interval_custom_amount">কাষ্টম আপডেট কম্পনাংক:</string>
     <string name="manga_interval_expected_update_null">এই মাংগা সম্পূৰ্ণ হৈছে, বা কোনো অনুমানিত মুক্তি তাৰিখ নাই।</string>
