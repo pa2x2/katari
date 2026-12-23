@@ -45,6 +45,7 @@ import app.katari.translation.api.request.TranslationRequest
 import app.katari.translation.api.request.TranslationRouteRequest
 import app.katari.translation.api.result.TranslationBatchUpdate
 import app.katari.translation.api.result.TranslationExecution
+import app.katari.translation.api.result.TranslationFailureReason
 import app.katari.translation.api.result.TranslationResult
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
@@ -136,9 +137,13 @@ internal class FakeModelStore : ModelArtifactStore {
     override fun observeStored(): Flow<List<StoredModelArtifact>> = emptyFlow()
 }
 
-/** Translates text by upper-casing it, and remembers the [batches] it was given. */
+/**
+ * Translates text by upper-casing it, and remembers the [batches] it was given. While [answers] is set, it fails once
+ * it has translated that many texts of a batch.
+ */
 internal class FakeTranslation : TranslationFeature {
     val batches = mutableListOf<TranslationBatch>()
+    var answers: Int? = null
 
     override suspend fun prepare(request: TranslationRequest): TranslationPreparation {
         return TranslationPreparation.Ready(
@@ -162,6 +167,11 @@ internal class FakeTranslation : TranslationFeature {
     override fun translateBatch(batch: TranslationBatch): Flow<TranslationBatchUpdate> = flow {
         batches += batch
         batch.segments.forEachIndexed { index, text ->
+            if (index == answers) {
+                val failure = TranslationFailureReason.ProviderFailure(batch.route.engine, message = null)
+                emit(TranslationBatchUpdate.EngineFailed(failure))
+                return@flow
+            }
             emit(TranslationBatchUpdate.Translated(index, text.uppercase()))
         }
     }

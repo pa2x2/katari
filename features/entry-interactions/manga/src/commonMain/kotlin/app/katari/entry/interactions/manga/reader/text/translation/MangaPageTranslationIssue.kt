@@ -61,6 +61,11 @@ internal sealed interface MangaPageTranslationIssue {
     data class Unavailable(val reason: TranslationUnavailableReason) : MangaPageTranslationIssue
 }
 
+/** Whether translating again as things are may work: the engine failed or was out of reach, and nothing is missing. */
+internal val MangaPageTranslationIssue.mayPass: Boolean
+    get() = this is MangaPageTranslationIssue.EngineFailed ||
+        (this is MangaPageTranslationIssue.Unavailable && reason is TranslationUnavailableReason.EngineUnavailable)
+
 /**
  * The issue that keeps [preparation] from translating page text, or null when page text can still be translated or
  * skipped. The overlay engine is named [engineName] when known.

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.manga.reader.text.session
 
+import app.katari.core.platform.network.NetworkState
 import app.katari.entry.interactions.manga.reader.text.overlay.overlayArea
 import app.katari.entry.interactions.manga.reader.text.overlay.sampleTextBackground
 import app.katari.entry.interactions.manga.reader.text.stored.MangaStoredPage
@@ -9,6 +10,7 @@ import app.katari.entry.interactions.manga.reader.text.surface.MangaPageTextSurf
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslation
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslationIssue
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
+import app.katari.entry.interactions.manga.reader.text.translation.mayPass
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslation
 import app.katari.entry.interactions.manga.translation.context.mangaPageContext
 import app.katari.language.api.tag.LanguageTag
@@ -39,6 +41,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -52,6 +55,9 @@ import kotlinx.coroutines.launch
  * and resumes on its own once that prerequisite is met. Pages are read in the [pageLanguage] kept for the series, or
  * else in the [declaredLanguage] the source says the chapter being read is in, which is null until the series is known
  * or when the source doesn't say; a different page language reads them again.
+ *
+ * An engine that fails or is out of reach is asked again with every change of the pages on screen or of the [network],
+ * so that a moment without one costs no more than the pages read meanwhile.
  *
  * Pages with a [storedTranslation] made from the same raw file are drawn from it instead, whatever the current
  * settings, and only its gaps are translated live. Live translations are made in light of the series, described by
@@ -68,6 +74,7 @@ internal class MangaReaderTextSession(
     private val scope: CoroutineScope,
     declaredLanguage: Flow<LanguageTag?>,
     pageLanguage: Flow<LanguageTag?>,
+    network: Flow<NetworkState>,
     private val storedTranslation: suspend (ReaderPage) -> MangaChapterTranslation? = { null },
     private val work: () -> TranslationWorkContext? = { null },
     private val sampleBackground: suspend (ModelImage, ImageRect) -> Int = ::sampleTextBackground,
@@ -86,9 +93,11 @@ internal class MangaReaderTextSession(
     /** Translations drawn from storage, which translating again with other choices keeps. */
     private val storedOverlays = mutableMapOf<ReaderPage, List<MangaPageTextOverlay>>()
 
-    /** Stored pages with regions the stored translation lacks, and those still to be translated live. */
+    /** Stored pages with regions the stored translation lacks. */
     private val storedGaps = mutableSetOf<ReaderPage>()
-    private val pendingGaps = mutableSetOf<ReaderPage>()
+
+    /** Pages with nothing left to translate; an interrupted page keeps what it has and is not among them. */
+    private val translatedPages = mutableSetOf<ReaderPage>()
 
     init {
         scope.launch {
@@ -104,6 +113,11 @@ internal class MangaReaderTextSession(
             }
         }
         scope.launch { translator.choicesChanged.collect { translateAgain() } }
+        scope.launch {
+            network.filter { it.hasNetwork }.distinctUntilChanged().collect {
+                if (mutableState.value.translationIssue != null) translateRecognized()
+            }
+        }
     }
 
     fun setActive(active: Boolean) {
@@ -112,6 +126,7 @@ internal class MangaReaderTextSession(
             cancelRecognition()
             cancelTranslation()
             forgetStoredPages()
+            translatedPages.clear()
             mutableState.update {
                 MangaReaderTextState(
                     language = it.language,
@@ -154,7 +169,8 @@ internal class MangaReaderTextSession(
 
     /**
      * Recognizes [surfaces] that have not been recognized yet and stops work for pages no longer on screen. With
-     * translations drawn over pages, [preloaded] pages are processed too, after the visible ones.
+     * translations drawn over pages, translates those that still lack some, and processes [preloaded] pages too, after
+     * the visible ones.
      */
     fun onVisibleSurfaces(
         surfaces: List<MangaPageTextSurface>,
@@ -179,6 +195,7 @@ internal class MangaReaderTextSession(
             }
         }
         recognizeVisible()
+        translateRecognized()
     }
 
     /** Downloads approved models and resumes recognition when all of them are installed. */
@@ -326,10 +343,7 @@ internal class MangaReaderTextSession(
             }
         }
         storedOverlays[page] = overlays
-        if (overlays.size < stored.result.regions.size) {
-            storedGaps += page
-            pendingGaps += page
-        }
+        if (overlays.size < stored.result.regions.size) storedGaps += page else translatedPages += page
         mutableState.update {
             it.copy(
                 pages = it.pages + (page to MangaPageTextStatus.Recognized(stored.result)),
@@ -340,61 +354,47 @@ internal class MangaReaderTextSession(
     }
 
     private fun forgetStoredPages() {
+        translatedPages -= storedOverlays.keys
         storedOverlays.clear()
         storedGaps.clear()
-        pendingGaps.clear()
         mutableState.update { it.copy(storedSetups = emptyMap()) }
     }
 
     /**
-     * Translates recognized on-screen and preloaded pages that have no translations yet, and the gaps of stored ones,
-     * on-screen pages first.
+     * Translates what recognized on-screen and preloaded pages still lack, on-screen pages first, unless that needs
+     * something from the user before.
      */
     private fun translateRecognized() {
         val state = mutableState.value
-        if (!state.active || !state.overlay || state.translationIssue != null) return
+        if (!state.active || !state.overlay || state.translationIssue?.mayPass == false) return
         (visible + ahead).forEach { surface ->
             val page = surface.page
             val result = (state.pages[page] as? MangaPageTextStatus.Recognized)?.result ?: return@forEach
-            val translated = page in state.overlays && page !in pendingGaps
-            if (translated || translationJobs[page]?.isActive == true) return@forEach
+            if (page in translatedPages || translationJobs[page]?.isActive == true) return@forEach
             translationJobs[page] = scope.launch {
-                var completed = false
                 try {
-                    completed = translate(surface, result)
+                    if (translate(surface, result)) translatedPages += page
                 } finally {
                     translationJobs.remove(page, coroutineContext.job)
-                    // An interrupted page starts over later instead of keeping a partial set of translations, apart
-                    // from those it has stored.
-                    if (completed) pendingGaps -= page
-                    mutableState.update { state ->
-                        state.copy(
-                            translating = state.translating - page,
-                            overlays = when {
-                                completed -> state.overlays
-                                else -> storedOverlays[page]?.let { state.overlays + (page to it) }
-                                    ?: (state.overlays - page)
-                            },
-                        )
-                    }
+                    mutableState.update { it.copy(translating = it.translating - page) }
                 }
             }
         }
     }
 
     /**
-     * Translates the regions of [result] without a stored translation, together and in light of what is read before
-     * them; returns whether the page is complete.
+     * Translates the regions of [result] without a translation, together and in light of what is read before them;
+     * returns whether the page is complete.
      */
     private suspend fun translate(surface: MangaPageTextSurface, result: TextRecognitionResult): Boolean {
         val page = surface.page
         val image = surface.displayedImage() ?: return false
         mutableState.update { it.copy(translating = it.translating + page) }
         image.use {
-            val overlays = storedOverlays[page].orEmpty().toMutableList()
-            val stored = overlays.mapTo(HashSet()) { it.source }
-            val regions = result.regions.filterNot { it.bounds in stored }
-            val readBefore = textBefore(page) + result.regions.takeWhile { it.bounds in stored }.map { it.text }
+            val overlays = mutableState.value.overlays[page].orEmpty().toMutableList()
+            val drawn = overlays.mapTo(HashSet()) { it.source }
+            val regions = result.regions.filterNot { it.bounds in drawn }
+            val readBefore = textBefore(page) + result.regions.takeWhile { it.bounds in drawn }.map { it.text }
             val context = mangaPageContext(work(), readBefore)
             var issue: MangaPageTranslationIssue? = null
             translator.translate(regions.map { it.text }, result.language, context).collect { translation ->
@@ -417,7 +417,13 @@ internal class MangaReaderTextSession(
                 reportTranslationIssue(it)
                 return false
             }
-            mutableState.update { it.copy(overlays = it.overlays + (page to overlays.toList())) }
+            mutableState.update { state ->
+                state.copy(
+                    overlays = state.overlays + (page to overlays.toList()),
+                    // The engine answers again. A page without text says nothing about that.
+                    translationIssue = state.translationIssue.takeIf { regions.isEmpty() },
+                )
+            }
         }
         return true
     }
@@ -446,7 +452,7 @@ internal class MangaReaderTextSession(
     /** Replaces live translations with ones made with the current target and engine; stored ones stay. */
     private fun translateAgain() {
         cancelTranslation()
-        pendingGaps += storedGaps
+        translatedPages.retainAll(storedOverlays.keys - storedGaps)
         mutableState.update { it.copy(overlays = storedOverlays.toMap(), translationIssue = null) }
         translateRecognized()
     }
@@ -472,6 +478,7 @@ internal class MangaReaderTextSession(
         cancelRecognition()
         cancelTranslation()
         forgetStoredPages()
+        translatedPages.clear()
         mutableState.update {
             it.copy(
                 language = language,

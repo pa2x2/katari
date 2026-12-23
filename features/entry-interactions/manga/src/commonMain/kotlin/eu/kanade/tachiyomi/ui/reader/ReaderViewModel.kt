@@ -349,6 +349,7 @@ internal class ReaderViewModel(
             }?.let(LanguageTag::parse)
         },
         pageLanguage = textTranslation.pageLanguage,
+        network = networkConnectivity.state(),
         storedTranslation = { page -> storedTranslations.of(page.chapter) },
         work = { series.value?.let { mangaWorkContext(it.title, it.description) } },
     )
