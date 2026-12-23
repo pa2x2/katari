@@ -1,0 +1,21 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/settings/LibrarySortPage.kt
+  s_3e49aa0dbe26ad::t_bfb5eb7ae0f6ac 83-85
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/model/LibrarySortMode.kt
+  s_3e49aa0dbe26ad::t_806fd9b421e624 38-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d24012d1d349d0254a309f9029a43a25add34a1d",
+  "prompts": {},
+  "sessions": {
+    "s_3e49aa0dbe26ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "04168da4-4d86-445d-8e9d-1f3d484e3f50",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
