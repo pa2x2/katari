@@ -223,6 +223,35 @@ fun List<EntryChapter>.firstToContinue(
 }
 
 /**
+ * The chapter Continue opens, given the ids of the [begun] chapters, which hold a place partway through, the one saved
+ * last first. Without one it is [firstToContinue]. In a versions merge a place left in another title was left behind
+ * when reading went on in [reading]'s, so it only counts for a chapter that title lacks. With nothing left to read
+ * after the last chapter read, Continue offers that title's own copy of the chapter left behind.
+ */
+fun List<EntryChapter>.chapterToContinue(
+    entry: Entry,
+    reading: MergedReading,
+    begun: List<Long>,
+): EntryChapter? {
+    val byId = associateBy(EntryChapter::id)
+    val places = begun.mapNotNull(byId::get)
+    if (places.isEmpty() || reading.kind != MergeKind.VERSIONS) {
+        return places.firstOrNull() ?: firstToContinue(entry, reading)
+    }
+    val versions = versionedForReading(entry, map(EntryChapter::entryId).distinct(), reading)
+        .flatMap { chapter -> chapter.versions.map { it.id to chapter } }
+        .toMap()
+    fun copiesInReadTitle(place: EntryChapter) =
+        versions.getValue(place.id).versions.filter { it.entryId == reading.readingMemberId }
+
+    return places.firstOrNull { it.entryId == reading.readingMemberId || copiesInReadTitle(it).isEmpty() }
+        ?: firstToContinue(entry, reading)
+        ?: places.firstNotNullOfOrNull { place ->
+            copiesInReadTitle(place).firstOrNull().takeUnless { versions.getValue(place.id).read }
+        }
+}
+
+/**
  * [chapters] with every other title's copy of them among [this] chapters of a versions merge, which share their read
  * state.
  */

@@ -52,6 +52,27 @@ class MergedVersionsTest {
         chapters.readingMemberId(entry, chosen) shouldBe FR
     }
 
+    @Test
+    fun `a chapter left halfway in another title doesn't pull reading back to that title`() {
+        val entry = Entry.create().copy(id = EN, chapterFlags = Entry.CHAPTER_SORTING_NUMBER)
+        fun next(enRead: Set<Int>, enHas: Set<Int> = setOf(1, 2, 3, 4)): Long? {
+            val chapters =
+                enHas.map { chapter(id = 10L + it, member = EN, number = it.toDouble(), read = it in enRead) } +
+                    (1..4).map { chapter(id = 20L + it, member = FR, number = it.toDouble(), read = it in enRead) }
+            // Chapter 2 was left halfway in FR, then 1 opened in EN
+            val progress =
+                listOf(progress(member = FR, chapterId = 22, at = 1), progress(member = EN, chapterId = 11, at = 2))
+            val reading = MergedReading.fromProgress(MergeKind.VERSIONS, entry, chapters, progress)
+            return chapters.chapterToContinue(entry, reading, begun = listOf(22))?.id
+        }
+
+        next(enRead = setOf(1)) shouldBe 12L
+        next(enRead = setOf(1, 3)) shouldBe 14L
+        // Nothing is left after 4, yet 2 still waits to be read
+        next(enRead = setOf(1, 3, 4)) shouldBe 12L
+        next(enRead = setOf(1, 3), enHas = setOf(1, 3, 4)) shouldBe 22L
+    }
+
     private fun progress(member: Long, chapterId: Long, at: Long) = EntryProgressState(
         entryId = member,
         chapterId = chapterId,

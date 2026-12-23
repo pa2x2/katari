@@ -9,7 +9,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
-import tachiyomi.domain.entry.service.firstToContinue
+import tachiyomi.domain.entry.service.chapterToContinue
 
 internal object MangaContinueProcessor : EntryContinueProcessor {
     override fun findNext(
@@ -19,13 +19,13 @@ internal object MangaContinueProcessor : EntryContinueProcessor {
         mergeKind: MergeKind,
     ): EntryChapter? {
         entry.requireManga()
-        val chapterById = chapters.associateBy { it.id }
-        return progressStates
-            .asSequence()
-            .filter { !it.completed && it.pageIndex > 0L }
-            .sortedByDescending { it.lastReadAt }
-            .mapNotNull { it.chapterId?.let(chapterById::get) }
-            .firstOrNull()
-            ?: chapters.firstToContinue(entry, MergedReading.fromProgress(mergeKind, entry, chapters, progressStates))
+        return chapters.chapterToContinue(
+            entry = entry,
+            reading = MergedReading.fromProgress(mergeKind, entry, chapters, progressStates),
+            begun = progressStates
+                .filter { !it.completed && it.pageIndex > 0L }
+                .sortedByDescending { it.lastReadAt }
+                .mapNotNull(EntryProgressState::chapterId),
+        )
     }
 }

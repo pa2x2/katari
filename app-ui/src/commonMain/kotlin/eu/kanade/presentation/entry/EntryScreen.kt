@@ -371,6 +371,8 @@ fun EntryScreen(
                 handOffNote = sync.handOffNoteFor(mainAction),
                 mergeNote = continueMergeNote(
                     kind = state.mergeKind,
+                    entry = state.entry,
+                    chapters = state.chapters,
                     target = state.continueTargetChapter,
                     readingMemberId = state.readingMemberId,
                     memberIds = state.memberIds,
