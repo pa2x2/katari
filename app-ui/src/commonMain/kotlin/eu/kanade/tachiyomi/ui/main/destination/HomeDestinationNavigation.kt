@@ -20,12 +20,12 @@ import eu.kanade.tachiyomi.ui.translator.TranslatorScreen
 
 /**
  * Opens [destination]'s screen in the home this navigator shows, which must already show the destination's profile.
- * The library, a viewer's title and one related to it, the settings' first page, a source's settings, the translation
- * and readers' settings and the translator open over whatever shows; the others open from the home's root.
+ * A viewer's title and one related to it, the settings' first page, a source's settings, the translation and readers'
+ * settings and the translator open over whatever shows; the others open from the home's root.
  */
 fun Navigator.openHomeDestination(destination: HomeDestination) {
     when (destination) {
-        is HomeDestination.Library -> HomeScreen.openTab(HomeScreen.Tab.Library)
+        is HomeDestination.Library -> fromRoot { HomeScreen.openTab(HomeScreen.Tab.Library) }
         is HomeDestination.Updates -> fromRoot { HomeScreen.openTab(HomeScreen.Tab.Updates) }
         is HomeDestination.History -> fromRoot { HomeScreen.openTab(HomeScreen.Tab.History) }
         is HomeDestination.LibraryUpdateReport -> fromRoot { push(LibraryUpdateReportScreen()) }
