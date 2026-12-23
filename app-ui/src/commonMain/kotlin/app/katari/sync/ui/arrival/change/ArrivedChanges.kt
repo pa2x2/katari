@@ -1,6 +1,7 @@
 package app.katari.sync.ui.arrival.change
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import app.katari.sync.client.arrival.ArrivedSetting
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.arrival.change.menu.chapterListDefaultChanges
@@ -16,7 +17,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * What other devices changed in [settings], one setting or the settings of one menu, as parts a row tells. A setting
- * is told with its Settings row ([rows]), a menu by the labels of its own menu. Empty when the settings read as they did
+ * is told with its Settings row ([rows]), a menu by the labels of its own menu, or by its settings' own names where
+ * those are all it is made of. Empty when the settings read as they did
  * before; null when what changed is unknown: a change noted before the app kept the value it arrived with, or a setting
  * none of these can tell.
  */
@@ -31,13 +33,7 @@ internal fun arrivedChanges(
         setting.change?.let { KeyChange(setting.profileId, setting.key, it) }
     }
     return when (settings.first().menu) {
-        null -> {
-            val change = changes.single()
-            val row = rows[change.key]
-            val named = lookups.namedSetting(change.key)
-            // A row of its own make, such as a chooser of pictures, is told by the setting's name instead
-            row?.let { settingRowChanges(it, change.change) } ?: named?.changes(change)
-        }
+        null -> settingChanges(changes.single(), rows, lookups)
         MenuSettings.LIBRARY_SORT -> librarySortChanges(changes)
         MenuSettings.LIBRARY_FILTERS -> libraryFilterChanges(changes)
         MenuSettings.CHAPTER_LIST_DEFAULTS -> chapterListDefaultChanges(changes)
@@ -45,7 +41,30 @@ internal fun arrivedChanges(
         MenuSettings.SOURCES -> sourcesChanges(changes)
         MenuSettings.SAVED_FEEDS -> savedFeedChanges(changes, lookups)
         MenuSettings.DEFAULT_SUBTITLE_LOOK -> defaultSubtitleLookChanges(changes)
+        MenuSettings.HOME_SCREEN_TABS,
+        MenuSettings.LONG_PRESS_PRIORITY,
+        MenuSettings.SINGLE_TITLES,
+        MenuSettings.CONTENT_WARNINGS,
+        MenuSettings.MIGRATION_OPTIONS,
+        MenuSettings.UPCOMING_CATEGORIES,
+        -> {
+            val told = changes.map { change -> key(change.key) { settingChanges(change, rows, lookups) } }
+            told.filterNotNull().takeIf { it.size == told.size }?.flatten()
+        }
     }
+}
+
+/** What changed in one setting; null when neither its Settings row nor its name where it is used can tell it. */
+@Composable
+private fun settingChanges(
+    change: KeyChange,
+    rows: Map<String, Preference.PreferenceItem<*, *>>,
+    lookups: ChangeLookups,
+): List<ChangePart>? {
+    val row = rows[change.key]
+    val named = lookups.namedSetting(change.key)
+    // A row of its own make, such as a chooser of pictures, is told by the setting's name instead
+    return row?.let { settingRowChanges(it, change.change) } ?: named?.changes(change)
 }
 
 /**

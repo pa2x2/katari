@@ -37,12 +37,9 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     val appearance = MR.strings.pref_category_appearance
     put(
         listOf(appearance, MR.strings.pref_category_theme),
-        "pref_app_theme" to MR.strings.pref_app_theme,
+        "pref_app_theme" to MR.strings.pref_theme_colors,
+        "pref_theme_mode_key" to MR.strings.pref_theme_mode,
         "pref_theme_dark_amoled_key" to MR.strings.pref_dark_theme_pure_black,
-    )
-    put(
-        listOf(appearance, MR.strings.pref_category_theme, MR.strings.pref_app_theme),
-        "pref_theme_mode_key" to MR.strings.backup_conversion_setting_light_or_dark,
     )
     put(
         listOf(appearance, MR.strings.pref_category_home_screen),
@@ -381,7 +378,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
     put(
         listOf(reader, MR.strings.custom_filter),
         "pref_custom_brightness_key" to MR.strings.pref_custom_brightness,
-        "custom_brightness_value" to MR.strings.backup_conversion_setting_brightness_level,
+        "custom_brightness_value" to MR.strings.pref_custom_brightness_level,
         "pref_color_filter_key" to MR.strings.pref_custom_color_filter,
         "color_filter_value" to MR.strings.color_filter_color,
         "color_filter_mode" to MR.strings.pref_color_filter_mode,

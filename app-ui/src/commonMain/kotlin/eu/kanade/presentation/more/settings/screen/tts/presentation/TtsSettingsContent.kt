@@ -7,6 +7,7 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.tts.api.provider.TtsParameterSupport
 import app.katari.tts.api.provider.TtsProviderDisclosure
 import app.katari.tts.ui.settings.TtsSettingsState
+import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.PreferenceScreen
 import eu.kanade.presentation.more.settings.widget.ProfileSpecificChip
 import eu.kanade.presentation.more.settings.widget.draft.SettingsDraftSaveBar
@@ -37,6 +38,7 @@ internal fun TtsSettingsContent(
         onDiscard = onDiscard,
         onLeave = onBack,
     )
+    val pitchSetting = LocalAppUiGraph.current.ttsHostActions.pitch
     val pitchSupport = state.selectedEngineState?.capabilities?.pitch as? TtsParameterSupport.Supported
 
     Scaffold(
@@ -69,7 +71,14 @@ internal fun TtsSettingsContent(
                 onChooseDefaultVoice = onChooseDefaultVoice,
                 onChooseVoiceOverrides = onChooseVoiceOverrides,
                 pitch = pitchSupport?.let { support ->
-                    { TtsPitchSetting(value = state.pitch, range = support.range, onChange = onPitchChange) }
+                    {
+                        TtsPitchSetting(
+                            value = state.pitch,
+                            range = support.range,
+                            setting = pitchSetting,
+                            onChange = onPitchChange,
+                        )
+                    }
                 },
                 preview = {
                     TtsPreviewCard(

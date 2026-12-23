@@ -248,12 +248,7 @@ internal fun BookDocumentReaderScreen(
         onSettingsVisibilityChange(true)
     }
     val translationSnackbarHostState = if (state.settingsVisible) settingsSnackbarHostState else snackbarHostState
-    val toolLayout by dependencies.settingsProvider.toolLayout.collectAsState()
-    val tools = rememberViewerToolsState(
-        BookReaderTool.catalogue,
-        toolLayout,
-        dependencies.settingsProvider.toolLayout::set,
-    )
+    val tools = rememberViewerToolsState(BookReaderTool.catalogue, dependencies.settingsProvider.toolLayout)
     val viewedTitle by singleTitle.title.collectAsState()
     val toolItems = bookReaderToolItems(
         singleTitle = viewedTitle,

@@ -21,6 +21,7 @@ import app.katari.icons.materialsymbols.rounded.TextFields
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.icons.materialsymbols.rounded.Update
+import app.katari.platform.presentation.platformPresentation
 import app.katari.sync.client.part.DataGroup
 import app.katari.sync.client.setting.scope.DeviceBound
 import app.katari.sync.client.setting.scope.MenuSettings
@@ -114,10 +115,16 @@ internal fun MenuSettings.title(): String = stringResource(
         MenuSettings.SOURCES -> MR.strings.sync_menu_sources
         MenuSettings.SAVED_FEEDS -> MR.strings.sync_menu_saved_feeds
         MenuSettings.DEFAULT_SUBTITLE_LOOK -> MR.strings.pref_anime_default_subtitle_look
+        MenuSettings.HOME_SCREEN_TABS -> MR.strings.pref_home_screen_tabs
+        MenuSettings.LONG_PRESS_PRIORITY -> platformPresentation.browseLongPressPriorityLabel
+        MenuSettings.SINGLE_TITLES -> MR.strings.single_titles
+        MenuSettings.CONTENT_WARNINGS -> MR.strings.pref_allowed_content_warnings
+        MenuSettings.MIGRATION_OPTIONS -> MR.strings.migrationConfigScreen_optionsTitle
+        MenuSettings.UPCOMING_CATEGORIES -> MR.strings.sync_menu_upcoming_categories
     },
 )
 
-/** Where a menu's settings are changed, as no Settings screen shows them. */
+/** Where a menu's settings are changed: outside Settings, or the group of the Settings row that opens them. */
 @Composable
 internal fun MenuSettings.place(): String = stringResource(
     when (this) {
@@ -127,6 +134,11 @@ internal fun MenuSettings.place(): String = stringResource(
         MenuSettings.SOURCES -> MR.strings.sync_menu_place_sources
         MenuSettings.SAVED_FEEDS -> MR.strings.sync_menu_place_feeds
         MenuSettings.DEFAULT_SUBTITLE_LOOK -> MR.strings.sync_menu_place_subtitle_look
+        MenuSettings.HOME_SCREEN_TABS -> MR.strings.pref_category_home_screen
+        MenuSettings.LONG_PRESS_PRIORITY, MenuSettings.SINGLE_TITLES -> MR.strings.pref_behavior
+        MenuSettings.CONTENT_WARNINGS -> MR.strings.label_extensions
+        MenuSettings.MIGRATION_OPTIONS -> MR.strings.sync_menu_place_migration
+        MenuSettings.UPCOMING_CATEGORIES -> MR.strings.sync_menu_place_upcoming
     },
 )
 

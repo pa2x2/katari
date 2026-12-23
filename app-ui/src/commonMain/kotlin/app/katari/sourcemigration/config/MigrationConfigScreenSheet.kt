@@ -62,7 +62,11 @@ fun MigrationConfigScreenSheet(
     var carriedOptions by rememberSaveable(stateSaver = CarriedOptionsSaver) { mutableStateOf(CARRIED_OPTIONS) }
     Sheet(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            SheetHeader(title = stringResource(MR.strings.migrationConfigScreen_optionsTitle))
+            // Any of the options stands for all of them, which sync or stay as one
+            SheetHeader(
+                title = stringResource(MR.strings.migrationConfigScreen_optionsTitle),
+                setting = preferences.migrationRemoveDownloads,
+            )
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)

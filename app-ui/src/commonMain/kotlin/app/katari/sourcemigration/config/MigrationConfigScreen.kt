@@ -31,6 +31,7 @@ import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
+import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.sourcemigration.config.MigrationConfigViewModel.SelectionConfig
 import app.katari.sourcemigration.config.components.MigrationConfigSourceRow
@@ -131,7 +132,13 @@ class MigrationConfigScreen private constructor(
         Scaffold(
             topBar = {
                 AppBar(
-                    title = stringResource(MR.strings.migrationConfigScreen_title),
+                    titleContent = {
+                        AppBarTitle(
+                            title = stringResource(MR.strings.migrationConfigScreen_title),
+                            // A source's session starts from sources of its own and keeps none of the choice
+                            setting = viewModel.sourcePreferences.migrationSources.takeUnless { isSourceSession },
+                        )
+                    },
                     navigateUp = navigator::pop,
                     actions = {
                         AppBarActions(

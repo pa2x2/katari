@@ -11,7 +11,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /** Appearance's settings changed on rows of their own make: the theme's mode, and the navigation editor's tabs. */
 internal val appearanceNamedSettings = listOf(
-    valueSetting(MR.strings.pref_category_theme, { UiPreferences(it).themeMode }) {
+    valueSetting(MR.strings.pref_theme_mode, { UiPreferences(it).themeMode }) {
         stringResource(themeModeLabels.getValue(it))
     },
     valueSetting(MR.strings.home_navigation_startup_tab, { CustomPreferences(it).homeScreenStartupTab }) {

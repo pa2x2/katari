@@ -30,4 +30,5 @@ val migrations: List<Migration>
         FeedsDestinationMigration(),
         MpvShaderCacheMigration(),
         MergeRepairMigration(),
+        SyncMenuChoicesMigration(),
     )

@@ -179,14 +179,14 @@ class SettingsBrowseScreen : SearchableSettings() {
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(platformPresentation.browseLongPressPriorityLabel),
                     subtitle = browseLongPressPrioritySummary(storedPriority),
-                    isProfileSpecific = true,
+                    storedPreference = customPreferences.browseLongPressActionPriority,
                     opensPage = true,
                     onClick = onOpenLongPressActions,
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.single_titles),
                     subtitle = stringResource(singleTitleOpening.labelRes),
-                    isProfileSpecific = true,
+                    storedPreference = customPreferences.singleTitleOpening,
                     opensPage = true,
                     onClick = onOpenSingleTitles,
                 ),

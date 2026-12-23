@@ -9,7 +9,8 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Text to speech's rate and pitch. The pitch is told by its Settings steps around the default, as the engine's own
+ * Text to speech's rate and pitch. Nothing in the app sets the rate, which only a converted backup brings, so What
+ * syncs doesn't list it. The pitch is told by its Settings steps around the default, as the engine's own
  * range isn't known here.
  */
 internal fun speechNamedSettings(tts: TtsHostActions, profileStore: ProfileStore): List<NamedSetting> = listOf(

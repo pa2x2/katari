@@ -13,11 +13,14 @@ import tachiyomi.i18n.*
  * tools show, which it arranges on its own bars.
  */
 internal fun playerNamedSettings(enhancement: EnhancementCatalog) = listOf(
-    switchSetting(MR.strings.anime_playback_show_remaining_time) { AnimePlayerPreferences(it).showsRemainingTime },
-    switchSetting(MR.strings.sync_setting_subtitles_in_picture) { AnimePlayerPreferences(it).subtitlesInPicture },
+    switchSetting(MR.strings.anime_playback_show_remaining_time) { AnimePlayerPreferences(it).showsRemainingTime }
+        .changedAt(MR.strings.sync_setting_place_player),
+    switchSetting(MR.strings.sync_setting_subtitles_in_picture) { AnimePlayerPreferences(it).subtitlesInPicture }
+        .changedAt(MR.strings.sync_setting_place_player),
     orderSetting(MR.strings.sync_setting_subtitle_search_languages, { SubtitleSearchPreferences(it).languages }) {
         it.displayName()
     },
     upscalingSetting({ AnimePlayerPreferences(it).pictureEnhancement.preset.profilePreference }, enhancement),
-    toolLayoutSetting(MR.strings.player, { AnimePlayerPreferences(it).toolLayout }, PlayerTool::title),
+    toolLayoutSetting(MR.strings.player, { AnimePlayerPreferences(it).toolLayout }, PlayerTool::title)
+        .changedAt(MR.strings.sync_setting_place_player),
 )

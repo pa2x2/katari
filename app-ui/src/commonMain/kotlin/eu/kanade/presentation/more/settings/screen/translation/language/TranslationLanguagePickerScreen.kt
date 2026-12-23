@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.translation.ui.picker.language.TranslationLanguageRole
+import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.screen.rememberTranslationSettingsViewModel
@@ -18,6 +19,7 @@ internal class TranslationLanguagePickerScreen(
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val hostActions = LocalAppUiGraph.current.translationHostActions
         val model = rememberTranslationSettingsViewModel()
         val playground by model.playground.collectAsState()
         val support by model.languageSupport.collectAsState()
@@ -46,6 +48,10 @@ internal class TranslationLanguagePickerScreen(
             selected = when (target) {
                 TranslationLanguagePickerTarget.PlaygroundSource -> playground.sourceLanguage
                 TranslationLanguagePickerTarget.PlaygroundTarget -> playground.targetLanguage
+            },
+            setting = when (target) {
+                TranslationLanguagePickerTarget.PlaygroundSource -> null
+                TranslationLanguagePickerTarget.PlaygroundTarget -> hostActions.defaultTargetLanguage
             },
             onRetry = model::retryLanguageSupport,
             onSelect = { language ->

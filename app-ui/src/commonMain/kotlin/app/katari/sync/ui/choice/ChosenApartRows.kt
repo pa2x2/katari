@@ -49,7 +49,7 @@ internal fun chosenApartGroup(
     val settingRows = listed.settings.mapNotNull { key ->
         val mark = PreferenceScopes.markOf(key) ?: return@mapNotNull null
         val area = mark.area ?: return@mapNotNull null
-        val title = titles[key] ?: key
+        val title = titles[key] ?: return@mapNotNull null
         // As on the area's page: what the setting itself is set to, whether or not its area syncs now
         val on = if (mark.scope == PreferenceScope.DEVICE_BY_DEFAULT) {
             key in choices.settingsOn
