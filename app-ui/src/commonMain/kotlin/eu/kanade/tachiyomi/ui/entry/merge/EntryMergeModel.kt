@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -62,8 +64,18 @@ class EntryMergeModel(
 
     private val mergedEntryMovedEvents = Channel<Long>(Channel.CONFLATED)
 
-    /** A save made another title the main one: the merged entry now shows under that title's id. */
+    /** Another title became the main one, here or on another device: the merged entry now shows under its id. */
     val mergedEntryMoved: Flow<Long> = mergedEntryMovedEvents.receiveAsFlow()
+
+    init {
+        scope.launchIO {
+            members.mainTitleTakeovers().collectLatest { mainId ->
+                // Leaving the page would close an open sheet with the changes made in it
+                sheetState.first { it == null }
+                mergedEntryMovedEvents.send(mainId)
+            }
+        }
+    }
 
     fun dismiss() {
         sheetState.value = null
@@ -113,6 +125,7 @@ class EntryMergeModel(
             val saved = savedOrShown(mergeEdits.save(edit) { prepareExisting(loaded.entry) })
                 ?: return@launchIO
             dismiss()
+            // The main title taken out of the merge leaves no takeover to observe on its page
             val shownEntryId = saved.visibleEntryId
             if (!edit.unmerges && shownEntryId != null && shownEntryId != loaded.entry.id) {
                 mergedEntryMovedEvents.trySend(shownEntryId)
