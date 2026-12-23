@@ -415,7 +415,6 @@
     <string name="webview_data_deleted">Dữ liệu WebView đã được xóa</string>
     <string name="pref_clear_webview_data">Xóa dữ liệu WebView</string>
     <string name="network_not_metered">Chỉ trên mạng lưới không hạn định</string>
-    <string name="action_sort_last_manga_update">Truyện cập nhật gần đây</string>
     <string name="action_sort_unread_count">Số lượng chưa đọc</string>
     <string name="pref_reset_viewer_flags_success">Tất cả cài đặt trình đọc đã được đặt lại</string>
     <string name="pref_reset_viewer_flags_error">Không thể đặt lại cài đặt trình đọc</string>

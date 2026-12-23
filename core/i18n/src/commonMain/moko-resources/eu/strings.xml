@@ -427,7 +427,6 @@
     <string name="action_bar_up_description">Nabigatu gora</string>
     <string name="action_ok">OK</string>
     <string name="label_data_storage">Datu eta memoria</string>
-    <string name="action_sort_last_manga_update">Azkenengo egunearatze egiaztapena</string>
     <string name="relative_time_span_never">Inoiz ez</string>
     <string name="action_sort_random">Ausaz</string>
     <string name="artist">Artista</string>

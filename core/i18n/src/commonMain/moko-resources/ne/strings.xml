@@ -410,7 +410,6 @@
     <string name="disabled_nav">असक्षम</string>
     <string name="action_sort_unread_count">नपढिएको संख्या</string>
     <string name="action_close">बन्द गर्नुहोस्</string>
-    <string name="action_sort_last_manga_update">पछिल्लो अपडेट जाँच</string>
     <string name="delete_category_confirmation">के तपाई \"%s\" वर्ग हटाउन चाहनु हुन्छ?</string>
     <string name="delete_category">वर्ग हटाउनुहोस्</string>
     <string name="action_search_hint">खोज्नुहोस्…</string>

@@ -78,7 +78,6 @@
     <string name="action_sort_alpha">বৰ্ণানুক্ৰমিকভাৱে</string>
     <string name="action_sort_count">মুঠ প্ৰৱিষ্টি</string>
     <string name="action_sort_last_read">শেষ পঢ়া</string>
-    <string name="action_sort_last_manga_update">শেষ আপডেট পৰীক্ষা</string>
     <string name="action_sort_unread_count">অপঠিত গণনা</string>
     <string name="action_sort_date_added">যোগ কৰা তাৰিখ</string>
     <string name="action_search">সন্ধান কৰক</string>

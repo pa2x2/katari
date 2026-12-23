@@ -429,7 +429,6 @@
     <string name="update_check_open">GitHub에서 열기</string>
     <string name="error_saving_picture">이미지 저장 오류</string>
     <string name="source_empty_screen">출처를 찾을 수 없습니다</string>
-    <string name="action_sort_last_manga_update">마지막으로 업데이트한 날짜순</string>
     <string name="action_sort_unread_count">읽지 않은 항목 개수순</string>
     <string name="action_close">닫기</string>
     <string name="pref_clear_webview_data">WebView 데이터 지우기</string>

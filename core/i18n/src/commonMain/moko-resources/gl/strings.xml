@@ -325,7 +325,6 @@
     <string name="network_not_metered">Só en conexións ilimitadas</string>
     <string name="webview_data_deleted">Borráronse os datos do WebView</string>
     <string name="action_global_search_hint">Procura global…</string>
-    <string name="action_sort_last_manga_update">Última comprobación de actualizacións</string>
     <string name="action_sort_count">Número total de entradas</string>
     <string name="action_not_now">Agora non</string>
     <string name="kindlish_nav">Estilo Kindle</string>

@@ -148,7 +148,6 @@
     <string name="pref_library_update_refresh_metadata_summary">Atjauninot bibliotēku, meklēt jaunu vāku un kopsavilkumu</string>
     <string name="network_not_metered">Tikai nemērītā tīklā</string>
     <string name="charging">Uzlādējot</string>
-    <string name="action_sort_last_manga_update">Pēdējā atjauninājuma pārbaude</string>
     <string name="action_sort_unread_count">Neizlasītais skaits</string>
     <string name="action_show_manga">Rādīt ierakstu</string>
     <string name="ext_install_service_notif">Instalē paplašinājumu…</string>

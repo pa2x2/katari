@@ -422,7 +422,6 @@
     <string name="empty_screen">No, tohle je trapné</string>
     <string name="pref_navigate_pan">Posunutí širokých snímků</string>
     <string name="action_sort_unread_count">Počet nepřečtených</string>
-    <string name="action_sort_last_manga_update">Poslední kontrola aktualizace</string>
     <string name="custom_cover">Vlastní obal</string>
     <string name="not_installed">Nenainstalováno</string>
     <string name="pref_app_language">Jazyk aplikace</string>

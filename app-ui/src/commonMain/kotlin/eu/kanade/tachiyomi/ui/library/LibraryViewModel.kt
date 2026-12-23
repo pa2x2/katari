@@ -497,7 +497,6 @@ class LibraryViewModel(
             id = entry.id,
             title = entry.displayTitle,
             lastRead = lastRead,
-            lastUpdate = entry.lastUpdate,
             unreadCount = unconsumedCount,
             totalEntries = totalCount,
             latestUpload = latestUpload,

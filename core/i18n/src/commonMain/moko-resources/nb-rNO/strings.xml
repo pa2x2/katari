@@ -430,7 +430,6 @@
     <string name="remove_manga">Du er i ferd med å fjerne \"%s\" fra biblioteket ditt</string>
     <string name="download_ahead">Last ned i forkant</string>
     <string name="pref_reset_user_agent_string">Tilbakestill standard streng for brukeragent</string>
-    <string name="action_sort_last_manga_update">Siste oppdateringssjekk</string>
     <string name="pref_reset_viewer_flags_error">Kunne ikke tilbakestille leserinnstillingene</string>
     <string name="multi_lang">Multi</string>
     <string name="pref_reset_viewer_flags_summary">Tilbakestiller lesemodus og orientering for alle serier</string>

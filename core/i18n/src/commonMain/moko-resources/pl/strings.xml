@@ -419,7 +419,6 @@
     <string name="error_saving_picture">Błąd podczas zapisywania obrazka</string>
     <string name="pref_clear_webview_data">Wyczyść dane WebView</string>
     <string name="webview_data_deleted">Dane WebView wyczyszczone</string>
-    <string name="action_sort_last_manga_update">Ostatnia aktualizacja</string>
     <string name="description_placeholder">Brak opisu</string>
     <string name="source_empty_screen">Nie znaleziono źródła</string>
     <string name="empty_screen">Cóż, to troszkę niezręczne</string>

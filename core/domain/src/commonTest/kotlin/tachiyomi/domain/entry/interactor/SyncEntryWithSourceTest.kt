@@ -223,6 +223,31 @@ class SyncEntryWithSourceTest {
     }
 
     @Test
+    fun `renaming and removing chapters leaves the time the latest was found`() = runTest {
+        val stored = listOf(
+            chapter(id = 1L, url = "/2", name = "Chapter 2", chapterNumber = 2.0),
+            chapter(id = 2L, url = "/1", name = "Chapter 1", chapterNumber = 1.0, sourceOrder = 1L),
+        )
+        val entryRepository = mockEntryRepository()
+        val updatedEntries = mutableListOf<Entry>()
+        coEvery { entryRepository.update(capture(updatedEntries)) } returns true
+
+        val result = sync(
+            source = TestSource(chapters = listOf(sourceChapter(url = "/2", name = "Chapter 2: Title", number = "2"))),
+            repository = chapterRepository(stored),
+            entryRepository = entryRepository,
+            now = { 1000L },
+        )(
+            entry().copy(favorite = true, dateAdded = 100L, lastUpdate = 500L, fetchInterval = 7),
+            fetchDetails = false,
+        )
+
+        result.updatedChapters shouldBe 1
+        result.removedChapterIds shouldBe listOf(2L)
+        updatedEntries.map(Entry::lastUpdate).toSet() - 500L shouldBe emptySet()
+    }
+
+    @Test
     fun `a chapter that opens at its source reaches updates, and a new locked one waits until it opens`() = runTest {
         val stored = listOf(
             chapter(id = 1L, url = "/1", name = "Chapter 1", chapterNumber = 1.0, sourceOrder = 1L, read = true),

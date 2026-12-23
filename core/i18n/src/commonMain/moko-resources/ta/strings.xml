@@ -39,7 +39,6 @@
     <string name="action_sort_alpha">அகரவரிசை</string>
     <string name="action_sort_count">மொத்த உள்ளீடுகள்</string>
     <string name="action_sort_last_read">கடைசியாக படித்தார்</string>
-    <string name="action_sort_last_manga_update">கடைசி புதுப்பிப்பு சோதனை</string>
     <string name="action_sort_unread_count">படிக்காத எண்ணிக்கை</string>
     <string name="action_sort_random">சீரற்ற</string>
     <string name="action_search">தேடல்</string>

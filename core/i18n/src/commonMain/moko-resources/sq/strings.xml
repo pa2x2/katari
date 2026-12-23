@@ -141,7 +141,6 @@
     <string name="manga">Elementet e bibliotekës</string>
     <string name="chapters">Kapituj</string>
     <string name="history">Historia</string>
-    <string name="action_sort_last_manga_update">Kontrolli i përditësimit të fundit</string>
     <string name="action_sort_unread_count">Numër i palexuar</string>
     <string name="action_sort_date_added">Data e shtimit</string>
     <string name="action_search">Kërko</string>

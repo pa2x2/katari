@@ -423,7 +423,6 @@
     <string name="pref_landscape_zoom">Увеличи пейзажно изображение</string>
     <string name="download_ahead">Предстоящо изтегляне</string>
     <string name="appwidget_updates_description">Виж наскоро обновената манга</string>
-    <string name="action_sort_last_manga_update">Последно обновяване</string>
     <string name="pref_clear_webview_data">Изчисти данните на WebView</string>
     <string name="empty_screen">Това е неудобно</string>
     <string name="cancelled">Отменена</string>

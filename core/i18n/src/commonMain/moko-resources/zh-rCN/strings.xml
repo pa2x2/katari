@@ -423,7 +423,6 @@
     <string name="pref_clear_webview_data">清除 WebView 数据</string>
     <string name="action_close">关闭</string>
     <string name="source_empty_screen">没有图源</string>
-    <string name="action_sort_last_manga_update">检查更新时间</string>
     <string name="action_sort_unread_count">未读章数</string>
     <string name="pref_reset_viewer_flags">重置各作品阅读器独立设置</string>
     <string name="pref_reset_viewer_flags_summary">重置所有作品的阅读模式和屏幕方向</string>

@@ -33,7 +33,6 @@
     <string name="nav_zone_right">Оң</string>
     <string name="left_to_right_viewer">Бет (солдан оңға қарай)</string>
     <string name="nav_zone_next">Келесі</string>
-    <string name="action_sort_last_manga_update">Соңғы жаңартпа тексеруі</string>
     <string name="action_sort_unread_count">Оқылмаған тарауы</string>
     <string name="action_display_list">Тізім</string>
     <string name="secure_screen">Қолданба экранын қорғау</string>

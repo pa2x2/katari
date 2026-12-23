@@ -424,7 +424,6 @@
     <string name="action_close">Fechar</string>
     <string name="source_empty_screen">Nenhuma fonte encontrada</string>
     <string name="action_sort_unread_count">Contagem de não lidos</string>
-    <string name="action_sort_last_manga_update">Última checagem de atualização</string>
     <string name="pref_reset_viewer_flags_summary">Redefine o modo de leitura e orientação de todas as séries</string>
     <string name="pref_reset_viewer_flags_success">Todas as configurações do leitor foram redefinidas</string>
     <string name="pref_reset_viewer_flags_error">Não foi possível redefinir as configurações do leitor</string>

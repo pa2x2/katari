@@ -300,7 +300,6 @@
     <string name="source_unsupported">Šaltinis nepalaikomas</string>
     <string name="delete_category">Ištrinti kategoriją</string>
     <string name="action_sort_unread_count">Neskaitytų skaičius</string>
-    <string name="action_sort_last_manga_update">Paskutinis atnaujinimo patikrinimas</string>
     <string name="delete_category_confirmation">Ar tikrai norite ištrinti kategoriją \"%s\"?</string>
     <string name="theme_lavender">Levandos</string>
     <string name="action_close">Uždaryti</string>

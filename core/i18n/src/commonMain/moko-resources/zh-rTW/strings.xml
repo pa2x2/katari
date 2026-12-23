@@ -415,7 +415,6 @@
     <string name="webview_data_deleted">已清除 WebView 資料</string>
     <string name="action_close">關閉</string>
     <string name="source_empty_screen">找不到來源</string>
-    <string name="action_sort_last_manga_update">上次檢查更新</string>
     <string name="action_sort_unread_count">未讀章數</string>
     <string name="pref_reset_viewer_flags">重設個別閱讀器設定</string>
     <string name="pref_reset_viewer_flags_summary">將所有作品的閱讀模式和螢幕方向還原為預設值</string>

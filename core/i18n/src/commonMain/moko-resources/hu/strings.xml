@@ -351,7 +351,6 @@
     <string name="manga_cover">Fedlap</string>
     <string name="pref_reset_viewer_flags_success">Minden olvasói beállítás visszaállítva</string>
     <string name="loader_not_implemented_error">A forrás nem található</string>
-    <string name="action_sort_last_manga_update">Utolsó frissítés megtekintése</string>
     <string name="action_sort_unread_count">Olvasatlanok száma</string>
     <string name="action_show_manga">Elem mutatása</string>
     <string name="action_display_cover_only_grid">Kizárólag fedlapok mutatása</string>

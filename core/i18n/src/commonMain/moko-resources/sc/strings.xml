@@ -414,7 +414,6 @@
     <string name="pref_clear_webview_data">Isbòida sos datos de WebView</string>
     <string name="webview_data_deleted">Datos de WebView isboidados</string>
     <string name="action_close">Serra</string>
-    <string name="action_sort_last_manga_update">Ùrtimu agiornamentu</string>
     <string name="action_sort_unread_count">Contu de non lèghidos</string>
     <string name="source_empty_screen">Peruna fonte agatada</string>
     <string name="empty_screen">Oja, custu est impitzosu</string>
