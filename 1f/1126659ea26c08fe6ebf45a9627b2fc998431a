@@ -1,0 +1,43 @@
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/SourceMigrationBindings.kt
+  s_2b9b4286d58f9b::t_508d89ce3b046d 20,88,93
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/list/MigrationListScreen.kt
+  s_2b9b4286d58f9b::t_f64f30ae72665a 22,30,34
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationCandidateSheet.kt
+  s_2b9b4286d58f9b::t_ffca207416998a 54-56,73-79,138-140,154-158
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationCandidateSheetViewModel.kt
+  s_2b9b4286d58f9b::t_87261ac430cfe0 70-77,81
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationReviewModels.kt
+  s_2b9b4286d58f9b::t_e8a9520209919c 8,21-23
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationReviewScreen.kt
+  s_2b9b4286d58f9b::t_100e035c6377f6 16,38-39,46-52,229-238
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationTargetSelector.kt
+  s_2b9b4286d58f9b::t_0c68c06b3f1c82 15,21,95-119
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/session/SourceMigrationSessionStore.kt
+  s_2b9b4286d58f9b::t_87c5db37c2465a 21,418,503-508,637-651
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/search/MigrateSearchScreen.kt
+  s_2b9b4286d58f9b::t_1f1f5f4ff93515 21-25,33,58
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/search/MigrateSearchViewModel.kt
+  s_2b9b4286d58f9b::t_89c5e8450f6c7e 32,54,57
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/search/MigrateSourceSearchScreen.kt
+  s_2b9b4286d58f9b::t_fe383265490ef9 123
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/migration/search/MigrationMatchReceiver.kt
+  s_2b9b4286d58f9b::t_818b90d79d237d 1-16
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_2b9b4286d58f9b::t_d882152d745e2e 3331
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1f1126659ea26c08fe6ebf45a9627b2fc998431a",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}

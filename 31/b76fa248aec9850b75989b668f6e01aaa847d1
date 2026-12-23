@@ -1,0 +1,29 @@
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationCandidateSheetViewModel.kt
+  s_2b9b4286d58f9b::t_29499b04b2306f 25,35,60
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationReviewModels.kt
+  s_2b9b4286d58f9b::t_8e5fa8e3364ab4 50,65
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationReviewViewModel.kt
+  s_2b9b4286d58f9b::t_9ae376a3c35293 27,29,37,54,56,67-68,162-163,165,171,179-180,182-183,191-194
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationDiscoveryGroups.kt
+  s_2b9b4286d58f9b::t_1262abd97a02a0 116,193
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationReviewGroups.kt
+  s_2b9b4286d58f9b::t_2ed222e519d8ea 110,192
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_2b9b4286d58f9b::t_c568ee6a346041 254,3269,3331
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "31b76fa248aec9850b75989b668f6e01aaa847d1",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
