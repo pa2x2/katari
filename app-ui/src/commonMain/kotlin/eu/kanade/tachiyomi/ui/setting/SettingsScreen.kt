@@ -175,3 +175,14 @@ class SettingsScreen(
  * action.
  */
 val LocalSettingsNavigator = staticCompositionLocalOf<Navigator?> { null }
+
+/**
+ * The up action of a settings page: what the settings' layout gives it, null beside their list. The setup guide opens
+ * some pages outside Settings, such as Sync, where it goes back to the screen before.
+ */
+@Composable
+fun settingsPageBack(): (() -> Unit)? {
+    if (LocalSettingsNavigator.current != null) return LocalBackPress.current
+    val navigator = LocalNavigator.current?.takeIf { it.canPop } ?: return null
+    return { navigator.pop() }
+}

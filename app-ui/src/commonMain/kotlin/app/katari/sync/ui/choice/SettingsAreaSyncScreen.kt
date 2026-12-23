@@ -6,8 +6,8 @@ import androidx.compose.runtime.getValue
 import app.katari.sync.client.setting.scope.SettingsArea
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.PreferenceScaffold
-import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.setting.settingsPageBack
 
 /**
  * One Settings area's settings and whether each syncs: its switch turns the whole area on and off, and each setting
@@ -17,7 +17,7 @@ class SettingsAreaSyncScreen(private val area: SettingsArea) : Screen() {
 
     @Composable
     override fun Content() {
-        val backPress = LocalBackPress.current
+        val backPress = settingsPageBack()
         val model = metroViewModel<WhatSyncsViewModel>()
         val choices by model.choices.collectAsState()
         PreferenceScaffold(

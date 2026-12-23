@@ -92,7 +92,7 @@ internal val SurfaceStories = listOf(
         Specimen("PaneDivider") { PaneDivider() }
     },
     specimens("notices", "Notices and pills", "NoticeCard", "Pill", "StatusPill", "MenuPill", "StoryBanner") {
-        Specimen("NoticeCard: tones, action, both actions, progress") {
+        Specimen("NoticeCard: tones, action, both actions, progress, detail") {
             Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
                 NoticeCard("This source is paused until tomorrow.", NoticeTone.Info)
                 NoticeCard("No store updates this extension.", NoticeTone.Warning, onClick = {})

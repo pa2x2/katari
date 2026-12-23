@@ -11,8 +11,6 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationPage
 import eu.kanade.presentation.more.settings.screen.data.destination.placeItem
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
-import eu.kanade.tachiyomi.ui.setting.LocalSettingsNavigator
-import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import tachiyomi.i18n.*
 
 /** The account's sync server, which the person signs in to and changes on the Sync page. */
@@ -36,9 +34,7 @@ class SyncServerBackupPage : BackupDestinationPage {
 
     @Composable
     override fun rememberOpenPlace(): () -> Unit {
-        val settingsNavigator = LocalSettingsNavigator.current
         val navigator = LocalNavigator.currentOrThrow
-        // The setup guide lists the backups to restore outside Settings
-        return { settingsNavigator?.push(SyncScreen()) ?: navigator.push(SettingsScreen(SyncScreen())) }
+        return { navigator.push(SyncScreen()) }
     }
 }
