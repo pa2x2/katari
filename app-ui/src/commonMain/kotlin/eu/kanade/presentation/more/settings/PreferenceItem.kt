@@ -11,7 +11,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.control.Stepper
 import app.katari.presentation.kit.list.RowGroupItem
@@ -28,8 +27,8 @@ import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.core.common.preference.Preference as PreferenceData
 
-/** Whether the preference being composed is the one settings search opened its screen for. */
-val LocalPreferenceHighlighted = compositionLocalOf(structuralEqualityPolicy()) { false }
+/** The request to point out the preference being composed, or null when it isn't the one asked for. */
+val LocalPreferenceHighlight = compositionLocalOf<SettingsHighlight?> { null }
 
 /** The setting the preference being composed stores, whose mark its widget shows after its title. */
 internal val LocalPreferenceSetting = compositionLocalOf<PreferenceData<*>?> { null }
@@ -37,20 +36,19 @@ internal val LocalPreferenceSetting = compositionLocalOf<PreferenceData<*>?> { n
 @Composable
 fun StatusWrapper(
     item: Preference.PreferenceItem<*, *>,
-    highlightKey: String?,
+    highlight: SettingsHighlight?,
     groupPosition: RowGroupPosition?,
     setting: PreferenceData<*>?,
     content: @Composable () -> Unit,
 ) {
     val visible = item.visible
-    val highlighted = item.title == highlightKey
     AnimatedVisibility(
         visible = visible,
         enter = expandVertically() + fadeIn(),
         exit = shrinkVertically() + fadeOut(),
         content = {
             CompositionLocalProvider(
-                LocalPreferenceHighlighted provides highlighted,
+                LocalPreferenceHighlight provides highlight?.takeIf { it.title == item.title },
                 LocalPreferenceSetting provides setting,
             ) {
                 // Inside the visibility animation, so a hidden row takes its card slice and divider with it.
@@ -63,14 +61,14 @@ fun StatusWrapper(
 @Composable
 internal fun PreferenceItem(
     item: Preference.PreferenceItem<*, *>,
-    highlightKey: String?,
+    highlight: SettingsHighlight?,
     showProfileChip: Boolean,
     groupPosition: RowGroupPosition?,
 ) {
     val scope = rememberCoroutineScope()
     StatusWrapper(
         item = item,
-        highlightKey = highlightKey,
+        highlight = highlight,
         groupPosition = groupPosition,
         setting = item.storedPreference,
     ) {

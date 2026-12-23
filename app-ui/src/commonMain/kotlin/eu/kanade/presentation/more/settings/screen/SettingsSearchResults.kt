@@ -101,7 +101,6 @@ private fun search(index: List<SettingsData>, searchKey: String, isLtr: Boolean)
                     node = categoryTitle,
                     isLtr = isLtr,
                 ),
-                highlightKey = title,
                 setting = setting,
             )
 
@@ -178,7 +177,6 @@ internal data class SettingsSearchResult(
     val route: VoyagerScreen,
     val title: String,
     val breadcrumbs: String,
-    val highlightKey: String,
     /** The setting the result's row or group edits, whose sync mark the result shows. */
     val setting: PreferenceData<*>?,
 )

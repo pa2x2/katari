@@ -25,6 +25,7 @@ import app.katari.translation.ui.presentation.TranslationSessionExternalAction
 import app.katari.translation.ui.presentation.TranslationWorkbench
 import app.katari.translation.ui.session.TranslationLanguageSupportState
 import app.katari.translation.ui.session.TranslationSessionController
+import eu.kanade.presentation.more.settings.SettingsHighlight
 import eu.kanade.presentation.more.settings.screen.translation.TranslationPlaygroundState
 import eu.kanade.presentation.more.settings.screen.translation.engine.translationEngineLabel
 import tachiyomi.i18n.*
@@ -45,7 +46,7 @@ internal fun TranslationPlaygroundCard(
     canOpenSetup: Boolean,
     onOpenSetup: () -> Unit,
     onExternalAction: (TranslationSessionExternalAction) -> Unit,
-    highlighted: Boolean,
+    highlight: SettingsHighlight?,
 ) {
     val selectedProviderName = engines
         .firstOrNull { it.engine.id == state.engine }
@@ -64,7 +65,7 @@ internal fun TranslationPlaygroundCard(
     ) == true
     val session by controller.state.collectAsState()
 
-    ControlRow(modifier = Modifier.pulsingHighlight(Unit.takeIf { highlighted })) {
+    ControlRow(modifier = Modifier.pulsingHighlight(highlight)) {
         TranslationLanguagePairSelector(
             source = state.sourceLanguage.displayName(),
             target = state.targetLanguage.displayName(),

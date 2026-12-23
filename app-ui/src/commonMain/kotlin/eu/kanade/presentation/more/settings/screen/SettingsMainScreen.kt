@@ -58,6 +58,8 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.more.settings.LocalSettingsHighlights
+import eu.kanade.presentation.more.settings.SettingsHighlight
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.more.settings.screen.about.versionText
 import eu.kanade.presentation.more.settings.screen.data.automatic.rememberAutomaticBackupsAttention
@@ -94,6 +96,7 @@ internal fun SettingsMainList(twoPane: Boolean) {
     val backPress = LocalBackPress.currentOrThrow
     val focusManager = LocalFocusManager.current
     val query = LocalSettingsSearchQuery.current
+    val highlights = LocalSettingsHighlights.current
     val graph = LocalAppUiGraph.current
     val groups = remember(graph) {
         itemGroups()
@@ -141,7 +144,7 @@ internal fun SettingsMainList(twoPane: Boolean) {
                         contentPadding = listPadding,
                         onItemClick = { result ->
                             focusManager.clearFocus()
-                            SearchableSettings.highlightKey = result.highlightKey
+                            highlights.request(SettingsHighlight(result.route, result.title))
                             navigator.navigate(result.route, twoPane)
                         },
                     )
