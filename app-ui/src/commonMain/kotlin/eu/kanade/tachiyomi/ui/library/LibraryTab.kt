@@ -23,6 +23,7 @@ import app.katari.core.common.HomeScreenTabs
 import app.katari.core.platform.currentPlatformContext
 import app.katari.coverlayout.rememberCoverLayoutAction
 import app.katari.entry.ui.library.ChangeCategoryDialog
+import app.katari.library.search.namesOnlySource
 import app.katari.missingextensions.ui.MissingExtensionsLibraryNotice
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.missingextensions.ui.OtherDeviceExtensionsLibraryNotice
@@ -283,6 +284,9 @@ data object LibraryTab : Tab {
                     ),
                     actions = selectionActions,
                 ) {
+                    val searchesOnlySource = remember(state.displayedPagesSearchQuery) {
+                        namesOnlySource(state.displayedPagesSearchQuery.orEmpty())
+                    }
                     LibraryContent(
                         pages = state.displayedPages,
                         // Pages are built for the applied query, which trails typing; render what they match.
@@ -342,7 +346,7 @@ data object LibraryTab : Tab {
                         },
                         onGlobalSearchClicked = {
                             navigator.push(searchScreen(viewModel.state.value.searchQuery ?: ""))
-                        },
+                        }.takeUnless { searchesOnlySource },
                         getDisplayMode = { viewModel.getDisplayMode() },
                         sizing = sizing,
                         getItemsForPage = { state.getItemsForPage(it) },
