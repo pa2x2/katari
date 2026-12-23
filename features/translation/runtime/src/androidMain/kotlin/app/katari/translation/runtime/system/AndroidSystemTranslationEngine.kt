@@ -5,6 +5,7 @@ import app.katari.translation.api.engine.TranslationEngineArtwork
 import app.katari.translation.api.engine.TranslationEngineBuildAvailability
 import app.katari.translation.api.engine.TranslationEngineDetails
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationProviderId
 import app.katari.translation.api.host.TranslationSetupDestination
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
@@ -24,6 +25,8 @@ import app.katari.translation.spi.engine.TranslationEngineExecution
 import app.katari.translation.spi.engine.TranslationEnginePreparation
 import app.katari.translation.spi.setup.TranslationEngineSetup
 import app.katari.translation.spi.setup.TranslationSetupResult
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 internal class AndroidSystemTranslationEngine(
     private val platform: AndroidSystemTranslationPlatform,
@@ -60,7 +63,7 @@ internal class AndroidSystemTranslationEngine(
             AndroidSystemDeviceInspection.Available -> TranslationEngineDeviceAvailability.Available
             AndroidSystemDeviceInspection.ServiceMissing -> TranslationEngineDeviceAvailability.ServiceMissing
             is AndroidSystemDeviceInspection.Failed ->
-                TranslationEngineDeviceAvailability.Failed(inspection.reason)
+                TranslationEngineDeviceAvailability.Unavailable(failed(inspection.reason))
         }
     }
 
@@ -115,7 +118,7 @@ internal class AndroidSystemTranslationEngine(
                 )
             AndroidSystemPlatformExecution.NoTranslation -> TranslationEngineExecution.NoTranslation
             is AndroidSystemPlatformExecution.Failed ->
-                TranslationEngineExecution.Failed(result.reason)
+                TranslationEngineExecution.Failed(failed(result.reason))
         }
     }
 
@@ -140,6 +143,12 @@ internal class AndroidSystemTranslationEngine(
         )
     }
 
+    /** Android's [reason] is for developers, so it only goes to the log. */
+    private fun failed(reason: String): TranslationEngineProblem {
+        logcat(LogPriority.WARN) { "Android system translation failed: $reason" }
+        return TranslationEngineProblem.Failed
+    }
+
     private fun ReadyTranslationEngineRequest.requireOwned(): AndroidSystemReadyRequest {
         require(this is AndroidSystemReadyRequest) {
             "Ready Translation request was not created by the Android system engine"
@@ -161,9 +170,7 @@ internal class AndroidSystemTranslationEngine(
                     ),
                 )
             is AndroidSystemTranslationInspection.Failed ->
-                TranslationEnginePreparation.Unavailable(
-                    TranslationUnavailableReason.EngineUnavailable(ENGINE_ID, reason),
-                )
+                TranslationEnginePreparation.Failed(failed(reason))
             is AndroidSystemTranslationInspection.Capability -> when (state) {
                 AndroidSystemCapabilityState.OnDevice -> TranslationEnginePreparation.Ready(ready)
                 AndroidSystemCapabilityState.AvailableToDownload ->

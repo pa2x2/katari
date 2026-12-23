@@ -1,5 +1,6 @@
 package app.katari.translation.api.availability
 
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.engine.TranslationEngineId
 
 /**
@@ -17,19 +18,13 @@ sealed interface TranslationDeviceAvailability {
         val engine: TranslationEngineId,
     ) : TranslationDeviceAvailability
 
+    data class SelectedEngineNeedsSetup(
+        val engineName: String,
+    ) : TranslationDeviceAvailability
+
     data class SelectedEngineUnavailable(
-        val engine: TranslationEngineId,
-        val reason: String? = null,
+        val failure: TranslationEngineFailure,
     ) : TranslationDeviceAvailability
 
     data object TranslationServiceMissing : TranslationDeviceAvailability
-
-    data class ProviderFailure(
-        val engine: TranslationEngineId,
-        val reason: String,
-    ) : TranslationDeviceAvailability {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
 }

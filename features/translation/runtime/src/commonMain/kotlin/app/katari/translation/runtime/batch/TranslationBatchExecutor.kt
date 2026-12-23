@@ -1,13 +1,13 @@
 package app.katari.translation.runtime.batch
 
-import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
+import app.katari.translation.api.engine.failure
 import app.katari.translation.api.preparation.TranslationRequirement
 import app.katari.translation.api.provider.TranslationProviderOutputMode
 import app.katari.translation.api.request.ResolvedTranslationRequest
 import app.katari.translation.api.request.ResolvedTranslationRoute
 import app.katari.translation.api.request.TranslationBatch
 import app.katari.translation.api.result.TranslationBatchUpdate
-import app.katari.translation.api.result.TranslationFailureReason
 import app.katari.translation.runtime.cache.TranslationResultCache
 import app.katari.translation.runtime.context.influences
 import app.katari.translation.runtime.context.readBy
@@ -87,13 +87,14 @@ internal class TranslationBatchExecutor(
                     emit(
                         when (changed) {
                             is TranslationEngineRequirement -> TranslationBatchUpdate.Blocked(requirement(changed))
-                            is TranslationEnginePreparation.Ready -> engineFailed(route.engine)
+                            is TranslationEnginePreparation.Ready ->
+                                engineFailed(engine, TranslationEngineProblem.Failed)
                         },
                     )
                     return
                 }
                 is TranslationEngineExecution.Failed -> {
-                    emit(engineFailed(route.engine, execution.message))
+                    emit(engineFailed(engine, execution.problem))
                     return
                 }
                 TranslationEngineExecution.ProviderSurfaceOpened,
@@ -134,13 +135,14 @@ internal class TranslationBatchExecutor(
                         emit(
                             when (changed) {
                                 is TranslationEngineRequirement -> TranslationBatchUpdate.Blocked(requirement(changed))
-                                is TranslationEnginePreparation.Ready -> engineFailed(batch.route.engine)
+                                is TranslationEnginePreparation.Ready ->
+                                    engineFailed(engine, TranslationEngineProblem.Failed)
                             },
                         )
                         return
                     }
                     is TranslationEngineBatchExecution.Failed -> {
-                        emit(engineFailed(batch.route.engine, execution.message))
+                        emit(engineFailed(engine, execution.problem))
                         return
                     }
                 }
@@ -157,8 +159,8 @@ internal class TranslationBatchExecutor(
         }
     }
 
-    private fun engineFailed(engine: TranslationEngineId, message: String? = null) =
-        TranslationBatchUpdate.EngineFailed(TranslationFailureReason.ProviderFailure(engine, message))
+    private fun engineFailed(engine: TranslationEngine, problem: TranslationEngineProblem) =
+        TranslationBatchUpdate.EngineFailed(engine.catalogEntry.failure(problem))
 
     /** Consecutive segments grouped into as few engine calls as [maximumSegments] and [maximumCodePoints] allow. */
     private fun List<IndexedValue<String>>.calls(

@@ -72,7 +72,6 @@ internal fun MangaReaderTextLayer(
     onToggleOverlay: () -> Unit,
     onToggleOriginal: () -> Unit,
     onDeleteStoredTranslation: () -> Unit,
-    onOpenTranslationSettings: () -> Unit,
     openLink: (String) -> Unit,
     clipboard: TextClipboard,
     onClose: () -> Unit,
@@ -158,10 +157,12 @@ internal fun MangaReaderTextLayer(
                     onFixTranslationIssue = { issue ->
                         translationCoordinator.fixPageTranslation(
                             issue = issue,
-                            openSettings = onOpenTranslationSettings,
                             askDisclosure = { disclosing = it },
                             retry = onRetryTranslation,
                         )
+                    },
+                    onChangeEngine = {
+                        translationCoordinator.handleExternalAction(TranslationSessionExternalAction.ChooseEngine) {}
                     },
                     onToggleOverlay = onToggleOverlay,
                     onToggleOriginal = onToggleOriginal,

@@ -1,8 +1,8 @@
 package app.katari.translation.provider.server.setup
 
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.provider.server.ServerEndpointPolicy
-import eu.kanade.tachiyomi.network.localnetwork.LocalNetworkAccessDeniedException
-import eu.kanade.tachiyomi.network.localnetwork.localNetworkAccessDenial
+import app.katari.translation.provider.server.call.ServerProblems
 import kotlinx.coroutines.CancellationException
 import okhttp3.HttpUrl
 
@@ -11,9 +11,8 @@ sealed interface ServerSetupResult {
 
     data object Ready : ServerSetupResult
 
-    data object ConnectionFailed : ServerSetupResult
-
-    data class LocalNetworkAccessDenied(val message: String) : ServerSetupResult
+    /** The server at [host] can't be used with the key it was tested with. */
+    data class Unusable(val host: String, val problem: TranslationEngineProblem) : ServerSetupResult
 
     data object SaveFailed : ServerSetupResult
 }
@@ -21,10 +20,12 @@ sealed interface ServerSetupResult {
 /**
  * Tests a server connection and saves it either way, remembering whether it passed.
  *
- * [verify] answers whether the server at an endpoint, reached with an API key, is usable.
+ * [tryOut] asks the server at an endpoint, with an API key, for what translating asks of it, and throws what
+ * [problems] tells the meaning of when it doesn't answer.
  */
 class ServerSetupCoordinator(
-    private val verify: suspend (HttpUrl, String?) -> Boolean,
+    private val tryOut: suspend (HttpUrl, String?) -> Unit,
+    private val problems: ServerProblems,
     private val saveConfiguration: (HttpUrl, String?, Boolean) -> Unit,
 ) {
     suspend fun saveAndTest(
@@ -34,28 +35,27 @@ class ServerSetupCoordinator(
         val endpoint = ServerEndpointPolicy.validate(endpointText)
             ?: return ServerSetupResult.InvalidEndpoint
         val apiKey = apiKeyText.trim().takeIf(String::isNotEmpty)
-        var localNetworkAccessDenial: LocalNetworkAccessDeniedException? = null
-        val ready = try {
-            verify(endpoint, apiKey)
+        val problem = try {
+            tryOut(endpoint, apiKey)
+            null
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            localNetworkAccessDenial = error.localNetworkAccessDenial()
-            false
+            problems.of(error, endpoint, apiKey)
         }
         return try {
-            saveConfiguration(endpoint, apiKey, ready)
-            when {
-                ready -> ServerSetupResult.Ready
-                localNetworkAccessDenial != null -> ServerSetupResult.LocalNetworkAccessDenied(
-                    localNetworkAccessDenial.message.orEmpty(),
-                )
-                else -> ServerSetupResult.ConnectionFailed
-            }
+            // A server whose quota is used up took the key, and translates again without another test
+            saveConfiguration(endpoint, apiKey, problem == null || problem == TranslationEngineProblem.QuotaUsedUp)
+            problem?.let { ServerSetupResult.Unusable(endpoint.host, it) } ?: ServerSetupResult.Ready
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
             ServerSetupResult.SaveFailed
         }
+    }
+
+    companion object {
+        /** Translated by the test, as only that tells whether a server takes an API key. Any language's word does. */
+        const val SAMPLE_TEXT = "Hello"
     }
 }

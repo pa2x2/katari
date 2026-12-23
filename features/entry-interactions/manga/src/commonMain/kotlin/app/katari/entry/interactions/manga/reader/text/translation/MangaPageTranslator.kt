@@ -63,7 +63,7 @@ internal class MangaPageTranslator(
                         emit(MangaPageTranslation.Translated(update.index, update.text))
                     is TranslationBatchUpdate.Failed -> Unit
                     is TranslationBatchUpdate.EngineFailed -> {
-                        val issue = MangaPageTranslationIssue.EngineFailed(update.failure.message)
+                        val issue = MangaPageTranslationIssue.EngineFailed(update.failure)
                         emit(MangaPageTranslation.Blocked(issue))
                     }
                     is TranslationBatchUpdate.Blocked -> update.requirement.blocked()?.let { emit(it) }

@@ -5,6 +5,7 @@ import app.katari.translation.api.engine.TranslationEngineArtwork
 import app.katari.translation.api.engine.TranslationEngineBuildAvailability
 import app.katari.translation.api.engine.TranslationEngineDetails
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationProviderId
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
 import app.katari.translation.api.preparation.TranslationSystemSetupReason
@@ -18,6 +19,7 @@ import app.katari.translation.provider.libretranslate.R
 import app.katari.translation.provider.libretranslate.protocol.LibreTranslateLanguageResolver
 import app.katari.translation.provider.libretranslate.protocol.LibreTranslateService
 import app.katari.translation.provider.server.call.ServerCallException
+import app.katari.translation.provider.server.call.ServerCallFailure
 import app.katari.translation.spi.engine.ReadyTranslationEngineRequest
 import app.katari.translation.spi.engine.TranslationEngine
 import app.katari.translation.spi.engine.TranslationEngineDeviceAvailability
@@ -94,12 +96,7 @@ internal class OfflineTranslatorEngine(
 
     override suspend fun prepare(route: ResolvedTranslationRoute): TranslationEnginePreparation {
         if (!application.isInstalled()) {
-            return TranslationEnginePreparation.Unavailable(
-                TranslationUnavailableReason.EngineUnavailable(
-                    ENGINE_ID,
-                    "Offline Translator is not installed",
-                ),
-            )
+            return TranslationEnginePreparation.Failed(TranslationEngineProblem.NotInstalled)
         }
         val languages = try {
             service().languages()
@@ -148,13 +145,14 @@ internal class OfflineTranslatorEngine(
         } catch (error: CancellationException) {
             throw error
         } catch (error: ServerCallException) {
-            if (error.isRejection) {
+            val refused = (error.failure as? ServerCallFailure.Status)?.code in CLIENT_ERROR_STATUSES
+            if (refused) {
                 TranslationEngineExecution.PreparationChanged(setupRequired())
             } else {
-                TranslationEngineExecution.Failed("Offline Translator did not complete the translation")
+                TranslationEngineExecution.Failed(TranslationEngineProblem.Failed)
             }
         } catch (_: Exception) {
-            TranslationEngineExecution.Failed("Offline Translator did not complete the translation")
+            TranslationEngineExecution.Failed(TranslationEngineProblem.Failed)
         }
     }
 
@@ -182,6 +180,9 @@ internal class OfflineTranslatorEngine(
     companion object {
         val ENGINE_ID = TranslationEngineId("offline-translator")
         val PROVIDER_ID = TranslationProviderId("offline-translator")
+
+        /** How the app answers when its HTTP API isn't set up for what it is asked. */
+        private val CLIENT_ERROR_STATUSES = 400..499
         const val PROVIDER_NAME = "Offline Translator"
         const val ENGINE_NAME = "Offline Translator"
         const val SETUP_DESCRIPTION =

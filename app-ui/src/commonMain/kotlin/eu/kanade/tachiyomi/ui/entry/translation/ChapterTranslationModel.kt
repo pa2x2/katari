@@ -22,12 +22,15 @@ import eu.kanade.presentation.entry.translation.EntryTranslateSetupState
 import eu.kanade.presentation.entry.translation.translateGroup
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkQueueing
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.domain.entry.model.Entry
@@ -154,6 +157,17 @@ class ChapterTranslationModel(
             } else {
                 mutableSheet.value = prepared
             }
+        }
+    }
+
+    override fun retryOnceSetUp(items: List<ChapterWorkItem>, engine: TranslationEngineId) {
+        scope.launch {
+            // Listens before the setup opens, as nothing is emitted again for a late listener
+            val completion = async(start = CoroutineStart.UNDISPATCHED) {
+                setupHost.setupCompletions(engine).firstOrNull()
+            }
+            setupHost.openTranslationSetup(engine)
+            if (completion.await() != null) feature.retry(items.map { it.id })
         }
     }
 

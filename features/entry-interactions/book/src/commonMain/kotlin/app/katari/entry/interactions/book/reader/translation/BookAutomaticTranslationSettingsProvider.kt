@@ -12,6 +12,7 @@ import app.katari.entry.viewer.settings.shared.StandardReaderCapabilities
 import app.katari.translation.api.availability.TranslationDeviceAvailability
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.translation.api.host.TranslationSettingsDestination
+import app.katari.translation.ui.presentation.engine.message
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.map
 import tachiyomi.i18n.MR
@@ -20,10 +21,8 @@ import tachiyomi.i18n.book_reader_automatic_translation_summary
 import tachiyomi.i18n.book_reader_configure_translation
 import tachiyomi.i18n.book_reader_translation_engine_missing
 import tachiyomi.i18n.book_reader_translation_engine_not_configured
-import tachiyomi.i18n.book_reader_translation_engine_unavailable
-import tachiyomi.i18n.book_reader_translation_provider_failure
 import tachiyomi.i18n.platform.stringResource
-import tachiyomi.i18n.translation_engine_unavailable
+import tachiyomi.i18n.translation_engine_not_set_up
 import tachiyomi.i18n.translation_service_missing
 
 internal class BookAutomaticTranslationSettingsProvider(
@@ -75,26 +74,21 @@ internal class BookAutomaticTranslationSettingsProvider(
                 disabled(MR.strings.book_reader_translation_engine_not_configured)
             is TranslationDeviceAvailability.SelectedEngineMissing ->
                 disabled(MR.strings.book_reader_translation_engine_missing, engine.value)
+            is TranslationDeviceAvailability.SelectedEngineNeedsSetup ->
+                disabled(MR.strings.translation_engine_not_set_up, engineName)
             is TranslationDeviceAvailability.SelectedEngineUnavailable ->
-                if (reason.isNullOrBlank()) {
-                    disabled(MR.strings.book_reader_translation_engine_unavailable, engine.value)
-                } else {
-                    disabled(
-                        MR.strings.translation_engine_unavailable,
-                        engine.value,
-                        checkNotNull(reason),
-                    )
-                }
+                disabled(ReaderSharedSettingText(failure::message))
             TranslationDeviceAvailability.TranslationServiceMissing ->
                 disabled(MR.strings.translation_service_missing)
-            is TranslationDeviceAvailability.ProviderFailure ->
-                disabled(MR.strings.book_reader_translation_provider_failure, reason)
         }
     }
 
-    private fun disabled(resource: StringResource, vararg arguments: Any): ReaderSharedSettingAvailability.Disabled {
+    private fun disabled(resource: StringResource, vararg arguments: Any): ReaderSharedSettingAvailability.Disabled =
+        disabled(ReaderSharedSettingText { context -> context.stringResource(resource, *arguments) })
+
+    private fun disabled(reason: ReaderSharedSettingText): ReaderSharedSettingAvailability.Disabled {
         return ReaderSharedSettingAvailability.Disabled(
-            reason = ReaderSharedSettingText { context -> context.stringResource(resource, *arguments) },
+            reason = reason,
             action = ReaderSharedSettingAction(
                 label = ReaderSharedSettingText { context ->
                     context.stringResource(MR.strings.book_reader_configure_translation)

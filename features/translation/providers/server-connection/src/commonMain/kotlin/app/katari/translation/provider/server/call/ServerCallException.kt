@@ -7,29 +7,25 @@ class ServerCallException(
 ) : Exception(
     when (failure) {
         ServerCallFailure.Connection -> "Translation server connection failed"
+        ServerCallFailure.TimedOut -> "Translation server didn't answer in time"
         is ServerCallFailure.Status -> "Translation server answered with status ${failure.code}"
         ServerCallFailure.InvalidAnswer -> "Translation server returned an invalid answer"
     },
     cause,
-) {
-    /** The HTTP status the server answered with, when it answered at all. */
-    val status: Int?
-        get() = (failure as? ServerCallFailure.Status)?.code
-
-    /**
-     * Whether the server refused the request itself, as it does one it cannot read or does not allow, rather than
-     * asking to be asked less often.
-     */
-    val isRejection: Boolean
-        get() = status in 400..499 && status != ServerCallFailure.TOO_MANY_REQUESTS
-}
+)
 
 sealed interface ServerCallFailure {
     /** The server was not reached, or the connection ended before its answer was read. */
     data object Connection : ServerCallFailure
 
-    /** The server answered with the HTTP status [code] instead of what it was asked for. */
-    data class Status(val code: Int) : ServerCallFailure
+    /** The server's answer took longer than the call was given. */
+    data object TimedOut : ServerCallFailure
+
+    /**
+     * The server answered with the HTTP status [code] instead of what it was asked for. [aboutApiKey] is whether the
+     * answer spoke of an API key, for servers that ask for one with a status that has other causes too.
+     */
+    data class Status(val code: Int, val aboutApiKey: Boolean = false) : ServerCallFailure
 
     /** The server's answer is not what its API describes. */
     data object InvalidAnswer : ServerCallFailure

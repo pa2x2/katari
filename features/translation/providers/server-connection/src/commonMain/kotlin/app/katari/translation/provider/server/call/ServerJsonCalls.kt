@@ -16,6 +16,7 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 import kotlin.time.Duration
@@ -62,7 +63,7 @@ class ServerJsonCalls(
                 is Answer.Body -> return answer.text
                 is Answer.Refusal -> {
                     if (!answer.mayPass || retried == retries) {
-                        throw ServerCallException(ServerCallFailure.Status(answer.status))
+                        throw ServerCallException(ServerCallFailure.Status(answer.status, answer.aboutApiKey))
                     }
                     delay(answer.retryAfter ?: retryDelay(retried))
                     retried++
@@ -83,9 +84,7 @@ class ServerJsonCalls(
             call.enqueue(
                 object : Callback {
                     override fun onFailure(call: Call, e: IOException) {
-                        continuation.resumeWith(
-                            Result.failure(ServerCallException(ServerCallFailure.Connection, e)),
-                        )
+                        continuation.resumeWith(Result.failure(ServerCallException(e.callFailure(), e)))
                     }
 
                     override fun onResponse(call: Call, response: Response) {
@@ -99,14 +98,19 @@ class ServerJsonCalls(
     private fun read(response: Response): Answer {
         if (!response.isSuccessful) {
             val retryAfter = response.header("Retry-After")?.toLongOrNull()?.takeIf { it >= 0 }?.seconds
-            return Answer.Refusal(response.code, retryAfter?.coerceAtMost(LONGEST_RETRY_DELAY))
+            val aboutApiKey = API_KEY_NAMED.containsMatchIn(response.peekBody(REFUSAL_READ_BYTES).string())
+            return Answer.Refusal(response.code, aboutApiKey, retryAfter?.coerceAtMost(LONGEST_RETRY_DELAY))
         }
         return try {
             Answer.Body(response.body.string())
         } catch (e: IOException) {
-            throw ServerCallException(ServerCallFailure.Connection, e)
+            throw ServerCallException(e.callFailure(), e)
         }
     }
+
+    /** OkHttp reports every limit on a call, of its connection, a read or the call as a whole, as an interruption. */
+    private fun IOException.callFailure(): ServerCallFailure =
+        if (this is InterruptedIOException) ServerCallFailure.TimedOut else ServerCallFailure.Connection
 
     /** Doubles with every retry, and varies so that calls refused together do not all come back together. */
     private fun retryDelay(retried: Int): Duration =
@@ -116,7 +120,7 @@ class ServerJsonCalls(
         data class Body(val text: String) : Answer
 
         /** The server answered with [status] instead, and asked to wait [retryAfter] when it named a time. */
-        data class Refusal(val status: Int, val retryAfter: Duration?) : Answer {
+        data class Refusal(val status: Int, val aboutApiKey: Boolean, val retryAfter: Duration?) : Answer {
             /** Whether the same request may be answered later: the server is busy, limiting requests, or failing. */
             val mayPass: Boolean
                 get() = status == ServerCallFailure.TOO_MANY_REQUESTS || status in 500..599
@@ -127,6 +131,10 @@ class ServerJsonCalls(
         val FIRST_RETRY_DELAY = 1.seconds
         val LONGEST_RETRY_DELAY = 30.seconds
         const val RETRY_DELAY_SPREAD = 0.25
+
+        /** More than a server needs to say why it refused, and little enough to read of a web page that isn't one. */
+        const val REFUSAL_READ_BYTES = 4096L
+        val API_KEY_NAMED = Regex("api[ _-]?key", RegexOption.IGNORE_CASE)
         val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
         val JSON = Json {
             ignoreUnknownKeys = true

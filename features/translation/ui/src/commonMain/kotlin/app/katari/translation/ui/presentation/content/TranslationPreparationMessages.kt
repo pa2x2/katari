@@ -5,6 +5,7 @@ import app.katari.language.api.name.displayName
 import app.katari.translation.api.preparation.TranslationRejectionReason
 import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
+import app.katari.translation.ui.presentation.engine.message
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -35,7 +36,7 @@ internal fun TranslationUnavailableReason.message(): String {
                 target.displayName(),
             )
         is TranslationUnavailableReason.EngineUnavailable ->
-            stringResource(MR.strings.translation_engine_unavailable, engine.value, reason)
+            failure.message()
     }
 }
 

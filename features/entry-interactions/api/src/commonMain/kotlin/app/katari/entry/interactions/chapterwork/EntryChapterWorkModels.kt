@@ -1,5 +1,7 @@
 package app.katari.entry.interactions.chapterwork
 
+import app.katari.translation.api.engine.TranslationEngineFailure
+
 /** Where a chapter stands with one kind of background work. A chapter with none of these has none of it done. */
 sealed interface EntryChapterWorkStatus {
     /** Queued to be worked on once its download finishes. */
@@ -26,6 +28,15 @@ sealed interface EntryChapterWorkFailure {
     /** The work with the queued setup needs something from the user first, such as a model. */
     data object SetupRequired : EntryChapterWorkFailure
 
+    /**
+     * The engine couldn't translate the chapter. [progress] says which pages were translated before that and are kept,
+     * or is null when none were.
+     */
+    data class TranslationEngineFailed(
+        val failure: TranslationEngineFailure,
+        val progress: EntryChapterWorkProgress?,
+    ) : EntryChapterWorkFailure
+
     /** The work failed; [message] explains why when known. */
     data class Error(val message: String?) : EntryChapterWorkFailure
 }
@@ -43,8 +54,9 @@ data class EntryChapterWorkQueueItem(
     val status: EntryChapterWorkStatus,
 )
 
-/** What a kind's queued chapters wait for before they are worked on, under its charging and Wi-Fi rules. */
+/** What a kind's queued chapters wait for before they are worked on. [Wifi] and [Charger] are the kind's own rules. */
 enum class EntryChapterWorkWaiting {
     Charger,
     Wifi,
+    Network,
 }

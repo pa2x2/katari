@@ -2,6 +2,7 @@ package app.katari.translation.spi.engine
 
 import app.katari.translation.api.engine.KnownTranslationEngine
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
 import app.katari.translation.api.model.TranslationModelDescriptor
 import app.katari.translation.api.model.TranslationOperationProgress
@@ -18,6 +19,10 @@ interface TranslationEngine {
     val catalogEntry: KnownTranslationEngine
     val presentation: TranslationProviderPresentation
     val maximumInputCodePoints: Int?
+
+    /** Whether translating sends text over the network. A server on this device needs none. */
+    val usesNetwork: Boolean
+        get() = false
 
     /** Request-independent device inspection. No text or language pair may be manufactured for this check. */
     suspend fun inspectDevice(): TranslationEngineDeviceAvailability
@@ -49,16 +54,8 @@ sealed interface TranslationEngineDeviceAvailability {
     data object ServiceMissing : TranslationEngineDeviceAvailability
 
     data class Unavailable(
-        val reason: String? = null,
+        val problem: TranslationEngineProblem,
     ) : TranslationEngineDeviceAvailability
-
-    data class Failed(
-        val reason: String,
-    ) : TranslationEngineDeviceAvailability {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
 }
 
 /** Provider-owned opaque preparation state. Only the engine that produced it may execute it. */
@@ -92,6 +89,10 @@ sealed interface TranslationEnginePreparation {
     data class Unavailable(
         val reason: TranslationUnavailableReason,
     ) : TranslationEngineRequirement
+
+    data class Failed(
+        val problem: TranslationEngineProblem,
+    ) : TranslationEngineRequirement
 }
 
 /** Everything but [TranslationEnginePreparation.Ready]: what the user must resolve before the engine can run. */
@@ -117,7 +118,7 @@ sealed interface TranslationEngineExecution {
 
     /** The engine did not answer, which says nothing about the text: asking again later may succeed. */
     data class Failed(
-        val message: String? = null,
+        val problem: TranslationEngineProblem,
     ) : TranslationEngineExecution
 }
 

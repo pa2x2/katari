@@ -14,13 +14,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Cancel
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.MoreVert
 import app.katari.icons.materialsymbols.rounded.PlayArrow
+import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.roundedfilled.Pause
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.Button
@@ -43,6 +43,7 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.helpLabel
 import eu.kanade.tachiyomi.ui.entry.chapterwork.statusText
 import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.i18n.*
@@ -56,13 +57,19 @@ internal fun chapterWorkQueueTab(model: ChapterWorkQueueViewModel.Tab): TabConte
     val paused by model.paused.collectAsStateWithLifecycle()
     val presentation = model.presentation
     val queue = rows.orEmpty()
+    val failed = queue.filter { it.status is EntryChapterWorkStatus.Failed }
     return TabContent(
         titleRes = presentation.queueTitle,
         badgeNumber = queue.size.takeIf { it > 0 },
         actions = if (queue.isEmpty()) {
             emptyList()
         } else {
-            listOf(
+            listOfNotNull(
+                AppBar.OverflowAction(
+                    title = stringResource(MR.strings.action_retry_all_failed),
+                    onClick = { model.retry(failed) },
+                    icon = MaterialSymbols.Rounded.Refresh,
+                ).takeIf { failed.isNotEmpty() },
                 AppBar.OverflowAction(
                     title = stringResource(MR.strings.action_cancel_all),
                     onClick = model::cancelAll,
@@ -97,7 +104,7 @@ internal fun chapterWorkQueueTab(model: ChapterWorkQueueViewModel.Tab): TabConte
                                     else -> waiting?.let { stringResource(presentation.waitingLabel(it)) }
                                 },
                                 onStartNow = { model.startNow(row) },
-                                onRetry = { model.retry(row) },
+                                onRetry = { model.retry(listOf(row)) },
                                 onCancel = { model.cancel(row) },
                             )
                         }
@@ -126,7 +133,7 @@ internal fun chapterWorkQueueTab(model: ChapterWorkQueueViewModel.Tab): TabConte
 
 /**
  * One queued chapter. A queued chapter shows [held] instead of its status while the queue is paused or waits for a
- * charger or Wi-Fi.
+ * charger or a network.
  */
 @Composable
 private fun QueueRow(
@@ -184,9 +191,8 @@ private fun RowActions(
     var expanded by remember { mutableStateOf(false) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (status is EntryChapterWorkStatus.Failed) {
-            val setupRequired = status.failure == EntryChapterWorkFailure.SetupRequired
             Button(
-                label = stringResource(if (setupRequired) MR.strings.action_fix else MR.strings.action_retry),
+                label = stringResource(status.failure.helpLabel),
                 onClick = onRetry,
                 style = ButtonStyle.Text,
             )

@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.reader.text.translation
 
 import app.katari.language.api.tag.LanguageTag
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.model.TranslationModelDescriptor
 import app.katari.translation.api.preparation.TranslationPreparation
@@ -54,17 +55,16 @@ internal sealed interface MangaPageTranslationIssue {
     /** The engine opens its own surface or needs an action per text, so nothing can be drawn; an engine is chosen. */
     data object EngineUnsupported : MangaPageTranslationIssue
 
-    /** The engine failed to translate a page, for the reason in [message] when it gave one; it is asked again. */
-    data class EngineFailed(val message: String?) : MangaPageTranslationIssue
+    /** The engine can't be used now, or failed to translate a page. */
+    data class EngineFailed(val failure: TranslationEngineFailure) : MangaPageTranslationIssue
 
-    /** Something Android or the engine controls, fixed from settings. */
+    /** Android doesn't translate for the engine; another engine is chosen. */
     data class Unavailable(val reason: TranslationUnavailableReason) : MangaPageTranslationIssue
 }
 
 /** Whether translating again as things are may work: the engine failed or was out of reach, and nothing is missing. */
 internal val MangaPageTranslationIssue.mayPass: Boolean
-    get() = this is MangaPageTranslationIssue.EngineFailed ||
-        (this is MangaPageTranslationIssue.Unavailable && reason is TranslationUnavailableReason.EngineUnavailable)
+    get() = (this as? MangaPageTranslationIssue.EngineFailed)?.failure?.problem?.mayPass == true
 
 /**
  * The issue that keeps [preparation] from translating page text, or null when page text can still be translated or
@@ -95,6 +95,10 @@ internal fun TranslationPreparation.pageTranslationIssue(engineName: String?): M
         is TranslationPreparation.Unavailable -> when (val reason = reason) {
             is TranslationUnavailableReason.UnsupportedLanguagePair ->
                 MangaPageTranslationIssue.UnsupportedPair(engineName, reason.source, reason.target)
-            else -> MangaPageTranslationIssue.Unavailable(reason)
+            is TranslationUnavailableReason.EngineUnavailable -> MangaPageTranslationIssue.EngineFailed(reason.failure)
+            TranslationUnavailableReason.ServiceMissing,
+            TranslationUnavailableReason.SystemSettingsUnavailable,
+            is TranslationUnavailableReason.UnsupportedLanguage,
+            -> MangaPageTranslationIssue.Unavailable(reason)
         }
     }

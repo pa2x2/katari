@@ -40,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -226,6 +227,10 @@ class TranslationSettingsViewModelTest {
 
         override suspend fun openSetup(engine: TranslationEngineId) =
             TranslationHostActionResult.SetupUnsupported
+
+        override fun setupCompletions(engine: TranslationEngineId): Flow<Unit> = emptyFlow()
+
+        override fun usesNetwork(engine: TranslationEngineId) = false
 
         override fun setSelectedEngine(engine: TranslationEngineId) {
             selectedEngine.set(engine)

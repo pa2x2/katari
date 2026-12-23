@@ -17,7 +17,7 @@ import app.katari.translation.provider.libretranslate.protocol.LibreTranslateSer
 import app.katari.translation.provider.libretranslate.resources.Res
 import app.katari.translation.provider.libretranslate.resources.ic_libretranslate_server
 import app.katari.translation.provider.server.ServerConnectionSettings
-import app.katari.translation.provider.server.call.ServerCallException
+import app.katari.translation.provider.server.call.ServerProblems
 import app.katari.translation.provider.server.engine.ServerEngineReadiness
 import app.katari.translation.spi.engine.ReadyTranslationEngineRequest
 import app.katari.translation.spi.engine.TranslationEngine
@@ -29,11 +29,13 @@ import kotlinx.coroutines.CancellationException
 
 internal class LibreTranslateServerEngine(
     settings: ServerConnectionSettings,
+    problems: ServerProblems,
     private val serviceFactory: () -> LibreTranslateService?,
 ) : TranslationEngine {
     private val readiness = ServerEngineReadiness(
         engine = ENGINE_ID,
         settings = settings,
+        problems = problems,
         disclosure = DISCLOSURE,
         configurationDescription = CONFIGURATION_DESCRIPTION,
         service = serviceFactory,
@@ -53,7 +55,6 @@ internal class LibreTranslateServerEngine(
                 "privacy and retention policies apply.",
         ),
         documentationUrl = DOCUMENTATION_URL,
-        usesNetwork = true,
     )
     override val presentation = TranslationProviderPresentation(
         providerId = PROVIDER_ID,
@@ -65,6 +66,8 @@ internal class LibreTranslateServerEngine(
         documentationUrl = DOCUMENTATION_URL,
     )
     override val maximumInputCodePoints: Int? = null
+    override val usesNetwork: Boolean
+        get() = readiness.usesNetwork
 
     override suspend fun inspectDevice(): TranslationEngineDeviceAvailability = readiness.inspectDevice()
 
@@ -88,17 +91,8 @@ internal class LibreTranslateServerEngine(
                 ?: TranslationEngineExecution.NoTranslation
         } catch (error: CancellationException) {
             throw error
-        } catch (error: ServerCallException) {
-            if (error.isRejection) {
-                TranslationEngineExecution.PreparationChanged(readiness.setupRequired())
-            } else {
-                TranslationEngineExecution.Failed(
-                    error.localNetworkAccessDenial()?.message
-                        ?: "LibreTranslate Server did not complete the translation",
-                )
-            }
-        } catch (_: Exception) {
-            TranslationEngineExecution.Failed("LibreTranslate Server did not complete the translation")
+        } catch (error: Exception) {
+            TranslationEngineExecution.Failed(readiness.problem(error))
         }
     }
 

@@ -84,7 +84,7 @@ class MangaReaderTextSessionTest {
         runCurrent()
         session.state.value.overlays.getValue(surface.page).map { it.text } shouldBe listOf("A")
         session.state.value.progress shouldBe
-            MangaReaderTextProgress.TranslationUnavailable(MangaPageTranslationIssue.EngineFailed(message = null))
+            MangaReaderTextProgress.TranslationUnavailable(MangaPageTranslationIssue.EngineFailed(UNREACHABLE))
 
         translation.answers = null
         network.value = ONLINE

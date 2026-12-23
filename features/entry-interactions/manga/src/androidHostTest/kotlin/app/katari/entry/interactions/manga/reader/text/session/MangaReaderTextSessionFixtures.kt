@@ -31,7 +31,9 @@ import app.katari.text.recognition.api.result.TextRecognitionExecution
 import app.katari.text.recognition.api.result.TextRecognitionResult
 import app.katari.text.recognition.api.result.TextRegionKind
 import app.katari.translation.api.TranslationFeature
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationProviderId
 import app.katari.translation.api.preparation.ReadyTranslation
 import app.katari.translation.api.preparation.TranslationPreparation
@@ -45,7 +47,6 @@ import app.katari.translation.api.request.TranslationRequest
 import app.katari.translation.api.request.TranslationRouteRequest
 import app.katari.translation.api.result.TranslationBatchUpdate
 import app.katari.translation.api.result.TranslationExecution
-import app.katari.translation.api.result.TranslationFailureReason
 import app.katari.translation.api.result.TranslationResult
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
@@ -168,8 +169,7 @@ internal class FakeTranslation : TranslationFeature {
         batches += batch
         batch.segments.forEachIndexed { index, text ->
             if (index == answers) {
-                val failure = TranslationFailureReason.ProviderFailure(batch.route.engine, message = null)
-                emit(TranslationBatchUpdate.EngineFailed(failure))
+                emit(TranslationBatchUpdate.EngineFailed(UNREACHABLE))
                 return@flow
             }
             emit(TranslationBatchUpdate.Translated(index, text.uppercase()))
@@ -193,3 +193,9 @@ internal class FakeTranslation : TranslationFeature {
         )
     }
 }
+
+internal val UNREACHABLE = TranslationEngineFailure(
+    TranslationEngineId("example"),
+    engineName = "Example",
+    TranslationEngineProblem.Unreachable,
+)

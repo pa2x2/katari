@@ -160,11 +160,11 @@ internal class DefaultEntryChapterWorkFeature(
                 return@forEach
             }
             // The frozen setup stopped working, so the chapter is worked on with what the settings resolve to now.
-            val setup = if (item.needsSetup()) {
+            val setup = if (item.setupStoppedWorking()) {
                 val current = setups.getOrPut(entry.id to chapter.language) {
                     handler.currentSetup(entry, chapter.language)
                 }
-                (current as? EntryChapterWorkSetup.Ready)?.setup ?: return@forEach
+                (current as? EntryChapterWorkSetup.Ready)?.setup ?: item.setup ?: return@forEach
             } else {
                 null
             }
@@ -203,8 +203,13 @@ internal class DefaultEntryChapterWorkFeature(
     }
 
     override suspend fun cancel(chapterIds: List<Long>) {
+        val cancelled = repository.getAll().filter { it.kind == kind.id && it.chapterId in chapterIds }
         repository.delete(kind.id, chapterIds)
         runner.stop(kind, chapterIds)
+        cancelled.groupBy(QueuedChapterWork::entryId, QueuedChapterWork::chapterId).forEach { (entryId, ids) ->
+            val entry = entries.getEntryById(entryId) ?: return@forEach
+            handler.discardUnfinished(entry, ids.mapNotNull { chapters.getChapterById(it) })
+        }
     }
 
     override suspend fun cancelAll() {
@@ -216,8 +221,11 @@ internal class DefaultEntryChapterWorkFeature(
         handler.deleteResults(entry, chapters)
     }
 
-    private fun QueuedChapterWork.needsSetup(): Boolean =
-        setup == null || EntryChapterWorkFailureCodec.decode(failure) == EntryChapterWorkFailure.SetupRequired
+    private fun QueuedChapterWork.setupStoppedWorking(): Boolean = setup == null ||
+        when (EntryChapterWorkFailureCodec.decode(failure)) {
+            EntryChapterWorkFailure.SetupRequired, is EntryChapterWorkFailure.TranslationEngineFailed -> true
+            else -> false
+        }
 
     private fun QueuedChapterWork.status(active: EntryChapterWorkRunner.Active?) = when (state) {
         QueuedChapterWork.State.WaitingForDownload -> EntryChapterWorkStatus.WaitingForDownload

@@ -32,6 +32,8 @@ interface EntryTranslateInteraction {
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult
 
+    suspend fun discardUnfinished(entry: Entry, chapters: List<EntryChapter>)
+
     suspend fun deleteTranslation(entry: Entry, chapters: List<EntryChapter>)
 }
 
@@ -59,6 +61,10 @@ internal class EntryTranslateInteractionDispatch(
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult =
         processors.requireProcessor("translate", entry.type).translate(entry, chapter, setup, onProgress)
+
+    override suspend fun discardUnfinished(entry: Entry, chapters: List<EntryChapter>) {
+        processors[entry.type]?.discardUnfinished(entry, chapters)
+    }
 
     override suspend fun deleteTranslation(entry: Entry, chapters: List<EntryChapter>) {
         processors[entry.type]?.deleteTranslation(entry, chapters)

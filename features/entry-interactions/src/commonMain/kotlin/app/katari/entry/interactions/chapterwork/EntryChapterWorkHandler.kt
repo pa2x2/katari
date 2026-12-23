@@ -30,7 +30,7 @@ internal interface EntryChapterWorkHandler {
     suspend fun currentSetup(entry: Entry, chapterLanguage: String?): EntryChapterWorkSetup
 
     /** Whether work with [setup] sends data over the network, which the Wi-Fi rule holds. */
-    fun usesNetwork(setup: String): Boolean
+    suspend fun usesNetwork(setup: String): Boolean
 
     /** Those of [chapters] that have a result. */
     suspend fun doneChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long>
@@ -45,6 +45,9 @@ internal interface EntryChapterWorkHandler {
         setup: String,
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult
+
+    /** Deletes what an unfinished [process] of [chapters] kept, now that they are no longer to be worked on. */
+    suspend fun discardUnfinished(entry: Entry, chapters: List<EntryChapter>)
 
     suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>)
 }

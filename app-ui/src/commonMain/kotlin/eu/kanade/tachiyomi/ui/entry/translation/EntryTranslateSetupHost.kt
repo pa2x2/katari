@@ -31,6 +31,9 @@ interface EntryTranslateSetupHost {
 
     suspend fun openTranslationSetup(engine: TranslationEngineId)
 
+    /** Emits each time the setup [openTranslationSetup] opens finds that [engine] works. */
+    fun setupCompletions(engine: TranslationEngineId): Flow<Unit>
+
     /** Lets the user choose how [language] is read; [context] is where the choice opens from. */
     fun openPipelineChoice(context: PlatformContext, language: LanguageTag)
 

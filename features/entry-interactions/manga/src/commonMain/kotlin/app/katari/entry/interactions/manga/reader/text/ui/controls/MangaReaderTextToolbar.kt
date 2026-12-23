@@ -67,6 +67,7 @@ internal fun MangaReaderTextToolbar(
     onOpenLanguages: () -> Unit,
     onChoosePipeline: (LanguageTag) -> Unit,
     onFixTranslationIssue: (MangaPageTranslationIssue) -> Unit,
+    onChangeEngine: () -> Unit,
     onToggleOverlay: () -> Unit,
     onToggleOriginal: () -> Unit,
     onDeleteStoredTranslation: () -> Unit,
@@ -128,6 +129,7 @@ internal fun MangaReaderTextToolbar(
                 MangaPageTranslationIssueRow(
                     issue = it.issue,
                     onFix = onFixTranslationIssue,
+                    onChangeEngine = onChangeEngine,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

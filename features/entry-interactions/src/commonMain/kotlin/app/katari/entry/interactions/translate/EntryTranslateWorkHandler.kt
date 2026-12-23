@@ -8,7 +8,7 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkSetup
 import app.katari.entry.interactions.translate.queue.EntryTranslateSetupCodec
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
-import app.katari.translation.api.engine.KnownTranslationEngine
+import app.katari.translation.api.engine.TranslationEngineId
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -23,7 +23,7 @@ internal class EntryTranslateWorkHandler(
     private val translate: EntryTranslateInteraction,
     private val languages: EntryTranslationLanguagesFeature,
     override val preferences: EntryTranslatePreferences,
-    private val engines: () -> List<KnownTranslationEngine>,
+    private val usesNetwork: (TranslationEngineId) -> Boolean,
 ) : EntryChapterWorkHandler {
     override val kind: EntryChapterWorkKind = EntryTranslateFeature.KIND
 
@@ -46,10 +46,8 @@ internal class EntryTranslateWorkHandler(
 
     override fun turnedOff(entry: Entry): Flow<Boolean> = flowOf(false)
 
-    override fun usesNetwork(setup: String): Boolean {
-        val engine = EntryTranslateSetupCodec.decode(setup)?.engine ?: return false
-        return engines().any { it.id == engine && it.usesNetwork }
-    }
+    override suspend fun usesNetwork(setup: String): Boolean =
+        EntryTranslateSetupCodec.decode(setup)?.engine?.let(usesNetwork) == true
 
     override suspend fun doneChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> =
         translate.translatedChapters(entry, chapters)
@@ -67,6 +65,10 @@ internal class EntryTranslateWorkHandler(
             return EntryChapterWorkResult.Failed(EntryChapterWorkFailure.SetupRequired)
         }
         return translate.translate(entry, chapter, decoded, onProgress)
+    }
+
+    override suspend fun discardUnfinished(entry: Entry, chapters: List<EntryChapter>) {
+        translate.discardUnfinished(entry, chapters)
     }
 
     override suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>) {

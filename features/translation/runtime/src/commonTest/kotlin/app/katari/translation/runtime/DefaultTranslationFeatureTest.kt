@@ -6,8 +6,10 @@ import app.katari.translation.api.engine.TranslationEngineArtwork
 import app.katari.translation.api.engine.TranslationEngineBuildAvailability
 import app.katari.translation.api.engine.TranslationEngineDetails
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationEngineSelection
 import app.katari.translation.api.engine.TranslationProviderId
+import app.katari.translation.api.engine.failure
 import app.katari.translation.api.language.TranslationLanguageSupport
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
 import app.katari.translation.api.preparation.TranslationPreparation
@@ -73,7 +75,8 @@ class DefaultTranslationFeatureTest {
         secondResult shouldBe firstResult
         engine.translationCount shouldBe 1
 
-        val failing = FakeTranslationEngine(execution = TranslationEngineExecution.Failed("offline"))
+        val failing =
+            FakeTranslationEngine(execution = TranslationEngineExecution.Failed(TranslationEngineProblem.NoNetwork))
         val failingFeature = feature(
             DefaultTranslationEngineRegistry(listOf(TranslationEngineContribution(failing))),
             resultCache = TranslationResultCache({ cacheDirectory }, 1_000_000),
@@ -142,7 +145,7 @@ class DefaultTranslationFeatureTest {
 
         val failing = FakeTranslationEngine(
             catalogEntry = knownEngine("failing"),
-            execution = TranslationEngineExecution.Failed("provider failed"),
+            execution = TranslationEngineExecution.Failed(TranslationEngineProblem.TimedOut),
         )
         val failingFeature = feature(
             DefaultTranslationEngineRegistry(
@@ -156,7 +159,7 @@ class DefaultTranslationFeatureTest {
             ).translation
 
         failingFeature.translate(ready) shouldBe TranslationExecution.Failed(
-            TranslationFailureReason.ProviderFailure(engine = failing.catalogEntry.id, message = "provider failed"),
+            TranslationFailureReason.EngineFailed(failing.catalogEntry.failure(TranslationEngineProblem.TimedOut)),
         )
         fallback.translationCount shouldBe 0
     }
@@ -229,13 +232,13 @@ class DefaultTranslationFeatureTest {
 
     @Test
     fun `a call the engine fails ends the batch with its reason instead of passing for untranslated texts`() = runTest {
-        val contextual = FakeContextualEngine(failure = "Quota is used up")
+        val contextual = FakeContextualEngine(failure = TranslationEngineProblem.QuotaUsedUp)
         val feature = feature(DefaultTranslationEngineRegistry(listOf(TranslationEngineContribution(contextual))))
 
         feature.translateBatch(TranslationBatch(route(contextual), listOf("Hello", "World"))).toList() shouldBe
             listOf(
                 TranslationBatchUpdate.EngineFailed(
-                    TranslationFailureReason.ProviderFailure(contextual.catalogEntry.id, "Quota is used up"),
+                    contextual.catalogEntry.failure(TranslationEngineProblem.QuotaUsedUp),
                 ),
             )
     }
@@ -246,7 +249,7 @@ class DefaultTranslationFeatureTest {
             listOf(
                 TranslationEngineExecution.NoTranslation,
                 TranslationEngineExecution.Success("Mundo"),
-                TranslationEngineExecution.Failed("Server is off"),
+                TranslationEngineExecution.Failed(TranslationEngineProblem.Unreachable),
             ),
         )
         val engine = FakeTranslationEngine(executionBlock = { answers.removeFirst() })
@@ -257,7 +260,7 @@ class DefaultTranslationFeatureTest {
                 TranslationBatchUpdate.Failed(0),
                 TranslationBatchUpdate.Translated(1, "Mundo"),
                 TranslationBatchUpdate.EngineFailed(
-                    TranslationFailureReason.ProviderFailure(ENGINE_ID, "Server is off"),
+                    engine.catalogEntry.failure(TranslationEngineProblem.Unreachable),
                 ),
             )
     }
@@ -328,7 +331,7 @@ class DefaultTranslationFeatureTest {
 
     private class FakeContextualEngine(
         private val answer: (List<String>) -> List<String> = { segments -> segments.map { "translated $it" } },
-        private val failure: String? = null,
+        private val failure: TranslationEngineProblem? = null,
     ) : ContextualTranslationEngine {
         override val catalogEntry = knownEngine("contextual")
         override val presentation = presentation(catalogEntry)

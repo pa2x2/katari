@@ -74,6 +74,7 @@ class TranslateChapterWorkPresentation(
     override fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource = when (waiting) {
         EntryChapterWorkWaiting.Charger -> MR.strings.chapter_work_waiting_for_charger
         EntryChapterWorkWaiting.Wifi -> platformPresentation.chapterWorkWaitsForUnmeteredLabel
+        EntryChapterWorkWaiting.Network -> MR.strings.chapter_work_waiting_for_network
     }
 
     override fun queueing(host: ChapterWorkHost): ChapterWorkQueueing =

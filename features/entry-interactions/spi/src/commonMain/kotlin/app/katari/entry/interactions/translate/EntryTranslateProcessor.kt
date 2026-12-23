@@ -36,5 +36,7 @@ interface EntryTranslateProcessor {
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult
 
+    suspend fun discardUnfinished(entry: Entry, chapters: List<EntryChapter>)
+
     suspend fun deleteTranslation(entry: Entry, chapters: List<EntryChapter>)
 }

@@ -389,11 +389,17 @@
     <string name="translation_unsupported_pair_engine_suggestions">%1$s can\'t translate %2$s → %3$s. Translate to:</string>
     <string name="translation_unsupported_shown_pair_suggestions">Translation between these languages is not supported. Translate to:</string>
     <string name="translation_unsupported_shown_pair_engine_suggestions">%1$s can\'t translate between these languages. Translate to:</string>
-    <string name="translation_engine_unavailable">%1$s is unavailable: %2$s</string>
     <string name="translation_blank_input">Select or enter text to translate.</string>
     <string name="translation_input_too_large">The selection contains %1$d characters; this engine accepts at most %2$d.</string>
     <string name="translation_failed">Translation failed. Try again.</string>
     <string name="translation_provider_surface_opened">Translation opened in %s.</string>
+    <string name="translation_engine_problem">%1$s had a problem</string>
+    <string name="translation_engine_no_translation">%1$s has no translation for this text</string>
+    <string name="translation_engine_quota_used_up">%1$s has no translation quota left</string>
+    <string name="translation_engine_wrong_server">Something else answers at the address of %1$s</string>
+    <string name="translation_engine_key_refused">%1$s refused the API key</string>
+    <string name="translation_engine_key_missing">%1$s needs an API key</string>
+    <string name="action_check_key">Check key</string>
     <string name="translation_timed_out">The translation service did not respond.</string>
     <string name="translation_invalid_session">This translation session expired. Try again.</string>
     <string name="translation_series_languages">Series languages</string>
@@ -457,6 +463,17 @@
     <string name="server_connection_invalid_endpoint">Enter an HTTPS URL, or an HTTP URL on your local network, without credentials, query, or fragment.</string>
     <string name="server_connection_ready">Ready to use</string>
     <string name="server_connection_save_failed">Katari could not securely save this server configuration.</string>
+    <string name="server_connection_key_refused">The server refused this API key</string>
+    <string name="server_connection_key_refused_help">Check it for typos, or get a new key from the server.</string>
+    <string name="server_connection_key_missing">This server needs an API key</string>
+    <string name="server_connection_key_missing_help">Enter one above, then test again.</string>
+    <string name="server_connection_address_help">Check the address, or try again later.</string>
+    <!-- %1$s is a kind of server, such as LibreTranslate or DeepL-compatible -->
+    <string name="server_connection_wrong_server">This isn\'t a %1$s server</string>
+    <string name="server_connection_wrong_server_help">Something else answers at this address. Check it.</string>
+    <string name="server_connection_quota_used_up">The server has no translation quota left</string>
+    <string name="server_connection_quota_used_up_help">The connection is saved, and works again once the quota is renewed.</string>
+    <string name="server_connection_problem">The server had a problem</string>
     <string name="translation_provider_status_testing">Testing connection</string>
     <string name="translation_provider_status_success">Connection successful</string>
     <string name="translation_provider_status_failure">Action required</string>
@@ -465,13 +482,13 @@
     <string name="deepl_server_setup_title">DeepL-compatible server setup</string>
     <string name="deepl_server_setup_description">Translation through DeepL, or through a server of your own that speaks the DeepL API. It reads the surrounding text to translate in context.</string>
     <string name="deepl_server_api_key">API key (optional for your own server)</string>
-    <string name="deepl_server_connection_failed">Katari couldn\'t validate this server. Check the URL, the API key, and that it lists languages as the DeepL API does.</string>
+    <!-- Fills "This isn't a %1$s server" -->
+    <string name="deepl_server_kind">DeepL-compatible</string>
     <string name="deepl_server_suggestion_free">DeepL API Free</string>
     <string name="deepl_server_suggestion_pro">DeepL API Pro</string>
     <string name="libretranslate_server_setup_title">LibreTranslate Server setup</string>
     <string name="libretranslate_server_setup_description">Translation through a LibreTranslate-compatible server you choose.</string>
     <string name="libretranslate_server_api_key">API key (optional)</string>
-    <string name="libretranslate_server_connection_failed">Katari could not validate this server. Check that it is reachable and exposes a LibreTranslate-compatible language catalog.</string>
     <!-- Stable Diffusion WebUI and Forge are names of programs; the options that start with two hyphens are theirs and stay as they are -->
     <string name="sd_webui_setup_title">Stable Diffusion WebUI setup</string>
     <string name="sd_webui_setup_description">Upscales pages with the upscalers of a computer running Stable Diffusion WebUI or Forge, started with --api and --listen.</string>
@@ -656,6 +673,9 @@
     <string name="chapter_translation_translating">Translating %1$d/%2$d</string>
     <string name="chapter_translation_failed">Translation failed</string>
     <string name="chapter_work_failed_reason">Failed · %1$s</string>
+    <string name="chapter_work_failed_after_page">Failed after page %1$d of %2$d · %3$s</string>
+    <string name="chapter_work_failure_key_refused">API key refused</string>
+    <string name="chapter_work_failure_key_missing">API key needed</string>
     <string name="chapter_work_failure_download_failed">Download failed</string>
     <string name="chapter_work_failure_download_missing">Download is missing</string>
     <string name="chapter_work_failure_setup_required">Needs setting up</string>
@@ -723,7 +743,7 @@
     <string name="reader_text_translation_unsupported_pair">%1$s can\'t translate %2$s → %3$s</string>
     <string name="reader_text_translation_unsupported_pair_unnamed">%1$s → %2$s can\'t be translated</string>
     <string name="reader_text_translation_language_data">%1$s needs language data</string>
-    <string name="reader_text_translation_not_set_up">%1$s isn\'t set up yet</string>
+    <string name="translation_engine_not_set_up">%1$s isn\'t set up yet</string>
     <string name="reader_text_translation_engine_required">Choose a translation engine to show translations on the page</string>
     <string name="action_change">Change</string>
     <string name="reader_text_translation_surface">This translation engine cannot show translations on the page</string>
@@ -940,8 +960,6 @@
     <string name="book_reader_configure_translation">Configure translation</string>
     <string name="book_reader_translation_engine_not_configured">Choose a translation engine before enabling automatic translation.</string>
     <string name="book_reader_translation_engine_missing">The selected translation engine (%1$s) is not installed.</string>
-    <string name="book_reader_translation_engine_unavailable">The selected translation engine (%1$s) is unavailable.</string>
-    <string name="book_reader_translation_provider_failure">Translation availability could not be checked: %1$s</string>
     <string name="book_reader_hide_text">Hide text…</string>
     <string name="book_reader_text_rule_title">Hide text</string>
     <string name="book_reader_text_rule_hide">Hide</string>
@@ -1339,7 +1357,7 @@
     <string name="ext_filtered">Filtered</string>
     <string name="ext_damaged">Damaged</string>
     <string name="ext_reinstall">Reinstall</string>
-    <string name="missing_source_title">%1$s isn\'t installed</string>
+    <string name="name_not_installed">%1$s isn\'t installed</string>
     <string name="missing_source_listed">This entry\'s source comes from an extension that isn\'t installed.</string>
     <string name="missing_source_unlisted">This entry\'s extension isn\'t installed, and none of your extension stores lists it. Add a store that does, or migrate the entry.</string>
     <string name="missing_source_install">Install %1$s</string>
@@ -3111,6 +3129,7 @@
     <string name="download_state_partly_failed">%1$d of %2$d failed</string>
     <string name="download_failed_for_different_reasons">For different reasons. Open the group to see each.</string>
     <string name="action_retry_failed">Retry failed</string>
+    <string name="action_retry_all_failed">Retry all failed</string>
     <string name="action_cancel_failed">Cancel failed</string>
     <string name="action_download_rest">Download the rest</string>
     <string name="download_state_partly_downloaded">%1$d of %2$d downloaded</string>
@@ -3227,6 +3246,7 @@
     <string name="download_notifier_downloader_title">Downloader</string>
     <string name="translate_notifier_title">Translating chapters</string>
     <string name="chapter_work_waiting_for_charger">Waiting for charger</string>
+    <string name="chapter_work_waiting_for_network">Waiting for a network</string>
     <string name="translate_notifier_paused">Translations paused</string>
     <string name="enhance_notifier_title">Enhancing chapters</string>
     <string name="enhance_notifier_paused">Enhancements paused</string>
@@ -3276,6 +3296,7 @@
     <string name="exception_http">HTTP %d, check website in WebView</string>
     <string name="exception_offline">No Internet connection</string>
     <string name="exception_unknown_host">Couldn\'t reach %s</string>
+    <string name="exception_host_timed_out">%s took too long to respond</string>
     <string name="exception_source_stopped">The source stopped responding</string>
     <string name="exception_source_out_of_memory">The source ran out of memory on this page</string>
     <string name="exception_source_load_failed">The source couldn\'t be loaded</string>

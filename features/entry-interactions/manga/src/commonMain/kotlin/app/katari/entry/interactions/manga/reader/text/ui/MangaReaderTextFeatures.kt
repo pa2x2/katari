@@ -19,7 +19,6 @@ internal fun MangaReaderTextFeatures(
     menuVisible: Boolean,
     menuBounds: ReaderMenuBounds,
     onChoosePipeline: (LanguageTag) -> Unit,
-    onOpenTranslationSettings: () -> Unit,
     openLink: (String) -> Unit,
     clipboard: TextClipboard,
 ) {
@@ -51,7 +50,6 @@ internal fun MangaReaderTextFeatures(
         onToggleOverlay = viewModel::toggleTextTranslationOverlay,
         onToggleOriginal = viewModel.textSession::toggleOriginal,
         onDeleteStoredTranslation = viewModel::deleteStoredTranslation,
-        onOpenTranslationSettings = onOpenTranslationSettings,
         openLink = openLink,
         clipboard = clipboard,
         onClose = { textInteraction.setActive(false) },

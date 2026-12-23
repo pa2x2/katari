@@ -51,6 +51,8 @@ class DefaultEntryTranslateSetupHost(
         val _ = translationHost.openSetup(engine)
     }
 
+    override fun setupCompletions(engine: TranslationEngineId): Flow<Unit> = translationHost.setupCompletions(engine)
+
     override fun openPipelineChoice(context: PlatformContext, language: LanguageTag) =
         settingsScreens.openPipelineChoice(context, language)
 
