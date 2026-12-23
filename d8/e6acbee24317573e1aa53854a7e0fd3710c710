@@ -1,0 +1,19 @@
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/trigger/SyncTriggers.kt
+  s_bc596c5d2d2e45::t_f54895bebcb616 9-10,54-55,83,107,147-156,216-230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d8e6acbee24317573e1aa53854a7e0fd3710c710",
+  "prompts": {},
+  "sessions": {
+    "s_bc596c5d2d2e45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9442603-e701-4044-a05e-b55fd55498f3",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
