@@ -30,9 +30,9 @@ internal fun VideoPlayerSpeedRow(
                 kind = StepperKind.Amount,
                 valueFormatter = { PlaybackSpeed(it).label },
                 inputSuffix = "x",
-                decreaseContentDescription = stringResource(MR.strings.anime_shortcut_slower),
-                increaseContentDescription = stringResource(MR.strings.anime_shortcut_faster),
-                editContentDescription = stringResource(MR.strings.anime_playback_speed_type),
+                decreaseContentDescription = stringResource(MR.strings.speed_slower),
+                increaseContentDescription = stringResource(MR.strings.speed_faster),
+                editContentDescription = stringResource(MR.strings.speed_enter),
                 onValueChange = { onSelect(PlaybackSpeed(it)) },
                 input = SpeedInput,
                 presets = {

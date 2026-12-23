@@ -39,6 +39,7 @@ class TtsSettingsController(
     private var savedEngine = hostActions.selectedEngine.get().takeIf { hostActions.selectedEngine.isSet() }
     private var savedDefaultVoice = hostActions.selectedDefaultVoice()
     private var savedVoiceOverrides = hostActions.selectedVoiceOverrides()
+    private var savedSpeechRate = hostActions.speechRate.get()
     private var savedPitch = hostActions.pitch.get()
     private var savedAllowNetworkVoices = hostActions.allowNetworkVoices.get()
     private val mutableState = MutableStateFlow(
@@ -52,8 +53,8 @@ class TtsSettingsController(
             ),
             voiceCatalog = TtsVoiceCatalogState.NoEngine,
             voiceOverrides = savedVoiceOverrides,
-            speechRate = hostActions.speechRate.get(),
-            pitch = hostActions.pitch.get(),
+            speechRate = savedSpeechRate,
+            pitch = savedPitch,
             allowNetworkVoices = savedAllowNetworkVoices,
             previewLanguage = initialPreviewLanguage,
             defaultVoice = savedDefaultVoice,
@@ -83,11 +84,23 @@ class TtsSettingsController(
     )
     private val preferenceJobs = listOf(
         hostActions.speechRate.changes().onEach { value ->
-            mutableState.update { it.copy(speechRate = value) }
+            mutableState.update { current ->
+                if (current.hasUnsavedProfileChanges) {
+                    current
+                } else {
+                    savedSpeechRate = value
+                    current.copy(speechRate = value)
+                }
+            }
         }.launchIn(scope),
         hostActions.pitch.changes().onEach { value ->
             mutableState.update { current ->
-                if (current.hasUnsavedProfileChanges) current else current.copy(pitch = value)
+                if (current.hasUnsavedProfileChanges) {
+                    current
+                } else {
+                    savedPitch = value
+                    current.copy(pitch = value)
+                }
             }
         }.launchIn(scope),
         hostActions.allowNetworkVoices.changes().onEach { value ->
@@ -124,12 +137,14 @@ class TtsSettingsController(
                         savedEngine = inspection.selectedEngine
                         savedDefaultVoice = hostActions.selectedDefaultVoice()
                         savedVoiceOverrides = hostActions.selectedVoiceOverrides()
+                        savedSpeechRate = hostActions.speechRate.get()
                         savedPitch = hostActions.pitch.get()
                         savedAllowNetworkVoices = hostActions.allowNetworkVoices.get()
                         current.copy(
                             engineInspection = inspection,
                             defaultVoice = savedDefaultVoice,
                             voiceOverrides = savedVoiceOverrides,
+                            speechRate = savedSpeechRate,
                             pitch = savedPitch,
                             allowNetworkVoices = savedAllowNetworkVoices,
                         )
@@ -197,18 +212,18 @@ class TtsSettingsController(
         refreshVoices(engine)
     }
 
-    fun setSpeechRate(value: Float) {
-        val support = mutableState.value.selectedEngineState?.capabilities?.speechRate
-        if (!support.accepts(value)) return
-        stopPreview()
-        hostActions.speechRate.set(value)
-    }
-
     fun setPitch(value: Float) {
         val support = mutableState.value.selectedEngineState?.capabilities?.pitch
         if (!support.accepts(value)) return
         stopPreview()
         hostActions.pitch.set(value)
+    }
+
+    fun setDraftSpeechRate(value: Float) {
+        val support = mutableState.value.selectedEngineState?.capabilities?.speechRate
+        if (!support.accepts(value)) return
+        stopPreview()
+        mutableState.update { it.copy(speechRate = value).withUnsavedState() }
     }
 
     fun setDraftPitch(value: Float) {
@@ -308,17 +323,19 @@ class TtsSettingsController(
             hostActions.setSelectedVoice(language, null)
         }
         state.voiceOverrides.forEach(hostActions::setSelectedVoice)
+        hostActions.speechRate.set(state.speechRate)
         hostActions.pitch.set(state.pitch)
         hostActions.allowNetworkVoices.set(state.allowNetworkVoices)
         savedEngine = engine
         savedDefaultVoice = state.defaultVoice
         savedVoiceOverrides = state.voiceOverrides
+        savedSpeechRate = state.speechRate
         savedPitch = state.pitch
         savedAllowNetworkVoices = state.allowNetworkVoices
         mutableState.update { it.copy(hasUnsavedProfileChanges = false) }
     }
 
-    /** Drops the draft and returns to the stored engine, voices, and pitch. */
+    /** Drops the draft and returns to the stored engine, voices, speed, and pitch. */
     fun discardProfileChanges() {
         if (!mutableState.value.hasUnsavedProfileChanges) return
         stopPreview()
@@ -424,12 +441,7 @@ class TtsSettingsController(
     private fun playVoicePreview(voice: TtsVoice) {
         val state = mutableState.value
         val engine = state.selectedEngine ?: return
-        val speechRate = when (val support = state.selectedEngineState?.capabilities?.speechRate) {
-            is TtsParameterSupport.Supported -> support.range.default
-            TtsParameterSupport.Unsupported,
-            null,
-            -> 1f
-        }
+        val capabilities = state.selectedEngineState?.capabilities ?: return
         val sample = previewSample(voice.language)
         mutableState.update { it.copy(previewVoice = voice.id) }
         previewPlayback.play(
@@ -439,7 +451,10 @@ class TtsSettingsController(
                 engine = TtsEngineSelection.Explicit(engine),
                 voice = app.katari.tts.api.voice.TtsVoiceSelection.Explicit(voice.id),
                 parameters = TtsParameterSelection.Explicit(
-                    TtsParameters(speechRate = speechRate, pitch = state.pitch),
+                    TtsParameters(
+                        speechRate = capabilities.speechRate.nearest(state.speechRate),
+                        pitch = capabilities.pitch.nearest(state.pitch),
+                    ),
                 ),
                 processingPolicy = if (voice.processing == TtsVoiceProcessing.NetworkRequired) {
                     TtsProcessingPolicy.NetworkAllowed
@@ -469,11 +484,7 @@ class TtsSettingsController(
                 return false
             }
         }
-        return when (val support = state.selectedEngineState?.capabilities?.pitch) {
-            is TtsParameterSupport.Supported -> support.accepts(state.pitch)
-            TtsParameterSupport.Unsupported -> state.pitch == 1f
-            null -> false
-        }
+        return state.selectedEngineState?.capabilities != null
     }
 
     private fun TtsSettingsState.withUnsavedState(): TtsSettingsState {
@@ -481,6 +492,7 @@ class TtsSettingsController(
             hasUnsavedProfileChanges = selectedEngine != savedEngine ||
                 defaultVoice != savedDefaultVoice ||
                 voiceOverrides != savedVoiceOverrides ||
+                speechRate != savedSpeechRate ||
                 pitch != savedPitch ||
                 allowNetworkVoices != savedAllowNetworkVoices,
         )

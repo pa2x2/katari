@@ -45,6 +45,8 @@ class TtsSettingsViewModel(
 
     fun selectDraftEngine(engine: TtsEngineId) = controller.selectDraftEngine(engine)
 
+    fun setDraftSpeechRate(value: Float) = controller.setDraftSpeechRate(value)
+
     fun setDraftPitch(value: Float) = controller.setDraftPitch(value)
 
     fun setDraftDefaultVoice(

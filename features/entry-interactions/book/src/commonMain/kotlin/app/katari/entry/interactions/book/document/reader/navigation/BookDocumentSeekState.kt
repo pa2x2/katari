@@ -43,6 +43,14 @@ internal class BookDocumentSeekState {
         }
     }
 
+    /** Whether [other] is on the page read now; false while the text scrolls. */
+    fun sharesPage(other: BookDocumentViewerLocation<EntryChapter>): Boolean {
+        val location = location ?: return false
+        return pages.any {
+            it.contains(location.section.key, location.position) && it.contains(other.section.key, other.position)
+        }
+    }
+
     fun updatePages(pages: List<BookDocumentPage>) {
         if (this.pages === pages) return
         this.pages = pages

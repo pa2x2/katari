@@ -249,7 +249,7 @@ private fun String?.toTextSpacingEm(): Float? {
 
 private fun String.toSpacingEm(): Float = parseCssLength(this)?.toEm()?.coerceIn(0f, 8f) ?: 0f
 
-private fun String?.toFontScale(): Float? {
+internal fun String?.toFontScale(): Float? {
     val value = this?.trim()?.lowercase() ?: return null
     val scale = when (value) {
         "small" -> 0.85f
