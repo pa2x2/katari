@@ -226,7 +226,10 @@ internal fun VideoPlayerSettingsLayer(
                     ),
                 )
             },
-            onSelectAdaptiveQuality = viewModel::selectAdaptiveQuality,
+            onSelectQuality = { quality ->
+                host.playback.persist(currentPlayer)
+                viewModel.selectQuality(quality)
+            },
             onSelectSubtitle = { selection ->
                 viewModel.selectSubtitle(selection)
                 pickedTrackSignal(

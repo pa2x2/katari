@@ -58,6 +58,8 @@ import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimes
 import eu.kanade.tachiyomi.ui.video.player.introtimes.VideoPlayerIntroTimesMatch
 import eu.kanade.tachiyomi.ui.video.player.onlinesubtitles.VideoPlayerOnlineSubtitles
 import eu.kanade.tachiyomi.ui.video.player.picture.VideoPictureEnhancement
+import eu.kanade.tachiyomi.ui.video.player.quality.pickedQuality
+import eu.kanade.tachiyomi.ui.video.player.quality.selectionFor
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSwitchFailure
 import eu.kanade.tachiyomi.ui.video.player.recovery.isUnofferedPick
@@ -459,11 +461,14 @@ internal class VideoPlayerViewModel(
     }
 
     /**
-     * Plays on from [selection], keeping [quality] for the title when the viewer asked for one with it. An empty
-     * selection drops the title's own dub, server, stream and quality for the ones Katari picks.
+     * Plays on from [selection], keeping [quality] for the title, the one its stream or source quality stands for when
+     * the viewer picked that. An empty selection drops the title's own dub, server, stream and quality for the ones
+     * Katari picks.
      */
     fun applySourceSelection(selection: PlaybackSelection, quality: VideoAdaptiveQualityPreference? = null) {
         val current = settledReady() ?: return
+        val pickedQuality = quality ?: current.playback.displayedPlaybackData
+            .pickedQuality(from = current.playback.persistedSourceSelection, picked = selection)
         previewSelectionJob?.cancel()
         applySelectionJob?.cancel()
         // A server the viewer picks is the one they want to see fail, if it does.
@@ -475,10 +480,7 @@ internal class VideoPlayerViewModel(
         applySelectionJob = viewModelScope.launch {
             val preservedSubtitle = current.playback.currentSubtitle
             // The quality is the viewer's to keep; the dub, server and stream are saved only once they play.
-            updatePlaybackPreferences(current.ownerEntryId) { saved ->
-                val kept = saved.copy(sourceQualityKey = selection.sourceQualityKey)
-                quality?.let(kept::withAdaptiveQuality) ?: kept
-            }
+            saveQualityPick(current.ownerEntryId, selection, pickedQuality)
             if (!isActive) return@launch
             resolvePlayback(
                 selection = selection,
@@ -489,6 +491,17 @@ internal class VideoPlayerViewModel(
                 showLoading = false,
                 requestedSubtitle = preservedSubtitle,
             )
+        }
+    }
+
+    private suspend fun saveQualityPick(
+        entryId: Long,
+        selection: PlaybackSelection,
+        quality: VideoAdaptiveQualityPreference?,
+    ) {
+        updatePlaybackPreferences(entryId) { saved ->
+            val kept = saved.copy(sourceQualityKey = selection.sourceQualityKey)
+            quality?.let(kept::withAdaptiveQuality) ?: kept
         }
     }
 
@@ -652,7 +665,7 @@ internal class VideoPlayerViewModel(
         }
         loadJob = viewModelScope.launch {
             // The quality is the viewer's to keep; the dub, server and stream are saved only once they play.
-            updatePlaybackPreferences(ownerEntryId) { it.copy(sourceQualityKey = selection.sourceQualityKey) }
+            saveQualityPick(ownerEntryId, selection, listed.pickedQuality(from = listedSelection, picked = selection))
             resolvePlayback(
                 selection = selection,
                 pickedFrom = listedSelection,
@@ -663,8 +676,16 @@ internal class VideoPlayerViewModel(
         }
     }
 
-    fun selectAdaptiveQuality(preference: VideoAdaptiveQualityPreference) {
+    /**
+     * Plays the title in [preference] from now on. A height the playing stream has no variant of switches to a stream
+     * or source quality that has it, going on at the same place.
+     */
+    fun selectQuality(preference: VideoAdaptiveQualityPreference) {
         val current = mutableState.value as? State.Ready ?: return
+        current.playback.selectionFor(preference)?.let { selection ->
+            applySourceSelection(selection, preference)
+            return
+        }
         mutableState.value = current.copy(
             playback = current.playback.copy(currentAdaptiveQuality = preference),
         )
@@ -684,10 +705,10 @@ internal class VideoPlayerViewModel(
         }
     }
 
-    fun updateAdaptiveQualities(options: List<VideoAdaptiveQualityOption>) {
+    fun updateVariantHeights(heights: List<Int>) {
         val current = mutableState.value as? State.Ready ?: return
         mutableState.value = current.copy(
-            playback = current.playback.copy(adaptiveQualities = options),
+            playback = current.playback.copy(variantHeights = heights),
         )
     }
 
@@ -1346,6 +1367,7 @@ internal class VideoPlayerViewModel(
         pickedFrom: PlaybackSelection? = null,
         fallback: ServerFallback = ServerFallback(),
         explicitStreamPick: Boolean = false,
+        pickedQuality: VideoAdaptiveQualityPreference? = null,
     ) {
         val current = settledReady() ?: return
         applySelectionJob?.cancel()
@@ -1366,6 +1388,7 @@ internal class VideoPlayerViewModel(
         )
         episodeChangeJob = viewModelScope.launch {
             val targetChapter = entryChapterRepository.getChapterById(targetEpisodeId)
+            selection?.let { saveQualityPick(targetChapter?.entryId ?: targetOwnerEntryId, it, pickedQuality) }
             resolvePlayback(
                 selection = selection,
                 pickedFrom = pickedFrom,
@@ -1426,6 +1449,7 @@ internal class VideoPlayerViewModel(
             pickedFrom = listed,
             fallback = fallback,
             explicitStreamPick = selection.streamKey != null && selection.streamKey != listed.streamKey,
+            pickedQuality = failed.choices.pickedQuality(from = listed, picked = selection),
         )
     }
 

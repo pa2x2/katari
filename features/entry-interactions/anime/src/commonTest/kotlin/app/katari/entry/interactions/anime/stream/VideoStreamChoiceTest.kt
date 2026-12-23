@@ -23,6 +23,25 @@ class VideoStreamChoiceTest {
         rankStreams(streams, savedKey = null, sourceKey = null, preferredHeight = null).first() shouldBe hls
     }
 
+    @Test
+    fun `a height picked for the title beats a saved stream and a source's pick of another height`() {
+        val auto = stream(key = "auto", type = VideoStreamType.HLS)
+        val fullHd = stream(key = "1080", type = VideoStreamType.PROGRESSIVE, height = 1080)
+        val sd = stream(key = "480", type = VideoStreamType.PROGRESSIVE, height = 480)
+        fun first(savedKey: String?, sourceKey: String?, picked: Int) = rankStreams(
+            streams = listOf(auto, fullHd, sd),
+            savedKey = savedKey,
+            sourceKey = sourceKey,
+            preferredHeight = PreferredHeight.Highest,
+            pickedHeight = PreferredHeight.Near(picked),
+        ).first()
+
+        first(savedKey = "1080", sourceKey = "1080", picked = 480) shouldBe sd
+        first(savedKey = "480", sourceKey = "1080", picked = 720) shouldBe sd
+        // Its variants may have the height, which its listing doesn't tell.
+        first(savedKey = "auto", sourceKey = null, picked = 480) shouldBe auto
+    }
+
     private fun stream(key: String, type: VideoStreamType, label: String = "", height: Int? = null) = VideoStream(
         request = VideoRequest("https://cdn.example.com/$key$height.m3u8"),
         label = label,

@@ -22,7 +22,7 @@ import eu.kanade.tachiyomi.ui.video.player.playback.playbackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.subtitleSelectionKey
 import eu.kanade.tachiyomi.ui.video.player.tracks.applyAudioTrack
 import eu.kanade.tachiyomi.ui.video.player.tracks.applySubtitleSelection
-import eu.kanade.tachiyomi.ui.video.player.tracks.availableAdaptiveQualities
+import eu.kanade.tachiyomi.ui.video.player.tracks.variantHeights
 import eu.kanade.tachiyomi.ui.video.player.tracks.availableAudioTracks
 import eu.kanade.tachiyomi.ui.video.player.tracks.availableSubtitleTracks
 import eu.kanade.tachiyomi.ui.video.player.tracks.resolveAppliedSubtitleSelection
@@ -174,7 +174,7 @@ private class WatchedPlayerEvents(
         val applied = player.state.value.tracks
         val audioTracks = applied.availableAudioTracks(externalAudio)
         viewModel.updateAudioTracks(audioTracks)
-        viewModel.updateAdaptiveQualities(applied.availableAdaptiveQualities())
+        viewModel.updateVariantHeights(applied.variantHeights())
         val subtitleOptions = applied.availableSubtitleTracks(latestPlaybackState.subtitles)
         viewModel.updateSubtitleOptions(subtitleOptions)
         val resolvedSubtitleSelection = applied.resolveAppliedSubtitleSelection(

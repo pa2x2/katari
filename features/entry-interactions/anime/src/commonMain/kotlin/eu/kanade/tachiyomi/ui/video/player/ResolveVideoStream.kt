@@ -133,6 +133,7 @@ internal class ResolveVideoStream(
             sourceQualityKey = savedPreferences.sourceQualityKey,
         )
         val sourceEpisode = chapter.toSEntryChapter()
+        val pickedHeight = savedPreferences.toAdaptiveQualityPreference().heightOrNull()?.let(PreferredHeight::Near)
 
         logcat(LogPriority.DEBUG) {
             "ResolveVideoStream: start entryId=${visibleEntry.id} episodeId=${chapter.id} source=${ownerEntry.source}"
@@ -152,8 +153,9 @@ internal class ResolveVideoStream(
 
         val firstPlaybackData = (media as? EntryMedia.Playback)?.descriptor
             ?: return Result.Error(Reason.NoStreams)
-        val playbackData = if (selection == null && savedPreferences.sourceQualityKey == null) {
-            withPreferredSourceQuality(source, sourceEpisode, requestedSelection, firstPlaybackData)
+        val wantedHeight = pickedHeight ?: preferredHeight().takeIf { requestedSelection.sourceQualityKey == null }
+        val playbackData = if (wantedHeight != null) {
+            withSourceQualityNear(wantedHeight, source, sourceEpisode, requestedSelection, firstPlaybackData)
         } else {
             firstPlaybackData
         }
@@ -168,6 +170,7 @@ internal class ResolveVideoStream(
             savedKey = requestedSelection.streamKey,
             sourceKey = playbackData.selection.streamKey,
             preferredHeight = preferredHeight(),
+            pickedHeight = pickedHeight,
         )
         val stream = rankedStreams.firstOrNull() ?: return Result.Error(
             if (playbackData.streams.any { it.isTorrent }) Reason.TorrentOnly else Reason.NoStreams,
@@ -248,19 +251,21 @@ internal class ResolveVideoStream(
     }
 
     /**
-     * A series' first episode, before any quality was saved for it: sources then pick on their own, often the lowest,
-     * so ask again for the preferred one. The quality resolved here is saved with the server once the episode plays,
-     * and used from then on. Any failure keeps the first answer.
+     * Asks again when the source answered with another of its qualities than the one nearest [height], the title's own
+     * or, before any quality was saved for the title, the preferred one: sources then pick on their own, often the
+     * lowest. The quality resolved here is saved with the server once the episode plays. Any failure keeps the first
+     * answer.
      */
-    private suspend fun withPreferredSourceQuality(
+    private suspend fun withSourceQualityNear(
+        height: PreferredHeight,
         source: UnifiedSource,
         sourceEpisode: SEntryChapter,
         requestedSelection: PlaybackSelection,
         playbackData: PlaybackDescriptor,
     ): PlaybackDescriptor {
-        val preferredHeight = preferredHeight() ?: return playbackData
-        val preferredKey = pickPreferredSourceQuality(playbackData.sourceQualities, preferredHeight)
-        if (preferredKey == null || preferredKey == playbackData.selection.sourceQualityKey) return playbackData
+        val preferredKey = pickPreferredSourceQuality(playbackData.sourceQualities, height)
+        val answered = setOf(playbackData.selection.sourceQualityKey, requestedSelection.sourceQualityKey)
+        if (preferredKey == null || preferredKey in answered) return playbackData
         val media = runCatchingCancellable {
             waitingOnSource {
                 withTimeoutOrNull(streamFetchTimeoutMs.milliseconds) {

@@ -29,7 +29,8 @@ internal data class VideoPlaybackUiState(
     val streamOptions: List<VideoPlaybackOption>,
     val playbackData: PlaybackDescriptor,
     val preview: VideoPlaybackPreviewState = VideoPlaybackPreviewState(),
-    val adaptiveQualities: List<VideoAdaptiveQualityOption> = emptyList(),
+    /** The heights the playing stream has a variant of; one, or none, for a stream that can't adapt. */
+    val variantHeights: List<Int> = emptyList(),
     val currentAdaptiveQuality: VideoAdaptiveQualityPreference = VideoAdaptiveQualityPreference.Auto,
     val subtitleOptions: List<VideoPlayerSubtitleOption> = emptyList(),
     val audioTracks: List<VideoPlayerAudioTrackOption> = emptyList(),
@@ -52,9 +53,6 @@ internal data class VideoPlaybackUiState(
 
     val subtitleAppearance: VideoSubtitleAppearance
         get() = ownSubtitleLook ?: subtitleDefault
-
-    val showsAdaptiveQualitySelector: Boolean
-        get() = playbackData.sourceQualities.isEmpty() && adaptiveQualities.size > 1
 
     val hasSubtitleSelection: Boolean
         get() = subtitles.isNotEmpty() || subtitleOptions.any { it.selection is VideoPlayerSubtitleSelection.Embedded }
@@ -116,11 +114,6 @@ internal sealed interface VideoAdaptiveQualityPreference {
         }
     }
 }
-
-internal data class VideoAdaptiveQualityOption(
-    val label: String,
-    val preference: VideoAdaptiveQualityPreference,
-)
 
 /**
  * [needsMpv] marks a subtitle the playing engine can't decode, which only mpv can show, and [added] one the viewer added
