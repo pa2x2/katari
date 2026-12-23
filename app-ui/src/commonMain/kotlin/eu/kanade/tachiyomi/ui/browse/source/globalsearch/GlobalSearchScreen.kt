@@ -81,6 +81,7 @@ class GlobalSearchScreen(
                     }
                 },
                 getItem = { viewModel.getItem(it) },
+                onRetry = viewModel::retry,
                 onChangeSearchFilter = viewModel::setSourceFilter,
                 onToggleResults = viewModel::toggleFilterResults,
                 onToggleOnlyEntryType = viewModel::toggleOnlyEntryType,

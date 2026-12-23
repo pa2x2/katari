@@ -5,6 +5,9 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.network.ConnectionProblem
+import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.network.connectionProblem
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.catalogue.EntryCatalogueSearchRequest
 import app.katari.entry.interactions.catalogue.EntryCatalogueSearchResult
@@ -57,6 +60,7 @@ class GlobalSearchViewModel(
     private val getEntry: GetEntry,
     private val preferences: SourcePreferences,
     private val catalogueFeature: EntryCatalogueFeature,
+    private val network: NetworkConnectivity,
     libraryPreferences: LibraryPreferences,
 ) : ViewModel() {
 
@@ -239,19 +243,28 @@ class GlobalSearchViewModel(
                         return@async
                     }
 
-                    try {
-                        val items = withContext(coroutineDispatcher) {
-                            searchSource(source, query)
-                        }
-
-                        updateItem(source, GlobalSearchItemResult.Success(items), generation)
-                    } catch (e: Exception) {
-                        updateItem(source, GlobalSearchItemResult.Error(e), generation)
-                    }
+                    ask(source, query, generation)
                 }
             }
                 .awaitAll()
         }
+    }
+
+    /** Asks [source], which failed, for the current search again. */
+    fun retry(source: EntryCatalogueSourceInfo) {
+        val query = lastQuery ?: return
+        val generation = searchGeneration.get()
+        updateItem(source, GlobalSearchItemResult.Loading, generation)
+        viewModelScope.launchIO { ask(source, query, generation) }
+    }
+
+    private suspend fun ask(source: EntryCatalogueSourceInfo, query: String, generation: Long) {
+        val result = try {
+            GlobalSearchItemResult.Success(withContext(coroutineDispatcher) { searchSource(source, query) })
+        } catch (e: Exception) {
+            GlobalSearchItemResult.Error(e, offline = network.connectionProblem(e) == ConnectionProblem.Offline)
+        }
+        updateItem(source, result, generation)
     }
 
     private suspend fun searchSource(source: EntryCatalogueSourceInfo, query: String): List<GlobalSearchItem> {
@@ -307,6 +320,10 @@ class GlobalSearchViewModel(
         val nothingFound: Boolean = progress == total &&
             shownResults.values.any { it is GlobalSearchItemResult.Success } &&
             shownResults.values.none { it is GlobalSearchItemResult.Success && !it.isEmpty }
+
+        /** Whatever went out to the network failed because there is none, which is said once rather than by each source. */
+        val offline: Boolean = items.values.filterIsInstance<GlobalSearchItemResult.Error>()
+            .let { failures -> failures.isNotEmpty() && failures.all { it.offline } }
         val pinnedFilterHasNoSources: Boolean = sourceFilter == SourceFilter.PinnedOnly && !hasPinnedSources
     }
 }
@@ -314,8 +331,10 @@ class GlobalSearchViewModel(
 sealed interface GlobalSearchItemResult {
     data object Loading : GlobalSearchItemResult
 
+    /** [offline] is whether the device had no network when the source was asked. */
     data class Error(
         val throwable: Throwable,
+        val offline: Boolean,
     ) : GlobalSearchItemResult
 
     data class Success(
