@@ -253,7 +253,6 @@
     <string name="backup_in_progress">Sao lưu đang trong quá trình thực hiện</string>
     <string name="filter_mode_lighten">Chế độ làm sáng lên</string>
     <string name="filter_mode_darken">Chế độ làm tối đi</string>
-    <string name="manga_from_library">Từ thư viện</string>
     <string name="requires_app_restart">Yêu cầu khởi động lại ứng dụng để có hiệu lực</string>
     <string name="edge_nav">Dạng góc cạnh</string>
     <string name="kindlish_nav">Dạng giống Kindle</string>
@@ -431,7 +430,6 @@
     <string name="theme_tidalwave">Sóng Thủy Triều</string>
     <string name="popular">Đang nổi</string>
     <string name="are_you_sure">Bạn chắc chứ?</string>
-    <string name="remove_manga">Bạn sẽ xóa bỏ \"%s\" này ra khỏi thư viện của bạn</string>
     <string name="updates_last_update_info">Thư viện lần cuối được cập nhật:%s</string>
     <string name="download_ahead">Tải Trước</string>
     <string name="multi_lang">Đa Ngôn Ngữ</string>
@@ -601,8 +599,6 @@
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Bạn có muốn thêm cửa hàng tiên ích mở rộng bên dưới không ?</string>
     <string name="ext_obsolete">Bỏ hoang</string>
     <string name="extensionStores">Cửa hàng tiện ích mở rộng</string>
-    <string name="extensionStoresScreen.deleteStore.title">Xóa cửa hàng tiện ích mở rộng</string>
-    <string name="extensionStoresScreen.deleteStore.body">Bạn có muốn xóa cửa hàng phần mở rộng \"%1$s\" (%2$s) không?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Đặt thanh điều hướng dọc ở phía bên trái</string>
     <string name="pref_vertical_navigator">Sử dụng thanh điều hướng dọc trong</string>
     <string name="pref_vertical_navigator_height">Chiều cao thanh điều hướng dọc</string>

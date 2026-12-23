@@ -12,8 +12,10 @@ import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import eu.kanade.domain.source.model.CATALOGUE_POPULAR_QUERY
 import eu.kanade.presentation.browse.ExtensionDetailsScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import tachiyomi.i18n.*
 
 data class ExtensionDetailsScreen(
@@ -48,7 +50,8 @@ data class ExtensionDetailsScreen(
                     onClickClearCookies = viewModel::clearCookies,
                     onClickClearData = { viewModel.clearData { messages.show(MR.strings.extension_data_cleared) } },
                     onClickUninstall = viewModel::uninstallExtension,
-                    onClickSource = viewModel::toggleSource,
+                    onOpenSource = { navigator.push(CatalogScreen(it, CATALOGUE_POPULAR_QUERY)) },
+                    onToggleSource = viewModel::toggleSource,
                     onClickUseForSource = viewModel::useForSource,
                     onClickIncognito = viewModel::toggleIncognito,
                 )

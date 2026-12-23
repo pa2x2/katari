@@ -115,7 +115,7 @@ fun EnhancementPresetDialog(
                 enabled = false,
                 onClick = {},
                 below = {
-                    Text(stringResource(MR.strings.image_enhancement_model_not_here), role = TextRole.Supporting)
+                    Text(stringResource(MR.strings.not_on_this_device), role = TextRole.Supporting)
                 },
             )
         }

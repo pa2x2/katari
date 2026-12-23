@@ -68,6 +68,6 @@ private fun chapterFilterSummary(state: EntryViewModel.State.Success): String {
 
 @Composable
 private fun hiddenGroupsSummary(state: EntryViewModel.State.Success): String = listOfNotNull(
-    state.entry.type.entryTypePresentation().scanlatorLabel.takeIf { state.scanlatorFilterActive },
+    state.entry.type.entryTypePresentation().scanlatorLabel.takeIf { state.hiddenScanlatorCount > 0 },
     MR.strings.languages.takeIf { state.languages.hidden.isNotEmpty() },
 ).map { stringResource(it) }.joinToString(" · ")

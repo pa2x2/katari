@@ -112,7 +112,7 @@ private fun RunningUpdateText(update: LibraryUpdateState.Running, results: Libra
             },
             results?.failed?.takeIf { it > 0 }?.let {
                 TonedSpan(
-                    text = pluralStringResource(MR.plurals.library_updates_failed, it, it),
+                    text = pluralStringResource(MR.plurals.failed_count, it, it),
                     tone = ContentTone.Error,
                     keepWhole = true,
                 )
@@ -135,7 +135,7 @@ private fun LatestUpdateText(status: UpdatesLibraryUpdateStatus, failed: Int) {
         spans = listOfNotNull(
             TonedSpan(stringResource(MR.strings.updates_last_update_info, updatedAt)),
             TonedSpan(
-                text = pluralStringResource(MR.plurals.library_updates_failed, failed, failed),
+                text = pluralStringResource(MR.plurals.failed_count, failed, failed),
                 tone = ContentTone.Error,
                 keepWhole = true,
             ).takeIf { failed > 0 },

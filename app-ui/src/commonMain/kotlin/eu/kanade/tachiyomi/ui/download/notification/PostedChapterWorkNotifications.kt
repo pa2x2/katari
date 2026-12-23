@@ -6,6 +6,7 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationCha
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationPresenter
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.notification.AppNotificationKind
+import app.katari.profiles.core.ProfileManager
 import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationAction
 import app.katari.ui.notification.NotificationCommand
@@ -18,7 +19,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import tachiyomi.i18n.MR
@@ -30,7 +30,7 @@ import tachiyomi.i18n.platform.stringResource
 /**
  * Background chapter work's notifications, which open the download queue: the progress, with Pause and Cancel all for
  * the kind it shows, naming the chapter being worked on or what the queue waits for; and one for each paused kind,
- * with Resume and Cancel all. The chapter stays out where the user hides notification content.
+ * with Resume and Cancel all. The chapter stays out where its profile hides notification content.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -38,7 +38,7 @@ import tachiyomi.i18n.platform.stringResource
 class PostedChapterWorkNotifications(
     private val context: PlatformContext,
     private val notifications: NotificationPoster,
-    private val securityPreferences: SecurityPreferences,
+    private val profileManager: ProfileManager,
     presentations: Set<ChapterWorkPresentation>,
 ) : EntryChapterWorkNotificationPresenter {
     private val presentations = presentations.sortedBy { it.order }
@@ -93,7 +93,7 @@ class PostedChapterWorkNotifications(
         title = context.stringResource(presentation.progressTitle),
         body = when {
             waiting != null -> context.stringResource(presentation.waitingLabel(waiting))
-            chapter != null && !securityPreferences.hideNotificationContent.get() ->
+            chapter != null && !profileManager.hidesNotificationContent(chapter.profileId) ->
                 listOfNotNull(chapter.entryTitle, chapter.chapterName).joinToString(" · ")
             else -> null
         },

@@ -295,7 +295,6 @@
     <string name="chapter_settings">Pengaturan bab</string>
     <string name="share_page_info">%1$s: %2$s, halaman %3$d</string>
     <string name="action_search_settings">Cari pengaturan</string>
-    <string name="manga_from_library">Dari pustaka</string>
     <string name="pref_incognito_mode">Mode penyamaran</string>
     <string name="pref_clear_history">Hapus riwayat</string>
     <string name="clear_history_completed">Riwayat telah dihapus</string>
@@ -431,7 +430,6 @@
     <string name="update_already_running">Pembaruan sudah berjalan</string>
     <string name="theme_tidalwave">Gelombang Pasang</string>
     <string name="download_ahead">Unduh di depan</string>
-    <string name="remove_manga">Kamu akan menghapus \"%s\" dari pustaka</string>
     <string name="updates_last_update_info">Pustaka terakhir diperbarui: %s</string>
     <string name="multi_lang">Semua</string>
     <string name="are_you_sure">Apa kamu yakin?</string>
@@ -599,8 +597,6 @@
     <string name="extensionStoresScreen.addStore.alreadyExists">Ekstensi ini sudah ditambahkan</string>
     <string name="extensionStoresScreen.addStore.processing">Memproses…</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Apakah Anda ingin menambahkan ekstensi di bawah ini?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Hapus ekstensi</string>
-    <string name="extensionStoresScreen.deleteStore.body">Apakah Anda ingin menghapus ekstensi \"%1$s\" (%2$s)?</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Menyimpan indeks URL</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Letakkan navigator vertikal di sisi kiri</string>
     <string name="download_bookmarked">Ditandai</string>

@@ -166,7 +166,6 @@
     <string name="check_for_updates">Frissítések keresése</string>
     <string name="licenses">Nyílt forráskódú licenc</string>
     <string name="tabs_header">Lapok</string>
-    <string name="manga_from_library">Manga a könyvtárból</string>
     <string name="nav_zone_prev">Előző</string>
     <string name="cover_updated">Borító frissítve</string>
     <string name="set_as_cover">Beállítás borítóként</string>
@@ -449,7 +448,6 @@
     <string name="copied_to_clipboard_plain">Vágólapra másolva</string>
     <string name="crash_screen_title">Hoppá!</string>
     <string name="are_you_sure">Biztos vagy benne?</string>
-    <string name="remove_manga">A/az \"%s\"-t elfogod távolítani a könyvtáradból</string>
     <string name="updates_last_update_info_just_now">Éppen most</string>
     <string name="download_notifier_cache_renewal">Letöltések ellenőrzése</string>
     <string name="pref_debug_info">Debug információ</string>

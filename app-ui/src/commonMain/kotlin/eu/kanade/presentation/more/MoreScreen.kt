@@ -31,9 +31,9 @@ import app.katari.sync.ui.status.SyncRow
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.tachiyomi.ui.queues.QueuesState
+import eu.kanade.tachiyomi.ui.queues.summary
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -96,25 +96,9 @@ fun MoreScreen(
 
             item {
                 RowGroupItem(RowGroupPosition.First) {
-                    val queuesState = queuesStateProvider()
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.label_queues),
-                        subtitle = when (queuesState) {
-                            QueuesState.Empty -> null
-                            is QueuesState.Paused -> "${stringResource(MR.strings.paused)} • ${
-                                pluralStringResource(
-                                    MR.plurals.queues_remaining,
-                                    count = queuesState.pending,
-                                    queuesState.pending,
-                                )
-                            }"
-                            is QueuesState.Running ->
-                                pluralStringResource(
-                                    MR.plurals.queues_remaining,
-                                    count = queuesState.pending,
-                                    queuesState.pending,
-                                )
-                        },
+                        subtitle = queuesStateProvider().summary(),
                         icon = MaterialSymbols.Rounded.Stacks,
                         opensPage = true,
                         onPreferenceClick = onClickQueues,

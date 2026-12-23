@@ -1,6 +1,7 @@
 package app.katari.translation.api.language
 
 import app.katari.language.api.tag.LanguageTag
+import app.katari.language.api.tag.closestAmong
 
 data class TranslationLanguagePair(
     val source: LanguageTag,
@@ -9,6 +10,19 @@ data class TranslationLanguagePair(
     init {
         require(source != target) { "Translation language pair must contain different languages" }
     }
+}
+
+/**
+ * Of these pairs, the one text in [source] is translated to [target] with, null when none is between these languages.
+ * Each language is taken as asked for or else as its [closest][closestAmong] variant offered, so an app language of
+ * "en-US" is translated to by a provider that lists "en". Providers pick with it what they translate with and pickers
+ * what they accept, so that a pair one of them takes is never refused by the other.
+ */
+fun Iterable<TranslationLanguagePair>.closestTo(source: LanguageTag, target: LanguageTag): TranslationLanguagePair? {
+    val offeredSource = source.closestAmong(map { it.source }) ?: return null
+    val fromSource = filter { it.source == offeredSource }
+    val offeredTarget = target.closestAmong(fromSource.map { it.target }) ?: return null
+    return fromSource.first { it.target == offeredTarget }
 }
 
 /**

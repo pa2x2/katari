@@ -3,7 +3,9 @@ package app.katari.translation.ui.picker.language
 import app.katari.language.api.name.LanguageName
 import app.katari.language.api.name.languageNames
 import app.katari.language.api.tag.LanguageTag
+import app.katari.language.api.tag.closestAmong
 import app.katari.translation.api.language.TranslationLanguageSupport
+import app.katari.translation.api.language.closestTo
 import java.util.Locale
 
 fun translationLanguageOptions(
@@ -42,11 +44,12 @@ fun TranslationLanguageSupport.selectableLanguages(
             TranslationLanguageRole.Source ->
                 pairs
                     .mapTo(mutableSetOf(), { it.source })
-            TranslationLanguageRole.Target ->
+            TranslationLanguageRole.Target -> {
+                val source = counterpart?.closestAmong(pairs.map { it.source })
                 pairs
-                    .filter { counterpart == null || it.source == counterpart }
+                    .filter { source == null || it.source == source }
                     .mapTo(mutableSetOf(), { it.target })
-                    .ifEmpty { pairs.mapTo(mutableSetOf(), { it.target }) }
+            }
         }
         is TranslationLanguageSupport.ByRole -> when (role) {
             TranslationLanguageRole.Source -> sourceLanguages
@@ -69,8 +72,8 @@ fun TranslationLanguageSupport.unpairableLanguages(
     counterpart: LanguageTag?,
 ): Set<LanguageTag> {
     if (this !is TranslationLanguageSupport.ExactPairs || role != TranslationLanguageRole.Target) return emptySet()
-    if (counterpart == null) return emptySet()
-    return pairs.mapTo(mutableSetOf()) { it.target } - selectableLanguages(role, counterpart) - counterpart
+    val source = counterpart?.closestAmong(pairs.map { it.source }) ?: return emptySet()
+    return pairs.mapTo(mutableSetOf()) { it.target } - selectableLanguages(role, counterpart) - source
 }
 
 fun TranslationLanguageSupport.supportsPair(
@@ -79,10 +82,9 @@ fun TranslationLanguageSupport.supportsPair(
 ): Boolean {
     if (source == target) return false
     return when (this) {
-        is TranslationLanguageSupport.ExactPairs ->
-            pairs.any { it.source == source && it.target == target }
+        is TranslationLanguageSupport.ExactPairs -> pairs.closestTo(source, target) != null
         is TranslationLanguageSupport.ByRole ->
-            source in sourceLanguages && target in targetLanguages
+            source.closestAmong(sourceLanguages) != null && target.closestAmong(targetLanguages) != null
         TranslationLanguageSupport.AnyLanguage -> true
     }
 }

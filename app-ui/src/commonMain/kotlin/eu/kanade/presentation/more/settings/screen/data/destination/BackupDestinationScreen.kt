@@ -28,8 +28,8 @@ import eu.kanade.presentation.more.settings.screen.data.destination.backups.Back
 import eu.kanade.presentation.more.settings.screen.data.destination.backups.DestinationBackupsRow
 import eu.kanade.presentation.more.settings.screen.data.destination.backups.DestinationBackupsScreen
 import eu.kanade.presentation.more.settings.screen.data.destination.backups.rememberStoredBackupsViewModel
-import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.setting.settingsPageBack
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -59,7 +59,7 @@ class BackupDestinationScreen(private val destinationId: String) : Screen(), Bac
 
         PreferenceScaffold(
             titleRes = state.destination.name,
-            onBackPressed = LocalBackPress.current,
+            onBackPressed = settingsPageBack(),
             itemsProvider = {
                 buildList<Preference> {
                     add(

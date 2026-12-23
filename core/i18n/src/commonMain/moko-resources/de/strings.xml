@@ -317,7 +317,6 @@
     <string name="chapter_settings">Kapiteleinstellungen</string>
     <string name="share_page_info">%1$s: %2$s, Seite %3$d</string>
     <string name="action_search_settings">Einstellungen durchsuchen</string>
-    <string name="manga_from_library">Aus der Bibliothek</string>
     <string name="pref_incognito_mode">Inkognito-Modus</string>
     <string name="pref_clear_history">Verlauf löschen</string>
     <string name="clear_history_completed">Verlauf gelöscht</string>
@@ -453,7 +452,6 @@
     <string name="theme_tidalwave">Flutwelle</string>
     <string name="download_ahead">Im Voraus herunterladen</string>
     <string name="are_you_sure">Bist du dir sicher?</string>
-    <string name="remove_manga">Du bist gerade dabei, „%s“ aus deiner Bibliothek zu entfernen</string>
     <string name="multi_lang">Mehrere Sprachen</string>
     <string name="updates_last_update_info">Bibliothek zuletzt aktualisiert: %s</string>
     <string name="popular">Beliebt</string>
@@ -625,8 +623,6 @@
     <string name="extensionStoresScreen.addStore.processing">Verarbeite…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Depot-Index-URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Möchtest du dieses Erweiterungsdepot hinzufügen?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Erweiterungsdepot entfernen</string>
-    <string name="extensionStoresScreen.deleteStore.body">Möchtest du das Erweiterungsdepot \"%1$s\" (%2$s) entfernen?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Vertikalen Navigator auf der linken Seite platzieren</string>
     <string name="pref_vertical_navigator">Verwende vertikalen Kapitelnavigator in</string>
     <string name="pref_vertical_navigator_height">Höhe des vertikalen Navigators</string>

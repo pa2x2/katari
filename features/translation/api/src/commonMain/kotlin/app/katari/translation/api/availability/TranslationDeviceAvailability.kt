@@ -1,6 +1,6 @@
 package app.katari.translation.api.availability
 
-import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineFailure
 
 /**
  * Request-independent availability of the profile-selected Translation engine.
@@ -14,22 +14,16 @@ sealed interface TranslationDeviceAvailability {
     data object EngineNotConfigured : TranslationDeviceAvailability
 
     data class SelectedEngineMissing(
-        val engine: TranslationEngineId,
+        val engineName: String,
+    ) : TranslationDeviceAvailability
+
+    data class SelectedEngineNeedsSetup(
+        val engineName: String,
     ) : TranslationDeviceAvailability
 
     data class SelectedEngineUnavailable(
-        val engine: TranslationEngineId,
-        val reason: String? = null,
+        val failure: TranslationEngineFailure,
     ) : TranslationDeviceAvailability
 
     data object TranslationServiceMissing : TranslationDeviceAvailability
-
-    data class ProviderFailure(
-        val engine: TranslationEngineId,
-        val reason: String,
-    ) : TranslationDeviceAvailability {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
 }

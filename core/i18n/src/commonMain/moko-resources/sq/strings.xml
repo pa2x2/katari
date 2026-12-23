@@ -183,7 +183,6 @@
     <string name="action_display_mode">Modaliteti i ekranit</string>
     <string name="action_display_grid">Rrjetë kompakte</string>
     <string name="appwidget_updates_description">Shiko përditësimin e fundit të elementeve të bibliotekes tuaj</string>
-    <string name="remove_manga">Ju jeni gati të hiqni \"%s\" nga biblioteka juaj</string>
     <string name="appwidget_unavailable_locked">Miniaplikacioni nuk ofrohet kur kyçja e aplikacionit është aktivizuar</string>
     <string name="ext_pending">Në pritje</string>
     <string name="ext_installing">duke instaluar</string>
@@ -383,7 +382,6 @@
     <string name="downloaded_only_summary">Filtro të gjitha elementet në bibliotekën tuaj</string>
     <string name="unknown_error">Gabim i panjohur</string>
     <string name="updating_category">Kategoria po përditësohet</string>
-    <string name="manga_from_library">Nga biblioteka</string>
     <string name="tabs_header">Skedat</string>
     <string name="local_source">Burimi lokal</string>
     <string name="other_source">Tjetër</string>

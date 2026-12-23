@@ -224,7 +224,6 @@ internal class EntryMergeWorkflowCoordinator(
         return when (intent) {
             is EntryMergeCommitIntent -> commit(intent)
             is EntryMergeDissolveIntent -> dissolve(intent)
-            is EntryMergeRemoveEntriesIntent -> removeEntries(intent)
         }
     }
 
@@ -274,7 +273,6 @@ internal class EntryMergeWorkflowCoordinator(
                     operationId = operationId,
                     entry = preparation.entry,
                     changes = setOf(EntryMergeDurableChange.ADDED_TO_LIBRARY),
-                    downloadRemovalRequested = false,
                 ),
             )
         } + libraryRemoved.map { key ->
@@ -287,7 +285,6 @@ internal class EntryMergeWorkflowCoordinator(
                         EntryMergeDurableChange.REMOVED_FROM_LIBRARY,
                         EntryMergeDurableChange.REMOVED_FROM_GROUP,
                     ),
-                    downloadRemovalRequested = false,
                 ),
             )
         }
@@ -341,34 +338,6 @@ internal class EntryMergeWorkflowCoordinator(
             expected = expected,
             replacementIds = expected.orderedEntryIds.filter(lockedIds::contains),
             visibleEntryId = intent.subject.entryId,
-            libraryRemovalIds = emptySet(),
-            removeDownloads = false,
-        )
-    }
-
-    private suspend fun removeEntries(intent: EntryMergeRemoveEntriesIntent): EntryMergeExecutionResult {
-        if (intent.entryIds.isEmpty()) return applied(intent.subject, EntryMergeFollowUp.COMPLETE)
-        val profile = host.profile(intent.subject.profileId)
-        val expected = profile.membership(intent.subject.entryId)
-            ?: return applied(intent.subject, EntryMergeFollowUp.COMPLETE)
-        if (!expected.orderedEntryIds.containsAll(intent.entryIds)) {
-            return rejectedExecution(EntryMergeRejection.ENTRY_NOT_IN_EDITOR)
-        }
-        // A locked member leaves only with its root, when the whole merged entry leaves the Library; adding the root
-        // back brings its members back from what its source listed
-        val sourceGroup = profile.sourceGroup(expected)
-        val leavesWithRoot = intent.removeFromLibrary && sourceGroup?.root?.id in intent.entryIds
-        if (!leavesWithRoot && sourceGroup?.lockedIds.orEmpty().any(intent.entryIds::contains)) {
-            return rejectedExecution(EntryMergeRejection.LOCKED_MEMBER)
-        }
-        val replacementIds = expected.orderedEntryIds.filterNot(intent.entryIds::contains)
-        return changeExistingGroup(
-            subject = intent.subject,
-            expected = expected,
-            replacementIds = replacementIds,
-            visibleEntryId = replacementIds.firstOrNull(),
-            libraryRemovalIds = intent.entryIds.takeIf { intent.removeFromLibrary }.orEmpty(),
-            removeDownloads = intent.removeDownloads || intent.removeFromLibrary,
         )
     }
 
@@ -377,8 +346,6 @@ internal class EntryMergeWorkflowCoordinator(
         expected: EntryMergeMembershipSnapshot,
         replacementIds: List<Long>,
         visibleEntryId: Long?,
-        libraryRemovalIds: Set<Long>,
-        removeDownloads: Boolean,
     ): EntryMergeExecutionResult {
         val entries = host.profile(subject.profileId).entries(expected.orderedEntryIds)
         val completeOrderedMembership = entries.map(Entry::id) == expected.orderedEntryIds
@@ -394,13 +361,7 @@ internal class EntryMergeWorkflowCoordinator(
                 event = EntryMergeDurableEvent(
                     operationId = operationId,
                     entry = entriesById.getValue(entryId),
-                    changes = buildSet {
-                        add(EntryMergeDurableChange.REMOVED_FROM_GROUP)
-                        if (entryId in libraryRemovalIds) {
-                            add(EntryMergeDurableChange.REMOVED_FROM_LIBRARY)
-                        }
-                    },
-                    downloadRemovalRequested = removeDownloads,
+                    changes = setOf(EntryMergeDurableChange.REMOVED_FROM_GROUP),
                 ),
             )
         }
@@ -425,7 +386,7 @@ internal class EntryMergeWorkflowCoordinator(
                 replacementTargetEntryId = replacementTarget,
                 replacementOrderedEntryIds = replacementIds.takeIf { it.size > 1 }.orEmpty(),
                 visibleEntryId = replacementTarget ?: visibleEntryId,
-                libraryRemovalEntryIds = libraryRemovalIds,
+                libraryRemovalEntryIds = emptySet(),
                 consequenceRequests = consequenceRequests,
             ),
             preparedConsequences = consequenceRequests,

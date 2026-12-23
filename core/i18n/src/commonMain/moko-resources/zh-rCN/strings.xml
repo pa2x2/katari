@@ -305,7 +305,6 @@
     <string name="chapter_settings">章节设置</string>
     <string name="share_page_info">《%1$s》%2$s，第 %3$d 页</string>
     <string name="action_search_settings">搜索设置</string>
-    <string name="manga_from_library">书架中的作品</string>
     <string name="pref_incognito_mode">无痕模式</string>
     <string name="pref_clear_history">清除历史记录</string>
     <string name="clear_history_completed">历史记录已删除</string>
@@ -447,7 +446,6 @@
     <string name="are_you_sure">你确定吗？</string>
     <string name="multi_lang">多语言</string>
     <string name="updates_last_update_info">书架更新时间：%s</string>
-    <string name="remove_manga">即将从书架中删除 \"%s\"</string>
     <string name="popular">热门</string>
     <string name="action_search_hint">搜索…</string>
     <string name="crash_screen_title">哦豁！</string>
@@ -617,8 +615,6 @@
     <string name="extensionStoresScreen.addStore.processing">处理中…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">商店索引 URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">是否添加以下插件商店？</string>
-    <string name="extensionStoresScreen.deleteStore.title">移除插件商店</string>
-    <string name="extensionStoresScreen.deleteStore.body">是否移除插件商店 \"%1$s\" (%2$s)？</string>
     <string name="pref_webtoon_vertical_navigator_on_left">将垂直导航栏放在左侧</string>
     <string name="pref_vertical_navigator">使用垂直章节导航</string>
     <string name="pref_vertical_navigator_height">垂直导航栏高度</string>

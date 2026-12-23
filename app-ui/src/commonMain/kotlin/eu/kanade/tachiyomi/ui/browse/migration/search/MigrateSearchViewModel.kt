@@ -30,6 +30,7 @@ import tachiyomi.domain.library.service.LibraryPreferences
 @AssistedInject
 class MigrateSearchViewModel(
     @Assisted val subject: EntryMigrationSubject,
+    @Assisted sourceIds: List<Long>?,
     private val entryRepository: EntryRepository,
     private val sourcePreferences: SourcePreferences,
     private val migration: EntryMigrationFeature,
@@ -53,10 +54,10 @@ class MigrateSearchViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppUiScope::class)
     interface Factory : ManualViewModelAssistedFactory {
-        fun create(subject: EntryMigrationSubject): MigrateSearchViewModel
+        fun create(subject: EntryMigrationSubject, sourceIds: List<Long>?): MigrateSearchViewModel
     }
 
-    private val migrationSources by lazy { sourcePreferences.migrationSources.get() }
+    private val migrationSources by lazy { sourceIds ?: sourcePreferences.migrationSources.get() }
     private var entryType: eu.kanade.tachiyomi.source.entry.EntryType? = null
 
     override val sortComparator = { map: Map<EntryCatalogueSourceInfo, SearchItemResult> ->

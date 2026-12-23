@@ -20,6 +20,7 @@ kotlin {
                 api(projects.features.translation.api)
 
                 implementation(projects.core.platform)
+                implementation(projects.core.platformPresentation)
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.presentationCore)
                 implementation(libs.compose.multiplatform.runtime)

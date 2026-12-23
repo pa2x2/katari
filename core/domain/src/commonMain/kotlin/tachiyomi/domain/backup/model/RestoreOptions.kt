@@ -40,26 +40,33 @@ data class RestoreOptions(
         val options = listOf(
             Entry(
                 label = MR.strings.label_library,
+                effect = MR.strings.restore_effect_library,
                 getter = RestoreOptions::libraryEntries,
                 setter = { options, enabled -> options.copy(libraryEntries = enabled) },
             ),
             Entry(
                 label = MR.strings.categories,
+                effect = MR.strings.restore_effect_categories,
                 getter = RestoreOptions::categories,
                 setter = { options, enabled -> options.copy(categories = enabled) },
             ),
             Entry(
                 label = MR.strings.app_settings,
+                effect = MR.strings.restore_effect_settings,
+                replaces = true,
                 getter = RestoreOptions::appSettings,
                 setter = { options, enabled -> options.copy(appSettings = enabled) },
             ),
             Entry(
                 label = MR.strings.extensionStores,
+                effect = MR.strings.restore_effect_extension_stores,
                 getter = RestoreOptions::extensionStores,
                 setter = { options, enabled -> options.copy(extensionStores = enabled) },
             ),
             Entry(
                 label = MR.strings.source_settings,
+                effect = MR.strings.restore_effect_settings,
+                replaces = true,
                 getter = RestoreOptions::sourceSettings,
                 setter = { options, enabled -> options.copy(sourceSettings = enabled) },
             ),
@@ -84,7 +91,11 @@ data class RestoreOptions(
 
     data class Entry(
         val label: StringResource,
+        /** What restoring it does to what is on this device. */
+        val effect: StringResource,
         val getter: (RestoreOptions) -> Boolean,
         val setter: (RestoreOptions, Boolean) -> RestoreOptions,
+        /** Whether it takes the place of what is on this device, rather than being added to it. */
+        val replaces: Boolean = false,
     )
 }

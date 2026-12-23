@@ -21,6 +21,7 @@ import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.Keyboard
 import app.katari.icons.materialsymbols.rounded.LocalLibrary
 import app.katari.icons.materialsymbols.rounded.MoreVert
+import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.rounded.Star
 import app.katari.icons.materialsymbols.rounded.Storage
 import app.katari.icons.materialsymbols.rounded.Sync
@@ -143,7 +144,7 @@ internal val RowStories = listOf(
                 row { SettingsRow("A nested row", nested = true, onClick = {}) }
             }
         }
-        Specimen("ToggleRow: off, on, with a page, long, disabled", bleeds = true) {
+        Specimen("ToggleRow: off, on, with a page, a page and a button, long, disabled", bleeds = true) {
             RowGroup {
                 row { ToggleRow("Keep screen on", false, {}) }
                 row {
@@ -151,6 +152,16 @@ internal val RowStories = listOf(
                     }, subtitle = "While reading", icon = MaterialSymbols.Rounded.Brightness6)
                 }
                 row { ToggleRow("History", true, {}, subtitle = "Opens its own page", onOpen = {}) }
+                row {
+                    ToggleRow(
+                        "MangaDex",
+                        true,
+                        {},
+                        subtitle = "English",
+                        onOpen = {},
+                        preview = { IconButton(MaterialSymbols.Rounded.Settings, "Settings", {}) },
+                    )
+                }
                 row { ToggleRow(LONG_TITLE, true, {}, subtitle = LONG_SUBTITLE) }
                 row { ToggleRow("Disabled, on", true, {}, enabled = false) }
                 row { ToggleRow("Disabled, off", false, {}, enabled = false) }
@@ -193,6 +204,15 @@ internal val RowStories = listOf(
                     RowGroup {
                         row { CheckRow("Reading", true, {}) }
                         row { CheckRow("Plan to read", false, {}, subtitle = "24 titles") }
+                        row {
+                            CheckRow(
+                                "Settings",
+                                true,
+                                {},
+                                subtitle = "Replaces this device's settings",
+                                subtitleTone = ContentTone.Warning,
+                            )
+                        }
                         row { CheckRow("Mina", true, {}, avatar = { Avatar(3, AvatarSize.Row) }) }
                         row { ChoiceRow("By title", true, {}) }
                         row { ChoiceRow("By last read", false, {}, subtitle = "Newest first") }

@@ -3,6 +3,7 @@ package app.katari.presentation.kit.shortcut
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.input.key.Key
@@ -26,12 +27,15 @@ class KeyboardShortcutRegistry {
     internal val rootLayer = ShortcutLayer()
     private val layers = mutableListOf(rootLayer)
     private val registrations = mutableListOf<ShortcutRegistration>()
-    private val typingFields = mutableSetOf<Any>()
+    private val typingFields = mutableStateSetOf<Any>()
     private var held: HeldKey? = null
 
     /** The shortcuts the list shows while it is open, as they were when it opened; null while it is closed. */
     internal var listed by mutableStateOf<List<KeyboardShortcut>?>(null)
         private set
+
+    /** Whether one of the window's text fields is being typed in. */
+    val isTyping: Boolean get() = typingFields.isNotEmpty()
 
     /** Hand the window's key events here once its content has had them, so a focused control keeps its own keys. */
     fun onKeyEvent(event: KeyEvent): Boolean = when (event.type) {
@@ -91,7 +95,7 @@ class KeyboardShortcutRegistry {
             down.startHolding()
             return true
         }
-        val typing = typingElsewhere || typingFields.isNotEmpty()
+        val typing = typingElsewhere || isTyping
         val registration = registrations.lastOrNull { registration ->
             registration.canRun() &&
                 (!typing || registration.shortcut.whileTyping) &&

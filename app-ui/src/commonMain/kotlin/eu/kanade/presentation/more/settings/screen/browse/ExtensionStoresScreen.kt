@@ -47,7 +47,7 @@ class ExtensionStoresScreen(
             onCopy = { graph.textClipboard.copy(it.indexUrl, it.indexUrl) },
             onOpenWebsite = { graph.linkOpener.open(context, it.contact.website) },
             onOpenDiscord = { store -> store.contact.discord?.let { graph.linkOpener.open(context, it) } },
-            onClickDelete = { viewModel.showDialog(ExtensionStoreDialog.Delete(it)) },
+            onClickDelete = { viewModel.askToDelete(it) },
             onClickRefresh = { viewModel.refreshRepos() },
             navigateUp = navigator::pop,
         )
@@ -66,9 +66,9 @@ class ExtensionStoresScreen(
             is ExtensionStoreDialog.Delete -> {
                 ExtensionStoreDeleteDialog(
                     onDismissRequest = viewModel::dismissDialog,
-                    onDelete = { viewModel.deleteRepo(dialog.store.indexUrl) },
+                    onDelete = { viewModel.delete(dialog, uninstallExtensions = it) },
                     storeName = dialog.store.name,
-                    storeIndexUrl = dialog.store.indexUrl,
+                    extensionCount = dialog.extensions.size,
                 )
             }
             is ExtensionStoreDialog.ConfirmUnsigned -> {

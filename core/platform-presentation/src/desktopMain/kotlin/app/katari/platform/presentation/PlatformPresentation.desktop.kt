@@ -33,8 +33,10 @@ actual val platformPresentation = PlatformPresentation(
     cloudflareHelpLabel = PlatformStrings.information_cloudflare_help,
     downloadOnlyOnUnmeteredLabel = MR.strings.network_not_metered,
     downloadOnlyOnUnmeteredSummary = PlatformStrings.pref_download_only_unmetered_summary,
+    downloadsWaitForUnmeteredNote = PlatformStrings.downloads_only_unmetered_note,
+    downloadOnMeteredAction = PlatformStrings.action_use_this_network,
     chapterWorkOnlyOnUnmeteredLabel = MR.strings.network_not_metered,
-    chapterWorkWaitsForUnmeteredLabel = PlatformStrings.chapter_work_waiting_for_unmetered,
+    waitsForUnmeteredLabel = PlatformStrings.waiting_for_unmetered,
     loadAheadOnlyOnUnmeteredLabel = PlatformStrings.pref_load_ahead_only_unmetered,
     loadAheadOnlyOnUnmeteredSummary = PlatformStrings.pref_load_ahead_only_unmetered_summary,
     syncFilesOnMeteredLabel = PlatformStrings.sync_use_metered,
@@ -84,4 +86,5 @@ actual val platformPresentation = PlatformPresentation(
     signInPageQrNote = PlatformStrings.google_drive_qr_note,
     subtitleAccountPasswordNote = PlatformStrings.subtitle_account_password_note,
     subtitleAccountUnavailableNote = PlatformStrings.subtitle_account_needs_keyring,
+    addTranslationLanguageHint = null,
 )

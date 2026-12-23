@@ -4,7 +4,10 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
 import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.state.EntryConsumptionFeature
+import app.katari.profiles.core.ProfileManager
 import dev.zacsweers.metro.Inject
+import eu.kanade.tachiyomi.ui.download.cancelAllFor
+import eu.kanade.tachiyomi.ui.download.retryFailed
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -19,6 +22,7 @@ class NotificationCommandRunner(
     private val entryConsumptionFeature: EntryConsumptionFeature,
     private val entryDownloadActionFeature: EntryDownloadActionFeature,
     private val entryDownloadRuntimeFeature: EntryDownloadRuntimeFeature,
+    private val profileManager: ProfileManager,
     private val chapterWork: Set<ChapterWorkPresentation>,
 ) {
     suspend fun carryOut(command: NotificationCommand) {
@@ -34,7 +38,8 @@ class NotificationCommandRunner(
             }
             NotificationCommand.PauseDownloads -> entryDownloadRuntimeFeature.pause()
             NotificationCommand.ResumeDownloads -> entryDownloadRuntimeFeature.start()
-            NotificationCommand.CancelDownloads -> entryDownloadRuntimeFeature.clearQueue()
+            NotificationCommand.RetryDownloads -> entryDownloadRuntimeFeature.retryFailed()
+            NotificationCommand.CancelDownloads -> entryDownloadRuntimeFeature.cancelAllFor(profileManager)
             is NotificationCommand.PauseChapterWork -> chapterWork(command.kind)?.pause()
             is NotificationCommand.ResumeChapterWork -> chapterWork(command.kind)?.resume()
             is NotificationCommand.CancelChapterWork -> chapterWork(command.kind)?.cancelAll()

@@ -31,7 +31,9 @@ import app.katari.text.recognition.api.result.TextRecognitionExecution
 import app.katari.text.recognition.api.result.TextRecognitionResult
 import app.katari.text.recognition.api.result.TextRegionKind
 import app.katari.translation.api.TranslationFeature
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationProviderId
 import app.katari.translation.api.preparation.ReadyTranslation
 import app.katari.translation.api.preparation.TranslationPreparation
@@ -136,9 +138,13 @@ internal class FakeModelStore : ModelArtifactStore {
     override fun observeStored(): Flow<List<StoredModelArtifact>> = emptyFlow()
 }
 
-/** Translates text by upper-casing it, and remembers the [batches] it was given. */
+/**
+ * Translates text by upper-casing it, and remembers the [batches] it was given. While [answers] is set, it fails once
+ * it has translated that many texts of a batch.
+ */
 internal class FakeTranslation : TranslationFeature {
     val batches = mutableListOf<TranslationBatch>()
+    var answers: Int? = null
 
     override suspend fun prepare(request: TranslationRequest): TranslationPreparation {
         return TranslationPreparation.Ready(
@@ -162,6 +168,10 @@ internal class FakeTranslation : TranslationFeature {
     override fun translateBatch(batch: TranslationBatch): Flow<TranslationBatchUpdate> = flow {
         batches += batch
         batch.segments.forEachIndexed { index, text ->
+            if (index == answers) {
+                emit(TranslationBatchUpdate.EngineFailed(UNREACHABLE))
+                return@flow
+            }
             emit(TranslationBatchUpdate.Translated(index, text.uppercase()))
         }
     }
@@ -183,3 +193,9 @@ internal class FakeTranslation : TranslationFeature {
         )
     }
 }
+
+internal val UNREACHABLE = TranslationEngineFailure(
+    TranslationEngineId("example"),
+    engineName = "Example",
+    TranslationEngineProblem.Unreachable,
+)

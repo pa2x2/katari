@@ -5,7 +5,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translate.EntryTranslatePreferences
-import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.entry.translation.ui.newchapters.NewChapterTranslationSetup
+import app.katari.entry.translation.ui.setup.EntryTranslateSetupController
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.platform.presentation.platformPresentation
@@ -18,6 +19,8 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkQueueing
+import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetup
+import kotlinx.coroutines.CoroutineScope
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -28,8 +31,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 class TranslateChapterWorkPresentation(
     override val feature: EntryTranslateFeature,
     private val preferences: EntryTranslatePreferences,
-    private val languages: EntryTranslationLanguagesFeature,
-    private val setupHost: EntryTranslateSetupHost,
+    private val setups: EntryTranslateSetupController.Factory,
+    private val newChapterSetups: NewChapterTranslationSetup.Factory,
 ) : ChapterWorkPresentation {
     override val order = 0
 
@@ -73,11 +76,15 @@ class TranslateChapterWorkPresentation(
 
     override fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource = when (waiting) {
         EntryChapterWorkWaiting.Charger -> MR.strings.chapter_work_waiting_for_charger
-        EntryChapterWorkWaiting.Wifi -> platformPresentation.chapterWorkWaitsForUnmeteredLabel
+        EntryChapterWorkWaiting.Wifi -> platformPresentation.waitsForUnmeteredLabel
+        EntryChapterWorkWaiting.Network -> MR.strings.waiting_for_network
     }
 
     override fun queueing(host: ChapterWorkHost): ChapterWorkQueueing =
-        ChapterTranslationModel(host, feature, languages, setupHost)
+        ChapterTranslationModel(host, feature, setups.create(host.scope))
+
+    override fun newChaptersSetup(scope: CoroutineScope): NewChapterWorkSetup =
+        NewChapterTranslationWorkSetup(newChapterSetups.create(scope))
 
     @Composable
     override fun downloadSettings(

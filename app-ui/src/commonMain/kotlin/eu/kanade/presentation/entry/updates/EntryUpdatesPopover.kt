@@ -31,6 +31,7 @@ import eu.kanade.presentation.library.update.sourcePauseEndText
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.source.entry.EntryUpdateStrategy
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetups
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.model.Entry
@@ -61,6 +62,8 @@ fun EntryUpdatesPopover(
     newChapters: EntryNewChapters?,
     downloadSetNote: StringResource?,
     chapterWork: (EntryChapterWorkKind) -> ChapterWorkPresentation?,
+    newChapterSetups: NewChapterWorkSetups,
+    onSetUpWork: (EntryChapterWorkKind) -> Unit,
     onModeSelected: (EntryRuleMode) -> Unit,
     onNewChapterModeSelected: (EntryNewChapterAction, EntryRuleMode) -> Unit,
     onResumeSource: (Long) -> Unit,
@@ -118,7 +121,9 @@ fun EntryUpdatesPopover(
                         categories = categories,
                         downloadSetNote = downloadSetNote,
                         chapterWork = chapterWork,
+                        setups = newChapterSetups,
                         onModeSelected = onNewChapterModeSelected,
+                        onSetUpWork = onSetUpWork,
                     )
                 }
                 val releaseEstimate = entryReleaseEstimateText(expectedRelease, entry.type)
@@ -138,6 +143,7 @@ fun EntryUpdatesPopover(
                 }
             }
         }
+        newChapterSetups.Overlay()
     }
 }
 

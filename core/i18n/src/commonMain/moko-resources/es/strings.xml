@@ -297,7 +297,6 @@
     <string name="chapter_settings">Ajustes de capítulo</string>
     <string name="share_page_info">%1$s: %2$s, página %3$d</string>
     <string name="action_search_settings">Ajustes de búsqueda</string>
-    <string name="manga_from_library">En la biblioteca</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
     <string name="pref_clear_history">Borrar historial</string>
     <string name="clear_history_completed">Historial eliminado</string>
@@ -433,7 +432,6 @@
     <string name="download_ahead">Descargar por adelantado</string>
     <string name="are_you_sure">¿Estás seguro?</string>
     <string name="updates_last_update_info">La biblioteca se actualizó: %s</string>
-    <string name="remove_manga">Estás a punto de borrar «%s» de tu biblioteca</string>
     <string name="popular">Populares</string>
     <string name="multi_lang">Varios idiomas</string>
     <string name="action_search_hint">Buscar…</string>
@@ -601,8 +599,6 @@
     <string name="extensionStoresScreen.addStore.processing">Procesando…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Dirección URL del listado</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">¿Seguro que quieres añadir este listado de extensiones?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Quitar listado de extensiones</string>
-    <string name="extensionStoresScreen.deleteStore.body">¿Seguro que quieres quitar el listado de extensiones «%1$s» (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Ubicar la interfaz de navegación en el margen izquierdo</string>
     <string name="pref_hardware_bitmap_threshold_default">Predeterminado (%d)</string>
     <string name="pref_hardware_bitmap_threshold">Elegir un tamaño máximo con el que decodificar imágenes por hardware</string>

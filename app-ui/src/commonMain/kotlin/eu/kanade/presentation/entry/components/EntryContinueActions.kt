@@ -21,10 +21,13 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.handoff.HandOffNote
 import app.katari.sync.ui.handoff.ResumeHandOffNote
 import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
 import kotlinx.coroutines.launch
+import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.withAllVersionsOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -145,6 +148,9 @@ private enum class EntryContinueTargetPosition {
 @Composable
 fun continueMergeNote(
     kind: MergeKind,
+    entry: Entry,
+    /** Every chapter of the titles, also those the list hides: a hidden copy isn't a missing one. */
+    chapters: List<EntryChapterList.Item>,
     target: EntryChapter?,
     readingMemberId: Long?,
     memberIds: List<Long>,
@@ -159,6 +165,12 @@ fun continueMergeNote(
         MergeKind.VERSIONS -> {
             val readingMember = readingMemberId ?: memberIds.first()
             if (targetMember == readingMember) return null
+            val readingMemberHasIt = remember(chapters, target, readingMember) {
+                chapters.map(EntryChapterList.Item::chapter)
+                    .withAllVersionsOf(listOf(target), entry)
+                    .any { it.entryId == readingMember }
+            }
+            if (readingMemberHasIt) return null
             stringResource(
                 MR.strings.merge_continue_other_version,
                 memberNameById[targetMember].orEmpty(),

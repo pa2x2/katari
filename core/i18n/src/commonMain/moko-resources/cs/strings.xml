@@ -229,7 +229,6 @@
     <string name="pinned_sources">Připnuté</string>
     <string name="last_used_source">Naposledy použitý</string>
     <string name="tabs_header">Karty</string>
-    <string name="manga_from_library">Z knihovny</string>
     <string name="pref_incognito_mode">Anonymní režim</string>
     <string name="label_downloaded_only">Pouze staženo</string>
     <string name="check_for_updates">Zkontrolovat aktualizace</string>
@@ -432,7 +431,6 @@
     <string name="theme_tidalwave">Přílivová Vlna</string>
     <string name="download_ahead">Stáhování dopředu</string>
     <string name="are_you_sure">Jste si jistí?</string>
-    <string name="remove_manga">Chystáte se odstranit \"%s\" ze své knihovny</string>
     <string name="multi_lang">Více</string>
     <string name="updates_last_update_info">Poslední aktualizace knihovny: %s</string>
     <string name="popular">Populární</string>
@@ -601,8 +599,6 @@
     <string name="extensionStoresScreen.addStore.processing">Zpracovává se…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL adresa indexu obchodu</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Chcete přidat níže uvedený obchod s doplňky?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Odstranit obchod doplňků</string>
-    <string name="extensionStoresScreen.deleteStore.body">Chcete odstranit obchod s doplňky „%1$s“ (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Umístěte svislý navigační panel na levou stranu</string>
     <string name="pref_vertical_navigator">Použijte svislý navigační panel kapitol v</string>
     <string name="pref_vertical_navigator_height">Vertikální výška navigátoru</string>

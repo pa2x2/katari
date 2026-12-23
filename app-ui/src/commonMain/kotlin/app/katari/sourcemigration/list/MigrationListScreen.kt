@@ -19,6 +19,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSearchScreen
+import eu.kanade.tachiyomi.ui.browse.migration.search.MigrationMatchReceiver
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import tachiyomi.i18n.*
 
@@ -26,11 +27,11 @@ class MigrationListScreen(
     private val subjects: Collection<EntryMigrationSubject>,
     private val extraSearchQuery: String?,
     private val selectedOptions: Set<EntryMigrationOption>,
-) : Screen() {
+) : Screen(), MigrationMatchReceiver {
 
     private var matchOverride: Pair<Long, Long>? = null
 
-    fun addMatchOverride(current: Long, target: Long) {
+    override fun receiveMatch(current: Long, target: Long) {
         matchOverride = current to target
     }
 

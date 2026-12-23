@@ -50,6 +50,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
 import eu.kanade.presentation.browse.components.CatalogBadges
 import eu.kanade.presentation.browse.components.CatalogCoverMarks
+import eu.kanade.presentation.browse.components.LocalFolderEmpty
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
 import eu.kanade.presentation.library.components.EntryListItem
 import eu.kanade.presentation.util.rememberSourceErrorPresentation
@@ -58,9 +59,11 @@ import eu.kanade.tachiyomi.ui.browse.catalog.entry
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import tachiyomi.domain.library.model.LibraryDisplayMode
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.source.local.io.LocalFolderContents
 import tachiyomi.i18n.platform.stringResource as coreStringResource
 
 @Composable
@@ -80,6 +83,8 @@ fun CatalogContent(
     positionState: EntryImmersivePositionState? = null,
     /** The source the list comes from, which its errors name; null where it may come from several. */
     sourceId: Long? = null,
+    /** Local source's folder once it is known; null for every other source. */
+    localFolder: LocalFolderContents? = null,
 ) {
     val context = currentPlatformContext()
     val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = catalogList::refresh)
@@ -107,7 +112,8 @@ fun CatalogContent(
         }
     }
 
-    if (catalogList.itemCount == 0 && catalogList.loadState.refresh is LoadState.Loading) {
+    val readsLocalFolder = sourceId == LOCAL_SOURCE_ID && localFolder == null
+    if (catalogList.itemCount == 0 && (readsLocalFolder || catalogList.loadState.refresh is LoadState.Loading)) {
         LoadingScreen(Modifier.padding(contentPadding))
         return
     }
@@ -143,7 +149,10 @@ fun CatalogContent(
                 )
             }
         }
-        if (errorState is LoadState.Error) {
+        // An empty page comes back as an error, so the folder is asked first
+        if (localFolder?.seriesDirectories?.isEmpty() == true) {
+            LocalFolderEmpty(Modifier.padding(contentPadding))
+        } else if (errorState is LoadState.Error) {
             ProblemContent(
                 message = getErrorMessage(errorState),
                 actions = actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },

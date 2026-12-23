@@ -37,6 +37,9 @@ import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.BrowseSourceLoadingItem
+import eu.kanade.presentation.browse.components.LocalFolderEmpty
+import eu.kanade.presentation.browse.components.localSourceGuideAction
+import eu.kanade.presentation.browse.components.rememberLocalFolderContents
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.FeedRow
 import eu.kanade.tachiyomi.ui.browse.feed.timeline.feedRows
@@ -64,7 +67,6 @@ fun CatalogFeedBrowseContent(
     contentPadding: PaddingValues,
     onWebViewClick: (() -> Unit)?,
     onHelpClick: () -> Unit,
-    onLocalSourceHelpClick: () -> Unit,
     onItemClick: (FeedListItem) -> Unit,
     onItemLongClick: (FeedListItem) -> Unit,
     itemMenu: @Composable (FeedListItem) -> Unit,
@@ -195,16 +197,21 @@ fun CatalogFeedBrowseContent(
     }
 
     if (state.itemRefs.isEmpty()) {
+        if (source?.id == LOCAL_SOURCE_ID && !requiresRepair) {
+            val folder = rememberLocalFolderContents(loading = state.isRefreshing)
+            if (folder == null) {
+                LoadingScreen(Modifier.padding(contentPadding))
+                return
+            }
+            if (folder.seriesDirectories.isEmpty()) {
+                LocalFolderEmpty(Modifier.padding(contentPadding))
+                return
+            }
+        }
         val actions = if (requiresRepair) {
             emptyList()
         } else if (source?.id == LOCAL_SOURCE_ID) {
-            listOf(
-                EmptyScreenAction(
-                    stringRes = MR.strings.local_source_help_guide,
-                    icon = MaterialSymbols.AutoMirroredRounded.Help,
-                    onClick = onLocalSourceHelpClick,
-                ),
-            )
+            listOf(localSourceGuideAction())
         } else {
             listOfNotNull(
                 state.error?.let(errors.signIn)?.let {

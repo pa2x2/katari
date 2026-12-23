@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.layout
 
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.runtime.Composable

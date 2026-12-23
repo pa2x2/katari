@@ -1,5 +1,6 @@
 package app.katari.enhancement.provider.sdwebui.setup
 
+import app.katari.core.common.network.isOnThisDevice
 import app.katari.enhancement.api.preset.EnhancementPresetId
 import app.katari.enhancement.api.server.ImageEnhancementServerConnection
 import app.katari.enhancement.provider.sdwebui.catalog.SdWebUiCatalog
@@ -23,6 +24,7 @@ internal class SdWebUiServerSetup(
         configuration.endpoint?.let { endpoint ->
             ImageEnhancementServerConnection(
                 address = endpoint.toString().substringAfter("://").trimEnd('/'),
+                onThisDevice = endpoint.isOnThisDevice,
                 tested = configuration.isInitiallyVerified,
             )
         }

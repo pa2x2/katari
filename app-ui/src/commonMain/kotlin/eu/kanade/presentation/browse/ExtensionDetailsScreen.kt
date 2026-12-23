@@ -49,7 +49,8 @@ fun ExtensionDetailsScreen(
     onClickClearCookies: () -> Unit,
     onClickClearData: () -> Unit,
     onClickUninstall: () -> Unit,
-    onClickSource: (sourceId: Long) -> Unit,
+    onOpenSource: (sourceId: Long) -> Unit,
+    onToggleSource: (sourceId: Long) -> Unit,
     onClickUseForSource: (sourceKey: Long) -> Unit,
     onClickIncognito: (Boolean) -> Unit,
 ) {
@@ -114,7 +115,8 @@ fun ExtensionDetailsScreen(
             incognitoMode = state.isIncognito,
             onClickSourcePreferences = onClickSourcePreferences,
             onClickUninstall = onClickUninstall,
-            onClickSource = onClickSource,
+            onOpenSource = onOpenSource,
+            onToggleSource = onToggleSource,
             onClickUseForSource = onClickUseForSource,
             onClickIncognito = onClickIncognito,
         )
@@ -158,7 +160,8 @@ private fun ExtensionDetails(
     incognitoMode: Boolean,
     onClickSourcePreferences: (sourceId: Long) -> Unit,
     onClickUninstall: () -> Unit,
-    onClickSource: (sourceId: Long) -> Unit,
+    onOpenSource: (sourceId: Long) -> Unit,
+    onToggleSource: (sourceId: Long) -> Unit,
     onClickUseForSource: (sourceKey: Long) -> Unit,
     onClickIncognito: (Boolean) -> Unit,
 ) {
@@ -207,7 +210,8 @@ private fun ExtensionDetails(
             ExtensionSourceRow(
                 source = source,
                 onClickSourcePreferences = onClickSourcePreferences,
-                onClickSource = onClickSource,
+                onOpenSource = onOpenSource,
+                onToggleSource = onToggleSource,
             )
         }
 

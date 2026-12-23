@@ -74,6 +74,7 @@ abstract class EntryInteractionBoundaryCheckTask : DefaultTask() {
             "core/data",
             "core/domain",
             "core/presentation-core",
+            "features/entry-translation-ui",
             "features/entry-ui",
             "features/presentation-widget",
             "sources/source-local",

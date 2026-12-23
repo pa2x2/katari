@@ -200,6 +200,10 @@ internal class DownloadProvider(
     fun getChapterTranslationFileName(chapterArtifactName: String): String =
         ".translation-" + md5(chapterArtifactName.removeSuffix(".cbz")) + ".json"
 
+    /** Returns the name the translated pages of a chapter are kept under until all of them are. */
+    fun getChapterTranslationPartialFileName(chapterArtifactName: String): String =
+        getChapterTranslationFileName(chapterArtifactName) + ".partial"
+
     /** Returns the name a stored translation of [chapterArtifact] is written under before it replaces the last one. */
     fun getChapterTranslationTemporaryFileName(chapterArtifact: StorageFile): String =
         getChapterTranslationTemporaryFileName(checkNotNull(chapterArtifact.name) { "Chapter artifact has no name" })
@@ -218,9 +222,10 @@ internal class DownloadProvider(
     fun getChapterEnhancementPartialDirName(chapterArtifactName: String): String =
         getChapterEnhancementDirName(chapterArtifactName) + ".partial"
 
-    /** Returns the names of the finished results kept beside the downloaded chapter named [chapterArtifactName]. */
+    /** Returns the names of the results the reader shows, kept beside the downloaded chapter named [chapterArtifactName]. */
     fun getChapterResultNames(chapterArtifactName: String): List<String> = listOf(
         getChapterTranslationFileName(chapterArtifactName),
+        getChapterTranslationPartialFileName(chapterArtifactName),
         getChapterEnhancementDirName(chapterArtifactName),
     )
 

@@ -227,7 +227,7 @@ class EntryScreen(
         val downloadOptions by viewModel.downloads.optionsSheet.collectAsStateWithLifecycle()
         val previewConfig by viewModel.preview.config.collectAsStateWithLifecycle()
         val previewState by viewModel.preview.previewState.collectAsStateWithLifecycle()
-        val webView = remember(successState.entry) {
+        val webView = remember(successState.entry, successState.source) {
             entryWebViewFeature.resolveEntry(successState.entry)
         }
         val availableWebView = webView as? EntryWebViewResolution.Available
@@ -260,6 +260,7 @@ class EntryScreen(
         ) {
             create(successState.entry.source)
         }
+        val missingSourceCause by missingSource.cause.collectAsStateWithLifecycle()
         val updatesLabel = entryUpdatesLabel(
             mode = updatesState.mode,
             status = updatesState.status,
@@ -281,6 +282,8 @@ class EntryScreen(
                 newChapters = updatesState.newChapters,
                 downloadSetNote = updatesState.downloadSetNote,
                 chapterWork = updatesViewModel::chapterWork,
+                newChapterSetups = updatesViewModel.newChapterSetups,
+                onSetUpWork = updatesViewModel::setUpNewChapterWork,
                 onModeSelected = updatesViewModel::setMode,
                 onNewChapterModeSelected = updatesViewModel::setNewChapterMode,
                 onResumeSource = updatesViewModel::resumeSource,
@@ -361,6 +364,7 @@ class EntryScreen(
             Unit
         }
         var showLanguagesDialog by rememberSaveable { mutableStateOf(false) }
+        var showScanlatorsDialog by rememberSaveable { mutableStateOf(false) }
         val libraryChoicesHere = successState.entry.favorite && successState.mergedEntry == null
 
         val openOnlyChapter = { startsOver: Boolean ->
@@ -436,9 +440,13 @@ class EntryScreen(
             },
             onFilterButtonClicked = viewModel::showSettingsDialog,
             onLanguagesClicked = { showLanguagesDialog = true },
+            onHiddenChaptersClicked = { showScanlatorsDialog = true },
             onRefresh = viewModel.sourceRefresh::fetchAll,
             mainAction = successState
-                .mainAction(installsExtensions = missingSource.isOffered, opensWebView = openChapterPage != null)
+                .mainAction(
+                    missingSourceAction = missingSourceCause?.mainAction?.takeIf { missingSource.isOffered },
+                    opensWebView = openChapterPage != null,
+                )
                 .takeIf { viewModel.isContinueApplicable(successState.entry) },
             onMainAction = { action ->
                 when (action) {
@@ -454,7 +462,10 @@ class EntryScreen(
                     }
                     EntryMainAction.SignIn -> viewModel.sourceRefresh.signIn(successState.mainActionMemberId)
                     EntryMainAction.Retry -> viewModel.sourceRefresh.fetchAll()
-                    EntryMainAction.InstallExtension -> missingSource.showSheet()
+                    EntryMainAction.InstallExtension,
+                    EntryMainAction.TrustExtension,
+                    EntryMainAction.ExplainNotLoaded,
+                    -> missingSource.showSheet()
                     EntryMainAction.OpenInWebView -> successState.onlyChapter?.let {
                         openChapterPage?.invoke(it.entry, it.chapter)
                     }
@@ -583,8 +594,6 @@ class EntryScreen(
             )
         }
 
-        var showScanlatorsDialog by remember { mutableStateOf(false) }
-
         val onDismissRequest = { viewModel.dismissDialog() }
         when (val dialog = successState.dialog) {
             null -> {}
@@ -633,7 +642,7 @@ class EntryScreen(
                     .takeIf { successState.hasChapterPreviews },
                 onSetAsDefault = viewModel.displaySettings::setCurrentSettingsAsDefault,
                 onResetToDefault = viewModel.displaySettings::resetToDefaultSettings,
-                scanlatorFilterActive = successState.scanlatorFilterActive,
+                hiddenScanlatorCount = successState.hiddenScanlatorCount,
                 onScanlatorFilterClicked = {
                     showScanlatorsDialog = true
                 }.takeIf { successState.scanlatorFilterApplicable },

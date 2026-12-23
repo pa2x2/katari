@@ -107,8 +107,8 @@ internal fun SourceMigrationReviewMapping(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
         SourceMigrationEntryListItem(
-            title = item.sourceTitle,
-            thumbnailUrl = item.sourceThumbnailUrl,
+            title = mapping.sourceTitle,
+            cover = mapping.sourceCover,
             supportingText = mapping.sourceName,
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -133,7 +133,7 @@ internal fun SourceMigrationReviewMapping(
         if (item.targetTitle != null) {
             SourceMigrationEntryListItem(
                 title = item.targetTitle,
-                thumbnailUrl = item.targetThumbnailUrl,
+                cover = mapping.targetCover,
                 onClick = onTargetClick?.let { onClick ->
                     { onClick(item.sourceEntryId) }
                 },
@@ -189,8 +189,8 @@ private fun SourceMigrationNotSelectedMember(
     onDetailsClick: (entryId: Long) -> Unit,
 ) {
     SourceMigrationEntryListItem(
-        title = member.member.title,
-        thumbnailUrl = member.member.thumbnailUrl,
+        title = member.title,
+        cover = member.cover,
         dimmed = true,
         supportingText = member.sourceName,
         trailingContent = {

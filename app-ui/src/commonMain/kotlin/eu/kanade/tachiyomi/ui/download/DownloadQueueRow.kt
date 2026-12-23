@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextOverflow
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.download.EntryDownloadPhase
 import app.katari.entry.interactions.download.EntryDownloadQueueItem
@@ -23,7 +22,6 @@ import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.VerticalAlignBottom
 import app.katari.icons.materialsymbols.rounded.VerticalAlignTop
 import app.katari.presentation.kit.button.IconButton
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.SettingsRow
@@ -31,20 +29,21 @@ import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.progress.LinearProgressIndicator
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.tachiyomi.ui.queues.QueueRowStatus
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * One queued download: the series, then its chapter and state, with a bar while it transfers. [handleModifier] makes
+ * One queued download: the series, then its chapter and state, with a bar while it transfers. One not started yet says
+ * [held] while the queue waits for something. [handleModifier] makes
  * the leading handle drag the row within its source group, which [position] moves it in without dragging.
  */
 @Composable
 internal fun DownloadQueueRow(
     item: EntryDownloadQueueItem,
+    held: String?,
     isFirstInGroup: Boolean,
     isLastInGroup: Boolean,
     handleModifier: Modifier,
@@ -59,7 +58,8 @@ internal fun DownloadQueueRow(
     val context = currentPlatformContext()
     val presentation = item.presentation
     val failed = presentation.phase == EntryDownloadPhase.FAILED
-    val status = remember(presentation, context) {
+    val status = remember(presentation, held, context) {
+        held?.takeIf { presentation.phase == EntryDownloadPhase.QUEUED }?.let { return@remember it }
         presentation.failure?.let { failureMessages.message(context, it) }
             ?: presentation.description()?.resolve(context)
     }
@@ -82,13 +82,7 @@ internal fun DownloadQueueRow(
             )
         },
         below = {
-            Text(
-                text = listOfNotNull(item.subtitle, status).joinToString(" · "),
-                role = TextRole.Supporting,
-                tone = if (failed) ContentTone.Error else ContentTone.Inherit,
-                maxLines = if (failed) FAILURE_MAX_LINES else 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            QueueRowStatus(listOfNotNull(item.subtitle, status).joinToString(" · "), failed = failed)
             when (presentation.phase) {
                 EntryDownloadPhase.TRANSFERRING -> LinearProgressIndicator(
                     modifier = Modifier.padding(top = KatariTheme.spacing.s),
@@ -150,8 +144,5 @@ private fun RowMenu(
         }
     }
 }
-
-// Room for a source's own words, which can be a whole page of text
-private const val FAILURE_MAX_LINES = 6
 
 private class QueueRowAction(val label: StringResource, val icon: ImageVector, val action: () -> Unit)

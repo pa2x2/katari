@@ -29,6 +29,9 @@ interface StorageFile {
 
     fun exists(): Boolean
 
+    /** Whether the app may change the file, or add files to the folder. */
+    fun canWrite(): Boolean
+
     /** In bytes; 0 where the file is missing or the storage doesn't know. */
     fun length(): Long
 

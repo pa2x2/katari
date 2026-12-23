@@ -47,8 +47,12 @@ data class PlatformPresentation(
      */
     val downloadOnlyOnUnmeteredLabel: StringResource,
     val downloadOnlyOnUnmeteredSummary: StringResource?,
+    /** Says why queued downloads wait on this connection. */
+    val downloadsWaitForUnmeteredNote: StringResource,
+    /** Lets the queued downloads go over this connection all the same. */
+    val downloadOnMeteredAction: StringResource,
     val chapterWorkOnlyOnUnmeteredLabel: StringResource,
-    val chapterWorkWaitsForUnmeteredLabel: StringResource,
+    val waitsForUnmeteredLabel: StringResource,
     val loadAheadOnlyOnUnmeteredLabel: StringResource,
     val loadAheadOnlyOnUnmeteredSummary: StringResource,
     val syncFilesOnMeteredLabel: StringResource,
@@ -135,6 +139,10 @@ data class PlatformPresentation(
      * platform always has a place, as Android's Keystore.
      */
     val subtitleAccountUnavailableNote: StringResource?,
+    /**
+     * Where the system's own translator takes a language, whose name this takes; null where the system has none.
+     */
+    val addTranslationLanguageHint: StringResource?,
 )
 
 /** How a Settings entry for a page of its own shows in the list of settings. */

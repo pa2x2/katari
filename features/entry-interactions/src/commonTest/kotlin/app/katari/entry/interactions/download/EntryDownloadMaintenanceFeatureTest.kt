@@ -100,6 +100,7 @@ class EntryDownloadMaintenanceFeatureTest {
                 )
             },
             shared = shared,
+            runtime = mockk(),
         )
     }
 
@@ -109,9 +110,9 @@ class EntryDownloadMaintenanceFeatureTest {
             every { isInitializing } returns flowOf(false)
             every { isRunning } returns flowOf(false)
             every { queueState } returns flowOf(emptyList())
-            every { events } returns emptyFlow()
+            every { warnings } returns emptyFlow()
             every { updates() } returns emptyFlow()
-            coEvery { runDownloadsUntilIdle() } returns Unit
+            coEvery { runDownloadsUntilIdle(any()) } returns Unit
             coEvery { deleteEntryDownloads(any()) } returns true
         }
     }

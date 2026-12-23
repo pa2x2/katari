@@ -32,7 +32,7 @@ internal fun SourceMigrationExtensionMove(
         if (showsFormer) {
             SourceMigrationEntryListItem(
                 title = item.sourceTitle,
-                thumbnailUrl = item.sourceThumbnailUrl,
+                cover = mapping.sourceCover,
                 onClick = { onFormerClick(item.sourceEntryId) },
                 supportingText = mapping.sourceName,
                 trailingContent = status,
@@ -42,7 +42,7 @@ internal fun SourceMigrationExtensionMove(
             if (showsFormer) SourceMigrationMappingArrow()
             SourceMigrationEntryListItem(
                 title = item.targetTitle.orEmpty(),
-                thumbnailUrl = item.targetThumbnailUrl,
+                cover = mapping.targetCover,
                 onClick = { onSeriesClick(target) },
                 supportingText = mapping.targetSourceName,
                 trailingContent = status.takeUnless { showsFormer },

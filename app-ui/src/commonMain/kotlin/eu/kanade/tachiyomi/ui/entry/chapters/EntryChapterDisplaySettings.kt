@@ -181,9 +181,12 @@ class EntryChapterDisplaySettings(
         }
     }
 
+    /** Puts the filters, sort and display back to the defaults, and shows what the person hid of this series again. */
     fun resetToDefaultSettings() {
+        setExcludedScanlators(emptySet())
         scope.launchNonCancellable {
             setEntryDefaultChapterFlags.await(members.displayedIds())
+            setHiddenEntryLanguages.reset(members.displayedIds())
         }
     }
 

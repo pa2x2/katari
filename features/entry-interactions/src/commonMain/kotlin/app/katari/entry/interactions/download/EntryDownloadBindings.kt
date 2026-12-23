@@ -37,20 +37,41 @@ import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.service.GlobalLibraryPreferences
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.storage.service.StorageManager
 
 @ContributesTo(AppScope::class)
 @BindingContainer
 object EntryDownloadBindings {
     @Provides
     @SingleIn(AppScope::class)
+    internal fun conditions(
+        interactions: EntryInteractions,
+        workController: EntryDownloadWorkController,
+        downloadPreferences: DownloadPreferences,
+        network: NetworkConnectivity,
+        storage: StorageManager,
+        @AppCoroutineScope scope: CoroutineScope,
+    ): EntryDownloadConditions = EntryDownloadConditions(
+        queue = interactions.download.queueState,
+        workController = workController,
+        downloadPreferences = downloadPreferences,
+        network = network,
+        storage = storage,
+        scope = scope + Dispatchers.Default,
+    )
+
+    @Provides
+    @SingleIn(AppScope::class)
     internal fun runtimeCoordinator(
         downloadProcessors: Map<EntryType, EntryDownloadProcessor>,
         interactions: EntryInteractions,
+        conditions: EntryDownloadConditions,
         chapterRepository: EntryChapterRepository,
         @AppCoroutineScope scope: CoroutineScope,
     ): EntryDownloadRuntimeCoordinator = DefaultEntryDownloadRuntimeFeature(
         applicableTypes = downloadProcessors.keys,
         interaction = interactions.download,
+        conditions = conditions,
         chapterRepository = chapterRepository,
         scope = scope + Dispatchers.Default,
     )
@@ -81,12 +102,10 @@ object EntryDownloadBindings {
     @Provides
     internal fun run(
         downloads: EntryDownloadRuntimeCoordinator,
-        downloadPreferences: DownloadPreferences,
-        network: NetworkConnectivity,
+        conditions: EntryDownloadConditions,
     ): EntryDownloadRun = EntryDownloadRun(
         downloads = downloads,
-        downloadPreferences = downloadPreferences,
-        network = network,
+        conditions = conditions,
     )
 
     @Provides
@@ -173,11 +192,13 @@ object EntryDownloadBindings {
     internal fun maintenanceFeature(
         downloadProcessors: Map<EntryType, EntryDownloadProcessor>,
         interactions: EntryInteractions,
+        runtime: EntryDownloadRuntimeFeature,
         ownership: EntryMergeDownloadOwnershipProjection,
         shared: SharedEntryDownloads,
     ): EntryDownloadMaintenanceFeature = DefaultEntryDownloadMaintenanceFeature(
         types = downloadProcessors.keys,
         interaction = interactions.download,
+        runtime = runtime,
         ownership = ownership,
         shared = shared,
     )

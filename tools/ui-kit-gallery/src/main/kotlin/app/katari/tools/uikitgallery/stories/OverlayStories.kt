@@ -242,6 +242,8 @@ internal val OverlayStories = listOf(
                     }, subtitle = "Offline since Monday", enabled = false),
                     PickerChoice("c", "Living room", MaterialSymbols.Rounded.LiveTv, {
                     }, subtitle = "Almost full", subtitleTone = ContentTone.Warning),
+                    PickerChoice("d", "Laptop", MaterialSymbols.Rounded.Devices, {
+                    }, subtitle = "Signed out", firstStep = PickerChoice.FirstStep("Sign in") {}),
                 ),
                 { open = false },
                 subtitle = "3 chapters",

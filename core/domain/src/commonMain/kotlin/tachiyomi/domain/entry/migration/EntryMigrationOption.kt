@@ -5,6 +5,9 @@ enum class EntryMigrationOption {
     CHILD_STATE,
     CATEGORIES,
     NOTES,
+
+    /** The name the person gave the entry; one they gave the target stays. */
+    DISPLAY_NAME,
     CUSTOM_COVER,
     REMOVE_SOURCE_DOWNLOADS,
 

@@ -177,6 +177,7 @@ internal fun TranslatorScreenContent(
             onSelectDefaultTarget = onSelectDefaultTarget,
             onSelectEngine = onSelectEngine,
             onRetryLanguageSupport = onRetryLanguageSupport,
+            onExternalAction = onExternalAction,
         )
     }
 }
@@ -194,6 +195,7 @@ private fun TranslatorPicker(
     onSelectDefaultTarget: () -> Unit,
     onSelectEngine: (TranslationEngineId) -> Unit,
     onRetryLanguageSupport: () -> Unit,
+    onExternalAction: (TranslationSessionExternalAction) -> Unit,
 ) {
     TranslationPickerSheet(
         title = stringResource(
@@ -215,7 +217,8 @@ private fun TranslatorPicker(
                 engines = state.engines,
                 selected = state.activeEngine,
                 onSelect = onSelectEngine,
-                selectableOnly = true,
+                onOpenSetup = { onExternalAction(TranslationSessionExternalAction.OpenSetup(it)) },
+                onOpenDocumentation = { onExternalAction(TranslationSessionExternalAction.OpenDocumentation(it)) },
                 modifier = Modifier.weight(1f, fill = false),
                 footerLabel = stringResource(MR.strings.translator_open_settings),
                 onFooterClick = {

@@ -17,6 +17,10 @@ class StoragePreferences(
         folderProvider.path(),
     )
 
+    /** What the downloads folder held, in bytes, when it was last counted; -1 until it is, in each location anew. */
+    val downloadsSize: Preference<Long> =
+        preferenceStore.getLong(Preference.appStateKey("downloads_size"), NOT_COUNTED)
+
     /**
      * The storage location the user picked, the only folder the app may write into; null until they pick one. Work that
      * runs before onboarding's storage step, such as the first automatic backup, would otherwise fill the default
@@ -25,4 +29,8 @@ class StoragePreferences(
     fun pickedStorageDirectory(): String? = baseStorageDirectory.takeIf { it.isSet() }?.get()
 
     fun pickedStorageDirectoryChanges(): Flow<String?> = baseStorageDirectory.changes().map { pickedStorageDirectory() }
+
+    private companion object {
+        const val NOT_COUNTED = -1L
+    }
 }

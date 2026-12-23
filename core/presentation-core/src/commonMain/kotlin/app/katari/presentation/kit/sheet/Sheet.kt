@@ -8,7 +8,6 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.absolutePadding
@@ -65,6 +64,7 @@ import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.claimScreenMessages
 import app.katari.presentation.kit.feedback.rememberScreenMessagesFor
 import app.katari.presentation.kit.layout.ApartFromScreen
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.LocalRowGroupContainer
 import app.katari.presentation.kit.list.ProvideRowDensity

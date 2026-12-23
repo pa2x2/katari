@@ -1,22 +1,40 @@
 package eu.kanade.tachiyomi.ui.queues
 
+import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
+import app.katari.entry.interactions.download.EntryDownloadQueueGroup
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
+import app.katari.entry.interactions.download.EntryDownloadWait
+import eu.kanade.tachiyomi.ui.download.isFailed
+import eu.kanade.tachiyomi.ui.download.label
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.stringResource
 
-/** Where the queues stand together, as the rows that open them tell: More's Queues row and the sidebar's. */
-sealed interface QueuesState {
-    data object Empty : QueuesState
+/**
+ * Where the queues stand together, as the rows that open them tell: More's Queues row and the sidebar's.
+ *
+ * @property pending how much is left to do.
+ * @property failed how many downloads failed; they are not pending.
+ * @property hold why nothing goes on; null while something does, or nothing is pending.
+ */
+data class QueuesState(val pending: Int = 0, val failed: Int = 0, val hold: Hold? = null) {
+    val isEmpty: Boolean
+        get() = pending == 0 && failed == 0
 
-    /** Nothing in the queues can run until the user resumes them. */
-    data class Paused(val pending: Int) : QueuesState
+    sealed interface Hold {
+        /** Nothing runs until the user resumes it. */
+        data object Paused : Hold
 
-    data class Running(val pending: Int) : QueuesState
+        /** Goes on by itself. */
+        data class Waiting(val waitingFor: EntryDownloadWait) : Hold
+    }
 }
 
 /**
@@ -28,27 +46,52 @@ fun queuesState(
     chapterWork: Set<ChapterWorkPresentation>,
 ): Flow<QueuesState> {
     val downloadQueue = downloads.state.map { runtime ->
-        val pending = runtime.queue.sumOf { it.items.size }
-        QueueStand(pending = pending, running = pending > 0 && runtime.isRunning)
+        val items = runtime.queue.flatMap(EntryDownloadQueueGroup::items)
+        val failed = items.count { it.isFailed }
+        val waitingFor = runtime.waitingFor
+        QueuesState(
+            pending = items.size - failed,
+            failed = failed,
+            hold = when {
+                items.size == failed || !runtime.isRequested -> QueuesState.Hold.Paused
+                waitingFor != null -> QueuesState.Hold.Waiting(waitingFor)
+                else -> null
+            },
+        )
     }
     val stands = listOf(downloadQueue) + chapterWork.map { it.feature.stand() }
     return combine(stands) { queues ->
         val pending = queues.sumOf { it.pending }
-        when {
-            pending == 0 -> QueuesState.Empty
-            queues.any { it.running } -> QueuesState.Running(pending)
-            else -> QueuesState.Paused(pending)
-        }
+        QueuesState(
+            pending = pending,
+            failed = queues.sumOf { it.failed },
+            hold = when {
+                pending == 0 || queues.any { it.hold == null } -> null
+                else -> queues.firstNotNullOfOrNull { it.hold as? QueuesState.Hold.Waiting }
+                    ?: QueuesState.Hold.Paused
+            },
+        )
     }.distinctUntilChanged()
 }
 
-private data class QueueStand(val pending: Int, val running: Boolean)
-
-private fun EntryChapterWorkFeature.stand(): Flow<QueueStand> = combine(queue, paused) { items, paused ->
-    QueueStand(
+private fun EntryChapterWorkFeature.stand(): Flow<QueuesState> = combine(queue, paused) { items, paused ->
+    val runs = !paused && items.any {
+        it.status is EntryChapterWorkStatus.Queued || it.status is EntryChapterWorkStatus.Working
+    }
+    QueuesState(
         pending = items.count { it.status !is EntryChapterWorkStatus.Failed },
-        running = !paused && items.any {
-            it.status is EntryChapterWorkStatus.Queued || it.status is EntryChapterWorkStatus.Working
-        },
+        hold = QueuesState.Hold.Paused.takeUnless { runs },
     )
 }
+
+/** Why nothing goes on, how much is left and how much failed, such as "Waiting for Wi-Fi • 4 remaining • 2 failed". */
+@Composable
+fun QueuesState.summary(): String? = listOfNotNull(
+    when (val hold = hold) {
+        QueuesState.Hold.Paused -> stringResource(MR.strings.paused)
+        is QueuesState.Hold.Waiting -> stringResource(hold.waitingFor.label)
+        null -> null
+    },
+    pending.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.queues_remaining, it, it) },
+    failed.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.failed_count, it, it) },
+).joinToString(" • ").ifEmpty { null }

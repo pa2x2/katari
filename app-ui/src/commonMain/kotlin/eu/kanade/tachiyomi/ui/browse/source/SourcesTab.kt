@@ -7,9 +7,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.FilterList
 import app.katari.presentation.kit.button.ButtonBadge
+import app.katari.presentation.kit.feedback.MessageAction
+import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.navigation.AppBar
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -25,6 +28,7 @@ import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.stringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -48,8 +52,12 @@ fun Screen.sourcesTab(): TabContent {
             ),
         ),
         content = { contentPadding, snackbarHostState ->
+            val messages = rememberScreenMessages()
+            val hasSeveralProfiles by viewModel.hasSeveralProfiles.collectAsStateWithLifecycle()
+            val context = currentPlatformContext()
             SourcesScreen(
                 state = state.listState,
+                hasSeveralProfiles = hasSeveralProfiles,
                 contentTypeFilter = state.contentTypeFilter,
                 searchQuery = searchQuery,
                 onSearchQueryChange = { searchQuery = it },
@@ -58,7 +66,16 @@ fun Screen.sourcesTab(): TabContent {
                     navigator.push(CatalogScreen(source.id, listingQuery(listing)))
                 },
                 onClickPin = viewModel::togglePin,
-                onClickDisable = viewModel::toggleSource,
+                onClickDisable = { source ->
+                    viewModel.turnOff(source)
+                    messages.show(
+                        context.stringResource(MR.strings.source_turned_off_named, source.name),
+                        action = MessageAction(context.stringResource(MR.strings.action_undo)) {
+                            viewModel.turnOn(source)
+                        },
+                    )
+                },
+                onTurnOn = viewModel::turnOn,
                 onOpenFilter = { showFilters = true },
             )
 

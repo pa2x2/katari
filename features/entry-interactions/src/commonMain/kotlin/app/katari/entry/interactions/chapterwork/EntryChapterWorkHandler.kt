@@ -30,7 +30,7 @@ internal interface EntryChapterWorkHandler {
     suspend fun currentSetup(entry: Entry, chapterLanguage: String?): EntryChapterWorkSetup
 
     /** Whether work with [setup] sends data over the network, which the Wi-Fi rule holds. */
-    fun usesNetwork(setup: String): Boolean
+    suspend fun usesNetwork(setup: String): Boolean
 
     /** Those of [chapters] that have a result. */
     suspend fun doneChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long>
@@ -46,14 +46,17 @@ internal interface EntryChapterWorkHandler {
         onProgress: (EntryChapterWorkProgress) -> Unit,
     ): EntryChapterWorkResult
 
+    /** Deletes what an unfinished [process] of [chapters] kept, now that they are no longer to be worked on. */
+    suspend fun discardUnfinished(entry: Entry, chapters: List<EntryChapter>)
+
     suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>)
 }
 
 internal sealed interface EntryChapterWorkSetup {
     data class Ready(val setup: String) : EntryChapterWorkSetup
 
-    /** The work needs the user to resolve something first, such as downloading a model. */
-    data object NeedsUser : EntryChapterWorkSetup
+    /** The work needs the user to resolve something first, such as downloading a model; [failure] is what they are told. */
+    data class NeedsUser(val failure: EntryChapterWorkFailure) : EntryChapterWorkSetup
 
     /** The series has this work turned off. */
     data object Off : EntryChapterWorkSetup

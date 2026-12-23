@@ -1,13 +1,15 @@
 package app.katari.translation.provider.server.engine
 
+import app.katari.core.common.network.isOnThisDevice
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
 import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.api.provider.TranslationProviderDisclosure
 import app.katari.translation.api.request.ResolvedTranslationRoute
 import app.katari.translation.provider.server.ServerConnectionSettings
-import app.katari.translation.provider.server.call.ServerCallException
+import app.katari.translation.provider.server.call.ServerProblems
 import app.katari.translation.spi.engine.ReadyTranslationEngineRequest
 import app.katari.translation.spi.engine.TranslationEngineDeviceAvailability
 import app.katari.translation.spi.engine.TranslationEnginePreparation
@@ -26,6 +28,7 @@ import kotlinx.coroutines.CancellationException
 class ServerEngineReadiness<S : Any, L : ServerLanguages>(
     private val engine: TranslationEngineId,
     private val settings: ServerConnectionSettings,
+    private val problems: ServerProblems,
     private val disclosure: TranslationProviderDisclosure,
     private val configurationDescription: String,
     private val service: () -> S?,
@@ -43,8 +46,8 @@ class ServerEngineReadiness<S : Any, L : ServerLanguages>(
             }
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TranslationEngineDeviceAvailability.Unavailable(UNREACHABLE_DESCRIPTION)
+        } catch (error: Exception) {
+            TranslationEngineDeviceAvailability.Unavailable(problem(error))
         }
     }
 
@@ -75,10 +78,8 @@ class ServerEngineReadiness<S : Any, L : ServerLanguages>(
             TranslationEnginePreparation.Ready(ServerReadyRequest(route, codes.source, codes.target))
         } catch (error: CancellationException) {
             throw error
-        } catch (error: ServerCallException) {
-            if (error.status in UNAUTHORIZED_STATUSES) setupRequired() else unreachable()
-        } catch (_: Exception) {
-            unreachable()
+        } catch (error: Exception) {
+            TranslationEnginePreparation.Failed(problem(error))
         }
     }
 
@@ -90,20 +91,18 @@ class ServerEngineReadiness<S : Any, L : ServerLanguages>(
         return ready
     }
 
+    /** What [error], thrown by a call to the server, says is wrong. */
+    fun problem(error: Exception): TranslationEngineProblem =
+        problems.of(error, settings.endpoint, settings.apiKey)
+
+    val usesNetwork: Boolean
+        get() = settings.endpoint?.isOnThisDevice != true
+
     fun setupRequired() = TranslationEnginePreparation.SystemSetupRequired(
         TranslationSystemSetupReason.ProviderActionRequired(configurationDescription),
     )
 
     private fun verifiedService(): S? = if (settings.isInitiallyVerified) service() else null
-
-    private fun unreachable() = TranslationEnginePreparation.Unavailable(
-        TranslationUnavailableReason.EngineUnavailable(engine, UNREACHABLE_DESCRIPTION),
-    )
-
-    private companion object {
-        const val UNREACHABLE_DESCRIPTION = "Configured server is unreachable"
-        val UNAUTHORIZED_STATUSES = setOf(401, 403)
-    }
 }
 
 /** A [route] the server is ready to translate, with the codes it calls the route's languages by. */

@@ -394,7 +394,6 @@
     <string name="password">পাছৱাৰ্ড</string>
     <string name="unknown_error">অজ্ঞাত ত্ৰুটি</string>
     <string name="updating_category">শ্ৰেণী আপডেট কৰি আছে</string>
-    <string name="manga_from_library">পুথিভঁৰালৰ পৰা</string>
     <string name="tabs_header">টেবসমূহ</string>
     <string name="no_results_found">কোনো ফলাফল পোৱা নগ\'ল</string>
     <string name="local_source">স্থানীয় উৎস</string>
@@ -530,7 +529,6 @@
     <string name="action_previous_page">পূৰ্বৰ পৃষ্ঠা</string>
     <string name="appwidget_updates_description">আপোনাৰ শেহতীয়াকৈ আপডেট কৰা পুথিভঁৰাল প্ৰৱিষ্টি চাওক</string>
     <string name="appwidget_unavailable_locked">এপ লক সক্ষম থাকোঁতে উইজেট উপলব্ধ নহয়</string>
-    <string name="remove_manga">আপুনি আপোনাৰ পুথিভঁৰালৰ পৰা \"%s\" আঁতৰাবলৈ ওলাইছে</string>
     <string name="action_next_page">পৰৱৰ্তী পৃষ্ঠা</string>
     <string name="exception_offline">ইণ্টাৰনেট সংযোগ নাই</string>
     <string name="exception_unknown_host">%s লৈ পৌঁছাব পৰা নগ\'ল</string>

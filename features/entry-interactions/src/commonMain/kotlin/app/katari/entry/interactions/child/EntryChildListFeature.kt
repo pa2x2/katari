@@ -45,7 +45,7 @@ internal class DefaultEntryChildListFeature(
         } else {
             buildDefaultDisplayList(request)
         }
-        val rows = display.rows.withOtherVersions(request).withChapterGroupHeaders(request)
+        val rows = display.rows.withOtherVersions(request).withChapterGroupHeaders(request).withHiddenCounts(request)
         return EntryChildListResult.Available(display.copy(rows = rows))
     }
 

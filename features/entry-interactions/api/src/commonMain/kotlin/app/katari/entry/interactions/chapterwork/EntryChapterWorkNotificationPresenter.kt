@@ -25,6 +25,7 @@ interface EntryChapterWorkNotificationPresenter {
 }
 
 data class EntryChapterWorkNotificationChapter(
+    val profileId: Long,
     val entryTitle: String,
     /** Null for a title that is always one chapter. */
     val chapterName: String?,

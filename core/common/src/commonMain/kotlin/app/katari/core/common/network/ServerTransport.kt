@@ -11,6 +11,10 @@ import java.net.InetAddress
 val HttpUrl.isPrivateInTransit: Boolean
     get() = isHttps || isLocalNetworkHost(host)
 
+/** Whether the server runs on this device, so it answers without any network. */
+val HttpUrl.isOnThisDevice: Boolean
+    get() = host == "localhost" || literalAddress(host)?.isLoopbackAddress == true
+
 /**
  * Hosts a home network names or addresses: private, loopback, link-local and unique local addresses, and the names
  * local resolvers answer for (single-label names, `.local`, `.lan`, `.home.arpa`, `.internal`). Names are judged by

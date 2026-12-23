@@ -296,7 +296,6 @@
     <string name="also_set_chapter_settings_for_library">Se aplică, de asemenea, tuturor intrărilor din biblioteca mea</string>
     <string name="confirm_set_chapter_settings">Sigur doriți să salvați aceste setări ca implicite?</string>
     <string name="chapter_settings">Setările capitolului</string>
-    <string name="manga_from_library">Din bibliotecă</string>
     <string name="action_search_settings">Setări de căutare</string>
     <string name="pref_incognito_mode">Modul incognito</string>
     <string name="pref_clear_history">Sterge istoricul</string>
@@ -425,7 +424,6 @@
     <string name="ext_installer_legacy">Versiune veche</string>
     <string name="rotation_reverse_portrait">Format portret întors</string>
     <string name="popular">Populare</string>
-    <string name="remove_manga">Sunteți pe cale să eliminați \"%s\" din biblioteca dvs</string>
     <string name="appwidget_updates_description">Vizualizați intrările recent actualizate din bibliotecă</string>
     <string name="pref_reset_viewer_flags_error">Nu am putut reseta setările de citire</string>
     <string name="source_empty_screen">Nici o sursă găsită</string>

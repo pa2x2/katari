@@ -44,6 +44,13 @@ sealed class EntryChapterList {
         val count: Int,
     ) : EntryChapterList()
 
+    /** Stands where the filters hide [count] chapters. */
+    @Immutable
+    data class HiddenCount(
+        val id: String,
+        val count: Int,
+    ) : EntryChapterList()
+
     @Immutable
     data class Item(
         val chapter: EntryChapter,
