@@ -5,11 +5,11 @@ import app.katari.core.image.decode.imageFileExtension
 import app.katari.core.image.decode.imageFileFormat
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
-import app.katari.entry.interactions.download.EntryDownloadEvent
 import app.katari.entry.interactions.download.EntryDownloadFailure
 import app.katari.entry.interactions.download.EntryDownloadMessage
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadSetting
+import app.katari.entry.interactions.download.EntryDownloadWarning
 import app.katari.entry.interactions.manga.download.model.DownloadState
 import app.katari.entry.interactions.manga.download.model.MangaDownload
 import app.katari.entry.interactions.manga.download.model.MangaDownloadPage
@@ -110,8 +110,8 @@ internal class Downloader(
      */
     private val _queueState = MutableStateFlow<List<MangaDownload>>(emptyList())
     val queueState = _queueState.asStateFlow()
-    private val _events = MutableSharedFlow<EntryDownloadEvent>(replay = 16, extraBufferCapacity = 16)
-    val events = _events.asSharedFlow()
+    private val _warnings = MutableSharedFlow<EntryDownloadWarning>(replay = 16, extraBufferCapacity = 16)
+    val warnings = _warnings.asSharedFlow()
 
     // Held by every start and stop, which come from the main thread, the download worker and the download jobs, so
     // a download job's check of the current run can't interleave with another caller's start or stop
@@ -155,21 +155,22 @@ internal class Downloader(
      * Starts the downloader. It doesn't do anything if it's already running or there isn't anything
      * to download.
      *
+     * @param only the ids of the chapters this run may download, with the others left queued; null for all.
      * @return true if the downloader is started, false otherwise.
      */
-    fun start(): Boolean {
+    fun start(only: Set<Long>? = null): Boolean {
         synchronized(runLock) {
             if (isRunning || queueState.value.isEmpty()) {
                 return false
             }
 
-            val pending = queueState.value.filter { it.status == DownloadState.QUEUE }
+            val pending = queueState.value.filter { it.status == DownloadState.QUEUE && it.isIn(only) }
             if (pending.isEmpty()) return false
 
             isPaused = false
 
             _isRunningFlow.value = true
-            launchDownloaderJob()
+            launchDownloaderJob(only)
 
             return pending.isNotEmpty()
         }
@@ -243,7 +244,7 @@ internal class Downloader(
     /**
      * Prepares the subscriptions to start downloading.
      */
-    private fun launchDownloaderJob() {
+    private fun launchDownloaderJob(only: Set<Long>?) {
         if (isRunning) return
 
         val previousJob = canceledJob
@@ -261,7 +262,7 @@ internal class Downloader(
                 while (true) {
                     val activeDownloads = queue.asSequence()
                         // Ignore completed downloads, leave them in the queue
-                        .filter { it.status.value <= DownloadState.DOWNLOADING.value }
+                        .filter { it.status.value <= DownloadState.DOWNLOADING.value && it.isIn(only) }
                         .groupBy { it.source }
                         .toList()
                         .take(parallelCount)
@@ -301,7 +302,7 @@ internal class Downloader(
 
                     val sourcesToStart = activeSources.filter { it !in sourceJobs }
                     sourcesToStart.forEach { source ->
-                        sourceJobs[source] = launchSourceJob(source, downloadJobs, owner)
+                        sourceJobs[source] = launchSourceJob(source, downloadJobs, owner, only)
                     }
                 }
             }
@@ -327,6 +328,7 @@ internal class Downloader(
         source: UnifiedSource,
         downloadJobs: MutableMap<MangaDownload, Job>,
         owner: Job,
+        only: Set<Long>?,
     ) = launchIO {
         val slots = Semaphore(downloadPreferences.parallelPageLimit.get())
         while (true) {
@@ -336,13 +338,13 @@ internal class Downloader(
                     queue.firstOrNull {
                         it.source == source &&
                             (it.status == DownloadState.QUEUE || it.status == DownloadState.DOWNLOADING) &&
-                            it !in downloadJobs
+                            it !in downloadJobs && it.isIn(only)
                     }
                 }
                 .filterNotNull()
                 .first()
             val pagesStarted = CompletableDeferred<Unit>()
-            val job = launchDownloadJob(download, owner, slots, pagesStarted)
+            val job = launchDownloadJob(download, owner, only, slots, pagesStarted)
             downloadJobs[download] = job
             job.invokeOnCompletion { downloadJobs.remove(download, job) }
             // Removed from the queue before the job was registered, so the removal check above missed it
@@ -355,6 +357,7 @@ internal class Downloader(
     private fun CoroutineScope.launchDownloadJob(
         download: MangaDownload,
         owner: Job,
+        only: Set<Long>?,
         slots: Semaphore,
         pagesStarted: CompletableDeferred<Unit>,
     ) = launch(Dispatchers.IO + SourcePreferenceProfile.of(download.entry.profileId)) {
@@ -365,13 +368,13 @@ internal class Downloader(
             if (download.status == DownloadState.DOWNLOADED) {
                 removeFromQueue(download)
             }
-            if (areAllDownloadsFinished()) {
+            if (areAllDownloadsFinished(only)) {
                 stopIfCurrent(owner)
             }
         } catch (e: Throwable) {
             if (e is CancellationException) throw e
             logcat(LogPriority.ERROR, e)
-            reportError(download, e)
+            download.failure = EntryDownloadFailure.Raised(e, download.entry.source)
             // Still queued when it failed before its pages, and the queue runner would start it again at once
             download.status = DownloadState.ERROR
             stopIfCurrent(owner)
@@ -475,14 +478,14 @@ internal class Downloader(
         pagesStarted: CompletableDeferred<Unit>,
     ) {
         val mangaDir = provider.getEntryDir(download.entry.downloadFolderTitle, download.source).getOrElse {
-            reportError(download, EntryDownloadFailure.Known(MR.strings.download_notifier_storage_error))
+            download.failure = EntryDownloadFailure.Known(MR.strings.download_notifier_storage_error)
             download.status = DownloadState.ERROR
             return
         }
 
         val availSpace = mangaDir.availableBytes()
         if (availSpace != -1L && availSpace < MIN_DISK_SPACE) {
-            reportError(download, EntryDownloadFailure.Known(MR.strings.download_notifier_insufficient_storage))
+            download.failure = EntryDownloadFailure.Known(MR.strings.download_notifier_insufficient_storage)
             download.status = DownloadState.ERROR
             return
         }
@@ -507,7 +510,7 @@ internal class Downloader(
         }
 
         val tmpDir = mangaDir.createDirectory(chapterDirname + TMP_DIR_SUFFIX) ?: run {
-            reportError(download, EntryDownloadFailure.Known(MR.strings.download_notifier_storage_error))
+            download.failure = EntryDownloadFailure.Known(MR.strings.download_notifier_storage_error)
             download.status = DownloadState.ERROR
             return
         }
@@ -583,7 +586,7 @@ internal class Downloader(
             if (error is CancellationException) throw error
             // If the page list threw, it will resume here
             logcat(LogPriority.ERROR, error)
-            reportError(download, error)
+            download.failure = EntryDownloadFailure.Raised(error, download.entry.source)
             download.status = DownloadState.ERROR
         }
     }
@@ -628,7 +631,7 @@ internal class Downloader(
             // Leave this page undownloaded and go on with the remaining ones
             page.progress = 0
             logcat(LogPriority.ERROR, e) { "Failed to download page ${page.number} of ${download.chapter.name}" }
-            reportError(download, e)
+            download.failure = EntryDownloadFailure.Raised(e, download.entry.source)
         }
     }
 
@@ -638,28 +641,12 @@ internal class Downloader(
         return "%0${digitCount}d".format(Locale.ENGLISH, page.number)
     }
 
-    private fun reportError(download: MangaDownload, error: Throwable) =
-        reportError(download, EntryDownloadFailure.Raised(error, download.entry.source))
-
-    private fun reportError(download: MangaDownload, failure: EntryDownloadFailure) {
-        download.failure = failure
-        _events.tryEmit(
-            EntryDownloadEvent.Error(
-                entryType = EntryType.MANGA,
-                entryIdentity = EntryDownloadEntryIdentity.from(download.entry),
-                title = download.entry.title,
-                subtitle = download.entry.nameOf(download.chapter),
-                failure = failure,
-            ),
-        )
-    }
-
     private fun reportWarning(
         message: EntryDownloadMessage,
         timeoutMillis: Long? = null,
         helpUrl: String? = null,
     ) {
-        _events.tryEmit(EntryDownloadEvent.Warning(message, timeoutMillis, helpUrl))
+        _warnings.tryEmit(EntryDownloadWarning(message, timeoutMillis, helpUrl))
     }
 
     /**
@@ -904,9 +891,11 @@ internal class Downloader(
     /**
      * Returns true if all the queued downloads are in DOWNLOADED or ERROR state.
      */
-    private fun areAllDownloadsFinished(): Boolean {
-        return queueState.value.none { it.status.value <= DownloadState.DOWNLOADING.value }
+    private fun areAllDownloadsFinished(only: Set<Long>?): Boolean {
+        return queueState.value.none { it.status.value <= DownloadState.DOWNLOADING.value && it.isIn(only) }
     }
+
+    private fun MangaDownload.isIn(only: Set<Long>?): Boolean = only == null || chapter.id in only
 
     private fun addAllToQueue(downloads: List<MangaDownload>) {
         _queueState.update { queue ->

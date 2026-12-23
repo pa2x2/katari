@@ -4,11 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.entry.ui.library.ChangeCategoryDialog
-import app.katari.entry.ui.library.RemoveFromLibraryDialog
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
 import eu.kanade.presentation.entry.components.SetIntervalDialog
-import eu.kanade.presentation.library.DeleteLibraryEntriesDialog
+import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
@@ -54,21 +53,10 @@ fun EntryLibraryDialogs(
             )
         }
         is EntryLibraryDialog.RemoveFromLibrary -> {
-            RemoveFromLibraryDialog(
+            LibraryRemovalDialog(
+                removal = dialog.removal,
                 onDismissRequest = onDismissRequest,
-                onConfirm = model::removeFromLibrary,
-                entry = dialog.entry,
-            )
-        }
-        is EntryLibraryDialog.RemoveMergedEntry -> {
-            DeleteLibraryEntriesDialog(
-                entryCount = 1,
-                mergedEntries = listOf(dialog.mergedEntry),
-                offersDownloadedItems = dialog.offersDownloadedItems,
-                onDismissRequest = onDismissRequest,
-                onConfirm = { deleteEntry, deleteChapter ->
-                    model.removeMergedEntry(dialog.members, deleteEntry, deleteChapter)
-                },
+                onConfirm = { removeDownloads -> model.removeFromLibrary(dialog.removal, removeDownloads) },
             )
         }
         is EntryLibraryDialog.Migrate -> {

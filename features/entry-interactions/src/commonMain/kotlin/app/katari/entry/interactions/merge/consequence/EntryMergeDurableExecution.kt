@@ -20,7 +20,6 @@ internal data class EntryMergeDurableEvent(
     val operationId: String,
     val entry: Entry,
     val changes: Set<EntryMergeDurableChange>,
-    val downloadRemovalRequested: Boolean,
 )
 
 internal sealed interface EntryMergeConsequenceTarget {

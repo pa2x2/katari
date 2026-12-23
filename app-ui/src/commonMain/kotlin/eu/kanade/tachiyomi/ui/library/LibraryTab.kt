@@ -48,8 +48,9 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
-import eu.kanade.presentation.library.DeleteLibraryEntriesDialog
+import eu.kanade.presentation.library.DeleteLibraryDownloadsDialog
 import eu.kanade.presentation.library.EmptyLibraryScreen
+import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.presentation.library.MoveEntriesCategoryDialog
 import eu.kanade.presentation.library.MoveEntriesConflictDialog
 import eu.kanade.presentation.library.MoveEntriesProfileDialog
@@ -184,7 +185,9 @@ data object LibraryTab : Tab {
             ),
             onDownloadClicked = viewModel::performDownloadAction
                 .takeIf { viewModel.canDownloadSelection() },
-            onDeleteClicked = viewModel::openDeleteEntriesDialog.takeIf { canDeleteEntries },
+            onDeleteDownloadsClicked = viewModel::openDeleteDownloadsDialog
+                .takeIf { state.selectedLibraryItems.any { it.downloadCount > 0 } },
+            onRemoveClicked = viewModel::openRemovalDialog.takeIf { canDeleteEntries },
             onMigrateClicked = {
                 val selection = viewModel.selectedMigrationSubjects()
                 viewModel.clearSelection()
@@ -396,14 +399,22 @@ data object LibraryTab : Tab {
                     },
                 )
             }
-            is LibraryViewModel.Dialog.DeleteEntries -> {
-                DeleteLibraryEntriesDialog(
-                    entryCount = dialog.entryCount,
-                    mergedEntries = dialog.mergedEntries,
-                    offersDownloadedItems = dialog.offersDownloadedItems,
+            is LibraryViewModel.Dialog.Remove -> {
+                LibraryRemovalDialog(
+                    removal = dialog.removal,
                     onDismissRequest = onDismissRequest,
-                    onConfirm = { deleteFromLibrary, deleteChapter ->
-                        viewModel.removeEntries(dialog.entries, deleteFromLibrary, deleteChapter)
+                    onConfirm = { removeDownloads ->
+                        viewModel.removeEntries(dialog.removal, removeDownloads)
+                        viewModel.clearSelection()
+                    },
+                )
+            }
+            is LibraryViewModel.Dialog.DeleteDownloads -> {
+                DeleteLibraryDownloadsDialog(
+                    deletion = dialog.deletion,
+                    onDismissRequest = onDismissRequest,
+                    onConfirm = {
+                        viewModel.deleteDownloads(dialog.deletion)
                         viewModel.clearSelection()
                     },
                 )

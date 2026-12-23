@@ -297,7 +297,6 @@
     <string name="confirm_set_chapter_settings">هل أنت متأكد أنك تريد حفظ هذه الإعدادات كافتراضي؟</string>
     <string name="chapter_settings">إعدادات الفصل</string>
     <string name="action_search_settings">إعدادات البحث</string>
-    <string name="manga_from_library">من المكتبة</string>
     <string name="clear_history_completed">حُذف التاريخ</string>
     <string name="pref_incognito_mode">الوضع المخفي</string>
     <string name="pref_clear_history">مسح السجل</string>
@@ -435,7 +434,6 @@
     <string name="are_you_sure">هل أنت واثق؟</string>
     <string name="updates_last_update_info">آخر تحديث للمكتبة: %s</string>
     <string name="popular">شائع</string>
-    <string name="remove_manga">أنت على وشك أن تحذف \"%s\" من مكتبتك</string>
     <string name="action_search_hint">بحث…</string>
     <string name="crash_screen_title">عفوًا!</string>
     <string name="crash_screen_restart_application">أعد تشغيل التطبيق</string>

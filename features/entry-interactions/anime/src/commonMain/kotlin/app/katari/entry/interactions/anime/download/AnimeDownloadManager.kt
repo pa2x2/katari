@@ -1,11 +1,8 @@
 package app.katari.entry.interactions.anime.download
 import app.katari.entry.interactions.anime.download.model.AnimeDownload
 import app.katari.entry.interactions.anime.download.model.AnimeDownloadFailure
-import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
-import app.katari.entry.interactions.download.EntryDownloadEvent
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
-import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -15,10 +12,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
@@ -35,7 +30,6 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 
@@ -55,9 +49,6 @@ internal class AnimeDownloadManager(
 
     private val _isRunning = MutableStateFlow(false)
     val isRunning = _isRunning.asStateFlow()
-
-    private val _events = MutableSharedFlow<EntryDownloadEvent>(replay = 16, extraBufferCapacity = 16)
-    val events = _events.asSharedFlow()
 
     private var processorJob: Job? = null
     private var activeDownloadJob: Job? = null
@@ -359,7 +350,8 @@ internal class AnimeDownloadManager(
         return queueState.value.any { it.status == AnimeDownload.State.QUEUE }
     }
 
-    suspend fun runDownloadsUntilIdle() {
+    /** @param only the ids of the episodes it may download; null for all. */
+    suspend fun runDownloadsUntilIdle(only: Set<Long>? = null) {
         initialized.await()
         if (queueState.value.isEmpty()) return
         val processorToken = Any()
@@ -367,7 +359,9 @@ internal class AnimeDownloadManager(
         _isRunning.value = true
         try {
             while (_isRunning.value) {
-                val next = queueState.value.firstOrNull { it.status == AnimeDownload.State.QUEUE } ?: break
+                val next = queueState.value.firstOrNull {
+                    it.status == AnimeDownload.State.QUEUE && (only == null || it.episode.id in only)
+                } ?: break
                 try {
                     activeDownload = ActiveDownload(next.episode.id, processorToken)
                     val failure = coroutineScope {
@@ -388,7 +382,6 @@ internal class AnimeDownloadManager(
                         next.progress = 0
                         next.failure = failure
                         next.status = AnimeDownload.State.ERROR
-                        reportError(next, failure)
                     }
                 } catch (e: CancellationException) {
                     if (queueState.value.any { it.episode.id == next.episode.id }) {
@@ -403,7 +396,6 @@ internal class AnimeDownloadManager(
                     val failure = AnimeDownloadFailure(AnimeDownloadFailure.Reason.RAISED, e)
                     next.failure = failure
                     next.status = AnimeDownload.State.ERROR
-                    reportError(next, failure)
                 } finally {
                     if (activeDownload?.processorToken === processorToken) {
                         activeDownload = null
@@ -437,18 +429,6 @@ internal class AnimeDownloadManager(
                 }
             }
         }
-    }
-
-    private fun reportError(download: AnimeDownload, failure: AnimeDownloadFailure) {
-        _events.tryEmit(
-            EntryDownloadEvent.Error(
-                entryType = EntryType.ANIME,
-                entryIdentity = EntryDownloadEntryIdentity.from(download.anime),
-                title = download.anime.title,
-                subtitle = download.anime.nameOf(download.episode),
-                failure = failure.toEntryDownloadFailure(download.anime.source),
-            ),
-        )
     }
 
     companion object {

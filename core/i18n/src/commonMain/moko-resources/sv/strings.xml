@@ -296,7 +296,6 @@
     <string name="action_set_as_default">Ange som standard</string>
     <string name="also_set_chapter_settings_for_library">Gäller även alla artiklar i biblioteket</string>
     <string name="chapter_settings">Kapitelinställningar</string>
-    <string name="manga_from_library">Från biblioteket</string>
     <string name="pref_incognito_mode">Inkognitoläge</string>
     <string name="pref_clear_history">Rensa historik</string>
     <string name="clear_history_completed">Historiken har tagits bort</string>
@@ -433,7 +432,6 @@
     <string name="are_you_sure">Är du säker?</string>
     <string name="updates_last_update_info">Biblioteket uppdaterades senast: %s</string>
     <string name="popular">Populära</string>
-    <string name="remove_manga">Du är på väg att ta bort \"%s\" från ditt bibliotek</string>
     <string name="download_ahead">Ladda ner i förväg</string>
     <string name="theme_tidalwave">Tidvattenvåg</string>
     <string name="pref_reader_summary">Läsläge, skärmvisning, navigering</string>

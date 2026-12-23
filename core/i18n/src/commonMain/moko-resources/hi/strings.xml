@@ -296,7 +296,6 @@
     <string name="confirm_set_chapter_settings">क्या आप वाकई इन सेटिंग्स को डिफ़ॉल्ट के रूप में सहेजना चाहते हैं?</string>
     <string name="chapter_settings">अध्याय सेटिंग्स</string>
     <string name="share_page_info">%1$s: %2$s, पृष्ठ %3$d</string>
-    <string name="manga_from_library">पुस्तकालय से</string>
     <string name="action_search_settings">खोज सेंटिंग</string>
     <string name="pref_incognito_mode">इंकॉग्निटो मोड</string>
     <string name="pref_clear_history">इतिहास मिटा दें</string>
@@ -433,7 +432,6 @@
     <string name="multi_lang">मल्टी</string>
     <string name="are_you_sure">क्या आपको यकीन है ?</string>
     <string name="appwidget_unavailable_locked">ऐप लॉक लागू होने पर विजेट उपलब्ध नहीं होता</string>
-    <string name="remove_manga">आप अपनी पुस्तकालय से \"%s\" को निकालने जा रहे हैं</string>
     <string name="update_already_running">एक अपडेट पहले से चल रहा है</string>
     <string name="pref_reset_user_agent_string">यूजर एजेंट स्ट्रिंग(User agent string) डिफॉल्ट रिसेट करें</string>
     <string name="label_stats">आंकड़े</string>

@@ -801,7 +801,7 @@
     <string name="onboarding_start_new">I\'m new to %1$s</string>
     <string name="onboarding_start_new_summary">Set it up from scratch</string>
     <string name="onboarding_start_backup">I have a backup</string>
-    <string name="onboarding_start_backup_summary">Restore a %1$s backup file</string>
+    <string name="onboarding_start_backup_summary">In a file, Google Drive or on your sync server</string>
     <string name="onboarding_start_other_device">I use %1$s on another device</string>
     <string name="onboarding_start_other_device_summary">Link this one to your sync server</string>
     <string name="onboarding_restore_subtitle">Choose a %1$s backup file. It is restored in the background while you finish setting up.</string>
@@ -1253,7 +1253,7 @@
     <string name="library_update_pause_pick">Pick a date and time…</string>
     <string name="no_date_picked">No date picked</string>
     <string name="library_update_pause_until_title">Pause until</string>
-    <string name="library_update_report_retry_all">Retry all</string>
+    <string name="action_retry_all">Retry all</string>
     <string name="library_update_report_unknown_source">Unknown source</string>
     <string name="library_update_report_rechecked">Rechecked</string>
     <string name="library_update_report_with_rechecked">%s · rechecked</string>
@@ -1775,6 +1775,11 @@
     <string name="pref_remove_after_read">After seeing automatically delete</string>
     <string name="pref_remove_bookmarked_chapters">Allow deleting bookmarked items</string>
     <string name="pref_remove_exclude_categories">Excluded categories</string>
+    <string name="downloads_counting">Counting… %1$s so far</string>
+    <string name="storage_location_gone">This folder is gone. Choose another.</string>
+    <string name="storage_location_read_only">Katari can\'t save in this folder. Choose another.</string>
+    <!-- %1$s is the name of the folder just picked -->
+    <string name="storage_location_refused">Katari can\'t save in “%1$s”. Choose another folder.</string>
     <string name="no_location_set">No storage location set</string>
     <string name="invalid_location">Invalid location: %s</string>
     <string name="storage_failed_to_create_download_directory">Failed to create download directory</string>
@@ -1860,6 +1865,7 @@
     <string name="pref_automatic_backups">Automatic backups</string>
     <string name="pref_backup_how_often">How often</string>
     <string name="automatic_backups_to">%1$s · to %2$s</string>
+    <string name="automatic_backups_nowhere">%1$s · nowhere to save them</string>
     <!-- A destination's backup state on the Automatic backups row, when backups go to more than one, such as "Google Drive: Latest try failed: …" -->
     <string name="backup_save_to">Save to</string>
     <string name="backup_to_file">A file you choose</string>
@@ -1872,6 +1878,8 @@
     <string name="backup_contents_nothing">Nothing</string>
     <string name="backup_contents_empty">With nothing picked, no automatic backups are made.</string>
     <string name="backup_last_at">Last backup: %1$s</string>
+    <string name="backup_folder_gone">The folder is gone</string>
+    <string name="backup_folder_read_only">Katari can\'t save in the folder</string>
     <string name="backup_none_yet">No backups yet</string>
     <string name="backup_backing_up">Backing up…</string>
     <string name="backup_last_failed">Latest try failed: %1$s</string>
@@ -1893,6 +1901,7 @@
     <string name="backup_kind_manual">Manual</string>
     <string name="restore_choose_file">Choose a file…</string>
     <string name="restore_choose_file_summary">A backup saved anywhere, or from another app</string>
+    <string name="restore_storage_location_hint">The folder Katari used before</string>
     <string name="restore_destinations">Destinations</string>
     <string name="restore_list_failed">Couldn\'t list the backups: %1$s</string>
     <string name="restore_no_backups">No backups</string>
@@ -2060,7 +2069,11 @@
     <string name="restore_completed">Restore completed</string>
     <string name="restore_completed_profiles">Restored %1$s</string>
     <string name="restore_profile_new">New on this device</string>
-    <string name="restore_profile_merge">Merges into this device\'s profile</string>
+    <string name="restore_profile_on_device">Already on this device</string>
+    <string name="restore_effect_library">Adds what is missing here. Nothing is removed.</string>
+    <string name="restore_effect_categories">Adds missing ones. Titles go to the backup\'s categories.</string>
+    <string name="restore_effect_settings">Replaces this device\'s settings</string>
+    <string name="restore_effect_extension_stores">Adds the ones missing here</string>
     <string name="restore_profile_locked">Locked on this device, asks to unlock</string>
     <string name="restore_into">Restore into</string>
     <string name="restore_reading_backup">Reading the backup</string>
@@ -2720,9 +2733,6 @@
     <string name="library_update_failed">Update failed</string>
     <string name="library_update_nothing_checked">Nothing was checked</string>
     <string name="library_update_check_skipped">Check skipped</string>
-    <string name="manga_from_library">From library</string>
-    <string name="downloaded_chapters">Downloaded items</string>
-    <string name="remove_downloads_of_every_title">From every title</string>
     <!-- For badges/buttons on library covers. -->
     <string name="overlay_header">Cover badges</string>
     <string name="library_cover_actions_header">Cover actions</string>
@@ -2856,6 +2866,9 @@
     <string name="add_to_library">Add to library</string>
     <string name="in_library">In library</string>
     <!-- missing confirm menu after Compose rewrite #7901 -->
+    <string name="remove_title_from_library">Remove “%1$s” from your library?</string>
+    <string name="delete_downloads">Delete downloads</string>
+    <string name="delete_downloads_of_title">Delete the downloads of “%1$s”?</string>
     <string name="remove_from_library">Remove from library</string>
     <string name="unknown_title">Unknown title</string>
     <string name="possible_duplicates_title">Possible duplicates</string>
@@ -2865,7 +2878,6 @@
     <string name="possible_duplicates_reason_same_page">The same page in another language</string>
     <string name="manga_info_expand">More</string>
     <string name="manga_info_collapse">Less</string>
-    <string name="delete_downloads_for_manga">Delete downloads?</string>
     <string name="copied_to_clipboard_plain">Copied to clipboard</string>
     <string name="copied_to_clipboard">Copied to clipboard:\n%1$s</string>
     <string name="clipboard_copy_error">Failed to copy to clipboard</string>
@@ -2995,6 +3007,7 @@
     <string name="unread">Unread</string>
     <string name="completed">Completed</string>
     <string name="paused">Paused</string>
+    <string name="waiting">Waiting</string>
     <string name="title">Title</string>
     <string name="source_unsupported">Source is not supported</string>
 
@@ -3238,6 +3251,14 @@
     <string name="mpv_addon_error_install_detail">The mpv add-on couldn\'t be installed: %1$s</string>
 
     <!-- Information Text -->
+    <string name="waiting_for_storage">Waiting for the storage folder</string>
+    <string name="downloads_storage_gone">The storage folder is gone</string>
+    <string name="downloads_storage_gone_note">Downloads go on once it is back, or you choose another</string>
+    <string name="downloads_storage_read_only">Katari can\'t save in the storage folder</string>
+    <string name="downloads_storage_read_only_note">Downloads go on once it can, or you choose another</string>
+    <string name="action_choose_folder">Choose folder</string>
+    <string name="action_remove_failed">Remove failed</string>
+    <string name="queues_other_profiles">Other profiles</string>
     <string name="information_no_downloads">No downloads</string>
     <string name="information_no_recent">No recent updates</string>
     <string name="updates_no_match">No updates match %s</string>
@@ -3267,7 +3288,6 @@
     <string name="download_notifier_downloader_title">Downloader</string>
     <string name="translate_notifier_title">Translating chapters</string>
     <string name="chapter_work_waiting_for_charger">Waiting for charger</string>
-    <string name="chapter_work_waiting_for_network">Waiting for a network</string>
     <string name="translate_notifier_paused">Translations paused</string>
     <string name="enhance_notifier_title">Enhancing chapters</string>
     <string name="enhance_notifier_paused">Enhancements paused</string>
@@ -3311,7 +3331,6 @@
     <!-- App widget -->
     <string name="appwidget_updates_description">See your recently updated library entries</string>
     <string name="appwidget_unavailable_locked">Widget not available when app lock is enabled</string>
-    <string name="remove_manga">You are about to remove \"%s\" from your library</string>
 
     <!-- Common exceptions -->
     <!-- Do not translate "WebView" -->
@@ -3448,7 +3467,6 @@
     <string name="sourceMigration.notification.completeTitle">Migration complete</string>
     <string name="sourceMigration.notification.completeText">%1$d migrated, %2$d need attention</string>
 
-    <string name="home_sidebar_queues_paused">Paused · %1$d</string>
     <string name="book_reader_continuous_scroll">Continuous scrolling</string>
     <string name="statistics_customize">Customize</string>
     <string name="statistics_reset_layout">Reset layout</string>

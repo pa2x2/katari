@@ -25,6 +25,11 @@ sealed interface NotificationCommand {
     @Serializable
     data object ResumeDownloads : NotificationCommand
 
+    /** Tries every failed download again. */
+    @Serializable
+    data object RetryDownloads : NotificationCommand
+
+    /** Cancels the queue, but for the downloads of other profiles that are locked. */
     @Serializable
     data object CancelDownloads : NotificationCommand
 

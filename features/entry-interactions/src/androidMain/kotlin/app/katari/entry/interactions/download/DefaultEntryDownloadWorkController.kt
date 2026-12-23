@@ -8,12 +8,17 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import app.katari.entry.interactions.download.EntryDownloadWorkController.Companion.WORK_NAME
+import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class DefaultEntryDownloadWorkController(
     private val context: Context,
 ) : EntryDownloadWorkController {
+    private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+
+    override val requested = MutableStateFlow(preferences.getBoolean(KEY_EXECUTION_REQUESTED, true))
+
     override fun start() {
-        preferences.edit(commit = true) { putBoolean(KEY_EXECUTION_REQUESTED, true) }
+        request(true)
         val constraints = Constraints.Builder()
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
@@ -28,16 +33,17 @@ internal class DefaultEntryDownloadWorkController(
     }
 
     override fun stop() {
-        preferences.edit(commit = true) { putBoolean(KEY_EXECUTION_REQUESTED, false) }
+        request(false)
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
     }
 
     override fun resumeIfRequested() {
-        if (preferences.getBoolean(KEY_EXECUTION_REQUESTED, true)) start()
+        if (requested.value) start()
     }
 
-    private val preferences by lazy {
-        context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    private fun request(going: Boolean) {
+        preferences.edit(commit = true) { putBoolean(KEY_EXECUTION_REQUESTED, going) }
+        requested.value = going
     }
 
     private companion object {

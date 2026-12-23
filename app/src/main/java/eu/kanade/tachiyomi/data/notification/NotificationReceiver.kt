@@ -32,6 +32,7 @@ class NotificationReceiver : BroadcastReceiver() {
                 answer(intent, intent.childIdsPayload()?.toCommand(NotificationCommand::Download))
             ACTION_PAUSE_DOWNLOADS -> answer(intent, NotificationCommand.PauseDownloads)
             ACTION_RESUME_DOWNLOADS -> answer(intent, NotificationCommand.ResumeDownloads)
+            ACTION_RETRY_DOWNLOADS -> answer(intent, NotificationCommand.RetryDownloads)
             ACTION_CANCEL_DOWNLOADS -> answer(intent, NotificationCommand.CancelDownloads)
             ACTION_PAUSE_CHAPTER_WORK ->
                 answer(intent, intent.getStringExtra(EXTRA_KIND)?.let(NotificationCommand::PauseChapterWork))
@@ -97,6 +98,7 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val ACTION_DOWNLOAD_CHILDREN = "$ID.$NAME.ACTION_DOWNLOAD_CHILDREN"
         private const val ACTION_PAUSE_DOWNLOADS = "$ID.$NAME.PAUSE_DOWNLOADS"
         private const val ACTION_RESUME_DOWNLOADS = "$ID.$NAME.RESUME_DOWNLOADS"
+        private const val ACTION_RETRY_DOWNLOADS = "$ID.$NAME.RETRY_DOWNLOADS"
         private const val ACTION_CANCEL_DOWNLOADS = "$ID.$NAME.CANCEL_DOWNLOADS"
         private const val ACTION_PAUSE_CHAPTER_WORK = "$ID.$NAME.PAUSE_CHAPTER_WORK"
         private const val ACTION_RESUME_CHAPTER_WORK = "$ID.$NAME.RESUME_CHAPTER_WORK"
@@ -122,6 +124,7 @@ class NotificationReceiver : BroadcastReceiver() {
                     )
                 NotificationCommand.PauseDownloads -> intent.setAction(ACTION_PAUSE_DOWNLOADS)
                 NotificationCommand.ResumeDownloads -> intent.setAction(ACTION_RESUME_DOWNLOADS)
+                NotificationCommand.RetryDownloads -> intent.setAction(ACTION_RETRY_DOWNLOADS)
                 NotificationCommand.CancelDownloads -> intent.setAction(ACTION_CANCEL_DOWNLOADS)
                 is NotificationCommand.PauseChapterWork ->
                     intent.setAction(ACTION_PAUSE_CHAPTER_WORK).putExtra(EXTRA_KIND, command.kind)

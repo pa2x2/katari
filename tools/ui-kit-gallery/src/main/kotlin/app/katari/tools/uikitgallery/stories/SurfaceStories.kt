@@ -92,7 +92,7 @@ internal val SurfaceStories = listOf(
         Specimen("PaneDivider") { PaneDivider() }
     },
     specimens("notices", "Notices and pills", "NoticeCard", "Pill", "StatusPill", "MenuPill", "StoryBanner") {
-        Specimen("NoticeCard: tones, action, both actions, progress") {
+        Specimen("NoticeCard: tones, action, both actions, progress, detail") {
             Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
                 NoticeCard("This source is paused until tomorrow.", NoticeTone.Info)
                 NoticeCard("No store updates this extension.", NoticeTone.Warning, onClick = {})
@@ -104,6 +104,12 @@ internal val SurfaceStories = listOf(
                     dismissLabel = "Not now",
                 )
                 NoticeCard("Restoring your library", NoticeTone.Info, progress = { 0.4f })
+                NoticeCard(
+                    "Waiting for a network",
+                    NoticeTone.Info,
+                    actionLabel = "Choose folder",
+                    detail = "Downloads go on once it is back.",
+                )
             }
         }
         Specimen("Pill, StatusPill, MenuPill") {

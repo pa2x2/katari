@@ -40,9 +40,41 @@
         <item quantity="one">%2$s leaves the library with its %1$d title:</item>
         <item quantity="other">%2$s leaves the library with all %1$d of its titles:</item>
     </plurals>
-    <plurals name="remove_entries_leave_library">
-        <item quantity="one">%d entry leaves the library.</item>
-        <item quantity="other">%d entries leave the library.</item>
+    <plurals name="remove_titles_from_library">
+        <item quantity="one">Remove %d title from your library?</item>
+        <item quantity="other">Remove %d titles from your library?</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_chapters">
+        <item quantity="one">Also delete %d downloaded chapter</item>
+        <item quantity="other">Also delete %d downloaded chapters</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_episodes">
+        <item quantity="one">Also delete %d downloaded episode</item>
+        <item quantity="other">Also delete %d downloaded episodes</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_items">
+        <item quantity="one">Also delete %d downloaded item</item>
+        <item quantity="other">Also delete %d downloaded items</item>
+    </plurals>
+    <plurals name="downloaded_chapters_are_deleted">
+        <item quantity="one">%d chapter is deleted from this device.</item>
+        <item quantity="other">%d chapters are deleted from this device.</item>
+    </plurals>
+    <plurals name="downloaded_episodes_are_deleted">
+        <item quantity="one">%d episode is deleted from this device.</item>
+        <item quantity="other">%d episodes are deleted from this device.</item>
+    </plurals>
+    <plurals name="downloaded_items_are_deleted">
+        <item quantity="one">%d item is deleted from this device.</item>
+        <item quantity="other">%d items are deleted from this device.</item>
+    </plurals>
+    <plurals name="delete_downloads_of_titles">
+        <item quantity="one">Delete the downloads of %d title?</item>
+        <item quantity="other">Delete the downloads of %d titles?</item>
+    </plurals>
+    <plurals name="titles_stay_in_library">
+        <item quantity="one">The title stays in your library.</item>
+        <item quantity="other">The titles stay in your library.</item>
     </plurals>
     <plurals name="remove_merged_entry_takes_titles">
         <item quantity="one">%2$s takes its %1$d title with it.</item>
@@ -514,7 +546,20 @@
         <item quantity="one">%1$d of %2$d source answered</item>
         <item quantity="other">%1$d of %2$d sources answered</item>
     </plurals>
-    <plurals name="library_updates_failed">
+    <plurals name="download_count">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
+    <plurals name="downloads_failed">
+        <item quantity="one">%d download failed</item>
+        <item quantity="other">%d downloads failed</item>
+    </plurals>
+    <!-- The last line of a list that names only some -->
+    <plurals name="and_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <plurals name="failed_count">
         <item quantity="one">%d failed</item>
         <item quantity="other">%d failed</item>
     </plurals>

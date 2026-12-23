@@ -421,7 +421,6 @@
     <string name="password">Пароль</string>
     <string name="unknown_error">Невядомая памылка</string>
     <string name="updating_category">Абнаўленне катэгорыі</string>
-    <string name="manga_from_library">З бібліятэкі</string>
     <string name="tabs_header">Укладкі</string>
     <string name="no_results_found">Нічога не знойдзена</string>
     <string name="local_source">Лакальная крыніца</string>
@@ -563,7 +562,6 @@
     <string name="action_next_page">Наступная старонка</string>
     <string name="appwidget_updates_description">Праглядзець нядаўна абноўленыя ў бібліятэцы</string>
     <string name="appwidget_unavailable_locked">Віджэт недаступны, калі ўключана блакіроўка праграмы</string>
-    <string name="remove_manga">Вы збіраецеся прыбраць «%s» са сваёй бібліятэкі</string>
     <string name="exception_http">HTTP %d: праверце сайт у WebView</string>
     <string name="exception_offline">Няма інтэрнэт-злучэння</string>
     <string name="exception_unknown_host">Не ўдалося далучыцца да %s</string>

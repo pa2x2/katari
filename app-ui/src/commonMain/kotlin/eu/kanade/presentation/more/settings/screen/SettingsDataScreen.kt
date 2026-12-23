@@ -29,12 +29,11 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.rememberScreenMessages
-import app.katari.presentation.kit.files.DocumentAccess
-import app.katari.presentation.kit.files.DocumentPicker
 import app.katari.presentation.kit.files.DocumentPickerRequest
 import app.katari.presentation.kit.files.rememberDocumentPicker
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.ui.di.LocalAppUiGraph
@@ -43,6 +42,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
+import eu.kanade.presentation.more.settings.screen.data.DownloadsSizeRow
 import eu.kanade.presentation.more.settings.screen.data.LibraryExportColumnsDialog
 import eu.kanade.presentation.more.settings.screen.data.StorageSpaceRow
 import eu.kanade.presentation.more.settings.screen.data.StorageVolume
@@ -53,6 +53,9 @@ import eu.kanade.presentation.more.settings.screen.data.caches.ClearCachesOnLaun
 import eu.kanade.presentation.more.settings.screen.data.collectPickedStorageDirectory
 import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestinationsViewModel
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
+import eu.kanade.presentation.more.settings.screen.data.rememberStorageLocationPicker
+import eu.kanade.presentation.more.settings.screen.data.rememberStorageLocationProblem
+import eu.kanade.presentation.more.settings.screen.data.rememberStorageLocationState
 import eu.kanade.presentation.more.settings.screen.data.storageLocationDisplayPath
 import eu.kanade.presentation.more.settings.widget.preferenceHighlight
 import eu.kanade.tachiyomi.data.export.LibraryExporter
@@ -67,6 +70,7 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.storage.service.StorageLocationState
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -111,10 +115,19 @@ class SettingsDataScreen : SearchableSettings() {
         val storages by produceState(emptyList<StorageVolume>(), volumes) {
             value = withContext(Dispatchers.IO) { volumes.volumes() }
         }
+        val locationState = rememberStorageLocationState()
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_storage),
             preferenceItems = buildList {
                 add(getStorageLocationPref(storagePreferences = storagePreferences))
+                // Without the folder there is nothing to count
+                if (locationState != StorageLocationState.Gone && locationState != StorageLocationState.NotPicked) {
+                    add(
+                        Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.downloads)) {
+                            DownloadsSizeRow(Modifier.preferenceHighlight())
+                        },
+                    )
+                }
                 storages.forEach { volume ->
                     add(
                         Preference.PreferenceItem.CustomPreference(title = volume.name) {
@@ -130,24 +143,25 @@ class SettingsDataScreen : SearchableSettings() {
     @Composable
     private fun getStorageLocationPref(
         storagePreferences: StoragePreferences,
-    ): Preference.PreferenceItem.TextPreference {
-        val messages = rememberScreenMessages()
-        val pickStorageLocation = storageLocationPicker(storagePreferences.baseStorageDirectory)
-        val pickedLocation = collectPickedStorageDirectory(storagePreferences)
-
-        return Preference.PreferenceItem.TextPreference(
-            title = stringResource(MR.strings.pref_storage_location),
-            subtitle = if (pickedLocation == null) {
-                stringResource(MR.strings.no_location_set)
-            } else {
-                storageLocationDisplayPath(pickedLocation)
-            },
-            onClick = {
-                if (!pickStorageLocation.launch()) {
-                    messages.show(MR.strings.file_picker_error)
-                }
-            },
-        )
+    ): Preference.PreferenceItem.CustomPreference {
+        val title = stringResource(MR.strings.pref_storage_location)
+        // Outside the row, which leaves the list while it is scrolled away
+        val pickStorageLocation = rememberStorageLocationPicker()
+        return Preference.PreferenceItem.CustomPreference(title = title) {
+            val pickedLocation = collectPickedStorageDirectory(storagePreferences)
+            val problem = rememberStorageLocationProblem()
+            SettingsRow(
+                title = title,
+                modifier = Modifier.preferenceHighlight(),
+                subtitle = if (pickedLocation == null) {
+                    stringResource(MR.strings.no_location_set)
+                } else {
+                    storageLocationDisplayPath(pickedLocation)
+                },
+                below = problem?.let { { Text(it, role = TextRole.Supporting, tone = ContentTone.Error) } },
+                onClick = pickStorageLocation,
+            )
+        }
     }
 
     @Composable
@@ -206,13 +220,12 @@ class SettingsDataScreen : SearchableSettings() {
         val title = stringResource(MR.strings.pref_automatic_backups)
         return Preference.PreferenceItem.CustomPreference(title = title) {
             val interval by backupPreferences.backupInterval.collectAsState()
-            val automaticDestinations by backupPreferences.automaticDestinations.collectAsState()
             val states by metroViewModel<BackupDestinationsViewModel>().states.collectAsState()
             val state = automaticBackupsState(interval, states)
             SettingsRow(
                 title = title,
                 modifier = Modifier.preferenceHighlight(),
-                subtitle = automaticBackupsSummary(interval, automaticDestinations),
+                subtitle = automaticBackupsSummary(interval, states),
                 below = state?.let { { Text(it.text, role = TextRole.Supporting, tone = it.tone) } },
                 opensPage = true,
                 onClick = { navigator.push(AutomaticBackupsScreen()) },
@@ -346,30 +359,5 @@ class SettingsDataScreen : SearchableSettings() {
 
     companion object {
         const val HELP_URL = "${Constants.URL_DOCS}backups-and-storage/"
-
-        @Composable
-        fun storageLocationPicker(
-            storageDirPref: tachiyomi.core.common.preference.Preference<String>,
-        ): DocumentPicker {
-            val paths = LocalAppUiGraph.current.storageLocationPaths
-            val messages = rememberScreenMessages()
-
-            return rememberDocumentPicker(
-                DocumentPickerRequest.OpenFolder(keepAccess = DocumentAccess.ReadWrite),
-            ) { pick ->
-                if (pick != null) {
-                    // For some reason InkBook devices do not implement the SAF properly. Persistable URI grants do
-                    // not work. However, simply retrieving the URI and using it works fine for these devices. Access
-                    // is not revoked after the app is closed or the device is restarted.
-                    // This also holds for some Samsung devices. Thus, a grant that can't be kept is only reported,
-                    // and the folder is used anyway.
-                    if (!pick.accessKept) {
-                        messages.show(MR.strings.file_picker_uri_permission_unsupported)
-                    }
-
-                    paths.locationOf(pick.uri)?.let(storageDirPref::set)
-                }
-            }
-        }
     }
 }

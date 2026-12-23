@@ -7,6 +7,7 @@ import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.theme.ContentTone
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.settings.screen.data.rememberBackupTimeText
 import eu.kanade.tachiyomi.data.backup.destination.BackupDestinationPlace
 import tachiyomi.i18n.*
@@ -15,7 +16,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The row that opens a destination's backups, such as a destination on Restore backup or Backups on a destination's
- * page: still listing, failed with Retry, or how many it holds. One that isn't set up says why and opens nothing.
+ * page: still listing, failed with Retry, or how many it holds. One that isn't set up says [setUpHint], or why where it
+ * stopped working, and offers [onSetUp].
  */
 @Composable
 fun DestinationBackupsRow(
@@ -25,13 +27,27 @@ fun DestinationBackupsRow(
     load: BackupListLoad?,
     onOpen: () -> Unit,
     onRetry: () -> Unit,
+    onSetUp: (() -> Unit)? = null,
+    setUpHint: StringResource? = null,
 ) {
     when {
         place is BackupDestinationPlace.NeedsSetup -> SettingsRow(
             title = title,
-            subtitle = stringResource(place.reason),
+            subtitle = stringResource(setUpHint?.takeUnless { place.isProblem } ?: place.reason),
+            subtitleTone = if (place.isProblem) ContentTone.Error else ContentTone.Inherit,
             icon = icon,
-            enabled = false,
+            iconAlert = place.isProblem,
+            trailing = onSetUp?.let { setUp ->
+                {
+                    Button(
+                        label = stringResource(place.action),
+                        onClick = setUp,
+                        style = ButtonStyle.Tonal,
+                        size = ButtonSize.Small,
+                    )
+                }
+            },
+            onClick = onSetUp,
         )
         load is BackupListLoad.Failed -> SettingsRow(
             title = title,

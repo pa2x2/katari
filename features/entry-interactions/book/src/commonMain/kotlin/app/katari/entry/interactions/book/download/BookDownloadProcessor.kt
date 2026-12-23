@@ -45,7 +45,6 @@ internal class BookDownloadProcessor(
         statusUpdates = manager.statusFlow(),
         progressUpdates = manager.progressFlow(),
     ) { downloads -> downloads.toBookEntryDownloadQueueGroups(sourceManager) }
-    override val events = manager.events
 
     override fun updates(): Flow<EntryDownloadStatus> = merge(
         manager.statusFlow().map(BookDownload::toEntryDownloadStatus),
@@ -55,8 +54,8 @@ internal class BookDownloadProcessor(
 
     override suspend fun hasPendingDownloads(): Boolean = manager.hasPendingDownloads()
 
-    override suspend fun runDownloadsUntilIdle() {
-        manager.runDownloads()
+    override suspend fun runDownloadsUntilIdle(only: Set<Long>?) {
+        manager.runDownloads(only)
     }
 
     override fun startDownloads() = manager.startDownloads()

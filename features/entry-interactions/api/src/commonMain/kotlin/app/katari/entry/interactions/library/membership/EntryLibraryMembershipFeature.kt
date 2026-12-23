@@ -10,8 +10,27 @@ import tachiyomi.domain.entry.model.Entry
 interface EntryLibraryMembershipFeature {
     suspend fun add(request: EntryLibraryAddRequest): EntryLibraryAddResult
 
-    suspend fun remove(entries: List<Entry>): EntryLibraryRemovalResult
+    /** What the person is asked before [entries] leave the library. */
+    suspend fun askRemoval(entries: List<Entry>): EntryLibraryRemovalQuestion
+
+    /**
+     * Takes the titles of [question] out of the library, with their downloads when [removeDownloads]. That answer only
+     * counts, and the next question only starts with it, where there was something downloaded to ask about.
+     */
+    suspend fun remove(question: EntryLibraryRemovalQuestion, removeDownloads: Boolean): EntryLibraryRemovalResult
 }
+
+/**
+ * @property entries every title that leaves, those of a merged entry included.
+ * @property downloadedChapters how many downloaded chapters could be deleted with them; one a title in another
+ * profile's library also has isn't among them, as it stays.
+ * @property removeDownloads whether deleting those is picked to begin with.
+ */
+data class EntryLibraryRemovalQuestion(
+    val entries: List<Entry>,
+    val downloadedChapters: Int,
+    val removeDownloads: Boolean,
+)
 
 data class EntryLibraryAddRequest(
     val entry: Entry,
@@ -64,7 +83,6 @@ sealed interface EntryLibraryRemovalResult {
 
     data class Removed(
         val entries: List<Entry>,
-        val downloadDecisionEntries: List<Entry>,
         val consequenceFailures: List<EntryLifecycleConsequenceFailure>,
     ) : EntryLibraryRemovalResult
 

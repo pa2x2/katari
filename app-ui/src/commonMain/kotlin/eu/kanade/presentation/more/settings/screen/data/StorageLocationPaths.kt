@@ -13,6 +13,9 @@ class StorageLocationPaths(private val files: StorageFileResolver) {
     /** What the preference keeps for the picked [folder]; null where the folder can't be opened. */
     fun locationOf(folder: DocumentUri): String? = files.fromUri(folder.value)?.uri
 
+    /** The picked [folder]'s own name, or its address where the storage doesn't know it. */
+    fun nameOf(folder: DocumentUri): String = files.fromUri(folder.value)?.name ?: folder.value
+
     /**
      * [location] as a path the user recognises; null where it can't be resolved. It can ask the folder's document
      * provider, so call it off the main thread.

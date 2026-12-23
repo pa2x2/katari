@@ -46,6 +46,7 @@ class EntryChapterWorkRun internal constructor(
                     active != null -> Progress(
                         active.kind,
                         EntryChapterWorkNotificationChapter(
+                            profileId = active.entry.profileId,
                             entryTitle = active.entry.title,
                             chapterName = active.entry.nameOf(active.chapter),
                             progress = active.progress,

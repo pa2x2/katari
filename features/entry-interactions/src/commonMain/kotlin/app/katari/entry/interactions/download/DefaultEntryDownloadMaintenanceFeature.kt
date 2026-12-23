@@ -8,10 +8,12 @@ import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 internal class DefaultEntryDownloadMaintenanceFeature(
     private val types: Set<EntryType>,
     private val interaction: EntryDownloadInteraction,
+    private val runtime: EntryDownloadRuntimeFeature,
     private val ownership: EntryMergeDownloadOwnershipProjection,
     private val shared: SharedEntryDownloads,
 ) : EntryDownloadMaintenanceFeature {
@@ -45,6 +47,15 @@ internal class DefaultEntryDownloadMaintenanceFeature(
             EntryDownloadMaintenanceInspection.HasDownloads
         } else {
             EntryDownloadMaintenanceInspection.NoDownloads
+        }
+    }
+
+    override suspend fun downloadsLeavingWith(entries: List<Entry>): Int {
+        val counts = runtime.downloadCounts(entries.filter { it.source != LOCAL_SOURCE_ID })
+        val leaving = entries.mapTo(HashSet(), Entry::id)
+        return entries.sumOf { entry ->
+            val count = counts[entry.id] ?: 0
+            if (count > 0 && shared.willStay(entry, leaving)) 0 else count
         }
     }
 
