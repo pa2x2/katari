@@ -1,0 +1,33 @@
+features/tts/runtime/src/commonMain/kotlin/app/katari/tts/runtime/di/TtsBindings.kt
+  s_bc596c5d2d2e45::t_268f802351076e 53,57
+features/tts/runtime/src/commonMain/kotlin/app/katari/tts/runtime/feature/DefaultTtsFeature.kt
+  s_4722f69f445c8c::t_d409390d779b90 87
+features/tts/runtime/src/commonMain/kotlin/app/katari/tts/runtime/host/DefaultTtsHostActions.kt
+  s_bc596c5d2d2e45::t_d1f295bb0694c9 44,55
+features/tts/runtime/src/commonMain/kotlin/app/katari/tts/runtime/preference/ProfileTtsPreferences.kt
+  s_4722f69f445c8c::t_ad5a7a23ca9e35 16,22,36-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bae7be9eb4b230ed2fcb98636e4f21b5b42e59dd",
+  "prompts": {},
+  "sessions": {
+    "s_4722f69f445c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0841cf3-4a8a-4737-9514-ec0c3715a99b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_bc596c5d2d2e45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9442603-e701-4044-a05e-b55fd55498f3",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
