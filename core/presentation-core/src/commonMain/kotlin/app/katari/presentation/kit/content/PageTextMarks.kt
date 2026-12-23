@@ -73,8 +73,11 @@ fun PageTextMarks(
             drawRoundRect(markup.mark, region.topLeft, region.size, radius, style = outline)
         }
         fitted.keys.retainAll(covers.toSet())
+        // Backgrounds first: areas may overlap, and one's background must not hide another's letters
         covers.forEach { cover ->
             drawRoundRect(Color(cover.background), cover.area.topLeft, cover.area.size, radius)
+        }
+        covers.forEach { cover ->
             val layout = fitted.getOrPut(cover) { fit(cover, measurer, style) } ?: return@forEach
             val padding = textPadding(cover.area)
             drawText(

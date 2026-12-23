@@ -195,7 +195,9 @@ internal val MediaStories = listOf(
                 PageCanvas(PageBackground.White, true, false, Modifier.weight(1f)) { SamplePage() }
             }
         }
-        Specimen("PageTextMarks: found, picked, translated; a narrow, a crowded and an unspaced text") {
+        Specimen(
+            "PageTextMarks: found, picked, translated; a narrow, a crowded, an unspaced and two overlapping texts",
+        ) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 SampleArt(4)
                 PageTextMarks(
@@ -372,6 +374,8 @@ private val SampleTranslations = listOf(
     PageTextCover(Rect(660f, 40f, 710f, 280f), "Unquestionably!", WHITE),
     PageTextCover(Rect(320f, 180f, 400f, 220f), "They all went home while you were asleep, one by one.", WHITE),
     PageTextCover(Rect(420f, 180f, 640f, 280f), "大家都到哪里去了?", WHITE),
+    PageTextCover(Rect(40f, 270f, 170f, 370f), "Tell the others.", WHITE),
+    PageTextCover(Rect(160f, 290f, 300f, 400f), "What happened?", WHITE),
 )
 
 private val SampleGuide =
