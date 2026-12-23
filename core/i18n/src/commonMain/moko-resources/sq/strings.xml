@@ -420,7 +420,6 @@
     <string name="custom_filter">Filtri i personalizuar</string>
     <string name="cover_updated">Kopertina u përditësua</string>
     <string name="transition_pages_loading">Po ngarkon faqet…</string>
-    <string name="transition_pages_error">Ngarkimi i faqeve dështoi: %1$s</string>
     <string name="page_list_empty_error">Nuk u gjet asnjë faqe</string>
     <string name="loader_not_implemented_error">Burimi nuk u gjet</string>
     <string name="update_already_running">Një përditësim po funksionon tashmë</string>

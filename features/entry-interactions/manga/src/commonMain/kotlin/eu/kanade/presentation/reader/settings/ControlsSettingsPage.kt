@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.ReadingMode
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
+import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.entry.viewer.settings.ui.tap.ReaderTapZoneSettings
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.platform.presentation.platformPresentation
@@ -21,12 +22,14 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The comic's Controls tab: what taps and gestures do in the reading mode in use, the actions a long tap offers and
- * the vertical chapter navigator. [sharedRows], the panel's own rows for the tab, end its group.
+ * The comic's Controls tab: what taps and gestures do in the reading mode in use, the actions a long tap offers, the
+ * volume keys where [deviceControls] has them, a strip's auto scroll and the vertical chapter navigator. [sharedRows],
+ * the panel's own rows for the tab, end its group.
  */
 @Composable
 internal fun ColumnScope.ControlsSettingsPage(
     screenModel: ReaderSettingsScreenModel,
+    deviceControls: ViewerDeviceControls,
     sharedRows: RowGroupScope.() -> Unit,
 ) {
     val settings = screenModel.settings
@@ -34,6 +37,8 @@ internal fun ColumnScope.ControlsSettingsPage(
     val strip = effectiveReadingMode.type == ReadingMode.ViewerType.Webtoon
     val navigatorModes by settings.verticalNavigator.state.collectAsState()
     val navigatorShown = effectiveReadingMode in navigatorModes.effectiveValue
+    val volumeKeys by settings.volumeKeys.state.collectAsState()
+    val autoScroll by settings.autoScrollEnabled.state.collectAsState()
     ReaderTapZoneSettings(
         zones = if (strip) settings.webtoonNavigationMode else settings.pagerNavigationMode,
         inversion = if (strip) settings.webtoonNavigationInverted else settings.pagerNavigationInverted,
@@ -60,6 +65,27 @@ internal fun ColumnScope.ControlsSettingsPage(
         }
         platformPresentation.pageActionsOnLongPressLabel?.let { label ->
             row { ViewerSettingToggleRow(stringResource(label), settings.readWithLongTap) }
+        }
+        if (deviceControls.volumeKeys) {
+            row { ViewerSettingToggleRow(stringResource(MR.strings.pref_read_with_volume_keys), settings.volumeKeys) }
+            if (volumeKeys.effectiveValue) {
+                row {
+                    ViewerSettingToggleRow(
+                        stringResource(MR.strings.pref_read_with_volume_keys_inverted),
+                        settings.volumeKeysInverted,
+                    )
+                }
+            }
+        }
+        if (strip) {
+            row {
+                ViewerSettingToggleRow(
+                    stringResource(MR.strings.pref_enable_auto_scroll),
+                    settings.autoScrollEnabled,
+                    subtitle = stringResource(platformPresentation.autoScrollSummary),
+                )
+            }
+            if (autoScroll.effectiveValue) row { AutoScrollSpeedRow(screenModel) }
         }
         row { VerticalNavigatorRow(screenModel, effectiveReadingMode, navigatorModes.effectiveValue) }
         if (navigatorShown) {
@@ -114,5 +140,20 @@ private fun VerticalNavigatorHeightRow(screenModel: ReaderSettingsScreenModel) {
         steps = 6,
         onValueChange = { value -> scope.launch { settings.verticalNavigatorHeight.updateEntry(value) } },
         setting = settings.verticalNavigatorHeight.definition.profilePreference,
+    )
+}
+
+@Composable
+private fun AutoScrollSpeedRow(screenModel: ReaderSettingsScreenModel) {
+    val settings = screenModel.settings
+    val scope = rememberCoroutineScope()
+    val speed by settings.autoScrollSpeed.state.collectAsState()
+    SliderRow(
+        title = stringResource(MR.strings.pref_auto_scroll_speed),
+        value = speed.effectiveValue,
+        valueRange = MangaReaderSettings.AUTO_SCROLL_SPEED_RANGE,
+        valueText = stringResource(MangaReaderSettings.AutoScrollLevelLabels[speed.effectiveValue]),
+        onValueChange = { value -> scope.launch { settings.autoScrollSpeed.updateEntry(value) } },
+        setting = settings.autoScrollSpeed.definition.profilePreference,
     )
 }

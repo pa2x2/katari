@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderViewerItem
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.model.automaticTransitionLoadDestination
+import eu.kanade.tachiyomi.ui.reader.model.pageInPlaceOf
 import eu.kanade.tachiyomi.ui.reader.screen.MangaReaderController
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.key.ReaderKeyCommand
@@ -37,6 +38,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.system.logcat
 import kotlin.math.abs
+
+/** A move to [page] by the reader's controls or keys, which leaves the menu showing when [keepsMenu] is set. */
+private data class ControlsMove(val page: ReaderPage, val keepsMenu: Boolean)
 
 /** The page that became current and whether reading moved forward to it. */
 internal data class PagerSelection(val page: ReaderPage, val forward: Boolean)
@@ -90,6 +94,12 @@ internal class PagedViewer(
 
     private var chapters: ViewerChapters? = null
     private var awaitingIdleChapters: ViewerChapters? = null
+
+    /** A move the controls asked for along with chapters that wait for the pager to settle. */
+    private var awaitingIdleMove: ControlsMove? = null
+
+    /** The controls' move the pager is making, until it settles on another slot. */
+    private var controlsMove: ControlsMove? = null
 
     /** Whether the slots are grouped as two facing pages, which a leaf then turns about the split between. */
     internal var spreadsGrouped by mutableStateOf(false)
@@ -158,20 +168,25 @@ internal class PagedViewer(
 
         // The pager itself only applies a move on its next layout, so the slot to report is worked out here
         val shown = if (!laidOut) {
-            val pages = chapters.current.pages ?: return
+            val page = chapters.pageInPlaceOf(null) ?: return
             laidOut = true
-            val start = pagerItems.positionShowing(pages[minOf(chapters.current.requestedPage, pages.lastIndex)])
-                .coerceAtLeast(0)
+            val start = pagerItems.positionShowing(page).coerceAtLeast(0)
             pagerState = PagerState(currentPage = start) { items.size }
             start
         } else {
             // The pager follows the slot shown by its key; this also finds a page that now shows within another slot
-            val position = pagerItems.positionOf(shownBefore).takeIf { it != -1 } ?: currentIndex
+            val position = pagerItems.positionOf(shownBefore).takeIf { it != -1 }
+                ?: chapters.pageInPlaceOf(shownBefore)?.let(pagerItems::positionShowing)?.coerceAtLeast(0)
+                ?: return
             if (position != currentIndex) pagerState.requestScrollToPage(position)
             position
         }
         onPageChange(shown)
-        insertedLastPage?.let(::moveToPage)
+        insertedLastPage?.let(::showPage)
+        awaitingIdleMove?.let { (page, keepsMenu) ->
+            awaitingIdleMove = null
+            moveToPage(page, keepsMenu)
+        }
     }
 
     /** Called by Content when the window starts or stops showing two panes, or the series' page layout changed. */
@@ -186,16 +201,18 @@ internal class PagedViewer(
 
     /** Called by Content when the reader settles on the slot at [position] by turning to it. */
     internal fun onPageSettled(position: Int) {
-        val turned = items.getOrNull(position) != currentItem
-        if (turned && !controller.isNavigatingFromControls) {
-            controller.setMenuVisibility(false)
-        }
-        onPageChange(position)
+        val item = items.getOrNull(position)
+        val turned = item != currentItem
+        val move = controlsMove?.takeIf { item is ReaderViewerItem.Page && item.shows(it.page) }
+        // The slot still shown is reported again when chapters come in around it, before the move has begun
+        if (turned || move != null) controlsMove = null
+        if (turned && move?.keepsMenu != true) controller.setMenuVisibility(false)
+        onPageChange(position, jumped = move != null)
         // Two facing pages are one slot, so a spread counts once
         if (turned) eInkRefresh.onPageTurned()
     }
 
-    private fun onPageChange(position: Int) {
+    private fun onPageChange(position: Int, jumped: Boolean = false) {
         val item = items.getOrNull(position) ?: return
         if (currentItem == item) return
         val page = (item as? ReaderViewerItem.Page)?.page
@@ -210,15 +227,15 @@ internal class PagedViewer(
         }
         currentItem = item
         when (item) {
-            is ReaderViewerItem.Page -> onReaderPageSelected(item, forward)
+            is ReaderViewerItem.Page -> onReaderPageSelected(item, forward, jumped)
             is ReaderViewerItem.Transition -> onTransitionSelected(item.transition)
         }
     }
 
-    private fun onReaderPageSelected(item: ReaderViewerItem.Page, forward: Boolean) {
+    private fun onReaderPageSelected(item: ReaderViewerItem.Page, forward: Boolean, jumped: Boolean) {
         val page = item.page
         page.chapter.pageLoader?.selectPage(page)
-        controller.onPageSelected(page, item.facing)
+        controller.onPageSelected(page, item.facing, jumped)
         controller.onMusicPageShown(page)
         selection = PagerSelection(page, forward)
     }
@@ -226,6 +243,7 @@ internal class PagedViewer(
     private fun onTransitionSelected(transition: EntryChildTransition<ReaderChapter>) {
         logcat { "onTransitionSelected: $transition" }
         controller.onMusicPageShown(null)
+        controller.onTransitionReached(transition)
         val toChapter = ReaderViewerItem.Transition(transition).automaticTransitionLoadDestination()
         if (toChapter != null) {
             controller.requestTransitionChapterLoad(toChapter)
@@ -235,7 +253,17 @@ internal class PagedViewer(
         }
     }
 
-    override fun moveToPage(page: ReaderPage) {
+    override fun moveToPage(page: ReaderPage, keepsMenu: Boolean) {
+        val move = ControlsMove(page, keepsMenu)
+        if (awaitingIdleChapters != null) {
+            awaitingIdleMove = move
+            return
+        }
+        controlsMove = move
+        showPage(page)
+    }
+
+    private fun showPage(page: ReaderPage) {
         val position = pagerItems.positionShowing(page)
         if (position == -1) {
             logcat { "Page $page not found in the pager" }

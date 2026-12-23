@@ -59,6 +59,8 @@ sealed class Preference {
             /** Whether the visible switch can change its value. */
             val isInteractive: Boolean = true,
             val onDisabledClick: (() -> Unit)? = null,
+            /** Shows what the setting makes beside the switch, such as the colour a filter mixes. */
+            val preview: (@Composable () -> Unit)? = null,
             override val onValueChanged: suspend (value: Boolean) -> Boolean = { true },
         ) : PreferenceItem<Boolean, Boolean>() {
             override val icon: ImageVector? = null
@@ -235,13 +237,13 @@ sealed class Preference {
          */
         data class CustomPreference(
             override val title: String,
+            override val visible: Boolean = true,
             override val isProfileSpecific: Boolean = false,
             /** The preference [content] sets, whose mark it shows after a title of its own. */
             override val storedPreference: PreferenceData<*>? = null,
             val framed: Boolean = true,
             val content: @Composable () -> Unit,
         ) : PreferenceItem<Unit, Unit>() {
-            override val visible: Boolean = true
             override val subtitle: String? = null
             override val icon: ImageVector? = null
             override val onValueChanged: suspend (value: Unit) -> Unit = {}
@@ -252,6 +254,8 @@ sealed class Preference {
         override val title: String,
         override val visible: Boolean = true,
         override val storedPreference: PreferenceData<*>? = null,
+        /** Whether the rows can be used; they show dimmed while something they need is missing. */
+        val enabled: Boolean = true,
         val preferenceItems: List<PreferenceItem<out Any, out Any>>,
     ) : Preference()
 }

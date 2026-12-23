@@ -480,7 +480,6 @@
     <string name="transition_no_previous">পূৰ্বৰ অধ্যায় নাই</string>
     <string name="page_list_empty_error">কোনো পৃষ্ঠা পোৱা নগ\'ল</string>
     <string name="transition_pages_loading">পৃষ্ঠা ল\'ড কৰি আছে…</string>
-    <string name="transition_pages_error">পৃষ্ঠা ল\'ড কৰিবলৈ বিফল: %1$s</string>
     <string name="loader_not_implemented_error">উৎস পোৱা নগ\'ল</string>
     <string name="updating_library">পুথিভঁৰাল আপডেট কৰি আছে</string>
     <string name="update_already_running">এটা আপডেট ইতিমধ্যে চলি আছে</string>

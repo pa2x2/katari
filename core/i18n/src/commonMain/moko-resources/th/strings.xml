@@ -182,7 +182,6 @@
     <string name="transition_no_next">ไม่มีตอนต่อไป</string>
     <string name="transition_no_previous">ไม่มีตอนก่อนหน้านี้</string>
     <string name="transition_pages_loading">กำลังโหลดหน้า …</string>
-    <string name="transition_pages_error">ไม่สามารถโหลดหน้า: %1$s</string>
     <string name="migration_dialog_what_to_include">เลือกข้อมูลที่จะรวมไว้</string>
     <string name="action_copy">คัดลอก</string>
     <string name="notification_cover_update_failed">อัปเดตหน้าปกล้มเหลว</string>
