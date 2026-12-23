@@ -152,7 +152,8 @@ abstract class SearchViewModel(
         if (query.isNullOrBlank()) return
 
         val sameQuery = this.lastQuery == query
-        if (sameQuery && this.lastSourceFilter == sourceFilter) return
+        val nothingFailed = state.value.items.values.none { it is SearchItemResult.Error }
+        if (sameQuery && this.lastSourceFilter == sourceFilter && nothingFailed) return
 
         this.lastQuery = query
         this.lastSourceFilter = sourceFilter
@@ -168,7 +169,9 @@ abstract class SearchViewModel(
                 val existingResults = state.value.items
                 updateItems(
                     sources
-                        .associateWith { existingResults[it] ?: SearchItemResult.Loading },
+                        .associateWith {
+                            existingResults[it] as? SearchItemResult.Success ?: SearchItemResult.Loading
+                        },
                 )
             } else {
                 updateItems(

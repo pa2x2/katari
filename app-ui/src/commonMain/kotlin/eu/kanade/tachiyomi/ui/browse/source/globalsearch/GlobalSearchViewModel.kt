@@ -198,7 +198,10 @@ class GlobalSearchViewModel(
         if (query.isNullOrBlank()) return
 
         val sameQuery = this.lastQuery == query
-        if (sameQuery && this.lastSourceFilter == sourceFilter && this.lastShownType == shownType) return
+        val nothingFailed = state.value.items.values.none { it is GlobalSearchItemResult.Error }
+        if (sameQuery && this.lastSourceFilter == sourceFilter && this.lastShownType == shownType && nothingFailed) {
+            return
+        }
 
         this.lastQuery = query
         this.lastSourceFilter = sourceFilter
@@ -220,7 +223,9 @@ class GlobalSearchViewModel(
             if (sameQuery) {
                 val existingResults = state.value.items
                 updateItems(
-                    sources.associateWith { existingResults[it] ?: GlobalSearchItemResult.Loading },
+                    sources.associateWith {
+                        existingResults[it] as? GlobalSearchItemResult.Success ?: GlobalSearchItemResult.Loading
+                    },
                 )
             } else {
                 updateItems(
