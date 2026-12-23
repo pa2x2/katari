@@ -4145,14 +4145,4 @@
     <!-- %1$s is a chapter, such as "Chapter 12", %2$d how far through it in percent -->
     <string name="sync_action_go_there">Go there</string>
     <string name="sync_saved_offline">Saved on this device. It will sync when you\'re online.</string>
-    <string name="translation_settings_engine_unknown">Unavailable engine (%s)</string>
-    <string name="translation_settings_engine_device_default">%s when available</string>
-    <string name="translation_language_pair_required">Choose a language pair supported by the selected engine.</string>
-    <string name="translation_settings_saved">Translation settings saved</string>
-    <string name="translation_settings_open_provider_settings">Open %s translation settings</string>
-    <string name="translation_settings_playground">Playground</string>
-    <string name="translation_settings_playground_summary">Try a real translation and check setup before using it in a reader</string>
-    <string name="tts_settings_preview">Preview</string>
-    <string name="image_enhancement_named_model_missing">%1$s isn\'t on this device</string>
-    <string name="image_enhancement_model_not_here">Not on this device</string>
 </resources>

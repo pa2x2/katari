@@ -34,6 +34,7 @@ import app.katari.translation.api.request.TranslationRouteRequest
 import app.katari.translation.api.request.TranslationTargetLanguageSelection
 import app.katari.translation.api.result.TranslationBatchUpdate
 import app.katari.translation.api.result.TranslationExecution
+import eu.kanade.presentation.more.settings.screen.translation.state.TranslationEngineChoice
 import eu.kanade.tachiyomi.ui.base.viewmodel.createViewModel
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +44,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -54,7 +54,7 @@ import tachiyomi.core.common.preference.InMemoryPreferenceStore
 @OptIn(ExperimentalCoroutinesApi::class)
 class TranslationSettingsViewModelTest {
     @Test
-    fun `provider readiness updates incrementally without resolving selection early`() = runTest {
+    fun `an engine still being checked does not read as none chosen`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val inspections = MutableSharedFlow<TranslationEngineInspection>(extraBufferCapacity = 2)
@@ -91,10 +91,7 @@ class TranslationSettingsViewModelTest {
             runCurrent()
 
             model.engines.value shouldBe partialStates
-            model.playground.value.engineSelectionResolved shouldBe false
-            model.setEngine(SECOND_ENGINE)
-            model.playground.value.engine shouldBe SECOND_ENGINE
-            model.playground.value.engineSelectionResolved shouldBe true
+            model.preview.value.engine shouldBe TranslationEngineChoice.Checking
 
             inspections.emit(
                 TranslationEngineInspection(
@@ -105,39 +102,7 @@ class TranslationSettingsViewModelTest {
             runCurrent()
 
             model.engines.value shouldBe hostActions.states
-            model.playground.value.engineSelectionResolved shouldBe true
-            model.playground.value.engine shouldBe SECOND_ENGINE
-        } finally {
-            viewModels.clear()
-            Dispatchers.resetMain()
-        }
-    }
-
-    @Test
-    fun `target-only save does not persist the implicit engine`() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        Dispatchers.setMain(dispatcher)
-        val hostActions = FakeHostActions()
-        val viewModels = ViewModelStore()
-        val model = viewModels.createViewModel {
-            TranslationSettingsViewModel(
-                feature = SetupRequiredFeature(),
-                hostActions = hostActions,
-            )
-        }
-
-        try {
-            advanceUntilIdle()
-            model.playground.value.engine shouldBe ANDROID_ENGINE
-            hostActions.selectedEngine.isSet() shouldBe false
-
-            model.setSourceLanguage(ENGLISH)
-            model.setTargetLanguage(FRENCH)
-            model.savePlaygroundDefaults()
-
-            hostActions.selectedEngine.isSet() shouldBe false
-            hostActions.defaultTargetLanguage.get() shouldBe
-                TranslationTargetLanguageSelection.Explicit(FRENCH)
+            model.preview.value.engine shouldBe TranslationEngineChoice.Here(knownEngine(ANDROID_ENGINE))
         } finally {
             viewModels.clear()
             Dispatchers.resetMain()
@@ -272,8 +237,6 @@ class TranslationSettingsViewModelTest {
         val ANDROID_ENGINE = TranslationEngineId("android-system")
         val SECOND_ENGINE = TranslationEngineId("second")
 
-        val ENGLISH = LanguageTag.require("en")
-        val FRENCH = LanguageTag.require("fr")
         val PRESENTATION = TranslationProviderPresentation(
             providerId = TranslationProviderId("android"),
             providerName = "Android",

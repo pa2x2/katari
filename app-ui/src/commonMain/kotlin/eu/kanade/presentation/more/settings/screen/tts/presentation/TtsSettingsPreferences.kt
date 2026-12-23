@@ -60,7 +60,7 @@ internal fun ttsSettingsPreferences(
         ),
     ),
     Preference.PreferenceGroup(
-        title = stringResource(MR.strings.tts_settings_preview),
+        title = stringResource(MR.strings.settings_preview),
         preferenceItems = listOf(
             Preference.PreferenceItem.CustomPreference(
                 title = stringResource(MR.strings.tts_settings_playground),
