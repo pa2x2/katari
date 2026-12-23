@@ -476,7 +476,7 @@
 
     <!-- Text to speech -->
     <string name="tts_title">Text to speech</string>
-    <string name="tts_settings_summary">Speech engine, default voice, language overrides, pitch, and preview</string>
+    <string name="tts_settings_summary">Speech engine, default voice, language overrides, speed, pitch, and preview</string>
     <string name="tts_settings_playground">Speech playground</string>
     <string name="tts_settings_speech">Speech</string>
     <string name="tts_settings_engine">Speech engine</string>
@@ -485,6 +485,7 @@
     <string name="tts_settings_language_overrides">Language overrides</string>
     <string name="tts_settings_no_voice_overrides">No voice overrides</string>
     <string name="tts_settings_voice_overrides_count">%d voice overrides</string>
+    <string name="tts_settings_speed">Speed</string>
     <string name="tts_settings_pitch">Pitch</string>
     <string name="tts_settings_pitch_low">Low</string>
     <string name="tts_settings_pitch_natural">Natural</string>
@@ -947,10 +948,10 @@
     <string name="book_reader_text_rule_applies_to">Applies to</string>
     <string name="book_reader_text_rule_this_series">This series</string>
     <string name="book_reader_text_rule_this_source">This source</string>
-    <string name="book_reader_loading">Checking book reader compatibility…</string>
     <string name="book_reader_text_rule_change_later">You can change or remove this later under Text rules, in the book reader\'s settings.</string>
     <string name="book_reader_text_rule_hidden">Text hidden</string>
     <string name="book_reader_text_rule_replaced">Text replaced</string>
+    <string name="book_reader_loading">Checking book reader compatibility…</string>
     <string name="book_opening_requesting">Asking the source for the book…</string>
     <string name="book_opening_downloading">Downloading the book…</string>
     <string name="book_opening_restoring">Opening the book…</string>
@@ -3987,7 +3988,6 @@
     <string name="sync_setting_upcoming_included_categories">Categories Upcoming shows</string>
     <string name="sync_setting_upcoming_excluded_categories">Categories Upcoming leaves out</string>
     <string name="sync_setting_statistics_cards">Statistics cards on %1$s</string>
-    <string name="sync_setting_speech_rate">Speech rate</string>
     <string name="sync_setting_recent_languages">Recent translation languages</string>
     <string name="sync_setting_translator_source">Translator source language</string>
     <string name="sync_setting_translator_target">Translator target language</string>

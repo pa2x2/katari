@@ -142,8 +142,8 @@ internal class DefaultTtsFeature(
         }
         val parameters = when (val selection = request.parameters) {
             TtsParameterSelection.ProfileDefault -> TtsParameters(
-                speechRate = preferences.speechRate.get(),
-                pitch = preferences.pitch.get(),
+                speechRate = engine.capabilities.speechRate.nearest(preferences.speechRate.get()),
+                pitch = engine.capabilities.pitch.nearest(preferences.pitch.get()),
             )
             is TtsParameterSelection.Explicit -> selection.parameters
         }
