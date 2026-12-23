@@ -1,0 +1,67 @@
+app-ui/src/commonTest/kotlin/app/katari/profiles/core/ProfileLockGateTest.kt
+  s_7defa484cbbf01::t_3e3927bb1b76ac 40-49
+app/src/main/AndroidManifest.xml
+  s_7defa484cbbf01::t_2a5fbed7cafa8f 193,197
+app/src/main/java/eu/kanade/tachiyomi/App.kt
+  s_f16122478c0a83::t_ea394dc1657e9b 20,123-125,127
+app/src/main/java/eu/kanade/tachiyomi/data/notification/NotificationReceiver.kt
+  s_7defa484cbbf01::t_715a77947b425c 176-180
+app/src/main/java/eu/kanade/tachiyomi/ui/base/delegate/SecureScreen.kt
+  s_7defa484cbbf01::t_06103471f0f90b 10-14
+app/src/main/java/eu/kanade/tachiyomi/ui/main/MainActivity.kt
+  s_7defa484cbbf01::t_dc9a21250d0f05 30,50,66,82-83,105,108,189,191,234,243,260,264,284,305-310,343,373-376,378-384,409-413,428-432,435-439,452,456
+app/src/main/java/eu/kanade/tachiyomi/ui/security/BiometricAuthentication.kt
+  s_7defa484cbbf01::t_d5250fbe6983d7 9-10,22-27
+app/src/main/java/eu/kanade/tachiyomi/ui/security/BiometricAuthenticationController.kt
+  s_7defa484cbbf01::t_cdaa7607196eb5 3,10,35,55,57,59,79-90,92,102-106
+app/src/main/java/eu/kanade/tachiyomi/ui/security/SecurityGraph.kt
+  s_7defa484cbbf01::t_e626417681d40c 3,8
+app/src/main/java/eu/kanade/tachiyomi/ui/security/UnlockActivity.kt
+  s_7defa484cbbf01::t_70d75d49d4cba7 4,6,8-9,18-19,23-33,50
+app/src/main/java/eu/kanade/tachiyomi/ui/setting/SettingsActivity.kt
+  s_7defa484cbbf01::t_26c54fa516459f 15,26
+app/src/main/java/eu/kanade/tachiyomi/ui/webview/WebViewActivity.kt
+  s_7defa484cbbf01::t_f441c831cb9fd6 15,40
+app-ui/src/commonMain/kotlin/app/katari/profiles/core/ProfileLockGate.kt
+  s_bc596c5d2d2e45::t_5263f9a8d1dd03 43-46
+app-ui/src/commonMain/kotlin/app/katari/profiles/core/ProfileManager.kt
+  s_bc596c5d2d2e45::t_6f54ed946030cc 202-204
+app-ui/src/commonMain/kotlin/app/katari/profiles/lock/ActiveProfileLock.kt
+  s_bc596c5d2d2e45::t_cc7a101ad65b5c 17,57-61,66,68
+app/src/main/java/app/katari/android/lock/AndroidAppPresence.kt
+  s_7defa484cbbf01::t_c9ee37b1416807 1-69
+app/src/main/java/app/katari/android/lock/AppLockPrompt.kt
+  s_7defa484cbbf01::t_f33cdf05734de1 1-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "08343e68d636e76cd04b46fe230be3e31cbf9eb4",
+  "prompts": {},
+  "sessions": {
+    "s_7defa484cbbf01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e95b0c5c-633b-4379-9b7a-5961648ce7e2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_bc596c5d2d2e45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9442603-e701-4044-a05e-b55fd55498f3",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_f16122478c0a83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d8cddb05-613d-4bbc-a235-a22f201e75c3",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
