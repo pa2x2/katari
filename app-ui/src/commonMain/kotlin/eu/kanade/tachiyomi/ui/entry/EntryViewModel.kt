@@ -228,7 +228,12 @@ class EntryViewModel(
         members,
     )
 
-    val marks: EntryChapterMarks = marksFactory.create(viewModelScope, stateAccess, selection)
+    val marks: EntryChapterMarks = marksFactory.create(
+        viewModelScope,
+        stateAccess,
+        selection,
+        snackbarHostState,
+    )
 
     val downloads: EntryChapterDownloads = downloadsFactory.create(
         scope = viewModelScope,

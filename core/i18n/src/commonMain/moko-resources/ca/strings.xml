@@ -329,7 +329,6 @@
     <string name="pref_dual_page_split">Divideix les pàgines amples</string>
     <string name="pref_dual_page_invert_summary">Si la ubicació de les pàgines amples dividides no encaixa amb la direcció de lectura</string>
     <string name="pref_dual_page_invert">Inverteix la ubicació de la divisió de pàgines</string>
-    <string name="error_no_match">No s’ha trobat cap coincidència</string>
     <string name="source_unsupported">La font no està suportada</string>
     <string name="unread">No llegit</string>
     <string name="clipboard_copy_error">No s’ha pogut copiar al porta-retalls</string>
@@ -424,7 +423,6 @@
     <string name="action_close">Tanca</string>
     <string name="source_empty_screen">No s’ha trobat cap font</string>
     <string name="action_sort_unread_count">Nombre de no llegits</string>
-    <string name="action_sort_last_manga_update">Darrera comprovació d’actualitzacions</string>
     <string name="pref_reset_viewer_flags">Restableix les opcions del lector per sèrie</string>
     <string name="pref_reset_viewer_flags_summary">Restableix el mode de lectura i l’orientació de totes les sèries</string>
     <string name="pref_reset_viewer_flags_success">S’han restablert tota la configuració del lector</string>

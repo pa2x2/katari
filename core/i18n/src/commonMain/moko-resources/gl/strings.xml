@@ -325,7 +325,6 @@
     <string name="network_not_metered">Só en conexións ilimitadas</string>
     <string name="webview_data_deleted">Borráronse os datos do WebView</string>
     <string name="action_global_search_hint">Procura global…</string>
-    <string name="action_sort_last_manga_update">Última comprobación de actualizacións</string>
     <string name="action_sort_count">Número total de entradas</string>
     <string name="action_not_now">Agora non</string>
     <string name="kindlish_nav">Estilo Kindle</string>
@@ -458,7 +457,6 @@
     <string name="are_you_sure">Estás seguro?</string>
     <string name="other_source">Outros</string>
     <string name="source_not_installed">Fonte non instalada: %1$s</string>
-    <string name="error_no_match">Non se atoparon coincidencias</string>
     <string name="confirm_set_image_as_cover">Queres usar esta imaxe como portada?</string>
     <string name="error_category_exists">Xa hai unha categoría con este nome!</string>
     <string name="updating_library">Actualizando a biblioteca</string>

@@ -3,6 +3,7 @@ package app.katari.entry.interactions.state
 import app.katari.entry.interactions.media.EntryPlaybackPreferencesSnapshot
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryProgressState
 
 interface EntryConsumptionInteraction {
     suspend fun setConsumed(
@@ -10,6 +11,8 @@ interface EntryConsumptionInteraction {
         chapters: List<EntryChapter>,
         consumed: Boolean,
     ): List<EntryChapter>
+
+    fun hasPlace(entry: Entry, progress: EntryProgressState): Boolean
 }
 
 interface EntryBookmarkInteraction {

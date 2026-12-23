@@ -50,6 +50,7 @@
 - Everything public in `sources/entry-source-api`, `sources/book-api` and the `core/common` packages the developer docs give extensions (`eu.kanade.tachiyomi.network`, `eu.kanade.tachiyomi.util`, `tachiyomi.core.common.util.lang`) is the Entry SDK's contract until its next major version, whether or not any extension uses it today. After touching them, run `./gradlew verifyEntrySdkAbi`. Within a major version a change only adds, and keeps every old signature; anything else waits for the next major version.
 
 ## Guidance
+- Don't edit the changelogs as part of a change: the `release-notes` skill writes them at release, from the whole range of commits. Say what users notice in the commit title instead.
 - When asked to fix the issue - never simply apply the easiest fix without finding the reason of the issue. Band-aid solutions are not welcomed. The goal is to fix the reason issue arised in the first place, not to merely fix the symptom
 - Introduced warnings must not be left un-addressed. Not just suppressed so that thwy no longer show up, but cause of their appearance should be fixed instead
 - Kotlin compilation treats warnings as errors (`allWarningsAsErrors` in build-logic). Do not disable it or suppress a warning to get past it; fix what causes the warning.

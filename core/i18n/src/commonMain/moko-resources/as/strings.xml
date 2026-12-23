@@ -78,7 +78,6 @@
     <string name="action_sort_alpha">বৰ্ণানুক্ৰমিকভাৱে</string>
     <string name="action_sort_count">মুঠ প্ৰৱিষ্টি</string>
     <string name="action_sort_last_read">শেষ পঢ়া</string>
-    <string name="action_sort_last_manga_update">শেষ আপডেট পৰীক্ষা</string>
     <string name="action_sort_unread_count">অপঠিত গণনা</string>
     <string name="action_sort_date_added">যোগ কৰা তাৰিখ</string>
     <string name="action_search">সন্ধান কৰক</string>
@@ -464,7 +463,6 @@
     <string name="paused">বিৰাম দিয়া</string>
     <string name="title">শিৰোনাম</string>
     <string name="source_unsupported">উৎস সমৰ্থিত নহয়</string>
-    <string name="error_no_match">কোনো মিল পোৱা নগ\'ল</string>
     <string name="error_category_exists">এই নামৰ এটা শ্ৰেণী ইতিমধ্যে আছে!</string>
     <string name="picture_saved">ছবি সাঁচি থোৱা হৈছে</string>
     <string name="error_saving_picture">ছবি সাঁচোঁতে ত্ৰুটি</string>

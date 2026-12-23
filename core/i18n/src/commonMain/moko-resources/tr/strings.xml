@@ -343,7 +343,6 @@
     <string name="notification_incognito_text">Gizli modu devre dışı bırak</string>
     <string name="automatic_background">Otomatik</string>
     <string name="cancel_all_for_series">Bu seri için tümünü iptal et</string>
-    <string name="error_no_match">Eşleşme bulunamadı</string>
     <string name="source_unsupported">Kaynak desteklenmiyor</string>
     <string name="unread">Okunmamış</string>
     <string name="date">Tarih</string>
@@ -415,7 +414,6 @@
     <string name="pref_clear_webview_data">WebView verilerini temizle</string>
     <string name="action_close">Kapat</string>
     <string name="source_empty_screen">Kaynak bulunamadı</string>
-    <string name="action_sort_last_manga_update">Son güncelleme kontrolü</string>
     <string name="action_sort_unread_count">Okunmamış sayısı</string>
     <string name="pref_reset_viewer_flags">Her seri için okuyucu ayarlarını sıfırla</string>
     <string name="pref_reset_viewer_flags_summary">Tüm serilerin okuma modunu ve yönünü sıfırlar</string>

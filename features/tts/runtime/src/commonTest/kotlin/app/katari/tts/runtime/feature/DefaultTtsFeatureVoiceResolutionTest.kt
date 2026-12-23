@@ -114,6 +114,21 @@ class DefaultTtsFeatureVoiceResolutionTest {
         )
     }
 
+    @Test
+    fun `a profile's speed and pitch from another device don't keep an engine without them from speaking`() =
+        runBlocking<Unit> {
+            val preferences = ProfileTtsPreferences(InMemoryPreferenceStore(), ENGINE_ID).apply {
+                speechRate.set(3f)
+                pitch.set(1.2f)
+            }
+
+            feature(
+                engine = FakeEngine(voices = listOf(ENGLISH_LOCAL), defaultVoice = ENGLISH_LOCAL.id),
+                preferences = preferences,
+            ).prepare(TtsRequest(text = "Hello", language = TtsLanguageSelection.Explicit(ENGLISH)))
+                .shouldBeInstanceOf<TtsPreparation.Ready>()
+        }
+
     private fun CoroutineScope.feature(
         engine: FakeEngine,
         preferences: ProfileTtsPreferences,
@@ -130,7 +145,6 @@ class DefaultTtsFeatureVoiceResolutionTest {
         },
         textLanguageDetectors = emptyList(),
         preferences = preferences,
-        selectedEngine = { ENGINE_ID },
         scope = this,
         audioFocus = object : TtsAudioFocus {
             override val isOffered = true

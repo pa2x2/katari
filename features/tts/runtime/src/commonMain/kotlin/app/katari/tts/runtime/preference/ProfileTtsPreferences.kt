@@ -13,13 +13,13 @@ import java.util.Locale
 
 class ProfileTtsPreferences(
     private val preferenceStore: PreferenceStore,
-    initialEngine: TtsEngineId?,
+    defaultEngine: TtsEngineId?,
 ) {
     private val voices = mutableMapOf<LanguageTag, Preference<TtsVoiceId?>>()
     private val voiceOverrideLanguages = preferenceStore.getStringSet("tts_voice_override_languages", emptySet())
     val engine: Preference<TtsEngineId> = preferenceStore.getObjectFromString(
         key = "tts_engine",
-        defaultValue = initialEngine ?: UNAVAILABLE_ENGINE,
+        defaultValue = defaultEngine ?: UNAVAILABLE_ENGINE,
         serializer = TtsEngineId::value,
         deserializer = ::TtsEngineId,
     )
@@ -33,11 +33,8 @@ class ProfileTtsPreferences(
         deserializer = ::deserializeVoice,
     )
 
-    init {
-        if (!engine.isSet() && initialEngine != null) {
-            engine.set(initialEngine)
-        }
-    }
+    /** The engine this profile speaks with, the device's default until it chooses one; null where there is none. */
+    fun selectedEngine(): TtsEngineId? = engine.get().takeUnless { it == UNAVAILABLE_ENGINE }
 
     fun voice(language: LanguageTag): Preference<TtsVoiceId?> {
         return synchronized(voices) {

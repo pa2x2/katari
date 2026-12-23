@@ -27,7 +27,6 @@ import app.katari.missingextensions.ui.MissingExtensionsLibraryNotice
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.missingextensions.ui.OtherDeviceExtensionsLibraryNotice
 import app.katari.presentation.kit.feedback.LoadingScreen
-import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.rememberCoverSizing
@@ -57,6 +56,7 @@ import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.LibraryUpdatesSheet
 import eu.kanade.presentation.library.components.librarySelectionActions
+import eu.kanade.presentation.library.filter.LibraryFilterResets
 import eu.kanade.presentation.library.settings.LibraryCoverLayoutSettings
 import eu.kanade.presentation.library.settings.LibrarySettingsDialog
 import eu.kanade.presentation.library.update.rememberReportingLibraryUpdateStarter
@@ -66,6 +66,7 @@ import eu.kanade.presentation.more.settings.screen.data.RestoreStatusNotice
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
@@ -124,8 +125,9 @@ data object LibraryTab : Tab {
             viewModel.onLibraryShown()
             onStopOrDispose {}
         }
+        CategoryEditReturnEffect(viewModel.categoryEditReturn)
 
-        val snackbarHostState = remember { SnackbarHostState() }
+        val snackbarHostState = viewModel.snackbarHostState
         val scrollToTopTarget = remember { LibraryScrollToTopTarget() }
         var showMissingExtensions by rememberSaveable { mutableStateOf(false) }
 
@@ -209,7 +211,7 @@ data object LibraryTab : Tab {
                     page = state.coercedActivePageIndex,
                 )
                 LibraryToolbar(
-                    hasActiveFilters = state.hasActiveFilters,
+                    hasActiveFilters = state.libraryData.filtering.isActive,
                     selectedCount = state.selection.size,
                     title = title,
                     currentGrouping = state.grouping,
@@ -252,7 +254,7 @@ data object LibraryTab : Tab {
                 state.isLoading -> {
                     LoadingScreen(Modifier.padding(contentPadding))
                 }
-                state.searchQuery.isNullOrEmpty() && !state.hasActiveFilters && state.isLibraryEmpty -> {
+                state.searchQuery.isNullOrEmpty() && state.isLibraryEmpty -> {
                     val handler = LocalUriHandler.current
                     val restoreBackup = rememberRestoreBackupLauncher()
                     // A restore into an empty library shows here until its first entry arrives
@@ -289,7 +291,13 @@ data object LibraryTab : Tab {
                         selection = state.selection,
                         contentPadding = contentPadding,
                         currentPage = state.coercedActivePageIndex,
-                        hasActiveFilters = state.hasActiveFilters,
+                        filtering = state.displayedFiltering,
+                        filterResets = remember(viewModel) {
+                            LibraryFilterResets(
+                                onClearFilters = viewModel::clearFilters,
+                                onTurnOffDownloadedOnly = viewModel::turnOffDownloadedOnly,
+                            )
+                        },
                         showPageTabs = state.showCategoryTabs,
                         showItemCounts = state.showEntryCount,
                         onChangeCurrentPage = { index ->
@@ -341,11 +349,6 @@ data object LibraryTab : Tab {
                         displaySettingsForPage = state::displaySettingsForPage,
                         scrollToTopTarget = scrollToTopTarget,
                         onSearchQueryChange = viewModel::search,
-                        onSeeAllSearchResults = { page ->
-                            // Leave search on the chosen group's page; the model maps it onto the unsearched pages.
-                            state.libraryData.profileId?.let { profileId -> viewModel.choosePage(profileId, page.id) }
-                            viewModel.search(null)
-                        },
                     )
                 }
             }
@@ -369,7 +372,7 @@ data object LibraryTab : Tab {
                     onDismissRequest = onDismissRequest,
                     viewModel = settingsViewModel,
                     category = state.activeSortCategory,
-                    filterAvailability = state.libraryData.filterAvailability,
+                    filterAvailability = state.libraryData.filtering.availability,
                     sizing = sizing,
                 )
             }
@@ -377,8 +380,8 @@ data object LibraryTab : Tab {
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
                     onDismissRequest = onDismissRequest,
-                    onEditCategories = {
-                        viewModel.clearSelection()
+                    onEditCategories = { picked ->
+                        viewModel.leaveToEditCategories(dialog.items, picked)
                         navigator.push(CategoryScreen())
                     },
                     onConfirm = { include, exclude ->

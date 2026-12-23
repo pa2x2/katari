@@ -8,7 +8,6 @@ import app.katari.tts.runtime.feature.DefaultTtsFeature
 import app.katari.tts.runtime.host.DefaultTtsHostActions
 import app.katari.tts.runtime.preference.ProfileTtsPreferences
 import app.katari.tts.runtime.registry.DefaultTtsEngineRegistry
-import app.katari.tts.runtime.selection.ProfileTtsEngineResolver
 import app.katari.tts.spi.contribution.TtsEngineContribution
 import app.katari.tts.spi.contribution.TtsProviderContribution
 import dev.zacsweers.metro.AppScope
@@ -51,11 +50,11 @@ object TtsBindings {
         owners: ProfilePreferenceOwnerInstaller,
         registry: DefaultTtsEngineRegistry,
     ): InstalledProfilePreferenceOwner<ProfileTtsPreferences> {
-        val initialEngine = registry.engines.firstOrNull()?.catalogEntry?.id
+        val defaultEngine = registry.engines.firstOrNull()?.catalogEntry?.id
         return owners.register(
             id = ProfilePreferenceOwnerId("tts"),
             keyPatterns = setOf(ProfileTtsPreferences.VOICE_KEY_FAMILY),
-            factory = { store -> ProfileTtsPreferences(store, initialEngine) },
+            factory = { store -> ProfileTtsPreferences(store, defaultEngine) },
         )
     }
 
@@ -72,15 +71,9 @@ object TtsBindings {
 
     @Provides
     @SingleIn(AppScope::class)
-    internal fun engineResolver(preferences: ProfileTtsPreferences): ProfileTtsEngineResolver =
-        ProfileTtsEngineResolver(preferences)
-
-    @Provides
-    @SingleIn(AppScope::class)
     internal fun feature(
         registry: DefaultTtsEngineRegistry,
         preferences: ProfileTtsPreferences,
-        engineResolver: ProfileTtsEngineResolver,
         textLanguageDetectors: Set<TextLanguageDetector>,
         audioFocus: TtsAudioFocus,
     ): TtsFeature = DefaultTtsFeature(
@@ -88,7 +81,6 @@ object TtsBindings {
         knownEngineCatalog = registry,
         textLanguageDetectors = textLanguageDetectors.toList(),
         preferences = preferences,
-        selectedEngine = engineResolver::resolve,
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
         audioFocus = audioFocus,
     )
@@ -98,13 +90,11 @@ object TtsBindings {
     internal fun hostActions(
         preferences: ProfileTtsPreferences,
         registry: DefaultTtsEngineRegistry,
-        engineResolver: ProfileTtsEngineResolver,
     ): TtsHostActions = DefaultTtsHostActions(
         isOffered = registry.providers.isNotEmpty(),
         preferences = preferences,
         engineRegistry = registry,
         catalog = registry,
         setupRegistry = registry,
-        engineResolver = engineResolver,
     )
 }

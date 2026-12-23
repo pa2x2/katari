@@ -277,6 +277,76 @@
         <item quantity="other">Missing %1$s items</item>
     </plurals>
 
+    <plurals name="marked_chapters_read">
+        <item quantity="one">%d chapter marked as read</item>
+        <item quantity="other">%d chapters marked as read</item>
+    </plurals>
+
+    <plurals name="marked_chapters_unread">
+        <item quantity="one">%d chapter marked as unread</item>
+        <item quantity="other">%d chapters marked as unread</item>
+    </plurals>
+
+    <plurals name="marked_chapters_seen">
+        <item quantity="one">%d chapter marked as seen</item>
+        <item quantity="other">%d chapters marked as seen</item>
+    </plurals>
+
+    <plurals name="marked_chapters_unseen">
+        <item quantity="one">%d chapter marked as unseen</item>
+        <item quantity="other">%d chapters marked as unseen</item>
+    </plurals>
+
+    <plurals name="marked_episodes_watched">
+        <item quantity="one">%d episode marked as watched</item>
+        <item quantity="other">%d episodes marked as watched</item>
+    </plurals>
+
+    <plurals name="marked_episodes_unwatched">
+        <item quantity="one">%d episode marked as unwatched</item>
+        <item quantity="other">%d episodes marked as unwatched</item>
+    </plurals>
+
+    <plurals name="marked_items_seen">
+        <item quantity="one">%d item marked as seen</item>
+        <item quantity="other">%d items marked as seen</item>
+    </plurals>
+
+    <plurals name="marked_items_unseen">
+        <item quantity="one">%d item marked as unseen</item>
+        <item quantity="other">%d items marked as unseen</item>
+    </plurals>
+
+    <plurals name="marked_titles_read">
+        <item quantity="one">%d title marked as read</item>
+        <item quantity="other">%d titles marked as read</item>
+    </plurals>
+
+    <plurals name="marked_titles_unread">
+        <item quantity="one">%d title marked as unread</item>
+        <item quantity="other">%d titles marked as unread</item>
+    </plurals>
+
+    <plurals name="marked_titles_watched">
+        <item quantity="one">%d title marked as watched</item>
+        <item quantity="other">%d titles marked as watched</item>
+    </plurals>
+
+    <plurals name="marked_titles_unwatched">
+        <item quantity="one">%d title marked as unwatched</item>
+        <item quantity="other">%d titles marked as unwatched</item>
+    </plurals>
+
+    <plurals name="marked_titles_seen">
+        <item quantity="one">%d title marked as seen</item>
+        <item quantity="other">%d titles marked as seen</item>
+    </plurals>
+
+    <plurals name="marked_titles_unseen">
+        <item quantity="one">%d title marked as unseen</item>
+        <item quantity="other">%d titles marked as unseen</item>
+    </plurals>
+
     <plurals name="manga_num_chapters">
         <item quantity="one">%1$s chapter</item>
         <item quantity="other">%1$s chapters</item>
@@ -523,7 +593,12 @@
         <item quantity="one">%d hidden</item>
         <item quantity="other">%d hidden</item>
     </plurals>
-    <plurals name="updates_hidden_by_filters">
+    <plurals name="library_search_hidden_by_filters">
+        <item quantity="one">%1$d title matching “%2$s” is hidden by filters</item>
+        <item quantity="other">%1$d titles matching “%2$s” are hidden by filters</item>
+    </plurals>
+
+    <plurals name="hidden_by_filters">
         <item quantity="one">%d hidden by filters</item>
         <item quantity="other">%d hidden by filters</item>
     </plurals>

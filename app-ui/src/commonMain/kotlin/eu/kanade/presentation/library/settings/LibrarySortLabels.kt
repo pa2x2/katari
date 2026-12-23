@@ -10,7 +10,6 @@ internal val LibrarySort.Type.label: StringResource
         LibrarySort.Type.Alphabetical -> MR.strings.action_sort_alpha
         LibrarySort.Type.TotalChapters -> MR.strings.action_sort_total
         LibrarySort.Type.LastRead -> MR.strings.action_sort_last_read
-        LibrarySort.Type.LastUpdate -> MR.strings.action_sort_last_manga_update
         LibrarySort.Type.UnreadCount -> MR.strings.action_sort_unread_count
         LibrarySort.Type.LatestChapter -> MR.strings.action_sort_latest_chapter
         LibrarySort.Type.ChapterFetchDate -> MR.strings.action_sort_chapter_fetch_date

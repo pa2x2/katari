@@ -15,6 +15,9 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -41,6 +44,7 @@ import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.core.preference.PreferenceMutableState
+import eu.kanade.presentation.filter.HiddenByFiltersLine
 import eu.kanade.presentation.library.components.BindScrollToTop
 import eu.kanade.presentation.library.components.GlobalSearchItem
 import eu.kanade.presentation.library.components.LibraryComfortableGridEntry
@@ -49,18 +53,21 @@ import eu.kanade.presentation.library.components.LibraryDisplaySettings
 import eu.kanade.presentation.library.components.LibraryListEntry
 import eu.kanade.presentation.library.components.LibraryPageClicks
 import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
+import eu.kanade.presentation.library.filter.LibraryFilterResets
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
+import eu.kanade.tachiyomi.ui.library.LibraryFiltering
 import eu.kanade.tachiyomi.ui.library.LibraryPage
 import eu.kanade.tachiyomi.ui.library.displayTitle
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Search results from every library page in one scroll: each page with matches gets a header and a short preview,
- * and "See all" opens that page so its full results stay one tap away without swiping through tabs.
+ * which "See all" opens in place. What the filters hide is counted, as a search looks past them.
  */
 @Composable
 internal fun LibrarySearchResults(
@@ -75,7 +82,8 @@ internal fun LibrarySearchResults(
     pageClicks: LibraryPageClicks,
     onClickContinueReading: ((LibraryItem) -> Unit)?,
     isContinueReadingAvailable: (LibraryItem) -> Boolean,
-    onSeeAll: (LibraryPage) -> Unit,
+    filtering: LibraryFiltering,
+    filterResets: LibraryFilterResets,
     onGlobalSearchClicked: (() -> Unit)?,
     scrollToTopTarget: LibraryScrollToTopTarget,
     modifier: Modifier = Modifier,
@@ -86,6 +94,8 @@ internal fun LibrarySearchResults(
     if (sections.isEmpty()) {
         LibrarySearchNoResults(
             searchQuery = searchQuery,
+            filtering = filtering,
+            filterResets = filterResets,
             contentPadding = contentPadding,
             onGlobalSearchClicked = onGlobalSearchClicked,
             modifier = modifier,
@@ -95,6 +105,7 @@ internal fun LibrarySearchResults(
     val displayMode by getDisplayMode(0)
     val gridPadding = if (displayMode == LibraryDisplayMode.List) KatariTheme.sizes.none else KatariTheme.spacing.s
 
+    var openedPageIds by rememberSaveable { mutableStateOf(emptySet<String>()) }
     val gridState = rememberLazyGridState()
     BindScrollToTop(scrollToTopTarget, gridState) { gridState.animateScrollToItem(0) }
     val results: @Composable (cells: GridCells, contentPadding: PaddingValues) -> Unit =
@@ -112,7 +123,12 @@ internal fun LibrarySearchResults(
                 pageClicks = pageClicks,
                 onClickContinueReading = onClickContinueReading,
                 isContinueReadingAvailable = isContinueReadingAvailable,
-                onSeeAll = onSeeAll,
+                openedPageIds = openedPageIds,
+                onOpenChange = { page, open ->
+                    openedPageIds = if (open) openedPageIds + page.id else openedPageIds - page.id
+                },
+                filtering = filtering,
+                filterResets = filterResets,
                 onGlobalSearchClicked = onGlobalSearchClicked,
             )
         }
@@ -138,7 +154,10 @@ private fun LibrarySearchResultsGrid(
     pageClicks: LibraryPageClicks,
     onClickContinueReading: ((LibraryItem) -> Unit)?,
     isContinueReadingAvailable: (LibraryItem) -> Boolean,
-    onSeeAll: (LibraryPage) -> Unit,
+    openedPageIds: Set<String>,
+    onOpenChange: (LibraryPage, open: Boolean) -> Unit,
+    filtering: LibraryFiltering,
+    filterResets: LibraryFilterResets,
     onGlobalSearchClicked: (() -> Unit)?,
 ) {
     val defaultCategoryTitle = stringResource(MR.strings.label_default)
@@ -167,12 +186,25 @@ private fun LibrarySearchResultsGrid(
                 )
             }
         }
+        if (filtering.hidden.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_search_hidden") {
+                val reset = filterResets.resetFor(filtering, filtering.hidden, MR.strings.action_clear)
+                HiddenByFiltersLine(
+                    count = filtering.hidden.size,
+                    resetLabel = stringResource(reset.stringRes),
+                    onReset = reset.onClick,
+                    modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
+                )
+            }
+        }
         sections.forEach { (page, items) ->
             val preview = searchResultPreview(
                 items = items,
                 columns = columns,
                 rows = if (columns == 1) SINGLE_COLUMN_PREVIEW_ROWS else GRID_PREVIEW_ROWS,
             )
+            val isOpen = page.id in openedPageIds
+            val shown = if (isOpen) items else preview
             item(
                 key = "search_header:${page.id}",
                 span = { GridItemSpan(maxLineSpan) },
@@ -181,13 +213,14 @@ private fun LibrarySearchResultsGrid(
                 LibrarySearchSectionHeader(
                     title = page.displayTitle(defaultCategoryTitle),
                     count = items.size,
-                    onSeeAll = { onSeeAll(page) }.takeIf { preview.size < items.size },
+                    isOpen = isOpen,
+                    onOpenChange = { open: Boolean -> onOpenChange(page, open) }.takeIf { preview.size < items.size },
                     overRowGroup = displayMode == LibraryDisplayMode.List,
                 )
             }
             val displaySettings = displaySettingsForPage(page)
             itemsIndexed(
-                items = preview,
+                items = shown,
                 key = { _, item -> "search_item:${page.id}:${item.key}" },
                 span = { _, item -> GridItemSpan(item.gridSpan(columns)) },
                 contentType = { _, _ -> "library_search_item" },
@@ -195,7 +228,7 @@ private fun LibrarySearchResultsGrid(
                 val clicks = pageClicks.on(page)
                 when (displayMode) {
                     LibraryDisplayMode.List -> RowGroupItem(
-                        position = RowGroupPosition.of(index, preview.size),
+                        position = RowGroupPosition.of(index, shown.size),
                     ) {
                         LibraryListEntry(
                             libraryItem = item,
@@ -230,18 +263,31 @@ private fun LibrarySearchResultsGrid(
     }
 }
 
-/** Names the query that matched nothing and offers to look for it in sources instead. */
+/** Names the query that matched nothing, or nothing the filters show, and offers to look for it in sources instead. */
 @Composable
 private fun LibrarySearchNoResults(
     searchQuery: String,
+    filtering: LibraryFiltering,
+    filterResets: LibraryFilterResets,
     contentPadding: PaddingValues,
     onGlobalSearchClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val hidden = filtering.hidden
     EmptyScreen(
-        message = stringResource(MR.strings.library_search_no_match, searchQuery),
+        message = if (hidden.isEmpty()) {
+            stringResource(MR.strings.library_search_no_match, searchQuery)
+        } else {
+            pluralStringResource(
+                MR.plurals.library_search_hidden_by_filters,
+                hidden.size,
+                hidden.size,
+                searchQuery,
+            )
+        },
         reason = EmptyReason.NoMatch,
         modifier = modifier.padding(contentPadding),
+        actions = if (hidden.isEmpty()) null else listOf(filterResets.resetFor(filtering, hidden)),
     ) {
         if (onGlobalSearchClicked != null) {
             Button(
@@ -252,28 +298,34 @@ private fun LibrarySearchNoResults(
                 icon = MaterialSymbols.Rounded.TravelExplore,
             )
         }
-        Text(
-            text = stringResource(MR.strings.library_search_no_match_tip),
-            modifier = Modifier.padding(top = KatariTheme.spacing.l),
-            role = TextRole.Supporting,
-            textAlign = TextAlign.Center,
-        )
+        if (hidden.isEmpty()) {
+            Text(
+                text = stringResource(MR.strings.library_search_no_match_tip),
+                modifier = Modifier.padding(top = KatariTheme.spacing.l),
+                role = TextRole.Supporting,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
-/** A page's heading in the results. [overRowGroup] lines it up with the card of list rows under it. */
+/**
+ * A page's heading in the results, whose button shows all of them or only the preview again; null [onOpenChange] means
+ * the preview is all of them. [overRowGroup] lines it up with the card of list rows under it.
+ */
 @Composable
 private fun LibrarySearchSectionHeader(
     title: String,
     count: Int,
-    onSeeAll: (() -> Unit)?,
+    isOpen: Boolean,
+    onOpenChange: ((Boolean) -> Unit)?,
     overRowGroup: Boolean,
 ) {
-    val seeAll: (@Composable RowScope.() -> Unit)? = onSeeAll?.let {
+    val openButton: (@Composable RowScope.() -> Unit)? = onOpenChange?.let {
         {
             Button(
-                label = stringResource(MR.strings.action_see_all),
-                onClick = it,
+                label = stringResource(if (isOpen) MR.strings.action_show_less else MR.strings.action_see_all),
+                onClick = { it(!isOpen) },
                 style = ButtonStyle.Text,
             )
         }
@@ -283,7 +335,7 @@ private fun LibrarySearchSectionHeader(
             text = title,
             modifier = Modifier.semantics { heading() },
             trailing = { Text(text = count.toString(), role = TextRole.Supporting) },
-            actions = seeAll,
+            actions = openButton,
         )
         return
     }
@@ -311,7 +363,7 @@ private fun LibrarySearchSectionHeader(
                 role = TextRole.Supporting,
             )
         }
-        seeAll?.invoke(this)
+        openButton?.invoke(this)
     }
 }
 

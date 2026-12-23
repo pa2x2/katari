@@ -343,7 +343,6 @@
     <string name="pref_create_folder_per_manga">Salva pagine in cartelle separate</string>
     <string name="pref_reader_actions">Azioni</string>
     <string name="pref_grayscale">Scala di grigi</string>
-    <string name="error_no_match">Nessun risultato trovato</string>
     <string name="local_filter_order_by">Ordina per</string>
     <string name="chapter_not_found">Capitolo non trovato</string>
     <string name="source_unsupported">Fonte non supportata</string>
@@ -416,7 +415,6 @@
     <string name="action_close">Chiudi</string>
     <string name="source_empty_screen">Nessuna fonte trovata</string>
     <string name="action_sort_unread_count">Conteggio non letti</string>
-    <string name="action_sort_last_manga_update">Ultimo aggiornamento</string>
     <string name="pref_reset_viewer_flags_summary">Reimposta la modalità di lettura e l\'orientamento per tutte le serie</string>
     <string name="pref_reset_viewer_flags">Reimposta le opzioni del lettore per ogni serie</string>
     <string name="pref_reset_viewer_flags_success">Ripristinate tutte le opzioni del lettore</string>

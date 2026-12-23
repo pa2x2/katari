@@ -349,7 +349,6 @@
     <string name="error_saving_cover">Greška tijekom spremanja naslovnice</string>
     <string name="cover_saved">Naslovnica spremljena</string>
     <string name="information_empty_category_dialog">Još nemaš kategorija.</string>
-    <string name="error_no_match">Ništa nije pronađeno</string>
     <string name="source_unsupported">Izvor nije podržan</string>
     <string name="manga_cover">Naslovnica</string>
     <string name="date">Datum</string>
@@ -411,7 +410,6 @@
     <string name="empty_backup_error">Nema unosa u biblioteci za spremanje u sigurnosnu kopiju</string>
     <string name="webview_data_deleted">WebView podaci su izbrisani</string>
     <string name="pref_clear_webview_data">Izbriši WebView podatke</string>
-    <string name="action_sort_last_manga_update">Zadnja provjera aktualiziranja</string>
     <string name="network_not_metered">Samo na mrežom bez ograničenja</string>
     <string name="action_sort_unread_count">Broj nepročitanih</string>
     <string name="delete_category">Izbriši kategoriju</string>

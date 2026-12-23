@@ -398,7 +398,6 @@
     <string name="pref_remove_exclude_categories">Categorii excluse</string>
     <string name="rotation_type">Tip de rotație</string>
     <string name="rotation_portrait">Portret</string>
-    <string name="action_sort_last_manga_update">Ultima verificare a actualizării</string>
     <string name="local_filter_order_by">Ordonează după</string>
     <string name="extension_api_error">Nu s-a putut obține lista de extensii</string>
     <string name="ext_install_service_notif">Se instalează extensia…</string>
@@ -432,7 +431,6 @@
     <string name="rotation_reverse_portrait">Format portret întors</string>
     <string name="pref_reset_viewer_flags_success">Toate setările de citire au fost resetate</string>
     <string name="popular">Populare</string>
-    <string name="error_no_match">Nimic asemănător nu a fost găsit</string>
     <string name="remove_manga">Sunteți pe cale să eliminați \"%s\" din biblioteca dvs</string>
     <string name="appwidget_updates_description">Vizualizați intrările recent actualizate din bibliotecă</string>
     <string name="pref_reset_viewer_flags_error">Nu am putut reseta setările de citire</string>

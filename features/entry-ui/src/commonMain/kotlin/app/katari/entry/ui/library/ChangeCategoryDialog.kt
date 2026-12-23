@@ -20,14 +20,15 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Which categories entries are in, or go in as they join the library. [onEditCategories] opens the category editor;
- * null where it can't be reached, such as from a viewer.
+ * Which categories entries are in, or go in as they join the library. [onEditCategories] opens the category editor and
+ * gets what was picked so far, for a screen that brings the dialog back afterwards; null where the editor can't be
+ * reached, such as from a viewer.
  */
 @Composable
 fun ChangeCategoryDialog(
     initialSelection: List<CheckboxState<Category>>,
     onDismissRequest: () -> Unit,
-    onEditCategories: (() -> Unit)?,
+    onEditCategories: ((List<CheckboxState<Category>>) -> Unit)?,
     onConfirm: (List<Long>, List<Long>) -> Unit,
 ) {
     if (initialSelection.isEmpty()) {
@@ -39,7 +40,7 @@ fun ChangeCategoryDialog(
                     label = stringResource(MR.strings.action_edit_categories),
                     onClick = {
                         onDismissRequest()
-                        edit()
+                        edit(initialSelection)
                     },
                 )
             },
@@ -75,7 +76,7 @@ fun ChangeCategoryDialog(
                 label = stringResource(MR.strings.action_edit),
                 onClick = {
                     onDismissRequest()
-                    edit()
+                    edit(selection)
                 },
             )
         },

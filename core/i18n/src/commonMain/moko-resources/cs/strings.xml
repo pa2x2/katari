@@ -342,7 +342,6 @@
     <string name="automatic_background">Auto</string>
     <string name="pref_grayscale">Odstíny šedé</string>
     <string name="cancel_all_for_series">Zrušit vše pro tuto sérii</string>
-    <string name="error_no_match">Žádná shoda nenalezena</string>
     <string name="source_unsupported">Zdroj není podporován</string>
     <string name="unread">Nepřečteno</string>
     <string name="date">Datum</string>
@@ -422,7 +421,6 @@
     <string name="empty_screen">No, tohle je trapné</string>
     <string name="pref_navigate_pan">Posunutí širokých snímků</string>
     <string name="action_sort_unread_count">Počet nepřečtených</string>
-    <string name="action_sort_last_manga_update">Poslední kontrola aktualizace</string>
     <string name="custom_cover">Vlastní obal</string>
     <string name="not_installed">Nenainstalováno</string>
     <string name="pref_app_language">Jazyk aplikace</string>

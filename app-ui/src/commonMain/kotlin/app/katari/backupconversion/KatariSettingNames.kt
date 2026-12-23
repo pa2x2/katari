@@ -292,9 +292,11 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "book_document_reader_show_reading_progress" to MR.strings.pref_book_document_reader_show_reading_progress,
         "book_document_reader_text_rules" to MR.strings.pref_book_text_rules,
     )
-    put(listOf(MR.strings.tts_title, MR.strings.tts_settings_speech), "tts_pitch" to MR.strings.tts_settings_pitch)
-    // Text to speech has no row for it, so the report names the screen alone
-    put(listOf(MR.strings.tts_title), "tts_speech_rate" to MR.strings.sync_setting_speech_rate)
+    put(
+        listOf(MR.strings.tts_title, MR.strings.tts_settings_speech),
+        "tts_speech_rate" to MR.strings.tts_settings_speed,
+        "tts_pitch" to MR.strings.tts_settings_pitch,
+    )
 
     val reader = MR.strings.pref_manga_reader
     put(

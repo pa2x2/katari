@@ -51,4 +51,23 @@ class HtmlProseBoxParserTest {
         // Paragraphs keep a browser's 1em, not the box's margins
         assertEquals(listOf(1f, 1f, 1f, 1f, 2f), document.blocks.map { it.style.spacingBeforeEm })
     }
+
+    @Test
+    fun `a note pulled back into a percentage margin keeps that margin at least as wide as the pull`() {
+        val document = HtmlProseDocumentParser().parse(
+            "chapter",
+            null,
+            HtmlProseSanitizer.sanitize(
+                """
+                <style>.foot { margin-left: 20%; margin-right: 20%; text-indent: -3em; font-size: 75% }</style>
+                <p class="foot">12 The note</p>
+                """.trimIndent().encodeToByteArray(),
+            ),
+        )
+
+        val style = document.content.boxes.single().style
+        assertEquals(0.2f, style.leftMarginFraction)
+        assertEquals(0.2f, style.rightMarginFraction)
+        assertEquals(BookDocumentInsets(left = 2.25f), style.marginEm.copy(top = 0f, bottom = 0f))
+    }
 }

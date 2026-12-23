@@ -249,7 +249,6 @@
     <string name="internal_error">InternalError: Праверце журнал збояў для дадатковых зведак</string>
     <string name="ext_update_all">Абнавіць усё</string>
     <string name="action_show_manga">Паказаць твор</string>
-    <string name="action_sort_last_manga_update">Апошняя праверка абнаўлення</string>
     <string name="action_sort_unread_count">Колькасць непрачытаных</string>
     <string name="extension_api_error">Не ўдалося атрымаць даступныя пашырэнні</string>
     <string name="action_display_cover_only_grid">Сетка вокладак</string>
@@ -497,7 +496,6 @@
     <string name="paused">Прыпынена</string>
     <string name="title">Загаловак</string>
     <string name="source_unsupported">Крыніца не падтрымліваецца</string>
-    <string name="error_no_match">Супадзенняў не знойдзена</string>
     <string name="error_category_exists">Катэгoрыя з такой назвай ужо існуе!</string>
     <string name="picture_saved">Выява захавана</string>
     <string name="error_saving_picture">Памылка захавання выявы</string>

@@ -91,7 +91,7 @@ private val SORT_TYPES = mapOf(
     "totalChapters" to LibrarySort.Type.TotalChapters,
     "id" to LibrarySort.Type.DateAdded,
     "lastReadAt" to LibrarySort.Type.LastRead,
-    "lastUpdatedAt" to LibrarySort.Type.LastUpdate,
+    "lastUpdatedAt" to LibrarySort.Type.ChapterFetchDate,
 )
 
 /*
