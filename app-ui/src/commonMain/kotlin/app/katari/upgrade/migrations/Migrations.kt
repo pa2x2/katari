@@ -29,4 +29,5 @@ val migrations: List<Migration>
         OpenModelsMigration(),
         FeedsDestinationMigration(),
         MpvShaderCacheMigration(),
+        MergeRepairMigration(),
     )

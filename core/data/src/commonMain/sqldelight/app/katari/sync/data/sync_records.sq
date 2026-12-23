@@ -66,6 +66,12 @@ SELECT local_ref
 FROM sync_records
 WHERE kind = :kind AND deleted = 0 AND local_ref IS NOT NULL;
 
+-- Where the live records among :recordKeys are held here.
+liveRefsOf:
+SELECT record_key, local_ref
+FROM sync_records
+WHERE record_key IN :recordKeys AND deleted = 0;
+
 -- The payloads of the live records among :recordKeys.
 livePayloads:
 SELECT record_key, payload

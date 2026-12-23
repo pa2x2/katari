@@ -12,7 +12,7 @@ import app.katari.sync.client.apply.LocalWrites
  * Library it holds each title listed here that no merge here holds yet, in the source's order after itself, as adding
  * it to the Library here would; the next refresh here decides from then on. That holds whenever its record arrives
  * in the Library, so a record of it from outside the Library, which listed its titles and left them out, doesn't keep
- * them out once it joins. These places are the source's, which never sync (`sync_local_rows.mergeMemberRow`).
+ * them out once it joins. These places are the source's, which never sync (`sync_local_rows.mergeMemberRows`).
  */
 internal suspend fun LocalWrites.applySourceMerge(
     profileId: Long,
@@ -45,8 +45,8 @@ private suspend fun LocalWrites.placeMember(profileId: Long, targetId: Long, ent
     if (queries.mergeMemberAt(profileId, targetId, position).awaitAsOneOrNull() != null) {
         queries.freeMergePosition(profileId, targetId, position).await()
     }
-    queries.insertMergeMember(profileId, targetId, entryId, position)
+    database.merged_entriesQueries.insert(profileId, targetId, entryId, position)
 }
 
 private suspend fun LocalWrites.mergePlace(profileId: Long, entryId: Long) =
-    database.sync_local_rowsQueries.mergeMemberRow(profileId, entryId).awaitAsOneOrNull()
+    database.sync_local_rowsQueries.mergeMemberRows(profileId, listOf(entryId)).awaitAsOneOrNull()

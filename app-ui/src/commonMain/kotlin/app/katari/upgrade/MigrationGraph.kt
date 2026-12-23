@@ -5,6 +5,7 @@ import app.katari.domain.extension.repository.ExtensionStoreRepository
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileStore
+import app.katari.sync.client.kind.merge.MergeRepair
 import eu.kanade.domain.base.InstallationPreferences
 import eu.kanade.domain.source.feed.FeedStateRepository
 import eu.kanade.domain.source.service.GlobalSourcePreferences
@@ -50,4 +51,5 @@ interface MigrationGraph {
     val feedStateRepository: FeedStateRepository
     val modelArtifactStore: ModelArtifactStore
     val appPrivateDirectories: AppPrivateDirectories
+    val mergeRepair: MergeRepair
 }
