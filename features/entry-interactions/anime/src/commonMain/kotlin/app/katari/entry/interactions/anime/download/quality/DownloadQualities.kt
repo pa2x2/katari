@@ -22,15 +22,25 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.PreferredHeight
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 /** One quality an episode can be downloaded in; [sizeBytes] is about what it takes, null when the site doesn't tell. */
 internal class DownloadQuality(val height: PreferredHeight, val sizeBytes: Long?)
+
+/** The qualities known so far; [measuring] while the size of some is still being asked for. */
+internal class DownloadQualityListing(val qualities: List<DownloadQuality>, val measuring: Boolean)
 
 /**
  * The qualities the download window offers: every height the site names for the episode or, when it names one or none,
@@ -41,56 +51,72 @@ internal class DownloadQualities(
     private val streamTypeProbe: StreamTypeProbe,
     private val hardwareDecoding: () -> Boolean,
 ) {
-    /** The qualities of [episode], which [source] listed as [playback]. */
-    suspend fun of(
+    /**
+     * The qualities of [episode], which [source] listed as [playback]: first without their sizes, then with each size
+     * as the site tells it.
+     */
+    fun of(
         source: UnifiedSource,
         episode: SEntryChapter,
         playback: PlaybackDescriptor,
-    ): List<DownloadQuality> = coroutineScope {
-        val streams = playableCandidates(source, playback.streams)
-        val measured = HashMap<VideoStream, Deferred<StreamSizes?>>()
-        fun measure(quality: PreferredHeight): Deferred<StreamSizes?>? =
-            rankDownloadStreams(streams, playback.selection.streamKey, quality).firstOrNull()
-                ?.let { stream -> measured.getOrPut(stream) { async { inTime { sizesOf(stream) } } } }
+    ): Flow<DownloadQualityListing> = flow {
+        coroutineScope {
+            val streams = playableCandidates(source, playback.streams)
+            val measured = HashMap<VideoStream, Deferred<StreamSizes?>>()
+            fun measure(quality: PreferredHeight): Deferred<StreamSizes?>? =
+                rankDownloadStreams(streams, playback.selection.streamKey, quality).firstOrNull()
+                    ?.let { stream -> measured.getOrPut(stream) { async { inTime(SIZE_LIMIT) { sizesOf(stream) } } } }
 
-        // Each of the source's qualities has streams of its own, which it only tells when asked for that one.
-        fun measureSourceQuality(key: String, quality: PreferredHeight) = async {
-            inTime {
-                val asked = playback.selection.copy(sourceQualityKey = key)
-                val listed = (source.getMedia(episode, asked) as? EntryMedia.Playback)?.descriptor
-                listed?.let {
-                    rankDownloadStreams(playableCandidates(source, it.streams), it.selection.streamKey, quality)
+            // Each of the source's qualities has streams of its own, which it only tells when asked for that one.
+            fun measureSourceQuality(key: String, quality: PreferredHeight) = async {
+                inTime(SIZE_LIMIT) {
+                    val asked = playback.selection.copy(sourceQualityKey = key)
+                    val listed = (source.getMedia(episode, asked) as? EntryMedia.Playback)?.descriptor
+                    listed
+                        ?.let {
+                            rankDownloadStreams(playableCandidates(source, it.streams), it.selection.streamKey, quality)
+                        }
+                        ?.firstOrNull()
+                        ?.let { sizesOf(it) }
                 }
-                    ?.firstOrNull()
-                    ?.let { sizesOf(it) }
             }
-        }
 
-        val named = (
-            streams.mapNotNull(::streamHeight) + playback.sourceQualities.mapNotNull(::sourceQualityHeight)
-            ).distinct()
-        val variants = if (named.size > 1) {
-            emptyList()
-        } else {
-            measure(PreferredHeight.DownloadDefault)?.await()?.heights.orEmpty()
-        }
-        val heights = if (variants.size > 1) variants else named.ifEmpty { variants }
-        heights.sortedDescending().map(PreferredHeight::Near)
-            .ifEmpty { UNKNOWN_HEIGHTS }
-            .map { quality ->
+            val named = (
+                streams.mapNotNull(::streamHeight) + playback.sourceQualities.mapNotNull(::sourceQualityHeight)
+                ).distinct()
+            val variants = if (named.size > 1) {
+                emptyList()
+            } else {
+                val stream = measure(PreferredHeight.DownloadDefault)
+                inTime(HEIGHTS_LIMIT) { stream?.await() }?.heights.orEmpty()
+            }
+            val heights = if (variants.size > 1) variants else named.ifEmpty { variants }
+            val offered = heights.sortedDescending().map(PreferredHeight::Near).ifEmpty { UNKNOWN_HEIGHTS }
+            val sizes = offered.map { quality ->
                 val sourceQuality = pickPreferredSourceQuality(playback.sourceQualities, quality)
-                quality to if (sourceQuality == null || sourceQuality == playback.selection.sourceQualityKey) {
+                val size = if (sourceQuality == null || sourceQuality == playback.selection.sourceQualityKey) {
                     measure(quality)
                 } else {
                     measureSourceQuality(sourceQuality, quality)
                 }
+                flow { emit(quality to size?.await()?.bytes(quality)) }
             }
-            .map { (quality, sizes) -> DownloadQuality(quality, sizes?.await()?.bytes(quality)) }
+            emitAll(
+                sizes.merge()
+                    .runningFold(emptyMap<PreferredHeight, Long?>()) { known, size -> known + size }
+                    .map { known ->
+                        DownloadQualityListing(
+                            qualities = offered.map { DownloadQuality(it, known[it]) },
+                            measuring = known.size < offered.size,
+                        )
+                    },
+            )
+        }
     }
 
-    /** What [ask] learns, or null when it fails or takes long: the window waits for it, and does without the size. */
-    private suspend fun <T> inTime(ask: suspend () -> T?): T? = try {
-        withTimeoutOrNull(MEASURE_TIMEOUT) { ask() }
+    /** What [ask] learns, or null when it fails or takes longer than [limit]: the window does without it. */
+    private suspend fun <T> inTime(limit: Duration, ask: suspend () -> T?): T? = try {
+        withTimeoutOrNull(limit) { ask() }
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -111,11 +137,14 @@ internal class DownloadQualities(
     }
 
     companion object {
-        private val MEASURE_TIMEOUT = 5.seconds
+        /** The window can't list the qualities before it knows the heights, so it doesn't wait long for them. */
+        private val HEIGHTS_LIMIT = 5.seconds
+        private val SIZE_LIMIT = 15.seconds
         private val UNKNOWN_HEIGHTS =
             listOf(PreferredHeight.Highest, PreferredHeight.DownloadDefault, PreferredHeight.Lowest)
 
         /** What there is to pick from for an episode the source couldn't list. */
-        val Unlisted: List<DownloadQuality> = UNKNOWN_HEIGHTS.map { DownloadQuality(it, sizeBytes = null) }
+        val Unlisted: DownloadQualityListing =
+            DownloadQualityListing(UNKNOWN_HEIGHTS.map { DownloadQuality(it, sizeBytes = null) }, measuring = false)
     }
 }

@@ -54,7 +54,7 @@ fun EntryDownloadSettingsDialog(
                 if (selectedCount > 1) {
                     RowGroupNote(stringResource(MR.strings.download_apply_to_selected, selectedCount))
                 }
-                if (selectedCount >= 5 && choices != null && choices.sizeBytes == null) {
+                if (selectedCount >= 5 && choices != null && !choices.measuring && choices.sizeBytes == null) {
                     RowGroupNote(stringResource(MR.strings.download_storage_warning), tone = ContentTone.Error)
                 }
 

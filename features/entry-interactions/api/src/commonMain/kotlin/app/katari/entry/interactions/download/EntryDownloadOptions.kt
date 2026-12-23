@@ -28,6 +28,8 @@ data class EntryDownloadOptions(
     val groups: List<EntryDownloadOptionGroup>,
     /** The source couldn't list the episode's options, so only the groups that don't come from it are offered. */
     val listingFailed: Boolean = false,
+    /** Sizes are still being asked for, so one that is missing may yet come. */
+    val measuring: Boolean = false,
     /** The room left where downloads go; null when that isn't known. */
     val freeBytes: Long? = null,
 )

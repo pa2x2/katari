@@ -12,6 +12,7 @@ import app.katari.entry.interactions.download.EntryDownloadOptions
 data class EntryDownloadChoices(
     val groups: List<EntryDownloadOptionGroup>,
     val selections: Map<String, String?>,
+    val measuring: Boolean = false,
     val freeBytes: Long? = null,
     val reload: Reload? = null,
 ) {
@@ -52,7 +53,7 @@ data class EntryDownloadChoices(
     }
 
     /**
-     * The options listed for [reload]. A pick the new options no longer offer falls back to the group's own default,
+     * The options listed for [reload], or the same ones again with more known about them. A pick the new options no longer offer falls back to the group's own default,
      * as when the sheet opens, and to the automatic choice when that isn't offered either.
      */
     fun reloaded(options: EntryDownloadOptions): EntryDownloadChoices {
@@ -63,6 +64,7 @@ data class EntryDownloadChoices(
                 val earlierPick = if (group.key in selections) listOf(selections[group.key]) else emptyList()
                 group.key to (earlierPick + group.selectedKey).firstOrNull(group::offers)
             },
+            measuring = options.measuring,
             freeBytes = options.freeBytes,
         )
     }
@@ -84,6 +86,7 @@ fun EntryDownloadOptions.toChoices(): EntryDownloadChoices {
     return EntryDownloadChoices(
         groups = groups,
         selections = groups.associate { it.key to it.selectedKey },
+        measuring = measuring,
         freeBytes = freeBytes,
     )
 }

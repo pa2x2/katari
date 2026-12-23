@@ -36,6 +36,8 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import tachiyomi.domain.entry.adapter.toSEntryChapter
@@ -164,18 +166,18 @@ internal class AnimeDownloadProcessor(
         startQueuedDownloads(chapters, startNow)
     }
 
-    override suspend fun resolveDownloadOptions(
+    override fun resolveDownloadOptions(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
-    ): EntryDownloadOptions {
+    ): Flow<EntryDownloadOptions> = flow {
         entry.requireAnime()
         val saved = downloadPreferences(entry)
         val watched = playbackPreferencesRepository.getByEntryId(entry.id)
         val preferences = (selection?.let(saved::picked) ?: saved)
             .let { it.copy(dubKey = it.dubKey ?: watched?.dubKey) }
-        val source = sourceManager.get(entry.source) ?: return failedOptions(context, preferences)
+        val source = sourceManager.get(entry.source) ?: return@flow emit(failedOptions(context, preferences))
         val listed = sourceManager.retryingOnReplacement(source, failed = { it == null }) { asked ->
             val media = runCatching {
                 asked.getMedia(
@@ -188,7 +190,7 @@ internal class AnimeDownloadProcessor(
                 )
             }.getOrNull()
             (media as? EntryMedia.Playback)?.descriptor?.let { asked to it }
-        } ?: return failedOptions(context, preferences)
+        } ?: return@flow emit(failedOptions(context, preferences))
         val (listedBy, playback) = listed
         val streams = playableCandidates(listedBy, playback.streams)
         val quality = streams.firstOrNull { streamChoiceKey(it) == preferences.streamKey }
@@ -199,27 +201,33 @@ internal class AnimeDownloadProcessor(
         // that still has to be resolved shows only the tracks its source listed up front.
         val downloadStream = rankDownloadStreams(streams, playback.selection.streamKey, quality).firstOrNull()
 
-        return EntryDownloadOptions(
-            groups = listOfNotNull(
-                qualityOptions(context, downloadQualities.of(listedBy, chapter.toSEntryChapter(), playback), quality),
-                dubOptions(context, playback.dubs, pickedKey = preferences.dubKey, watchedKey = watched?.dubKey),
-                serverOptions(context, playback.servers, preferences.serverKey),
-                subtitleOptions(
-                    context = context,
-                    subtitles = downloadStream?.subtitles.orEmpty().filter { it.request.url.isNotBlank() },
-                    pickedKey = preferences.subtitleKey,
-                    watchedKey = watched?.subtitleKey,
-                ),
-                audioOptions(context, downloadStream?.audioTracks.orEmpty(), preferences.audioKey),
+        val otherGroups = listOfNotNull(
+            dubOptions(context, playback.dubs, pickedKey = preferences.dubKey, watchedKey = watched?.dubKey),
+            serverOptions(context, playback.servers, preferences.serverKey),
+            subtitleOptions(
+                context = context,
+                subtitles = downloadStream?.subtitles.orEmpty().filter { it.request.url.isNotBlank() },
+                pickedKey = preferences.subtitleKey,
+                watchedKey = watched?.subtitleKey,
             ),
-            freeBytes = animeDownloadProvider.freeBytes(),
+            audioOptions(context, downloadStream?.audioTracks.orEmpty(), preferences.audioKey),
+        )
+        val freeBytes = animeDownloadProvider.freeBytes()
+        emitAll(
+            downloadQualities.of(listedBy, chapter.toSEntryChapter(), playback).map { listing ->
+                EntryDownloadOptions(
+                    groups = listOf(qualityOptions(context, listing.qualities, quality)) + otherGroups,
+                    measuring = listing.measuring,
+                    freeBytes = freeBytes,
+                )
+            },
         )
     }
 
     /** What is offered when the source couldn't list the episode: only what doesn't come from it. */
     private fun failedOptions(context: PlatformContext, preferences: DownloadPreferences) = EntryDownloadOptions(
         groups = listOf(
-            qualityOptions(context, DownloadQualities.Unlisted, preferences.quality),
+            qualityOptions(context, DownloadQualities.Unlisted.qualities, preferences.quality),
             dubOptions(context, dubs = emptyList(), pickedKey = null, watchedKey = null),
             subtitleOptions(context, subtitles = emptyList(), pickedKey = preferences.subtitleKey, watchedKey = null),
         ),
