@@ -5,6 +5,7 @@ import app.katari.sourcemigration.session.model.SourceMigrationSession
 import app.katari.sourcemigration.session.model.SourceMigrationSessionGroupMember
 import app.katari.sourcemigration.session.model.SourceMigrationSessionItem
 import tachiyomi.domain.entry.model.EntryCover
+import java.io.Serializable
 
 internal enum class SourceMigrationReviewFilter {
     ALL,
@@ -16,6 +17,9 @@ internal enum class SourceMigrationReviewFilter {
     JOINED,
     NOT_MOVED,
 }
+
+/** The entry picked in the search by hand to replace [sourceEntryId]; Android saves it with the screen that holds it. */
+internal data class ReceivedMatch(val sourceEntryId: Long, val targetEntryId: Long) : Serializable
 
 /** The cover of an entry that isn't in the library, such as a replacement. */
 internal fun coverOutsideLibrary(sourceId: Long, thumbnailUrl: String?) = EntryCover(

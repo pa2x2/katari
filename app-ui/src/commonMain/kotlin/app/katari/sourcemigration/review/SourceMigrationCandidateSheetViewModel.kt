@@ -67,10 +67,18 @@ internal class SourceMigrationCandidateSheetViewModel(
     }
 
     fun select(candidate: SourceMigrationCandidate) {
+        select { targetSelector.select(sessionId, sourceEntryId, candidate) }
+    }
+
+    fun selectEntry(targetEntryId: Long) {
+        select { targetSelector.selectEntry(sessionId, sourceEntryId, targetEntryId) }
+    }
+
+    private fun select(choose: suspend () -> SourceMigrationTargetSelectionResult) {
         if (state.value.isWorking) return
         state.update { it.copy(isWorking = true, failed = false) }
         viewModelScope.launchIO {
-            val result = targetSelector.select(sessionId, sourceEntryId, candidate)
+            val result = choose()
             val selected = result == SourceMigrationTargetSelectionResult.Selected
             state.update {
                 it.copy(

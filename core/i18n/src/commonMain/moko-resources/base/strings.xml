@@ -3328,6 +3328,7 @@
     <string name="sourceMigrationReview.clearReplacement">Remove selected match</string>
     <string name="sourceMigrationReview.replacementRejected">This entry cannot be used as a replacement.</string>
     <string name="sourceMigrationReview.exactMatch">Exact match</string>
+    <string name="sourceMigrationReview.nothingFound">Nothing with this name was found. Try another name.</string>
     <string name="sourceMigrationReview.similarMatch">Similar match</string>
     <string name="sourceMigrationReview.manualMatch">Selected manually</string>
     <string name="sourceMigrationReview.ready">Ready</string>

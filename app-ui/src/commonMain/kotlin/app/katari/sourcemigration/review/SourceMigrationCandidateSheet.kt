@@ -51,6 +51,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun Screen.SourceMigrationCandidateSheet(
     sessionId: SourceMigrationSessionId,
     item: SourceMigrationSessionItem,
+    match: ReceivedMatch?,
+    onMatchTaken: () -> Unit,
+    onSearchManually: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     val navigator = LocalNavigator.currentOrThrow
@@ -64,6 +67,13 @@ internal fun Screen.SourceMigrationCandidateSheet(
     LaunchedEffect(Unit) {
         viewModel.events.collect {
             onDismissRequest()
+        }
+    }
+
+    LaunchedEffect(match) {
+        match?.let {
+            viewModel.selectEntry(it.targetEntryId)
+            onMatchTaken()
         }
     }
 
@@ -125,6 +135,9 @@ internal fun Screen.SourceMigrationCandidateSheet(
                     }
                 }
             }
+            if (state.isLoaded && state.candidates.isEmpty()) {
+                RowGroupNote(stringResource(MR.strings.sourceMigrationReview_nothingFound))
+            }
             if (state.failed) {
                 RowGroupNote(
                     text = stringResource(MR.strings.sourceMigrationReview_replacementRejected),
@@ -137,6 +150,11 @@ internal fun Screen.SourceMigrationCandidateSheet(
                     onClick = viewModel::searchAgain,
                     enabled = !state.isWorking,
                     loading = state.isWorking,
+                ),
+                dismiss = DialogAction(
+                    label = stringResource(MR.strings.migrationListScreen_searchManuallyActionLabel),
+                    onClick = onSearchManually,
+                    enabled = !state.isWorking,
                 ),
                 neutral = item.selectedTargetEntryId?.let {
                     DialogAction(
