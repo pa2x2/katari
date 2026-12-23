@@ -28,7 +28,7 @@ internal data class ReleaseSchedule(
     fun nextCheck(today: LocalDate): LocalDate {
         val anchor = lastRelease ?: today
         val daysSinceRelease = anchor.daysUntil(today)
-        val isOnBreak = backsOff && daysSinceRelease > interval * HIATUS_CYCLES
+        val isOnBreak = backsOff && hasStopped(interval, anchor, today)
         // Around when earlier breaks ended, this one likely ends too, so the schedule is followed again
         if (isOnBreak && pastBreaks.none { daysSinceRelease in it - interval..it + interval }) {
             // Past a few missed releases the schedule no longer holds, so checks spread out until it resumes
@@ -81,6 +81,11 @@ internal data class ReleaseSchedule(
         private const val FEW_CHAPTERS_RELEASES = 3
         private const val RECENT_RELEASES = 10
         private const val PHASE_RELEASES = 5
+
+        /** Whether an entry that releases every [interval] days has missed so many that none is expected anymore. */
+        fun hasStopped(interval: Int, lastRelease: LocalDate, today: LocalDate): Boolean {
+            return lastRelease.daysUntil(today) > interval * HIATUS_CYCLES
+        }
 
         /** A schedule the user set to every [interval] days, counted from [lastRelease]. */
         fun fixed(interval: Int, lastRelease: LocalDate): ReleaseSchedule {

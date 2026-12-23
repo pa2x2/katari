@@ -3,7 +3,6 @@ package eu.kanade.presentation.more.onboarding
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,6 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.net.toUri
 import app.katari.android.launch.launchOrToast
+import app.katari.android.launch.notificationSettingsIntent
+import app.katari.android.permission.rememberPermissionPrompt
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.util.system.powerManager
 import tachiyomi.i18n.*
@@ -32,13 +33,6 @@ class AndroidOnboardingPermissions : OnboardingPermissions {
 
         var installGranted by remember {
             mutableStateOf(context.packageManager.canRequestPackageInstalls())
-        }
-        var notificationGranted by remember {
-            mutableStateOf(
-                Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-                    PackageManager.PERMISSION_GRANTED,
-            )
         }
         var batteryGranted by remember {
             mutableStateOf(powerManager.isIgnoringBatteryOptimizations(context.packageName))
@@ -74,16 +68,16 @@ class AndroidOnboardingPermissions : OnboardingPermissions {
                 ),
             )
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val permissionRequester = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.RequestPermission(),
-                    onResult = { notificationGranted = it },
+                val notifications = rememberPermissionPrompt(
+                    permission = Manifest.permission.POST_NOTIFICATIONS,
+                    settings = context::notificationSettingsIntent,
                 )
                 add(
                     PermissionRequest(
                         title = MR.strings.onboarding_permission_notifications,
                         description = MR.strings.onboarding_permission_notifications_description,
-                        granted = notificationGranted,
-                        request = { permissionRequester.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                        granted = notifications.granted,
+                        request = notifications::askOrOpenSettings,
                     ),
                 )
             }

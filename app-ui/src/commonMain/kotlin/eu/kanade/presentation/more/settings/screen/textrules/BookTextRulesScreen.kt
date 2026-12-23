@@ -28,9 +28,8 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.browse.components.SourcePickerSheet
+import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
@@ -46,10 +45,9 @@ class BookTextRulesScreen : Screen() {
 
     @Composable
     override fun Content() {
-        val navigator = LocalNavigator.currentOrThrow
         val graph = LocalAppUiGraph.current
         // The rules are a book reader setting, which the viewer declaring the book reader's settings provides; this
-        // screen only opens from those settings.
+        // screen only opens from those settings and from a book.
         val preference = remember(graph) {
             val settings = graph.entryViewerSettingsFeature.destinations
                 .first { it.surfaceId == BookDocumentReaderSettings.SURFACE_ID }
@@ -75,7 +73,7 @@ class BookTextRulesScreen : Screen() {
             topBar = {
                 AppBar(
                     title = stringResource(MR.strings.pref_book_text_rules),
-                    navigateUp = navigator::pop,
+                    navigateUp = LocalBackPress.current,
                 )
             },
             floatingActionButton = {

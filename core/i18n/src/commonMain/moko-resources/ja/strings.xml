@@ -413,8 +413,6 @@
     <string name="source_empty_screen">ソースが見つかりません</string>
     <string name="action_sort_unread_count">未読の章数</string>
     <string name="pref_reset_viewer_flags">シリーズごとのリーダー設定をリセット</string>
-    <string name="pref_reset_viewer_flags_summary">すべてのシリーズの読書モードと画面の向きをリセットします</string>
-    <string name="pref_reset_viewer_flags_success">すべてのリーダー設定がリセットされました</string>
     <string name="pref_reset_viewer_flags_error">リーダー設定をリセットできませんでした</string>
     <string name="empty_screen">えっと、こりゃまずいですね</string>
     <string name="network_not_metered">非従量制課金接続でのみ</string>
@@ -514,7 +512,6 @@
     <string name="onboarding_permission_install_apps_description">ソース拡張機能をインストールするために必要です。</string>
     <string name="onboarding_permission_notifications_description">ライブラリ更新などの通知を送信します。</string>
     <string name="onboarding_permission_action_grant">許可</string>
-    <string name="manga_interval_expected_update">新しい章はおよそ %1$s 後に公開されると予測されており、およそ %2$s ごとにチェックされます。</string>
     <string name="manga_interval_custom_amount">カスタム更新頻度：</string>
     <string name="onboarding_storage_help_action">ストレージ ガイド</string>
     <string name="manga_interval_expected_update_soon">間もなく</string>

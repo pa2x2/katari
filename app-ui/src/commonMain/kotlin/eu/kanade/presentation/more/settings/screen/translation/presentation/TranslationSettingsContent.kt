@@ -3,7 +3,6 @@ package eu.kanade.presentation.more.settings.screen.translation.presentation
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupHeader
@@ -19,6 +18,7 @@ import app.katari.translation.ui.presentation.TranslationSessionExternalAction
 import app.katari.translation.ui.session.TranslationLanguageSupportState
 import app.katari.translation.ui.session.TranslationSessionController
 import eu.kanade.presentation.components.GuideButton
+import eu.kanade.presentation.more.settings.rememberPageHighlight
 import eu.kanade.presentation.more.settings.screen.translation.TranslationPlaygroundState
 import eu.kanade.presentation.more.settings.screen.translation.series.SeriesTranslationLanguagesEntry
 import eu.kanade.presentation.more.settings.widget.ProfileSpecificChip
@@ -35,8 +35,6 @@ internal fun TranslationSettingsContent(
     engines: List<TranslationEngineState>,
     languageSupport: TranslationLanguageSupportState,
     controller: TranslationSessionController,
-    searchHighlightKey: String?,
-    onSearchHighlightConsumed: (String) -> Unit,
     onBack: (() -> Unit)?,
     onTextChange: (String) -> Unit,
     onChooseSource: () -> Unit,
@@ -56,16 +54,10 @@ internal fun TranslationSettingsContent(
     val targetTitle = stringResource(MR.strings.translation_settings_target)
     val listState = rememberLazyListState()
     val seriesLanguagesTitle = stringResource(MR.strings.translation_series_languages)
-    val highlightPlayground = searchHighlightKey == playgroundTitle ||
-        searchHighlightKey == engineTitle ||
-        searchHighlightKey == targetTitle
-    LaunchedEffect(searchHighlightKey, highlightPlayground) {
-        val key = searchHighlightKey ?: return@LaunchedEffect
-        if (highlightPlayground) {
-            delay(SEARCH_HIGHLIGHT_SCROLL_DELAY)
-            listState.animateScrollToItem(PLAYGROUND_ITEM_INDEX)
-        }
-        onSearchHighlightConsumed(key)
+    val playgroundTitles = setOf(playgroundTitle, engineTitle, targetTitle)
+    val highlight = rememberPageHighlight { title ->
+        delay(SEARCH_HIGHLIGHT_SCROLL_DELAY)
+        listState.animateScrollToItem(if (title in playgroundTitles) PLAYGROUND_ITEM_INDEX else 0)
     }
     val saveEnabled = playground.hasUnsavedProfileChanges &&
         (languageSupport as? TranslationLanguageSupportState.Available)
@@ -113,7 +105,7 @@ internal fun TranslationSettingsContent(
                         count = seriesLanguageCount,
                         onClick = onOpenSeriesLanguages,
                         modifier = Modifier.pulsingHighlight(
-                            Unit.takeIf { searchHighlightKey == seriesLanguagesTitle },
+                            highlight?.takeIf { it.title == seriesLanguagesTitle },
                         ),
                     )
                 }
@@ -134,7 +126,7 @@ internal fun TranslationSettingsContent(
                         canOpenSetup = canOpenSetup,
                         onOpenSetup = onOpenSetup,
                         onExternalAction = onExternalAction,
-                        highlighted = highlightPlayground,
+                        highlight = highlight?.takeIf { it.title in playgroundTitles },
                     )
                 }
             }

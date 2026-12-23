@@ -143,6 +143,7 @@ internal class DesktopBookReader(
                         webViewActions.perform(context, action, resolution, title)
                     },
                     onOpenDefaultSettings = navigation::openReaderSettings,
+                    onOpenTextRules = navigation::openTextRules,
                     onReopen = {
                         reopening.value = true
                         generation++
