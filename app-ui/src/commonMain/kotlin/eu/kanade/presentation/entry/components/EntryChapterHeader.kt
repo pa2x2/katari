@@ -103,7 +103,10 @@ fun EntryChapterHeader(
                 ChapterLanguagesLink(languages, onClick = { if (enabled) onLanguagesClick() })
             }
 
-            MissingChaptersWarning(missingChapterCount, entryType)
+            // The count takes chapters the filters hide for missing ones
+            if (chapterCount == null || chapterCount >= chapterCountBeforeFilters) {
+                MissingChaptersWarning(missingChapterCount, entryType)
+            }
         }
         if (versions.isNotEmpty()) MergeVersionsToggle(versions, versionsExpanded, onToggleVersions)
     }
