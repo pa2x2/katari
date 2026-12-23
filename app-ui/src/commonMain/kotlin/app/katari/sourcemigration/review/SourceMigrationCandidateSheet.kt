@@ -37,6 +37,7 @@ import app.katari.sourcemigration.review.components.SourceMigrationEntryCover
 import app.katari.sourcemigration.review.components.SourceMigrationEntryDetailsButton
 import app.katari.sourcemigration.review.components.SourceMigrationEntryLines
 import app.katari.sourcemigration.review.components.sourceMigrationMatchKindLabel
+import app.katari.sourcemigration.session.model.SourceMigrationMatchKind
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.session.model.SourceMigrationSessionItem
 import cafe.adriel.voyager.core.screen.Screen
@@ -126,8 +127,12 @@ internal fun Screen.SourceMigrationCandidateSheet(
                                 title = candidate.candidate.targetTitle,
                                 supportingText = candidate.sourceName,
                                 supportingTrailing = {
-                                    BadgeGroup {
-                                        Badge(text = sourceMigrationMatchKindLabel(candidate.candidate.matchKind))
+                                    val matchKind = candidate.candidate.matchKind
+                                    // "Selected manually" is no longer true of a pick that was removed
+                                    if (matchKind != SourceMigrationMatchKind.MANUAL || candidate.isChosenFor(item)) {
+                                        BadgeGroup {
+                                            Badge(text = sourceMigrationMatchKindLabel(matchKind))
+                                        }
                                     }
                                 },
                             )
