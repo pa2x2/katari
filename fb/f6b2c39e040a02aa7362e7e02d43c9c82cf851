@@ -1,0 +1,35 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/category/CategoryEditReturn.kt
+  s_3e49aa0dbe26ad::t_fac6bf60a42c94 1-81
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/library/EntryLibraryDialogs.kt
+  s_3e49aa0dbe26ad::t_562a82b17cb794 33
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryTab.kt
+  s_3e49aa0dbe26ad::t_8be24272cb196e 68,127,382-383
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryViewModel.kt
+  s_7defa484cbbf01::t_a93112d063ed83 73,190-191,244,815-820
+features/entry-ui/src/commonMain/kotlin/app/katari/entry/ui/library/ChangeCategoryDialog.kt
+  s_3e49aa0dbe26ad::t_5006083211217f 23-25,31,43,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fbf6b2c39e040a02aa7362e7e02d43c9c82cf851",
+  "prompts": {},
+  "sessions": {
+    "s_3e49aa0dbe26ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "04168da4-4d86-445d-8e9d-1f3d484e3f50",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_7defa484cbbf01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e95b0c5c-633b-4379-9b7a-5961648ce7e2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
