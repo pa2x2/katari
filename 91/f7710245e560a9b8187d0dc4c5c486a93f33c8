@@ -1,0 +1,37 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/recap/story/RecapStoryPlayer.kt
+  s_f16122478c0a83::t_43f1974123fb7b 35-38,48,66,77-78,93,118,127,162-166,224-226,247,255,302-306,323-334
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/recap/story/RecapTitlesDialog.kt
+  s_f16122478c0a83::t_455d04db4031fa 4,6-7,11,13-15,18-23,26-31
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/stats/recap/StatisticsRecapScreen.kt
+  s_f16122478c0a83::t_610e14f1147873 78
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/stats/recap/StatisticsRecapViewModel.kt
+  s_f16122478c0a83::t_784a9460740cb4 110-111,122,131-134,175,178,183-185
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/stats/recap/story/pages/RecapCalendarPages.kt
+  s_4722f69f445c8c::t_0f6fa681f5e0fb 18
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_4722f69f445c8c::t_c18b59319f2e8e 3535-3536
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "91f7710245e560a9b8187d0dc4c5c486a93f33c8",
+  "prompts": {},
+  "sessions": {
+    "s_4722f69f445c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0841cf3-4a8a-4737-9514-ec0c3715a99b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_f16122478c0a83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d8cddb05-613d-4bbc-a235-a22f201e75c3",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
