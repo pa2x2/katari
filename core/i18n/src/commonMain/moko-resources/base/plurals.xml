@@ -726,8 +726,8 @@
         <item quantity="other">%d titles</item>
     </plurals>
     <plurals name="extension_store_delete_kept">
-        <item quantity="one">The extension you installed from it keeps working, but gets no more updates.</item>
-        <item quantity="other">The %d extensions you installed from it keep working, but get no more updates.</item>
+        <item quantity="one">The extension you installed from it gets no more updates. If you keep it, it goes on working.</item>
+        <item quantity="other">The %d extensions you installed from it get no more updates. If you keep them, they go on working.</item>
     </plurals>
     <plurals name="extension_store_delete_uninstall">
         <item quantity="one">Uninstall it too</item>
