@@ -156,6 +156,8 @@ class ExtensionManager(
     @Volatile
     private var hasFetchedListings = false
 
+    private val readEveryListing get() = hasFetchedListings && unreadableStoreListFlow.value.isEmpty()
+
     private val notLoadedExtensionMapFlow = MutableStateFlow(emptyMap<String, Extension.NotLoaded>())
     val notLoadedExtensionsFlow = notLoadedExtensionMapFlow.mapExtensionsOnceInitialized()
 
@@ -633,6 +635,7 @@ class ExtensionManager(
         val claims = claimingExtensions.values.toList()
         retiredSources.retire(unclaimedSources(publishedClaims, claims))
         publishedClaims = claims
+        trustExtension.rememberStoreTrust(claims + failedExtensions.values)
     }
 
     /** Closes the sources the extensions let go of that the source manager's [handedOut] sources no longer include. */
@@ -686,14 +689,14 @@ class ExtensionManager(
     }
 
     /**
-     * Without any listing there's nothing to tell an obsolete extension by, so that's left as it was rather than
-     * marking every extension obsolete.
+     * Until the lists of all added stores were read, the one listing the extension may be missing, so whether it's
+     * obsolete is left as it was.
      */
     private fun Extension.Loaded.withStatus(availableExtensions: List<Extension.Available>): Extension.Loaded {
         val listing = findListing(availableExtensions, kinds)
         return copy(
             hasUpdate = findUpdate(availableExtensions, kinds) != null,
-            isObsolete = if (availableExtensions.isEmpty()) isObsolete else listing == null,
+            isObsolete = listing == null && (isObsolete || readEveryListing),
             store = currentStore(availableExtensions, fallback = listing?.store ?: store),
         )
     }

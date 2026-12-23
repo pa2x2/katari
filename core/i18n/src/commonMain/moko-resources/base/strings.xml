@@ -1485,8 +1485,6 @@
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Do you wish to add the extension store below?</string>
     <string name="extensionStoresScreen.addUnsignedStore.title">Add %1$s?</string>
     <string name="extensionStoresScreen.addUnsignedStore.body">This store doesn\'t sign its extensions. Katari sandboxes them, but they can still use your site logins, so only add stores you trust.</string>
-    <string name="extensionStoresScreen.deleteStore.title">Remove extension store</string>
-    <string name="extensionStoresScreen.deleteStore.body">Do you wish to remove the extension store \"%1$s\" (%2$s)?</string>
 
       <!-- Reader section -->
     <string name="pref_show_navigation_mode_summary">Briefly show when reader is opened</string>
@@ -2168,7 +2166,7 @@
     <string name="profiles_locked">Locked</string>
     <string name="profiles_name_exists">A profile with this name already exists</string>
     <string name="profiles_archive_profile_confirmation">Archive %1$s?</string>
-    <string name="profiles_delete_title">Delete %1$s?</string>
+    <string name="delete_named_title">Delete %1$s?</string>
     <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads another profile also has stay.</string>
     <!-- The same while this device syncs -->
     <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads another profile also has stay.</string>

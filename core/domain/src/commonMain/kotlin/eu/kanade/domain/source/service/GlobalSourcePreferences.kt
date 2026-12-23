@@ -16,6 +16,15 @@ class GlobalSourcePreferences(
     )
 
     /**
+     * The installed extensions an added store vouched for, each as the exact version or file it was, kept after that
+     * store is deleted here or by sync. `TrustExtension` rewrites it as extensions load.
+     */
+    val storeTrustedExtensions = preferenceStore.getStringSet(
+        Preference.appStateKey("store_trusted_extensions"),
+        emptySet(),
+    )
+
+    /**
      * Package names of extensions libraries need that the Library already suggested installing here, or that were
      * uninstalled here, so the suggestion only comes back for others.
      */

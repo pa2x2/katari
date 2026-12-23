@@ -582,8 +582,6 @@
     <string name="extensionStoresScreen.addStore.alreadyExists">この拡張機能ストアは既に存在します</string>
     <string name="extensionStoresScreen.addStore.processing">処理中…</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">以下の拡張機能ストアを追加しますか？</string>
-    <string name="extensionStoresScreen.deleteStore.title">拡張機能ストアを削除</string>
-    <string name="extensionStoresScreen.deleteStore.body">拡張機能ストア「%1$s」（%2$s）を削除しますか？</string>
     <string name="notes_placeholder">あの場面が面白かった…</string>
     <string name="migrationConfigScreen.selectedHeader">選択済み</string>
     <string name="migrationConfigScreen.selectNoneLabel">すべて選択解除</string>

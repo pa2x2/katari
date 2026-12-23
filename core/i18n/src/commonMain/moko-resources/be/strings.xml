@@ -597,7 +597,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Скапіяваць зараз</string>
     <string name="migrationListScreen.exitDialogTitle">Спыніць міграванне?</string>
     <string name="action_stop">Спыніць</string>
-    <string name="extensionStoresScreen.deleteStore.body">Ці выдаліць краму пашырэнняў «%1$s» (%2$s)?</string>
     <string name="pref_vertical_navigator">Ужыць вертыкальную навігацыю па раздзелах у</string>
     <string name="downloading_with_progress">Пампуецца… (%d%%)</string>
     <string name="extensionStoresScreen.addStore.processing">Апрацоўка…</string>
@@ -607,7 +606,6 @@
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Ці дадаць краму пашырэнняў ніжэй?</string>
     <string name="action.addExtensionStore">Дадаць краму пашырэнняў</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Размясціць вертыкальную навігацыю злева</string>
-    <string name="extensionStoresScreen.deleteStore.title">Выдаліць краму пашырэнняў</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Гэтая крама пашырэнняў ужо дададзена</string>
     <string name="pref_vertical_navigator_height">Вышыня вертыкальнай навігацыі</string>

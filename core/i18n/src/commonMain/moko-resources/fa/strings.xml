@@ -455,7 +455,6 @@
     <string name="pref_dns_over_https">DNS بیش از HTTPS (DoH)</string>
     <string name="library_sync_complete">همگام سازی کتاب خانه کامل شد</string>
     <string name="ext_confirm_remove">افزونه حذف شود؟</string>
-    <string name="extensionStoresScreen.deleteStore.body">آیا می‌خواهید فروشگاه افزونه \"%1$s\" (%2$s) را حذف کنید؟</string>
     <string name="upcoming_guide">راهنمای پیش‌رو</string>
     <string name="crash_screen_title">اوه!</string>
     <string name="library_exported">کتابخانه صادر شد</string>
@@ -562,7 +561,6 @@
     <string name="pref_verbose_logging_summary">چاپ گزارش‌های مشروح در گزارش سیستم (عملکرد برنامه را کاهش می‌دهد)</string>
     <string name="artist">هنرمند</string>
     <string name="pref_webtoon_vertical_navigator_on_left">ناوبر عمودی را در سمت چپ قرار دهید</string>
-    <string name="extensionStoresScreen.deleteStore.title">حذف فروشگاه افزونه‌ها</string>
     <string name="file_null_uri_error">هیچ فایلی انتخاب نشده</string>
     <string name="description_placeholder">بدون توضیحات</string>
     <string name="onboarding_permission_crash_reports">ارسال گزارش‌های خرابی</string>

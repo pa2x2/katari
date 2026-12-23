@@ -621,8 +621,6 @@
     <string name="extensionStoresScreen.addStore.processing">S’està processant…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL de l’índex del magatzem</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Voleu afegir el magatzem d’extensions següent?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Suprimeix el magatzem d’extensions</string>
-    <string name="extensionStoresScreen.deleteStore.body">Voleu suprimir el magatzem d’extensions «%1$s» (%2$s)?</string>
     <string name="pref_vertical_navigator">Utilitza el navegador de capítols vertical a</string>
     <string name="pref_vertical_navigator_height">Alçada del navegador vertical</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Posa el navegador vertical al costat esquerre</string>

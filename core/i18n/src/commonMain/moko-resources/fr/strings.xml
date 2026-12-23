@@ -603,8 +603,6 @@
     <string name="extensionStoresScreen.addStore.processing">Mise en place…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL de l\'index du magasin</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Souhaitez-vous ajouter le magasin d\'extension ci-dessous ?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Retirer le magasin d\'extension</string>
-    <string name="extensionStoresScreen.deleteStore.body">Souhaitez-vous retirer le magasin d\'extension \"%1$s\" (%2$s) ?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Placer le menu de navigation à gauche</string>
     <string name="download_bookmarked">Mis en favoris</string>
     <string name="pref_hardware_bitmap_threshold_default">Par défaut (%d)</string>
