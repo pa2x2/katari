@@ -86,6 +86,12 @@ interface EntryRepository {
         keepReadEntries: Boolean,
     ): List<Entry>
 
+    /**
+     * The other titles, of any profile and in the library or not, whose downloads are the same files as [entry]'s.
+     * [entry] itself may be deleted already.
+     */
+    suspend fun getEntriesSharingDownloads(entry: Entry): List<Entry>
+
     suspend fun getLibraryEntries(): List<Entry>
 
     fun getLibraryEntriesAsFlow(): Flow<List<Entry>>

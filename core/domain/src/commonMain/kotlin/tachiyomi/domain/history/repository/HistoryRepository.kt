@@ -19,11 +19,10 @@ interface HistoryRepository {
 
     suspend fun getHistoryByEntryId(entryId: Long): List<History>
 
-    suspend fun resetHistory(historyId: Long)
-
     suspend fun resetHistoryByEntryId(entryId: Long)
 
-    suspend fun deleteAllHistory(): Boolean
+    /** Takes every title off the History list; Statistics and recaps start again only with [clearStatistics]. */
+    suspend fun clearHistory(clearStatistics: Boolean): Boolean
 
     suspend fun upsertHistory(historyUpdate: HistoryUpdate)
 

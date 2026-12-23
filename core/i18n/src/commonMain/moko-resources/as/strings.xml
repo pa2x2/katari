@@ -112,7 +112,6 @@
     <string name="action_retry">পুনৰ চেষ্টা কৰক</string>
     <string name="action_remove">আঁতৰাওক</string>
     <string name="action_copy_to_clipboard">ক্লিপব\'ৰ্ডলৈ কপি কৰক</string>
-    <string name="action_remove_everything">সকলো আঁতৰাওক</string>
     <string name="action_start">আৰম্ভ কৰক</string>
     <string name="action_resume">পুনৰ আৰম্ভ কৰক</string>
     <string name="action_copy_link">লিংক কপি কৰক</string>
@@ -392,7 +391,6 @@
     <string name="label_downloaded_only">কেৱল ডাউনলোড কৰা</string>
     <string name="notification_incognito_text">ইনকগনিটো মোড নিষ্ক্ৰিয় কৰক</string>
     <string name="pref_incognito_mode">ইনকগনিটো মোড</string>
-    <string name="pref_incognito_mode_summary">পঢ়াৰ ইতিহাস বিৰাম দিয়ে</string>
     <string name="downloaded_only_summary">আপোনাৰ পুথিভঁৰালৰ সকলো প্ৰৱিষ্টি ফিল্টাৰ কৰে</string>
     <string name="username">ব্যৱহাৰকাৰী নাম</string>
     <string name="password">পাছৱাৰ্ড</string>
@@ -496,7 +494,6 @@
     <string name="recent_manga_time">অ. %1$s - %2$s</string>
     <string name="pref_clear_history">ইতিহাস খালী কৰক</string>
     <string name="clear_history_completed">ইতিহাস মচা হৈছে</string>
-    <string name="clear_history_confirmation">আপুনি নিশ্চিত নেকি? সকলো ইতিহাস হেৰাই যাব।</string>
     <string name="source_empty_screen">কোনো উৎস পোৱা নগ\'ল</string>
     <string name="action_copy">নকল</string>
     <string name="empty_screen">ওহো, এইটো অদ্ভুত</string>
@@ -553,7 +550,6 @@
     <string name="onboarding_permission_crash_reports">ক্ৰেশ লগ পঠিয়াওক</string>
     <string name="ext_confirm_remove">এক্সটেনশ্বন আঁতৰাওক?</string>
     <string name="remove_private_extension_message">আপুনি সঁচাকৈয়ে \"%s\" এক্সটেনশ্বন আঁতৰাব বিচাৰে নেকি?</string>
-    <string name="pref_incognito_mode_extension_summary">এক্সটেনশ্বনৰ বাবে পঢ়াৰ ইতিহাস বিৰাম দিয়ে</string>
     <string name="theme_monochrome">মোন\'ক্ৰম</string>
     <string name="author">লেখক</string>
     <string name="artist">শিল্পী</string>

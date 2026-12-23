@@ -29,6 +29,7 @@ internal class EntryProfileMoveCoordinator(
     private val host: EntryProfileMoveHost,
     private val mergeProfileMove: () -> EntryMergeProfileMoveFeature,
     private val downloads: () -> EntryDownloadMaintenanceFeature,
+    private val readings: EntryCopyReadings,
     private val scanlatorFilterStateHost: EntryProfileMoveScanlatorFilterStateHost,
     private val scanlatorFilterTypes: Set<EntryType>,
     private val coverHashStateHost: EntryProfileMoveCoverHashStateHost,
@@ -77,7 +78,11 @@ internal class EntryProfileMoveCoordinator(
             reference = RuntimeEntryProfileMoveReference(mergeReferences.toMap()),
             groups = groups,
             conflicts = conflicts.map { conflict ->
-                conflict.copy(destinationMergeAffected = conflict.destinationEntry.id in mergeAffectedIds)
+                conflict.copy(
+                    destinationMergeAffected = conflict.destinationEntry.id in mergeAffectedIds,
+                    sourceReading = readings.of(conflict.sourceEntry),
+                    destinationReading = readings.of(conflict.destinationEntry),
+                )
             },
         )
     }
@@ -86,8 +91,7 @@ internal class EntryProfileMoveCoordinator(
         preview: EntryProfileMovePreview,
         resolutions: Map<Long, EntryProfileMoveConflictResolution>,
     ): EntryProfileMoveResult {
-        val conflictIds = preview.conflicts.map { it.sourceEntry.id }.toSet()
-        require(resolutions.keys.containsAll(conflictIds)) { "Every conflict must be resolved" }
+        require(preview.questions.all { it.sourceEntry.id in resolutions }) { "Every question must be answered" }
         val reference = checkNotNull(preview.reference as? RuntimeEntryProfileMoveReference) {
             "Unknown Profile-move reference"
         }
@@ -192,40 +196,41 @@ private fun buildPlan(
     resolutions: Map<Long, EntryProfileMoveConflictResolution>,
 ): PreparedEntryProfileMove {
     val conflicts = preview.conflicts.associateBy { it.sourceEntry.id }
+    fun resolutionOf(entry: Entry) = conflicts[entry.id]?.let { conflict ->
+        if (conflict.needsAnswer) {
+            resolutions.getValue(entry.id)
+        } else {
+            EntryProfileMoveConflictResolution.OVERWRITE_DESTINATION
+        }
+    }
     val mappings = mutableListOf<EntryProfileMoveMapping>()
     val moved = mutableListOf<Entry>()
     val removed = mutableListOf<Entry>()
     val detached = mutableSetOf<Long>()
     var movedGroups = 0
     var skippedGroups = 0
-    var overwritten = 0
-    var removedSources = 0
 
     preview.groups.forEach { group ->
-        val skip = group.entries.any { entry ->
-            conflicts[entry.id]?.let { resolutions[it.sourceEntry.id] } ==
-                EntryProfileMoveConflictResolution.KEEP_SOURCE
-        }
+        val skip = group.entries.any { resolutionOf(it) == EntryProfileMoveConflictResolution.KEEP_SOURCE }
         if (skip) {
             skippedGroups++
             return@forEach
         }
         movedGroups++
         group.entries.forEach { source ->
-            val conflict = conflicts[source.id]
-            when (conflict?.let { resolutions[source.id] }) {
+            when (resolutionOf(source)) {
                 EntryProfileMoveConflictResolution.OVERWRITE_DESTINATION -> {
+                    val destination = conflicts.getValue(source.id).destinationEntry
                     mappings += EntryProfileMoveMapping(source, source.id)
                     moved += source
-                    removed += conflict.destinationEntry
-                    detached += conflict.destinationEntry.id
-                    overwritten++
+                    removed += destination
+                    detached += destination.id
                 }
                 EntryProfileMoveConflictResolution.KEEP_DESTINATION_REMOVE_SOURCE -> {
-                    mappings += EntryProfileMoveMapping(source, conflict.destinationEntry.id)
+                    val destination = conflicts.getValue(source.id).destinationEntry
+                    mappings += EntryProfileMoveMapping(source, destination.id)
                     removed += source
-                    detached += conflict.destinationEntry.id
-                    removedSources++
+                    detached += destination.id
                 }
                 EntryProfileMoveConflictResolution.KEEP_SOURCE -> error("Skipped groups cannot enter the move plan")
                 null -> {
@@ -245,7 +250,7 @@ private fun buildPlan(
             removedEntries = removed,
             destinationEntryIdsToDetach = detached,
         ),
-        result = EntryProfileMoveResult(movedGroups, skippedGroups, overwritten, removedSources),
+        result = EntryProfileMoveResult(movedGroups, skippedGroups),
     )
 }
 

@@ -20,8 +20,10 @@ interface EntryDownloadMaintenanceFeature {
         newTitle: String,
     ): EntryDownloadMaintenanceResult
 
+    /** Whether [removeEntryDownloads] would delete anything now. */
     suspend fun inspectEntry(entry: Entry): EntryDownloadMaintenanceInspection
 
+    /** Deletes what is downloaded and queued of [entry], except files a title in another library also has. */
     suspend fun removeEntryDownloads(entry: Entry): EntryDownloadMaintenanceResult
 
     /** Captures concrete download owners before another feature can change Merge membership. */
@@ -37,7 +39,10 @@ interface EntryDownloadMaintenanceFeature {
         chapters: List<Pair<EntryChapter, EntryChapter>>,
     ): EntryDownloadMaintenanceResult
 
-    /** Deletes only the captured owners and verifies that no owner still reports downloads. */
+    /**
+     * Deletes the downloads of the captured owners only, and verifies that those owners report none anymore. An owner
+     * that left its library since keeps files another title still needs.
+     */
     suspend fun applyRemoval(plan: EntryDownloadRemovalPlan): EntryDownloadMaintenanceResult
 }
 

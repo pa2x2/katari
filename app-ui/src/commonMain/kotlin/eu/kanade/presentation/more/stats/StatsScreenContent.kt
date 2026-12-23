@@ -47,9 +47,9 @@ fun StatsScreenContent(
     onOpenEntry: (Long) -> Unit,
     onOpenEarlierActivity: (EntryType?) -> Unit,
     onOpenTopTitles: (EntryType?, StatsActivity) -> Unit,
-    onSaveLayout: (Long, String, StatisticsCardLayout) -> Unit,
-    onSaveDailyGoal: (Long, Int) -> Unit,
-    onSaveRecapNotifications: (Long, StatsRecapNotifications) -> Unit,
+    onLayoutChange: (Long, String, StatisticsCardLayout) -> Unit,
+    onDailyGoalChange: (Long, Int) -> Unit,
+    onRecapNotificationsChange: (Long, StatsRecapNotifications) -> Unit,
     newYearRecapTitle: String?,
     onOpenNewYearRecap: () -> Unit,
 ) {
@@ -79,12 +79,9 @@ fun StatsScreenContent(
                 initialRecapNotifications = state.recapNotifications,
                 isOverview = type == null,
                 onDismiss = { onCustomizingChange(false) },
-                onSave = { layout, goalMinutes, recapNotifications ->
-                    onSaveLayout(state.profileId, tab, layout)
-                    onSaveDailyGoal(state.profileId, goalMinutes)
-                    onSaveRecapNotifications(state.profileId, recapNotifications)
-                    onCustomizingChange(false)
-                },
+                onLayoutChange = { onLayoutChange(state.profileId, tab, it) },
+                onGoalMinutesChange = { onDailyGoalChange(state.profileId, it) },
+                onRecapNotificationsChange = { onRecapNotificationsChange(state.profileId, it) },
             )
         }
     }

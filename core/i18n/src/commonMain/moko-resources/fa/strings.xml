@@ -288,9 +288,7 @@
     <string name="action_sort_date_added">تاریخ اضافه شدن</string>
     <string name="action_search_settings">جست و جوی تنضیمات</string>
     <string name="manga_from_library">مانگاهای کتابخانه</string>
-    <string name="pref_incognito_mode_summary">متوقف کردن تاریخچه خواندن</string>
     <string name="pref_incognito_mode">حالت ناشناس</string>
-    <string name="clear_history_confirmation">آیا مطمئن هستید؟ تمام سابقه از دست خواهد رفت.</string>
     <string name="clear_history_completed">سابقه پاک شد</string>
     <string name="no_chapters_error">هیچ قسمتی پیدا نشد</string>
     <string name="action_set_as_default">تنظیم به عنوان پیشفرض</string>
@@ -405,7 +403,6 @@
     <string name="download_ahead">بارگیری شود</string>
     <string name="action_search_hint">جستجو…</string>
     <string name="action_open_random_manga">باز کردن ورودی تصادفی</string>
-    <string name="action_remove_everything">حذف همه‌چیز</string>
     <string name="internal_error">خطای داخلی: برای اطلاعات بیشتر گزارش خطا را بررسی کنید</string>
     <string name="pref_browse_summary">منابع، برنامه های افزودنی، جستجوی سراسری</string>
     <string name="pref_backup_summary">پشتیبان گیری دستی و خودکار</string>
@@ -503,7 +500,6 @@
     <string name="pref_clear_webview_data">پاک‌سازی داده‌ نمای وب</string>
     <string name="pref_download_concurrent_pages">بارگیری همزمان صفحات</string>
     <string name="migrationListScreen.latestChapterLabel">جدیدترین‌ها: %1$s</string>
-    <string name="pref_incognito_mode_extension_summary">توقف ثبت تاریخچه مطالعه برای افزونه</string>
     <string name="onboarding_permission_crash_reports_description">گزارش‌های خرابیِ ناشناس‌سازی‌شده را برای توسعه‌دهندگان ارسال کنید.</string>
     <string name="day_short">%dروز</string>
     <string name="download_bookmarked">نشان‌گذاری شد</string>
