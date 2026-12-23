@@ -1,0 +1,39 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/LibraryUpdateStarter.kt
+  s_e77b88eede4fea::t_fe9bfda0722dfc 20,29-30,68-69,75,82,89,122,137,142,147-153,155-156,163-165,175-185,188-192
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/ReportRow.kt
+  s_e77b88eede4fea::t_25d2f496378016 29,48,60,83
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryTab.kt
+  s_e77b88eede4fea::t_87af6dda4c188b 141
+core/domain/src/commonMain/kotlin/tachiyomi/domain/library/update/model/LibraryUpdateResult.kt
+  s_e77b88eede4fea::t_69013869a0c7ac 8-9,15,19-20,23-27
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_e77b88eede4fea::t_ffc348e305d6f2 2679-2680,3026
+features/library-update/src/commonMain/kotlin/eu/kanade/tachiyomi/data/library/LibraryUpdateRun.kt
+  s_810a7bfb829941::t_b59e3e21327e62 48,109-111,168-172,230
+features/library-update/src/commonMain/kotlin/eu/kanade/tachiyomi/data/library/queue/WorkChainLibraryUpdateQueue.kt
+  s_e77b88eede4fea::t_d311a7df58e3c2 147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b91d199b87ed721ffa064ee1488135d4de66918f",
+  "prompts": {},
+  "sessions": {
+    "s_810a7bfb829941": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba4abd61-4dd7-41f1-a56b-a9f593003581",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_e77b88eede4fea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ccfe431-24ac-401f-ac54-ed290b0964a6",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
