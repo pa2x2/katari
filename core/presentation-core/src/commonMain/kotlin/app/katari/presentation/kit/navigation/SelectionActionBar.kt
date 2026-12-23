@@ -9,7 +9,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -54,6 +53,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.SMALLEST_WHOLE_WORDS
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.drawingStyle
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
