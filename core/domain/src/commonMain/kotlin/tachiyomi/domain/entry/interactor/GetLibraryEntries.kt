@@ -19,21 +19,28 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.category.repository.LibraryCategoryMappingObserver
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterCounts
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.LibraryLastReadObserver
+import tachiyomi.domain.entry.service.EntryChapterProgress
 import tachiyomi.domain.entry.service.EntryLibraryGroupResolution
 import tachiyomi.domain.entry.service.EntryLibraryGroupingResolutionPort
 import tachiyomi.domain.entry.service.EntryLibraryProgressMember
 import tachiyomi.domain.entry.service.EntryLibraryProgressResolution
 import tachiyomi.domain.entry.service.EntryLibraryProgressResolutionPort
+import tachiyomi.domain.entry.service.MergeKind
+import tachiyomi.domain.entry.service.MergedReading
+import tachiyomi.domain.entry.service.chapterProgress
+import tachiyomi.domain.entry.service.mergeKind
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.domain.library.model.LibraryItemSource
 import tachiyomi.domain.source.service.EntrySourceDescriptionResolutionPort
 import tachiyomi.domain.source.service.HiddenSourceIds
 import tachiyomi.domain.source.service.SourceManager
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 @Inject
@@ -71,6 +78,15 @@ class GetLibraryEntries(
         return observeEntries(
             entries = entryRepository.getLibraryEntriesAsFlow(profileId),
             expectedProfileId = profileId,
+        )
+    }
+
+    /** The library titles made of [entryIds], such as the one a merged title's entries are shown as. */
+    fun subscribe(entryIds: Collection<Long>): Flow<List<LibraryItem>> {
+        return observeEntries(
+            entryRepository.getLibraryEntriesAsFlow()
+                .map { entries -> entries.filter { it.id in entryIds } }
+                .distinctUntilChanged(),
         )
     }
 
@@ -222,10 +238,11 @@ class GetLibraryEntries(
             )
         }
 
-        val collapsedItems = groups.mapNotNull { group ->
-            val members = group.orderedEntryIds.mapNotNull(itemsById::get)
+        val membersByGroup = groups.associateWith { group -> group.orderedEntryIds.mapNotNull(itemsById::get) }
+        val versionsProgress = versionsProgress(membersByGroup)
+        val collapsedItems = membersByGroup.mapNotNull { (group, members) ->
             when {
-                members.size > 1 -> mergeEntryItem(group.visibleEntryId, members, hiddenSources)
+                members.size > 1 -> mergeEntryItem(group, members, hiddenSources, versionsProgress[group])
                 members.size == 1 -> members.single()
                 else -> null
             }
@@ -234,13 +251,40 @@ class GetLibraryEntries(
         return collapsedItems.filter { item -> item.sources.any { it.id !in hiddenSources } }
     }
 
+    /** The progress of the groups that merge versions, whose copies of a chapter the members' own counts would add up. */
+    private suspend fun versionsProgress(
+        membersByGroup: Map<LibraryGroupIdentity, List<LibraryItem>>,
+    ): Map<LibraryGroupIdentity, EntryChapterProgress> {
+        val versions = membersByGroup.filter { (group, members) ->
+            group.target(members)?.entry?.mergeKind(members.map(LibraryItem::entry)) == MergeKind.VERSIONS
+        }
+        if (versions.isEmpty()) return emptyMap()
+        val chaptersByEntryId = entryChapterRepository
+            .getChaptersByEntryIdsAwait(versions.values.flatten().map { it.entry.id }, leaveOutHidden = true)
+            .groupBy(EntryChapter::entryId)
+        val now = Clock.System.now().toEpochMilliseconds()
+        return versions.mapValues { (group, members) ->
+            val memberIds = members.map { it.entry.id }
+            memberIds.flatMap { chaptersByEntryId[it].orEmpty() }.chapterProgress(
+                entry = checkNotNull(group.target(members)).entry,
+                memberIds = memberIds,
+                reading = MergedReading(MergeKind.VERSIONS, readingMemberId = null),
+                now = now,
+            )
+        }
+    }
+
+    private fun LibraryGroupIdentity.target(members: List<LibraryItem>): LibraryItem? =
+        members.firstOrNull { it.entry.id == visibleEntryId } ?: members.firstOrNull()
+
     /** A merged item lists only its members' visible sources; it stays in the library while any member's is visible. */
     private fun mergeEntryItem(
-        targetId: Long,
+        group: LibraryGroupIdentity,
         members: List<LibraryItem>,
         hiddenSources: Set<Long>,
+        versionsProgress: EntryChapterProgress?,
     ): LibraryItem {
-        val target = members.firstOrNull { it.entry.id == targetId } ?: members.first()
+        val target = checkNotNull(group.target(members))
         val sources = members.flatMap(LibraryItem::sources)
             .distinctBy(LibraryItemSource::id)
             .filterNot { it.id in hiddenSources }
@@ -249,7 +293,7 @@ class GetLibraryEntries(
 
         val memberSummaries = members.mapNotNull { it.availableProgressSummary }
         val libraryState = if (memberSummaries.size == members.size) {
-            entryLibraryProgressResolver.merge(target.entry.type, memberSummaries)
+            entryLibraryProgressResolver.merge(target.entry.type, memberSummaries, versionsProgress)
         } else {
             EntryLibraryProgressResolution.Inapplicable(target.entry.type)
         }

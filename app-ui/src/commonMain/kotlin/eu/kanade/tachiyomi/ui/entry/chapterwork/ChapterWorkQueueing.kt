@@ -6,6 +6,7 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.translation.api.engine.TranslationEngineId
 import dev.icerock.moko.resources.PluralsResource
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
@@ -19,6 +20,9 @@ import tachiyomi.i18n.platform.stringResource
 interface ChapterWorkQueueing {
     /** Queues [items] once their setup is resolved, then downloads those that aren't downloaded yet. */
     fun queue(items: List<ChapterWorkItem>)
+
+    /** Opens the setup of [engine], which made [items] fail, and queues them again once it finds that it works. */
+    fun retryOnceSetUp(items: List<ChapterWorkItem>, engine: TranslationEngineId)
 
     /** What shows over the screen while the user settles what blocks queueing, such as a setup sheet. */
     @Composable

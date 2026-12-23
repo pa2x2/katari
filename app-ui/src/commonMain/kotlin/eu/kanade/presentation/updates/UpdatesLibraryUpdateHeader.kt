@@ -73,7 +73,7 @@ internal fun UpdatesLibraryUpdateHeader(
 ) {
     val update = status.update
     val progress = (update as? LibraryUpdateState.Running)?.progress
-    val latestFailed = status.otherDevice?.summary?.failed ?: status.failed
+    val latestFailed = status.otherDevice?.summary?.counts?.failed ?: status.failed
     StatusLine(
         onClick = onClick,
         modifier = modifier,

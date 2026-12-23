@@ -24,6 +24,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun TranslationSessionPickerSheet(
     coordinator: TranslationSessionHostCoordinator,
     picker: TranslationSessionPicker,
+    openLink: (String) -> Unit,
 ) {
     val engineStates by coordinator.engineStates.collectAsState()
     TranslationPickerSheet(
@@ -45,7 +46,8 @@ internal fun TranslationSessionPickerSheet(
                     engines = engineStates,
                     selected = coordinator.activeEngine(),
                     onSelect = coordinator::selectEngine,
-                    selectableOnly = true,
+                    onOpenSetup = coordinator::openEngineSetup,
+                    onOpenDocumentation = openLink,
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }

@@ -80,4 +80,5 @@ actual val platformPresentation = PlatformPresentation(
     signInPageQrNote = null,
     subtitleAccountPasswordNote = PlatformStrings.subtitle_account_password_note,
     subtitleAccountUnavailableNote = null,
+    addTranslationLanguageHint = PlatformStrings.translation_add_language_hint,
 )

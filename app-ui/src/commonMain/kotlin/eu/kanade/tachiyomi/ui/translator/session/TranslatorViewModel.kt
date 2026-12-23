@@ -179,6 +179,9 @@ internal class TranslatorViewModel(
         eventChannel.trySend(TranslatorEvent.SwapUnavailable)
     }
 
+    /** Looks at the engines again, as one may have been set up in another app or on another screen. */
+    fun onResume() = coordinator.onResume()
+
     fun retry() = controller.retry()
 
     fun execute() = controller.execute()

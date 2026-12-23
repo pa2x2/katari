@@ -65,7 +65,7 @@ internal fun List<EntryChildListRow>.withChapterGroupHeaders(request: EntryChild
                 rows += row
             }
             is EntryChildListRow.MissingCount -> missingCounts += row
-            is EntryChildListRow.GroupHeader -> rows += row
+            is EntryChildListRow.GroupHeader, is EntryChildListRow.HiddenCount -> rows += row
             is EntryChildListRow.Child -> {
                 val chapter = row.chapter
                 if (versionsVolumesFrom != null && chapter.entryId != versionsVolumesFrom) {

@@ -16,9 +16,11 @@ interface EntryLibraryProgressResolutionPort {
         members: List<EntryLibraryProgressMember>,
     ): Map<Long, EntryLibraryProgressResolution>
 
+    /** [versions] is the progress of a merge of versions, which counts a chapter once for all its copies; else null. */
     fun merge(
         entryType: EntryType,
         members: List<EntryLibraryProgressSummary>,
+        versions: EntryChapterProgress?,
     ): EntryLibraryProgressResolution
 }
 

@@ -139,6 +139,10 @@ data class PlatformPresentation(
      * platform always has a place, as Android's Keystore.
      */
     val subtitleAccountUnavailableNote: StringResource?,
+    /**
+     * Where the system's own translator takes a language, whose name this takes; null where the system has none.
+     */
+    val addTranslationLanguageHint: StringResource?,
 )
 
 /** How a Settings entry for a page of its own shows in the list of settings. */

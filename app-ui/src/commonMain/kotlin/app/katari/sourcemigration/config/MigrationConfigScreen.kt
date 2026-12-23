@@ -28,6 +28,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
+import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
@@ -173,12 +174,11 @@ class MigrationConfigScreen private constructor(
                     label = stringResource(MR.strings.action_continue),
                     icon = MaterialSymbols.AutoMirroredRounded.ArrowForward,
                     onClick = {
-                        if (state.selectedSourceIds.isNotEmpty()) {
-                            viewModel.saveSources()
-                            continueMigration(openSheet = true, extraSearchQuery = null)
-                        }
+                        viewModel.saveSources()
+                        continueMigration(openSheet = true, extraSearchQuery = null)
                     },
                     expanded = lazyListState.shouldExpandFAB(),
+                    visible = selectedSources.isNotEmpty(),
                 )
             },
         ) { contentPadding ->
@@ -195,6 +195,11 @@ class MigrationConfigScreen private constructor(
                 state = lazyListState,
                 contentPadding = contentPadding,
             ) {
+                if (selectedSources.isEmpty() && availableSources.isNotEmpty()) {
+                    item("choose-note") {
+                        RowGroupNote(stringResource(MR.strings.migrationConfigScreen_chooseNote))
+                    }
+                }
                 listOf(selectedSources, availableSources).fastForEachIndexed { listIndex, sources ->
                     val selectedSourceList = listIndex == 0
                     if (sources.isEmpty()) return@fastForEachIndexed

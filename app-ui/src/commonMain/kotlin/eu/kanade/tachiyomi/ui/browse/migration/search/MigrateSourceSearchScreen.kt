@@ -22,7 +22,6 @@ import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.navigation.SearchToolbar
 import app.katari.sourcemigration.dialog.MigrateEntryDialog
-import app.katari.sourcemigration.list.MigrationListScreen
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
@@ -123,15 +122,8 @@ data class MigrateSourceSearchScreen(
                         snackbarHostState.showSnackbar(migrationFailureMessage)
                         return@launch
                     }
-                    val migrateListScreen = navigator.items
-                        .filterIsInstance<MigrationListScreen>()
-                        .lastOrNull()
-
-                    if (migrateListScreen == null) {
+                    if (!navigator.returnMatch(current = currentEntry.id, target = target.id)) {
                         viewModel.showMigrateEntryDialog(current = currentEntry, target = target)
-                    } else {
-                        migrateListScreen.addMatchOverride(current = currentEntry.id, target = target.id)
-                        navigator.popUntil { screen -> screen is MigrationListScreen }
                     }
                 }
             }

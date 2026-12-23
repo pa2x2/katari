@@ -420,8 +420,6 @@
     <string name="source_empty_screen">Не найдено источников</string>
     <string name="action_sort_unread_count">Оставшиеся главы</string>
     <string name="pref_reset_viewer_flags">Сбросить настройки читалки для каждой серии</string>
-    <string name="pref_reset_viewer_flags_summary">Сбрасывает режим чтения и ориентацию для всех серий</string>
-    <string name="pref_reset_viewer_flags_success">Все настройки читалки сброшены</string>
     <string name="pref_reset_viewer_flags_error">Не удалось сбросить настройки читалки</string>
     <string name="empty_screen">Упс, ошибочка вышла</string>
     <string name="ext_content_warning_safe">Безопасное</string>
@@ -525,7 +523,6 @@
     <string name="onboarding_permission_install_apps_description">Позволит устанавливать расширения источников.</string>
     <string name="onboarding_permission_notifications_description">Получать уведомления об обновлениях библиотеки и т.д.</string>
     <string name="onboarding_permission_action_grant">Предоставить</string>
-    <string name="manga_interval_expected_update">Выход новых глав ожидается примерно через %1$s, следующая проверка будет через %2$s.</string>
     <string name="manga_interval_custom_amount">Настраиваемая частота обновления:</string>
     <string name="onboarding_storage_help_action">Руководство по хранению</string>
     <string name="onboarding_storage_help_info">Обновляетесь со старой версии и не знаете, что выбрать? Обратите внимание на руководство по хранению для большей информации.</string>

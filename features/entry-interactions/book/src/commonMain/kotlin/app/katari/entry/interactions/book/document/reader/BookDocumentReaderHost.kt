@@ -25,6 +25,8 @@ internal class BookDocumentReaderHost(
     val onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available, title: String?) -> Unit,
     /** The reader's own settings screen, from the settings sheet's menu. */
     val onOpenDefaultSettings: () -> Unit,
+    /** The profile's text rules, from the settings sheet's menu. */
+    val onOpenTextRules: () -> Unit,
     /**
      * Opens the reader again where it is, with a new controller over the same retained sessions, as changed text rules
      * apply to chapters only as they open.

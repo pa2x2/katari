@@ -41,6 +41,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -57,7 +58,7 @@ fun EntryChapterSettingsDialog(
     onFillerFilterChanged: ((TriState) -> Unit)?,
     /** Null when no chapter of the entry is locked at its source, which hides the row. */
     onLockedFilterChanged: ((TriState) -> Unit)?,
-    scanlatorFilterActive: Boolean,
+    hiddenScanlatorCount: Int,
     onScanlatorFilterClicked: (() -> Unit)?,
     languageFilterActive: Boolean,
     /** Null when the entry's chapters are in one language. */
@@ -122,7 +123,7 @@ fun EntryChapterSettingsDialog(
                     fillerLabel = presentation.fillerChildLabel,
                     lockedFilter = filters?.locked ?: TriState.DISABLED,
                     onLockedFilterChanged = onLockedFilterChanged,
-                    scanlatorFilterActive = scanlatorFilterActive,
+                    hiddenScanlatorCount = hiddenScanlatorCount,
                     onScanlatorFilterClicked = onScanlatorFilterClicked,
                     languageFilterActive = languageFilterActive,
                     onLanguageFilterClicked = onLanguageFilterClicked,
@@ -172,7 +173,7 @@ private fun ColumnScope.FilterPage(
     fillerLabel: dev.icerock.moko.resources.StringResource,
     lockedFilter: TriState,
     onLockedFilterChanged: ((TriState) -> Unit)?,
-    scanlatorFilterActive: Boolean,
+    hiddenScanlatorCount: Int,
     onScanlatorFilterClicked: (() -> Unit)?,
     languageFilterActive: Boolean,
     onLanguageFilterClicked: (() -> Unit)?,
@@ -224,7 +225,12 @@ private fun ColumnScope.FilterPage(
                 ExclusionFilterItem(
                     title = stringResource(scanlatorLabel),
                     icon = MaterialSymbols.Rounded.Group,
-                    active = scanlatorFilterActive,
+                    active = hiddenScanlatorCount > 0,
+                    subtitle = if (hiddenScanlatorCount > 0) {
+                        pluralStringResource(MR.plurals.scanlators_hidden, hiddenScanlatorCount, hiddenScanlatorCount)
+                    } else {
+                        null
+                    },
                     onClick = onScanlatorFilterClicked,
                 )
             }
@@ -248,9 +254,11 @@ private fun ExclusionFilterItem(
     icon: ImageVector,
     active: Boolean,
     onClick: () -> Unit,
+    subtitle: String? = null,
 ) {
     SettingsRow(
         title = title,
+        subtitle = subtitle,
         leading = {
             Icon(
                 imageVector = icon,

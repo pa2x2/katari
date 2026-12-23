@@ -1,5 +1,6 @@
 package app.katari.translation.spi.engine
 
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.request.TranslationContext
 
 /**
@@ -36,10 +37,10 @@ suspend fun ContextualTranslationEngine.translate(
         is TranslationEngineBatchExecution.Success -> execution.translatedTexts.singleOrNull()
             ?.takeIf(String::isNotBlank)
             ?.let(TranslationEngineExecution::Success)
-            ?: TranslationEngineExecution.Failed()
+            ?: TranslationEngineExecution.NoTranslation
         is TranslationEngineBatchExecution.PreparationChanged ->
             TranslationEngineExecution.PreparationChanged(execution.preparation)
-        is TranslationEngineBatchExecution.Failed -> TranslationEngineExecution.Failed(execution.message)
+        is TranslationEngineBatchExecution.Failed -> TranslationEngineExecution.Failed(execution.problem)
     }
 }
 
@@ -58,6 +59,6 @@ sealed interface TranslationEngineBatchExecution {
     ) : TranslationEngineBatchExecution
 
     data class Failed(
-        val message: String? = null,
+        val problem: TranslationEngineProblem,
     ) : TranslationEngineBatchExecution
 }

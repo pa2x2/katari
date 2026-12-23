@@ -414,7 +414,6 @@
     <string name="pref_backup_summary">Manuelle &amp; automatiske sikkerhetskopier</string>
     <string name="theme_lavender">Lavendel</string>
     <string name="network_not_metered">Bare på nettverk uten datamåling</string>
-    <string name="pref_reset_viewer_flags_success">Alle leserinnstillinger tilbakestilt</string>
     <string name="unknown_title">Ukjent tittel</string>
     <string name="invalid_location">Ugyldig plassering: %s</string>
     <string name="crash_screen_restart_application">Start applikasjonen på nytt</string>
@@ -426,7 +425,6 @@
     <string name="pref_reset_user_agent_string">Tilbakestill standard streng for brukeragent</string>
     <string name="pref_reset_viewer_flags_error">Kunne ikke tilbakestille leserinnstillingene</string>
     <string name="multi_lang">Multi</string>
-    <string name="pref_reset_viewer_flags_summary">Tilbakestiller lesemodus og orientering for alle serier</string>
     <string name="action_sort_unread_count">Antall uleste</string>
     <string name="delete_category_confirmation">Ønsker du å slette kategorien \"%s\"?</string>
     <string name="delete_category">Slett kategori</string>
@@ -506,7 +504,6 @@
     <string name="no_location_set">Ingen lagringsplassering angitt</string>
     <string name="onboarding_storage_folder_info">Velg en mappe der %1$s vil lagre kapittelnedlastinger, sikkerhetskopier og mer. \n \nEn dedikert mappe anbefales.</string>
     <string name="onboarding_storage_selected_folder">Valgt mappe: %s</string>
-    <string name="manga_interval_expected_update">Nye kapitler forventes om omtrent %1$s, sjekker omtrent hver %2$s.</string>
     <string name="onboarding_permission_notifications">Tillat varslinger</string>
     <string name="onboarding_permission_install_apps">Tillat å installere apper</string>
     <string name="manga_interval_custom_amount">Egendefinert oppdateringsfrekvens:</string>

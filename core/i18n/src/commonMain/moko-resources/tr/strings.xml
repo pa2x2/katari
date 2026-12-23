@@ -412,8 +412,6 @@
     <string name="source_empty_screen">Kaynak bulunamadı</string>
     <string name="action_sort_unread_count">Okunmamış sayısı</string>
     <string name="pref_reset_viewer_flags">Her seri için okuyucu ayarlarını sıfırla</string>
-    <string name="pref_reset_viewer_flags_summary">Tüm serilerin okuma modunu ve yönünü sıfırlar</string>
-    <string name="pref_reset_viewer_flags_success">Tüm okuyucu ayarları sıfırlandı</string>
     <string name="pref_reset_viewer_flags_error">Okuyucu ayarları sıfırlanamadı</string>
     <string name="empty_screen">Peki, bu garip</string>
     <string name="network_not_metered">Yalnızca tarifesiz ağda</string>
@@ -512,7 +510,6 @@
     <string name="onboarding_permission_install_apps_description">Kaynak uzantılarını yüklemek için.</string>
     <string name="onboarding_permission_notifications_description">Kitaplık güncellemeleri ve daha fazlası için bildirim alın.</string>
     <string name="onboarding_permission_action_grant">İzin Ver</string>
-    <string name="manga_interval_expected_update">Sonraki bölümlerin %1$s içinde yayınlanacağı tahmin ediliyor, her %2$s içinde bir kontrol ediliyor.</string>
     <string name="onboarding_storage_help_action">Depolama kılavuzu</string>
     <string name="manga_interval_custom_amount">Özel güncelleme sıklığı:</string>
     <string name="onboarding_storage_help_info">Eski bir sürümden güncelleme yapıyorsunuz ve neyi seçeceğinizden emin değil misiniz? Daha fazla bilgi için depolama kılavuzuna bakın.</string>

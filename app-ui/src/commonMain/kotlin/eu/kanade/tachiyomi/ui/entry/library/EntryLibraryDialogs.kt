@@ -10,6 +10,7 @@ import eu.kanade.presentation.entry.components.SetIntervalDialog
 import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 
 /**
  * Shows [model]'s dialog; [onOpenEntry] opens another entry, [onEditCategories] the category settings and [onMerge]
@@ -18,6 +19,7 @@ import tachiyomi.domain.entry.model.Entry
 @Composable
 fun EntryLibraryDialogs(
     model: EntryLibraryModel,
+    expectedRelease: ExpectedRelease?,
     onOpenEntry: (Long) -> Unit,
     onEditCategories: () -> Unit,
     onMerge: (entry: Entry, duplicate: Entry) -> Unit,
@@ -70,7 +72,7 @@ fun EntryLibraryDialogs(
         is EntryLibraryDialog.SetFetchInterval -> {
             SetIntervalDialog(
                 interval = dialog.entry.fetchInterval,
-                nextUpdate = dialog.entry.expectedNextUpdate,
+                release = expectedRelease,
                 entryType = dialog.entry.type,
                 onDismissRequest = onDismissRequest,
                 onValueChanged = { interval: Int -> model.setFetchInterval(dialog.entry, interval) }

@@ -447,8 +447,6 @@
     <string name="source_empty_screen">Izvor nije pronađen</string>
     <string name="update_already_running">Jedno aktualiziranje je već u tijeku</string>
     <string name="pref_reset_viewer_flags_error">Neuspjelo obnavljanje postavki čitača</string>
-    <string name="pref_reset_viewer_flags_success">Sve postavke čitača su obnovljene</string>
-    <string name="pref_reset_viewer_flags_summary">Obnavlja modus čitanja i položaj svih serija</string>
     <string name="error_saving_picture">Pogreška pri spremanju slike</string>
     <string name="crash_screen_restart_application">Ponovno pokretanje aplikacije</string>
     <string name="crash_screen_title">Ups!</string>
@@ -517,7 +515,6 @@
     <string name="onboarding_storage_help_action">Vodič spremišta</string>
     <string name="manga_interval_custom_amount">Prilagođena učestalost aktualiziranja:</string>
     <string name="ext_revoke_trust">Opozovi pouzdana nepoznata proširenja</string>
-    <string name="manga_interval_expected_update">Predviđa se da će nova poglavlja biti izdana za oko %1$s, provjera se svakih %2$s.</string>
     <string name="manga_interval_expected_update_soon">Uskoro</string>
     <string name="pref_webtoon_disable_zoom_out">Deaktiviraj smanjivanje zumiranja</string>
     <string name="pref_display_profile">Prilagođeni profil prikaza</string>

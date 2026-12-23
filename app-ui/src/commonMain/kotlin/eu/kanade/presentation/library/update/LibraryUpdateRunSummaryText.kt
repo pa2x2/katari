@@ -5,6 +5,7 @@ import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.currentPlatformContext
 import app.katari.sync.client.libraryupdate.OtherDeviceLibraryUpdate
 import eu.kanade.presentation.util.relativeTimeSpanString
+import tachiyomi.domain.library.update.model.LibraryUpdateOutcomeCounts
 import tachiyomi.domain.library.update.model.LibraryUpdateRunSummary
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
@@ -43,26 +44,26 @@ private fun runTime(summary: LibraryUpdateRunSummary): String {
 
 @Composable
 private fun summaryText(summary: LibraryUpdateRunSummary, time: String): String {
-    return (listOf(time) + currentPlatformContext().libraryUpdateOutcomeCounts(summary)).joinToString(" · ")
+    return (listOf(time) + currentPlatformContext().libraryUpdateOutcomeCounts(summary.counts)).joinToString(" · ")
 }
 
-fun PlatformContext.libraryUpdateOutcomeCounts(summary: LibraryUpdateRunSummary): List<String> {
+fun PlatformContext.libraryUpdateOutcomeCounts(counts: LibraryUpdateOutcomeCounts): List<String> {
     return buildList {
-        if (summary.newChapters > 0) {
-            add(pluralStringResource(MR.plurals.library_updates_new_chapters, summary.newChapters, summary.newChapters))
+        if (counts.newChapters > 0) {
+            add(pluralStringResource(MR.plurals.library_updates_new_chapters, counts.newChapters, counts.newChapters))
         }
-        if (summary.failed > 0) {
-            add(pluralStringResource(MR.plurals.failed_count, summary.failed, summary.failed))
+        if (counts.failed > 0) {
+            add(pluralStringResource(MR.plurals.failed_count, counts.failed, counts.failed))
         }
-        if (summary.skipped > 0) {
-            add(pluralStringResource(MR.plurals.library_updates_skipped, summary.skipped, summary.skipped))
+        if (counts.skipped > 0) {
+            add(pluralStringResource(MR.plurals.library_updates_skipped, counts.skipped, counts.skipped))
         }
-        if (summary.neverChecked > 0) {
+        if (counts.neverChecked > 0) {
             add(
                 pluralStringResource(
                     MR.plurals.library_update_never_left_out,
-                    summary.neverChecked,
-                    summary.neverChecked,
+                    counts.neverChecked,
+                    counts.neverChecked,
                 ),
             )
         }

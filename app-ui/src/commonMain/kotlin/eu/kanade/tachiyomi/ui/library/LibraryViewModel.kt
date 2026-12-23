@@ -73,6 +73,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import eu.kanade.tachiyomi.ui.category.CategoryEditReturn
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetups
 import eu.kanade.tachiyomi.ui.entry.marking.EntryChapters
 import eu.kanade.tachiyomi.ui.entry.marking.EntryMarker
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
@@ -849,6 +850,8 @@ class LibraryViewModel(
         }
     }
 
+    val newChapterSetups by lazy { NewChapterWorkSetups(chapterWorkPresentations, viewModelScope) }
+
     fun openUpdatesDialog() {
         val entries = mutableState.value.selectedLibraryItems.map { it.entry }.distinctBy(Entry::id)
         viewModelScope.launchIO {
@@ -878,7 +881,13 @@ class LibraryViewModel(
                 else -> dialog.downloadSetNote
             }
             showUpdatesDialog(updatesDialog(dialog.entries, changed = true, downloadSetNote = downloadSetNote))
+            newChapterSetups.chosen(action, mode, dialog.entries)
         }
+    }
+
+    fun setUpNewChapterWork(kind: EntryChapterWorkKind) {
+        val dialog = mutableState.value.dialog as? Dialog.Updates ?: return
+        newChapterSetups.open(kind, dialog.entries)
     }
 
     fun chapterWork(kind: EntryChapterWorkKind): ChapterWorkPresentation? =
@@ -897,10 +906,16 @@ class LibraryViewModel(
         downloadSetNote: StringResource?,
     ): Dialog.Updates {
         val modes = updateRulesRepository.getEntryModes()
+        val newChapters = newChaptersFeature.sharedChoices(entries)
+        newChapters.forEach { choice ->
+            (choice.action as? EntryNewChapterAction.Work)?.let {
+                newChapterSetups.watch(it.kind, entries, choice.mode)
+            }
+        }
         return Dialog.Updates(
             entries = entries,
             updateMode = entries.map { modes[it.id] ?: EntryRuleMode.FOLLOW_RULES }.distinct().singleOrNull(),
-            newChapters = newChaptersFeature.sharedChoices(entries),
+            newChapters = newChapters,
             changed = changed,
             downloadSetNote = downloadSetNote,
         )

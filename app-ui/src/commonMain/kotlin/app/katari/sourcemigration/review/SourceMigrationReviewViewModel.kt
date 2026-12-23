@@ -2,6 +2,7 @@ package app.katari.sourcemigration.review
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.sourcemigration.session.SourceMigrationSessionStore
 import app.katari.sourcemigration.session.model.SourceMigrationDiscoveryDepth
 import app.katari.sourcemigration.session.model.SourceMigrationSession
@@ -23,7 +24,10 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import tachiyomi.core.common.util.lang.launchIO
-import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.entry.interactor.GetEntry
+import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.asEntryCover
+import tachiyomi.domain.source.service.SourceInfoNames
 
 @AssistedInject
 internal class SourceMigrationReviewViewModel(
@@ -31,7 +35,9 @@ internal class SourceMigrationReviewViewModel(
     private val sessionStore: SourceMigrationSessionStore,
     private val workScheduler: SourceMigrationWorkScheduler,
     private val reviewVisibility: SourceMigrationReviewVisibility,
-    private val sourceManager: SourceManager,
+    private val sourceNames: SourceInfoNames,
+    private val getEntry: GetEntry,
+    private val networkConnectivity: NetworkConnectivity,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -46,7 +52,15 @@ internal class SourceMigrationReviewViewModel(
 
     init {
         viewModelScope.launchIO {
+            networkConnectivity.state().collectLatest { network ->
+                state.update { it.copy(isOffline = !network.isOnline) }
+            }
+        }
+        viewModelScope.launchIO {
+            // A session's members never change, while it changes with every replacement found
+            var members: Map<Long, Entry>? = null
             sessionStore.observe(sessionId).collectLatest { session ->
+                val memberEntries = members ?: session?.memberEntries()?.also { members = it }
                 state.update { state ->
                     val discoveryActive = session?.stage in DISCOVERY_STAGES
                     val filter = when {
@@ -57,8 +71,8 @@ internal class SourceMigrationReviewViewModel(
                     state.copy(
                         isLoaded = true,
                         session = session,
-                        originSourceName = session?.let { sourceName(it.originSourceId) }.orEmpty(),
-                        groups = session?.toReviewGroups().orEmpty(),
+                        originSourceName = session?.let { sourceNames.of(it.originSourceId) }.orEmpty(),
+                        groups = session?.toReviewGroups(memberEntries.orEmpty()).orEmpty(),
                         filter = filter,
                     )
                 }
@@ -152,13 +166,16 @@ internal class SourceMigrationReviewViewModel(
         viewModelScope.launchIO { val _ = workScheduler.startExecution(sessionId) }
     }
 
-    private fun SourceMigrationSession.toReviewGroups(): List<SourceMigrationReviewGroup> {
+    private suspend fun SourceMigrationSession.memberEntries(): Map<Long, Entry> =
+        getEntry.await(groups.flatMap { it.members }.map { it.entryId }).associateBy(Entry::id)
+
+    private fun SourceMigrationSession.toReviewGroups(entries: Map<Long, Entry>): List<SourceMigrationReviewGroup> {
         val itemByEntryId = items.associateBy { item -> item.sourceEntryId }
         return groups.map { group ->
             SourceMigrationReviewGroup(
                 id = group.groupId,
                 visibleEntryId = group.visibleEntryId,
-                title = group.visibleTitle,
+                title = entries[group.visibleEntryId]?.displayTitle ?: group.visibleTitle,
                 memberCount = group.members.size,
                 mappings = group.members
                     .filter { member -> member.selected }
@@ -166,8 +183,11 @@ internal class SourceMigrationReviewViewModel(
                     .map { item ->
                         SourceMigrationReviewMapping(
                             item = item,
-                            sourceName = sourceName(item.sourceId),
-                            targetSourceName = item.targetSourceId?.let(::sourceName),
+                            sourceTitle = entries[item.sourceEntryId]?.displayTitle ?: item.sourceTitle,
+                            sourceCover = entries[item.sourceEntryId]?.asEntryCover()
+                                ?: coverOutsideLibrary(item.sourceId, item.sourceThumbnailUrl),
+                            sourceName = sourceNames.of(item.sourceId),
+                            targetSourceName = item.targetSourceId?.let(sourceNames::of),
                         )
                     },
                 notSelectedMembers = group.members
@@ -175,14 +195,15 @@ internal class SourceMigrationReviewViewModel(
                     .map { member ->
                         SourceMigrationReviewMember(
                             member = member,
-                            sourceName = sourceName(member.sourceId),
+                            title = entries[member.entryId]?.displayTitle ?: member.title,
+                            cover = entries[member.entryId]?.asEntryCover()
+                                ?: coverOutsideLibrary(member.sourceId, member.thumbnailUrl),
+                            sourceName = sourceNames.of(member.sourceId),
                         )
                     },
             )
         }
     }
-
-    private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name
 
     private companion object {
         val DISCOVERY_STAGES = setOf(

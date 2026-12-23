@@ -4,6 +4,7 @@ import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentati
 import app.katari.entry.interactions.presentation.EntryMarkedVocabulary
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
+import app.katari.entry.interactions.presentation.EntryReleaseEstimateVocabulary
 import app.katari.entry.interactions.presentation.EntryTypePresentation
 import app.katari.entry.interactions.presentation.EntryUpdateNotificationVocabulary
 import app.katari.entry.interactions.runtime.EntryTypePresentationProvider
@@ -38,7 +39,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         childCountPlural = MR.plurals.manga_num_chapters,
         completedChildCountPlural = MR.plurals.activity_completed_chapters,
         missingChildCountPlural = MR.plurals.missing_chapters,
-        childCountReasonLabel = MR.strings.chapters,
+        hiddenChildCountPlural = MR.plurals.hidden_chapters,
         mergeTargetsNoteLabel = MR.strings.merge_targets_note_book,
         mergeTargetsAllLabel = MR.strings.merge_targets_all_book,
         noPinnedSourcesLabel = MR.strings.no_pinned_sources_book,
@@ -69,8 +70,12 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         newChildrenHeaderLabel = MR.strings.entry_new_chapters_header,
         downloadNewChildrenLabel = MR.strings.download_new_chapters,
         downloadNumberSortLabel = MR.strings.action_order_by_chapter_number,
-        intervalExpectedUpdateLabel = MR.strings.manga_interval_expected_update,
-        intervalExpectedUpdateNullLabel = MR.strings.manga_interval_expected_update_null,
+        releaseEstimate = EntryReleaseEstimateVocabulary(
+            expected = MR.strings.manga_interval_expected_update,
+            expectedToday = MR.strings.manga_interval_expected_update_today,
+            stopped = MR.strings.manga_interval_no_release,
+            none = MR.strings.item_interval_expected_update_null,
+        ),
         immersiveOpenLabel = MR.strings.action_open,
         immersiveOpenIcon = MaterialSymbols.Rounded.Book,
         historySubtitle = EntryHistorySubtitlePresentation.NameAndTimestamp,

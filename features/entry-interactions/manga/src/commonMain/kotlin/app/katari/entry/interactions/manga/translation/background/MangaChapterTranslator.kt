@@ -8,6 +8,7 @@ import app.katari.entry.interactions.manga.translation.artifact.MangaTranslatedP
 import app.katari.entry.interactions.manga.translation.artifact.MangaTranslatedRegion
 import app.katari.entry.interactions.manga.translation.context.mangaPageContext
 import app.katari.entry.interactions.manga.translation.pages.MangaDownloadedPage
+import app.katari.model.image.ImageContentKey
 import app.katari.text.recognition.api.TextRecognitionFeature
 import app.katari.text.recognition.api.preparation.TextRecognitionPreparation
 import app.katari.text.recognition.api.preparation.TextRecognitionSetupPreparation
@@ -16,15 +17,18 @@ import app.katari.text.recognition.api.request.TextRecognitionRequest
 import app.katari.text.recognition.api.request.TextRecognitionSetupRequest
 import app.katari.text.recognition.api.result.TextRecognitionExecution
 import app.katari.translation.api.TranslationFeature
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.engine.TranslationEngineSelection
+import app.katari.translation.api.preparation.TranslationPreparation
+import app.katari.translation.api.preparation.TranslationRequirement
 import app.katari.translation.api.preparation.TranslationRoutePreparation
+import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.api.request.TranslationBatch
 import app.katari.translation.api.request.TranslationContext
 import app.katari.translation.api.request.TranslationRouteRequest
 import app.katari.translation.api.request.TranslationTargetLanguageSelection
 import app.katari.translation.api.request.TranslationWorkContext
 import app.katari.translation.api.result.TranslationBatchUpdate
-import app.katari.translation.api.result.TranslationFailureReason
 import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -35,7 +39,8 @@ import tachiyomi.core.common.util.system.logcat
  * The texts of a page are translated together, in light of the series and of the page before. A page that cannot be
  * decoded or recognized is left out, and a text that cannot be translated is kept without a translation; the reader
  * fills both in live. Anything that needs the user, such as a deleted model, stops the whole chapter instead, and so
- * does an engine that fails: its translations would be missing from every page that follows.
+ * does an engine that fails: its translations would be missing from every page that follows. The pages done until then
+ * are worth keeping, and are given back as `kept` to go on from.
  */
 internal class MangaChapterTranslator(
     private val recognition: TextRecognitionFeature,
@@ -45,14 +50,23 @@ internal class MangaChapterTranslator(
         pages: List<MangaDownloadedPage>,
         setup: MangaChapterTranslationSetup,
         work: TranslationWorkContext?,
-        onPageDone: (done: Int) -> Unit,
+        kept: List<MangaTranslatedPage>,
+        onPageDone: (done: Int, translated: List<MangaTranslatedPage>) -> Unit,
     ): MangaChapterTranslationOutcome {
-        if (!isReady(setup)) return MangaChapterTranslationOutcome.SetupRequired
+        whatStops(setup)?.let { return it }
+        val keptByFile = kept.associateBy(MangaTranslatedPage::fileName)
         val translated = mutableListOf<MangaTranslatedPage>()
         var lastSkip: String? = null
         var textBefore = emptyList<String>()
         pages.forEachIndexed { index, page ->
-            when (val outcome = translatePage(page, setup, mangaPageContext(work, textBefore))) {
+            when (
+                val outcome = translatePage(
+                    page,
+                    keptByFile[page.fileName],
+                    setup,
+                    mangaPageContext(work, textBefore),
+                )
+            ) {
                 is PageOutcome.Translated -> {
                     translated += outcome.page
                     textBefore = outcome.page.regions.map { it.region.text }
@@ -62,10 +76,9 @@ internal class MangaChapterTranslator(
                     lastSkip = outcome.reason
                     textBefore = emptyList()
                 }
-                PageOutcome.SetupRequired -> return MangaChapterTranslationOutcome.SetupRequired
-                is PageOutcome.EngineFailed -> return MangaChapterTranslationOutcome.TranslationFailed(outcome.reason)
+                is PageOutcome.Stopped -> return outcome.outcome
             }
-            onPageDone(index + 1)
+            onPageDone(index + 1, translated.toList())
         }
         if (translated.isEmpty()) {
             logcat(LogPriority.WARN) { "No page of ${pages.size} could be recognized" }
@@ -74,9 +87,12 @@ internal class MangaChapterTranslator(
         return MangaChapterTranslationOutcome.Translated(MangaChapterTranslation(setup, translated))
     }
 
-    private suspend fun isReady(setup: MangaChapterTranslationSetup): Boolean {
+    /** Why [setup] can't translate now, or `null` when it can. */
+    private suspend fun whatStops(setup: MangaChapterTranslationSetup): MangaChapterTranslationOutcome? {
         val recognitionSetup = recognition.prepare(TextRecognitionSetupRequest(setup.pageLanguage, setup.pipeline))
-        if (recognitionSetup !is TextRecognitionSetupPreparation.Ready) return false
+        if (recognitionSetup !is TextRecognitionSetupPreparation.Ready) {
+            return MangaChapterTranslationOutcome.SetupRequired
+        }
         val route = translation.prepareRoute(
             TranslationRouteRequest(
                 sourceLanguage = setup.route.sourceLanguage,
@@ -84,15 +100,33 @@ internal class MangaChapterTranslator(
                 engine = TranslationEngineSelection.Explicit(setup.route.engine),
             ),
         )
-        return route is TranslationRoutePreparation.Ready && route.presentation.answersInline()
+        return when (route) {
+            is TranslationRoutePreparation.Ready ->
+                MangaChapterTranslationOutcome.SetupRequired.takeUnless { route.presentation.answersInline() }
+            is TranslationRequirement -> route.outcome()
+        }
+    }
+
+    private fun TranslationRequirement.outcome(): MangaChapterTranslationOutcome {
+        val reason = (this as? TranslationPreparation.Unavailable)?.reason
+        return if (reason is TranslationUnavailableReason.EngineUnavailable) {
+            MangaChapterTranslationOutcome.EngineFailed(reason.failure)
+        } else {
+            MangaChapterTranslationOutcome.SetupRequired
+        }
     }
 
     private suspend fun translatePage(
         page: MangaDownloadedPage,
+        kept: MangaTranslatedPage?,
         setup: MangaChapterTranslationSetup,
         context: TranslationContext,
     ): PageOutcome {
         val bytes = page.read()
+        // Its file may have been replaced since
+        if (kept != null && kept.content == ImageContentKey.sha256(bytes.inputStream())) {
+            return PageOutcome.Translated(kept)
+        }
         // The native decoder can throw on a page it can't read, rather than turn it down
         val image = try {
             openStillImage(bytes, displayProfile = null, opening = null)
@@ -110,27 +144,27 @@ internal class MangaChapterTranslator(
                 priority = TextRecognitionPriority.Background,
             )
             val ready = recognition.prepare(request) as? TextRecognitionPreparation.Ready
-                ?: return PageOutcome.SetupRequired
+                ?: return PageOutcome.Stopped(MangaChapterTranslationOutcome.SetupRequired)
             when (val execution = recognition.recognize(ready.recognition)) {
                 is TextRecognitionExecution.Success -> execution.result
-                is TextRecognitionExecution.PreparationChanged -> return PageOutcome.SetupRequired
+                is TextRecognitionExecution.PreparationChanged ->
+                    return PageOutcome.Stopped(MangaChapterTranslationOutcome.SetupRequired)
                 is TextRecognitionExecution.Failed -> return PageOutcome.Skipped(execution.message)
             }
         }
         val translations = arrayOfNulls<String>(result.regions.size)
-        var blocked = false
-        var failure: TranslationFailureReason.ProviderFailure? = null
+        var stopped: MangaChapterTranslationOutcome? = null
         translation.translateBatch(TranslationBatch(setup.route, result.regions.map { it.text }, context))
             .collect { update ->
                 when (update) {
                     is TranslationBatchUpdate.Translated -> translations[update.index] = update.text
                     is TranslationBatchUpdate.Failed -> Unit
-                    is TranslationBatchUpdate.EngineFailed -> failure = update.failure
-                    is TranslationBatchUpdate.Blocked -> blocked = true
+                    is TranslationBatchUpdate.EngineFailed ->
+                        stopped = MangaChapterTranslationOutcome.EngineFailed(update.failure)
+                    is TranslationBatchUpdate.Blocked -> stopped = update.requirement.outcome()
                 }
             }
-        if (blocked) return PageOutcome.SetupRequired
-        failure?.let { return PageOutcome.EngineFailed(it.message) }
+        stopped?.let { return PageOutcome.Stopped(it) }
         val regions = result.regions.mapIndexed { index, region -> MangaTranslatedRegion(region, translations[index]) }
         return PageOutcome.Translated(MangaTranslatedPage(page.fileName, image.rawContent, image.size, regions))
     }
@@ -140,9 +174,8 @@ internal class MangaChapterTranslator(
 
         data class Skipped(val reason: String?) : PageOutcome
 
-        data object SetupRequired : PageOutcome
-
-        data class EngineFailed(val reason: String?) : PageOutcome
+        /** The whole chapter stops here, with [outcome]. */
+        data class Stopped(val outcome: MangaChapterTranslationOutcome) : PageOutcome
     }
 }
 
@@ -155,6 +188,5 @@ internal sealed interface MangaChapterTranslationOutcome {
     /** No page could be recognized; [reason] is why the last one could not. */
     data class NothingRecognized(val reason: String?) : MangaChapterTranslationOutcome
 
-    /** The translation engine failed, for [reason] when it gave one; nothing of the chapter is kept. */
-    data class TranslationFailed(val reason: String?) : MangaChapterTranslationOutcome
+    data class EngineFailed(val failure: TranslationEngineFailure) : MangaChapterTranslationOutcome
 }

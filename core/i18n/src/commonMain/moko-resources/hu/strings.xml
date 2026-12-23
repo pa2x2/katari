@@ -346,7 +346,6 @@
     <string name="pref_refresh_library_covers">Könyvtár fedők frissítése</string>
     <string name="pref_reset_viewer_flags">Sorozat beállításainak visszaállítása</string>
     <string name="manga_cover">Fedlap</string>
-    <string name="pref_reset_viewer_flags_success">Minden olvasói beállítás visszaállítva</string>
     <string name="loader_not_implemented_error">A forrás nem található</string>
     <string name="action_sort_unread_count">Olvasatlanok száma</string>
     <string name="action_show_manga">Elem mutatása</string>
@@ -415,7 +414,6 @@
     <string name="restoring_backup_error">Nem sikerült a biztonsági mentés helyreállítása</string>
     <string name="clear_database_completed">Elemek törölve</string>
     <string name="webview_data_deleted">WebView adatok törölve</string>
-    <string name="pref_reset_viewer_flags_summary">Helyreállítja az olvasó módot és orientációt minden elemnél</string>
     <string name="pref_reset_viewer_flags_error">Nem lehetett visszaállítani az olvasói beállításokat</string>
     <string name="pref_verbose_logging">Bő feljegyzés</string>
     <string name="pref_verbose_logging_summary">Részletes naplók irása a rendszernaplóba (csökkenti az alkalmazás teljesítményét)</string>
@@ -515,7 +513,6 @@
     <string name="hour_short">%d óra</string>
     <string name="theme_nord">Nord</string>
     <string name="pref_invalidate_download_cache">Letöltések újraindexelése</string>
-    <string name="manga_interval_expected_update">Új fejezetek megjelenése %1$s múlva várható, frissítési időköz: %2$s.</string>
     <string name="pref_webtoon_disable_zoom_out">Kicsinyítés letiltása</string>
     <string name="download_cache_invalidated">Letöltési index érvénytelenítve</string>
     <string name="manga_interval_expected_update_soon">Hamarosan</string>

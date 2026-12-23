@@ -5,11 +5,17 @@ import app.katari.translation.api.host.TranslationSetupDestination
 import app.katari.translation.api.model.TranslationModelId
 import app.katari.translation.api.model.TranslationModelOperationResult
 import app.katari.translation.api.provider.TranslationProviderDisclosure
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 interface TranslationEngineSetup {
     val engine: TranslationEngineId
     val supportsSetup: Boolean
         get() = false
+
+    /** Emits each time the setup found that the engine works; never where the setup is outside the app. */
+    val completions: Flow<Unit>
+        get() = emptyFlow()
 
     suspend fun acknowledge(disclosure: TranslationProviderDisclosure)
 

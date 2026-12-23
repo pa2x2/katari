@@ -108,6 +108,7 @@ fun EntryScreen(
 
     onFilterButtonClicked: () -> Unit,
     onLanguagesClicked: () -> Unit,
+    onHiddenChaptersClicked: () -> Unit,
     onRefresh: () -> Unit,
     mainAction: EntryMainAction?,
     onMainAction: (EntryMainAction) -> Unit,
@@ -370,6 +371,8 @@ fun EntryScreen(
                 handOffNote = sync.handOffNoteFor(mainAction),
                 mergeNote = continueMergeNote(
                     kind = state.mergeKind,
+                    entry = state.entry,
+                    chapters = state.chapters,
                     target = state.continueTargetChapter,
                     readingMemberId = state.readingMemberId,
                     memberIds = state.memberIds,
@@ -471,6 +474,8 @@ fun EntryScreen(
                             },
                             languages = state.languages,
                             onLanguagesClick = onLanguagesClicked,
+                            hiddenCount = state.hiddenByScanlatorCount,
+                            onHiddenClick = onHiddenChaptersClicked,
                             versions = state.versions,
                             versionsExpanded = state.versionsExpanded,
                             onToggleVersions = mergeListActions.onToggleVersions,

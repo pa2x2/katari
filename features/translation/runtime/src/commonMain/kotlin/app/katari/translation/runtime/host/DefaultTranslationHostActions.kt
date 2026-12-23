@@ -7,8 +7,11 @@ import app.katari.translation.api.engine.TranslationEngineAction
 import app.katari.translation.api.engine.TranslationEngineBuildAvailability
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.engine.TranslationEngineInspection
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationEngineState
 import app.katari.translation.api.engine.TranslationEngineStatus
+import app.katari.translation.api.engine.failure
+import app.katari.translation.api.engine.translationEngineName
 import app.katari.translation.api.host.TranslationHostActionResult
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.translation.api.language.TranslationDefaultTarget
@@ -38,10 +41,13 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.launch
+import logcat.LogPriority
 import tachiyomi.core.common.preference.Preference
+import tachiyomi.core.common.util.system.logcat
 import java.util.concurrent.atomic.AtomicBoolean
 
 internal class DefaultTranslationHostActions(
@@ -80,35 +86,30 @@ internal class DefaultTranslationHostActions(
         }
         val selected = selectedEngine.get()
         val engine = engineRegistry.find(selected)
-            ?: return if (knownEngines.any { it.id == selected }) {
-                TranslationDeviceAvailability.SelectedEngineUnavailable(selected)
-            } else {
-                TranslationDeviceAvailability.SelectedEngineMissing(selected)
-            }
+            ?: return knownEngines.find { it.id == selected }
+                ?.let { known ->
+                    TranslationDeviceAvailability.SelectedEngineUnavailable(
+                        known.failure(TranslationEngineProblem.Failed),
+                    )
+                }
+                ?: TranslationDeviceAvailability.SelectedEngineMissing(translationEngineName(selected, knownEngines))
+        fun unavailable(problem: TranslationEngineProblem) =
+            TranslationDeviceAvailability.SelectedEngineUnavailable(engine.catalogEntry.failure(problem))
         return try {
             when (val availability = engine.inspectDevice()) {
                 TranslationEngineDeviceAvailability.Available -> TranslationDeviceAvailability.Available
-                TranslationEngineDeviceAvailability.NotInstalled ->
-                    TranslationDeviceAvailability.SelectedEngineUnavailable(
-                        selected,
-                        "Provider application is not installed",
-                    )
+                TranslationEngineDeviceAvailability.NotInstalled -> unavailable(TranslationEngineProblem.NotInstalled)
                 is TranslationEngineDeviceAvailability.ConfigurationRequired ->
-                    TranslationDeviceAvailability.SelectedEngineUnavailable(selected, availability.reason)
+                    TranslationDeviceAvailability.SelectedEngineNeedsSetup(engine.catalogEntry.engineName)
                 TranslationEngineDeviceAvailability.ServiceMissing ->
                     TranslationDeviceAvailability.TranslationServiceMissing
-                is TranslationEngineDeviceAvailability.Unavailable ->
-                    TranslationDeviceAvailability.SelectedEngineUnavailable(selected, availability.reason)
-                is TranslationEngineDeviceAvailability.Failed ->
-                    TranslationDeviceAvailability.ProviderFailure(selected, availability.reason)
+                is TranslationEngineDeviceAvailability.Unavailable -> unavailable(availability.problem)
             }
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TranslationDeviceAvailability.ProviderFailure(
-                selected,
-                "Translation engine availability could not be inspected",
-            )
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't inspect ${selected.value}" }
+            unavailable(TranslationEngineProblem.Failed)
         }
     }
 
@@ -220,6 +221,11 @@ internal class DefaultTranslationHostActions(
             }
         }
 
+    override fun setupCompletions(engine: TranslationEngineId): Flow<Unit> =
+        setupRegistry.findSetup(engine)?.completions ?: emptyFlow()
+
+    override fun usesNetwork(engine: TranslationEngineId): Boolean = engineRegistry.find(engine)?.usesNetwork == true
+
     override fun setSelectedEngine(engine: TranslationEngineId) {
         selectedEngine.set(engine)
     }
@@ -257,55 +263,29 @@ internal class DefaultTranslationHostActions(
                 TranslationEngineDeviceAvailability.ServiceMissing ->
                     TranslationEngineStatus.Unavailable(TranslationUnavailableReason.ServiceMissing)
                 is TranslationEngineDeviceAvailability.Unavailable ->
-                    TranslationEngineStatus.Unavailable(
-                        TranslationUnavailableReason.EngineUnavailable(
-                            engine.catalogEntry.id,
-                            availability.reason ?: "Provider is unavailable",
-                        ),
-                    )
-                is TranslationEngineDeviceAvailability.Failed ->
-                    TranslationEngineStatus.Unavailable(
-                        TranslationUnavailableReason.EngineUnavailable(
-                            engine.catalogEntry.id,
-                            availability.reason,
-                        ),
-                    )
+                    engine.catalogEntry.unavailable(availability.problem)
             }
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            TranslationEngineStatus.Unavailable(
-                TranslationUnavailableReason.EngineUnavailable(
-                    engine.catalogEntry.id,
-                    "Engine availability could not be inspected",
-                ),
-            )
+        } catch (error: Exception) {
+            logcat(LogPriority.WARN, error) { "Couldn't inspect ${engine.catalogEntry.id.value}" }
+            engine.catalogEntry.unavailable(TranslationEngineProblem.Failed)
         }
     }
 
     private fun initialEngineState(known: KnownTranslationEngine): TranslationEngineState {
         val engine = engineRegistry.find(known.id)
-        val status = when (val buildAvailability = known.buildAvailability) {
-            is TranslationEngineBuildAvailability.NotIncluded ->
-                TranslationEngineStatus.Unavailable(
-                    TranslationUnavailableReason.EngineUnavailable(
-                        known.id,
-                        buildAvailability.reason,
-                    ),
-                )
-            TranslationEngineBuildAvailability.Included -> if (engine == null) {
-                TranslationEngineStatus.Unavailable(
-                    TranslationUnavailableReason.EngineUnavailable(
-                        known.id,
-                        "Engine is not included in this build",
-                    ),
-                )
-            } else {
-                TranslationEngineStatus.Checking
-            }
+        // The build availability says why an engine is left out, so what is reported here only marks it unusable
+        val status = if (engine == null) {
+            known.unavailable(TranslationEngineProblem.Failed)
+        } else {
+            TranslationEngineStatus.Checking
         }
         return engineState(known, engine, status)
     }
+
+    private fun KnownTranslationEngine.unavailable(problem: TranslationEngineProblem) =
+        TranslationEngineStatus.Unavailable(TranslationUnavailableReason.EngineUnavailable(failure(problem)))
 
     private suspend fun inspectedEngineState(
         engine: TranslationEngine,
@@ -320,12 +300,7 @@ internal class DefaultTranslationHostActions(
     ): TranslationEngineState = engineState(
         known = engine.catalogEntry,
         engine = engine,
-        status = TranslationEngineStatus.Unavailable(
-            TranslationUnavailableReason.EngineUnavailable(
-                engine.catalogEntry.id,
-                "Engine availability check timed out",
-            ),
-        ),
+        status = engine.catalogEntry.unavailable(TranslationEngineProblem.TimedOut),
     )
 
     private fun engineState(

@@ -56,7 +56,7 @@ internal fun buildVideoPlayerEpisodeDisplayData(
                 reading = reading,
                 memberIds = memberIds,
                 memberTitleById = memberTitleById,
-                includeMissingCounts = false,
+                includeGaps = false,
                 chapterGroups = chapterGroups,
                 allChapters = allChapters,
             ),
@@ -125,7 +125,7 @@ private fun List<EntryChildListRow>.toEpisodeListItems(
                     nested = merged,
                 )
             }
-            is EntryChildListRow.MissingCount -> null
+            is EntryChildListRow.MissingCount, is EntryChildListRow.HiddenCount -> null
         }
     }
 }

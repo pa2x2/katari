@@ -18,6 +18,7 @@ import app.katari.sourcemigration.session.model.SourceMigrationSessionSummary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import tachiyomi.data.Database
 import tachiyomi.data.DatabaseHandler
 import java.util.UUID
 
@@ -414,18 +415,7 @@ class SourceMigrationSessionStore(
             source_migration_sessionsQueries.clearCandidates(sessionId.value, sourceEntryId)
             source_migration_sessionsQueries.clearDiscoveryFailures(sessionId.value, sourceEntryId)
             candidates.forEach { candidate ->
-                source_migration_sessionsQueries.insertCandidate(
-                    sessionId = sessionId.value,
-                    sourceEntryId = sourceEntryId,
-                    targetSourceId = candidate.targetSourceId,
-                    targetTitle = candidate.targetTitle,
-                    targetUrl = candidate.targetUrl,
-                    targetThumbnailUrl = candidate.targetThumbnailUrl,
-                    rank = candidate.rank,
-                    score = candidate.score,
-                    matchKind = candidate.matchKind.name,
-                    discoveredAt = candidate.discoveredAt,
-                )
+                insertCandidate(candidate)
             }
             failures.forEach { failure ->
                 source_migration_sessionsQueries.insertDiscoveryFailure(
@@ -509,6 +499,12 @@ class SourceMigrationSessionStore(
                 ?: return@await false
             if (SourceMigrationSessionStage.valueOf(session.stage) !in EDITABLE_PREPARATION_STAGES) {
                 return@await false
+            }
+            // One picked by hand joins the others, so it can be picked again after trying another
+            val candidates = source_migration_sessionsQueries.candidatesByItem(sessionId.value, sourceEntryId)
+                .awaitAsList()
+            if (candidates.none { it.target_source_id == target.targetSourceId && it.target_url == target.targetUrl }) {
+                insertCandidate(target.copy(rank = (candidates.maxOfOrNull { it.rank } ?: -1L) + 1L))
             }
             source_migration_sessionsQueries.selectItemTarget(
                 state = state.name,
@@ -636,6 +632,21 @@ class SourceMigrationSessionStore(
 
     suspend fun delete(sessionId: SourceMigrationSessionId) {
         handler.await { source_migration_sessionsQueries.deleteSession(sessionId.value) }
+    }
+
+    private suspend fun Database.insertCandidate(candidate: SourceMigrationCandidate) {
+        source_migration_sessionsQueries.insertCandidate(
+            sessionId = candidate.sessionId.value,
+            sourceEntryId = candidate.sourceEntryId,
+            targetSourceId = candidate.targetSourceId,
+            targetTitle = candidate.targetTitle,
+            targetUrl = candidate.targetUrl,
+            targetThumbnailUrl = candidate.targetThumbnailUrl,
+            rank = candidate.rank,
+            score = candidate.score,
+            matchKind = candidate.matchKind.name,
+            discoveredAt = candidate.discoveredAt,
+        )
     }
 
     private companion object {

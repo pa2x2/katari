@@ -32,6 +32,8 @@ import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
+import app.katari.entry.translation.ui.newchapters.NewChapterTranslationSetup
+import app.katari.entry.translation.ui.setup.EntryTranslateSetupController
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.text.recognition.api.TextRecognitionFeature
@@ -124,6 +126,8 @@ object MangaReaderBindings {
         translationFeature: TranslationFeature,
         translationLanguagesFeature: EntryTranslationLanguagesFeature,
         translateFeature: EntryTranslateFeature,
+        translationSetups: EntryTranslateSetupController.Factory,
+        newChapterTranslationSetups: NewChapterTranslationSetup.Factory,
         newChaptersFeature: EntryNewChaptersFeature,
         ttsFeature: TtsFeature,
         textRecognitionFeature: TextRecognitionFeature,
@@ -171,6 +175,8 @@ object MangaReaderBindings {
             translationFeature = translationFeature,
             translationLanguagesFeature = translationLanguagesFeature,
             translateFeature = translateFeature,
+            translationSetups = translationSetups,
+            newChapterTranslationSetups = newChapterTranslationSetups,
             newChaptersFeature = newChaptersFeature,
             ttsFeature = ttsFeature,
             textRecognitionFeature = textRecognitionFeature,
