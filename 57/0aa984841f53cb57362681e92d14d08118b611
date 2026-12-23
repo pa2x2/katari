@@ -1,0 +1,21 @@
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/MigrationConfigScreen.kt
+  s_2b9b4286d58f9b::t_a20242b282258a 31,177-178,181,198-202
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_2b9b4286d58f9b::t_048568543279a3 3268
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "570aa984841f53cb57362681e92d14d08118b611",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
