@@ -955,7 +955,10 @@ class CatalogViewModel(
     }
 
     fun setToolbarQuery(query: String?) {
-        state.update { it.copy(toolbarQuery = query) }
+        state.update {
+            val next = it.copy(toolbarQuery = query)
+            if (query.isNullOrBlank()) next.withoutSearchedWord() else next
+        }
     }
 
     private fun setDialog(dialog: Dialog?) {
