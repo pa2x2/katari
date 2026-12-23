@@ -3,12 +3,10 @@ package app.katari.sync.ui.status
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import app.katari.sync.client.status.SyncStatus
 import app.katari.sync.ui.SyncUiGraph
 import app.katari.ui.di.LocalAppUiGraph
-import kotlinx.coroutines.delay
-import kotlin.time.Clock
+import eu.kanade.presentation.util.rememberCurrentTime
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -17,17 +15,9 @@ fun rememberSyncStatus(graph: SyncUiGraph = LocalAppUiGraph.current): SyncStatus
     return status
 }
 
-/** The headline of the current status, read again as time passes, since "since yesterday" depends on the time. */
+/** The headline of the current status, read again as time passes: a server is trouble only once long unreachable. */
 @Composable
 fun rememberSyncHeadline(): SyncHeadline? {
     val status = rememberSyncStatus() ?: return null
-    val now by produceState(Clock.System.now().toEpochMilliseconds()) {
-        while (true) {
-            delay(TICK)
-            value = Clock.System.now().toEpochMilliseconds()
-        }
-    }
-    return status.headline(now)
+    return status.headline(rememberCurrentTime(every = 30.seconds).toEpochMilliseconds())
 }
-
-private val TICK = 30.seconds

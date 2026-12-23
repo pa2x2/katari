@@ -350,7 +350,6 @@
     <string name="label_data">מידע</string>
     <string name="error_saving_picture">שגיאה בשמירת התמונה</string>
     <string name="share_page_info">%1$s: %2$s עמוד %3$d</string>
-    <string name="pref_incognito_mode_summary">עוצר את קריאת ההיסטוריה</string>
     <string name="notification_incognito_text">ביטול מצב פרטי</string>
     <string name="label_network">רשת</string>
     <string name="cancelled">בוטל/ה</string>
@@ -382,7 +381,6 @@
     <string name="pref_reset_viewer_flags">אפס את הגדרות מצב הקריאה של כל סדרה בנפרד</string>
     <string name="ext_installer_shizuku_stopped">Shizuku לא פועל</string>
     <string name="ext_installer_shizuku_unavailable_dialog">התקן והפעל את Shizuku כדי להשתמש בShizuku כמתקין ההרחבות.</string>
-    <string name="clear_history_confirmation">אתה בטוח? כל ההיסטוריה תמחק.</string>
     <string name="migration_help_guide">מדריך נדידת מקורות</string>
     <string name="local_invalid_format">פורמט פרק לא תקין</string>
     <string name="on_hiatus">בהפסקה</string>
@@ -397,7 +395,6 @@
     <string name="ext_installer_legacy">מורשת</string>
     <string name="pref_app_language">שפת אפליקציה</string>
     <string name="pref_dual_page_invert">הפוך מיקום של עמודים מפוצלים</string>
-    <string name="action_remove_everything">מחיקת הכול</string>
     <string name="pref_dual_page_invert_summary">אם המקום של העמוד המפוצל לא תואם לכיוון הקריאה</string>
     <string name="tapping_inverted_none">כלום</string>
     <string name="action_search_hint">חיפוש…</string>

@@ -8,6 +8,7 @@ import app.katari.entry.interactions.download.configuration.backup.EntryDownload
 import app.katari.entry.interactions.download.configuration.backup.EntryDownloadConfigurationBackupParticipant
 import app.katari.entry.interactions.download.host.EntryDownloadSourceAccessResolver
 import app.katari.entry.interactions.download.host.SourceManagerEntryDownloadSourceAccessResolver
+import app.katari.entry.interactions.download.maintenance.SharedEntryDownloads
 import app.katari.entry.interactions.download.maintenance.merge.EntryDownloadMergeParticipant
 import app.katari.entry.interactions.download.maintenance.migration.EntryDownloadMigrationParticipant
 import app.katari.entry.interactions.download.maintenance.migration.EntryDownloadMoveMigrationParticipant
@@ -126,6 +127,7 @@ object EntryDownloadBindings {
         getCategories: GetCategories,
         getEntryWithChapters: GetEntryWithChapters,
         entryRepository: EntryRepository,
+        shared: SharedEntryDownloads,
         interactions: EntryInteractions,
         globalLibraryPreferences: GlobalLibraryPreferences,
     ): EntryDownloadLifecycleFeature = DefaultEntryDownloadLifecycleFeature(
@@ -135,6 +137,7 @@ object EntryDownloadBindings {
         getCategories = getCategories,
         getEntryWithChapters = getEntryWithChapters,
         entryRepository = entryRepository,
+        shared = shared,
         downloads = interactions.download,
         globalLibraryPreferences = globalLibraryPreferences,
     )
@@ -160,15 +163,23 @@ object EntryDownloadBindings {
     )
 
     @Provides
+    internal fun sharedDownloads(
+        entryRepository: EntryRepository,
+        chapterRepository: EntryChapterRepository,
+    ): SharedEntryDownloads = SharedEntryDownloads(entryRepository, chapterRepository)
+
+    @Provides
     @SingleIn(AppScope::class)
     internal fun maintenanceFeature(
         downloadProcessors: Map<EntryType, EntryDownloadProcessor>,
         interactions: EntryInteractions,
         ownership: EntryMergeDownloadOwnershipProjection,
+        shared: SharedEntryDownloads,
     ): EntryDownloadMaintenanceFeature = DefaultEntryDownloadMaintenanceFeature(
         types = downloadProcessors.keys,
         interaction = interactions.download,
         ownership = ownership,
+        shared = shared,
     )
 
     @Provides

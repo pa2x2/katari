@@ -298,10 +298,8 @@
     <string name="share_page_info">%1$s: %2$s, पृष्ठ %3$d</string>
     <string name="manga_from_library">पुस्तकालय से</string>
     <string name="action_search_settings">खोज सेंटिंग</string>
-    <string name="pref_incognito_mode_summary">इतिहास पढ़ने से रोक देता है</string>
     <string name="pref_incognito_mode">इंकॉग्निटो मोड</string>
     <string name="pref_clear_history">इतिहास मिटा दें</string>
-    <string name="clear_history_confirmation">क्या आपको यकीन है? सारा इतिहास खो जाएगा।</string>
     <string name="clear_history_completed">इतिहास हटाया गया</string>
     <string name="action_next_page">अगला पृष्ठ</string>
     <string name="action_previous_page">पिछला पृष्ठ</string>
@@ -432,7 +430,6 @@
     <string name="custom_cover">कस्टम कवर</string>
     <string name="pref_user_agent_string">चूक यूजर एजेंट स्ट्रिंग (User agent string)</string>
     <string name="download_ahead">आगे डाउनलोड करें</string>
-    <string name="action_remove_everything">सब कुछ हटा दें</string>
     <string name="popular">लोकप्रिय</string>
     <string name="theme_tidalwave">टाइडल वेव्ह</string>
     <string name="multi_lang">मल्टी</string>
@@ -535,7 +532,6 @@
     <string name="syncing_library">पुस्तकालय सिंक हो रहा है</string>
     <string name="error_user_agent_string_invalid">अमान्य यूज़र एजेंट स्ट्रिंग</string>
     <string name="clear_database_text">आप डेटाबेस से प्रविष्टियाँ हटाने वाले हैं</string>
-    <string name="pref_incognito_mode_extension_summary">एक्सटेंशन के लिए पढ़ने के इतिहास को रोकें</string>
     <string name="has_results">परिणाम हैं</string>
     <string name="author">लेखक</string>
     <string name="artist">कलाकार</string>

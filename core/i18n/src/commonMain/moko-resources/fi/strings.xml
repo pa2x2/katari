@@ -298,10 +298,8 @@
     <string name="share_page_info">%1$s: %2$s, sivu %3$d</string>
     <string name="action_search_settings">Hakuasetukset</string>
     <string name="manga_from_library">Manga kirjastosta</string>
-    <string name="pref_incognito_mode_summary">Keskeyttää lukuhistorian</string>
     <string name="pref_incognito_mode">Incognito-tila</string>
     <string name="pref_clear_history">Tyhjennä historia</string>
-    <string name="clear_history_confirmation">Oletko varma? Koko historia menetetään.</string>
     <string name="clear_history_completed">Historia poistettu</string>
     <string name="action_next_page">Seuraava sivu</string>
     <string name="action_previous_page">Edellinen sivu</string>
@@ -384,7 +382,6 @@
     <string name="extension_api_error">Laajennusluettelon halu epäonnistui</string>
     <string name="ext_install_service_notif">Asennetaan laajennusta…</string>
     <string name="ext_installer_pref">Asentaja</string>
-    <string name="action_remove_everything">Poista kaikki</string>
     <string name="action_sort_unread_count">Lukemattomien määrä</string>
     <string name="delete_category">Poista kategoria</string>
     <string name="pref_low">Alhainen</string>

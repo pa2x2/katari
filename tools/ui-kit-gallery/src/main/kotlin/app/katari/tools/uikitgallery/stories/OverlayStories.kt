@@ -455,7 +455,7 @@ internal val OverlayStories = listOf(
                     DropdownMenuItem("No icon", {})
                     DropdownMenuItem("Selected", {}, selected = true)
                     DropdownMenuDivider()
-                    CheckMenuItem("Show badges", true, {})
+                    CheckMenuItem("Show badges", true, {}, supportingLabel = "Unread and downloaded")
                     CheckMenuItem("Show titles", false, {}, icon = MaterialSymbols.Rounded.TextFields)
                     DropdownMenuDivider()
                     RadioMenuItem("Newest first", true, {})

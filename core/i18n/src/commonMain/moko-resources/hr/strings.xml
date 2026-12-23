@@ -299,9 +299,7 @@
     <string name="action_search_settings">Postavke pretrage</string>
     <string name="manga_from_library">Iz biblioteke</string>
     <string name="pref_incognito_mode">Anonimni modus</string>
-    <string name="pref_incognito_mode_summary">Zaustavlja čitanje povijesti</string>
     <string name="pref_clear_history">Izbriši povijest</string>
-    <string name="clear_history_confirmation">Sigurno? Izgubit ćeš svu povijest.</string>
     <string name="clear_history_completed">Povijest je izbrisana</string>
     <string name="action_next_page">Sljedeća stranica</string>
     <string name="action_previous_page">Prethodna stranica</string>
@@ -416,7 +414,6 @@
     <string name="internal_error">Interna greška: Provjeri zapisnike o prekidu aplikacije za daljnje informacije</string>
     <string name="pref_app_language">Jezik aplikacije</string>
     <string name="action_close">Zatvori</string>
-    <string name="action_remove_everything">Ukloni sve</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="popular">Popularni</string>
     <string name="download_ahead">Preuzmi unaprijed</string>
@@ -563,7 +560,6 @@
     <string name="library_exported">Biblioteka je izvezena</string>
     <string name="pref_behavior">Ponašanje</string>
     <string name="clear_database_text">Uklonit ćeš unose iz baze podataka</string>
-    <string name="pref_incognito_mode_extension_summary">Pauziraj povijest čitanja za proširenje</string>
     <string name="author">Autor</string>
     <string name="artist">Ilustrator</string>
     <string name="possible_duplicates_title">Mogući duplikati</string>

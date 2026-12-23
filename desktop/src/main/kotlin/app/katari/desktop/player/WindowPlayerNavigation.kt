@@ -9,8 +9,6 @@ import eu.kanade.tachiyomi.ui.main.destination.showRelatedEntry
 import eu.kanade.tachiyomi.ui.main.destination.showViewedEntry
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 /**
  * Where [visit]'s player leaves for: its settings and the web view open over it, as Android's open over the player's
@@ -20,7 +18,6 @@ import kotlinx.coroutines.launch
 internal class WindowPlayerNavigation(
     private val player: WindowAnimePlayer,
     private val visit: AnimePlayerVisit,
-    private val scope: CoroutineScope,
     private val webViewDestination: WebViewDestination,
 ) : AnimePlayerNavigation {
     private val navigator get() = visit.navigator
@@ -41,7 +38,7 @@ internal class WindowPlayerNavigation(
 
     override fun openExtensions() {
         navigator.popUntilRoot()
-        scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Extensions)) }
+        HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Extensions))
     }
 
     override fun openEntry(entryId: Long) {

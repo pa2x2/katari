@@ -75,7 +75,7 @@ data class StatisticsRecapScreen(private val period: StatisticsRecapPeriod) : Sc
                     title = title,
                     footer = footer,
                     includeNsfw = current.includeNsfw,
-                    hiddenTitles = current.hiddenTitles,
+                    titles = current.titles,
                     onIncludeNsfwChange = viewModel::setIncludeNsfw,
                     onHide = viewModel::hide,
                     onShowAgain = viewModel::showAgain,

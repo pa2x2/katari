@@ -266,7 +266,6 @@
     <string name="clear_history_completed">Istorija ištrinta</string>
     <string name="decode_image_error">Nepavyko pakrauti paveikslėlio</string>
     <string name="page_list_empty_error">Puslapių nerasta</string>
-    <string name="clear_history_confirmation">Ar tu tuo tikras? Visa istorija bus prarasta.</string>
     <string name="confirm_set_image_as_cover">Naudoti šį paveiksliuką kaip viršelį?</string>
     <string name="transition_finished">Baigta:</string>
     <string name="transition_current">Dabartinis:</string>
@@ -302,7 +301,6 @@
     <string name="theme_lavender">Levandos</string>
     <string name="action_close">Uždaryti</string>
     <string name="pref_app_language">Programos kalba</string>
-    <string name="action_remove_everything">Ištrinti viską</string>
     <string name="internal_error">InternalError: Patikrinkite klaidų žurnalus, kad gautumėte daugiau informacijos</string>
     <string name="network_not_metered">Kai duomenys neapmokestinami</string>
     <string name="action_move_to_top_all_for_series">Perkelti seriją į viršų</string>
@@ -409,7 +407,6 @@
     <string name="action_set_as_default">Nustatyti kaip numatytąjį</string>
     <string name="licenses">Atvirojo kodo licencijos</string>
     <string name="label_downloaded_only">Rodyti tik atsisiųstus</string>
-    <string name="pref_incognito_mode_summary">Pristabdo skaitymo istoriją</string>
     <string name="notification_incognito_text">Išjungti inkognito režimą</string>
     <string name="downloaded_only_summary">Filtruoja visus įrašus jūsų bibliotekoje</string>
     <string name="username">Vartotojo vardas</string>

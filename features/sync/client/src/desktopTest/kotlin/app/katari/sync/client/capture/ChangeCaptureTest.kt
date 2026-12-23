@@ -285,7 +285,9 @@ class ChangeCaptureTest {
                     afterInserts = {},
                 )
             }
-            expect("clear history", "history", "statistics.epoch") { val _ = history.deleteAllHistory() }
+            expect("clear history", "history", "statistics.epoch") {
+                val _ = history.clearHistory(clearStatistics = true)
+            }
             // Rows that go with their entry, such as clearing the database of entries outside the library
             expect("entry removed as cache") { db.entriesQueries.deleteById(profileId = 1, entryId = 1) }
 

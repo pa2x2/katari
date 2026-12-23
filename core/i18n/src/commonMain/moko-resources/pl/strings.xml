@@ -301,10 +301,8 @@
     <string name="chapter_settings">Ustawienia rozdziałów</string>
     <string name="no_pinned_sources">Nie masz podpiętych źródeł</string>
     <string name="manga_from_library">Z biblioteki</string>
-    <string name="pref_incognito_mode_summary">Wstrzymuje zapisywanie do historii czytania</string>
     <string name="pref_incognito_mode">Tryb incognito</string>
     <string name="pref_clear_history">Wyczyść historię</string>
-    <string name="clear_history_confirmation">Jesteś pewien? CAŁA historia zostanie usunięta.</string>
     <string name="clear_history_completed">Historia usunięta</string>
     <string name="file_picker_error">Nie znaleziono aplikacji do przeglądania plików</string>
     <string name="pref_dump_crash_logs_summary">Zapisuje logi błędów do pliku do udostępnienia programistom</string>
@@ -430,7 +428,6 @@
     <string name="delete_category_confirmation">Czy chcesz usunąć kategorię \"%s\"?</string>
     <string name="delete_category">Usuń kategorię</string>
     <string name="internal_error">InternalError: sprawdź log błędów po więcej informacji</string>
-    <string name="action_remove_everything">Usuń wszystko</string>
     <string name="update_already_running">Aktualizacja już trwa</string>
     <string name="theme_tidalwave">Tsunami</string>
     <string name="download_ahead">Pobierz z wyprzedzeniem</string>
@@ -552,7 +549,6 @@
     <string name="telemetry_summary">Przesyłanie dzienników awarii i danych użytkowania pozwoli nam na zidentyfikowanie i naprawę błędów, poprawę wydajności oraz dopasowanie przyszłych wersji aplikacji do twoich potrzeb</string>
     <string name="non_library_settings">Wszystkie przeczytane wpisy</string>
     <string name="upcoming_guide">Przewodnik nadchodzących aktualizacji</string>
-    <string name="pref_incognito_mode_extension_summary">Wstrzymaj historię dla rozszerzenia</string>
     <string name="action_notes">Notatki</string>
     <string name="action_edit_notes">Edytuj notatki</string>
     <string name="action_webview_close_tab">Zamknij kartę</string>

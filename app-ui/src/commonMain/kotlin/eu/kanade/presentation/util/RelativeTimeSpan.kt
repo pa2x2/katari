@@ -1,19 +1,19 @@
 package eu.kanade.presentation.util
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.abs
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
+/** How long ago or how soon [epochMillis] is, kept up to date while it shows; "Never" for a time that isn't set. */
 @Composable
-@ReadOnlyComposable
 fun relativeTimeSpanString(epochMillis: Long, abbreviated: Boolean = false): String {
-    val now = Clock.System.now().toEpochMilliseconds()
+    if (epochMillis <= 0L) return stringResource(MR.strings.relative_time_span_never)
+    val now = rememberCurrentTime(every = 1.minutes, since = Instant.fromEpochMilliseconds(epochMillis))
+        .toEpochMilliseconds()
     return when {
-        epochMillis <= 0L -> stringResource(MR.strings.relative_time_span_never)
         // Both ways: next runs are in the future, and a time recorded before the clock was set back is too.
         abs(now - epochMillis) < 1.minutes.inWholeMilliseconds -> stringResource(
             MR.strings.updates_last_update_info_just_now,

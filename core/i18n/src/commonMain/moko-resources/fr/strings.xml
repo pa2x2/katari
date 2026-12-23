@@ -297,8 +297,6 @@
     <string name="share_page_info">%1$s : %2$s, page %3$d</string>
     <string name="manga_from_library">De la bibliothèque</string>
     <string name="action_search_settings">Rechercher les paramètres</string>
-    <string name="pref_incognito_mode_summary">Suspend l\'historique de lecture</string>
-    <string name="clear_history_confirmation">Êtes-vous sûr(e) ? Tout l\'historique sera effacé.</string>
     <string name="pref_incognito_mode">Mode navigation privée</string>
     <string name="pref_clear_history">Effacer l\'historique</string>
     <string name="clear_history_completed">Historique supprimé</string>
@@ -430,7 +428,6 @@
     <string name="internal_error">ErreurInterne : Consultez vos rapports de plantage pour plus d\'informations</string>
     <string name="pref_reset_user_agent_string">Réinitialiser la liste d\'agents utilisateurs</string>
     <string name="pref_user_agent_string">Liste d\'agents utilisateurs par défaut</string>
-    <string name="action_remove_everything">Tout retirer</string>
     <string name="appwidget_updates_description">Voir les séries de votre bibliothèque récemment mises à jour</string>
     <string name="appwidget_unavailable_locked">Le Widget n\'est pas disponible lorsque l\'application est verrouillée</string>
     <string name="update_already_running">Une mise à jour est déjà en cours</string>
@@ -567,7 +564,6 @@
     <string name="storage_failed_to_create_directory">Impossible de créer le répertoire : %s</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Supprimer les téléchargements de la série actuelle après la migration</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Masquer les séries qui ne sont pas similaire</string>
-    <string name="pref_incognito_mode_extension_summary">Mettre en pause l\'historique de lecture pour cette extension</string>
     <string name="possible_duplicates_title">Doublon possible</string>
     <string name="notes_placeholder">J\'ai apprécié la partie où…</string>
     <string name="migrationConfigScreen.selectedHeader">Sélectionné</string>

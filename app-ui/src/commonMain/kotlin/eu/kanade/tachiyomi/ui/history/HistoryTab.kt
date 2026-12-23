@@ -18,8 +18,8 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.entry.components.EntryChapterSheet
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.presentation.history.HistoryScreen
-import eu.kanade.presentation.history.components.HistoryDeleteAllDialog
-import eu.kanade.presentation.history.components.HistoryDeleteDialog
+import eu.kanade.presentation.history.components.HistoryClearDialog
+import eu.kanade.presentation.history.components.HistoryRemoveDialog
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.chapters.rememberChapterSourcePage
@@ -85,7 +85,7 @@ data object HistoryTab : Tab {
                     openMessages.report(item.historyItem.entryType, result)
                 }
             },
-            onClickDelete = { history -> viewModel.setDialog(HistoryViewModel.Dialog.Delete(history)) },
+            onClickDelete = { item -> viewModel.setDialog(HistoryViewModel.Dialog.Delete(item)) },
             onDialogChange = viewModel::setDialog,
             syncAction = rememberBarSyncAction(HomeScreenTabs.History, navigator),
             otherReadingDevice = viewModel::otherReadingDevice,
@@ -95,15 +95,16 @@ data object HistoryTab : Tab {
         val onDismissRequest = { viewModel.setDialog(null) }
         when (val dialog = state.dialog) {
             is HistoryViewModel.Dialog.Delete -> {
-                HistoryDeleteDialog(
+                HistoryRemoveDialog(
+                    title = dialog.item.visibleTitle,
                     onDismissRequest = onDismissRequest,
-                    onDelete = { all -> viewModel.removeFromHistory(dialog.history, all) },
+                    onRemove = { viewModel.removeFromHistory(dialog.item.historyItem) },
                 )
             }
             is HistoryViewModel.Dialog.DeleteAll -> {
-                HistoryDeleteAllDialog(
+                HistoryClearDialog(
                     onDismissRequest = onDismissRequest,
-                    onDelete = viewModel::removeAllHistory,
+                    onClear = viewModel::clearHistory,
                 )
             }
             is HistoryViewModel.Dialog.LockedChapter -> {

@@ -175,7 +175,6 @@
     <string name="channel_progress">Progreso</string>
     <string name="chapters_numbered">Ĉapitroj %1$s</string>
     <string name="action_copy">Kopii</string>
-    <string name="clear_history_confirmation">Ĉu vi certas? La tuta historio estos forigota.</string>
     <string name="clear_history_completed">Historio viŝita</string>
     <string name="pref_clear_history">Viŝi historion</string>
     <string name="recent_manga_time">Ĉap. %1$s - %2$s</string>
@@ -359,7 +358,6 @@
     <string name="action_apply">Apliki</string>
     <string name="action_close">Fermi</string>
     <string name="action_ok">Bone</string>
-    <string name="action_remove_everything">Forigi ĉion</string>
     <string name="onboarding_action_skip">Preterpasi</string>
     <string name="selected">Elektitaj</string>
     <string name="not_selected">Ne elektitaj</string>
@@ -538,8 +536,6 @@
     <string name="library_list">Biblioteka listo</string>
     <string name="library_exported">Biblioteko eksportita</string>
     <string name="clear_database_text">Vi forigos elementojn el la datumbazo</string>
-    <string name="pref_incognito_mode_summary">Paŭzigas legadan historion</string>
-    <string name="pref_incognito_mode_extension_summary">Paŭzigas legadan historion por etendaĵo</string>
     <string name="downloaded_only_summary">Filtras ĉiujn elementojn en via biblioteko</string>
     <string name="local_source_help_guide">Gvidilo pri lokaj fontoj</string>
     <string name="author">Aŭtoro</string>

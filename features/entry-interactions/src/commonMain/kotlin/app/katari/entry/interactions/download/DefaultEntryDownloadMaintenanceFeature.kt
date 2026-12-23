@@ -1,9 +1,11 @@
 package app.katari.entry.interactions.download
 
+import app.katari.entry.interactions.download.maintenance.SharedEntryDownloads
 import app.katari.entry.interactions.merge.EntryMergeDownloadOwnershipProjection
 import app.katari.entry.interactions.merge.EntryMergeSubject
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
+import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -11,6 +13,7 @@ internal class DefaultEntryDownloadMaintenanceFeature(
     private val types: Set<EntryType>,
     private val interaction: EntryDownloadInteraction,
     private val ownership: EntryMergeDownloadOwnershipProjection,
+    private val shared: SharedEntryDownloads,
 ) : EntryDownloadMaintenanceFeature {
     override fun invalidateCaches(): EntryDownloadMaintenanceResult {
         if (types.isEmpty()) return EntryDownloadMaintenanceResult.NoParticipants
@@ -38,7 +41,7 @@ internal class DefaultEntryDownloadMaintenanceFeature(
             return EntryDownloadMaintenanceInspection.Inapplicable(entry.type)
         }
         val owners = ownership.resolveDownloadOwners(entry.mergeSubject()).orderedOwners
-        return if (owners.any(interaction::hasDownloads)) {
+        return if (owners.any { interaction.hasDownloads(it) && !shared.stay(it) }) {
             EntryDownloadMaintenanceInspection.HasDownloads
         } else {
             EntryDownloadMaintenanceInspection.NoDownloads
@@ -46,11 +49,9 @@ internal class DefaultEntryDownloadMaintenanceFeature(
     }
 
     override suspend fun removeEntryDownloads(entry: Entry): EntryDownloadMaintenanceResult {
-        return when (val preparation = prepareRemoval(entry)) {
-            is EntryDownloadRemovalPreparation.Prepared -> applyRemoval(preparation.plan)
-            EntryDownloadRemovalPreparation.NothingToRemove -> EntryDownloadMaintenanceResult.Performed
-            is EntryDownloadRemovalPreparation.Inapplicable -> inapplicable(preparation.type)
-        }
+        if (entry.type !in types) return inapplicable(entry.type)
+        val owners = ownership.resolveDownloadOwners(entry.mergeSubject()).orderedOwners
+        return applyRemoval(EntryDownloadRemovalPlan(owners))
     }
 
     override suspend fun prepareRemoval(entry: Entry): EntryDownloadRemovalPreparation {
@@ -75,14 +76,23 @@ internal class DefaultEntryDownloadMaintenanceFeature(
     }
 
     override suspend fun applyRemoval(plan: EntryDownloadRemovalPlan): EntryDownloadMaintenanceResult {
+        cancelQueuedDownloads(plan.owners)
         val remaining = plan.owners.filter { owner ->
-            !interaction.deleteEntryDownloads(owner) || interaction.hasDownloads(owner)
+            !shared.stay(owner) && (!interaction.deleteEntryDownloads(owner) || interaction.hasDownloads(owner))
         }
         return if (remaining.isEmpty()) {
             EntryDownloadMaintenanceResult.Performed
         } else {
             EntryDownloadMaintenanceResult.Incomplete(remaining)
         }
+    }
+
+    private suspend fun cancelQueuedDownloads(owners: List<Entry>) {
+        val ownerIds = owners.mapTo(mutableSetOf(), Entry::id)
+        val queued = interaction.queueState.first()
+            .flatMap(EntryDownloadQueueGroup::items)
+            .filter { it.entryId in ownerIds }
+        if (queued.isNotEmpty()) interaction.cancelQueuedDownloads(queued)
     }
 
     private fun inapplicable(type: EntryType): EntryDownloadMaintenanceResult {
