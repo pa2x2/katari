@@ -7,6 +7,7 @@ import app.katari.core.platform.PlatformContext
 import app.katari.core.platform.network.ConnectionProblem
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.connectionProblem
+import app.katari.core.platform.network.repeatedCauses
 import app.katari.domain.extension.interactor.AddExtensionStore
 import app.katari.domain.extension.interactor.GetExtensionStores
 import app.katari.domain.extension.interactor.RemoveExtensionStore
@@ -100,7 +101,8 @@ class ExtensionStoresViewModel(
         return when {
             connection != null -> context.connectionProblemMessage(connection)
             // Also a site without https, which an address typed without it is tried with
-            error is SSLException -> context.connectionProblemMessage(ConnectionProblem.Unreachable(host))
+            error.repeatedCauses().any { it is SSLException } ->
+                context.connectionProblemMessage(ConnectionProblem.Unreachable(host))
             error is HttpException -> context.stringResource(MR.strings.extensionStoresScreen_addStore_nothingThere)
             else -> context.stringResource(MR.strings.extensionStoresScreen_addStore_notAStore)
         }
