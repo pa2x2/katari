@@ -18,6 +18,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.joinedScanlators
 import tachiyomi.domain.source.model.UnifiedStubSource
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -35,6 +36,7 @@ internal class ChapterLoader(
     private val manga: Entry,
     private val sourceManager: SourceManager,
     private val webViewFeature: EntryWebViewFeature,
+    private val errorMessages: SourceErrorMessages,
     private val pageStore: MangaPageStore,
     private val pageAcquisition: MangaPageAcquisitionCoordinator,
     private val appScope: CoroutineScope,
@@ -86,7 +88,7 @@ internal class ChapterLoader(
                         cause = e,
                     )
                     else -> ReaderLoadException(
-                        message = e.message ?: "The chapter pages could not be loaded.",
+                        message = errorMessages.message(context, e, manga.source),
                         canRetry = true,
                         cause = e,
                     )
@@ -156,6 +158,7 @@ internal class ChapterLoader(
                 pageAcquisition,
                 appScope,
                 onRequestPageList = { onStep(ReaderStartupStep.AskingSource(chapterUnifiedSource.name)) },
+                describeError = { errorMessages.message(context, it, chapterManga.source) },
             )
             chapterUnifiedSource is UnifiedStubSource -> throw ReaderLoadException(
                 message = context.stringResource(MR.strings.source_not_installed, chapterUnifiedSource.toString()),

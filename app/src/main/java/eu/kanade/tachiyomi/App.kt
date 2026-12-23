@@ -184,6 +184,7 @@ class App :
         AppProcessStart.runAppUpgradeMigrations(graph)
         AppProcessStart.startSourceLanguageRecord(graph)
         AppProcessStart.startSync(graph)
+        graph.releaseNotification.start()
     }
 
     private fun onCreateCrashProcess(process: String) {

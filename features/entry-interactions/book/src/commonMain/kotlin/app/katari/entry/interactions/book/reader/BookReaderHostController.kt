@@ -110,6 +110,7 @@ internal class BookReaderHostController(
                     failure = result.failure,
                     descriptor = selected.descriptor,
                     canRetry = result.canRetry,
+                    sourceChapter = result.sourceChapter,
                 )
             }
             is BookReaderOpenResult.Success -> {

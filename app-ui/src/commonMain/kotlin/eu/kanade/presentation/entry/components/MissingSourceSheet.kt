@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
@@ -18,6 +19,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.connectionProblemMessage
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -42,7 +44,14 @@ internal fun MissingSourceSheet(
                 ),
             )
             (installStep as? InstallStep.Error)?.let {
-                RowGroupNote(text = stringResource(MR.strings.ext_install_error), tone = ContentTone.Error)
+                val failed = stringResource(MR.strings.ext_install_error)
+                val context = currentPlatformContext()
+                RowGroupNote(
+                    text = it.connection?.let { problem ->
+                        stringResource(MR.strings.name_value, failed, context.connectionProblemMessage(problem))
+                    } ?: failed,
+                    tone = ContentTone.Error,
+                )
             }
             RowGroup(
                 rows = listOfNotNull(

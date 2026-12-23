@@ -167,7 +167,6 @@ internal class LibrarySearchMatcher(
         languageNames.getOrPut(language) { LocaleHelper.getSourceLanguageName(language)?.name }
 
     private companion object {
-        val SOURCE_FIELDS = setOf(EntryField.SOURCE, EntryField.SOURCE_ID, EntryField.LANGUAGE)
         const val LOCAL_SOURCE_ID_ALIAS = "local"
         const val MULTI_SOURCE_ID_ALIAS = "multi"
     }

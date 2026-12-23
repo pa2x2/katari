@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.browse.migration.search
 
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import app.katari.entry.interactions.migration.EntryMigrationFeature
@@ -36,6 +37,7 @@ class MigrateSearchViewModel(
     extensionPackages: SourceExtensionPackages,
     networkToLocalEntry: NetworkToLocalEntry,
     getEntry: GetEntry,
+    network: NetworkConnectivity,
     libraryPreferences: LibraryPreferences,
 ) : SearchViewModel(
     extensionPackages = extensionPackages,
@@ -43,6 +45,7 @@ class MigrateSearchViewModel(
     getEntry = getEntry,
     preferences = sourcePreferences,
     catalogueFeature = catalogueFeature,
+    network = network,
     libraryPreferences = libraryPreferences,
 ) {
 

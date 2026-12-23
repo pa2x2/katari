@@ -12,7 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ArrowForward
+import app.katari.icons.materialsymbols.rounded.AccountCircle
+import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.roundedfilled.Error
+import app.katari.presentation.kit.button.Button
+import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.RowGroupItem
@@ -22,6 +26,7 @@ import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -70,8 +75,11 @@ fun GlobalSearchLoadingResultItem() {
     }
 }
 
+/** Why the source of a [GlobalSearchResultItem] couldn't be searched, with a way to ask it again or sign in to it. */
 @Composable
-fun GlobalSearchErrorResultItem(message: String?) {
+fun GlobalSearchErrorResultItem(sourceId: Long, error: Throwable, onRetry: () -> Unit) {
+    val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = onRetry)
+    val signIn = errors.signIn(error)
     Column(
         modifier = Modifier
             .padding(horizontal = KatariTheme.spacing.rowInset, vertical = KatariTheme.spacing.s)
@@ -81,9 +89,15 @@ fun GlobalSearchErrorResultItem(message: String?) {
     ) {
         Icon(imageVector = MaterialSymbols.RoundedFilled.Error, contentDescription = null)
         Text(
-            text = message ?: stringResource(MR.strings.unknown_error),
+            text = errors.message(error),
             role = TextRole.Body,
             textAlign = TextAlign.Center,
+        )
+        Button(
+            label = stringResource(if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry),
+            onClick = signIn ?: onRetry,
+            style = ButtonStyle.Text,
+            icon = if (signIn != null) MaterialSymbols.Rounded.AccountCircle else MaterialSymbols.Rounded.Refresh,
         )
     }
 }

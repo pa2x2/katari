@@ -21,6 +21,7 @@ import okhttp3.MultipartBody
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
@@ -35,6 +36,10 @@ internal class NetworkShims(private val network: ScriptNetwork) {
     private val bodies = ConcurrentHashMap<Int, ByteArray>()
     private val nextBodyId = AtomicInteger()
 
+    /** Kept past its call's end, when the call's error is read. */
+    @Volatile
+    private var failure: IOException? = null
+
     fun install(bindings: ScriptBindings) = with(bindings) {
         asyncFunction("__hostFetch") { args -> fetch(args[0] as String) }
         function("__hostBody") { args ->
@@ -46,13 +51,23 @@ internal class NetworkShims(private val network: ScriptNetwork) {
         }
     }
 
+    /** The failed request [message] is `fetch`'s own report of, which the script passed on; null for any other error. */
+    fun reportedFailure(message: String): IOException? =
+        failure?.takeIf { message.startsWith(FAILURE_PREFIX) && message.endsWith(it.message.orEmpty()) }
+
     fun endCall() = bodies.clear()
 
     private suspend fun fetch(requestJson: String): String {
         val json = Json.parseToJsonElement(requestJson).jsonObject
         val call = network.client.newCall(json.toRequest())
         currentCoroutineContext().job.invokeOnCompletion { call.cancel() }
-        call.await().use { response ->
+        val answer = try {
+            call.await()
+        } catch (error: IOException) {
+            failure = error
+            throw error
+        }
+        answer.use { response ->
             val (body, decoded) = response.decodedBody()
             val bodyId = nextBodyId.incrementAndGet()
             bodies[bodyId] = body.readByteArray()
@@ -111,6 +126,8 @@ internal class NetworkShims(private val network: ScriptNetwork) {
     }
 
     private companion object {
+        /** As `fetch` in `web/fetch.js` words a request that got no answer. */
+        const val FAILURE_PREFIX = "Network request failed"
         val METHODS_WITH_BODY = setOf("POST", "PUT", "PATCH", "PROPPATCH", "REPORT")
     }
 }
