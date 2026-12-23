@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 
@@ -27,8 +27,8 @@ class AnimeDownloadStoreTest {
     fun `restores queue order and preferences for their persisted profiles`() = runTest {
         val profileOneEntry = anime(id = 1L, profileId = 10L)
         val profileTwoEntry = anime(id = 2L, profileId = 20L)
-        val first = download(profileTwoEntry, episodeId = 22L, quality = VideoDownloadQualityMode.BEST)
-        val second = download(profileOneEntry, episodeId = 11L, quality = VideoDownloadQualityMode.DATA_SAVING)
+        val first = download(profileTwoEntry, episodeId = 22L, quality = PreferredHeight.Highest)
+        val second = download(profileOneEntry, episodeId = 11L, quality = PreferredHeight.Near(1080))
         store().addAll(listOf(first, second))
 
         coEvery { entryRepository.getEntriesByIds(any(), 10L) } returns listOf(profileOneEntry)
@@ -39,9 +39,9 @@ class AnimeDownloadStoreTest {
         val restored = store().restore()
 
         restored.map { it.episode.id } shouldContainExactly listOf(22L, 11L)
-        restored.map { it.preferences.qualityMode } shouldContainExactly listOf(
-            VideoDownloadQualityMode.BEST,
-            VideoDownloadQualityMode.DATA_SAVING,
+        restored.map { it.preferences.quality } shouldContainExactly listOf(
+            PreferredHeight.Highest,
+            PreferredHeight.Near(1080),
         )
         restored.map { it.anime.profileId } shouldContainExactly listOf(20L, 10L)
     }
@@ -106,7 +106,7 @@ class AnimeDownloadStoreTest {
     private fun download(
         entry: Entry,
         episodeId: Long,
-        quality: VideoDownloadQualityMode = VideoDownloadQualityMode.BALANCED,
+        quality: PreferredHeight = PreferredHeight.DownloadDefault,
     ): AnimeDownload {
         return AnimeDownload(
             anime = entry,
@@ -116,7 +116,7 @@ class AnimeDownloadStoreTest {
                 dubKey = "dub-$episodeId",
                 streamKey = "stream-$episodeId",
                 subtitleKey = "subtitle-$episodeId",
-                qualityMode = quality,
+                quality = quality,
                 updatedAt = episodeId,
             ),
         )

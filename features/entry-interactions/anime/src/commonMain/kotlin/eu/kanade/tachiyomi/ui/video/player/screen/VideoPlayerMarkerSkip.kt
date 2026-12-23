@@ -97,6 +97,14 @@ internal class VideoPlayerMarkerSkip {
     fun dismissSkipped() {
         skipped = null
     }
+
+    /**
+     * Leaves [offer]'s marker to the button when the visit went on from a place inside it, [startMs], as a skip would
+     * take the viewer straight past the place they came back to.
+     */
+    fun declineAround(startMs: Long, offer: VideoPlayerSkipOffer) {
+        if (startMs in offer.marker.startMs..<offer.marker.endMs) autoSkip.decline(offer.marker)
+    }
 }
 
 @Composable
@@ -118,13 +126,14 @@ internal fun rememberMarkerSkipSetting(
 /**
  * Skips [offer] while the episode plays, when the mode skips by itself and this marker wasn't skipped yet. A skip that
  * [leavesEpisode] for the next one waits while something is open over the video, as the end screen's countdown does.
- * The Undo notice for the skip clears itself after a while.
+ * A visit that went on from [placeMs] inside a marker plays it. The Undo notice for the skip clears itself after a while.
  */
 @Composable
 internal fun VideoPlayerMarkerSkip.Effects(
     mode: AnimeMarkerSkipMode?,
     offer: VideoPlayerSkipOffer?,
     leavesEpisode: Boolean,
+    placeMs: Long?,
     ui: VideoPlayerWatchUiState,
     onSkip: (VideoPlayerSkipOffer) -> Unit,
 ) {
@@ -133,6 +142,7 @@ internal fun VideoPlayerMarkerSkip.Effects(
     val canSkip = playing && !(leavesEpisode && covered)
     LaunchedEffect(offer?.marker, mode, leavesEpisode, canSkip) {
         if (offer == null || !canSkip) return@LaunchedEffect
+        placeMs?.let { declineAround(it, offer) }
         if (skipsByItself(mode, offer, leavesEpisode) { ui.playbackSnapshot.positionMs }) onSkip(offer)
     }
     val shown = skipped

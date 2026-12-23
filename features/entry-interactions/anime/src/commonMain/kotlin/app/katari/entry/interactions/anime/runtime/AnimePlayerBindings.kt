@@ -16,7 +16,6 @@ import app.katari.entry.interactions.anime.media.session.AnimeMediaSessionProces
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchEpisodeReader
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchLookup
 import app.katari.entry.interactions.anime.onlinesubtitle.SubtitleTargetLookup
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
 import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
@@ -51,6 +50,7 @@ import eu.kanade.tachiyomi.ui.video.player.settings.VideoSubtitleDefaultLookPage
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
+import tachiyomi.domain.entry.model.PreferredHeight
 import tachiyomi.domain.entry.repository.ChapterGroupExpansionRepository
 import tachiyomi.domain.entry.repository.EntryChapterGroupRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository

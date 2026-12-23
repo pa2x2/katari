@@ -1,22 +1,6 @@
 package app.katari.entry.interactions.anime.stream
 
-/**
- * The height to start at when the title has no saved pick: the anime player's preferred quality, or a download's
- * quality mode.
- */
-internal sealed interface PreferredHeight {
-    data object Highest : PreferredHeight
-
-    data object Lowest : PreferredHeight
-
-    /** The exact height, else the highest below it, else the lowest above it. */
-    data class Near(val height: Int) : PreferredHeight
-
-    companion object {
-        /** The anime player's preferred quality setting, where 0 asks for the highest. */
-        fun ofPlayerSetting(height: Int): PreferredHeight = if (height <= 0) Highest else Near(height)
-    }
-}
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /** The item nearest [preferred]. Null when no item has a height, so the next rule decides. */
 internal fun <T> pickByHeight(items: List<T>, preferred: PreferredHeight, heightOf: (T) -> Int?): T? {

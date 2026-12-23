@@ -51,27 +51,7 @@ internal fun View.setVideoPlayerTouchGestures(
             }
 
             override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                if (target.speedBoostActive) {
-                    return true
-                }
-                if (target.controlsLocked) {
-                    if (target.controlsVisible) {
-                        target.hideControls()
-                    } else {
-                        target.registerControllerInteraction(true)
-                    }
-                    return true
-                }
-                if (!target.settingsVisible && !target.subtitleEditorVisible) {
-                    if (target.seekGestureModeActive) {
-                        return true
-                    }
-                    if (target.controlsVisible) {
-                        target.hideControls()
-                    } else {
-                        target.registerControllerInteraction(true)
-                    }
-                }
+                target.toggleControls()
                 return true
             }
 

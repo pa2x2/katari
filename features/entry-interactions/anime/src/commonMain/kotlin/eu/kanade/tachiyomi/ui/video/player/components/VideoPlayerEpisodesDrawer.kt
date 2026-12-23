@@ -11,7 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.anime.state.durationMs
-import app.katari.entry.interactions.anime.state.positionMs
+import app.katari.entry.interactions.anime.state.placeIn
 import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.entry.viewer.chrome.ui.lock.chapterLock
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -193,6 +193,7 @@ private fun LazyListScope.videoPlayerEpisodeItems(
                         episode = episode,
                         language = entry.language,
                         playbackState = playbackStateByEpisodeId[episode.id],
+                        placeMs = playbackStateByEpisodeId[episode.id]?.placeIn(playbackStateByEpisodeId.values) ?: 0L,
                         opening = episode.id == openingEpisodeId,
                         enabled = openingEpisodeId == null && onClick != null,
                         lock = lock,
@@ -248,12 +249,13 @@ private fun VideoPlayerEpisodeRow(
     episode: EntryChapter,
     language: String?,
     playbackState: EntryProgressState?,
+    placeMs: Long,
     opening: Boolean,
     enabled: Boolean,
     lock: ChapterLock?,
     onClick: () -> Unit,
 ) {
-    val progress = playbackState.episodeProgress()
+    val progress = playbackState?.let { episodeProgress(placeMs, it.durationMs) }
     ChapterRow(
         title = episode.name.ifBlank { episode.url },
         read = episode.read || playbackState?.completed == true,
@@ -284,11 +286,11 @@ private fun VideoPlayerEpisodeRow(
 
 private class EpisodeProgress(val fraction: Float, val minutesLeft: Int)
 
-private fun EntryProgressState?.episodeProgress(): EpisodeProgress? {
-    if (this == null || durationMs <= 0L || positionMs <= 0L || completed) return null
-    val remainingMs = (durationMs - positionMs).coerceAtLeast(0L)
+private fun episodeProgress(placeMs: Long, durationMs: Long): EpisodeProgress? {
+    if (durationMs <= 0L || placeMs <= 0L) return null
+    val remainingMs = (durationMs - placeMs).coerceAtLeast(0L)
     return EpisodeProgress(
-        fraction = (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f),
+        fraction = (placeMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f),
         // Rounded up, so the last seconds of an episode still read "1 min left" rather than 0.
         minutesLeft = ((remainingMs + MS_PER_MINUTE - 1) / MS_PER_MINUTE).toInt().coerceAtLeast(1),
     )

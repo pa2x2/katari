@@ -2075,6 +2075,11 @@
     <string name="restoring_backup_canceled">Canceled restore</string>
     <string name="label_data">Data</string>
     <string name="pref_storage">Storage</string>
+    <!-- A size after other text on its line, such as "about 370 MB" -->
+    <string name="about_amount">about %1$s</string>
+    <!-- A size or quality that starts its line, such as "About 720p" -->
+    <string name="about_amount_start">About %1$s</string>
+    <string name="disk_space_free">%1$s free</string>
     <string name="disk_space_free_of_total">%1$s free of %2$s</string>
     <string name="pref_caches">Caches</string>
     <string name="page_cache">Page cache</string>
@@ -2275,7 +2280,9 @@
     <string name="anime_playback_options_failed">Couldn\'t load these options</string>
     <string name="anime_playback_source_quality">Source quality</string>
     <string name="anime_playback_change_source">Change source</string>
+    <string name="anime_playback_source_automatic">Go back to Katari's pick</string>
     <string name="anime_playback_quality">Playback quality</string>
+    <string name="anime_playback_quality_auto">Auto</string>
     <string name="anime_playback_speed">Playback speed</string>
     <!-- Under the speed in the player's settings: a speed picked there lasts until the player closes -->
     <string name="anime_playback_speed_session">Until you close the player</string>
@@ -2287,9 +2294,10 @@
     <string name="download_apply_to_selected">Apply to all %1$d selected items</string>
     <string name="download_storage_warning">Downloading many items can use significant storage</string>
     <string name="anime_download_quality">Quality</string>
-    <string name="anime_download_quality_best">Best quality</string>
-    <string name="anime_download_quality_balanced">Balanced</string>
-    <string name="anime_download_quality_data_saving">Data saving</string>
+    <string name="anime_quality_smallest">Smallest</string>
+    <!-- Beside a dub in the download window: the one the series is watched with -->
+    <string name="anime_download_dub_watched">you watch this one</string>
+    <string name="anime_download_dub_missing">Pick a dub to download</string>
     <string name="anime_download_automatic">Automatic</string>
     <string name="anime_playback_subtitle_settings">Subtitle settings</string>
     <string name="anime_playback_subtitle_position">Position</string>
@@ -2351,6 +2359,10 @@
     <string name="anime_playback_subtitle_position_bottom_center">Bottom center</string>
     <string name="anime_playback_subtitle_position_bottom_right">Bottom right</string>
     <string name="anime_playback_next_episode">Next episode</string>
+    <string name="anime_playback_playing">Playing</string>
+    <string name="anime_playback_continued_from">Continued from %1$s</string>
+    <string name="anime_playback_show_controls">Show controls</string>
+    <string name="anime_playback_hide_controls">Hide controls</string>
     <string name="anime_playback_back_to_player">Back to the player</string>
     <string name="anime_playback_up_next">Up next</string>
     <string name="anime_playback_up_next_in">Up next in %d</string>

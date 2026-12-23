@@ -9,12 +9,12 @@ import app.katari.entry.interactions.anime.download.stream.requireRemoteManifest
 import app.katari.entry.interactions.anime.download.stream.segments.SegmentFile
 import app.katari.entry.interactions.anime.download.stream.segments.SegmentPlan
 import app.katari.entry.interactions.anime.download.stream.segments.SegmentedTransfer
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.video.engine.dash.UnsupportedDashManifestException
 import app.katari.video.engine.dash.localDashManifest
 import app.katari.video.engine.dash.readDashManifest
 import eu.kanade.tachiyomi.source.entry.VideoRequest
 import okhttp3.OkHttpClient
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /**
  * Downloads a DASH presentation into an episode's staging folder: the representations [chooseDashRepresentations]
@@ -38,9 +38,7 @@ internal class DashDownload(private val client: OkHttpClient, private val hardwa
         if (manifest.hasRemoteElements) throw UnsupportedDashManifestException("Manifest with remote elements")
         val hardware = hardwareDecoding()
         val kept = chooseDashRepresentations(manifest, preferredHeight) { isDecodableOnDevice(it.codecs, hardware) }
-        kept.keys.mapNotNull { it.estimatedBytes }
-            .takeIf { it.size == kept.size }
-            ?.let { progressTracker?.expectBytes(it.sum()) }
+        estimatedBytes(kept.keys)?.let { progressTracker?.expectBytes(it) }
 
         val local = localDashManifest(manifest, kept)
         val plan = SegmentPlan(

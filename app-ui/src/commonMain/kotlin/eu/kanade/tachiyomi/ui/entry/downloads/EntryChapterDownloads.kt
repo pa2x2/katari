@@ -94,7 +94,8 @@ class EntryChapterDownloads(
     private val optionsSheetState = MutableStateFlow<EntryDownloadOptionsSheet?>(null)
     val optionsSheet: StateFlow<EntryDownloadOptionsSheet?> = optionsSheetState.asStateFlow()
 
-    private var optionsReloadJob: Job? = null
+    /** Lists the open sheet's options, for as long as more becomes known about them. */
+    private var optionsJob: Job? = null
 
     // Progress ticks often, so only the download indicators that read it recompose instead of every tick rebuilding
     // the chapter list
@@ -170,36 +171,36 @@ class EntryChapterDownloads(
         }
 
         optionsSheetState.value = EntryDownloadOptionsSheet(items = items, startNow = startNow, choices = null)
-        scope.launchIO {
-            when (
-                val resolution = entryDownloadOptionsFeature.resolve(
-                    context,
-                    loaded.entry,
-                    items.first().chapter,
-                    selection = null,
-                )
-            ) {
-                is EntryDownloadOptionsResolution.Resolved -> optionsSheetState.update { sheet ->
-                    if (sheet == null || sheet.items.map { it.id } != items.map { it.id }) return@update sheet
-                    sheet.copy(choices = resolution.options.toChoices())
-                }
-                EntryDownloadOptionsResolution.ContextuallyUnavailable,
-                EntryDownloadOptionsResolution.Inapplicable,
-                -> {
-                    var stillCurrent = false
-                    optionsSheetState.update { sheet ->
+        optionsJob?.cancel()
+        optionsJob = scope.launchIO {
+            entryDownloadOptionsFeature.resolve(
+                context,
+                items.first().entry,
+                items.first().chapter,
+                selection = null,
+            ).collect { resolution ->
+                when (resolution) {
+                    is EntryDownloadOptionsResolution.Resolved -> optionsSheetState.update { sheet ->
                         if (sheet == null || sheet.items.map { it.id } != items.map { it.id }) return@update sheet
-                        stillCurrent = true
-                        null
+                        sheet.listing(resolution.options, reload = null)
                     }
-                    if (stillCurrent) queue(items, startNow)
+                    EntryDownloadOptionsResolution.ContextuallyUnavailable,
+                    EntryDownloadOptionsResolution.Inapplicable,
+                    -> {
+                        var stillCurrent = false
+                        optionsSheetState.update { sheet ->
+                            if (sheet == null || sheet.items.map { it.id } != items.map { it.id }) return@update sheet
+                            stillCurrent = true
+                            null
+                        }
+                        if (stillCurrent) queue(items, startNow)
+                    }
                 }
             }
         }
     }
 
     fun selectOption(groupKey: String, optionKey: String?) {
-        val entry = state.loaded?.entry ?: return
         var listing: Pair<EntryDownloadOptionsSheet, EntryDownloadChoices.Reload>? = null
         optionsSheetState.update { sheet ->
             val choices = sheet?.choices ?: return@update sheet
@@ -208,21 +209,20 @@ class EntryChapterDownloads(
             sheet.copy(choices = picked)
         }
         val (sheet, reload) = listing ?: return
-        optionsReloadJob?.cancel()
-        optionsReloadJob = scope.launchIO {
-            val resolution = entryDownloadOptionsFeature.resolve(
+        optionsJob?.cancel()
+        optionsJob = scope.launchIO {
+            entryDownloadOptionsFeature.resolve(
                 context,
-                entry,
+                sheet.items.first().entry,
                 sheet.items.first().chapter,
                 EntryDownloadOptionSelection(reload.picks),
-            )
-            // The sheet opened with options, so getting none now means the source couldn't list them.
-            val options = (resolution as? EntryDownloadOptionsResolution.Resolved)?.options
-                ?: EntryDownloadOptions(groups = emptyList(), listingFailed = true)
-            optionsSheetState.update { current ->
-                val choices = current?.choices
-                if (current?.items != sheet.items || choices?.reload != reload) return@update current
-                current.copy(choices = choices.reloaded(options))
+            ).collect { resolution ->
+                // The sheet opened with options, so getting none now means the source couldn't list them.
+                val options = (resolution as? EntryDownloadOptionsResolution.Resolved)?.options
+                    ?: EntryDownloadOptions(groups = emptyList(), listingFailed = true)
+                optionsSheetState.update { current ->
+                    if (current == null || current.items != sheet.items) current else current.listing(options, reload)
+                }
             }
         }
     }
@@ -235,6 +235,7 @@ class EntryChapterDownloads(
     }
 
     fun dismissOptions() {
+        optionsJob?.cancel()
         optionsSheetState.value = null
     }
 
@@ -397,7 +398,17 @@ data class EntryDownloadOptionsSheet(
     val items: List<EntryChapterList.Item>,
     val startNow: Boolean,
     val choices: EntryDownloadChoices?,
-)
+) {
+    /**
+     * The sheet with [options], listed for its opening or for [reload]. They come again as more is known about them,
+     * which the picks made meanwhile outlast; a pick that lists the options anew leaves them out.
+     */
+    fun listing(options: EntryDownloadOptions, reload: EntryDownloadChoices.Reload?): EntryDownloadOptionsSheet = when {
+        choices == null -> copy(choices = options.toChoices())
+        choices.reload != null && choices.reload != reload -> this
+        else -> copy(choices = choices.reloaded(options))
+    }
+}
 
 private fun DownloadAction.toEntryBulkDownloadAction(): EntryBulkDownloadAction {
     return when (this) {

@@ -3,6 +3,7 @@ package app.katari.entry.interactions.anime.stream
 import eu.kanade.tachiyomi.source.entry.VideoPlaybackOption
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import tachiyomi.domain.entry.model.PreferredHeight
 
 class PreferredSourceQualityTest {
 

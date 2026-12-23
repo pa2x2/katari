@@ -36,6 +36,9 @@ internal class AnimeDownloadProvider(
     private val downloadsDir: StorageFile?
         get() = storageManager.getDownloadsDirectory()
 
+    /** The room left where downloads go; null when the storage doesn't tell. */
+    fun freeBytes(): Long? = downloadsDir?.availableBytes()?.takeIf { it >= 0L }
+
     internal fun getAnimeDir(animeTitle: String, source: UnifiedSource): Result<StorageFile> {
         val downloadsDir = downloadsDir
         if (downloadsDir == null) {
