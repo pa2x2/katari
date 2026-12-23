@@ -2764,6 +2764,8 @@
     <string name="no_pinned_sources_anime">None of your pinned sources offers anime</string>
     <string name="no_pinned_sources_book">None of your pinned sources offers books</string>
     <string name="no_pinned_sources_generic">None of your pinned sources offers titles of this kind</string>
+    <!-- For a link the user opened; %1$s is the site it is on, such as "example.com" -->
+    <string name="no_source_for_site">None of your sources is for %1$s</string>
     <string name="action_search_all_sources">Search all sources</string>
     <!-- A button beside Retry on the error of a source that couldn't open a pasted web address: searches the sources for it -->
     <string name="action_search_instead">Search instead</string>

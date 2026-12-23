@@ -55,6 +55,7 @@ class GlobalSearchViewModel(
     @Assisted initialQuery: String,
     @Assisted initialExtensionFilter: String?,
     @Assisted entryType: EntryType?,
+    @Assisted asksEverySource: Boolean,
     private val extensionPackages: SourceExtensionPackages,
     private val networkToLocalEntry: NetworkToLocalEntry,
     private val getEntry: GetEntry,
@@ -68,7 +69,12 @@ class GlobalSearchViewModel(
     @ManualViewModelAssistedFactoryKey
     @ContributesIntoMap(AppUiScope::class)
     interface Factory : ManualViewModelAssistedFactory {
-        fun create(initialQuery: String, initialExtensionFilter: String?, entryType: EntryType?): GlobalSearchViewModel
+        fun create(
+            initialQuery: String,
+            initialExtensionFilter: String?,
+            entryType: EntryType?,
+            asksEverySource: Boolean,
+        ): GlobalSearchViewModel
     }
 
     /** The cover size of the results' shelves: Browse's. */
@@ -121,8 +127,8 @@ class GlobalSearchViewModel(
         }
 
         if (initialQuery.isNotBlank() || !initialExtensionFilter.isNullOrBlank()) {
-            if (extensionFilter != null) {
-                // Use the custom extension filter instead of the pinned/all toggle.
+            if (extensionFilter != null || asksEverySource) {
+                // The extension filter takes the place of the pinned/all toggle.
                 setSourceFilter(SourceFilter.All)
             } else {
                 search()

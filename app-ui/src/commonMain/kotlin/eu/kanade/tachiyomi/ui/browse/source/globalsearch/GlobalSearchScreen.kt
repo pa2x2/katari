@@ -23,11 +23,15 @@ import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import kotlinx.coroutines.launch
 
-/** [entryType] is the type of the entry the search starts from; the search starts narrowed to the sources offering it. */
+/**
+ * [entryType] is the type of the entry the search starts from; the search starts narrowed to the sources offering it.
+ * With [asksEverySource] it starts in every source rather than the pinned ones.
+ */
 class GlobalSearchScreen(
     val searchQuery: String = "",
     private val extensionFilter: String? = null,
     private val entryType: EntryType? = null,
+    private val asksEverySource: Boolean = false,
 ) : Screen() {
 
     @Composable
@@ -42,7 +46,12 @@ class GlobalSearchScreen(
         val scope = rememberCoroutineScope()
 
         val viewModel = assistedMetroViewModel<GlobalSearchViewModel, GlobalSearchViewModel.Factory> {
-            create(initialQuery = searchQuery, initialExtensionFilter = extensionFilter, entryType = entryType)
+            create(
+                initialQuery = searchQuery,
+                initialExtensionFilter = extensionFilter,
+                entryType = entryType,
+                asksEverySource = asksEverySource,
+            )
         }
         val state by viewModel.state.collectAsState()
         var showSingleLoadingScreen by remember {

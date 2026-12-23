@@ -50,6 +50,7 @@ object EntrySourceRefreshBindings {
         mergeSourceGroups = mergeSourceGroups,
         finishChapterListWalk = finishChapterListWalk,
         updateReport = updateReport,
+        errorMessage = { error, sourceId -> errorMessages.message(context, error, sourceId) },
     )
 
     @Provides
@@ -59,10 +60,14 @@ object EntrySourceRefreshBindings {
         networkToLocalEntry: NetworkToLocalEntry,
         entryChapterRepository: EntryChapterRepository,
         sourceRefresh: EntrySourceRefreshFeature,
+        sourceHome: EntrySourceHomeFeature,
+        catalogue: EntryCatalogueFeature,
     ): EntryDeepLinkFeature = DefaultEntryDeepLinkFeature(
         sourceManager = sourceManager,
         networkToLocalEntry = networkToLocalEntry,
         entryChapterRepository = entryChapterRepository,
         sourceRefresh = sourceRefresh,
+        sourceHome = sourceHome,
+        catalogue = catalogue,
     )
 }

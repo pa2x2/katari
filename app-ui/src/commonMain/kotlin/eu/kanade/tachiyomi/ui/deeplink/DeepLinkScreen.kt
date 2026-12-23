@@ -17,6 +17,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.deeplink.DeepLinkViewModel.State
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
@@ -25,8 +26,8 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Gives way to what the link [query] opens, asking which source to use when several recognise it, or to a search for
- * it when none does. [extensionFilter] is the package of the only extension to ask.
+ * Gives way to what the link [query] opens, asking which source to use when several could open it. Says so when none
+ * could, or gives way to a search when [query] isn't a web address. [extensionFilter] is the package of the only extension to ask.
  */
 class DeepLinkScreen(
     val query: String = "",
@@ -63,7 +64,20 @@ class DeepLinkScreen(
         ) { contentPadding ->
             when (val shown = state) {
                 State.Loading -> LoadingScreen(Modifier.padding(contentPadding))
-                State.NoSource -> LaunchedEffect(Unit) { search() }
+                is State.NoSource -> if (shown.site == null) {
+                    LaunchedEffect(Unit) { search() }
+                } else {
+                    NoSourceForSite(
+                        site = shown.site,
+                        onSearchAllSources = {
+                            navigator.replace(GlobalSearchScreen(query, asksEverySource = true))
+                        },
+                        modifier = Modifier.padding(contentPadding),
+                    )
+                }
+                is State.SeveralFound -> LaunchedEffect(shown) {
+                    navigator.replace(CatalogScreen(shown.source.id, query))
+                }
                 is State.Choosing -> LinkSourceList(shown.sources, contentPadding, onClick = viewModel::open)
                 is State.NotOpened -> LinkNotOpened(
                     source = shown.source,
