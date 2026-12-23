@@ -14,6 +14,7 @@ import app.katari.entry.interactions.download.EntryBulkDownloadResolutionResult
 import app.katari.entry.interactions.download.EntryDownloadActionAvailability
 import app.katari.entry.interactions.download.EntryDownloadActionFeature
 import app.katari.entry.interactions.download.EntryDownloadActionRequest
+import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.library.EntryLibraryFilterAvailability
 import app.katari.entry.interactions.library.EntryLibraryFilterFeature
@@ -165,6 +166,7 @@ class LibraryViewModel(
     private val entryTypePresentationFeature: EntryTypePresentationFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val entryDownloadActionFeature: EntryDownloadActionFeature,
+    private val downloadMaintenance: EntryDownloadMaintenanceFeature,
     private val olderChapters: EntryOlderChapters,
     private val entryMigrationFeature: EntryMigrationFeature,
     private val entryMergeFeature: EntryMergeFeature,
@@ -641,12 +643,7 @@ class LibraryViewModel(
             }
 
             if (deleteChapters) {
-                distinctEntries.forEach { entry ->
-                    val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
-                    if (chapters.isNotEmpty()) {
-                        val _ = entryDownloadActionFeature.delete(entry, chapters)
-                    }
-                }
+                distinctEntries.forEach { entry -> val _ = downloadMaintenance.removeEntryDownloads(entry) }
             }
         }
     }
