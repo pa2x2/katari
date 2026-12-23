@@ -113,7 +113,7 @@ internal fun SourceMigrationDiscoveryMapping(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
     ) {
         SourceMigrationEntryListItem(
-            title = item.sourceTitle,
+            title = mapping.sourceTitle,
             cover = mapping.sourceCover,
             supportingText = mapping.sourceName,
             trailingContent = {
@@ -190,7 +190,7 @@ private fun SourceMigrationDiscoveryNotSelectedMember(
             frame = CoverFrame.Thumbnail,
         )
         Text(
-            text = member.member.title,
+            text = member.title,
             modifier = Modifier.weight(1f),
             role = TextRole.Body,
             tone = ContentTone.Secondary,

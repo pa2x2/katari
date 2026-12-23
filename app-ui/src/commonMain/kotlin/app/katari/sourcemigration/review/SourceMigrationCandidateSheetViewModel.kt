@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import tachiyomi.core.common.util.lang.launchIO
-import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.source.service.SourceInfoNames
 
 @AssistedInject
 internal class SourceMigrationCandidateSheetViewModel(
@@ -32,7 +32,7 @@ internal class SourceMigrationCandidateSheetViewModel(
     private val targetSelector: SourceMigrationTargetSelector,
     private val candidateEntryResolver: SourceMigrationCandidateEntryResolver,
     private val workScheduler: SourceMigrationWorkScheduler,
-    private val sourceManager: SourceManager,
+    private val sourceNames: SourceInfoNames,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -57,7 +57,7 @@ internal class SourceMigrationCandidateSheetViewModel(
                         candidates = candidates.map { candidate ->
                             SourceMigrationCandidateItem(
                                 candidate = candidate,
-                                sourceName = sourceManager.getDisplayInfo(candidate.targetSourceId).name,
+                                sourceName = sourceNames.of(candidate.targetSourceId),
                             )
                         },
                     )

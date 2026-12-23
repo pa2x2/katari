@@ -47,6 +47,7 @@ internal data class SourceMigrationReviewGroup(
 
 internal data class SourceMigrationReviewMapping(
     val item: SourceMigrationSessionItem,
+    val sourceTitle: String,
     val sourceCover: EntryCover,
     val sourceName: String,
     val targetSourceName: String?,
@@ -61,6 +62,7 @@ internal data class SourceMigrationReviewMapping(
 
 internal data class SourceMigrationReviewMember(
     val member: SourceMigrationSessionGroupMember,
+    val title: String,
     val cover: EntryCover,
     val sourceName: String,
 )

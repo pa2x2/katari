@@ -107,7 +107,7 @@ internal fun SourceMigrationReviewMapping(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
         SourceMigrationEntryListItem(
-            title = item.sourceTitle,
+            title = mapping.sourceTitle,
             cover = mapping.sourceCover,
             supportingText = mapping.sourceName,
             trailingContent = {
@@ -189,7 +189,7 @@ private fun SourceMigrationNotSelectedMember(
     onDetailsClick: (entryId: Long) -> Unit,
 ) {
     SourceMigrationEntryListItem(
-        title = member.member.title,
+        title = member.title,
         cover = member.cover,
         dimmed = true,
         supportingText = member.sourceName,
