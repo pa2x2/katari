@@ -253,9 +253,11 @@ class ExtensionManager(
     val listingsBySource: Flow<Map<Long, Extension.Available>> =
         listedSources.map { sources -> sources.mapValues { it.value.listing } }
 
-    private suspend fun setupAvailableExtensionsSourcesDataMap(extensions: List<Extension.Available>) {
-        if (extensions.isEmpty()) return
-        listedSources.value = listedSourcesByKey(extensions, sourceIdentities.findAll())
+    /** What a store that couldn't be read listed the last time stays, and what a removed store listed goes. */
+    private suspend fun updateListedSources(listings: StoreListings) {
+        val unreadable = listings.unreadable.mapTo(HashSet()) { it.indexUrl }
+        val kept = listedSources.value.filterValues { it.listing.store.indexUrl in unreadable }
+        listedSources.value = kept + listedSourcesByKey(listings.available, sourceIdentities.findAll())
     }
 
     fun getSourceData(id: Long): StubSource? = listedSources.value[id]?.stub
@@ -397,7 +399,7 @@ class ExtensionManager(
         unreadableStoreListFlow.value = listings.unreadable
         hasFetchedListings = true
         refreshStatuses()
-        setupAvailableExtensionsSourcesDataMap(extensions)
+        updateListedSources(listings)
     }
 
     /**
