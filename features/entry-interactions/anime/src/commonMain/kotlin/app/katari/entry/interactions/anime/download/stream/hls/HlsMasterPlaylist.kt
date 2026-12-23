@@ -65,6 +65,7 @@ internal class HlsMasterPlaylist(private val lines: List<String>, private val ur
 /** An `EXT-X-STREAM-INF` variant: its tag on line [tagLine], its playlist's [url] on line [uriLine]. */
 internal class HlsVariant(val tagLine: Int, val uriLine: Int, tag: HlsTag, val url: HttpUrl) {
     val bandwidth: Long = tag["BANDWIDTH"]?.toLongOrNull() ?: 0L
+    val averageBandwidth: Long? = tag["AVERAGE-BANDWIDTH"]?.toLongOrNull()
     val height: Int? = tag["RESOLUTION"]?.substringAfter('x', "")?.toIntOrNull()
     val codecs: String? = tag["CODECS"]
     val audioGroup: String? = tag["AUDIO"]

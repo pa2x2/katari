@@ -27,5 +27,7 @@ open class BaseActivity :
         resultHandler: ((BiometricAuthenticationResult) -> Unit)? = null,
     ): Boolean = biometricAuthenticationController.launch(promptInfo, resultHandler)
 
+    internal fun cancelAuthentication() = biometricAuthenticationController.cancel()
+
     internal open fun onUnclaimedAuthenticationResult(result: BiometricAuthenticationResult) = Unit
 }

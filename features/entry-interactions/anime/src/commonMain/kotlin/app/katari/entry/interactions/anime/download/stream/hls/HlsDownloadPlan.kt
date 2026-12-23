@@ -3,8 +3,8 @@ package app.katari.entry.interactions.anime.download.stream.hls
 import app.katari.entry.interactions.anime.download.stream.RemoteText
 import app.katari.entry.interactions.anime.download.stream.segments.SegmentFile
 import app.katari.entry.interactions.anime.download.stream.segments.SegmentPlan
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import okhttp3.HttpUrl
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /**
  * What downloading the HLS stream whose playlist is [root] takes, with every playlist it needs fetched by [fetch]:

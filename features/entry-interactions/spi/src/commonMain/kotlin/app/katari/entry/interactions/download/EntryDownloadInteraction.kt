@@ -42,12 +42,12 @@ interface EntryDownloadInteraction {
         selection: EntryDownloadOptionSelection,
         startNow: Boolean = false,
     )
-    suspend fun resolveDownloadOptions(
+    fun resolveDownloadOptions(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
-    ): EntryDownloadOptions?
+    ): Flow<EntryDownloadOptions>?
     suspend fun resolveBulkDownloadCandidatePool(
         entry: Entry,
         candidates: List<EntryChapter>? = null,

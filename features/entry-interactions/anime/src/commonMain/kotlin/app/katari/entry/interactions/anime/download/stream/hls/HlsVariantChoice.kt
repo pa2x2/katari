@@ -1,7 +1,7 @@
 package app.katari.entry.interactions.anime.download.stream.hls
 
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.rankByHeight
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /** The variant an HLS download keeps and the renditions it plays with. */
 internal class HlsVariantChoice(val variant: HlsVariant, val renditions: List<HlsRendition>)
@@ -17,8 +17,7 @@ internal fun chooseHlsVariant(
     preferredHeight: PreferredHeight,
     isDecodable: (codecs: String?) -> Boolean,
 ): HlsVariantChoice {
-    val variants = master.variants.ifEmpty { throw UnsupportedOperationException("Master playlist without variants") }
-    val candidates = variants.filter { isDecodable(it.codecs) }.ifEmpty { variants }
+    val candidates = master.playableVariants(isDecodable)
     val byBandwidth = if (preferredHeight == PreferredHeight.Lowest) {
         candidates.sortedBy(HlsVariant::bandwidth)
     } else {
@@ -34,4 +33,10 @@ internal fun chooseHlsVariant(
         }
     }
     return HlsVariantChoice(variant, renditions)
+}
+
+/** The variants whose codecs [isDecodable] accepts, or all of them when it accepts none. */
+internal fun HlsMasterPlaylist.playableVariants(isDecodable: (codecs: String?) -> Boolean): List<HlsVariant> {
+    if (variants.isEmpty()) throw UnsupportedOperationException("Master playlist without variants")
+    return variants.filter { isDecodable(it.codecs) }.ifEmpty { variants }
 }

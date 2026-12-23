@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,11 @@ fun <T : Enum<T>> ViewerTopTools(
     }
     if (!state.arranging) {
         OverflowMenu(modifier = Modifier.mediaControl(), size = size) { close ->
+            // The menu's content is composed only while it's open
+            DisposableEffect(state) {
+                state.menuOpen = true
+                onDispose { state.menuOpen = false }
+            }
             val menuItems = state.menuItems(byTool)
             menuItems.forEach { item -> ViewerToolMenuItem(item, close) }
             if (menuItems.isNotEmpty()) DropdownMenuDivider()
@@ -53,7 +59,6 @@ fun <T : Enum<T>> ViewerTopTools(
                     close()
                     state.startArranging()
                 },
-                modifier = Modifier.mediaControl(),
             )
         }
     }
@@ -87,11 +92,7 @@ fun <T : Enum<T>> ViewerTopToolsHeld(
     }
 }
 
-/**
- * A tool in the top bar's menu, saying what it is set to: checked when on, or naming the current choice. Like every
- * item of the menu it is a media control, so a mouse resting on the open menu keeps a player's controls, and with them
- * the menu, shown.
- */
+/** A tool in the top bar's menu, saying what it is set to: checked when on, or naming the current choice. */
 @Composable
 private fun <T : Any> ViewerToolMenuItem(item: ViewerToolItem<T>, close: () -> Unit) {
     when (val toolState = item.state) {
@@ -100,7 +101,6 @@ private fun <T : Any> ViewerToolMenuItem(item: ViewerToolItem<T>, close: () -> U
             checked = toolState.on,
             onCheckedChange = { item.onClick() },
             icon = item.icon,
-            modifier = Modifier.mediaControl(),
         )
         is ViewerToolState.Choice -> DropdownMenuItem(
             label = item.name,
@@ -110,7 +110,6 @@ private fun <T : Any> ViewerToolMenuItem(item: ViewerToolItem<T>, close: () -> U
             },
             icon = item.icon,
             supportingLabel = toolState.current,
-            modifier = Modifier.mediaControl(),
         )
         ViewerToolState.Action -> DropdownMenuItem(
             label = item.name,
@@ -119,7 +118,6 @@ private fun <T : Any> ViewerToolMenuItem(item: ViewerToolItem<T>, close: () -> U
                 item.onClick()
             },
             icon = item.icon,
-            modifier = Modifier.mediaControl(),
         )
     }
 }

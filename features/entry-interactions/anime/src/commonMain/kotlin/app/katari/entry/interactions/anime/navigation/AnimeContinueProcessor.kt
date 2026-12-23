@@ -25,12 +25,12 @@ internal object AnimeContinueProcessor : EntryContinueProcessor {
             .filter { it.chapterId in chapterIds }
         val stateByChapterId = states.associateBy { it.chapterId }
 
-        return chapters
-            .sortedBy { it.sourceOrder }
-            .firstOrNull { chapter ->
-                val state = stateByChapterId[chapter.id]
-                state != null && state.positionMs > 0L && !state.completed
-            }
+        // Only the episode watched last: once that one is finished, the next is wanted, not another left halfway before.
+        // Watched episodes can be missing from chapters, which may hold only what Continue can land on.
+        return progressStates.filter { it.positionMs > 0L && (it.completed || it.chapterId in chapterIds) }
+            .maxByOrNull { it.locatorUpdatedAt }
+            ?.takeUnless { it.completed }
+            ?.let { watching -> chapters.first { it.id == watching.chapterId } }
             ?: chapters.firstToContinue(
                 entry,
                 MergedReading.fromProgress(mergeKind, entry, chapters, states),

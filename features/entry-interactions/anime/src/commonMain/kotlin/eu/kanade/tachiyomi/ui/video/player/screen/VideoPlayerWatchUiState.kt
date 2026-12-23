@@ -50,6 +50,9 @@ internal class VideoPlayerWatchUiState(
     /** Puts back the settings ⋮ › Reset just reset, offered over the video a moment; null when there is none. */
     var settingsResetUndo by mutableStateOf<(suspend () -> Unit)?>(null)
 
+    /** The note that a watched episode went on from its place, with Start over, has had its moment or was closed. */
+    var watchedPlaceSeen by mutableStateOf(false)
+
     /** The series' upscaling that keeps dropping frames, offered over the video a moment with its lighter one. */
     var lighterUpscaling by mutableStateOf<VideoPictureEnhancement.LighterUpscaling?>(null)
 
