@@ -109,14 +109,6 @@ data class Entry(
     val downloadFolderTitle: String
         get() = downloadTitle ?: title
 
-    val expectedNextUpdate: Instant?
-        get() = nextUpdate
-            // A finished title, one with nothing released and one its source stopped releasing have no schedule to predict
-            .takeIf {
-                status != EntryStatus.COMPLETED && status != EntryStatus.UPCOMING && status != EntryStatus.DROPPED
-            }
-            ?.let { Instant.fromEpochMilliseconds(it) }
-
     val sorting: Long
         get() = chapterFlags and CHAPTER_SORTING_MASK
 

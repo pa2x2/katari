@@ -13,6 +13,9 @@ internal sealed interface BiometricAuthenticationResult {
     data object Success : BiometricAuthenticationResult
 
     data class Error(val message: CharSequence) : BiometricAuthenticationResult
+
+    /** The prompt never got to ask, or the activity it asked over has gone. */
+    data object Abandoned : BiometricAuthenticationResult
 }
 
 /**
@@ -66,6 +69,16 @@ internal class BiometricAuthenticationController(
         return true
     }
 
+    /** Closes the prompt, which then reports its result as if the user had closed it. */
+    fun cancel() {
+        if (pendingPromptInfo == null) {
+            prompt.cancelAuthentication()
+        } else {
+            pendingPromptInfo = null
+            onAuthenticationResult(BiometricAuthenticationResult.Abandoned)
+        }
+    }
+
     override fun onCreate(owner: LifecycleOwner) {
         // Created with every activity instance so a prompt that survived a configuration change reports here.
         prompt = BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), callback)
@@ -77,10 +90,14 @@ internal class BiometricAuthenticationController(
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
-        if (!session.isActive || activity.isChangingConfigurations) return
-        // The result can no longer arrive, and without one the app lock would wait for this session for good
-        prompt.cancelAuthentication()
-        endSession()
+        val abandoned = resultHandler
+        resultHandler = null
+        if (session.isActive && !activity.isChangingConfigurations) {
+            // The result can no longer arrive, and without one the app lock would wait for this session for good
+            prompt.cancelAuthentication()
+            endSession()
+        }
+        abandoned?.invoke(BiometricAuthenticationResult.Abandoned)
     }
 
     private fun endSession() {
@@ -89,6 +106,9 @@ internal class BiometricAuthenticationController(
     }
 
     private fun onAuthenticationResult(result: BiometricAuthenticationResult) {
+        // The prompt reports before its fragment has left; another prompt shown until then would close with it
+        val fragments = activity.supportFragmentManager
+        if (!fragments.isDestroyed) fragments.executePendingTransactions()
         endSession()
 
         val handler = resultHandler

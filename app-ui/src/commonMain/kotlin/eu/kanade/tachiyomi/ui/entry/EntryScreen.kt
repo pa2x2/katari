@@ -26,6 +26,7 @@ import app.katari.entry.interactions.navigation.EntryOpenOptions
 import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.entry.interactions.source.EntryWebViewResolution
 import app.katari.entry.interactions.source.rememberSourcePageReturn
+import app.katari.library.update.planning.NextAutomaticCheck
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.sourcemigration.config.MigrationConfigScreen
@@ -56,7 +57,6 @@ import eu.kanade.presentation.entry.components.ScanlatorFilterDialog
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
 import eu.kanade.presentation.entry.toRequest
 import eu.kanade.presentation.entry.updates.EntryUpdatesPopover
-import eu.kanade.presentation.entry.updates.entryReleaseEstimateText
 import eu.kanade.presentation.entry.updates.entryUpdatesLabel
 import eu.kanade.presentation.entry.updates.rememberDaysUntilRelease
 import eu.kanade.presentation.util.AssistContentScreen
@@ -83,6 +83,7 @@ import eu.kanade.tachiyomi.ui.entry.related.relatedEntriesUi
 import eu.kanade.tachiyomi.ui.entry.search.EntrySearchNavigation
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
+import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -259,11 +260,12 @@ class EntryScreen(
         ) {
             create(successState.entry.source)
         }
-        val nextUpdateDays = rememberDaysUntilRelease(successState.entry.expectedNextUpdate)
         val updatesLabel = entryUpdatesLabel(
             mode = updatesState.mode,
             status = updatesState.status,
-            nextUpdateDays = nextUpdateDays,
+            nextUpdateDays = rememberDaysUntilRelease(updatesState.expectedRelease).takeIf {
+                updatesState.nextCheck.let { it != null && it != NextAutomaticCheck.Off }
+            },
             isUserInterval = successState.entry.fetchInterval < 0,
         )
         if (showUpdatesSheet) {
@@ -274,11 +276,8 @@ class EntryScreen(
                 status = updatesState.status,
                 categories = updatesState.categories,
                 pausedSources = updatesState.pausedSources,
-                releaseEstimate = entryReleaseEstimateText(
-                    interval = successState.entry.fetchInterval,
-                    nextUpdate = successState.entry.expectedNextUpdate,
-                    entryType = successState.entry.type,
-                ),
+                nextCheck = updatesState.nextCheck,
+                expectedRelease = updatesState.expectedRelease,
                 newChapters = updatesState.newChapters,
                 downloadSetNote = updatesState.downloadSetNote,
                 chapterWork = updatesViewModel::chapterWork,
@@ -287,6 +286,10 @@ class EntryScreen(
                 onModeSelected = updatesViewModel::setMode,
                 onNewChapterModeSelected = updatesViewModel::setNewChapterMode,
                 onResumeSource = updatesViewModel::resumeSource,
+                onNextCheckClicked = {
+                    showUpdatesSheet = false
+                    navigator.push(SettingsScreen(SettingsScreen.Destination.LibraryUpdates))
+                },
                 onReleaseEstimateClicked = {
                     showUpdatesSheet = false
                     viewModel.library.showSetFetchIntervalDialog()
@@ -649,6 +652,7 @@ class EntryScreen(
 
         downloadOptions?.let { sheet ->
             EntryDownloadSettingsDialog(
+                entryType = successState.entry.type,
                 selectedCount = sheet.items.size,
                 choices = sheet.choices,
                 onSelect = viewModel.downloads::selectOption,
@@ -659,6 +663,7 @@ class EntryScreen(
 
         EntryLibraryDialogs(
             model = viewModel.library,
+            expectedRelease = updatesState.expectedRelease,
             onOpenEntry = { navigator.push(EntryScreen(it)) },
             onEditCategories = { navigator.push(CategoryScreen()) },
             onMerge = viewModel.mergeWith::startWith,

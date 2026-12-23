@@ -30,7 +30,7 @@ class UpcomingScreen : Screen() {
         UpcomingScreenContent(
             state = state,
             setSelectedYearMonth = viewModel::setSelectedYearMonth,
-            onClickUpcoming = { navigator.push(EntryScreen(it.id)) },
+            onClickUpcoming = { navigator.push(EntryScreen(it)) },
             hasActiveFilters = state.hasActiveFilters,
             onClickFilter = viewModel::showFilterDialog,
         )

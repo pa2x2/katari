@@ -49,7 +49,7 @@ fun OtherDeviceUpdateReportContent(
             }
         }
         item(key = "header") {
-            ReportRunNote(summary.run, summary.checked)
+            ReportRunNote(summary.run, summary.counts.checked)
         }
         item(key = "device") {
             val deviceName = report.update.deviceName
@@ -82,14 +82,23 @@ fun OtherDeviceUpdateReportContent(
 
 private fun LazyListScope.outcomeItems(summary: LibraryUpdateRunSummary) {
     val outcomes = listOf(
-        Outcome(MaterialSymbols.Rounded.Error, MR.strings.library_update_report_failed, summary.failed, isError = true),
-        Outcome(MaterialSymbols.Rounded.FiberNew, MR.strings.library_update_report_new, summary.newChapters),
-        Outcome(MaterialSymbols.Rounded.CheckCircle, MR.strings.library_update_report_checked_entries, summary.checked),
-        Outcome(MaterialSymbols.Rounded.SkipNext, MR.strings.library_update_report_skipped, summary.skipped),
+        Outcome(
+            MaterialSymbols.Rounded.Error,
+            MR.strings.library_update_report_failed,
+            summary.counts.failed,
+            isError = true,
+        ),
+        Outcome(MaterialSymbols.Rounded.FiberNew, MR.strings.library_update_report_new, summary.counts.newChapters),
+        Outcome(
+            MaterialSymbols.Rounded.CheckCircle,
+            MR.strings.library_update_report_checked_entries,
+            summary.counts.checked,
+        ),
+        Outcome(MaterialSymbols.Rounded.SkipNext, MR.strings.library_update_report_skipped, summary.counts.skipped),
         Outcome(
             MaterialSymbols.Rounded.PauseCircle,
             MR.strings.library_update_report_not_checked,
-            summary.neverChecked + summary.switchedOff,
+            summary.counts.neverChecked + summary.counts.switchedOff,
         ),
     )
         .filter { it.count > 0 }

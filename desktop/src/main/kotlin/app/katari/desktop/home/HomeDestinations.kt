@@ -117,6 +117,7 @@ class HomeDestinations(
         HomeDestination.Extensions,
         HomeDestination.Sources,
         HomeDestination.Settings,
+        HomeDestination.About,
         is HomeDestination.SourceSettings,
         is HomeDestination.ViewedEntry,
         is HomeDestination.RelatedEntry,

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
+import android.app.ActivityManager
 import android.app.assist.AssistContent
 import android.content.Intent
 import android.os.Bundle
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
@@ -45,7 +47,6 @@ import eu.kanade.presentation.components.IncognitoModeBannerTone
 import eu.kanade.presentation.components.IndexingBannerTone
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.tachiyomi.data.notification.AndroidNotificationPoster
-import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.base.delegate.registerSecureScreen
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
@@ -109,6 +110,7 @@ class MainActivity : BaseActivity(), AppLockAware {
 
         // Do not let the launcher create a new activity http://stackoverflow.com/questions/16283079
         if (!isTaskRoot) {
+            openInOwnWindow()
             finish()
             return
         }
@@ -406,23 +408,34 @@ class MainActivity : BaseActivity(), AppLockAware {
             IntentProfileRouting.REJECTED -> return false
         }
         appGraph.notificationPoster.withdrawAnswered(intent)
-        if (NotificationReceiver.isProfileNotificationIntent(intent)) {
-            // The chapter opens in a screen of its own, which would come up over the unlock and end it
-            allowAppUnlock()
-            activeProfileLock.awaitOpen()
-            NotificationReceiver.dispatchProfileNotificationIntent(this, intent)
-            // An app started only to open a notification's chapter would leave its viewer for the Library; it leaves
-            // for the chapter's entry instead. An app already open keeps the screen the viewer opened over.
-            if (isLaunch) {
-                NotificationReceiver.routedChildEntryId(intent)?.let { entryId ->
-                    openHomeDestination(navigator, HomeDestination.Entry(profileManager.activeProfileId, entryId))
-                }
-            }
+        val destination = homeDestinationOf(intent, profileManager.activeProfileId) ?: return false
+        if (destination !is HomeDestination.Chapter) {
+            openHomeDestination(navigator, destination)
             return true
         }
-        val destination = homeDestinationOf(intent, profileManager.activeProfileId) ?: return false
-        openHomeDestination(navigator, destination)
+        // The chapter opens in a screen of its own, which would come up over the unlock and end it
+        allowAppUnlock()
+        activeProfileLock.awaitOpen()
+        // An app started only to open a chapter would leave its viewer for the Library; it leaves for the chapter's
+        // entry instead. An app already open keeps the screen the viewer opens over.
+        if (isLaunch) openHomeDestination(navigator, destination)
+        openChapter(destination)
         return true
+    }
+
+    /**
+     * Without a window of its own the app opens in the one another of its screens started, such as inside the small
+     * window of a video left playing in picture-in-picture.
+     */
+    private fun openInOwnWindow() {
+        val windows = getSystemService<ActivityManager>()?.appTasks.orEmpty()
+            .filter { it.taskInfo?.baseIntent?.component == componentName }
+        if (windows.any { it.taskInfo?.baseActivity != null }) return
+        // Left in Recents by a window closed with Back, beside which this one would be a second
+        windows.forEach(ActivityManager.AppTask::finishAndRemoveTask)
+        startActivity(
+            Intent(intent).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
+        )
     }
 
     private fun allowAppUnlock() {
@@ -436,6 +449,15 @@ class MainActivity : BaseActivity(), AppLockAware {
             // A link can open its chapter by itself
             if (destination is HomeDestination.Search) activeProfileLock.awaitOpen()
             navigator.openHomeDestination(destination)
+        }
+    }
+
+    private fun openChapter(chapter: HomeDestination.Chapter) {
+        lifecycleScope.launch {
+            // From this activity, so the viewer joins its task and not the one a playing picture-in-picture video has
+            if (!appGraph.homeChapterOpener.open(this@MainActivity, chapter)) {
+                appGraph.appMessages.show(stringResource(MR.strings.error))
+            }
         }
     }
 

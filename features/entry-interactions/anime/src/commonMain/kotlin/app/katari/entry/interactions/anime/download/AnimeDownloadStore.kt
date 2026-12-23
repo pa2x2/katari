@@ -7,7 +7,8 @@ import kotlinx.serialization.json.Json
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
+import tachiyomi.domain.entry.model.downloadSetting
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 
@@ -106,7 +107,7 @@ internal class AnimeDownloadStore(
                     streamKey = obj.streamKey,
                     subtitleKey = obj.subtitleKey,
                     audioKey = obj.audioKey,
-                    qualityMode = obj.qualityMode.toQualityMode(),
+                    quality = PreferredHeight.ofDownloadSetting(obj.qualityMode),
                     updatedAt = obj.updatedAt,
                 ),
             )
@@ -130,7 +131,7 @@ internal class AnimeDownloadStore(
                 streamKey = download.preferences.streamKey,
                 subtitleKey = download.preferences.subtitleKey,
                 audioKey = download.preferences.audioKey,
-                qualityMode = download.preferences.qualityMode.toDatabaseValue(),
+                qualityMode = download.preferences.quality.downloadSetting,
                 updatedAt = download.preferences.updatedAt,
                 order = order,
             ),
@@ -186,15 +187,3 @@ private data class AnimeDownloadObject(
     val updatedAt: Long,
     val order: Int,
 )
-
-private fun VideoDownloadQualityMode.toDatabaseValue(): String = when (this) {
-    VideoDownloadQualityMode.BEST -> "best"
-    VideoDownloadQualityMode.BALANCED -> "balanced"
-    VideoDownloadQualityMode.DATA_SAVING -> "data_saving"
-}
-
-private fun String.toQualityMode(): VideoDownloadQualityMode = when (this) {
-    "best" -> VideoDownloadQualityMode.BEST
-    "data_saving" -> VideoDownloadQualityMode.DATA_SAVING
-    else -> VideoDownloadQualityMode.BALANCED
-}

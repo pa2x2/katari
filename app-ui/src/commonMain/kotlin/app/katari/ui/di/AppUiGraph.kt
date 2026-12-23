@@ -14,7 +14,6 @@ import dev.zacsweers.metrox.viewmodel.ViewModelGraph
 import eu.kanade.presentation.browse.BrowsePresentationGraph
 import eu.kanade.presentation.browse.components.SourceRows
 import eu.kanade.presentation.entry.EntryPresentationGraph
-import eu.kanade.presentation.library.update.LibraryUpdatePresentationGraph
 import eu.kanade.presentation.more.onboarding.OnboardingGraph
 import eu.kanade.presentation.more.settings.PreferenceScreenGraph
 import eu.kanade.presentation.more.settings.screen.BookReaderSettingsGraph
@@ -81,7 +80,6 @@ interface AppUiGraph :
     AppMigratingGraph,
     HomeNavigationGraph,
     LibraryGraph,
-    LibraryUpdatePresentationGraph,
     EntryPresentationGraph,
     EntryScreenGraph,
     BrowseGraph,

@@ -23,9 +23,12 @@ import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import eu.kanade.presentation.more.settings.LocalPageHighlights
+import eu.kanade.presentation.more.settings.LocalSettingsHighlights
+import eu.kanade.presentation.more.settings.SettingsHighlight
+import eu.kanade.presentation.more.settings.SettingsHighlights
 import eu.kanade.presentation.more.settings.screen.AppEntryViewerSettingsScreenProjection
 import eu.kanade.presentation.more.settings.screen.LocalSettingsSearchQuery
-import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.screen.SettingsMainList
 import eu.kanade.presentation.more.settings.screen.resolveSettingsStartScreen
 import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
@@ -67,19 +70,21 @@ class SettingsScreen(
             if (destination != Destination.Readers.id || viewerSettingsSurfaceId == null) {
                 null
             } else {
-                val screen = (
+                (
                     viewerSettingsFeature
                         .destinations
                         .firstOrNull { it.surfaceId == viewerSettingsSurfaceId }
                         ?.projection as? AppEntryViewerSettingsScreenProjection
                     )
                     ?.newScreen()
-                // Set like a settings search result: before the screen's list first composes, which clears it.
-                if (screen != null && viewerSettingsHighlight != null) {
-                    SearchableSettings.highlightKey = viewerSettingsHighlight
-                }
-                screen
             }
+        }
+        val highlights = remember {
+            SettingsHighlights(
+                initial = viewerSettingsHighlight?.let { title ->
+                    viewerSettingsScreen?.let { SettingsHighlight(page = it, title = title) }
+                },
+            )
         }
         val initialScreen = when (destination) {
             Destination.About.id -> Destination.About
@@ -104,7 +109,10 @@ class SettingsScreen(
 
         // One navigator for both layouts, so crossing between them keeps the open page and what it shows (dialogs
         // included): its screen area moves between the layouts whole, and its stack takes the other layout's shape.
-        CompositionLocalProvider(LocalSettingsSearchQuery provides searchQuery) {
+        CompositionLocalProvider(
+            LocalSettingsSearchQuery provides searchQuery,
+            LocalSettingsHighlights provides highlights,
+        ) {
             Navigator(
                 screen = initialScreen,
                 onBackPressed = null,
@@ -122,6 +130,7 @@ class SettingsScreen(
                             CompositionLocalProvider(
                                 LocalBackPress provides backFor(screen),
                                 LocalSettingsNavigator provides navigator,
+                                LocalPageHighlights provides remember(screen) { highlights.OfPage(screen) },
                             ) { screen.Content() }
                         }
                     }

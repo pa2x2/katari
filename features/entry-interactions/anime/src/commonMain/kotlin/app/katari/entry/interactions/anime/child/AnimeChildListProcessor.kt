@@ -1,8 +1,7 @@
 package app.katari.entry.interactions.anime.child
 
 import app.katari.entry.interactions.anime.state.durationMs
-import app.katari.entry.interactions.anime.state.hasPartialAnimeProgress
-import app.katari.entry.interactions.anime.state.positionMs
+import app.katari.entry.interactions.anime.state.placeIn
 import app.katari.entry.interactions.child.EntryChildListRequest
 import app.katari.entry.interactions.child.EntryChildProgressLabel
 import app.katari.entry.interactions.child.EntryChildProgressRequest
@@ -46,18 +45,17 @@ internal class AnimeChildListProcessor(
         }
 
         return combine(stateFlows) { statesByMember ->
-            val playbackStateByChapterId = statesByMember
-                .flatMap { it }
-                .associateBy { it.chapterId }
+            val playbackStates = statesByMember.flatMap { it }
+            val playbackStateByChapterId = playbackStates.associateBy { it.chapterId }
 
             request.chapters.mapNotNull { episode ->
-                if (episode.read) return@mapNotNull null
-
                 val playbackState = playbackStateByChapterId[episode.id] ?: return@mapNotNull null
-                if (!playbackState.hasPartialAnimeProgress) return@mapNotNull null
+                if (episode.read != playbackState.completed) return@mapNotNull null
+                val placeMs = playbackState.placeIn(playbackStates)
+                if (placeMs <= 0L) return@mapNotNull null
 
                 episode.id to EntryChildProgressLabel.Playback(
-                    positionMs = playbackState.positionMs,
+                    positionMs = placeMs,
                     durationMs = playbackState.durationMs.takeIf { it > 0L },
                 )
             }.toMap()

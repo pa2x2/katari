@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.query.chunkedForSqlQuery
 import tachiyomi.domain.entry.model.DownloadPreferences
+import tachiyomi.domain.entry.model.downloadSetting
 import tachiyomi.domain.entry.repository.DownloadPreferencesRepository
 
 @Inject
@@ -50,7 +51,7 @@ class DownloadPreferencesRepositoryImpl(
                 streamKey = preferences.streamKey,
                 subtitleKey = preferences.subtitleKey,
                 audioKey = preferences.audioKey,
-                qualityMode = DownloadPreferencesMapper.encodeQualityMode(preferences.qualityMode),
+                qualityMode = preferences.quality.downloadSetting,
                 updatedAt = preferences.updatedAt,
                 entryId = preferences.entryId,
             )
@@ -61,7 +62,7 @@ class DownloadPreferencesRepositoryImpl(
                 streamKey = preferences.streamKey,
                 subtitleKey = preferences.subtitleKey,
                 audioKey = preferences.audioKey,
-                qualityMode = DownloadPreferencesMapper.encodeQualityMode(preferences.qualityMode),
+                qualityMode = preferences.quality.downloadSetting,
                 updatedAt = preferences.updatedAt,
             )
         }

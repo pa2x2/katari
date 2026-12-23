@@ -12,6 +12,7 @@ import app.katari.profiles.core.Profile
 import app.katari.ui.notification.NotificationPoster
 import eu.kanade.tachiyomi.util.system.buildNotificationChannel
 import eu.kanade.tachiyomi.util.system.buildNotificationChannelGroup
+import eu.kanade.tachiyomi.util.system.isReleaseBuildType
 import tachiyomi.i18n.*
 import tachiyomi.i18n.context.stringResource
 
@@ -83,7 +84,10 @@ object Notifications {
             },
         )
         notificationManager.createNotificationChannelsCompat(
-            AppNotificationKind.entries.map { kind -> channel(context, kind) },
+            AppNotificationKind.entries
+                // Only the release build hears of releases
+                .filter { it != AppNotificationKind.APP_UPDATES || isReleaseBuildType }
+                .map { kind -> channel(context, kind) },
         )
     }
 
@@ -115,6 +119,7 @@ object Notifications {
             AppNotificationKind.MONTH_RECAP,
             AppNotificationKind.YEAR_RECAP,
             AppNotificationKind.EXTENSION_UPDATES,
+            AppNotificationKind.APP_UPDATES,
             AppNotificationKind.SYNC,
             -> IMPORTANCE_DEFAULT
             AppNotificationKind.BACKUP_RESTORE_COMPLETE -> IMPORTANCE_HIGH
@@ -127,6 +132,7 @@ object Notifications {
             AppNotificationKind.MONTH_RECAP,
             AppNotificationKind.YEAR_RECAP,
             AppNotificationKind.EXTENSION_UPDATES,
+            AppNotificationKind.APP_UPDATES,
             AppNotificationKind.SYNC,
             AppNotificationKind.INCOGNITO_MODE,
             -> true

@@ -1,7 +1,7 @@
 package tachiyomi.data.entry
 
 import tachiyomi.domain.entry.model.DownloadPreferences
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
 
 object DownloadPreferencesMapper {
     fun mapPreferences(
@@ -23,24 +23,8 @@ object DownloadPreferencesMapper {
             streamKey = streamKey,
             subtitleKey = subtitleKey,
             audioKey = audioKey,
-            qualityMode = qualityMode.fromDatabaseValue(),
+            quality = PreferredHeight.ofDownloadSetting(qualityMode),
             updatedAt = updatedAt,
         )
-    }
-
-    fun encodeQualityMode(mode: VideoDownloadQualityMode): String {
-        return when (mode) {
-            VideoDownloadQualityMode.BEST -> "best"
-            VideoDownloadQualityMode.BALANCED -> "balanced"
-            VideoDownloadQualityMode.DATA_SAVING -> "data_saving"
-        }
-    }
-
-    private fun String.fromDatabaseValue(): VideoDownloadQualityMode {
-        return when (this) {
-            "best" -> VideoDownloadQualityMode.BEST
-            "data_saving" -> VideoDownloadQualityMode.DATA_SAVING
-            else -> VideoDownloadQualityMode.BALANCED
-        }
     }
 }

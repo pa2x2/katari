@@ -32,12 +32,9 @@ class AndroidAppPresence : Application.ActivityLifecycleCallbacks {
         }
         .distinctUntilChanged()
 
-    /**
-     * Ends what is in picture-in-picture, which would otherwise stay over another profile and could be enlarged there.
-     * A chapter opened meanwhile lands over the video in the same window, so the window goes with all it holds.
-     */
+    /** Ends what is in picture-in-picture, which would otherwise stay over another profile and could be enlarged there. */
     fun closePictureInPicture() {
-        started.filter(Activity::isInPictureInPictureMode).forEach(Activity::finishAffinity)
+        started.filter(Activity::isInPictureInPictureMode).forEach(Activity::finish)
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {

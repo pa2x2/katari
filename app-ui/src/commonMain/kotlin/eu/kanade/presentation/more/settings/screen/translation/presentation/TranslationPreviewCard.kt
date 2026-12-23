@@ -10,7 +10,6 @@ import app.katari.translation.ui.presentation.TranslationResultSpeechState
 import app.katari.translation.ui.presentation.TranslationSessionExternalAction
 import app.katari.translation.ui.presentation.TranslationWorkbench
 import app.katari.translation.ui.session.TranslationSessionController
-import eu.kanade.presentation.more.settings.widget.preferenceHighlight
 
 /** Translates [text] for real with the profile's engine and language, and offers what is missing for that. */
 @Composable
@@ -21,7 +20,7 @@ internal fun TranslationPreviewCard(
     onExternalAction: (TranslationSessionExternalAction) -> Unit,
 ) {
     val session by controller.state.collectAsState()
-    ControlRow(modifier = Modifier.preferenceHighlight()) {
+    ControlRow {
         TranslationWorkbench(
             text = text,
             session = session,

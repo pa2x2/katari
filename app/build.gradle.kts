@@ -290,6 +290,8 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.features.enhancement.providers.sdWebui.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.runtime.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.textRecognition.providers.openModels.path)))
+    // Needs Google Play services, and only the release build has releases to hear of
+    "releaseImplementation"(dependencies.project(mapOf("path" to projects.features.appUpdate.push.path)))
     // ML Kit needs Google Play services, so FOSS builds only list it.
     "fossImplementation"(
         dependencies.project(mapOf("path" to projects.features.textRecognition.providers.mlkit.notIncluded.path)),

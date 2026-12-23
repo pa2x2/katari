@@ -6,6 +6,4 @@ data class EntryOpenOptions(
     val pageIndex: Int? = null,
     /** Where a video starts, when given; otherwise where watching left off. */
     val startPositionMs: Long? = null,
-    val newTask: Boolean = false,
-    val clearTop: Boolean = false,
 )

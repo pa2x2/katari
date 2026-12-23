@@ -18,15 +18,22 @@ data class LibraryUpdatePlanningContext(
         private val reportRepository: LibraryUpdateReportRepository,
         private val fetchInterval: FetchInterval,
     ) {
-        suspend fun read(now: Instant): LibraryUpdatePlanningContext {
+        suspend fun read(now: Instant): LibraryUpdatePlanningContext = readAll(sequenceOf(now)).single()
+
+        /** The contexts of updates that would start at each of [runs] if none before them checked anything. */
+        suspend fun readAll(runs: Sequence<Instant>): Sequence<LibraryUpdatePlanningContext> {
             val timeZone = TimeZoneContext.System.currentTimeZone()
-            return LibraryUpdatePlanningContext(
-                now = now.toEpochMilliseconds(),
-                fetchWindowUpperBound = fetchInterval.getWindow(now.toLocalDateTime(timeZone).date, timeZone).second,
-                lastCheckedAt = reportRepository.getStatuses().values
-                    .mapNotNull { status -> status.lastCheckedAt?.let { status.entryId to it } }
-                    .toMap(),
-            )
+            val lastCheckedAt = reportRepository.getStatuses().values
+                .mapNotNull { status -> status.lastCheckedAt?.let { status.entryId to it } }
+                .toMap()
+            return runs.map { run ->
+                LibraryUpdatePlanningContext(
+                    now = run.toEpochMilliseconds(),
+                    fetchWindowUpperBound = fetchInterval.getWindow(run.toLocalDateTime(timeZone).date, timeZone)
+                        .second,
+                    lastCheckedAt = lastCheckedAt,
+                )
+            }
         }
     }
 }

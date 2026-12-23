@@ -17,8 +17,12 @@ interface LibraryUpdateWorkChain {
 
     suspend fun currentUpdates(): List<ChainedLibraryUpdate>
 
-    /** Adds an update of [input] behind every update in the chain. */
-    suspend fun append(input: LibraryUpdateInput)
+    /**
+     * Adds an update of [input] behind every update in the chain.
+     *
+     * @return its [ChainedLibraryUpdate.id].
+     */
+    suspend fun append(input: LibraryUpdateInput): String
 
     /**
      * Takes [update] out of the chain without holding up or failing the updates behind it: a running one ends as

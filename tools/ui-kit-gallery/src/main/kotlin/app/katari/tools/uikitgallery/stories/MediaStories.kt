@@ -23,6 +23,7 @@ import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.Hd
 import app.katari.icons.materialsymbols.rounded.Language
 import app.katari.icons.materialsymbols.rounded.Menu
+import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.rounded.Share
 import app.katari.icons.materialsymbols.rounded.Speed
@@ -75,6 +76,7 @@ import app.katari.presentation.kit.progress.MediaLevelIndicator
 import app.katari.presentation.kit.sheet.OverlayListDrawer
 import app.katari.presentation.kit.sheet.ViewerSettingsPages
 import app.katari.presentation.kit.sheet.ViewerSettingsPanel
+import app.katari.presentation.kit.sheet.ViewerSettingsSubpage
 import app.katari.presentation.kit.surface.EdgeTab
 import app.katari.presentation.kit.surface.MediaBackdrop
 import app.katari.presentation.kit.surface.OverlayCountdownPill
@@ -266,6 +268,21 @@ internal val MediaStories = listOf(
                     row { SelectRow("Rotation", listOf("Follow system", "Portrait"), 0, {}) }
                 }
             }
+        }
+    },
+    window("viewer-settings-page", "ViewerSettingsPanel with a page open", "ViewerSettingsPages") {
+        SampleArt(1)
+        ViewerSettingsPanel(true, {}) {
+            val page = ViewerSettingsSubpage(
+                title = "Change source",
+                onBack = {},
+                actions = { IconButton(MaterialSymbols.Rounded.RestartAlt, "Reset", {}) },
+            ) {
+                RowGroup {
+                    row { SelectRow("Server", listOf("Automatic", "Second"), 0, {}) }
+                }
+            }
+            ViewerSettingsPages("This series", ReaderTab.entries, { it.name }, subpage = page) {}
         }
     },
     window("viewer-stand-in", "A viewer with no picture yet", "ViewerStandIn", "ViewerPanelArea") {

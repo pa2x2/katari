@@ -402,8 +402,6 @@
     <string name="webview_data_deleted">Даныя WebView ачышчаны</string>
     <string name="pref_refresh_library_covers">Абнавіць вокладкі бібліятэкі</string>
     <string name="pref_reset_viewer_flags">Скінуць налады чытанкі для кожнай серыі</string>
-    <string name="pref_reset_viewer_flags_summary">Скідае рэжым чытання і арыентацыю ўсіх серый</string>
-    <string name="pref_reset_viewer_flags_success">Усе налады чытанкі скінуты</string>
     <string name="pref_reset_viewer_flags_error">Не ўдалося скінуць параметры чытанкі</string>
     <string name="pref_dump_crash_logs_summary">Захоўвае журналы збояў у файл для адпраўкі распрацоўнікам</string>
     <string name="label_background_activity">Фонавая актыўнасць</string>
@@ -464,7 +462,6 @@
     <string name="snack_add_to_library">Дадаць у бібліятэку?</string>
     <string name="description_placeholder">Няма апісання</string>
     <string name="display_mode_chapter">Раздзел %1$s</string>
-    <string name="manga_interval_expected_update">Выхад новых раздзелаў прагназуецца прыкладна праз %1$s, праверка кожныя %2$s.</string>
     <string name="manga_interval_expected_update_null">Гэты твор альбо завершаны, альбо дата яго выхаду невядомая.</string>
     <string name="manga_interval_expected_update_soon">Хутка</string>
     <string name="manga_interval_custom_amount">Наладжаная частата абнаўлення:</string>

@@ -199,6 +199,7 @@ include(
 
 include(
     ":features:app-update",
+    ":features:app-update:push",
     ":features:backup",
     ":features:backup:google-drive",
     ":features:code-sign-in",

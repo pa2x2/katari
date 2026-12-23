@@ -13,6 +13,7 @@ import app.katari.entry.interactions.newchapters.EntryNewChapters
 import app.katari.entry.ui.library.visualName
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.PauseCircle
+import app.katari.library.update.planning.NextAutomaticCheck
 import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupGap
@@ -34,6 +35,7 @@ import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetups
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.update.model.EntryUpdateDecisionReason
 import tachiyomi.domain.library.update.model.EntryUpdateOutcome
@@ -43,8 +45,8 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * How library updates treat one entry: its mode, why the latest update did what it did, which of its sources are
- * paused, what happens to its new chapters, and its release estimate; beside the entry's updates button at [anchor].
+ * How library updates treat one entry: when they check it next, its mode, why the latest update did what it did, which
+ * of its sources are paused, what happens to its new chapters, and its release estimate; beside the entry's updates button at [anchor].
  * Refreshing from the entry's own screen always checks it, so none of this affects that.
  */
 @Composable
@@ -55,7 +57,8 @@ fun EntryUpdatesPopover(
     status: EntryUpdateStatus?,
     categories: Map<Long, Category>,
     pausedSources: List<EntryUpdatesViewModel.PausedSource>,
-    releaseEstimate: String,
+    nextCheck: NextAutomaticCheck?,
+    expectedRelease: ExpectedRelease?,
     newChapters: EntryNewChapters?,
     downloadSetNote: StringResource?,
     chapterWork: (EntryChapterWorkKind) -> ChapterWorkPresentation?,
@@ -64,6 +67,7 @@ fun EntryUpdatesPopover(
     onModeSelected: (EntryRuleMode) -> Unit,
     onNewChapterModeSelected: (EntryNewChapterAction, EntryRuleMode) -> Unit,
     onResumeSource: (Long) -> Unit,
+    onNextCheckClicked: () -> Unit,
     onReleaseEstimateClicked: (() -> Unit)?,
     onDismissRequest: () -> Unit,
 ) {
@@ -77,6 +81,11 @@ fun EntryUpdatesPopover(
                     .padding(vertical = KatariTheme.spacing.s),
                 verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
             ) {
+                if (nextCheck != null) {
+                    RowGroup {
+                        row { EntryNextCheckRow(nextCheck, expectedRelease, onNextCheckClicked) }
+                    }
+                }
                 if (mode == EntryRuleMode.FOLLOW_RULES) {
                     NoticeCard(text = decisionText(status, categories), tone = NoticeTone.Info)
                     // Always check overrides a paused source, so the pause only matters while the entry follows the rules.
@@ -117,6 +126,7 @@ fun EntryUpdatesPopover(
                         onSetUpWork = onSetUpWork,
                     )
                 }
+                val releaseEstimate = entryReleaseEstimateText(expectedRelease, entry.type)
                 if (onReleaseEstimateClicked != null) {
                     RowGroupGap()
                     RowGroup {

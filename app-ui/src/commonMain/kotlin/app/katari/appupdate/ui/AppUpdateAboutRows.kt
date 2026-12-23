@@ -7,19 +7,24 @@ import app.katari.appupdate.AppUpdateController
 import app.katari.appupdate.AppUpdatePreferences
 import app.katari.appupdate.AppUpdateStatus
 import app.katari.appupdate.check.AppUpdateChannel
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.more.settings.widget.ListPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
-/** About's update rows: the check with the update's state, and the two settings that shape it. */
+/**
+ * About's update rows: the check with the update's state, and the two settings that shape it. [automaticSummary] says
+ * what checking automatically does in this build.
+ */
 fun appUpdateAboutRows(
     controller: AppUpdateController,
     preferences: AppUpdatePreferences,
+    automaticSummary: StringResource = MR.strings.app_update_check_automatically_summary,
 ): List<@Composable () -> Unit> = listOf(
     { AppUpdateCheckRow(controller, preferences) },
-    { CheckAutomaticallyItem(preferences) },
+    { CheckAutomaticallyItem(preferences, automaticSummary) },
     { UpdateChannelItem(controller, preferences) },
 )
 
@@ -44,11 +49,11 @@ fun AppUpdateCheckRow(controller: AppUpdateController, preferences: AppUpdatePre
 }
 
 @Composable
-private fun CheckAutomaticallyItem(preferences: AppUpdatePreferences) {
+private fun CheckAutomaticallyItem(preferences: AppUpdatePreferences, summary: StringResource) {
     val checksAutomatically by preferences.checksAutomatically.collectAsState()
     SwitchPreferenceWidget(
         title = stringResource(MR.strings.app_update_check_automatically),
-        subtitle = stringResource(MR.strings.app_update_check_automatically_summary),
+        subtitle = stringResource(summary),
         checked = checksAutomatically,
         onCheckedChanged = preferences.checksAutomatically::set,
     )
