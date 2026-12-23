@@ -71,11 +71,12 @@ object DiskUtil {
     }
 
     /**
-     * Gets the available space for the disk that a file path points to, in bytes.
+     * Gets the available space for the disk that a file path points to, in bytes. A folder picked in the system's file
+     * picker has a document URI, whose own path isn't one on the disk.
      */
     fun getAvailableStorageSpace(f: UniFile): Long {
         return try {
-            val stat = StatFs(f.uri.path)
+            val stat = StatFs(f.filePath)
             stat.availableBlocksLong * stat.blockSizeLong
         } catch (_: Exception) {
             -1L

@@ -2,20 +2,22 @@ package tachiyomi.data.entry
 
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
+import tachiyomi.domain.entry.model.downloadSetting
 
 class DownloadPreferencesMapperTest {
 
     @Test
-    fun `quality modes keep their existing stored strings`() {
+    fun `download qualities keep the strings older versions stored`() {
         val stored = mapOf(
-            VideoDownloadQualityMode.BEST to "best",
-            VideoDownloadQualityMode.BALANCED to "balanced",
-            VideoDownloadQualityMode.DATA_SAVING to "data_saving",
+            PreferredHeight.Highest to "best",
+            PreferredHeight.Near(720) to "balanced",
+            PreferredHeight.Lowest to "data_saving",
+            PreferredHeight.Near(1080) to "1080p",
         )
 
-        stored.forEach { (mode, value) ->
-            DownloadPreferencesMapper.encodeQualityMode(mode) shouldBe value
+        stored.forEach { (quality, value) ->
+            quality.downloadSetting shouldBe value
             DownloadPreferencesMapper.mapPreferences(
                 id = 0L,
                 entryId = 1L,
@@ -26,7 +28,7 @@ class DownloadPreferencesMapperTest {
                 updatedAt = 0L,
                 serverKey = null,
                 audioKey = null,
-            ).qualityMode shouldBe mode
+            ).quality shouldBe quality
         }
     }
 }

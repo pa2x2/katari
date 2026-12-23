@@ -120,12 +120,12 @@ internal class EntryDownloadInteractionDispatch(
         paused.value = false
     }
 
-    override suspend fun resolveDownloadOptions(
+    override fun resolveDownloadOptions(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
-    ): EntryDownloadOptions? {
+    ): Flow<EntryDownloadOptions>? {
         val processor = optionsProcessors[entry.type] ?: return null
         return processor.resolveDownloadOptions(context, entry, chapter, selection)
     }

@@ -1,11 +1,14 @@
 package app.katari.tools.uikitgallery.stories
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.CloudSync
 import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.presentation.kit.button.InlineIconButton
+import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.SegmentedButtons
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.presentation.kit.list.LocalSettingMarks
@@ -20,7 +23,10 @@ import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarTitle
 import app.katari.presentation.kit.sheet.OverlayDrawerHeader
 import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.surface.OverlayPanel
+import app.katari.presentation.kit.surface.OverlayPanelTitle
 import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.tools.uikitgallery.story.Specimen
 import app.katari.tools.uikitgallery.story.specimens
@@ -33,7 +39,15 @@ private const val LONG_TITLE = "Source languages, pinned and hidden sources"
 
 /** Every place that shows a setting's mark after its title, with a title that leaves the mark no room beside it. */
 internal val SettingMarkStories = listOf(
-    specimens("setting-marks", "Setting marks", "ControlRow", "ThemeChoiceRow", "SheetHeader", "OverlayDrawerHeader") {
+    specimens(
+        "setting-marks",
+        "Setting marks",
+        "ControlRow",
+        "ThemeChoiceRow",
+        "SheetHeader",
+        "OverlayDrawerHeader",
+        "OverlayPanelTitle",
+    ) {
         CompositionLocalProvider(LocalSettingMarks provides SampleMarks) {
             Specimen("Rows and a group's header", bleeds = true) {
                 RowGroupHeader("Skip an entry when…", setting = SampleSetting)
@@ -59,11 +73,21 @@ internal val SettingMarkStories = listOf(
                     }
                 }
             }
-            Specimen("App bar, sheet and drawer titles, short and long", bleeds = true) {
+            Specimen("App bar, sheet, drawer and panel titles, short and long", bleeds = true) {
                 listOf("Sources to search", LONG_TITLE).forEach { title ->
                     AppBar(titleContent = { AppBarTitle(title, setting = SampleSetting) }, navigateUp = {})
                     SheetHeader(title, setting = SampleSetting)
                     OverlayDrawerHeader(title, MaterialSymbols.Rounded.Tune, "Close", {}, setting = SampleSetting)
+                    OverlayPanel {
+                        OverlayPanelTitle(
+                            title,
+                            MaterialSymbols.Rounded.Tune,
+                            Modifier.padding(KatariTheme.spacing.m),
+                            setting = SampleSetting,
+                        ) {
+                            Text("Press and hold a tool, then drop it where you want it.", role = TextRole.Supporting)
+                        }
+                    }
                 }
             }
         }

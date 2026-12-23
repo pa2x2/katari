@@ -14,6 +14,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import kotlin.math.exp
+import kotlin.math.ln
 
 /**
  * Samples the reader content drawn behind system bars so bar icons can keep contrast with the page beneath them.
@@ -127,7 +129,7 @@ internal class ReaderSystemBarContentSampler(
             bitmap,
             { result ->
                 if (enabled && result == PixelCopy.SUCCESS) {
-                    onSampled(bitmap.averageLuminance())
+                    onSampled(bitmap.contrastAverageLuminance())
                 }
                 bitmap.recycle()
             },
@@ -135,10 +137,18 @@ internal class ReaderSystemBarContentSampler(
         )
     }
 
-    private fun Bitmap.averageLuminance(): Double {
+    /**
+     * The luminance whose contrast with the icons is the average contrast across the bitmap.
+     *
+     * Contrast is a ratio of luminances, so it averages on a logarithmic scale. A plain mean of luminance lets a small
+     * bright patch outweigh a mostly dark bar.
+     */
+    private fun Bitmap.contrastAverageLuminance(): Double {
         val pixels = IntArray(width * height)
         getPixels(pixels, 0, width, 0, 0, width, height)
-        return pixels.sumOf(ColorUtils::calculateLuminance) / pixels.size
+        val averageLog =
+            pixels.sumOf { ln(ColorUtils.calculateLuminance(it) + CONTRAST_LUMINANCE_OFFSET) } / pixels.size
+        return exp(averageLog) - CONTRAST_LUMINANCE_OFFSET
     }
 
     private fun isLightContent(previous: Boolean?, luminance: Double): Boolean = when (previous) {
@@ -152,6 +162,9 @@ internal class ReaderSystemBarContentSampler(
          * Relative luminance at which dark and light icons contrast equally with the content behind them.
          */
         const val LIGHT_CONTENT_LUMINANCE = 0.18
+
+        // WCAG adds this to both luminances of a contrast ratio.
+        private const val CONTRAST_LUMINANCE_OFFSET = 0.05
 
         // Keeps icons from flickering while mid-tone artwork scrolls under a bar.
         private const val LUMINANCE_HYSTERESIS = 0.06

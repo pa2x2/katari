@@ -418,6 +418,8 @@ class EntryViewModel(
         }
     }
 
+    /** Follows what the pick reads: the chapters and where each was left, as Continue itself picks anew when pressed. */
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeContinueTarget() {
         gatedScope.launchIO {
             mutableState
@@ -425,6 +427,7 @@ class EntryViewModel(
                 .map { successState ->
                     ContinueTargetRequest(
                         entry = successState.entry,
+                        memberIds = successState.memberIds,
                         downloadedOnly = successState.downloadedOnly,
                         chapters = successState.chapters.map { item ->
                             ContinueTargetChapter(
@@ -439,6 +442,9 @@ class EntryViewModel(
                     )
                 }
                 .distinctUntilChanged()
+                .flatMapLatest { request ->
+                    combine(request.memberIds.map(entryProgressRepository::getByEntryIdAsFlow)) { request }
+                }
                 .map { request ->
                     when (val result = entryContinueFeature.nextTarget(request.entry)) {
                         is EntryContinueTargetResult.Available -> result.chapter.id
@@ -876,6 +882,7 @@ class EntryViewModel(
 
     private data class ContinueTargetRequest(
         val entry: Entry,
+        val memberIds: List<Long>,
         val downloadedOnly: Boolean,
         val chapters: List<ContinueTargetChapter>,
     )

@@ -9,8 +9,8 @@ import app.katari.entry.viewer.settings.navigation.ViewerSettingsNavigation
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.work.SourceMigrationNavigation
 import app.katari.translation.api.host.TranslationSettingsNavigation
+import eu.kanade.presentation.more.settings.screen.about.AboutNavigation
 import eu.kanade.tachiyomi.data.backup.BackupNavigation
-import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.deeplink.isWebAddress
 import eu.kanade.tachiyomi.ui.library.update.LibraryUpdateSettingsNavigation
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportNavigation
@@ -31,12 +31,19 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
             ?.takeIf { it.containsKey(Constants.ENTRY_EXTRA) }
             ?.getLong(Constants.ENTRY_EXTRA)
             ?.let { HomeDestination.Entry(profileId, it) }
+    ACTION_OPEN_CHAPTER -> {
+        val entryId = intent.getLongExtra(Constants.ENTRY_EXTRA, -1L)
+        val chapterId = intent.getLongExtra(EXTRA_CHAPTER, -1L)
+        HomeDestination.Chapter(profileId, entryId, intent.getLongExtra(EXTRA_OWNER_ENTRY, entryId), chapterId)
+            .takeIf { entryId != -1L && chapterId != -1L }
+    }
     Constants.SHORTCUT_UPDATES -> HomeDestination.Updates(profileId)
     Constants.SHORTCUT_HISTORY -> HomeDestination.History(profileId)
     Constants.SHORTCUT_SOURCES -> HomeDestination.Sources
     Constants.SHORTCUT_EXTENSIONS -> HomeDestination.Extensions
     Constants.SHORTCUT_DOWNLOADS -> HomeDestination.Queues
     Intent.ACTION_APPLICATION_PREFERENCES -> HomeDestination.Settings
+    AboutNavigation.ACTION_OPEN_ABOUT -> HomeDestination.About
     LibraryUpdateReportNavigation.ACTION_OPEN_REPORT -> HomeDestination.LibraryUpdateReport(profileId)
     StatisticsRecapNavigation.ACTION_OPEN_RECAP ->
         StatisticsRecapNavigation.periodOf(intent)?.let { HomeDestination.StatisticsRecap(profileId, it) }
@@ -78,9 +85,8 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
 }
 
 /**
- * The intent that has the main activity open [destination], as [homeDestinationOf] reads it back, or for a chapter as
- * [NotificationReceiver.dispatchProfileNotificationIntent] does. Null for a link, which keeps only what it opens, not
- * its text.
+ * The intent that has the main activity open [destination], as [homeDestinationOf] reads it back. Null for a link,
+ * which keeps only what it opens, not its text.
  */
 internal fun homeDestinationIntent(context: Context, destination: HomeDestination): Intent? {
     val intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -95,14 +101,11 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
         is HomeDestination.Entry -> intent.setAction(Constants.SHORTCUT_MANGA)
             .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
             .inProfile(destination.profileId)
-        // The receiver opens it once the activity has switched to its profile
-        is HomeDestination.Chapter -> NotificationReceiver.profileChildIntent(
-            context,
-            profileId = destination.profileId,
-            visibleEntryId = destination.entryId,
-            ownerEntryId = destination.ownerEntryId,
-            childId = destination.chapterId,
-        )
+        is HomeDestination.Chapter -> intent.setAction(ACTION_OPEN_CHAPTER)
+            .putExtra(Constants.ENTRY_EXTRA, destination.entryId)
+            .putExtra(EXTRA_OWNER_ENTRY, destination.ownerEntryId)
+            .putExtra(EXTRA_CHAPTER, destination.chapterId)
+            .inProfile(destination.profileId)
         HomeDestination.Queues -> intent.setAction(Constants.SHORTCUT_DOWNLOADS)
         is HomeDestination.StatisticsRecap -> intent.setAction(StatisticsRecapNavigation.ACTION_OPEN_RECAP)
             .putExtra(StatisticsRecapNavigation.EXTRA_PERIOD, destination.period)
@@ -117,6 +120,7 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
         HomeDestination.Extensions -> intent.setAction(Constants.SHORTCUT_EXTENSIONS)
         HomeDestination.Sources -> intent.setAction(Constants.SHORTCUT_SOURCES)
         HomeDestination.Settings -> intent.setAction(Intent.ACTION_APPLICATION_PREFERENCES)
+        HomeDestination.About -> intent.setAction(AboutNavigation.ACTION_OPEN_ABOUT)
         is HomeDestination.SourceSettings -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_SOURCE_SETTINGS)
             .putExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, destination.sourceId)
         is HomeDestination.ViewedEntry -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_ENTRY)
@@ -141,5 +145,9 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
 }
 
 private fun Intent.inProfile(profileId: Long): Intent = putExtra(Constants.PROFILE_EXTRA, profileId)
+
+private const val ACTION_OPEN_CHAPTER = "eu.kanade.tachiyomi.OPEN_CHAPTER"
+private const val EXTRA_OWNER_ENTRY = "owner_entry"
+private const val EXTRA_CHAPTER = "chapter"
 
 internal const val GOOGLE_SEARCH_ACTION = "com.google.android.gms.actions.SEARCH_ACTION"

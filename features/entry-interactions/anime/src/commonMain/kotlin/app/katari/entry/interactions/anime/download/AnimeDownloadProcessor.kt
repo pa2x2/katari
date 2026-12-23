@@ -2,19 +2,25 @@ package app.katari.entry.interactions.anime.download
 
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.anime.download.model.AnimeDownload
+import app.katari.entry.interactions.anime.download.options.OPTION_AUDIO
+import app.katari.entry.interactions.anime.download.options.OPTION_DUB
+import app.katari.entry.interactions.anime.download.options.OPTION_QUALITY
+import app.katari.entry.interactions.anime.download.options.OPTION_SERVER
+import app.katari.entry.interactions.anime.download.options.OPTION_SUBTITLE
+import app.katari.entry.interactions.anime.download.options.audioOptions
+import app.katari.entry.interactions.anime.download.options.dubOptions
+import app.katari.entry.interactions.anime.download.options.qualityOptions
+import app.katari.entry.interactions.anime.download.options.serverOptions
+import app.katari.entry.interactions.anime.download.options.subtitleOptions
+import app.katari.entry.interactions.anime.download.quality.DownloadQualities
+import app.katari.entry.interactions.anime.download.quality.rankDownloadStreams
 import app.katari.entry.interactions.anime.runtime.requireAnime
-import app.katari.entry.interactions.anime.stream.OFF_SUBTITLE_KEY
-import app.katari.entry.interactions.anime.stream.automaticSubtitle
 import app.katari.entry.interactions.anime.stream.playableCandidates
 import app.katari.entry.interactions.anime.stream.retryingOnReplacement
-import app.katari.entry.interactions.anime.stream.savedSubtitle
 import app.katari.entry.interactions.anime.stream.streamChoiceKey
-import app.katari.entry.interactions.anime.stream.streamDisplayLabel
-import app.katari.entry.interactions.anime.stream.subtitlePreferenceKey
+import app.katari.entry.interactions.anime.stream.streamHeight
 import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcessor
 import app.katari.entry.interactions.download.EntryChapterMove
-import app.katari.entry.interactions.download.EntryDownloadOption
-import app.katari.entry.interactions.download.EntryDownloadOptionGroup
 import app.katari.entry.interactions.download.EntryDownloadOptionSelection
 import app.katari.entry.interactions.download.EntryDownloadOptions
 import app.katari.entry.interactions.download.EntryDownloadOptionsProcessor
@@ -25,31 +31,32 @@ import app.katari.entry.interactions.download.EntryDownloadQueueItem
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.download.EntryDownloadStatus
 import app.katari.entry.interactions.download.observeEntryDownloadQueue
-import app.katari.video.engine.spi.tracks.audioChoiceKey
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.PlaybackSelection
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import tachiyomi.domain.entry.adapter.toSEntryChapter
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
 import tachiyomi.domain.entry.repository.DownloadPreferencesRepository
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository
 import tachiyomi.domain.source.service.SourceManager
-import tachiyomi.i18n.*
-import tachiyomi.i18n.platform.stringResource
 
 internal class AnimeDownloadProcessor(
     private val animeDownloadManager: AnimeDownloadManager,
     private val animeDownloadCache: AnimeDownloadCache,
     private val animeDownloadMover: AnimeDownloadMover,
+    private val animeDownloadProvider: AnimeDownloadProvider,
+    private val downloadQualities: DownloadQualities,
     private val downloadPreferencesRepository: DownloadPreferencesRepository,
     private val playbackPreferencesRepository: PlaybackPreferencesRepository,
     private val sourceManager: SourceManager,
@@ -158,16 +165,18 @@ internal class AnimeDownloadProcessor(
         startQueuedDownloads(chapters, startNow)
     }
 
-    override suspend fun resolveDownloadOptions(
+    override fun resolveDownloadOptions(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
-    ): EntryDownloadOptions {
+    ): Flow<EntryDownloadOptions> = flow {
         entry.requireAnime()
-        val preferences = downloadPreferences(entry).let { saved -> selection?.let(saved::picked) ?: saved }
-        val source = sourceManager.get(entry.source)
-            ?: return entryDownloadOptions(context, preferences, listingFailed = true)
+        val saved = downloadPreferences(entry)
+        val watched = playbackPreferencesRepository.getByEntryId(entry.id)
+        val preferences = (selection?.let(saved::picked) ?: saved)
+            .let { it.copy(dubKey = it.dubKey ?: watched?.dubKey) }
+        val source = sourceManager.get(entry.source) ?: return@flow emit(failedOptions(context, preferences))
         val listed = sourceManager.retryingOnReplacement(source, failed = { it == null }) { asked ->
             val media = runCatching {
                 asked.getMedia(
@@ -180,52 +189,50 @@ internal class AnimeDownloadProcessor(
                 )
             }.getOrNull()
             (media as? EntryMedia.Playback)?.descriptor?.let { asked to it }
-        } ?: return entryDownloadOptions(context, preferences, listingFailed = true)
+        } ?: return@flow emit(failedOptions(context, preferences))
         val (listedBy, playback) = listed
         val streams = playableCandidates(listedBy, playback.streams)
+        val quality = streams.firstOrNull { streamChoiceKey(it) == preferences.streamKey }
+            ?.let(::streamHeight)
+            ?.let(PreferredHeight::Near)
+            ?: preferences.quality
         // Subtitles and audio tracks belong to a stream; offer the ones of the stream a download would pick. A stream
         // that still has to be resolved shows only the tracks its source listed up front.
-        val downloadStream = rankDownloadStreams(preferences, streams, playback.selection.streamKey).firstOrNull()
-        val subtitles = downloadStream?.subtitles.orEmpty().filter { it.request.url.isNotBlank() }
-        val audioTracks = downloadStream?.audioTracks.orEmpty()
+        val downloadStream = rankDownloadStreams(streams, playback.selection.streamKey, quality).firstOrNull()
 
-        return entryDownloadOptions(
-            context = context,
-            preferences = preferences,
-            dubOptions = playback.dubs.map { EntryDownloadOption(it.key, it.label) },
-            serverOptions = playback.servers.map { EntryDownloadOption(it.key, it.label) },
-            streamOptions = streams
-                .map { stream -> EntryDownloadOption(streamChoiceKey(stream), streamDisplayLabel(stream)) }
-                .distinctBy(EntryDownloadOption::key),
-            subtitleOptions = subtitles
-                .map { subtitle ->
-                    EntryDownloadOption(
-                        key = subtitlePreferenceKey(subtitle),
-                        label = subtitle.language?.takeIf(String::isNotBlank)
-                            ?.let { "${subtitle.label} ($it)" }
-                            ?: subtitle.label,
-                    )
-                }
-                .distinctBy(EntryDownloadOption::key),
-            // Older releases saved the subtitle's choice key; the sheet shows it as the row it names.
-            subtitleKey = preferences.subtitleKey
-                ?.let { key -> savedSubtitle(key, subtitles)?.let(::subtitlePreferenceKey) ?: key },
-            automaticSubtitleKey = automaticSubtitle(
-                playbackPreferencesRepository.getByEntryId(entry.id)?.subtitleKey,
-                subtitles,
-            )?.let(::subtitlePreferenceKey) ?: OFF_SUBTITLE_KEY,
-            audioOptions = audioTracks
-                .map { track ->
-                    EntryDownloadOption(
-                        key = audioChoiceKey(track),
-                        label = track.language?.takeIf(String::isNotBlank)
-                            ?.let { "${track.label} ($it)" }
-                            ?: track.label,
-                    )
-                }
-                .distinctBy(EntryDownloadOption::key),
+        val otherGroups = listOfNotNull(
+            dubOptions(context, playback.dubs, pickedKey = preferences.dubKey, watchedKey = watched?.dubKey),
+            serverOptions(context, playback.servers, preferences.serverKey),
+            subtitleOptions(
+                context = context,
+                subtitles = downloadStream?.subtitles.orEmpty().filter { it.request.url.isNotBlank() },
+                pickedKey = preferences.subtitleKey,
+                watchedKey = watched?.subtitleKey,
+            ),
+            audioOptions(context, downloadStream?.audioTracks.orEmpty(), preferences.audioKey),
+        )
+        val freeBytes = animeDownloadProvider.freeBytes()
+        emitAll(
+            downloadQualities.of(listedBy, chapter.toSEntryChapter(), playback).map { listing ->
+                EntryDownloadOptions(
+                    groups = listOf(qualityOptions(context, listing.qualities, quality)) + otherGroups,
+                    measuring = listing.measuring,
+                    freeBytes = freeBytes,
+                )
+            },
         )
     }
+
+    /** What is offered when the source couldn't list the episode: only what doesn't come from it. */
+    private fun failedOptions(context: PlatformContext, preferences: DownloadPreferences) = EntryDownloadOptions(
+        groups = listOf(
+            qualityOptions(context, DownloadQualities.Unlisted.qualities, preferences.quality),
+            dubOptions(context, dubs = emptyList(), pickedKey = null, watchedKey = null),
+            subtitleOptions(context, subtitles = emptyList(), pickedKey = preferences.subtitleKey, watchedKey = null),
+        ),
+        listingFailed = true,
+        freeBytes = animeDownloadProvider.freeBytes(),
+    )
 
     override suspend fun resolveBulkDownloadCandidatePool(
         entry: Entry,
@@ -375,105 +382,17 @@ internal class AnimeDownloadProcessor(
     }
 }
 
-private fun entryDownloadOptions(
-    context: PlatformContext,
-    preferences: DownloadPreferences,
-    dubOptions: List<EntryDownloadOption> = emptyList(),
-    serverOptions: List<EntryDownloadOption> = emptyList(),
-    streamOptions: List<EntryDownloadOption> = emptyList(),
-    subtitleOptions: List<EntryDownloadOption> = emptyList(),
-    subtitleKey: String? = preferences.subtitleKey,
-    automaticSubtitleKey: String = OFF_SUBTITLE_KEY,
-    audioOptions: List<EntryDownloadOption> = emptyList(),
-    listingFailed: Boolean = false,
-): EntryDownloadOptions {
-    return EntryDownloadOptions(
-        listingFailed = listingFailed,
-        groups = listOfNotNull(
-            EntryDownloadOptionGroup(
-                key = OPTION_QUALITY,
-                label = context.stringResource(MR.strings.anime_download_quality),
-                options = VideoDownloadQualityMode.entries.map { mode ->
-                    EntryDownloadOption(
-                        key = mode.name,
-                        label = context.stringResource(
-                            when (mode) {
-                                VideoDownloadQualityMode.BEST -> MR.strings.anime_download_quality_best
-                                VideoDownloadQualityMode.BALANCED -> MR.strings.anime_download_quality_balanced
-                                VideoDownloadQualityMode.DATA_SAVING -> MR.strings.anime_download_quality_data_saving
-                            },
-                        ),
-                    )
-                },
-                selectedKey = preferences.qualityMode.name,
-                required = true,
-            ),
-            EntryDownloadOptionGroup(
-                key = OPTION_DUB,
-                label = context.stringResource(MR.strings.anime_playback_dub),
-                options = dubOptions,
-                selectedKey = preferences.dubKey,
-                defaultLabel = context.stringResource(MR.strings.anime_download_automatic).takeIf {
-                    dubOptions.isEmpty()
-                },
-                required = dubOptions.isNotEmpty(),
-                // Servers are listed per dub.
-                reloadsOptions = true,
-            ),
-            EntryDownloadOptionGroup(
-                key = OPTION_SERVER,
-                label = context.stringResource(MR.strings.server),
-                options = serverOptions,
-                selectedKey = preferences.serverKey,
-                defaultLabel = context.stringResource(MR.strings.anime_download_automatic),
-                // Each server has its own streams, and a stream its own subtitles and audio.
-                reloadsOptions = true,
-            ).takeIf { serverOptions.size > 1 },
-            EntryDownloadOptionGroup(
-                key = OPTION_STREAM,
-                label = context.stringResource(MR.strings.anime_playback_stream),
-                options = streamOptions,
-                selectedKey = preferences.streamKey,
-                defaultLabel = context.stringResource(MR.strings.anime_download_automatic),
-            ),
-            EntryDownloadOptionGroup(
-                key = OPTION_SUBTITLE,
-                label = context.stringResource(MR.strings.pref_anime_subtitles),
-                options = listOf(EntryDownloadOption(OFF_SUBTITLE_KEY, context.stringResource(MR.strings.none))) +
-                    subtitleOptions,
-                selectedKey = subtitleKey,
-                automaticKey = automaticSubtitleKey,
-            ),
-            EntryDownloadOptionGroup(
-                key = OPTION_AUDIO,
-                label = context.stringResource(MR.strings.anime_playback_audio),
-                options = audioOptions,
-                selectedKey = preferences.audioKey,
-                defaultLabel = context.stringResource(MR.strings.anime_download_automatic),
-            ).takeIf { audioOptions.size > 1 },
-        ),
-    )
-}
-
-private const val OPTION_QUALITY = "quality"
-private const val OPTION_DUB = "dub"
-private const val OPTION_SERVER = "server"
-private const val OPTION_STREAM = "stream"
-private const val OPTION_SUBTITLE = "subtitle"
-private const val OPTION_AUDIO = "audio"
-
 /** These preferences with the sheet's picks in place; a group the sheet didn't offer keeps its saved choice. */
 private fun DownloadPreferences.picked(selection: EntryDownloadOptionSelection): DownloadPreferences {
     val values = selection.values
+    val pickedQuality = values[OPTION_QUALITY]
     return copy(
         dubKey = values.selectedValueOr(OPTION_DUB, dubKey),
         serverKey = values.selectedValueOr(OPTION_SERVER, serverKey),
-        streamKey = values.selectedValueOr(OPTION_STREAM, streamKey),
+        streamKey = streamKey.takeIf { pickedQuality == null },
         subtitleKey = values.selectedValueOr(OPTION_SUBTITLE, subtitleKey),
         audioKey = values.selectedValueOr(OPTION_AUDIO, audioKey),
-        qualityMode = values[OPTION_QUALITY]
-            ?.let { runCatching { VideoDownloadQualityMode.valueOf(it) }.getOrNull() }
-            ?: qualityMode,
+        quality = pickedQuality?.let(PreferredHeight::ofDownloadSetting) ?: quality,
     )
 }
 
@@ -487,7 +406,7 @@ private fun createDefaultVideoDownloadPreferences(entryId: Long): DownloadPrefer
         dubKey = null,
         streamKey = null,
         subtitleKey = null,
-        qualityMode = VideoDownloadQualityMode.BALANCED,
+        quality = PreferredHeight.DownloadDefault,
         updatedAt = 0L,
     )
 }

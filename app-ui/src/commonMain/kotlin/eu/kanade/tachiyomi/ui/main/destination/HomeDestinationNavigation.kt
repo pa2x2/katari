@@ -50,6 +50,7 @@ fun Navigator.openHomeDestination(destination: HomeDestination) {
             fromRoot { push(SettingsScreen(BackupDestinationScreen(destination.destinationId))) }
         HomeDestination.SyncQuestions -> fromRoot { push(SyncQuestionsScreen()) }
         HomeDestination.Settings -> push(SettingsScreen())
+        HomeDestination.About -> fromRoot { push(SettingsScreen(SettingsScreen.Destination.About)) }
         is HomeDestination.SourceSettings -> push(SourcePreferencesScreen(destination.sourceId))
         HomeDestination.TranslationSettings -> push(SettingsScreen(SettingsScreen.Destination.Translation))
         is HomeDestination.ViewerSettings -> push(

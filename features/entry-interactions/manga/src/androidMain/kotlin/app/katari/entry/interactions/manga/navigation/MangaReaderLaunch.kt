@@ -16,7 +16,6 @@ internal fun mangaReaderIntent(
 ): Intent {
     entry.requireManga()
     return ReaderActivity.newIntent(context, entry, chapter, options.pageIndex)
-        .applyEntryOpenOptions(options)
 }
 
 internal fun openMangaChapter(
@@ -26,10 +25,4 @@ internal fun openMangaChapter(
     options: EntryOpenOptions = EntryOpenOptions(),
 ) {
     context.startActivity(mangaReaderIntent(context, entry, chapter, options))
-}
-
-private fun Intent.applyEntryOpenOptions(options: EntryOpenOptions): Intent {
-    if (options.newTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    if (options.clearTop) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-    return this
 }

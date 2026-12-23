@@ -16,8 +16,8 @@ import app.katari.presentation.kit.pointer.pressable
 /**
  * A reader's top panel: the entry's title over [subtitle] (see [viewerSubtitle]), with the reader's [tools] placed
  * there, which an arranging drop anywhere on the panel joins. A press anywhere else on it calls [onOpenTitle], for the
- * details page of the title. While arranging, it opens nothing, and up does what Back does: it drops the
- * changes rather than leaving the reader.
+ * details page of the title. While arranging, it opens nothing, and up does what Back does: it ends arranging rather
+ * than leaving the reader.
  */
 @Composable
 fun <T : Enum<T>> ReaderChromeTopBar(
@@ -39,7 +39,7 @@ fun <T : Enum<T>> ReaderChromeTopBar(
         AppBar(
             title = title,
             subtitle = subtitle,
-            navigateUp = if (tools.arranging) tools::cancelArranging else navigateUp,
+            navigateUp = if (tools.arranging) tools::finishArranging else navigateUp,
             actions = { ViewerTopTools(tools, toolItems) },
         )
     }

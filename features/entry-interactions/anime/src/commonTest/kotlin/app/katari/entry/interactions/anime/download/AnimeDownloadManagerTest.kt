@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
 
 class AnimeDownloadManagerTest {
 
@@ -114,7 +114,7 @@ class AnimeDownloadManagerTest {
         dubKey = null,
         streamKey = null,
         subtitleKey = null,
-        qualityMode = VideoDownloadQualityMode.BALANCED,
+        quality = PreferredHeight.DownloadDefault,
         updatedAt = 0L,
     )
 }

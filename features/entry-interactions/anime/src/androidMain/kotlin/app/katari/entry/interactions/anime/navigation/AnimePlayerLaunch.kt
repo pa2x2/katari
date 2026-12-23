@@ -22,7 +22,7 @@ internal fun animePlayerIntent(
         ownerEntryId = options.ownerEntryId ?: chapter.entryId,
         bypassMerge = options.bypassMerge,
         startPositionMs = options.startPositionMs,
-    ).applyEntryOpenOptions(options)
+    )
 }
 
 internal fun openAnimeEpisode(
@@ -39,10 +39,4 @@ internal fun openAnimeEpisode(
             options = options,
         ),
     )
-}
-
-private fun Intent.applyEntryOpenOptions(options: EntryOpenOptions): Intent {
-    if (options.newTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    if (options.clearTop) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-    return this
 }

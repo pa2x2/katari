@@ -51,7 +51,8 @@ fun EntryViewModel.State.Success.mainAction(installsExtensions: Boolean, opensWe
     }
     if (target?.chapter?.isLockedAt(lockTime) == true) return EntryMainAction.OpenInWebView.takeIf { opensWebView }
     return when {
-        onlyChapter?.chapter?.read == true -> EntryMainAction.Again
+        // A video left near its end counts as watched yet keeps its place, which it goes on from
+        onlyChapter?.chapter?.let { it.read && it.id !in childProgressLabels } == true -> EntryMainAction.Again
         hasStartedReading -> EntryMainAction.Resume
         else -> EntryMainAction.Start
     }

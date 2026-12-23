@@ -3,6 +3,7 @@ package app.katari.presentation.kit.sheet
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -170,7 +171,7 @@ internal fun <T : Enum<T>> ColumnScope.ViewerSettingsPages(
     }
     if (subpage != null) {
         DialogBackHandler(enabled = true, onBack = subpage.onBack)
-        if (header) SheetHeader(title = subpage.title, onBack = subpage.onBack)
+        if (header) SheetHeader(title = subpage.title, actions = subpage.actions, onBack = subpage.onBack)
         Column(modifier = Modifier.weight(1f, fill = fill), content = subpage.content)
         return
     }
@@ -209,10 +210,14 @@ internal fun <T : Enum<T>> ColumnScope.ViewerSettingsPages(
     }
 }
 
-/** A page opened inside [ViewerSettingsPages] in place of its tabs, under [title], left by [onBack]. */
+/**
+ * A page opened inside [ViewerSettingsPages] in place of its tabs, under [title], left by [onBack]. [actions] end its
+ * title row, such as a button that resets what the page sets.
+ */
 class ViewerSettingsSubpage(
     val title: String,
     val onBack: () -> Unit,
+    val actions: (@Composable RowScope.() -> Unit)? = null,
     val content: @Composable ColumnScope.() -> Unit,
 )
 

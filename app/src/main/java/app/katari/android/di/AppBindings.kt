@@ -23,6 +23,8 @@ import app.katari.appupdate.install.UpdateApkVerifier
 import app.katari.appupdate.mpvaddon.MpvAddonController
 import app.katari.appupdate.mpvaddon.MpvAddonReleaseSource
 import app.katari.appupdate.mpvaddon.MpvAddonUpdatePreferences
+import app.katari.appupdate.push.ReleaseNotification
+import app.katari.appupdate.push.ReleasePushReceiver
 import app.katari.core.archive.AndroidArchiveOpener
 import app.katari.core.archive.ArchiveOpener
 import app.katari.core.metro.AppCoroutineScope
@@ -86,6 +88,9 @@ import java.io.File
 interface AppBindings {
     @Binds
     val AndroidAppUpdatePlatform.appUpdatePlatform: AppUpdatePlatform
+
+    @Binds
+    val ReleaseNotification.releasePushReceiver: ReleasePushReceiver
 
     @Binds
     val Application.context: Context

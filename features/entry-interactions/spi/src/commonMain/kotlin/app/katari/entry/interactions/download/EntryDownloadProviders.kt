@@ -116,13 +116,16 @@ interface EntryDownloadOptionsProcessor {
         startNow: Boolean,
     )
 
-    /** [selection] lists the options for these picks in place of the saved ones; null lists the saved ones. */
-    suspend fun resolveDownloadOptions(
+    /**
+     * [selection] lists the options for these picks in place of the saved ones; null lists the saved ones. The same
+     * options come again as more is known about them, such as their sizes.
+     */
+    fun resolveDownloadOptions(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
-    ): EntryDownloadOptions?
+    ): Flow<EntryDownloadOptions>
 }
 
 interface EntryBulkDownloadCandidateProcessor {
