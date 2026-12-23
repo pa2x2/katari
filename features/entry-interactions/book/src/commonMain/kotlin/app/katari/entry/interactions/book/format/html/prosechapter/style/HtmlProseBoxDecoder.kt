@@ -6,6 +6,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentBoxBorders
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentCorners
 import app.katari.entry.interactions.book.document.model.BookDocumentInsets
+import app.katari.entry.interactions.book.document.model.MARGIN_FRACTIONS
 import app.katari.entry.interactions.book.format.html.prosechapter.css.CssLength
 import app.katari.entry.interactions.book.format.html.prosechapter.css.cssComponents
 import app.katari.entry.interactions.book.format.html.prosechapter.css.isTransparentColor
@@ -41,7 +42,9 @@ internal fun Element.documentBoxStyle(container: Boolean): BookDocumentBoxStyle?
             bottomLeft = properties["border-bottom-left-radius"].toRadius(),
         ),
         paddingEm = SIDES.map { side -> properties["padding-$side"].toSpacingEm() }.toInsets(),
-        marginEm = SIDES.map { side -> margins[side].toSpacingEm() }.toInsets(),
+        marginEm = SIDES.map { side -> margins[side].toSpacingEm() }.toInsets().withRoomFor(properties),
+        leftMarginFraction = margins["left"].toMarginFraction(),
+        rightMarginFraction = margins["right"].toMarginFraction(),
         centered = centered,
         maxWidthEm = listOfNotNull(width?.toEm(), maxWidth?.toEm()).minOrNull()?.coerceIn(MIN_WIDTH_EM, MAX_WIDTH_EM),
         widthFraction = listOfNotNull(width.fraction(), maxWidth.fraction()).minOrNull()
@@ -53,6 +56,7 @@ internal fun Element.documentBoxStyle(container: Boolean): BookDocumentBoxStyle?
     )
     val takesRoom = style.paddingEm != BookDocumentInsets() ||
         style.marginEm.left > 0f || style.marginEm.right > 0f ||
+        style.leftMarginFraction > 0f || style.rightMarginFraction > 0f ||
         style.centered || style.maxWidthEm != null || style.widthFraction != null || style.fitContent ||
         (container && (style.marginEm.top > 0f || style.marginEm.bottom > 0f))
     return style.takeIf { it.decorated || takesRoom }
@@ -87,6 +91,29 @@ private fun String?.toRadius(): Float =
     this?.cssComponents()?.firstOrNull()?.let(::parseCssLength)?.toDp()?.coerceIn(0f, MAX_RADIUS_DP) ?: 0f
 
 private fun String?.toSpacingEm(): Float = parseCssLength(this)?.toEm()?.coerceIn(0f, MAX_SPACING_EM) ?: 0f
+
+private fun String?.toMarginFraction(): Float = parseCssLength(this).fraction()?.coerceIn(MARGIN_FRACTIONS) ?: 0f
+
+/**
+ * A first line pulled back into a margin given as a percentage, as notes and bibliographies set theirs, needs that
+ * margin to stay as wide as the pull in a narrow column or large text, so the pull is the least the margin takes.
+ */
+private fun BookDocumentInsets.withRoomFor(properties: Map<String, String>): BookDocumentInsets {
+    val pull = parseCssLength(properties["text-indent"])?.toEm()?.takeIf { it < 0f } ?: return this
+    val room = (-pull * (properties["font-size"].toFontScale() ?: 1f)).coerceAtMost(MAX_SPACING_EM)
+    return copy(
+        left = if (properties["margin-left"].toMarginFraction() > 0f) room else left,
+        right = if (properties["margin-right"].toMarginFraction() > 0f &&
+            properties.readsRightToLeft()
+        ) {
+            room
+        } else {
+            right
+        },
+    )
+}
+
+private fun Map<String, String>.readsRightToLeft(): Boolean = get("direction")?.trim().equals("rtl", ignoreCase = true)
 
 private fun String?.isAuto(): Boolean = this?.trim().equals("auto", ignoreCase = true)
 

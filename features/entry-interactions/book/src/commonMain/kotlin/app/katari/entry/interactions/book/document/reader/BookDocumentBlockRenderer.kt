@@ -30,7 +30,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Projects and renders one composed semantic block, with [spacing] above and below it, without retaining chapter-wide
  * Android spans. [continuesParagraph] says a text block is the rest of a paragraph begun elsewhere, and [continuedAfter]
- * that the paragraph goes on past the block's end, on the next page or below a float.
+ * that the paragraph goes on past the block's end, on the next page or below a float. [hangingRoomEm] is the room the
+ * boxes around the block leave beside it, for a text block's first line to be pulled back into.
  */
 @Composable
 internal fun BookDocumentBlockRenderer(
@@ -44,6 +45,7 @@ internal fun BookDocumentBlockRenderer(
     selectionIdentity: String = block.id.value,
     continuesParagraph: Boolean = false,
     continuedAfter: Boolean = false,
+    hangingRoomEm: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalBookDocumentReaderPalette.current
@@ -69,6 +71,7 @@ internal fun BookDocumentBlockRenderer(
                 continuesParagraph = continuesParagraph,
                 endsInsideWord = continuedAfter && typography.hyphenates(block) &&
                     breaksWordAt(owningContent.text, block.logicalEndExclusive),
+                hangingRoomEm = hangingRoomEm,
             )
             is BookDocumentBlockContent.ListBlock -> Column(
                 verticalArrangement = Arrangement.spacedBy((4 * textScale).dp),

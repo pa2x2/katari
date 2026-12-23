@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import app.katari.entry.interactions.book.document.model.BookDocumentBorder
 import app.katari.entry.interactions.book.document.model.BookDocumentBorderStyle
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
@@ -51,14 +52,13 @@ private fun Modifier.boxSlice(
     shrinkable: Boolean,
     surface: Color,
 ): Modifier {
-    val margins = slice.margins(emDp)
     val frame = slice.frame(emDp)
     val decorated = if (slice.style.decorated) {
         Modifier.documentBox(slice.style.decoration(styling, surface), !slice.opens, !slice.closes)
     } else {
         Modifier
     }
-    return padding(margins.left, margins.top, margins.right, margins.bottom)
+    return boxMargins(slice, emDp)
         .boxWidth(slice.style, emDp, fitContent = shrinkable && slice.style.fitContent && slice.opens && slice.closes)
         .then(decorated)
         .padding(frame.left, frame.top, frame.right, frame.bottom)
@@ -79,6 +79,24 @@ internal fun Modifier.bookDocumentBoxDecoration(
     } else {
         this
     }
+
+// Margins given as a fraction of the row wait for its width, which padding doesn't know.
+private fun Modifier.boxMargins(slice: BookDocumentBoxSlice, emDp: Float): Modifier {
+    if (slice.style.leftMarginFraction == 0f && slice.style.rightMarginFraction == 0f) {
+        val margins = slice.margins(emDp)
+        return padding(margins.left, margins.top, margins.right, margins.bottom)
+    }
+    return layout { measurable, constraints ->
+        val available = if (constraints.hasBoundedWidth) constraints.maxWidth.toDp() else 0.dp
+        val margins = slice.margins(emDp, available)
+        val left = margins.left.roundToPx()
+        val top = margins.top.roundToPx()
+        val horizontal = left + margins.right.roundToPx()
+        val vertical = top + margins.bottom.roundToPx()
+        val placeable = measurable.measure(constraints.offset(-horizontal, -vertical))
+        layout(placeable.width + horizontal, placeable.height + vertical) { placeable.placeRelative(left, top) }
+    }
+}
 
 // A box narrower than its row sits at the start, or in the middle when its side margins are auto. Shrinking to the
 // content only works for a box of one slice; the slices of a longer box would each get their own width.
