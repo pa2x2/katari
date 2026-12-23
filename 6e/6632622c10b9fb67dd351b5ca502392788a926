@@ -1,0 +1,93 @@
+.github/workflows/release-push.yml
+  s_810a7bfb829941::t_f88c66af13ad7c 1-53
+.github/workflows/release.yml
+  s_810a7bfb829941::t_2fa136b0db1a9b 145,149-150,153-155
+app-ui/src/commonMain/kotlin/app/katari/appupdate/ui/AppUpdateAboutRows.kt
+  s_810a7bfb829941::t_1774377db78390 10,17-20,24,27,52,56
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/destination/HomeDestination.kt
+  s_cf3373d4949975::t_f8d2fa25932b42 87-90
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/destination/HomeDestinationNavigation.kt
+  s_cf3373d4949975::t_16d463bdd8b424 53
+app/src/main/java/app/katari/android/di/AppBindings.kt
+  s_cf3373d4949975::t_7f2f2a237369c9 26-27,92-94
+app/src/main/java/app/katari/appupdate/ui/AndroidAppUpdateSettings.kt
+  s_cf3373d4949975::t_bba48678b133f1 7,10,17,20-32
+app/src/main/java/app/katari/appupdate/ui/AppUpdateGraph.kt
+  s_cf3373d4949975::t_a5effedd9eb48f 6-8,10,12-13,15-18
+app/src/main/java/eu/kanade/presentation/more/settings/screen/about/AboutNavigation.kt
+  s_810a7bfb829941::t_88ad8d4347bfc2 1-6
+app/src/main/java/eu/kanade/tachiyomi/App.kt
+  s_cf3373d4949975::t_0f46e07b126020 187
+app/src/main/java/eu/kanade/tachiyomi/data/notification/AndroidNotificationPoster.kt
+  s_cf3373d4949975::t_9f4765cd35f99a 292
+app/src/main/java/eu/kanade/tachiyomi/data/notification/Notifications.kt
+  s_cf3373d4949975::t_1b447786df3b0b 15,87-90,122,135
+app/src/main/java/eu/kanade/tachiyomi/ui/main/MainIntentDestinations.kt
+  s_810a7bfb829941::t_835801fcb2c069 12,41,122
+core/domain/src/commonMain/kotlin/app/katari/notification/NotificationKind.kt
+  s_cf3373d4949975::t_224949a0cd7b20 57
+core/i18n/src/androidMain/moko-resources/base/strings.xml
+  s_810a7bfb829941::t_c02ac3cf13ac29 81
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_cf3373d4949975::t_0651ab5ea54cd5 3265
+desktop/src/main/kotlin/app/katari/desktop/home/HomeDestinations.kt
+  s_cf3373d4949975::t_c1b231f96df059 120
+desktop/src/main/kotlin/app/katari/desktop/notification/DesktopAppNotifications.kt
+  s_cf3373d4949975::t_07b815feee4dc5 17-18,24
+features/app-update/push/build.gradle.kts
+  s_cf3373d4949975::t_74769b22d34a67 1-34
+features/app-update/push/src/main/AndroidManifest.xml
+  s_cf3373d4949975::t_b4cb9f61d831c3 1-21
+features/app-update/push/src/main/java/app/katari/appupdate/push/firebase/FirebaseReleasePushBindings.kt
+  s_cf3373d4949975::t_72da83447a88e7 1-25
+features/app-update/push/src/main/java/app/katari/appupdate/push/firebase/ReleaseMessagingService.kt
+  s_cf3373d4949975::t_ff897181123fff 1-14
+features/app-update/src/androidMain/kotlin/app/katari/appupdate/push/ReleasePush.kt
+  s_cf3373d4949975::t_84a16854f5aed4 1-23
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/AppUpdateController.kt
+  s_cf3373d4949975::t_4f01dd644533b8 5,57-70
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/check/AppUpdateChannel.kt
+  s_cf3373d4949975::t_de8d48c89e6ece 7-9
+features/app-update/src/commonMain/kotlin/app/katari/appupdate/check/UpdateSelection.kt
+  s_cf3373d4949975::t_77bd2063d324dc 26
+gradle/build-logic/src/main/kotlin/app/katari/gradle/BuildConfig.kt
+  s_cf3373d4949975::t_0687d9bfb6120b 3,15-20,27-28,32,36-46
+gradle/libs.versions.toml
+  s_810a7bfb829941::t_8df4ba47006a8c 50,201
+settings.gradle.kts
+  s_cf3373d4949975::t_68b03c548845ba 202
+website/src/pages/privacy.astro
+  s_810a7bfb829941::t_131a406a052980 31,104-106,108-109
+app/build.gradle.kts
+  s_810a7bfb829941::t_75d544257e3e61 292-293
+app/src/main/java/app/katari/appupdate/check/ReleaseApkSelection.kt
+  s_810a7bfb829941::t_f8fab1d54d9543 14,26-28
+app/src/main/java/app/katari/appupdate/push/ReleaseNotification.kt
+  s_cf3373d4949975::t_c6b8e4a3276a54 1-107
+features/app-update/push/src/main/java/app/katari/appupdate/push/firebase/FirebaseReleasePush.kt
+  s_cf3373d4949975::t_a2771de5c8a0fd 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6e6632622c10b9fb67dd351b5ca502392788a926",
+  "prompts": {},
+  "sessions": {
+    "s_810a7bfb829941": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba4abd61-4dd7-41f1-a56b-a9f593003581",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_cf3373d4949975": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bba2d3e9-31ee-4a80-97d2-fd2690b0e317",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
