@@ -233,9 +233,8 @@ fun InputChip(
 /**
  * A filter chip that can include, exclude or ignore what it names. Tapping runs [onClick], which normally moves to the
  * next state; [onLongClick], which a right-click runs too, is a shortcut such as excluding directly, announced as
- * [onLongClickLabel]. Excluded chips
- * are struck through on the error container so they never read as included. Its width is the same in every state, as a
- * [FilterChip]'s is.
+ * [onLongClickLabel]. Excluded chips are struck through on the error container so they never read as included. Its
+ * width is the same in every state, as a [FilterChip]'s is.
  */
 @Composable
 fun TriStateChip(

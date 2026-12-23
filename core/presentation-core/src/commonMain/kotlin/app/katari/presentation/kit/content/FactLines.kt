@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.presentation.kit.list.bleed
+import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.MenuWidth
 import app.katari.presentation.kit.pointer.clickCursor
@@ -31,8 +32,8 @@ import app.katari.presentation.kit.theme.TextRole
 /**
  * Facts read as plain lines, each [Figure.label] at the start and its [Figure.value] at the end, such as the chapter a
  * title was last opened at and the time a session takes on its Activity sheet. A long value wraps at the end rather
- * than pushing its label aside. With a [menu], pressing a line opens it with what can be done with that fact, such as
- * searching for a series' author.
+ * than pushing its label aside. With a [menu], pressing or right-clicking a line opens it with what can be done with
+ * that fact, such as searching for a series' author.
  */
 @Composable
 fun FactLines(
@@ -57,10 +58,12 @@ private fun PressableFactLine(fact: Figure, menu: @Composable ColumnScope.(fact:
     val spacing = KatariTheme.spacing
     var showsMenu by remember { mutableStateOf(false) }
     Box(Modifier.bleed(spacing.s).clip(KatariTheme.shapes.small)) {
-        FactLine(
-            fact,
-            Modifier.clickCursor().clickable { showsMenu = true }.padding(spacing.s),
-        )
+        ContextMenuBox(menu = { menu(fact) }) {
+            FactLine(
+                fact,
+                Modifier.clickCursor().clickable { showsMenu = true }.padding(spacing.s),
+            )
+        }
         // As wide as the menu, which starts where its anchor does, so that it ends under the value
         Box(Modifier.align(Alignment.BottomEnd).width(MenuWidth)) {
             DropdownMenu(expanded = showsMenu, onDismissRequest = { showsMenu = false }) { menu(fact) }
