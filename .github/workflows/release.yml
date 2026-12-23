@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - main
+      - app-3.14.x
   workflow_dispatch:
 
 concurrency:
@@ -25,7 +26,7 @@ jobs:
     name: Decide what to release
     runs-on: 'ubuntu-26.04'
     # Every other job needs this one, so a manual run on another branch releases nothing.
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/app-3.14.x'
     permissions:
       # Only a token that can write sees draft releases.
       contents: write
