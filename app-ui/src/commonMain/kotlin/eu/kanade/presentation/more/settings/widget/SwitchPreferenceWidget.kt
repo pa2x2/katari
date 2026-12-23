@@ -19,6 +19,7 @@ fun SwitchPreferenceWidget(
     enabled: Boolean = true,
     onDisabledClick: (() -> Unit)? = null,
     onOpen: (() -> Unit)? = null,
+    preview: (@Composable () -> Unit)? = null,
 ) {
     ToggleRow(
         title = title,
@@ -33,5 +34,6 @@ fun SwitchPreferenceWidget(
         setting = LocalPreferenceSetting.current,
         onDisabledClick = onDisabledClick,
         onOpen = onOpen,
+        preview = preview,
     )
 }

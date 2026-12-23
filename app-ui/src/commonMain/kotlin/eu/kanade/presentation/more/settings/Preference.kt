@@ -55,6 +55,8 @@ sealed class Preference {
             /** Whether the visible switch can change its value. */
             val isInteractive: Boolean = true,
             val onDisabledClick: (() -> Unit)? = null,
+            /** Shows what the setting makes beside the switch, such as the colour a filter mixes. */
+            val preview: (@Composable () -> Unit)? = null,
             override val onValueChanged: suspend (value: Boolean) -> Boolean = { true },
         ) : PreferenceItem<Boolean, Boolean>() {
             override val icon: ImageVector? = null

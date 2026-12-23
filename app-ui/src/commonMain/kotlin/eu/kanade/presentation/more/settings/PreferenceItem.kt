@@ -85,6 +85,7 @@ internal fun PreferenceItem(
                     checked = value,
                     enabled = item.isInteractive,
                     onDisabledClick = item.onDisabledClick,
+                    preview = item.preview,
                     onCheckedChanged = { newValue ->
                         scope.launch {
                             if (item.onValueChanged(newValue)) {

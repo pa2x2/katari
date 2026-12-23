@@ -16,9 +16,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The readers' settings changed only in the reader, read through the definitions the readers this platform has give
- * Settings: the manga reader's colour filter, long press, image enhancement and tools, the book reader's saved colours,
- * text rules, tools and publisher styles.
+ * The readers' settings no Settings row stores, read through the definitions the readers this platform has give
+ * Settings: the manga reader's brightness, the colour its filter mixes, long press, image enhancement and tools, the
+ * book reader's saved colours, text rules and tools.
  */
 internal fun readerNamedSettings(
     viewerSettings: EntryViewerSettingsFeature,
@@ -62,28 +62,10 @@ private fun mangaReader(
             MR.strings.pref_custom_brightness,
             profileStore.intPreference(colorFilter.customBrightnessValue.profilePreference),
         ) { it.toString() },
-        switchSetting(
-            MR.strings.pref_custom_color_filter,
-            profileStore.booleanPreference(colorFilter.colorFilter.profilePreference),
-        ),
         valueSetting(
             MR.strings.color_filter_color,
             profileStore.intPreference(colorFilter.colorFilterValue.profilePreference),
         ) { argb -> "#" + argb.toUInt().toString(HEX).padStart(ARGB_DIGITS, '0').uppercase() },
-        valueSetting(
-            MR.strings.pref_color_filter_mode,
-            profileStore.intPreference(colorFilter.colorFilterMode.profilePreference),
-        ) { mode ->
-            stringResource(MangaReaderSettings.ColorFilterMode.getOrNull(mode)?.first ?: MR.strings.label_default)
-        },
-        switchSetting(
-            MR.strings.pref_grayscale,
-            profileStore.booleanPreference(colorFilter.grayscale.profilePreference),
-        ),
-        switchSetting(
-            MR.strings.pref_inverted_colors,
-            profileStore.booleanPreference(colorFilter.invertedColors.profilePreference),
-        ),
         upscalingSetting(
             profileStore.stringPreference(manga.display.pictureEnhancement.preset.profilePreference),
             enhancement,
@@ -149,10 +131,6 @@ private fun bookReader(book: BookDocumentReaderSettings, profileStore: ProfileSt
             BookReaderTool.catalogue::decode,
         ),
         BookReaderTool::title,
-    ),
-    switchSetting(
-        MR.strings.book_document_reader_publisher_styles,
-        profileStore.booleanPreference(book.publisherStylesSetting.profilePreference),
     ),
 )
 

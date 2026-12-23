@@ -9,6 +9,8 @@ import app.katari.entry.interactions.reader.settings.MangaReaderSettings.Compani
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings.Companion.colorFilterBlendMode
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingToggleRow
+import app.katari.entry.viewer.settings.ui.color.PageFilterChannel
+import app.katari.entry.viewer.settings.ui.color.PageFilterColorSlider
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.content.PageFilterSwatch
 import app.katari.presentation.kit.list.RowGroup
@@ -19,7 +21,6 @@ import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
-import kotlin.math.roundToInt
 
 /** The brightness and colour filters drawn over the comic's pages, and its grayscale and inverted colours. */
 @Composable
@@ -70,51 +71,14 @@ internal fun ColumnScope.ColorFilterSettings(screenModel: ReaderSettingsScreenMo
             )
         }
         if (colorFilter.effectiveValue) {
-            row {
-                ColorChannelSlider(
-                    title = stringResource(MR.strings.color_filter_r_value),
-                    value = colorFilterValue.effectiveValue.channel(16),
-                    onValueChange = { red ->
-                        val newValue = getColorValue(colorFilterValue.effectiveValue, red, RED_MASK, 16)
-                        scope.launch { settings.colorFilterValue.updateEntry(newValue) }
-                    },
-                )
-            }
-            row {
-                ColorChannelSlider(
-                    title = stringResource(MR.strings.color_filter_g_value),
-                    value = colorFilterValue.effectiveValue.channel(8),
-                    onValueChange = { green ->
-                        val newValue = getColorValue(colorFilterValue.effectiveValue, green, GREEN_MASK, 8)
-                        scope.launch { settings.colorFilterValue.updateEntry(newValue) }
-                    },
-                )
-            }
-            row {
-                ColorChannelSlider(
-                    title = stringResource(MR.strings.color_filter_b_value),
-                    value = colorFilterValue.effectiveValue.channel(0),
-                    onValueChange = { blue ->
-                        val newValue = getColorValue(colorFilterValue.effectiveValue, blue, BLUE_MASK, 0)
-                        scope.launch { settings.colorFilterValue.updateEntry(newValue) }
-                    },
-                )
-            }
-            row {
-                val alpha = colorFilterValue.effectiveValue.channel(24)
-                val strength = (alpha * 100f / 255).roundToInt()
-                SliderRow(
-                    title = stringResource(MR.strings.color_filter_strength),
-                    value = strength,
-                    valueRange = 0..100,
-                    steps = 0,
-                    valueText = "$strength%",
-                    onValueChange = { percent ->
-                        val newAlpha = (percent * 255f / 100).roundToInt()
-                        val newValue = getColorValue(colorFilterValue.effectiveValue, newAlpha, ALPHA_MASK, 24)
-                        scope.launch { settings.colorFilterValue.updateEntry(newValue) }
-                    },
-                )
+            PageFilterChannel.entries.forEach { channel ->
+                row {
+                    PageFilterColorSlider(
+                        channel = channel,
+                        argb = colorFilterValue.effectiveValue,
+                        onChange = { argb -> scope.launch { settings.colorFilterValue.updateEntry(argb) } },
+                    )
+                }
             }
         }
     }
@@ -135,19 +99,3 @@ internal fun ColumnScope.ColorFilterSettings(screenModel: ReaderSettingsScreenMo
         row { ViewerSettingToggleRow(stringResource(MR.strings.pref_inverted_colors), settings.invertedColors) }
     }
 }
-
-@Composable
-private fun ColorChannelSlider(title: String, value: Int, onValueChange: (Int) -> Unit) {
-    SliderRow(value = value, valueRange = 0..255, steps = 0, title = title, onValueChange = onValueChange)
-}
-
-/** The 8-bit channel of this ARGB colour that starts at bit [bitShift]. */
-private fun Int.channel(bitShift: Int): Int = (this ushr bitShift) and 0xFF
-
-private fun getColorValue(currentColor: Int, color: Int, mask: Long, bitShift: Int): Int {
-    return (color shl bitShift) or (currentColor and mask.inv().toInt())
-}
-private const val ALPHA_MASK: Long = 0xFF000000
-private const val RED_MASK: Long = 0x00FF0000
-private const val GREEN_MASK: Long = 0x0000FF00
-private const val BLUE_MASK: Long = 0x000000FF
