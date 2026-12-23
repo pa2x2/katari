@@ -26,7 +26,7 @@ class EntryDownloadJob(context: Context, workerParams: WorkerParameters) : Corou
             onPending = {
                 setForegroundSafely(dependencies.foreground.info())
                 launch {
-                    delay(FOREGROUND_POST_TIME)
+                    delay(FOREGROUND_POST_SECONDS.seconds)
                     dependencies.foreground.repost()
                 }
             },
@@ -37,7 +37,7 @@ class EntryDownloadJob(context: Context, workerParams: WorkerParameters) : Corou
 
     private companion object {
         // The service posts what it was given a moment after the call returns, over anything posted meanwhile
-        val FOREGROUND_POST_TIME = 1.seconds
+        const val FOREGROUND_POST_SECONDS = 1
     }
 }
 
