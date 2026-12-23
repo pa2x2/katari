@@ -8,18 +8,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.util.fastForEach
 import app.katari.core.common.HomeScreenTabs
-import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.automirroredrounded.Label
-import app.katari.icons.materialsymbols.rounded.QueryStats
-import app.katari.icons.materialsymbols.rounded.Settings
-import app.katari.icons.materialsymbols.rounded.Stacks
-import app.katari.icons.materialsymbols.rounded.Storage
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.NotificationBadge
 import app.katari.presentation.kit.content.Text
@@ -42,16 +35,10 @@ import app.katari.sync.ui.status.tone
 import app.katari.ui.di.LocalAppUiGraph
 import app.katari.ui.resources.Res
 import app.katari.ui.resources.ic_katari
-import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
-import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.browse.feed.sidebar.FeedSidebarItems
-import eu.kanade.tachiyomi.ui.category.CategoryScreen
-import eu.kanade.tachiyomi.ui.queues.QueuesScreen
 import eu.kanade.tachiyomi.ui.queues.QueuesState
 import eu.kanade.tachiyomi.ui.queues.queuesState
-import eu.kanade.tachiyomi.ui.setting.SettingsScreen
-import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import tachiyomi.i18n.*
@@ -73,7 +60,7 @@ internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
     Sidebar(
         title = stringResource(MR.strings.app_name),
         logo = painterResource(Res.drawable.ic_katari),
-        foot = { HomeSidebarFoot(navigator) },
+        foot = { HomeSidebarFoot(state, navigator) },
     ) {
         tabs.fastForEach { tab ->
             key(tab) {
@@ -104,7 +91,7 @@ internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
             key(page) {
                 SidebarItem(
                     selected = page == openPage,
-                    onClick = { openFromRoot(navigator, page.screen, page.isOpen) },
+                    onClick = { state.openPage(page, navigator) },
                     label = stringResource(page.title),
                     icon = { Icon(imageVector = page.icon, contentDescription = null) },
                     trailing = when (page) {
@@ -117,49 +104,6 @@ internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
             }
         }
     }
-}
-
-/** The pages More lists on a phone, which a sidebar lists after its tabs. */
-private enum class MorePage(
-    val title: StringResource,
-    val icon: ImageVector,
-    val screen: () -> Screen,
-    val isOpen: (Screen) -> Boolean,
-    /** The home tab that lists this page instead while it's enabled. */
-    val tab: HomeScreenTabs? = null,
-) {
-    Queues(
-        MR.strings.label_queues,
-        MaterialSymbols.Rounded.Stacks,
-        ::QueuesScreen,
-        { it is QueuesScreen },
-    ),
-    Categories(
-        MR.strings.categories,
-        MaterialSymbols.AutoMirroredRounded.Label,
-        ::CategoryScreen,
-        { it is CategoryScreen },
-    ),
-    Statistics(
-        MR.strings.label_stats,
-        MaterialSymbols.Rounded.QueryStats,
-        ::StatsScreen,
-        { it is StatsScreen },
-        tab = HomeScreenTabs.Statistics,
-    ),
-    DataAndStorage(
-        MR.strings.label_data_storage,
-        MaterialSymbols.Rounded.Storage,
-        { SettingsScreen(SettingsScreen.Destination.DataAndStorage) },
-        { (it as? SettingsScreen)?.opensAt(SettingsScreen.Destination.DataAndStorage) == true },
-    ),
-    Settings(
-        MR.strings.label_settings,
-        MaterialSymbols.Rounded.Settings,
-        { SettingsScreen() },
-        // The settings opened at one of their pages from elsewhere, such as Sync or About, are still the settings
-        { it is SettingsScreen && !it.opensAt(SettingsScreen.Destination.DataAndStorage) },
-    ),
 }
 
 /**
@@ -205,7 +149,7 @@ private fun rememberQueuesMark(): (@Composable () -> Unit)? {
  * is set up; it opens [HomeSidebarMenu].
  */
 @Composable
-private fun SidebarScope.HomeSidebarFoot(navigator: Navigator) {
+private fun SidebarScope.HomeSidebarFoot(state: HomeNavigationState, navigator: Navigator) {
     val switcher = LocalProfileSwitcher.current ?: return
     val headline = rememberSyncHeadline()?.takeUnless { it == SyncHeadline.NotSetUp || it is SyncHeadline.NotSyncing }
     var menuOpen by rememberSaveable { mutableStateOf(false) }
@@ -222,6 +166,7 @@ private fun SidebarScope.HomeSidebarFoot(navigator: Navigator) {
         menu = {
             HomeSidebarMenu(
                 switcher = switcher,
+                state = state,
                 navigator = navigator,
                 expanded = menuOpen,
                 onDismissRequest = { menuOpen = false },
