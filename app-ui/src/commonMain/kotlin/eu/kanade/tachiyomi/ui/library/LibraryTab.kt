@@ -509,6 +509,11 @@ data object LibraryTab : Tab {
                 }
             }
             launch {
+                viewModel.mergeLapsedEvents.receiveAsFlow().collect {
+                    snackbarHostState.showSnackbar(context.stringResource(MR.strings.merge_not_saved_changed))
+                }
+            }
+            launch {
                 viewModel.removalEvents.receiveAsFlow().collect { event ->
                     when (event) {
                         is LibraryViewModel.RemovalEvent.LockedInMerge -> snackbarHostState.showSnackbar(

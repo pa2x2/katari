@@ -42,6 +42,8 @@ data class MergeEdit(
     val keptChapterFlags: Long?,
     /** The sheet lists the stored order reversed, as a source's merge sorted newest first shows it. */
     val listedReversed: Boolean = false,
+    /** Why the last save didn't go through; null before one failed. */
+    val notice: MergeEditNotice? = null,
     private val openedOrder: List<Long> = titles.map(MergeEditTitle::id),
     private val openedMainId: Long = mainId,
 ) {
@@ -174,6 +176,15 @@ data class MergeEdit(
             claimedEntryIds = movingHereIds,
         )
     }
+}
+
+/** Why a [MergeEdit] couldn't be saved, which its sheet says. */
+enum class MergeEditNotice {
+    /** Its titles or their merges changed while it was open, and it now shows them as they are. */
+    TITLES_CHANGED,
+
+    /** Saving failed, though nothing about the titles changed. */
+    NOT_SAVED,
 }
 
 /** A title in a [MergeEdit]. */

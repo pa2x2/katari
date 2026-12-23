@@ -300,6 +300,10 @@
     <string name="merge_editor_remove_from_library">Also remove from library</string>
     <string name="merge_editor_preview">Chapter list</string>
     <string name="merge_editor_too_few">Keep at least two titles to merge.</string>
+    <string name="merge_editor_changed_check">These titles changed while this was open. Check the merge, then press %1$s again.</string>
+    <string name="merge_editor_changed_start_over">These titles changed while this was open. Make your changes again, then press %1$s.</string>
+    <string name="merge_editor_not_saved">This merge couldn\'t be saved. Try again.</string>
+    <string name="merge_not_saved_changed">Nothing saved: these titles changed while the merge was open.</string>
     <string name="merge_editor_discard_title">Discard changes to this merge?</string>
     <string name="action_open_on_its_own">Open on its own</string>
     <string name="merge_target_picker_empty">Nothing in your library matches “%1$s”. Try another title.</string>

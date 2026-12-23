@@ -4,6 +4,10 @@ import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.merge.EntryMergeEditorEntry
 import app.katari.entry.interactions.merge.EntryMergeEditorEntryOrigin
 import app.katari.entry.interactions.merge.EntryMergeEditorProjection
+import app.katari.entry.interactions.merge.EntryMergeExecutionResult
+import app.katari.entry.interactions.merge.EntryMergeFeature
+import app.katari.entry.interactions.merge.EntryMergePreparationResult
+import app.katari.entry.interactions.merge.EntryMergeWorkflowIntent
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.entry.components.MergeEditorEntry
 import eu.kanade.presentation.entry.components.toMergeEditorLock
@@ -14,10 +18,11 @@ import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 
-/** Opens the Merge and Manage merge sheets' [MergeEdit] for a merge the Merge feature prepared. */
+/** Opens the Merge and Manage merge sheets' [MergeEdit] for a merge the Merge feature prepared, and saves it. */
 @Inject
 class MergeEdits(
     private val context: PlatformContext,
+    private val entryMergeFeature: EntryMergeFeature,
     private val sourceManager: SourceManager,
     private val getEntryWithChapters: GetEntryWithChapters,
 ) {
@@ -48,6 +53,33 @@ class MergeEdits(
         )
     }
 
+    /**
+     * Saves [edit], or does [intent] with its merge instead, such as unmerging it. Its titles may have changed since the
+     * sheet opened, as when sync brought another device's merge: then nothing is saved, and the merge that [prepare]
+     * makes of the same titles now comes back for the sheet to show instead.
+     */
+    suspend fun save(
+        edit: MergeEdit,
+        intent: EntryMergeWorkflowIntent = edit.commitIntent(),
+        prepare: suspend () -> EntryMergePreparationResult,
+    ): MergeSave = when (val result = entryMergeFeature.execute(intent)) {
+        is EntryMergeExecutionResult.Applied -> MergeSave.Saved(result.outcome.visibleSubject?.entryId)
+        is EntryMergeExecutionResult.OperationalFailure ->
+            MergeSave.Open(edit.copy(notice = MergeEditNotice.NOT_SAVED))
+        EntryMergeExecutionResult.Conflict, is EntryMergeExecutionResult.Rejected -> when (val now = prepare()) {
+            is EntryMergePreparationResult.Rejected -> MergeSave.Lapsed(now)
+            is EntryMergePreparationResult.Ready -> reopened(edit, now.editor)
+        }
+    }
+
+    private suspend fun reopened(edit: MergeEdit, editor: EntryMergeEditorProjection): MergeSave {
+        val now = open(editor) ?: return MergeSave.Lapsed(refusal = null)
+        val joining = edit.titles.any { !it.inMerge }
+        // Another device merged the same titles meanwhile, which is what saving asked for
+        if (joining && now.titles.all { it.inMerge }) return MergeSave.Saved(now.mainId)
+        return MergeSave.Open(now.copy(notice = MergeEditNotice.TITLES_CHANGED))
+    }
+
     private suspend fun EntryMergeEditorEntry.toEditTitle(): MergeEditTitle {
         // A title from Browse that isn't stored yet has no chapters to count
         val chapters = if (entry.id > 0L) getEntryWithChapters.awaitChapters(entry, bypassMerge = true) else null
@@ -76,6 +108,18 @@ class MergeEdits(
     }
 
     private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name
+}
+
+/** What became of saving a [MergeEdit]. */
+sealed interface MergeSave {
+    /** Saved: the merge shows under the entry [visibleEntryId], null where none is left to show. */
+    data class Saved(val visibleEntryId: Long?) : MergeSave
+
+    /** Not saved: the sheet stays open and shows [edit], which says why. */
+    data class Open(val edit: MergeEdit) : MergeSave
+
+    /** Not saved, and its titles can't be merged any more, for the reason [refusal] gives where it is known. */
+    data class Lapsed(val refusal: EntryMergePreparationResult.Rejected?) : MergeSave
 }
 
 private const val PREVIEW_CHAPTERS = 2
