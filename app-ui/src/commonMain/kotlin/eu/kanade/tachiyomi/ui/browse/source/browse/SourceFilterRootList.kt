@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.catalogue.EntryCatalogueFilterSuggestionsResult
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupItem
+import app.katari.presentation.kit.list.RowGroupPosition
 import eu.kanade.domain.source.model.FilterRestoreIssue
 import eu.kanade.tachiyomi.source.entry.EntryFilter
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
@@ -94,9 +95,8 @@ internal fun SourceFilterRootList(
             repairFilterItem = { filterItem(it, false, null) },
         )
     }
-    val cardPositions = sourceFilterCardPositions(rows)
-    val cardRow: @Composable (Int, SourceFilterRow) -> Unit = { index, row ->
-        val position = cardPositions[index]
+    // Takes the row's own position, not its index: a row the list no longer has can recompose once more before it goes
+    val cardRow: @Composable (RowGroupPosition?, SourceFilterRow) -> Unit = { position, row ->
         if (position == null) {
             rowContent(row)
         } else {
@@ -108,13 +108,15 @@ internal fun SourceFilterRootList(
             }
         }
     }
+    val cardPositions = sourceFilterCardPositions(rows)
     RowList(state = listState, modifier = modifier) {
         rows.forEachIndexed { index, row ->
+            val position = cardPositions[index]
             when {
                 row is SourceFilterRow.GroupTools || row is SourceFilterRow.GroupEnd -> {
-                    stickyHeader { cardRow(index, row) }
+                    stickyHeader { cardRow(position, row) }
                 }
-                else -> item { cardRow(index, row) }
+                else -> item { cardRow(position, row) }
             }
         }
     }
