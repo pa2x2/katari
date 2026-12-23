@@ -14,3 +14,6 @@ interface SourceErrorMessages {
     /** [explanation], otherwise the error's own message. */
     fun message(context: PlatformContext, error: Throwable, sourceId: Long? = null): String
 }
+
+/** An error whose message is already written for the user, by whoever caught what went wrong behind it. */
+interface WordedError

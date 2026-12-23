@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.source.entry.SignInRequiredException
 import eu.kanade.tachiyomi.source.failure.ExtensionCodeException
 import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.domain.source.service.SourceErrorMessages
+import tachiyomi.domain.source.service.WordedError
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.connectionProblemMessage
 import tachiyomi.i18n.platform.stringResource
@@ -57,7 +58,7 @@ class DefaultSourceErrorMessages(
         val words = message?.takeIf(String::isNotBlank) ?: return name
         return when {
             // What sources throw with words for the user: a script's own error, as its app shows it, and Kotlin's error()
-            this is ScriptException.Thrown || name in PLAIN_EXCEPTIONS -> words
+            this is WordedError || this is ScriptException.Thrown || name in PLAIN_EXCEPTIONS -> words
             else -> "$name: $words"
         }
     }

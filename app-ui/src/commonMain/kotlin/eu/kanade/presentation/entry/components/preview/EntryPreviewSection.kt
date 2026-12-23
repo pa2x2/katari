@@ -134,13 +134,11 @@ fun PreviewContent(
     }
 }
 
-// Pages the reader's loader failed on come with their words already
 @Composable
 private fun previewErrorMessage(error: Throwable): String {
     val context = currentPlatformContext()
     val messages = LocalAppUiGraph.current.sourceErrorMessages
-    return remember(error) { messages.explanation(context, error) ?: error.message }
-        ?: stringResource(MR.strings.unknown_error)
+    return remember(error) { messages.message(context, error) }
 }
 
 @Composable
