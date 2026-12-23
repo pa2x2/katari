@@ -132,11 +132,15 @@ internal class BookDocumentReaderController(
     val eInkRefresh = EInkRefreshState(dependencies.eInkPreferences, dependencies.eInkPanel)
     val jumpHistory get() = retainedSessions.jumpHistory
 
-    /** Whether back would go to where a link or footnote was followed from, before anything else. */
+    /** Whether there is a place to go to and fro with, such as where a link was followed from. */
     val returnsFromJump: Boolean
         get() = readerState != null && jumpHistory.returnTarget != null
 
     private var startupJob: Job? = null
+    /** Whether the system's back goes there before it leaves the reader. */
+    val backReturnsFromJump: Boolean
+        get() = readerState != null && jumpHistory.backReturns
+
     private var navigationPresentationJob: Job? = null
     private val remoteResourceConsentCoordinator =
         BookRemoteResourceConsentCoordinator(dependencies.remoteResourceConsentPreferences)
@@ -311,7 +315,7 @@ internal class BookDocumentReaderController(
     }
 
     fun returnToJumpOrigin() {
-        retainedSessions.jumpHistory.returnTarget?.let {
+        retainedSessions.jumpHistory.beginReturn()?.let {
             chapterCoordinator.selectNavigationTarget(it.copy(returnToOrigin = true))
         }
     }
