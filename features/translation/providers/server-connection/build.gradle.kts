@@ -34,6 +34,7 @@ kotlin {
 
                 implementation(projects.core.icons.materialSymbols)
                 implementation(projects.core.presentationCore)
+                implementation(libs.androidx.lifecycle.runtimeCompose)
                 implementation(libs.compose.multiplatform.runtime)
                 implementation(libs.compose.multiplatform.foundation)
             }

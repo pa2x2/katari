@@ -1,6 +1,8 @@
 package app.katari.translation.provider.server
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import logcat.LogPriority
@@ -19,6 +21,9 @@ interface ServerConnectionSettings {
 
     /** Whether the saved endpoint passed a connection test when it was saved. */
     val isInitiallyVerified: Boolean
+
+    /** Emits each time a connection that passed its test is saved, even when it is the one saved before. */
+    val verifications: Flow<Unit>
 
     /** Whether the user accepted the provider's disclosure for the saved endpoint; saving another one clears it. */
     var disclosureAccepted: Boolean
@@ -64,6 +69,10 @@ class ServerConnectionConfiguration internal constructor(
     override val isInitiallyVerified: Boolean
         get() = endpoint?.toString() == state.verifiedEndpoint
 
+    private val mutableVerifications = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    override val verifications: Flow<Unit> = mutableVerifications.asSharedFlow()
+
     override var disclosureAccepted: Boolean
         get() = state.disclosureAccepted
         set(value) {
@@ -88,6 +97,7 @@ class ServerConnectionConfiguration internal constructor(
             endpoint = endpoint.toString(),
             verifiedEndpoint = endpoint.toString().takeIf { verified },
         )
+        if (verified) mutableVerifications.tryEmit(Unit)
     }
 }
 

@@ -37,7 +37,7 @@ internal fun MissingSourceSheet(
 ) {
     Sheet(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = KatariTheme.spacing.l)) {
-            SheetHeader(title = stringResource(MR.strings.missing_source_title, sourceName))
+            SheetHeader(title = stringResource(MR.strings.name_not_installed, sourceName))
             RowGroupNote(
                 text = stringResource(
                     if (listing != null) MR.strings.missing_source_listed else MR.strings.missing_source_unlisted,

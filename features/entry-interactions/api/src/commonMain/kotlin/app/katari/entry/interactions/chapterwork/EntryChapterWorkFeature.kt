@@ -24,7 +24,7 @@ interface EntryChapterWorkFeature {
     /** Whether the user paused this kind; its queued chapters stay queued until it is resumed. */
     val paused: Flow<Boolean>
 
-    /** Pauses this kind; its chapter being worked on stops and keeps no partial result. */
+    /** Pauses this kind; its chapter being worked on stops, and goes on from there once resumed where it can. */
     fun pause()
 
     fun resume()
@@ -45,10 +45,10 @@ interface EntryChapterWorkFeature {
     /** Moves queued chapters ahead of the rest of the queue. */
     suspend fun startNow(chapterIds: List<Long>)
 
-    /** Queues failed chapters again with the setup they were queued with. */
+    /** Queues failed chapters again, with what the settings resolve to now where their setup stopped working. */
     suspend fun retry(chapterIds: List<Long>)
 
-    /** Removes chapters from the queue; a chapter being worked on stops and keeps no partial result. */
+    /** Removes chapters from the queue; a chapter being worked on stops, and no partial result shows anywhere. */
     suspend fun cancel(chapterIds: List<Long>)
 
     /** Removes every chapter of the active profile queued for this kind. */

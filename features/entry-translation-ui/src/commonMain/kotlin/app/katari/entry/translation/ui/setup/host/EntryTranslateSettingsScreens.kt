@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.ui.entry.translation
+package app.katari.entry.translation.ui.setup.host
 
 import app.katari.core.common.platform.PlatformFacility
 import app.katari.core.platform.PlatformContext

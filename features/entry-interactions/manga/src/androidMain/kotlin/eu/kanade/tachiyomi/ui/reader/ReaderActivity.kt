@@ -66,8 +66,6 @@ import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.presentation.kit.dialog.ProgressDialog
 import app.katari.presentation.kit.feedback.ScreenMessagesHost
 import app.katari.telemetry.NamedScreen
-import app.katari.text.recognition.api.host.openTextRecognitionPipelineChoice
-import app.katari.translation.api.host.openTranslationSettings
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
 import com.google.android.material.transition.platform.MaterialContainerTransform
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
@@ -268,8 +266,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
                 controller = controller,
                 menuVisible = menuVisible,
                 menuBounds = menuBounds,
-                onChoosePipeline = ::openTextRecognitionPipelineChoice,
-                onOpenTranslationSettings = ::openTranslationSettings,
                 openLink = rememberEntryInteractionLinkOpening(),
                 clipboard = rememberEntryInteractionTextClipboard(),
             )

@@ -2,6 +2,7 @@ package app.katari.translation.api.preparation
 
 import app.katari.language.api.tag.LanguageTag
 import app.katari.translation.api.engine.KnownTranslationEngine
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.model.TranslationModelDescriptor
 import app.katari.translation.api.model.TranslationOperationProgress
@@ -81,7 +82,14 @@ sealed interface TranslationRequirement :
 sealed interface TranslationSystemSetupReason {
     data object ServiceDisabled : TranslationSystemSetupReason
 
-    data object LanguageModelsRequired : TranslationSystemSetupReason
+    /** The system's translator has none of [languages] yet; it can be given them in its own settings. */
+    data class LanguageModelsRequired(
+        val languages: List<LanguageTag>,
+    ) : TranslationSystemSetupReason {
+        init {
+            require(languages.isNotEmpty())
+        }
+    }
 
     data class ProviderActionRequired(
         val description: String,
@@ -121,13 +129,8 @@ sealed interface TranslationUnavailableReason {
     ) : TranslationUnavailableReason
 
     data class EngineUnavailable(
-        val engine: TranslationEngineId,
-        val reason: String,
-    ) : TranslationUnavailableReason {
-        init {
-            require(reason.isNotBlank())
-        }
-    }
+        val failure: TranslationEngineFailure,
+    ) : TranslationUnavailableReason
 }
 
 sealed interface TranslationRejectionReason {

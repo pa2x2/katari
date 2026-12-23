@@ -10,6 +10,7 @@ import app.katari.translation.provider.server.setup.ProviderSetupScreen
 import app.katari.translation.provider.server.setup.ServerSetupDestination
 import app.katari.translation.spi.setup.TranslationEngineSetup
 import app.katari.translation.spi.setup.TranslationSetupResult
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Sets up an engine that translates through a server of the user's own: the connection is configured on a screen
@@ -23,6 +24,9 @@ class ServerEngineSetup(
     private val destination: ServerSetupDestination,
 ) : TranslationEngineSetup {
     override val supportsSetup = true
+
+    override val completions: Flow<Unit>
+        get() = settings.verifications
 
     override suspend fun acknowledge(disclosure: TranslationProviderDisclosure) {
         require(disclosure == this.disclosure)

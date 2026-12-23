@@ -194,7 +194,7 @@ internal fun UnifiedUpdatesUiItem(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            ChapterWorkMarks(chapterWorkMarks(work), role = chapterRole)
+            ChapterWorkMarks(chapterWorkMarks(work, enabled = !selectionMode), role = chapterRole)
 
             val readProgress = update.update.progressPosition
                 .takeIf { !update.update.read }

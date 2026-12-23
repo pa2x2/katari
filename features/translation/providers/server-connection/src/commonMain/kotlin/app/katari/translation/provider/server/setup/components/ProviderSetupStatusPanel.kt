@@ -24,7 +24,8 @@ sealed interface ProviderSetupStatus {
     ) : ProviderSetupStatus
 
     data class Failure(
-        val message: String,
+        val heading: String,
+        val message: String?,
     ) : ProviderSetupStatus
 }
 
@@ -34,12 +35,11 @@ fun ProviderSetupStatusPanel(
     status: ProviderSetupStatus,
     testingLabel: String,
     successLabel: String,
-    failureLabel: String,
 ) {
     val heading = when (status) {
         ProviderSetupStatus.Testing -> testingLabel
         is ProviderSetupStatus.Success -> successLabel
-        is ProviderSetupStatus.Failure -> failureLabel
+        is ProviderSetupStatus.Failure -> status.heading
     }
     val message = when (status) {
         ProviderSetupStatus.Testing -> null

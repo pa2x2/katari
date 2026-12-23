@@ -86,6 +86,7 @@ private fun OfflineTranslatorSetupRoute(
     val scope = rememberCoroutineScope()
     val testing = status == ProviderSetupStatus.Testing
     val readyMessage = stringResource(R.string.offline_translator_ready)
+    val failureHeading = stringResource(MR.strings.translation_provider_status_failure)
     val connectionFailureMessage = stringResource(R.string.offline_translator_connection_failed)
 
     OfflineTranslatorSetupScreen(
@@ -113,13 +114,13 @@ private fun OfflineTranslatorSetupRoute(
                     OfflineTranslatorSetupResult.Ready ->
                         ProviderSetupStatus.Success(readyMessage)
                     OfflineTranslatorSetupResult.ConnectionFailed ->
-                        ProviderSetupStatus.Failure(connectionFailureMessage)
+                        ProviderSetupStatus.Failure(failureHeading, connectionFailureMessage)
                 }
             }
         },
         onOpenProvider = {
             if (!onOpenProvider()) {
-                status = ProviderSetupStatus.Failure(connectionFailureMessage)
+                status = ProviderSetupStatus.Failure(failureHeading, connectionFailureMessage)
             }
         },
         onBack = onBack,
@@ -173,7 +174,6 @@ private fun OfflineTranslatorSetupScreen(
                 status = it,
                 testingLabel = stringResource(MR.strings.translation_provider_status_testing),
                 successLabel = stringResource(MR.strings.translation_provider_status_success),
-                failureLabel = stringResource(MR.strings.translation_provider_status_failure),
             )
         }
         if (status is ProviderSetupStatus.Success) {
@@ -226,6 +226,6 @@ private class OfflineSetupPreviewStateProvider : PreviewParameterProvider<Provid
         null,
         ProviderSetupStatus.Testing,
         ProviderSetupStatus.Success("Ready to use"),
-        ProviderSetupStatus.Failure("Enable the localhost API and download language models."),
+        ProviderSetupStatus.Failure("Action required", "Enable the localhost API and download language models."),
     )
 }

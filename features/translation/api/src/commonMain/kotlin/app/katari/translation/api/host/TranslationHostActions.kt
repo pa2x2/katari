@@ -82,6 +82,12 @@ interface TranslationHostActions {
 
     suspend fun openSetup(engine: TranslationEngineId): TranslationHostActionResult
 
+    /** Emits each time the setup [openSetup] opens finds that [engine] works, for work that waits for it. */
+    fun setupCompletions(engine: TranslationEngineId): Flow<Unit>
+
+    /** Whether translating with [engine] sends text over the network, which background translation waits for. */
+    fun usesNetwork(engine: TranslationEngineId): Boolean
+
     fun setSelectedEngine(engine: TranslationEngineId)
 
     fun setDefaultTargetLanguage(language: LanguageTag?)

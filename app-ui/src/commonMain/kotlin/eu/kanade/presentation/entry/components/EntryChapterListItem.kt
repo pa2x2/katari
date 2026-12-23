@@ -127,7 +127,7 @@ fun EntryChapterListItem(
             origin = origin,
             copies = copies,
             onLongClick = onLongClick,
-            workMarks = chapterWorkMarks(work),
+            workMarks = chapterWorkMarks(work, enabled = downloadIndicatorEnabled),
             hasMusic = hasMusic,
             lock = lock,
             note = note,

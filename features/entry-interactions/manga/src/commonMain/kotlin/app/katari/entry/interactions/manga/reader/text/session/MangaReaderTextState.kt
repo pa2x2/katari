@@ -1,11 +1,11 @@
 package app.katari.entry.interactions.manga.reader.text.session
 
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslationIssue
+import app.katari.entry.interactions.manga.reader.text.translation.needsSetup
 import app.katari.entry.interactions.manga.translation.artifact.MangaChapterTranslationSetup
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.image.ImageRect
-import app.katari.text.recognition.api.component.TextRecognitionComponentId
 import app.katari.text.recognition.api.result.TextRecognitionResult
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 
@@ -39,6 +39,10 @@ internal data class MangaReaderTextState(
     /** What produced the stored translation of the pages on screen, when they are drawn from one. */
     val storedSetup: MangaChapterTranslationSetup?
         get() = visiblePages.firstNotNullOfOrNull(storedSetups::get)
+
+    /** Whether something the person can settle keeps the pages from being read or translated. */
+    val needsSetup: Boolean
+        get() = blocker?.needsSetup ?: (overlay && translationIssue?.needsSetup == true)
 
     /** What the reader should tell the user about the pages on screen. */
     val progress: MangaReaderTextProgress
@@ -80,32 +84,40 @@ internal sealed interface MangaReaderTextProgress {
     data class Failed(val message: String?) : MangaReaderTextProgress
 }
 
-/** A prerequisite the user must resolve before pages can be recognized. */
+/** What keeps pages from being recognized; [needsSetup] when the user can resolve it. */
 internal sealed interface MangaReaderTextBlocker {
-    /** The manga does not declare one language; the user chooses which of [languages] its text is in. */
-    data class LanguageRequired(val languages: List<LanguageTag>) : MangaReaderTextBlocker
+    val needsSetup: Boolean
+
+    /** The manga does not declare one language; the user chooses which one its text is in. */
+    data object LanguageRequired : MangaReaderTextBlocker {
+        override val needsSetup = true
+    }
 
     /** Recognition needs [models]; nothing downloads until the user approves them. */
-    data class ModelsRequired(val models: List<ModelArtifactDescriptor>) : MangaReaderTextBlocker
+    data class ModelsRequired(val models: List<ModelArtifactDescriptor>) : MangaReaderTextBlocker {
+        override val needsSetup = true
+    }
 
     /**
-     * The platform (for example Google Play services) must download recognition data; it does so only after the user
-     * approves [description]. [installing] is set while it downloads.
+     * The platform (for example Google Play services) must download the recognition data [description] names; it does so
+     * only after the user approves.
      */
-    data class PlatformModelsRequired(
-        val component: TextRecognitionComponentId,
-        val language: LanguageTag,
-        val description: String,
-        val approximateSizeBytes: Long?,
-        val installing: Boolean = false,
-    ) : MangaReaderTextBlocker
+    data class PlatformModelsRequired(val description: String) : MangaReaderTextBlocker {
+        override val needsSetup = true
+    }
 
     /** The profile has no usable pipeline for [language]; it is chosen in settings. */
-    data class PipelineChoiceRequired(val language: LanguageTag) : MangaReaderTextBlocker
+    data class PipelineChoiceRequired(val language: LanguageTag) : MangaReaderTextBlocker {
+        override val needsSetup = true
+    }
 
-    data class UnsupportedLanguage(val language: LanguageTag) : MangaReaderTextBlocker
+    data class UnsupportedLanguage(val language: LanguageTag) : MangaReaderTextBlocker {
+        override val needsSetup = false
+    }
 
-    data class Unavailable(val reason: String) : MangaReaderTextBlocker
+    data class Unavailable(val reason: String) : MangaReaderTextBlocker {
+        override val needsSetup = false
+    }
 }
 
 internal sealed interface MangaPageTextStatus {

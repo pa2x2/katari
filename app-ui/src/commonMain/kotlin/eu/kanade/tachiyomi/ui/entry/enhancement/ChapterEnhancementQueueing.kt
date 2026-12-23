@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.entry.enhancement
 import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.enhance.EntryEnhanceFeature
 import app.katari.entry.interactions.enhance.EntryEnhancePreparation
+import app.katari.translation.api.engine.TranslationEngineId
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkQueueing
@@ -35,6 +36,9 @@ class ChapterEnhancementQueueing(
             }
         }
     }
+
+    // Nothing it does goes through a translation engine
+    override fun retryOnceSetUp(items: List<ChapterWorkItem>, engine: TranslationEngineId) = Unit
 
     @Composable
     override fun Overlay() = Unit

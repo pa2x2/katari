@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import app.katari.language.api.name.displayName
 import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
+import app.katari.translation.ui.presentation.engine.message
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -29,7 +30,7 @@ private fun TranslationSystemSetupReason.text(): String {
     return when (this) {
         TranslationSystemSetupReason.ServiceDisabled ->
             stringResource(MR.strings.translation_service_disabled)
-        TranslationSystemSetupReason.LanguageModelsRequired ->
+        is TranslationSystemSetupReason.LanguageModelsRequired ->
             stringResource(MR.strings.translation_models_required)
         is TranslationSystemSetupReason.ProviderActionRequired -> description
     }
@@ -50,7 +51,6 @@ private fun TranslationUnavailableReason.text(): String {
                 source.displayName(),
                 target.displayName(),
             )
-        is TranslationUnavailableReason.EngineUnavailable ->
-            reason
+        is TranslationUnavailableReason.EngineUnavailable -> failure.message()
     }
 }

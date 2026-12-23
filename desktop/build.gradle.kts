@@ -83,6 +83,7 @@ dependencies {
     implementation(projects.core.domain)
     implementation(projects.features.entryInteractions)
     implementation(projects.features.entryInteractions.host)
+    implementation(projects.features.entryTranslationUi)
     implementation(projects.sources.entrySourceApi)
     implementation(projects.features.entryViewerSettingsUi)
     implementation(projects.sources.extensionRuntime)

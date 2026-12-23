@@ -5,6 +5,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.navigation.AppBar
@@ -39,6 +41,8 @@ internal fun TranslatorRoute(
             }
         }
     }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onResume() }
 
     TranslatorScreenContent(
         state = state,

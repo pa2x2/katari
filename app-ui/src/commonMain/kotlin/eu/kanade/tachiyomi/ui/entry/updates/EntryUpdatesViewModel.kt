@@ -25,6 +25,7 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.tachiyomi.source.visualName
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetups
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -96,6 +97,8 @@ class EntryUpdatesViewModel(
 
     private val sourcePauses = LibrarySourcePauses(libraryPreferences)
 
+    val newChapterSetups = NewChapterWorkSetups(chapterWorkPresentations, viewModelScope)
+
     init {
         val sourceIds = flow { emit(entryRepository.getEntriesByIds(memberIds).map { it.source }.distinct()) }
         // Null outside the library
@@ -165,8 +168,11 @@ class EntryUpdatesViewModel(
         }
         viewModelScope.launch {
             entryRepository.getEntryByIdAsFlow(entryId)
-                .flatMapLatest(newChaptersFeature::observe)
-                .collectLatest { newChapters -> state.update { it.copy(newChapters = newChapters) } }
+                .flatMapLatest { entry -> newChaptersFeature.observe(entry).map { entry to it } }
+                .collectLatest { (entry, newChapters) ->
+                    state.update { it.copy(newChapters = newChapters) }
+                    newChapters?.work?.forEach { newChapterSetups.watch(it.kind, listOf(entry), it.mode) }
+                }
         }
     }
 
@@ -195,6 +201,13 @@ class EntryUpdatesViewModel(
                     },
                 )
             }
+            newChapterSetups.chosen(action, mode, listOf(entry))
+        }
+    }
+
+    fun setUpNewChapterWork(kind: EntryChapterWorkKind) {
+        viewModelScope.launch {
+            entryRepository.getEntryById(entryId)?.let { newChapterSetups.open(kind, listOf(it)) }
         }
     }
 

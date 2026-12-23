@@ -1,7 +1,7 @@
 package app.katari.translation.api.result
 
 import app.katari.language.api.tag.LanguageTag
-import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.preparation.TranslationPreparation
 import app.katari.translation.api.provider.TranslationProviderPresentation
 
@@ -37,8 +37,12 @@ sealed interface TranslationExecution {
 sealed interface TranslationFailureReason {
     data object InvalidReadyTranslation : TranslationFailureReason
 
-    data class ProviderFailure(
-        val engine: TranslationEngineId,
-        val message: String?,
+    /** The engine answered, but has no translation for this text. */
+    data class NoTranslation(
+        val engineName: String,
+    ) : TranslationFailureReason
+
+    data class EngineFailed(
+        val failure: TranslationEngineFailure,
     ) : TranslationFailureReason
 }
