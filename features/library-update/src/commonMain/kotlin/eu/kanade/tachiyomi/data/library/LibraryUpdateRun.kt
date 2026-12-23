@@ -160,6 +160,11 @@ class LibraryUpdateRun(
         }
     }
 
+    /** What this update decided, leaving out what others recorded. */
+    suspend fun ownStatuses(): List<EntryUpdateStatus> {
+        return reportRepository.getStatuses(profileId).values.filter { it.decidedAt == startedAt }
+    }
+
     /** "Reading", or "Reading · Manga" for a page limited by more than one of category, source and type. */
     private suspend fun scopeName(request: LibraryUpdateRequest.FollowRules): String? {
         return listOfNotNull(

@@ -137,10 +137,9 @@ data object LibraryTab : Tab {
         // A started update also reports its progress on the library's progress strip.
         val updateStarter = rememberReportingLibraryUpdateStarter(
             snackbarHostState,
+            updateQueue,
             onViewRunning = { navigator.push(LibraryUpdateReportScreen()) },
-        ) {
-            updateQueue.startSkippedOfLatest()
-        }
+        )
 
         val onClickRefresh: suspend (LibraryViewModel.State) -> Boolean = { state ->
             val activePage = state.activePage

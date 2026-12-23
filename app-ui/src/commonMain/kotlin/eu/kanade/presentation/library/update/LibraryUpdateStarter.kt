@@ -14,17 +14,13 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.mascot.PonFace
-import app.katari.ui.di.LocalAppUiGraph
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import tachiyomi.domain.library.update.model.LibraryUpdateRunSummary
+import tachiyomi.domain.library.service.LibraryUpdateQueue
+import tachiyomi.domain.library.update.model.LibraryUpdateOutcomeCounts
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
-import tachiyomi.domain.library.update.model.subscribeLatestSummary
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
-import kotlin.time.Clock
 
 /**
  * Starts library updates from a screen, saying in a snackbar when the update has to wait for another profile's or one
@@ -33,20 +29,19 @@ import kotlin.time.Clock
  * what the rules skipped.
  */
 class LibraryUpdateStarter internal constructor(
-    private val onStarted: (requestedAt: Long) -> Unit,
+    private val onStarted: (updateId: String) -> Unit,
     private val onQueued: (aheadProfileName: String) -> Unit,
     private val onRefused: () -> Unit,
 ) {
     /** @return whether the update was started or queued. */
     suspend fun start(start: suspend () -> LibraryUpdateStart): Boolean {
-        val requestedAt = Clock.System.now().toEpochMilliseconds()
         return when (val result = start()) {
-            LibraryUpdateStart.Started -> {
-                onStarted(requestedAt)
+            is LibraryUpdateStart.Started -> {
+                onStarted(result.updateId)
                 true
             }
             is LibraryUpdateStart.Queued -> {
-                onStarted(requestedAt)
+                onStarted(result.updateId)
                 onQueued(result.aheadProfileName)
                 true
             }
@@ -70,28 +65,28 @@ fun rememberLibraryUpdateStarter(
 
 /**
  * @param onViewRunning opens the report of the update already running when one is refused for it.
- * @param startSkippedOfLatest starts an update of the entries the latest one skipped.
  */
 @Composable
 fun rememberReportingLibraryUpdateStarter(
     snackbarHostState: SnackbarHostState,
+    updateQueue: LibraryUpdateQueue,
     onViewRunning: () -> Unit,
-    startSkippedOfLatest: suspend () -> LibraryUpdateStart,
 ): LibraryUpdateStarter {
     val scope = rememberCoroutineScope()
-    // Only an update that began after the request counts, so an earlier run's result is never reported as this one's.
-    var awaitedRequestedAt by rememberSaveable { mutableStateOf<Long?>(null) }
+    var awaitedUpdateId by rememberSaveable { mutableStateOf<String?>(null) }
     val starter = rememberStarter(
         snackbarHostState,
-        onStarted = { awaitedRequestedAt = it },
+        onStarted = { awaitedUpdateId = it },
         onViewRunning = onViewRunning,
     )
-    val currentStartSkippedOfLatest by rememberUpdatedState(startSkippedOfLatest)
     LibraryUpdateResultSnackbar(
-        requestedAt = awaitedRequestedAt,
+        updateId = awaitedUpdateId,
+        updateQueue = updateQueue,
         snackbarHostState = snackbarHostState,
-        onShown = { awaitedRequestedAt = null },
-        onCheckSkipped = { scope.launch { val _ = starter.start(currentStartSkippedOfLatest) } },
+        onShown = { awaitedUpdateId = null },
+        onCheckSkipped = { entryIds ->
+            scope.launch { val _ = starter.start { updateQueue.startSelection(entryIds) } }
+        },
     )
     return starter
 }
@@ -99,7 +94,7 @@ fun rememberReportingLibraryUpdateStarter(
 @Composable
 private fun rememberStarter(
     snackbarHostState: SnackbarHostState,
-    onStarted: (requestedAt: Long) -> Unit,
+    onStarted: (updateId: String) -> Unit,
     onViewRunning: (() -> Unit)?,
 ): LibraryUpdateStarter {
     val context = currentPlatformContext()
@@ -132,51 +127,48 @@ private fun rememberStarter(
 
 @Composable
 private fun LibraryUpdateResultSnackbar(
-    requestedAt: Long?,
+    updateId: String?,
+    updateQueue: LibraryUpdateQueue,
     snackbarHostState: SnackbarHostState,
     onShown: () -> Unit,
-    onCheckSkipped: () -> Unit,
+    onCheckSkipped: (entryIds: List<Long>) -> Unit,
 ) {
     val context = currentPlatformContext()
-    val graph = LocalAppUiGraph.current
-    val reportRepository = remember { graph.libraryUpdateReportRepository }
     val currentOnShown by rememberUpdatedState(onShown)
     val currentOnCheckSkipped by rememberUpdatedState(onCheckSkipped)
-    LaunchedEffect(requestedAt) {
-        if (requestedAt == null) return@LaunchedEffect
-        val summary = reportRepository.subscribeLatestSummary()
-            .filterNotNull()
-            .first { it.run.startedAt >= requestedAt && !it.isRunning }
+    LaunchedEffect(updateId) {
+        if (updateId == null) return@LaunchedEffect
+        val result = updateQueue.awaitResult(updateId)
         val picked = snackbarHostState.showSnackbar(
-            message = context.libraryUpdateResultMessage(summary),
+            message = context.libraryUpdateResultMessage(result.counts),
             actionLabel = context.stringResource(MR.strings.library_update_check_skipped).takeIf {
-                summary.skipped > 0
+                result.counts.skipped > 0
             },
             withDismissAction = true,
             duration = SnackbarDuration.Long,
-            mascot = summary.resultFace(),
+            mascot = result.counts.resultFace(),
         )
         // Clearing the request restarts this effect, so it has to wait until the snackbar is done.
         currentOnShown()
-        if (picked) currentOnCheckSkipped()
+        if (picked) currentOnCheckSkipped(result.skippedEntryIds)
     }
 }
 
-private fun LibraryUpdateRunSummary.resultFace(): PonFace = when {
+private fun LibraryUpdateOutcomeCounts.resultFace(): PonFace = when {
     failed > 0 -> PonFace.Worried
     newChapters > 0 -> PonFace.Delighted
     else -> PonFace.Asleep
 }
 
-private fun PlatformContext.libraryUpdateResultMessage(summary: LibraryUpdateRunSummary): String {
-    val nothingChecked = summary.checked == 0
+private fun PlatformContext.libraryUpdateResultMessage(counts: LibraryUpdateOutcomeCounts): String {
+    val nothingChecked = counts.checked == 0
     val headline = stringResource(
         if (nothingChecked) MR.strings.library_update_nothing_checked else MR.strings.library_update_done,
     )
     // Switched-off entries are left out by the user's own choice, so they are only worth naming when they are why a
     // refresh, such as one of a switched-off category's page, checked nothing.
-    val switchedOff = summary.switchedOff.takeIf { nothingChecked && it > 0 }?.let {
+    val switchedOff = counts.switchedOff.takeIf { nothingChecked && it > 0 }?.let {
         pluralStringResource(MR.plurals.library_update_switched_off, it, it)
     }
-    return (listOf(headline) + libraryUpdateOutcomeCounts(summary) + listOfNotNull(switchedOff)).joinToString(" · ")
+    return (listOf(headline) + libraryUpdateOutcomeCounts(counts) + listOfNotNull(switchedOff)).joinToString(" · ")
 }
