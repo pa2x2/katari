@@ -1,0 +1,31 @@
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationCandidateSheet.kt
+  s_2b9b4286d58f9b::t_ded976681c41a9 102-106
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationReviewModels.kt
+  s_2b9b4286d58f9b::t_e092991ede9c28 7,20-28,46,50-52,60
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/SourceMigrationReviewViewModel.kt
+  s_2b9b4286d58f9b::t_7d96bd18deea18 26-28,38,53-54,56,68,162-165,179-180,190
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationDiscoveryGroups.kt
+  s_2b9b4286d58f9b::t_674456c16c4b0d 117,135,188
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationEntryListItem.kt
+  s_2b9b4286d58f9b::t_7903e7c41a025f 20,29,39,50,52
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationExtensionMove.kt
+  s_2b9b4286d58f9b::t_b04c6ba9d441b7 35,45
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/review/components/SourceMigrationReviewGroups.kt
+  s_2b9b4286d58f9b::t_3cee8dd1246939 111,136,193
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "37afba72350ddaeef9460366ecf5732570b1af53",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
