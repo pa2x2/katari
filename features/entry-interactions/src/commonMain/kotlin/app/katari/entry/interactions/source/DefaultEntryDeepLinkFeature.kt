@@ -1,10 +1,15 @@
 package app.katari.entry.interactions.source
 
+import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
+import app.katari.entry.interactions.catalogue.EntryCatalogueSearchRequest
+import app.katari.entry.interactions.catalogue.EntryCatalogueSearchResult
 import eu.kanade.tachiyomi.source.entry.EntryUriType
 import eu.kanade.tachiyomi.source.entry.ResolvableSource
 import eu.kanade.tachiyomi.source.entry.SEntryChapter
+import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CancellationException
 import logcat.LogPriority
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.NoChaptersException
 import tachiyomi.domain.entry.adapter.toEntry
@@ -21,15 +26,26 @@ internal class DefaultEntryDeepLinkFeature(
     private val networkToLocalEntry: NetworkToLocalEntry,
     private val entryChapterRepository: EntryChapterRepository,
     private val sourceRefresh: EntrySourceRefreshFeature,
+    private val sourceHome: EntrySourceHomeFeature,
+    private val catalogue: EntryCatalogueFeature,
 ) : EntryDeepLinkFeature {
+
+    override fun siteOf(uri: String): String? = uri.toHttpUrlOrNull()?.host?.removePrefix("www.")
 
     override suspend fun sourcesFor(uri: String): Set<Long> {
         // A link that starts the app would otherwise find no source to open it
         sourceManager.awaitInitialized()
-        return sourceManager.getAll()
-            .filterIsInstance<ResolvableSource>()
-            .filter { recognises(it, uri) }
+        val sources = sourceManager.getAll()
+        val site = siteOf(uri)
+        return sources
+            .filter { it is ResolvableSource && recognises(it, uri) }
+            .ifEmpty { sources.filter { site != null && isAt(site, it) } }
             .mapTo(mutableSetOf()) { it.id }
+    }
+
+    private fun isAt(site: String, source: UnifiedSource): Boolean {
+        val home = sourceHome.resolve(source.id) as? EntrySourceHomeResolution.Available ?: return false
+        return siteOf(home.url) == site
     }
 
     /** One source failing to tell mustn't keep the others from opening the link. */
@@ -41,19 +57,34 @@ internal class DefaultEntryDeepLinkFeature(
     }
 
     override suspend fun resolve(uri: String, sourceId: Long): EntryDeepLinkResolution = try {
-        val source = sourceManager.get(sourceId) as? ResolvableSource ?: throw SourceNotInstalledException()
-        val resolved = source.resolveUri(uri)
-        if (resolved == null) {
-            EntryDeepLinkResolution.NothingFound
+        val source = sourceManager.get(sourceId) ?: throw SourceNotInstalledException()
+        if (source is ResolvableSource && recognises(source, uri)) {
+            open(source, uri)
         } else {
-            val entry = networkToLocalEntry(resolved.entry.toEntry(source.id))
-            EntryDeepLinkResolution.Resolved(entry, resolved.chapter?.let { getChapter(it, entry) }?.id)
+            searchFor(uri, sourceId)
         }
     } catch (error: Exception) {
         if (error is CancellationException) throw error
         logcat(LogPriority.ERROR, error) { "Failed to open a link" }
         EntryDeepLinkResolution.Failed(error)
     }
+
+    private suspend fun open(source: ResolvableSource, uri: String): EntryDeepLinkResolution {
+        val resolved = source.resolveUri(uri) ?: return EntryDeepLinkResolution.NothingFound
+        val entry = networkToLocalEntry(resolved.entry.toEntry(source.id))
+        return EntryDeepLinkResolution.Resolved(entry, resolved.chapter?.let { getChapter(it, entry) }?.id)
+    }
+
+    private suspend fun searchFor(uri: String, sourceId: Long): EntryDeepLinkResolution =
+        when (val result = catalogue.search(EntryCatalogueSearchRequest(sourceId, uri))) {
+            is EntryCatalogueSearchResult.Success -> when (result.entries.size) {
+                0 -> EntryDeepLinkResolution.NothingFound
+                1 -> EntryDeepLinkResolution.Resolved(networkToLocalEntry(result.entries.single()))
+                else -> EntryDeepLinkResolution.SeveralFound
+            }
+            is EntryCatalogueSearchResult.Unavailable -> throw SourceNotInstalledException()
+            is EntryCatalogueSearchResult.Failed -> throw result.cause
+        }
 
     private suspend fun getChapter(sourceChild: SEntryChapter, entry: Entry): EntryChapter? {
         return entryChapterRepository.getChapterByUrlAndEntryId(sourceChild.url, entry.id)

@@ -102,7 +102,7 @@ internal class ModelArtifactFileDownloader(
                 }
             }
         } catch (error: IOException) {
-            return failed(ModelArtifactFileDownloadResult.NetworkFailed(error.message))
+            return failed(ModelArtifactFileDownloadResult.NetworkFailed(error.message, error))
         }
         return TransferOutcome.Transferred
     }
@@ -143,7 +143,7 @@ internal sealed interface ModelArtifactFileDownloadResult {
 
     data object ChecksumMismatch : ModelArtifactFileDownloadResult
 
-    data class NetworkFailed(val message: String?) : ModelArtifactFileDownloadResult
+    data class NetworkFailed(val message: String?, val error: IOException? = null) : ModelArtifactFileDownloadResult
 
     data class StorageFailed(val message: String?) : ModelArtifactFileDownloadResult
 }

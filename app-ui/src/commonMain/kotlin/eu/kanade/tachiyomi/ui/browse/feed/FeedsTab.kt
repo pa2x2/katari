@@ -464,6 +464,7 @@ private fun Screen.FeedsTabContent(
                     create(
                         sourceId = activeSource.id,
                         listingQuery = activePreset.toListing().requestQuery,
+                        initialGenre = null,
                         migrationEntryType = null,
                         initialFilterSnapshot = activePreset.filters,
                         initialPresetId = activePreset.id,

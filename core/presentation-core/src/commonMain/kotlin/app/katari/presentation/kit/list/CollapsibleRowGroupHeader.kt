@@ -6,14 +6,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
@@ -59,6 +62,7 @@ fun CollapsibleRowGroupHeader(
             titleRole = TextRole.GroupLabel,
             titleTone = if (error) ContentTone.Error else ContentTone.Inherit,
             summary = summary,
+            summaryLines = SUMMARY_LINES,
             expanded = expanded,
             opensPage = opensPage,
             icon = icon,
@@ -100,6 +104,7 @@ fun CollapsibleRowGroupHeader(
 /**
  * A header that opens and closes the rows under it inside a row group card, such as one volume of a merged member's
  * chapters or one group of a source's filters. It is a row of that card, so callers place it in a [RowGroupItem].
+ * [summaryLines] of one keeps the rows under it in place where the summary grows with what they pick.
  */
 @Composable
 fun CollapsibleRowGroupSubheader(
@@ -113,12 +118,14 @@ fun CollapsibleRowGroupSubheader(
     error: Boolean = false,
     opensPage: Boolean = false,
     actions: (@Composable RowScope.() -> Unit)? = null,
+    summaryLines: Int = SUMMARY_LINES,
 ) {
     CollapsibleHeaderContent(
         title = title,
         titleRole = TextRole.Label,
         titleTone = if (error) ContentTone.Error else ContentTone.Secondary,
         summary = summary,
+        summaryLines = summaryLines,
         expanded = expanded,
         opensPage = opensPage,
         icon = icon,
@@ -162,6 +169,7 @@ private fun CollapsibleHeaderContent(
     titleRole: TextRole,
     titleTone: ContentTone,
     summary: List<TonedSpan>,
+    summaryLines: Int,
     expanded: Boolean,
     opensPage: Boolean,
     icon: ImageVector?,
@@ -176,7 +184,9 @@ private fun CollapsibleHeaderContent(
             .fillMaxWidth()
             .clickCursor()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = LocalRowInset.current, vertical = spacing.s),
+            .padding(horizontal = LocalRowInset.current, vertical = spacing.s)
+            // Actions may come and go with what the group holds, which must not move the rows under it
+            .heightIn(min = if (actions != null) LocalMinimumInteractiveComponentSize.current else Dp.Unspecified),
         horizontalArrangement = Arrangement.spacedBy(spacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -202,7 +212,7 @@ private fun CollapsibleHeaderContent(
                     spans = summary,
                     role = TextRole.Supporting,
                     separator = " · ",
-                    maxLines = 2,
+                    maxLines = summaryLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -219,3 +229,5 @@ private fun CollapsibleHeaderContent(
         )
     }
 }
+
+private const val SUMMARY_LINES = 2

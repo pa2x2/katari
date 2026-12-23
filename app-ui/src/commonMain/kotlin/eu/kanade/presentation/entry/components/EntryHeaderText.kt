@@ -46,17 +46,17 @@ internal fun EntryHeaderText(
     contentRating: EntryContentRating?,
     onSourceClick: () -> Unit,
     onOtherNamesClick: () -> Unit,
-    onSearch: (query: String, global: Boolean) -> Unit,
+    onSearch: (String) -> Unit,
     modifier: Modifier = Modifier,
     titleCount: Int = 1,
     onTitlesClick: (() -> Unit)? = null,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
-        EntryTitle(entry.displayTitle, onSearch = { onSearch(it, true) })
+        EntryTitle(entry.displayTitle, onSearch)
         if (entry.otherNames.isNotEmpty()) {
             OtherNamesLink(names = entry.otherNames, onClick = onOtherNamesClick)
         }
-        EntryPeople(entry, onSearch = { onSearch(it, true) })
+        EntryPeople(entry, onSearch)
         FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
             facts.forEach { fact ->
                 Text(text = "$fact · ", role = TextRole.Body, tone = ContentTone.Secondary)

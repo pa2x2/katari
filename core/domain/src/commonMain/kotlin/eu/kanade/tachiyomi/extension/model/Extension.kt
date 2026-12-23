@@ -191,12 +191,13 @@ fun fileExtensionPkgName(scheme: SourceIdScheme, id: String): String = "${scheme
 
 /** What a store's listing downloads to install. */
 sealed interface ListedDownload {
+    val url: String
 
-    data class Apk(val url: String) : ListedDownload
+    data class Apk(override val url: String) : ListedDownload
 
     /** A file the app runs itself, with the [companions] its kind keeps beside it, by file name. */
     data class File(
-        val url: String,
+        override val url: String,
         val companions: Map<String, String> = emptyMap(),
     ) : ListedDownload
 }

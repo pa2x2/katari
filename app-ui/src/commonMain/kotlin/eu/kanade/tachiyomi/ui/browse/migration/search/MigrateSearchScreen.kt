@@ -39,6 +39,7 @@ class MigrateSearchScreen(private val subject: EntryMigrationSubject) : Screen()
             coverSize = viewModel.coverSize,
             typeBadges = viewModel.typeBadges,
             onSearch = { viewModel.search() },
+            onRetry = viewModel::retry,
             getEntryState = { viewModel.getEntryState(it) },
             onChangeSearchFilter = viewModel::setSourceFilter,
             onToggleResults = viewModel::toggleFilterResults,

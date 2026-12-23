@@ -50,6 +50,8 @@ data class EntryTypePresentation(
     val childNumberSettingLabel: StringResource,
     val deleteChildrenConfirmationLabel: StringResource,
     val noChildrenFoundLabel: StringResource,
+    /** Says the filters it names hide every child. */
+    val noChildrenMatchLabel: StringResource,
     /** Heads the children in none of the entry's groups. */
     val otherChildrenLabel: StringResource,
     /** Stands under the header of a group with no children yet. */
@@ -184,6 +186,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
     childNumberSettingLabel = MR.strings.show_item_number,
     deleteChildrenConfirmationLabel = MR.strings.confirm_delete_items,
     noChildrenFoundLabel = MR.strings.no_items_error,
+    noChildrenMatchLabel = MR.strings.items_no_match,
     otherChildrenLabel = MR.strings.chapter_group_other_items,
     noChildrenYetLabel = MR.strings.chapter_group_no_items_yet,
     scanlatorLabel = MR.strings.scanlator,
