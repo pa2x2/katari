@@ -9,6 +9,7 @@ import app.katari.entry.viewer.settings.navigation.ViewerSettingsNavigation
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.work.SourceMigrationNavigation
 import app.katari.translation.api.host.TranslationSettingsNavigation
+import eu.kanade.presentation.more.settings.screen.about.AboutNavigation
 import eu.kanade.tachiyomi.data.backup.BackupNavigation
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.deeplink.isWebAddress
@@ -37,6 +38,7 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
     Constants.SHORTCUT_EXTENSIONS -> HomeDestination.Extensions
     Constants.SHORTCUT_DOWNLOADS -> HomeDestination.Queues
     Intent.ACTION_APPLICATION_PREFERENCES -> HomeDestination.Settings
+    AboutNavigation.ACTION_OPEN_ABOUT -> HomeDestination.About
     LibraryUpdateReportNavigation.ACTION_OPEN_REPORT -> HomeDestination.LibraryUpdateReport(profileId)
     StatisticsRecapNavigation.ACTION_OPEN_RECAP ->
         StatisticsRecapNavigation.periodOf(intent)?.let { HomeDestination.StatisticsRecap(profileId, it) }
@@ -117,6 +119,7 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
         HomeDestination.Extensions -> intent.setAction(Constants.SHORTCUT_EXTENSIONS)
         HomeDestination.Sources -> intent.setAction(Constants.SHORTCUT_SOURCES)
         HomeDestination.Settings -> intent.setAction(Intent.ACTION_APPLICATION_PREFERENCES)
+        HomeDestination.About -> intent.setAction(AboutNavigation.ACTION_OPEN_ABOUT)
         is HomeDestination.SourceSettings -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_SOURCE_SETTINGS)
             .putExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, destination.sourceId)
         is HomeDestination.ViewedEntry -> intent.setAction(EntrySourceNavigation.ACTION_OPEN_ENTRY)

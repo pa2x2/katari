@@ -23,7 +23,7 @@ fun selectUpdate(
             val versionName = release.tagName.removePrefix(tagPrefix)
             val version = ReleaseVersion.parse(versionName) ?: return@mapNotNull null
             val prerelease = release.prerelease || version.isPrerelease
-            if (prerelease && channel == AppUpdateChannel.STABLE) return@mapNotNull null
+            if (!channel.offers(prerelease)) return@mapNotNull null
             if (version <= installed) return@mapNotNull null
             Candidate(release, versionName, version, prerelease)
         }
