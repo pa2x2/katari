@@ -1,6 +1,7 @@
 package app.katari.telemetry
 
 import android.os.Build
+import app.katari.telemetry.crash.withoutMainLoopFrames
 import app.katari.telemetry.freeze.ApplicationNotRespondingReports
 import com.posthog.PostHog
 import com.posthog.android.PostHogAndroid
@@ -40,7 +41,7 @@ internal actual object PostHogClient {
             addBeforeSend { event ->
                 addedProperties(event.event)?.let { added ->
                     val properties = added + resumedActivity.properties + event.properties.orEmpty()
-                    event.copy(properties = properties.toMutableMap())
+                    event.copy(properties = withoutMainLoopFrames(properties).toMutableMap())
                 }
             }
         }
