@@ -58,7 +58,8 @@ class WhatSyncsScreen : SearchableSettings() {
         // What was chosen apart when the page opened stays listed while it is open, so a row switched back can be
         // switched again
         val opened = rememberSaveable(saver = ChosenApart.Saver) { ChosenApart.of(choices) }
-        return chosenApartGroup(choices, opened + ChosenApart.of(choices), settingTitles(), actions)
+        val listed = opened + ChosenApart.of(choices)
+        return chosenApartGroup(choices, listed, settingTitles(listed.settings), actions)
     }
 
     @Composable

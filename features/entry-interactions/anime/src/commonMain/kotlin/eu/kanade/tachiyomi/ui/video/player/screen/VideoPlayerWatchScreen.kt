@@ -423,8 +423,7 @@ internal fun VideoPlayerWatchScreen(
     )
     val scrub = rememberVideoPlayerScrub(ui, seekPreview, pictureInPicture, currentPlayer)
 
-    val toolLayout by host.preferences.toolLayout.collectAsState()
-    val tools = rememberViewerToolsState(PlayerTool.catalogue, toolLayout, host.preferences.toolLayout::set)
+    val tools = rememberViewerToolsState(PlayerTool.catalogue, host.preferences.toolLayout)
     VideoPlayerControlsAutoHide(
         ui = ui,
         controlsPinned = controlsPinned || tools.arranging || tools.menuOpen || host.input.usesScreenReader(),

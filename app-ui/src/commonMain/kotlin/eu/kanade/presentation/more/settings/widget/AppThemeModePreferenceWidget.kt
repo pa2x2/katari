@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.control.SegmentedButtons
 import app.katari.presentation.kit.list.ControlRow
 import eu.kanade.domain.ui.model.ThemeMode
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -19,8 +20,10 @@ internal val themeModeLabels = mapOf(
 fun AppThemeModePreferenceWidget(
     value: ThemeMode,
     onItemClick: (ThemeMode) -> Unit,
+    title: String? = null,
+    setting: Preference<*>? = null,
 ) {
-    ControlRow {
+    ControlRow(title = title, setting = setting) {
         SegmentedButtons(
             options = themeModeLabels.keys.toList(),
             selected = value,

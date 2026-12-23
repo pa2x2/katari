@@ -42,15 +42,17 @@ fun settingsSyncPreferences(items: List<Preference>): List<Preference> {
     val marks = rememberSettingSyncMarks() ?: return items
     val model = metroViewModel<WhatSyncsViewModel>()
     val choices by model.choices.collectAsState()
-    fun row(item: Preference.PreferenceItem<*, *>): Preference.PreferenceItem.CustomPreference? {
+    fun row(item: Preference): Preference.PreferenceItem.CustomPreference? {
         val mark = marks.of(item)?.takeIf { item.visible } ?: return null
         return settingsSyncRow(mark, settingSyncState(mark.key, choices) ?: return null, model)
     }
     val rows = items.mapNotNull { preference ->
         when (preference) {
-            is Preference.PreferenceGroup -> preference.preferenceItems.mapNotNull(::row)
-                .takeIf { it.isNotEmpty() }
-                ?.let { preference.copy(preferenceItems = it) }
+            // A group whose rows set one setting has one switch, named as the group is
+            is Preference.PreferenceGroup -> row(preference)
+                ?: preference.preferenceItems.mapNotNull(::row)
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { preference.copy(preferenceItems = it) }
             is Preference.PreferenceItem<*, *> -> row(preference)
         }
     }
@@ -74,12 +76,12 @@ fun SettingsSyncViewQuestion() {
     SettingsAgainQuestion(metroViewModel<WhatSyncsViewModel>())
 }
 
-private fun SettingSyncMarks.of(item: Preference.PreferenceItem<*, *>): SettingSyncMark? =
-    item.storedPreference?.let { of(it, item.title) }
+private fun SettingSyncMarks.of(item: Preference): SettingSyncMark? = item.storedPreference?.let { of(it, item.title) }
 
-private fun List<Preference>.storedItems(): List<Preference.PreferenceItem<*, *>> = flatMap { preference ->
+/** The groups and rows that may store a setting. */
+private fun List<Preference>.storedItems(): List<Preference> = flatMap { preference ->
     when (preference) {
-        is Preference.PreferenceGroup -> preference.preferenceItems
+        is Preference.PreferenceGroup -> listOf(preference) + preference.preferenceItems
         is Preference.PreferenceItem<*, *> -> listOf(preference)
     }
 }
@@ -95,7 +97,7 @@ private fun settingsSyncRow(mark: SettingSyncMark, state: SettingSyncState, mode
             )
             is SettingSyncState.Menu -> SwitchPreferenceWidget(
                 title = mark.title,
-                subtitle = detail(state.menu.title(), state.summary()),
+                subtitle = detail(state.menu.title().takeUnless { it == mark.title }, state.summary()),
                 checked = state.on,
                 onCheckedChanged = { model.syncMenu(state.menu, it) },
             )

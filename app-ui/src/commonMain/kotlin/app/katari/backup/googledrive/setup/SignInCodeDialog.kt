@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -24,11 +22,10 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.presentation.util.rememberCurrentTime
 import eu.kanade.presentation.util.toCountdownString
-import kotlinx.coroutines.delay
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,12 +40,7 @@ internal fun SignInCodeDialog(code: SignInCode, onDismissRequest: () -> Unit) {
     val codeLabel = stringResource(MR.strings.google_drive_code_title)
     val copy = { clipboard.copy(codeLabel, code.userCode) }
     LaunchedEffect(code) { copy() }
-    val now by produceState(Clock.System.now().toEpochMilliseconds()) {
-        while (true) {
-            delay(1.seconds)
-            value = Clock.System.now().toEpochMilliseconds()
-        }
-    }
+    val now = rememberCurrentTime(every = 1.seconds).toEpochMilliseconds()
     val page = code.pageUrl.substringAfter("://").removePrefix("www.")
 
     Dialog(

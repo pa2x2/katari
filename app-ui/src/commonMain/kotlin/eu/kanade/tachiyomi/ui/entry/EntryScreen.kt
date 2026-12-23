@@ -55,9 +55,9 @@ import eu.kanade.presentation.entry.components.ScanlatorFilterDialog
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
 import eu.kanade.presentation.entry.toRequest
 import eu.kanade.presentation.entry.updates.EntryUpdatesPopover
-import eu.kanade.presentation.entry.updates.daysUntilRelease
 import eu.kanade.presentation.entry.updates.entryReleaseEstimateText
 import eu.kanade.presentation.entry.updates.entryUpdatesLabel
+import eu.kanade.presentation.entry.updates.rememberDaysUntilRelease
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
@@ -84,6 +84,7 @@ import eu.kanade.tachiyomi.ui.entry.search.performSearch
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -151,9 +152,8 @@ class EntryScreen(
         // The merged entry shows under its main title's id, so after another title became the main one the screen
         // opens it under that id; a title opened on its own stays itself
         LaunchedEffect(viewModel) {
-            viewModel.merge.mergedEntryMoved.collect { mainId ->
-                if (bypassMerge != true) navigator.replace(EntryScreen(mainId))
-            }
+            val mainId = viewModel.merge.mergedEntryMoved.first()
+            if (bypassMerge != true) navigator.replace(EntryScreen(mainId))
         }
 
         // Before the entry loads, so its progress is asked of the other devices at once
@@ -253,9 +253,7 @@ class EntryScreen(
         ) {
             create(successState.entry.source)
         }
-        val nextUpdateDays = remember(successState.entry.expectedNextUpdate) {
-            daysUntilRelease(successState.entry.expectedNextUpdate)
-        }
+        val nextUpdateDays = rememberDaysUntilRelease(successState.entry.expectedNextUpdate)
         val updatesLabel = entryUpdatesLabel(
             mode = updatesState.mode,
             status = updatesState.status,

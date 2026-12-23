@@ -32,7 +32,7 @@ class EntrySync(
 
 /**
  * Opening the entry [entryId] fetches its progress from the other devices first (D052), and coming back to it from a
- * reader while sync can't send says the reading stays here for now (D054).
+ * reader while the device is offline says the reading stays here for now (D054).
  */
 @Composable
 fun rememberEntrySync(entryId: Long, onChooseQuestion: () -> Unit): EntrySync {

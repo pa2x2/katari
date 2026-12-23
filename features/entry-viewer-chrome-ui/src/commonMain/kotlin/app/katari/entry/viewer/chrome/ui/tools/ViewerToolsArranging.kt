@@ -46,6 +46,7 @@ import app.katari.presentation.kit.dialog.DialogActions
 import app.katari.presentation.kit.dialog.DialogScrollEdges
 import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.surface.OverlayPanel
+import app.katari.presentation.kit.surface.OverlayPanelTitle
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.ContentTone
@@ -126,7 +127,7 @@ private fun <T : Enum<T>> TallArranging(state: ViewerToolsState<T>, byTool: Map<
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
         val inset = Modifier.padding(horizontal = KatariTheme.spacing.contentInset)
-        ArrangingTitle(modifier = inset) { InstructionsNote() }
+        ArrangingTitle(state, modifier = inset) { InstructionsNote() }
         PLACES_OFF_BARS.forEach { place ->
             ViewerToolPlacePanel(state, byTool, place, modifier = inset.fillMaxWidth())
         }
@@ -162,7 +163,7 @@ private fun <T : Enum<T>> ShortArranging(state: ViewerToolsState<T>, byTool: Map
             horizontalArrangement = Arrangement.spacedBy(spacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ArrangingTitle(modifier = Modifier.weight(1f)) {
+            ArrangingTitle(state, modifier = Modifier.weight(1f)) {
                 if (!noteOnItsOwnLine) ShortArrangingNote(state, byTool)
             }
             FilterChip(
@@ -210,18 +211,18 @@ private fun InstructionsNote() {
 }
 
 @Composable
-private fun ArrangingTitle(modifier: Modifier = Modifier, note: @Composable () -> Unit) {
-    Row(
+private fun ArrangingTitle(
+    state: ViewerToolsState<*>,
+    modifier: Modifier = Modifier,
+    note: @Composable () -> Unit,
+) {
+    OverlayPanelTitle(
+        title = stringResource(MR.strings.viewer_tools_arrange),
+        icon = MaterialSymbols.Rounded.Edit,
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(MaterialSymbols.Rounded.Edit, contentDescription = null)
-        Column {
-            Text(stringResource(MR.strings.viewer_tools_arrange), role = TextRole.SectionTitle)
-            note()
-        }
-    }
+        setting = state.setting,
+        note = note,
+    )
 }
 
 @Composable

@@ -16,7 +16,6 @@ import app.katari.tts.api.voice.TtsDefaultVoiceSelection
 import app.katari.tts.api.voice.TtsVoiceId
 import app.katari.tts.api.voice.TtsVoiceInspection
 import app.katari.tts.runtime.preference.ProfileTtsPreferences
-import app.katari.tts.runtime.selection.ProfileTtsEngineResolver
 import app.katari.tts.spi.engine.KnownTtsEngineCatalog
 import app.katari.tts.spi.engine.TtsEngine
 import app.katari.tts.spi.engine.TtsEngineDeviceAvailability
@@ -33,7 +32,6 @@ internal class DefaultTtsHostActions(
     private val engineRegistry: TtsEngineRegistry,
     catalog: KnownTtsEngineCatalog,
     private val setupRegistry: TtsEngineSetupRegistry,
-    private val engineResolver: ProfileTtsEngineResolver,
 ) : TtsHostActions {
     override val knownEngines: List<KnownTtsEngine> = catalog.knownEngines
     override val selectedEngine: Preference<TtsEngineId> = preferences.engine
@@ -43,7 +41,7 @@ internal class DefaultTtsHostActions(
 
     override suspend fun deviceAvailability(): TtsDeviceAvailability {
         if (knownEngines.isEmpty()) return TtsDeviceAvailability.NoEnginesInstalled
-        val selected = engineResolver.resolve() ?: return TtsDeviceAvailability.EngineNotConfigured
+        val selected = preferences.selectedEngine() ?: return TtsDeviceAvailability.EngineNotConfigured
         val engine = engineRegistry.find(selected)
             ?: return if (knownEngines.any { it.id == selected }) {
                 TtsDeviceAvailability.SelectedEngineUnavailable(selected)
@@ -54,7 +52,7 @@ internal class DefaultTtsHostActions(
     }
 
     override suspend fun inspectEngines(): TtsEngineInspection {
-        val resolvedEngine = engineResolver.resolve()
+        val resolvedEngine = preferences.selectedEngine()
         val states = knownEngines.map { known ->
             val engine = engineRegistry.find(known.id)
             val buildAvailability = known.buildAvailability

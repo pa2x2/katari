@@ -139,10 +139,11 @@ internal fun BookDocumentReaderScreen(
     onChapterEndObservation: (EntryChapter, Boolean, Boolean) -> Unit,
     onNavigationSelected: (BookDocumentNavigationTarget) -> Unit,
     onRevealSearchMatch: (BookDocumentSearchMatch) -> Unit,
-    onSearchClosed: (returnTo: BookDocumentNavigationTarget?) -> Unit,
+    onBookSearchResultSelected: (BookDocumentNavigationTarget) -> Unit,
     onChromeToggle: () -> Unit,
     onChromeHide: () -> Unit,
     onUserScrollStarted: () -> Unit,
+    onReadOn: () -> Unit,
     onNavigationVisibilityChange: (Boolean) -> Unit,
     onSettingsVisibilityChange: (Boolean) -> Unit,
     onChildWebViewAction: (EntryChildWebViewAction, EntryChildWebViewResolution.Available) -> Unit,
@@ -202,9 +203,9 @@ internal fun BookDocumentReaderScreen(
     val search = remember { BookDocumentChapterSearch() }
     val searching = search.query != null
     var bookSearchVisible by remember { mutableStateOf(false) }
-    val closeSearch = {
+    val closeSearch: () -> Unit = {
         bookSearchVisible = false
-        onSearchClosed(search.close())
+        search.close()?.takeUnless(seekState::sharesPage)?.let(jumpHistory::offerReturn)
     }
     val scope = rememberCoroutineScope()
     val textSizeZoom = remember(settingBindings.textSize, scope) {
@@ -248,12 +249,7 @@ internal fun BookDocumentReaderScreen(
         onSettingsVisibilityChange(true)
     }
     val translationSnackbarHostState = if (state.settingsVisible) settingsSnackbarHostState else snackbarHostState
-    val toolLayout by dependencies.settingsProvider.toolLayout.collectAsState()
-    val tools = rememberViewerToolsState(
-        BookReaderTool.catalogue,
-        toolLayout,
-        dependencies.settingsProvider.toolLayout::set,
-    )
+    val tools = rememberViewerToolsState(BookReaderTool.catalogue, dependencies.settingsProvider.toolLayout)
     val viewedTitle by singleTitle.title.collectAsState()
     val toolItems = bookReaderToolItems(
         singleTitle = viewedTitle,
@@ -441,6 +437,7 @@ internal fun BookDocumentReaderScreen(
                             seekState.cancelSeek()
                             onUserScrollStarted()
                         },
+                        onReadOn = onReadOn,
                         onReaderTap = {
                             if (selectionCoordinator?.dismissTranslationOnReaderTap() != true) {
                                 currentOnChromeToggle()
@@ -612,7 +609,7 @@ internal fun BookDocumentReaderScreen(
                     onResultClick = { result ->
                         bookSearchVisible = false
                         search.showResult(result)?.let(onRevealSearchMatch)
-                            ?: currentOnNavigationSelected(result.target)
+                            ?: onBookSearchResultSelected(result.target)
                     },
                     onDismissRequest = { bookSearchVisible = false },
                 )

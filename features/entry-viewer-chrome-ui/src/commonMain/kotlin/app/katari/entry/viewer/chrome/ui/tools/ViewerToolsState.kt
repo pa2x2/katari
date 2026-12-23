@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -19,6 +18,8 @@ import app.katari.entry.viewer.settings.tools.ViewerToolRowFit
 import app.katari.entry.viewer.settings.tools.fitBottomRow
 import app.katari.entry.viewer.settings.tools.move
 import app.katari.presentation.kit.control.DropEdge
+import tachiyomi.core.common.preference.Preference
+import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * A viewer's tool layout and its arranging. Outside arranging, the bars show the saved layout, and the bottom row's
@@ -28,10 +29,10 @@ import app.katari.presentation.kit.control.DropEdge
 @Stable
 class ViewerToolsState<T : Enum<T>> internal constructor(
     private val catalogue: ViewerToolCatalogue<T>,
-    saved: ViewerToolLayout<T>,
+    /** Where the viewer keeps its layout, which every change while arranging goes to. */
+    internal val setting: Preference<ViewerToolLayout<T>>,
 ) {
-    internal var saved by mutableStateOf(saved)
-    internal var onSave: (ViewerToolLayout<T>) -> Unit = {}
+    internal var saved by mutableStateOf(setting.get())
 
     /** The layout as arranged so far, which [saved] follows a moment behind; null outside arranging. */
     private var arranged by mutableStateOf<ViewerToolLayout<T>?>(null)
@@ -81,7 +82,7 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
 
     private fun arrange(changed: ViewerToolLayout<T>) {
         arranged = changed
-        onSave(changed)
+        setting.set(changed)
     }
 
     /**
@@ -190,18 +191,14 @@ internal data class ViewerToolDropTarget(val place: ViewerToolPlace, val index: 
 /** The tools a bottom row draws, in order, and those of them it has no room for, which it dims. */
 class ViewerToolRowTools<T : Any>(val shown: List<ViewerToolItem<T>>, val dimmed: Set<T>)
 
-/** The tool layout [saved] for a viewer, whose every change while arranging goes to [onSave]. */
+/** The tool layout a viewer keeps in [setting], which arranging its tools changes. */
 @Composable
 fun <T : Enum<T>> rememberViewerToolsState(
     catalogue: ViewerToolCatalogue<T>,
-    saved: ViewerToolLayout<T>,
-    onSave: (ViewerToolLayout<T>) -> Unit,
+    setting: Preference<ViewerToolLayout<T>>,
 ): ViewerToolsState<T> {
-    val state = remember(catalogue) { ViewerToolsState(catalogue, saved) }
-    val currentOnSave by rememberUpdatedState(onSave)
-    SideEffect {
-        state.saved = saved
-        state.onSave = { currentOnSave(it) }
-    }
+    val saved by setting.collectAsState()
+    val state = remember(catalogue, setting) { ViewerToolsState(catalogue, setting) }
+    SideEffect { state.saved = saved }
     return state
 }

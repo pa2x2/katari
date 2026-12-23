@@ -17,6 +17,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentBlockConten
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.box.BookDocumentBoxIndex
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
+import app.katari.entry.interactions.book.document.reader.box.hangingRoomEm
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentContentStart
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
@@ -89,6 +90,7 @@ internal fun BookDocumentDisclosureRenderer(
                     onExternalLinkClick = onExternalLinkClick,
                     spacing = typography.blockSpacing(nested, content.body.blocks.getOrNull(index - 1)),
                     selectionIdentity = "$selectionIdentity:body:$index:${nested.id.value}",
+                    hangingRoomEm = slices.hangingRoomEm(nested),
                     modifier = Modifier
                         .padding(start = (12 * textScale).dp)
                         .bookDocumentBoxes(slices, styling, BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale, surface),

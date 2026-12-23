@@ -98,11 +98,11 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
             },
         )
         readerContent.setEntryInteractionContent {
-            // Back returns to where a link was followed from first, as the desktop's mouse back and Alt+← do. Composed
-            // first, so whatever is open over the book closes before it.
+            // Until the reader reads on, back returns to where a link was followed from instead of leaving the book.
+            // Composed first, so whatever is open over the book closes before it.
             NavigationBackHandler(
                 state = rememberNavigationEventState(NavigationEventInfo.None),
-                isBackEnabled = controller.returnsFromJump,
+                isBackEnabled = controller.backReturnsFromJump,
                 onBackCompleted = controller::returnToJumpOrigin,
             )
             BookDocumentReaderContent(controller, host, dependencies)

@@ -85,14 +85,14 @@ internal object VideoPlayerShortcuts {
     val Slower: KeyboardShortcut
         @Composable get() = shortcut(
             "player.slower",
-            stringResource(MR.strings.anime_shortcut_slower),
+            stringResource(MR.strings.speed_slower),
             ShortcutKeys.Chord(Key.Comma, "<", shift = true),
         )
 
     val Faster: KeyboardShortcut
         @Composable get() = shortcut(
             "player.faster",
-            stringResource(MR.strings.anime_shortcut_faster),
+            stringResource(MR.strings.speed_faster),
             ShortcutKeys.Chord(Key.Period, ">", shift = true),
         )
 

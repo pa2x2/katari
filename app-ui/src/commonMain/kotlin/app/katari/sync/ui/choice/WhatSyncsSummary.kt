@@ -18,9 +18,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun whatSyncsSummary(choices: ChoiceSet, profiles: List<String>): String {
     val off = buildList {
         DataGroup.entries.filterNot(choices::syncs).forEach { add(it.title()) }
-        SettingsArea.switchable.filterNot(choices::syncs).forEach {
-            add(stringResource(MR.strings.sync_choices_area_settings, it.title()))
-        }
+        SettingsArea.switchable.filterNot(choices::syncs).forEach { add(it.settingsTitle()) }
         choices.menusOff.filter { choices.syncs(PreferenceScopes.areaOf(it)) }.forEach { add(it.title()) }
         val keptSettings = choices.settingsOff.count { key ->
             PreferenceScopes.markOf(key)?.area?.let(choices::syncs) == true

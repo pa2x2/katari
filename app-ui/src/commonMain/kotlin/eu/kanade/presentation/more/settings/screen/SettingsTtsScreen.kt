@@ -50,6 +50,7 @@ class SettingsTtsScreen : SearchableSettings() {
             onChooseEngine = { navigator.push(TtsEnginePickerScreen()) },
             onChooseDefaultVoice = { navigator.push(TtsDefaultVoicePickerScreen()) },
             onChooseVoiceOverrides = { navigator.push(TtsVoiceOverridesScreen()) },
+            onSpeedChange = model::setDraftSpeechRate,
             onPitchChange = model::setDraftPitch,
             onTogglePreview = model::toggleConfiguredPreview,
             onSave = model::saveProfileChanges,

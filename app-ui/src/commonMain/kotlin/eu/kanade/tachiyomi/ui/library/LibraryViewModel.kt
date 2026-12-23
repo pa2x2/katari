@@ -28,7 +28,6 @@ import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveFeature
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMovePreview
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveRequest
 import app.katari.entry.interactions.lifecycle.profile.EntryProfileMoveResult
-import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
 import app.katari.entry.interactions.merge.EntryMergePrepareIntent
@@ -76,6 +75,7 @@ import eu.kanade.tachiyomi.ui.entry.marking.EntryChapters
 import eu.kanade.tachiyomi.ui.entry.marking.EntryMarker
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdits
+import eu.kanade.tachiyomi.ui.entry.merge.MergeSave
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
 import eu.kanade.tachiyomi.ui.library.grouping.resolveLibraryPages
@@ -196,6 +196,9 @@ class LibraryViewModel(
 
     val moveEvents = Channel<MoveEvent>(Channel.BUFFERED)
     val removalEvents = Channel<RemovalEvent>(Channel.BUFFERED)
+
+    /** The selected titles changed while their merge was open and can't be merged any more, so it closed unsaved. */
+    val mergeLapsedEvents = Channel<Unit>(Channel.CONFLATED)
     private var moveInProgress = false
     private val pagePersistenceRequests = Channel<PagePersistenceRequest>(Channel.UNLIMITED)
 
@@ -1033,23 +1036,32 @@ class LibraryViewModel(
     fun openMergeDialog() {
         val selectedItems = mutableState.value.selectedLibraryItems
         viewModelScope.launchIO {
-            val entries = selectedItems.flatMap(LibraryItem::memberEntries).distinctBy(Entry::id)
-            val editor = when (val result = entryMergeFeature.prepare(EntryMergePrepareIntent(entries))) {
+            val editor = when (val result = prepareMerge(selectedItems)) {
                 is EntryMergePreparationResult.Ready -> result.editor
                 is EntryMergePreparationResult.Rejected -> {
-                    showMergeRefused(result, selectedItems)
+                    val _ = showMergeRefused(result, selectedItems)
                     return@launchIO
                 }
             }
             val edit = mergeEdits.open(editor) ?: return@launchIO
-            mutableState.update { it.copy(dialog = Dialog.MergeEntry(edit)) }
+            mutableState.update { it.copy(dialog = Dialog.MergeEntry(selectedItems, edit)) }
         }
     }
 
-    private fun showMergeRefused(refusal: EntryMergePreparationResult.Rejected, selectedItems: List<LibraryItem>) {
-        if (refusal.reason.mergeRefusedMessage == null) return
+    private suspend fun prepareMerge(selectedItems: List<LibraryItem>): EntryMergePreparationResult =
+        entryMergeFeature.prepare(
+            EntryMergePrepareIntent(selectedItems.flatMap(LibraryItem::memberEntries).distinctBy(Entry::id)),
+        )
+
+    /** Shows why [selectedItems] can't be merged, where [refusal] gives a reason worth telling; returns whether it did. */
+    private fun showMergeRefused(
+        refusal: EntryMergePreparationResult.Rejected,
+        selectedItems: List<LibraryItem>,
+    ): Boolean {
+        if (refusal.reason.mergeRefusedMessage == null) return false
         val refusedItems = selectedItems.filter { item -> item.memberEntries.any { it.id in refusal.entryIds } }
         mutableState.update { it.copy(dialog = Dialog.MergeRefused(refusal.reason, refusedItems)) }
+        return true
     }
 
     /** Takes the titles a refused merge named out of the selection. */
@@ -1069,10 +1081,16 @@ class LibraryViewModel(
     fun confirmMergeSelection() {
         val dialog = mutableState.value.dialog as? Dialog.MergeEntry ?: return
         viewModelScope.launchNonCancellable {
-            val result = entryMergeFeature.execute(dialog.edit.commitIntent())
-            if (result is EntryMergeExecutionResult.Applied) {
-                clearSelection()
-                closeDialog()
+            when (val save = mergeEdits.save(dialog.edit) { prepareMerge(dialog.items) }) {
+                is MergeSave.Saved -> {
+                    clearSelection()
+                    closeDialog()
+                }
+                is MergeSave.Open -> updateMergeEdit(save.edit)
+                is MergeSave.Lapsed -> if (save.refusal?.let { showMergeRefused(it, dialog.items) } != true) {
+                    closeDialog()
+                    mergeLapsedEvents.trySend(Unit)
+                }
             }
         }
     }
@@ -1091,7 +1109,9 @@ class LibraryViewModel(
             val items: List<LibraryItem>,
             val initialSelection: List<CheckboxState<Category>>,
         ) : Dialog
-        data class MergeEntry(val edit: MergeEdit) : Dialog
+
+        /** The merge [items], the selected titles, make. */
+        data class MergeEntry(val items: List<LibraryItem>, val edit: MergeEdit) : Dialog
 
         /** The selection can't be merged for [reason]; [items] are the selected titles it is about. */
         data class MergeRefused(val reason: EntryMergeRejection, val items: List<LibraryItem>) : Dialog

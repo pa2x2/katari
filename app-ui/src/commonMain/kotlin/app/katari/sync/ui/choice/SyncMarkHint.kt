@@ -23,7 +23,7 @@ internal fun syncMarkHint(items: List<Preference>): Preference.PreferenceItem.Cu
     val seenPreference = LocalAppUiGraph.current.syncPreferences.markHintSeen
     val seen by seenPreference.collectAsState()
     val marks = rememberSettingSyncMarks()
-    if (seen || marks == null || items.none { it.hasMarkedRow(marks) }) return null
+    if (seen || marks == null || items.none { it.hasMark(marks) }) return null
     return Preference.PreferenceItem.CustomPreference(title = "", framed = false) {
         NoticeCard(
             text = stringResource(platformPresentation.syncMarkHint),
@@ -35,7 +35,6 @@ internal fun syncMarkHint(items: List<Preference>): Preference.PreferenceItem.Cu
     }
 }
 
-private fun Preference.hasMarkedRow(marks: SettingSyncMarks): Boolean = when (this) {
-    is Preference.PreferenceGroup -> preferenceItems.any { it.hasMarkedRow(marks) }
-    is Preference.PreferenceItem<*, *> -> storedPreference?.let(marks::has) == true
-}
+private fun Preference.hasMark(marks: SettingSyncMarks): Boolean =
+    storedPreference?.let(marks::has) == true ||
+        (this is Preference.PreferenceGroup && preferenceItems.any { it.hasMark(marks) })

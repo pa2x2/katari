@@ -225,6 +225,7 @@ internal class SyncingTestDevice(
         local.preferences.profiles,
         handOff,
         changeRule,
+        fileRule,
         DeviceListFollowing(deviceChanges, account),
         disconnection,
         network,
