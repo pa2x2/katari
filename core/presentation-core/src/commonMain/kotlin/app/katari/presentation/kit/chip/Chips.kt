@@ -41,6 +41,7 @@ import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.pointer.touchMargin
+import app.katari.presentation.kit.selection.secondaryClickAsLongClick
 import app.katari.presentation.kit.surface.OnContainerFill
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -231,7 +232,8 @@ fun InputChip(
 
 /**
  * A filter chip that can include, exclude or ignore what it names. Tapping runs [onClick], which normally moves to the
- * next state; [onLongClick] is a shortcut such as excluding directly, announced as [onLongClickLabel]. Excluded chips
+ * next state; [onLongClick], which a right-click runs too, is a shortcut such as excluding directly, announced as
+ * [onLongClickLabel]. Excluded chips
  * are struck through on the error container so they never read as included. Its width is the same in every state, as a
  * [FilterChip]'s is.
  */
@@ -271,6 +273,7 @@ fun TriStateChip(
                     onLongClick = onLongClick,
                     onClick = onClick,
                 )
+                .secondaryClickAsLongClick(onLongClick)
                 .semantics {
                     stateDescription = stateText
                     toggleableState = when (state) {

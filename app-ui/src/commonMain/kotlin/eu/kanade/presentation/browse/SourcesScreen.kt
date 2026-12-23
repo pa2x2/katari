@@ -1,6 +1,5 @@
 package eu.kanade.presentation.browse
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +30,7 @@ import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
+import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.theme.ContentTone
@@ -222,7 +222,7 @@ private fun SourceHeader(
     )
 }
 
-/** A source's row; a long press opens a menu at the row to pin or disable it. */
+/** A source's row; holding it or a right-click opens a menu to pin or disable it. */
 @Composable
 private fun SourceItem(
     source: Source,
@@ -233,7 +233,20 @@ private fun SourceItem(
     modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    Box(modifier = modifier) {
+    val menuItems: @Composable (close: () -> Unit) -> Unit = { close ->
+        SourceMenuItems(
+            source = source,
+            onClickPin = {
+                close()
+                onClickPin(source)
+            },
+            onClickDisable = {
+                close()
+                onClickDisable(source)
+            },
+        )
+    }
+    ContextMenuBox(menu = { close -> menuItems(close) }, modifier = modifier) {
         BaseSourceItem(
             source = source,
             onClickItem = {
@@ -256,13 +269,9 @@ private fun SourceItem(
                 )
             },
         )
-        SourceOptionsMenu(
-            source = source,
-            expanded = menuExpanded,
-            onClickPin = { onClickPin(source) },
-            onClickDisable = { onClickDisable(source) },
-            onDismissRequest = { menuExpanded = false },
-        )
+        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+            menuItems { menuExpanded = false }
+        }
     }
 }
 
@@ -281,26 +290,18 @@ private fun SourcePinButton(
 }
 
 @Composable
-private fun SourceOptionsMenu(
-    source: Source,
-    expanded: Boolean,
-    onClickPin: () -> Unit,
-    onClickDisable: () -> Unit,
-    onDismissRequest: () -> Unit,
-) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismissRequest) {
-        val isPinned = Pin.Pinned in source.pin
+private fun SourceMenuItems(source: Source, onClickPin: () -> Unit, onClickDisable: () -> Unit) {
+    val isPinned = Pin.Pinned in source.pin
+    DropdownMenuItem(
+        label = stringResource(if (isPinned) MR.strings.action_unpin else MR.strings.action_pin),
+        onClick = onClickPin,
+        icon = if (isPinned) MaterialSymbols.RoundedFilled.Keep else MaterialSymbols.Rounded.Keep,
+    )
+    if (source.id != LOCAL_SOURCE_ID) {
         DropdownMenuItem(
-            label = stringResource(if (isPinned) MR.strings.action_unpin else MR.strings.action_pin),
-            onClick = onClickPin,
-            icon = if (isPinned) MaterialSymbols.RoundedFilled.Keep else MaterialSymbols.Rounded.Keep,
+            label = stringResource(MR.strings.action_disable),
+            onClick = onClickDisable,
+            icon = MaterialSymbols.Rounded.VisibilityOff,
         )
-        if (source.id != LOCAL_SOURCE_ID) {
-            DropdownMenuItem(
-                label = stringResource(MR.strings.action_disable),
-                onClick = onClickDisable,
-                icon = MaterialSymbols.Rounded.VisibilityOff,
-            )
-        }
     }
 }

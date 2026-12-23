@@ -2965,6 +2965,9 @@
     <string name="chapter_group_no_chapters_yet">No chapters yet</string>
     <string name="chapter_group_no_episodes_yet">No episodes yet</string>
     <string name="chapter_group_no_items_yet">No items yet</string>
+    <string name="chapter_group_select_chapters">Select its chapters</string>
+    <string name="chapter_group_select_episodes">Select its episodes</string>
+    <string name="chapter_group_select_items">Select its items</string>
     <!-- %1$s names the filters in use, such as "Downloaded" -->
     <string name="chapters_no_match">No chapters match %1$s</string>
     <string name="episodes_no_match">No episodes match %1$s</string>

@@ -124,7 +124,12 @@ data object FeedsTab : Tab {
 
     /** Has the screen show [feedId] once it's open, as picking it in the sidebar does. */
     internal fun requestFeed(feedId: String) {
-        feedRequests.trySend(FeedRequest(feedId, added = false))
+        feedRequests.trySend(FeedRequest(feedId))
+    }
+
+    /** Has the screen show [feedId] once it's open, asking for its new name. */
+    internal fun requestRename(feedId: String) {
+        feedRequests.trySend(FeedRequest(feedId, renames = true))
     }
 
     /** Has the screen show [feedId] once it's open, saying it was just added. */
@@ -200,6 +205,7 @@ private fun Screen.FeedsScreen(
         if (!state.sourcesLoaded) return@LaunchedEffect
         feedRequests.collect { request ->
             viewModel.selectFeed(request.feedId)
+            if (request.renames) renamingFeedId = request.feedId
             if (request.added) launch { snackbarHostState.showSnackbar(feedAddedMessage) }
         }
     }
@@ -330,7 +336,7 @@ private fun Screen.FeedsScreen(
     }
 }
 
-private data class FeedRequest(val feedId: String, val added: Boolean)
+private data class FeedRequest(val feedId: String, val added: Boolean = false, val renames: Boolean = false)
 
 /** What the app bar does with the feed the screen shows; null while it shows none. */
 private data class ShownFeedActions(
