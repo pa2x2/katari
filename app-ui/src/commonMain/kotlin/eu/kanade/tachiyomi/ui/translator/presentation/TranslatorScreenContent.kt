@@ -42,6 +42,7 @@ import app.katari.translation.ui.presentation.TranslationWorkbench
 import app.katari.translation.ui.session.TranslationLanguageSupportState
 import app.katari.translation.ui.session.displayedSessionResult
 import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.tachiyomi.ui.translator.session.TranslatorLanguagePreferences
 import eu.kanade.tachiyomi.ui.translator.session.TranslatorPicker
 import eu.kanade.tachiyomi.ui.translator.session.TranslatorState
 import tachiyomi.i18n.*
@@ -50,6 +51,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun TranslatorScreenContent(
     state: TranslatorState,
+    languagePreferences: TranslatorLanguagePreferences,
     snackbarHostState: SnackbarHostState,
     onNavigateUp: (() -> Unit)?,
     onOpenSettings: () -> Unit,
@@ -166,6 +168,7 @@ internal fun TranslatorScreenContent(
         TranslatorPicker(
             picker = picker,
             state = state,
+            languagePreferences = languagePreferences,
             onDismiss = onDismissPicker,
             onOpenSettings = onOpenSettings,
             onSelectAutomaticSource = onSelectAutomaticSource,
@@ -182,6 +185,7 @@ internal fun TranslatorScreenContent(
 private fun TranslatorPicker(
     picker: TranslatorPicker,
     state: TranslatorState,
+    languagePreferences: TranslatorLanguagePreferences,
     onDismiss: () -> Unit,
     onOpenSettings: () -> Unit,
     onSelectAutomaticSource: () -> Unit,
@@ -200,6 +204,11 @@ private fun TranslatorPicker(
             },
         ),
         onDismiss = onDismiss,
+        setting = when (picker) {
+            TranslatorPicker.SourceLanguage -> languagePreferences.sourceLanguage
+            TranslatorPicker.TargetLanguage -> languagePreferences.targetLanguage
+            TranslatorPicker.Engine -> null
+        },
     ) {
         when (picker) {
             TranslatorPicker.Engine -> TranslationEnginePickerList(

@@ -76,7 +76,7 @@ class SettingsTranslationScreen : SearchableSettings() {
                             is TranslationTargetLanguageSelection.Explicit ->
                                 targetSelection.language.displayName()
                         },
-                        isProfileSpecific = true,
+                        storedPreference = hostActions.defaultTargetLanguage,
                     ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.translation_settings_playground),

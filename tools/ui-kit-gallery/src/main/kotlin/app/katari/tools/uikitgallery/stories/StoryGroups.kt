@@ -7,7 +7,7 @@ val StoryGroups: List<StoryGroup> = listOf(
     StoryGroup("Foundations", ThemeStories + FoundationStories),
     StoryGroup("Buttons and chips", ButtonStories),
     StoryGroup("Choices and input", ControlStories + FieldStories),
-    StoryGroup("Rows", RowStories + SelectionStories),
+    StoryGroup("Rows", RowStories + SettingMarkStories + SelectionStories),
     StoryGroup("Entries", EntryStories),
     StoryGroup("Containers", SurfaceStories),
     StoryGroup("Dashboards", DashboardStories),

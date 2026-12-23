@@ -120,8 +120,10 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
             "pref_filter_updates_excluded_sources",
         )
     }
-    person(
-        "pref_filter_upcoming_included_categories",
-        "pref_filter_upcoming_excluded_categories",
-    )
+    menu(MenuSettings.UPCOMING_CATEGORIES) {
+        person(
+            "pref_filter_upcoming_included_categories",
+            "pref_filter_upcoming_excluded_categories",
+        )
+    }
 }

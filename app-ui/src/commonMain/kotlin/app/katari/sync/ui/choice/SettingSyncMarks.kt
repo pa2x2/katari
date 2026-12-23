@@ -98,7 +98,10 @@ private class SyncSettingMarks(private val marks: SettingSyncMarks) : SettingMar
         open: Boolean,
         onOpenChange: (Boolean) -> Unit,
     ) {
-        marks.of(setting, title)?.let { SettingSyncMarkButton(it, role, open, onOpenChange) }
+        val mark = marks.of(setting, title) ?: return
+        // Named as What syncs names it, since a page's title, such as "Choose target language", names no setting
+        val named = if (open) settingName(mark.key)?.let { SettingSyncMark(mark.key, it, mark.choices) } else null
+        SettingSyncMarkButton(named ?: mark, role, open, onOpenChange)
     }
 }
 

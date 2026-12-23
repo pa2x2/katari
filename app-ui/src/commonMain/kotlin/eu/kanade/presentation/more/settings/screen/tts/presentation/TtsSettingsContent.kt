@@ -7,6 +7,7 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.tts.api.provider.TtsParameterSupport
 import app.katari.tts.api.provider.TtsProviderDisclosure
 import app.katari.tts.ui.settings.TtsSettingsState
+import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.PreferenceScreen
 import eu.kanade.presentation.more.settings.widget.ProfileSpecificChip
 import eu.kanade.presentation.more.settings.widget.draft.SettingsDraftSaveBar
@@ -38,6 +39,7 @@ internal fun TtsSettingsContent(
         onDiscard = onDiscard,
         onLeave = onBack,
     )
+    val tts = LocalAppUiGraph.current.ttsHostActions
     val speedSupport = state.selectedEngineState?.capabilities?.speechRate as? TtsParameterSupport.Supported
     val pitchSupport = state.selectedEngineState?.capabilities?.pitch as? TtsParameterSupport.Supported
 
@@ -71,10 +73,24 @@ internal fun TtsSettingsContent(
                 onChooseDefaultVoice = onChooseDefaultVoice,
                 onChooseVoiceOverrides = onChooseVoiceOverrides,
                 speed = speedSupport?.let { support ->
-                    { TtsSpeedSetting(value = state.speechRate, range = support.range, onChange = onSpeedChange) }
+                    {
+                        TtsSpeedSetting(
+                            value = state.speechRate,
+                            range = support.range,
+                            setting = tts.speechRate,
+                            onChange = onSpeedChange,
+                        )
+                    }
                 },
                 pitch = pitchSupport?.let { support ->
-                    { TtsPitchSetting(value = state.pitch, range = support.range, onChange = onPitchChange) }
+                    {
+                        TtsPitchSetting(
+                            value = state.pitch,
+                            range = support.range,
+                            setting = tts.pitch,
+                            onChange = onPitchChange,
+                        )
+                    }
                 },
                 preview = {
                     TtsPreviewCard(
