@@ -6,6 +6,11 @@
 
 - **App:** Katari counts the installations in use, which *Settings › Security and privacy* turns off.
 
+### Fixed
+
+- **Video player:** Skipping the closing credits automatically goes straight to the next episode when auto-play is on.
+- **Video player:** Skipping the closing credits marks a short episode as watched.
+
 ## [1.11.1] - 2026-12-21
 
 ### Performance

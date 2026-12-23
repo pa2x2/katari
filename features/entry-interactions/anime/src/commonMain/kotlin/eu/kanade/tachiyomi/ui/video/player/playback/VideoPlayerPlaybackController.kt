@@ -14,11 +14,12 @@ import java.util.IdentityHashMap
 
 /**
  * Owns the player the viewer watches, one per episode: [attach] replaces the previous episode's player and saves the
- * new one's progress every 10 seconds from then on, [flush] saves it now, as the player pauses or is left, and
- * [release] lets it go; a player showing an error saves nothing. Saves from [flush] and [release] are settled: where
- * the person put the episode down. Saved progress carries the active playback time since the last save, measured by the clock
- * [track] registered for that player, and the episode that player plays: the screen shows the next episode before its
- * player replaces the one still playing the episode being left.
+ * new one's progress every 10 seconds from then on, [flush] saves it now, as the player pauses or is left, [finish]
+ * saves the episode as played to its end, and [release] lets it go; a player showing an error saves nothing. Saves from
+ * [flush], [finish] and [release] are settled: where the person put the episode down. Saved progress carries the active
+ * playback time since the last save, measured by the clock [track] registered for that player, and the episode that
+ * player plays: the screen shows the next episode before its player replaces the one still playing the episode being
+ * left.
  */
 internal class VideoPlayerPlaybackController(
     private val scope: CoroutineScope,
@@ -60,19 +61,30 @@ internal class VideoPlayerPlaybackController(
         player?.let { persist(it, settled = true) }
     }
 
+    /** Leaving at the closing credits finishes the episode, however early in it they start. */
+    fun finish() {
+        player?.let { player ->
+            persist(player, settled = true, positionMs = player.state.value.durationMs ?: player.currentPositionMs)
+        }
+    }
+
     /** Saves [player]'s progress while it goes on playing, as before switching its source. */
     fun persist(player: VideoPlayer) {
         persist(player, settled = false)
     }
 
-    private fun persist(player: VideoPlayer, settled: Boolean) {
+    private fun persist(
+        player: VideoPlayer,
+        settled: Boolean,
+        positionMs: Long = player.currentPositionMs,
+    ) {
         // A player showing an error has nothing to add: what it played was saved within the last 10 seconds, and one
         // that failed to load knows no duration, so saving it would wipe the episode's.
         if (player.state.value.error != null) return
         val tracked = trackedPlayers[player] ?: return
         onPersist(
             tracked.episodeId,
-            player.currentPositionMs,
+            positionMs,
             player.state.value.durationMs?.takeIf { it > 0L } ?: 0L,
             tracked.clock.checkpoint(),
             settled,
