@@ -20,22 +20,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.takeWhile
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.domain.source.identity.SourceIdentityRepository
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Finds a store listing that provides a missing source and installs it: an entry's from a sheet it opens and closes, a
- * feed's from its row in Manage feeds.
+ * Finds why a source is missing and what brings it back, trusting its installed extension or installing one a store
+ * lists: an entry's from a sheet it opens and closes, a feed's from its row in Manage feeds.
  */
 @AssistedInject
 class MissingSourceViewModel(
     @Assisted private val sourceId: Long,
     private val extensions: ExtensionManagement,
     private val compatibility: ExtensionCompatibility,
+    private val sourceIdentities: SourceIdentityRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -48,11 +49,27 @@ class MissingSourceViewModel(
     private val _sheetShown = MutableStateFlow(false)
     val sheetShown: StateFlow<Boolean> = _sheetShown.asStateFlow()
 
-    /** `null` when no added store lists it, or none that this app can install from. */
-    val listing: StateFlow<Extension.Available?> = extensions.listingsBySource
+    /** Null until it's known. */
+    val cause: StateFlow<MissingSourceCause?> = combine(
+        extensions.listingsBySource,
+        extensions.notLoaded,
+    ) { listings, notLoaded ->
+        // One that isn't loaded doesn't say which sources it has
+        val pkgName = if (notLoaded.isEmpty()) {
+            null
+        } else {
+            listings[sourceId]?.pkgName ?: sourceIdentities.find(sourceId)?.provider?.packageName
+        }
+        notLoaded.find { it.pkgName == pkgName }?.let(MissingSourceCause::NotLoaded) ?: MissingSourceCause.NotInstalled
+    }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
+
+    /** `null` when no added store lists it, none that this app can install from, or installing it wouldn't help. */
+    val listing: StateFlow<Extension.Available?> = combine(extensions.listingsBySource, cause) { listings, cause ->
+        listings[sourceId]?.takeIf { compatibility.cantInstall(it) == null && cause?.isFixedByInstalling == true }
+    }
         // Only the library's missing sources read the stores' lists otherwise, and a feed's source may be in none
         .onStart { viewModelScope.launchIO { extensions.fetchListingsOnce() } }
-        .map { listings -> listings[sourceId]?.takeIf { compatibility.cantInstall(it) == null } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), null)
 
     private val ownStep = MutableStateFlow<InstallStep>(InstallStep.Idle)
@@ -80,6 +97,16 @@ class MissingSourceViewModel(
 
     fun dismissSheet() {
         _sheetShown.value = false
+    }
+
+    fun trust(extension: Extension.NotLoaded) {
+        extensions.trust(extension)
+        dismissSheet()
+    }
+
+    fun uninstall(extension: Extension.NotLoaded) {
+        extensions.uninstall(extension)
+        dismissSheet()
     }
 
     fun install(listing: Extension.Available) {

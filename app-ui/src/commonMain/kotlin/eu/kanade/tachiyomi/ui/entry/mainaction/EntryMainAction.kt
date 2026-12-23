@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.entry.mainaction
 
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
+import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceCause
 import tachiyomi.domain.entry.model.isLockedAt
 
 /** What the floating main button of an entry's page does: opens its content, or fixes what keeps it from opening. */
@@ -14,6 +15,10 @@ enum class EntryMainAction {
     SignIn,
     Retry,
     InstallExtension,
+    TrustExtension,
+
+    /** Says why the installed extension of a missing source doesn't run. */
+    ExplainNotLoaded,
 
     /** Opens a locked single title's page at its source, to unlock it there. */
     OpenInWebView,
@@ -28,14 +33,18 @@ enum class EntryMainAction {
  * The main button's action, null while there is nothing for it to do or that isn't known yet. A problem with the
  * source takes the button only when the chapter it would open needs the source, so a downloaded one still opens.
  *
- * @param installsExtensions whether this app can offer to install the extension of a missing source.
+ * @param missingSourceAction what to do about the entry's source if it's missing; null where the app can do nothing, and
+ * until the cause is known.
  * @param opensWebView whether this app has a web view to open a title's page at its source in.
  */
-fun EntryViewModel.State.Success.mainAction(installsExtensions: Boolean, opensWebView: Boolean): EntryMainAction? {
+fun EntryViewModel.State.Success.mainAction(
+    missingSourceAction: EntryMainAction?,
+    opensWebView: Boolean,
+): EntryMainAction? {
     val sourceIsMissing = isSourceMissing && !isMultiSource
     if (chapters.isEmpty()) {
         return when {
-            sourceIsMissing -> EntryMainAction.InstallExtension.takeIf { installsExtensions }
+            sourceIsMissing -> missingSourceAction
             isRefreshingData -> EntryMainAction.Start.takeIf { isSingleTitle }
             else -> refreshFailures[entry.id]?.let { failure ->
                 if (failure.signIn != null) EntryMainAction.SignIn else EntryMainAction.Retry
@@ -46,7 +55,7 @@ fun EntryViewModel.State.Success.mainAction(installsExtensions: Boolean, opensWe
     if (!childProgressLoaded || (!isSingleTitle && !hasUnreadChapters)) return null
     val target = mainActionTarget
     if (target != null && !target.isDownloaded) {
-        if (sourceIsMissing && installsExtensions) return EntryMainAction.InstallExtension
+        if (sourceIsMissing && missingSourceAction != null) return missingSourceAction
         if (refreshFailures[target.chapter.entryId]?.signIn != null) return EntryMainAction.SignIn
     }
     if (target?.chapter?.isLockedAt(lockTime) == true) return EntryMainAction.OpenInWebView.takeIf { opensWebView }
@@ -56,6 +65,14 @@ fun EntryViewModel.State.Success.mainAction(installsExtensions: Boolean, opensWe
         else -> EntryMainAction.Start
     }
 }
+
+/** What brings back a source missing for this cause, or says why it's missing. */
+val MissingSourceCause.mainAction: EntryMainAction
+    get() = when (this) {
+        MissingSourceCause.NotInstalled -> EntryMainAction.InstallExtension
+        is MissingSourceCause.NotLoaded ->
+            if (isUntrusted) EntryMainAction.TrustExtension else EntryMainAction.ExplainNotLoaded
+    }
 
 /** The member whose sign-in [EntryMainAction.SignIn] opens. */
 val EntryViewModel.State.Success.mainActionMemberId: Long

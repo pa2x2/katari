@@ -1349,6 +1349,10 @@
     <string name="missing_source_install">Install %1$s</string>
     <string name="missing_source_install_from">From %1$s · %2$s</string>
     <string name="missing_source_migrate">Migrate to another source</string>
+    <string name="missing_source_untrusted_title">%1$s isn\'t trusted</string>
+    <string name="missing_source_untrusted">This title\'s extension is installed, but Katari doesn\'t run it until you trust it.</string>
+    <string name="missing_source_not_loaded_title">%1$s couldn\'t load</string>
+    <string name="action_trust_extension">Trust extension</string>
     <string name="action_install_extension">Install extension</string>
     <string name="missing_extensions_title">Install extensions</string>
     <string name="missing_extensions_sheet_title">Extensions for this device</string>

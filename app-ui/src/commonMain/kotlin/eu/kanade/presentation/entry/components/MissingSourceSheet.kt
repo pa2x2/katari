@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
+import app.katari.icons.materialsymbols.rounded.VerifiedUser
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.SettingsRow
@@ -16,33 +18,35 @@ import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.ui.di.LocalAppUiGraph
+import eu.kanade.presentation.browse.components.description
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
+import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceCause
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.connectionProblemMessage
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * What an entry offers when its source isn't installed: installing the extension that provides it from a store that
- * lists it, or migrating to another source. Without a listing it says to add a store that lists it.
+ * What an entry offers when its source is missing: trusting its installed extension or installing one from a store that
+ * lists it, or migrating to another source. It says why an installed one doesn't run, and without a listing to add a
+ * store that lists it.
  */
 @Composable
 internal fun MissingSourceSheet(
     sourceName: String,
+    cause: MissingSourceCause,
     listing: Extension.Available?,
     installStep: InstallStep,
     onInstall: (Extension.Available) -> Unit,
+    onTrust: () -> Unit,
     onMigrate: (() -> Unit)?,
     onDismissRequest: () -> Unit,
 ) {
     Sheet(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = KatariTheme.spacing.l)) {
-            SheetHeader(title = stringResource(MR.strings.missing_source_title, sourceName))
-            RowGroupNote(
-                text = stringResource(
-                    if (listing != null) MR.strings.missing_source_listed else MR.strings.missing_source_unlisted,
-                ),
-            )
+            SheetHeader(title = missingSourceTitle(cause, sourceName))
+            RowGroupNote(text = missingSourceNote(cause, isListed = listing != null))
             (installStep as? InstallStep.Error)?.let {
                 val failed = stringResource(MR.strings.ext_install_error)
                 val context = currentPlatformContext()
@@ -55,6 +59,16 @@ internal fun MissingSourceSheet(
             }
             RowGroup(
                 rows = listOfNotNull(
+                    (cause as? MissingSourceCause.NotLoaded)?.takeIf { it.isUntrusted }?.let {
+                        {
+                            SettingsRow(
+                                title = stringResource(MR.strings.action_trust_extension),
+                                subtitle = "${it.extension.name} · ${it.extension.versionName}",
+                                icon = MaterialSymbols.Rounded.VerifiedUser,
+                                onClick = onTrust,
+                            )
+                        }
+                    },
                     listing?.let {
                         {
                             SettingsRow(
@@ -89,5 +103,32 @@ internal fun MissingSourceSheet(
                 ),
             )
         }
+    }
+}
+
+@Composable
+private fun missingSourceTitle(cause: MissingSourceCause, sourceName: String): String = when (cause) {
+    MissingSourceCause.NotInstalled -> stringResource(MR.strings.missing_source_title, sourceName)
+    is MissingSourceCause.NotLoaded -> stringResource(
+        if (cause.isUntrusted) {
+            MR.strings.missing_source_untrusted_title
+        } else {
+            MR.strings.missing_source_not_loaded_title
+        },
+        sourceName,
+    )
+}
+
+@Composable
+private fun missingSourceNote(cause: MissingSourceCause, isListed: Boolean): String = when (cause) {
+    MissingSourceCause.NotInstalled -> stringResource(
+        if (isListed) MR.strings.missing_source_listed else MR.strings.missing_source_unlisted,
+    )
+    is MissingSourceCause.NotLoaded -> if (cause.isUntrusted) {
+        stringResource(MR.strings.missing_source_untrusted)
+    } else {
+        val compatibility = LocalAppUiGraph.current.extensionCompatibility
+        val sdk = remember(cause.extension) { compatibility.unsupportedSdk(cause.extension) }
+        cause.extension.reason.description(cause.extension.name, sdk)
     }
 }
