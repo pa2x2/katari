@@ -21,6 +21,7 @@ import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
+import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.sync.ui.choice.WhatSyncsScreen
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
@@ -190,7 +191,10 @@ private fun getIndex(graph: AppUiGraph): SettingsIndex {
             contents = emptyList(),
         )
     }
-    val menu = stringResource(MR.strings.action_menu)
+    // The sidebar keeps the switches in the menu at its foot, and a narrower window on the More page
+    val menu = stringResource(
+        if (currentWindowLayout().usesSidebar) MR.strings.action_menu else MR.strings.label_more,
+    )
     return SettingsIndex(
         menuSwitches = listOf(
             MenuSwitch(
