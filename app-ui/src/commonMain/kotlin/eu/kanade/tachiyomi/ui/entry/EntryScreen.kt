@@ -48,6 +48,7 @@ import eu.kanade.presentation.entry.chapterwork.ChapterWorkKindUi
 import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.DeleteChaptersDialog
 import eu.kanade.presentation.entry.components.EditDisplayNameDialog
+import eu.kanade.presentation.entry.components.EntryChapterFilterResets
 import eu.kanade.presentation.entry.components.EntryDownloadSettingsDialog
 import eu.kanade.presentation.entry.components.LanguageFilterDialog
 import eu.kanade.presentation.entry.components.OtherNamesSheet
@@ -541,6 +542,13 @@ class EntryScreen(
                 }
                 ).takeIf { viewModel.preview.isOpenApplicable(successState.entry.type) },
             onOlderChaptersRetry = viewModel::retryOlderChapters,
+            chapterFilterResets = remember(viewModel) {
+                EntryChapterFilterResets(
+                    onClearFilters = viewModel.displaySettings::clearFilters,
+                    onTurnOffDownloadedOnly = viewModel::turnOffDownloadedOnly,
+                    onShowEveryGroupAndLanguage = viewModel.displaySettings::showEveryGroupAndLanguage,
+                )
+            },
             onStartOver = { openOnlyChapter(true) },
             relatedEntries = if (
                 successState.isSingleTitle &&

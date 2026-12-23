@@ -46,8 +46,10 @@ import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.EntryActionRow
 import eu.kanade.presentation.entry.components.EntryBottomActionMenu
+import eu.kanade.presentation.entry.components.EntryChapterFilterResets
 import eu.kanade.presentation.entry.components.EntryChapterHeader
 import eu.kanade.presentation.entry.components.EntryChapterSheet
+import eu.kanade.presentation.entry.components.EntryChaptersFilteredOut
 import eu.kanade.presentation.entry.components.EntryContinueActions
 import eu.kanade.presentation.entry.components.EntryHeaderText
 import eu.kanade.presentation.entry.components.EntryInfoBox
@@ -160,6 +162,7 @@ fun EntryScreen(
     onPreviewPageLoad: (Int) -> Unit,
     onPreviewPageClick: ((Long, Int) -> Unit)?,
     onOlderChaptersRetry: () -> Unit,
+    chapterFilterResets: EntryChapterFilterResets,
 
     // For a title that is always one chapter
     onStartOver: () -> Unit,
@@ -249,10 +252,15 @@ fun EntryScreen(
         initial = if (state.entry.favorite || state.mergedEntry != null) EntryTab.Chapters else EntryTab.About,
         chapters = chapterListState,
     )
-    // The rows the list shows above the chapters: the heading, the versions and older chapters still on their way
+    // The rows the list shows above the chapters: the heading, the versions, older chapters still on their way and what
+    // the filters hide
     val olderChaptersFirst = state.olderChapters != null && !state.entry.sortDescending()
     val showsVersions = state.versionsExpanded && state.versions.isNotEmpty()
-    val rowsBeforeChapters = 1 + (if (showsVersions) 1 else 0) + (if (olderChaptersFirst) 1 else 0)
+    val rowsBeforeChapters = 1 + listOf(
+        showsVersions,
+        olderChaptersFirst,
+        state.chaptersEmptiedBy != null,
+    ).count { it }
     var topBarHeight by remember { mutableIntStateOf(0) }
     var titleBottom by remember { mutableIntStateOf(0) }
     RevealTitles(titlesToReveal, state, rowsBeforeChapters) { index ->
@@ -454,6 +462,7 @@ fun EntryScreen(
                             enabled = !isAnySelected,
                             entryType = state.entry.type,
                             chapterCount = state.processedChapters.size,
+                            chapterCountBeforeFilters = state.chapterCountBeforeFilters,
                             chapterCountSoFar = state.olderChapters != null,
                             missingChapterCount = state.missingChildCount,
                             unreadCount = state.chapterProgress.unreadCount,
@@ -476,6 +485,11 @@ fun EntryScreen(
                     // Older chapters arrive at the oldest end of the list
                     if (olderChaptersFirst) {
                         olderChaptersItem(state.olderChapters, beforeChapters = true, onOlderChaptersRetry)
+                    }
+                    state.chaptersEmptiedBy?.let { emptiedBy ->
+                        item(key = EntryScreenItem.FILTERED_OUT, contentType = EntryScreenItem.FILTERED_OUT) {
+                            EntryChaptersFilteredOut(state, emptiedBy, chapterFilterResets)
+                        }
                     }
                     entryChapterRows(
                         entry = state.entry,

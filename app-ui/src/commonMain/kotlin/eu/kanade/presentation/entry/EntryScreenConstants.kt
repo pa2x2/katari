@@ -9,6 +9,7 @@ enum class EditCoverAction {
 enum class EntryScreenItem {
     CHAPTER_HEADER,
     VERSIONS,
+    FILTERED_OUT,
     CHAPTER_GROUP_HEADER,
     CHAPTER,
 }

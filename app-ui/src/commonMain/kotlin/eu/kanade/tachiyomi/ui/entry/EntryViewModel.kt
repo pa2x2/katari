@@ -38,6 +38,7 @@ import eu.kanade.tachiyomi.source.entry.ChapterKind
 import eu.kanade.tachiyomi.source.entry.EntryContentRating
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
+import eu.kanade.tachiyomi.ui.entry.chapters.ChapterListEmptiedBy
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterDisplaySettings
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterMarks
@@ -279,6 +280,7 @@ class EntryViewModel(
         observeMemberFailures()
         observeScanlatorFilter()
         observeLanguages()
+        observeDownloadedOnly()
         observeContinueTarget()
         observeUnlocks()
         observeExpandedMembers()
@@ -423,6 +425,7 @@ class EntryViewModel(
                 .map { successState ->
                     ContinueTargetRequest(
                         entry = successState.entry,
+                        downloadedOnly = successState.downloadedOnly,
                         chapters = successState.chapters.map { item ->
                             ContinueTargetChapter(
                                 id = item.chapter.id,
@@ -714,6 +717,18 @@ class EntryViewModel(
         }
     }
 
+    private fun observeDownloadedOnly() {
+        gatedScope.launchIO {
+            libraryPreferences.downloadedOnly.changes().collectLatest { downloadedOnly ->
+                updateSuccessState { it.copy(downloadedOnly = downloadedOnly).rebuildChapterPresentation() }
+            }
+        }
+    }
+
+    fun turnOffDownloadedOnly() {
+        libraryPreferences.downloadedOnly.set(false)
+    }
+
     override fun onCleared() {
         super.onCleared()
         duplicateObservationJob?.cancel()
@@ -861,6 +876,7 @@ class EntryViewModel(
 
     private data class ContinueTargetRequest(
         val entry: Entry,
+        val downloadedOnly: Boolean,
         val chapters: List<ContinueTargetChapter>,
     )
 
@@ -989,6 +1005,17 @@ class EntryViewModel(
 
             val processedChapters: List<EntryChapterList.Item>
                 get() = chapterPresentation.processedChapters
+
+            val chaptersEmptiedBy: ChapterListEmptiedBy?
+                get() = chapterPresentation.emptiedBy
+
+            /** How many chapters the list has with its filters off; [processedChapters] are what they leave. */
+            val chapterCountBeforeFilters: Int
+                get() = if (chaptersEmptiedBy == ChapterListEmptiedBy.GroupsOrLanguages) {
+                    chapters.size
+                } else {
+                    chapterProgress.totalCount
+                }
 
             val reading: MergedReading
                 get() = MergedReading(mergeKind, readingMemberId, language = readingLanguage)
