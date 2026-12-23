@@ -53,6 +53,7 @@ class UnlockActivity : BaseActivity(), AppLockAware {
                 logcat(LogPriority.ERROR) { result.message.toString() }
                 finishAffinity()
             }
+            BiometricAuthenticationResult.Abandoned -> Unit
         }
     }
 }
