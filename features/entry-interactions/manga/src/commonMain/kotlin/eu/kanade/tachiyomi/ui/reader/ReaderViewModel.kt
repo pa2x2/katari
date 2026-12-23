@@ -680,12 +680,7 @@ internal class ReaderViewModel(
 
         pageIndex?.let { chapter.requestedPage = it.coerceIn(0, chapter.pages!!.lastIndex) }
 
-        val chapterPos = chapterList.indexOf(chapter)
-        val newChapters = ViewerChapters(
-            chapter,
-            chapterList.getOrNull(chapterPos - 1),
-            chapterList.getOrNull(chapterPos + 1),
-        )
+        val newChapters = viewerChaptersAround(chapter)
 
         withUIContext {
             mutableState.update {
@@ -701,6 +696,45 @@ internal class ReaderViewModel(
             }
         }
         return newChapters
+    }
+
+    private fun viewerChaptersAround(chapter: ReaderChapter): ViewerChapters {
+        val chapterPos = chapterList.indexOf(chapter)
+        return ViewerChapters(
+            chapter,
+            chapterList.getOrNull(chapterPos - 1),
+            chapterList.getOrNull(chapterPos + 1),
+        )
+    }
+
+    /**
+     * Lists the chapters again, as when the reader's settings changed which ones reading skips. The chapter being read
+     * stays, between its new neighbours; those listed before keep what they have loaded.
+     */
+    private suspend fun relistChapters() {
+        val manga = manga ?: return
+        val listed = chapterList.associateBy { it.chapter.id }
+        if (listed.isEmpty()) return
+        val relisted = try {
+            withIOContext { loadChapterList(manga) }
+        } catch (e: ReaderLoadException) {
+            // Such as when the series dropped the chapter meanwhile: reading goes on in the list as it was
+            logcat(LogPriority.ERROR, e) { "Failed to list the chapters again" }
+            return
+        }
+        chapterList = relisted.map { chapter ->
+            listed[chapter.chapter.id]?.also { it.lockedAfter = chapter.lockedAfter } ?: chapter
+        }
+        jumpHistory.returnTarget?.let { target ->
+            if (chapterList.none { it.chapter.id == target.chapterId }) jumpHistory.dismiss()
+        }
+        val current = getCurrentChapter() ?: return
+        val newChapters = viewerChaptersAround(current)
+        mutableState.update {
+            newChapters.ref()
+            it.viewerChapters?.unref()
+            it.copy(viewerChapters = newChapters)
+        }
     }
 
     /**
@@ -1316,6 +1350,13 @@ internal class ReaderViewModel(
             .drop(1)
             .distinctUntilChanged()
             .onEach(::updateOrientation)
+            .launchIn(viewModelScope)
+        combine(bindings.skipRead.state, bindings.skipFiltered.state, bindings.skipDuplicate.state) { skips ->
+            skips.map { it.effectiveValue }
+        }
+            .distinctUntilChanged()
+            .drop(1)
+            .onEach { relistChapters() }
             .launchIn(viewModelScope)
         bindings.prepareNextChapter.state
             .onEach { setting ->

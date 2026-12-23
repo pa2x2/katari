@@ -19,7 +19,7 @@ internal data class ReaderChapter(
     /** The clock its and its pages' waits on the source run on: the reader session's opening time, when it has one. */
     val openingTime: TimeSource,
     /** The chapters locked at their source between this one and the next the reader opens, which it skips. */
-    val lockedAfter: List<EntryChapter> = emptyList(),
+    var lockedAfter: List<EntryChapter> = emptyList(),
     /** Null when its source doesn't say. */
     val language: String? = null,
     /** Set while the series' chapters are in several languages, so each says its own. */
