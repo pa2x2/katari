@@ -73,6 +73,20 @@ class MergedVersionsTest {
         next(enRead = setOf(1, 3), enHas = setOf(1, 3, 4)) shouldBe 22L
     }
 
+    @Test
+    fun `marking an old chapter as unread leaves reading in the title it was in`() {
+        val entry = Entry.create().copy(id = EN, chapterFlags = Entry.CHAPTER_SORTING_NUMBER)
+        val chapters =
+            listOf(chapter(id = 11, member = EN, number = 1.0), chapter(id = 21, member = FR, number = 1.0)) +
+                listOf(chapter(id = 12, member = EN, number = 2.0), chapter(id = 22, member = FR, number = 2.0))
+        val cleared = progress(member = EN, chapterId = 11, at = 5)
+            .copy(locator = EntryProgressLocator(kind = "page"), completionUpdatedAt = 5)
+
+        listOf(cleared, cleared.copy(completed = true, completionUpdatedAt = 6)).forEach {
+            chapters.readingMemberId(entry, listOf(progress(member = FR, chapterId = 22, at = 1), it)) shouldBe FR
+        }
+    }
+
     private fun progress(member: Long, chapterId: Long, at: Long) = EntryProgressState(
         entryId = member,
         chapterId = chapterId,

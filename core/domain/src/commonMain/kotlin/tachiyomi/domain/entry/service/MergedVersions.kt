@@ -98,10 +98,10 @@ fun List<EntryChapter>.readingMemberId(entry: Entry, progress: List<EntryProgres
     progress.lastChosenMemberId(sharedCopyIds(entry))
 
 private fun List<EntryProgressState>.lastChosenMemberId(sharedCopyIds: Set<Long>): Long? {
-    val opened = filter { it.locatorUpdatedAt > 0 }
+    val opened = filter { it.openedAt > 0 }
     // When only fill-ins were read, or progress names no chapter, the title last opened is the one being read
     return opened.filter { it.chapterId in sharedCopyIds }.ifEmpty { opened }
-        .maxByOrNull(EntryProgressState::locatorUpdatedAt)
+        .maxByOrNull(EntryProgressState::openedAt)
         ?.entryId
 }
 

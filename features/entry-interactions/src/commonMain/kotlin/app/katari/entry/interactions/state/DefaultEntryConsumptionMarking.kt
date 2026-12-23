@@ -26,12 +26,15 @@ internal class DefaultEntryConsumptionMarking(
     override suspend fun undo() {
         val untouched = untouchedChildren()
         val now = System.currentTimeMillis()
-        untouched.forEach { child ->
-            progressAfter[child.id].orEmpty().forEach { after ->
+        // In the order they were opened, since the copy opened last is the version Continue goes on in
+        untouched.flatMap { child -> progressAfter[child.id].orEmpty().map { child to it } }
+            .sortedBy { (_, after) -> progressBefore[after.identity]?.locatorUpdatedAt ?: 0L }
+            .forEachIndexed { index, (child, after) ->
                 val before = progressBefore[after.identity]
                 val locator = before?.locator ?: EntryProgressLocator(kind = after.locator.kind)
                 // A place saved after a watched mark is one from watching again, which only their order tells
                 val placeIsNewer = before != null && before.locatorUpdatedAt > before.completionUpdatedAt
+                val restoredAt = now + index * 2
                 val _ = progress.editAndSyncChild(
                     after.copy(
                         resourceRevision = before?.resourceRevision,
@@ -39,14 +42,13 @@ internal class DefaultEntryConsumptionMarking(
                         completed = before?.completed ?: child.read,
                         locatorUpdatedAt = when {
                             locator == after.locator -> 0L
-                            placeIsNewer -> now + 1
-                            else -> now
+                            placeIsNewer -> restoredAt + 1
+                            else -> restoredAt
                         },
-                        completionUpdatedAt = now,
+                        completionUpdatedAt = restoredAt,
                     ),
                 )
             }
-        }
         // A child without progress of its own, such as an unopened book chapter, holds its mark only itself
         val readBefore = untouched.associate { it.id to it.read }
         val stillMarked = currentChildren().filter { it.id in readBefore && it.read != readBefore[it.id] }
