@@ -962,8 +962,8 @@ class LibraryViewModel(
                 require(profileStore.currentProfileId == preview.request.sourceProfileId) {
                     "Active profile changed before the move"
                 }
-                if (preview.conflicts.isEmpty()) {
-                    executeClaimedMove(preview, emptyMap())
+                if (preview.questions.isEmpty()) {
+                    executeClaimedMove(profile, preview, emptyMap())
                 } else {
                     mutableState.update {
                         it.copy(dialog = Dialog.MoveConflict(profile, preview, 0, emptyMap()))
@@ -981,22 +981,23 @@ class LibraryViewModel(
     fun resolveMoveConflict(resolution: EntryProfileMoveConflictResolution) {
         val dialog = mutableState.value.dialog as? Dialog.MoveConflict ?: return
         if (moveInProgress) return
-        val conflict = dialog.preview.conflicts[dialog.conflictIndex]
+        val conflict = dialog.preview.questions[dialog.conflictIndex]
         val resolutions = dialog.resolutions + (conflict.sourceEntry.id to resolution)
         val nextIndex = dialog.conflictIndex + 1
-        if (nextIndex < dialog.preview.conflicts.size) {
+        if (nextIndex < dialog.preview.questions.size) {
             mutableState.update {
                 it.copy(dialog = dialog.copy(conflictIndex = nextIndex, resolutions = resolutions))
             }
         } else {
             moveInProgress = true
             viewModelScope.launchNonCancellable {
-                executeClaimedMove(dialog.preview, resolutions)
+                executeClaimedMove(dialog.profile, dialog.preview, resolutions)
             }
         }
     }
 
     private suspend fun executeClaimedMove(
+        profile: Profile,
         preview: EntryProfileMovePreview,
         resolutions: Map<Long, EntryProfileMoveConflictResolution>,
     ) {
@@ -1004,7 +1005,7 @@ class LibraryViewModel(
             val result = entryProfileMoveFeature.execute(preview, resolutions)
             clearSelection()
             mutableState.update { it.copy(dialog = null) }
-            moveEvents.send(MoveEvent.Success(result))
+            moveEvents.send(MoveEvent.Success(result, profile))
         } catch (e: Exception) {
             mutableState.update { it.copy(dialog = null) }
             moveEvents.send(MoveEvent.Error)
@@ -1124,7 +1125,7 @@ class LibraryViewModel(
     }
 
     sealed interface MoveEvent {
-        data class Success(val result: EntryProfileMoveResult) : MoveEvent
+        data class Success(val result: EntryProfileMoveResult, val profile: Profile) : MoveEvent
         data object Error : MoveEvent
     }
 

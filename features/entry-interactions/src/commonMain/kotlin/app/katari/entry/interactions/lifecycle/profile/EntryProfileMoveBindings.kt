@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.lifecycle.profile
 
+import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
 import app.katari.entry.interactions.lifecycle.profile.host.EntryProfileMoveCoverHashStateHost
 import app.katari.entry.interactions.lifecycle.profile.host.EntryProfileMoveCustomCoverHost
@@ -14,6 +15,8 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.repository.EntryChapterRepository
+import tachiyomi.domain.history.repository.HistoryRepository
 
 @ContributesTo(AppScope::class)
 @BindingContainer
@@ -24,6 +27,9 @@ object EntryProfileMoveBindings {
         profileMoveHost: EntryProfileMoveHost,
         mergeProfileMove: () -> EntryMergeProfileMoveFeature,
         downloads: () -> EntryDownloadMaintenanceFeature,
+        chapters: EntryChapterRepository,
+        history: HistoryRepository,
+        childList: EntryChildListFeature,
         scanlatorFilterStateHost: EntryProfileMoveScanlatorFilterStateHost,
         scanlatorFilterProcessors: Map<EntryType, EntryScanlatorFilterProcessor>,
         coverHashStateHost: EntryProfileMoveCoverHashStateHost,
@@ -33,6 +39,7 @@ object EntryProfileMoveBindings {
         host = profileMoveHost,
         mergeProfileMove = mergeProfileMove,
         downloads = downloads,
+        readings = EntryCopyReadings(chapters, history, childList),
         scanlatorFilterStateHost = scanlatorFilterStateHost,
         scanlatorFilterTypes = scanlatorFilterProcessors.keys,
         coverHashStateHost = coverHashStateHost,

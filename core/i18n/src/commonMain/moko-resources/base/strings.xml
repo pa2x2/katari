@@ -2159,15 +2159,16 @@
     <string name="move_entries_select_profile">Select destination profile</string>
     <string name="move_entries_select_category">Select destination category</string>
     <string name="move_entries_confirm">Move</string>
-    <string name="move_entries_uncategorized">Uncategorized</string>
-    <string name="move_entries_duplicate_title">Duplicate %1$d of %2$d</string>
-    <string name="move_entries_keep_source">Don’t transfer</string>
-    <string name="move_entries_overwrite">Overwrite destination</string>
-    <string name="move_entries_remove_current">Remove from current profile</string>
-    <string name="move_entries_merge_warning">This destination entry belongs to a merged group. Continuing will detach it and may dissolve that group.</string>
+    <!-- %1$s is a profile's name, here and in the choices under this title -->
+    <string name="move_entries_conflict_title">%1$s already has this title</string>
+    <string name="move_entries_keep_copy">Keep %1$s’s copy</string>
+    <string name="move_entries_replace_copy">Replace it with %1$s’s copy</string>
+    <string name="move_entries_progress_lost">%1$s’s progress and history of it are lost</string>
+    <string name="move_entries_stay">Don’t move it</string>
+    <string name="move_entries_stay_summary">Each profile keeps its own copy</string>
+    <string name="move_entries_merge_warning">In %1$s this title is merged with others. Moving it takes it out of that merge.</string>
     <string name="move_entries_auth_title">Unlock destination profile</string>
     <string name="move_entries_auth_subtitle">Authenticate to move entries to %1$s</string>
-    <string name="move_entries_success">Moved %1$d, skipped %2$d, overwritten %3$d, removed from current %4$d</string>
     <string name="move_entries_failed">Entries could not be moved because the library changed or an error occurred.</string>
     <string name="pref_category_home_screen">Home screen</string>
     <string name="pref_home_screen_tabs">Home screen tabs</string>
