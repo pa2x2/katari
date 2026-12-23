@@ -2260,7 +2260,7 @@
     <!-- Under the speed in the player's settings: a speed picked there lasts until the player closes -->
     <string name="anime_playback_speed_session">Until you close the player</string>
     <string name="anime_playback_speed_custom">Custom</string>
-    <string name="anime_playback_speed_type">Enter the speed</string>
+    <string name="speed_enter">Enter the speed</string>
     <string name="anime_playback_speed_invalid">Enter a speed from %1$s to %2$s</string>
     <string name="anime_playback_audio">Audio</string>
     <string name="anime_playback_audio_track">Track %d</string>
@@ -2377,8 +2377,8 @@
     <string name="anime_shortcut_dim_less">Dim less</string>
     <string name="anime_shortcut_dim_more">Dim more</string>
     <string name="anime_shortcut_mute">Mute or unmute</string>
-    <string name="anime_shortcut_slower">Slower</string>
-    <string name="anime_shortcut_faster">Faster</string>
+    <string name="speed_slower">Slower</string>
+    <string name="speed_faster">Faster</string>
     <string name="anime_shortcut_previous_frame">Previous frame, while paused</string>
     <string name="anime_shortcut_next_frame">Next frame, while paused</string>
     <string name="anime_shortcut_subtitles">Subtitles on or off</string>
