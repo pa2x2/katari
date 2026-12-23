@@ -2969,6 +2969,7 @@
     <string name="custom_filter">Custom filter</string>
     <string name="set_as_cover">Set as cover</string>
     <string name="cover_updated">Cover updated</string>
+    <string name="custom_cover_deleted">Your cover was deleted</string>
     <string name="share_page_info">%1$s: %2$s, page %3$d</string>
     <string name="chapter_progress">Page: %1$d</string>
     <string name="book_chapter_progress">%1$d%% read</string>
