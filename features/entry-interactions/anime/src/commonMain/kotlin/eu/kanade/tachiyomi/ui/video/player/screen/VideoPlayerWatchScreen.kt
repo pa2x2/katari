@@ -47,7 +47,6 @@ import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSingleTitleEndS
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSwitchingOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoSubtitleEditorOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerSafeContentPadding
-import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerWindowTitle
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.resolveVideoPlayerSeekPosition
 import eu.kanade.tachiyomi.ui.video.player.introtimes.Effect
@@ -73,7 +72,6 @@ import kotlinx.coroutines.flow.first
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.PictureFraming
 import tachiyomi.domain.entry.model.asEntryCover
-import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -298,6 +296,7 @@ internal fun VideoPlayerWatchScreen(
         mode = markerSkipMode,
         offer = skipOffer,
         leavesEpisode = autoSkipLeavesEpisode,
+        placeMs = current.watchedPlaceMs,
         ui = ui,
         onSkip = { offer -> takeSkip(offer, autoSkipLeavesEpisode) },
     )
@@ -425,7 +424,10 @@ internal fun VideoPlayerWatchScreen(
     val scrub = rememberVideoPlayerScrub(ui, seekPreview, pictureInPicture, currentPlayer)
 
     val tools = rememberViewerToolsState(PlayerTool.catalogue, host.preferences.toolLayout)
-    VideoPlayerControlsAutoHide(ui, controlsPinned || tools.arranging)
+    VideoPlayerControlsAutoHide(
+        ui = ui,
+        controlsPinned = controlsPinned || tools.arranging || tools.menuOpen || host.input.usesScreenReader(),
+    )
 
     val displayedPositionMs = if (ui.isScrubbing) {
         ui.scrubPositionMs.coerceToPlaybackDuration(ui.playbackSnapshot.durationMs)
@@ -579,12 +581,7 @@ internal fun VideoPlayerWatchScreen(
                     player = currentPlayer,
                     input = inputTarget,
                     snapshot = ui.playbackSnapshot,
-                    title = videoPlayerWindowTitle(
-                        current.entryTitle,
-                        current.memberTitle,
-                        current.episodeName,
-                        current.childWindow.current.numberLabel,
-                    ),
+                    title = inputTarget.title,
                     endScreenVisible = endScreenVisible,
                     subtitles = { modifier ->
                         VideoPlayerSubtitles(
@@ -663,7 +660,7 @@ internal fun VideoPlayerWatchScreen(
             endScreenVisible = endScreenVisible,
             seekStepSeconds = seekStepSeconds,
             markerSkip = markerSkip,
-            onUndoSkip = seekToPosition,
+            onSeek = seekToPosition,
             positionMs = { currentPlayer.currentPositionMs },
         )
 

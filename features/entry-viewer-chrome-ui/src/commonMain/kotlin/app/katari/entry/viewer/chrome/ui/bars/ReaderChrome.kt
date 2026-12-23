@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -30,7 +29,6 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingPanel
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingScrim
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.stableNavigationBars
 
 /**
@@ -93,9 +91,7 @@ fun <T : Enum<T>> ReaderChrome(
                 ViewerToolsArrangingPanel(
                     tools,
                     toolItems,
-                    Modifier
-                        .align(Alignment.Center)
-                        .padding(KatariTheme.spacing.m),
+                    Modifier.align(Alignment.Center),
                 )
             }
 

@@ -6,6 +6,7 @@ import app.katari.entry.interactions.anime.download.model.AnimeDownloadManifest
 import app.katari.entry.interactions.anime.download.model.DownloadedAudioTrack
 import app.katari.entry.interactions.anime.download.model.DownloadedSubtitle
 import app.katari.entry.interactions.anime.download.model.DownloadedVideo
+import app.katari.entry.interactions.anime.download.quality.rankDownloadStreams
 import app.katari.entry.interactions.anime.download.staging.StagingFolder
 import app.katari.entry.interactions.anime.download.stream.UndownloadableStreamException
 import app.katari.entry.interactions.anime.download.stream.VideoDownloadProgressTracker
@@ -15,16 +16,13 @@ import app.katari.entry.interactions.anime.download.stream.dash.DashDownload
 import app.katari.entry.interactions.anime.download.stream.hls.HlsDownload
 import app.katari.entry.interactions.anime.download.stream.mediaFileExtension
 import app.katari.entry.interactions.anime.stream.OFF_SUBTITLE_KEY
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
 import app.katari.entry.interactions.anime.stream.TorrentStreamException
 import app.katari.entry.interactions.anime.stream.automaticSubtitle
-import app.katari.entry.interactions.anime.stream.declaredStreamType
 import app.katari.entry.interactions.anime.stream.firstPlayableStream
 import app.katari.entry.interactions.anime.stream.isTorrent
 import app.katari.entry.interactions.anime.stream.pickPreferredSourceQuality
 import app.katari.entry.interactions.anime.stream.playableCandidates
-import app.katari.entry.interactions.anime.stream.rankStreams
 import app.katari.entry.interactions.anime.stream.resolveDeferredStream
 import app.katari.entry.interactions.anime.stream.retryingOnReplacement
 import app.katari.entry.interactions.anime.stream.savedSubtitle
@@ -51,9 +49,9 @@ import tachiyomi.core.common.preference.SourcePreferenceProfile
 import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.adapter.toSEntryChapter
-import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
+import tachiyomi.domain.entry.model.downloadSetting
 import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.source.service.awaitInitialized
@@ -107,7 +105,7 @@ internal class AnimeDownloader(
         if (download.preferences.streamKey == null) {
             val selectedSourceQualityKey = pickPreferredSourceQuality(
                 options = playbackData.sourceQualities,
-                preferred = download.preferences.qualityMode.preferredHeight,
+                preferred = download.preferences.quality,
             )
             if (
                 selectedSourceQualityKey != null &&
@@ -129,11 +127,10 @@ internal class AnimeDownloader(
             return AnimeDownloadFailure(AnimeDownloadFailure.Reason.DUB_NOT_AVAILABLE)
         }
 
-        val rankedStreams = rankDownloadStreams(
-            preferences = download.preferences,
-            streams = playableCandidates(source, playbackData.streams),
-            sourceKey = playbackData.selection.streamKey,
-        )
+        val streams = playableCandidates(source, playbackData.streams)
+        val rankedStreams = download.preferences.streamKey
+            ?.let { key -> listOfNotNull(streams.firstOrNull { streamChoiceKey(it) == key }) }
+            ?: rankDownloadStreams(streams, playbackData.selection.streamKey, download.preferences.quality)
         if (rankedStreams.isEmpty()) {
             val reason = if (playbackData.streams.any { it.isTorrent }) {
                 AnimeDownloadFailure.Reason.TORRENT_ONLY
@@ -191,7 +188,7 @@ internal class AnimeDownloader(
             download.progress = maxOf(download.progress, if (subtitles.isEmpty()) 90 else 80)
 
             val audioFiles = listOfNotNull(
-                audioTrack?.let { downloadAudioTrack(it, download.preferences.qualityMode.preferredHeight, staging) },
+                audioTrack?.let { downloadAudioTrack(it, download.preferences.quality, staging) },
             )
 
             val subtitleFiles = subtitles.mapIndexed { index, subtitle ->
@@ -225,7 +222,7 @@ internal class AnimeDownloader(
 
     private suspend fun downloadVideo(download: AnimeDownload, stream: VideoStream, staging: StagingFolder): String {
         val progressTracker = VideoDownloadProgressTracker(download)
-        val preferredHeight = download.preferences.qualityMode.preferredHeight
+        val preferredHeight = download.preferences.quality
         return when (stream.type) {
             VideoStreamType.PROGRESSIVE -> {
                 val extension = mediaFileExtension(stream.resolvedRequest.url, stream.mimeType, fallback = "mp4")
@@ -309,7 +306,7 @@ internal class AnimeDownloader(
             animeTitle = download.anime.title,
             episodeTitle = download.episode.name,
             originalEpisodeUrl = download.episode.url,
-            qualityMode = download.preferences.qualityMode.name,
+            qualityMode = download.preferences.quality.downloadSetting,
             selection = download.selection,
             video = DownloadedVideo(
                 fileName = videoFileName,
@@ -356,29 +353,3 @@ internal fun selectDownloadAudioTrack(tracks: List<VideoAudioTrack>, audioKey: S
         ?: tracks.firstOrNull(VideoAudioTrack::isDefault)
         ?: tracks.firstOrNull()
 }
-
-/**
- * The streams a download tries, in order. A stream picked in the download options is the only one; otherwise
- * progressive files come first, since they need no playlist rewriting, and the rest follows the player's order.
- */
-internal fun rankDownloadStreams(
-    preferences: DownloadPreferences,
-    streams: List<VideoStream>,
-    sourceKey: String?,
-): List<VideoStream> {
-    preferences.streamKey?.let { key -> return listOfNotNull(streams.firstOrNull { streamChoiceKey(it) == key }) }
-    val progressiveStreams = streams.filter { declaredStreamType(it) == VideoStreamType.PROGRESSIVE }
-    return rankStreams(
-        streams = progressiveStreams.ifEmpty { streams },
-        savedKey = null,
-        sourceKey = sourceKey,
-        preferredHeight = preferences.qualityMode.preferredHeight,
-    )
-}
-
-internal val VideoDownloadQualityMode.preferredHeight: PreferredHeight
-    get() = when (this) {
-        VideoDownloadQualityMode.BEST -> PreferredHeight.Highest
-        VideoDownloadQualityMode.DATA_SAVING -> PreferredHeight.Lowest
-        VideoDownloadQualityMode.BALANCED -> PreferredHeight.Near(720)
-    }

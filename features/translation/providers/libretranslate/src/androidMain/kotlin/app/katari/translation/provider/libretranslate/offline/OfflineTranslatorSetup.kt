@@ -17,8 +17,9 @@ internal class OfflineTranslatorSetup(
     private val openInAppSetup: () -> Boolean = {
         runCatching {
             context.startActivity(
+                // A new task alone would open in the small window of a video playing in picture-in-picture
                 Intent(context, OfflineTranslatorSetupActivity::class.java)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NEW_DOCUMENT),
             )
         }.isSuccess
     },

@@ -2,6 +2,9 @@ package app.katari.entry.interactions.download
 
 import app.katari.core.platform.PlatformContext
 import eu.kanade.tachiyomi.source.entry.EntryType
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -12,16 +15,16 @@ internal class DefaultEntryDownloadOptionsFeature(
 
     override fun isApplicable(type: EntryType): Boolean = type in applicableTypes
 
-    override suspend fun resolve(
+    override fun resolve(
         context: PlatformContext,
         entry: Entry,
         chapter: EntryChapter,
         selection: EntryDownloadOptionSelection?,
-    ): EntryDownloadOptionsResolution {
-        if (!isApplicable(entry.type)) return EntryDownloadOptionsResolution.Inapplicable
+    ): Flow<EntryDownloadOptionsResolution> {
+        if (!isApplicable(entry.type)) return flowOf(EntryDownloadOptionsResolution.Inapplicable)
         return interaction.resolveDownloadOptions(context, entry, chapter, selection)
-            ?.let(EntryDownloadOptionsResolution::Resolved)
-            ?: EntryDownloadOptionsResolution.ContextuallyUnavailable
+            ?.map(EntryDownloadOptionsResolution::Resolved)
+            ?: flowOf(EntryDownloadOptionsResolution.ContextuallyUnavailable)
     }
 
     override suspend fun download(

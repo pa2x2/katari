@@ -14,8 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
@@ -38,9 +43,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.navigation.LocalViewerPanelPlacement
 import app.katari.presentation.kit.theme.KatariTheme
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /**
  * A playback position bar laid over video: the played part in the primary colour with a thumb, then the buffered
@@ -61,7 +71,8 @@ import kotlin.math.roundToInt
  * while it comes and goes.
  *
  * Accessibility services see a slider: [positionDescription] is read as its value, such as "0:29 of 23:46", and
- * setting the value runs one whole scrub to that fraction.
+ * setting the value runs one whole scrub to that fraction. While the video plays they get a new value only now and then,
+ * as a screen reader resting on the bar says each one.
  */
 @Composable
 fun MediaTimeline(
@@ -123,6 +134,7 @@ fun MediaTimeline(
     DisposableEffect(Unit) { onDispose { latestOnHover?.invoke(null) } }
 
     val label = stringResource(MR.strings.media_timeline_label)
+    val reading = timelineReading(TimelineReading(playedFraction, positionDescription), enabled)
     val previewGap = KatariTheme.spacing.s
     val panel = LocalViewerPanelPlacement.current
 
@@ -136,8 +148,8 @@ fun MediaTimeline(
                     .graphicsLayer { alpha = waitingAlpha?.value ?: 1f }
                     .semantics {
                         contentDescription = label
-                        progressBarRangeInfo = ProgressBarRangeInfo(playedFraction, 0f..1f)
-                        positionDescription?.let { stateDescription = it }
+                        progressBarRangeInfo = ProgressBarRangeInfo(reading.played, 0f..1f)
+                        reading.description?.let { stateDescription = it }
                         if (enabled) {
                             setProgress { target ->
                                 latestOnScrubStart()
@@ -284,6 +296,31 @@ fun MediaTimeline(
     }
 }
 
+private data class TimelineReading(val played: Float, val description: String?)
+
+/**
+ * What accessibility services read of [latest]: it as it was at most [READ_EVERY] ago while the video plays, and at once
+ * when it is sought elsewhere, comes to rest, or the bar turns [enabled] with the duration known.
+ */
+@Composable
+private fun timelineReading(latest: TimelineReading, enabled: Boolean): TimelineReading {
+    val current by rememberUpdatedState(latest)
+    var read by remember { mutableStateOf(latest) }
+    LaunchedEffect(enabled) {
+        read = current
+        var readAt = TimeSource.Monotonic.markNow()
+        var previous = current
+        snapshotFlow { current }.collectLatest { now ->
+            val sought = abs(now.played - previous.played) >= SOUGHT_FRACTION
+            previous = now
+            if (!sought && readAt.elapsedNow() < READ_EVERY) delay(AT_REST_AFTER)
+            read = now
+            readAt = TimeSource.Monotonic.markNow()
+        }
+    }
+    return read
+}
+
 private class TimelineGeometry(
     private val idleTrack: Dp,
     private val scrubbingTrack: Dp,
@@ -317,6 +354,14 @@ private val CompactHeight = 28.dp
 // Wide enough to recognise a scene in, small enough to leave the picture around it in view.
 private val PreviewMaxWidth = 320.dp
 private val SegmentGap = 2.dp
+
+private val READ_EVERY = 15.seconds
+
+// Longer than between two positions of a playing video
+private val AT_REST_AFTER = 1.5.seconds
+
+// Less than the twentieth a screen reader moves a slider by, more than a clip of some seconds plays between two positions
+private const val SOUGHT_FRACTION = 0.03f
 
 private const val SIZE_ANIMATION_MS = 140
 private const val WAITING_PULSE_MS = 700

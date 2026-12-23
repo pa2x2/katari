@@ -19,6 +19,13 @@ internal interface VideoPlayerInput {
     @Composable
     fun Picture(player: VideoPlayer, target: VideoPlayerInputTarget, modifier: Modifier)
 
+    /**
+     * Whether a screen reader moves over the screen, whose user finds the controls one by one and can't tell where to
+     * touch to bring hidden ones back.
+     */
+    @Composable
+    fun usesScreenReader(): Boolean
+
     /** What the input does, shown on the first visit in a profile; [onDismiss] marks it seen. */
     @Composable
     fun Guide(seekStepSeconds: Int, onDismiss: () -> Unit, modifier: Modifier)

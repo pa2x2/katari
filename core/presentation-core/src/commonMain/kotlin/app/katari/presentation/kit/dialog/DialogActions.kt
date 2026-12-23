@@ -98,7 +98,7 @@ internal fun DialogActions(
 }
 
 @Composable
-private fun ActionButton(action: DialogAction, style: ButtonStyle, modifier: Modifier = Modifier) {
+internal fun ActionButton(action: DialogAction, style: ButtonStyle, modifier: Modifier = Modifier) {
     Button(
         label = action.label,
         onClick = action.onClick,

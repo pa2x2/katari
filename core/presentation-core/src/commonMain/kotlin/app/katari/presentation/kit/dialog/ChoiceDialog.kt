@@ -1,6 +1,8 @@
 package app.katari.presentation.kit.dialog
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -9,9 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.field.SearchField
 import app.katari.presentation.kit.layout.BoxWithConstraints
@@ -32,8 +36,9 @@ import tachiyomi.presentation.core.i18n.stringResource
  * [text] explains the choice above them. While the options fit in a dialog of the usual width it is that dialog; from an
  * expanded window on, where they would scroll in it, it widens to a panel and the options run across its columns, then
  * down, so a list that still scrolls only scrolls down. With [FILTER_FIELD_MIN_OPTIONS] or more options, a filter field
- * above them narrows them to those whose [optionLabel] holds what is typed. [footer] follows the options, such as a field
- * for a value of one's own.
+ * above them narrows them to those whose [optionLabel] holds what is typed; while the on-screen keyboard leaves a short
+ * window little of the list, the title, the text and the buttons step aside and [confirm] sits beside the field.
+ * [footer] follows the options, such as a field for a value of one's own.
  */
 @Composable
 fun <T> ChoiceDialog(
@@ -67,16 +72,27 @@ fun <T> ChoiceDialog(
         modifier = modifier,
         dismiss = dismiss,
         neutral = neutral,
+        onlyContentWhileTyping = filterable,
     ) {
+        val typing = filterable && typingLeavesLittleRoom()
         Column {
-            text?.let { Text(it, modifier = Modifier.padding(bottom = KatariTheme.spacing.l)) }
+            if (text != null && !typing) {
+                Text(text, modifier = Modifier.padding(bottom = KatariTheme.spacing.l))
+            }
             if (filterable) {
-                SearchField(
-                    query = query,
-                    onQueryChange = { query = it },
-                    placeholder = stringResource(MR.strings.action_filter),
+                Row(
                     modifier = Modifier.padding(bottom = KatariTheme.spacing.m),
-                )
+                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SearchField(
+                        query = query,
+                        onQueryChange = { query = it },
+                        placeholder = stringResource(MR.strings.action_filter),
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (typing && confirm != null) ActionButton(confirm, ButtonStyle.Filled)
+                }
             }
             BoxWithConstraints {
                 val columns = if (panel) (maxWidth / ChoiceColumnMinWidth).toInt().coerceAtLeast(1) else 1

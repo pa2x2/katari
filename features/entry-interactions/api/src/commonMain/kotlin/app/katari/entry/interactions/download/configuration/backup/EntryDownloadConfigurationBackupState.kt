@@ -13,6 +13,8 @@ data class EntryDownloadConfigurationBackupState(
     val subtitleKey: String? = null,
     val audioKey: String? = null,
     val qualityMode: EntryDownloadConfigurationQualityMode = EntryDownloadConfigurationQualityMode.BALANCED,
+    /** The height picked, which stands before [qualityMode]; versions that don't read it restore that. */
+    val qualityHeight: Int? = null,
     val updatedAt: Long = 0,
 )
 

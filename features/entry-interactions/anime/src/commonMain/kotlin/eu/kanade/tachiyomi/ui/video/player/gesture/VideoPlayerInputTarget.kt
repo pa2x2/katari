@@ -15,6 +15,10 @@ internal interface VideoPlayerInputTarget {
     val controlsVisible: Boolean
     val settingsVisible: Boolean
 
+    /** The series and episode, as a window's title names them. */
+    val title: String
+    val meansToPlay: Boolean
+
     /** The settings panel, the episode list or the subtitle editor is open over the picture, taking the keys. */
     val panelOpen: Boolean
 
@@ -54,6 +58,13 @@ internal interface VideoPlayerInputTarget {
     fun previewPictureFraming(framing: PictureFraming)
 
     fun commitPictureFraming(framing: PictureFraming)
+
+    /** What a tap on the picture does: it shows the controls or hides them, unless something over them is in use. */
+    fun toggleControls() {
+        val inUse = settingsVisible || subtitleEditorVisible || seekGestureModeActive
+        if (speedBoostActive || (inUse && !controlsLocked)) return
+        if (controlsVisible) hideControls() else registerControllerInteraction(true)
+    }
 
     /** Plays or pauses, showing the controls when [showControls], or leaving them as they are. */
     fun togglePlayback(showControls: Boolean)
