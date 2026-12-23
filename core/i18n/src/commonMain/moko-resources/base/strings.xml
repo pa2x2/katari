@@ -1544,6 +1544,8 @@
     <string name="image_enhancement_failed">Couldn\'t enhance the picture</string>
     <string name="image_enhancement_compare">Compare on a picture</string>
     <string name="image_enhancement_compare_summary">Shows a picture before and after, with the time it took</string>
+    <!-- The button that makes the upscaling, scaling filter and sharpening tried on a picture the ones every manga series starts with -->
+    <string name="image_enhancement_compare_use">Use for every series</string>
     <!-- Labels the unchanged half of a picture compared before and after enhancement -->
     <string name="image_compare_before">Before</string>
     <!-- Labels the enhanced half of a picture compared before and after enhancement -->
