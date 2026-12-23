@@ -288,6 +288,10 @@ class ChapterListPartsSyncTest {
             entryChapterListWalkRepository = walks,
             sourceManager = sourceManager(source),
             walkLocks = walkLocks,
+            errorMessages = mockk {
+                every { message(any(), any(), any()) } answers { secondArg<Throwable>().message!! }
+            },
+            context = mockk(),
         )
 
         private fun sourceManager(source: PartsSource): SourceManager = mockk { every { get(1L) } returns source }

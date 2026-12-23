@@ -26,6 +26,28 @@ internal val CatalogViewModel.State.restorableSearch: CatalogViewModel.Listing.S
     get() = parkedSearch.takeIf { listing !is CatalogViewModel.Listing.Search }
 
 /**
+ * Drops the word from the search once the toolbar's field no longer holds it, so what the field says, the results and
+ * the filter sheet agree. The applied filters stay.
+ */
+internal fun CatalogViewModel.State.withoutSearchedWord(): CatalogViewModel.State {
+    val search = listing as? CatalogViewModel.Listing.Search ?: return this
+    if (search.query.isNullOrBlank()) return this
+    return withSearch(search.copy(query = null))
+}
+
+/** Shows [search], or Popular when it has neither a word nor a filter: such a search is Popular under another name. */
+internal fun CatalogViewModel.State.withSearch(
+    search: CatalogViewModel.Listing.Search,
+): CatalogViewModel.State {
+    val searched = copy(listing = search)
+    return if (!appliedFiltersReady || searched.searchCanBeSaved) {
+        searched
+    } else {
+        copy(listing = CatalogViewModel.Listing.Popular)
+    }
+}
+
+/**
  * Runs a toolbar search with the filters that are already applied.
  *
  * The draft is only committed through the validated apply action, so an unapplied or invalid draft never reaches

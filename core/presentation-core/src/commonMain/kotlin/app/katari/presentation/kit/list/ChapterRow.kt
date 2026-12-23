@@ -99,6 +99,9 @@ import androidx.compose.ui.semantics.selected as selectedState
  * sheet's row inset. [depth] indents the nested entries of a table of contents. A row that isn't [enabled] is dimmed and
  * can't be tapped, such as the episodes in a player's list while another one opens.
  *
+ * A table of contents shows the [wholeTitle], over up to three lines: long names in one often differ only in how they
+ * end, such as "Part I" and "Part II".
+ *
  * @param read null when the entry has no read state of its own, which shows neither the unread mark nor dimming.
  * @param progress where reading stopped, dimmed further than the other details since it is only a hint.
  * @param progressFraction how much of it was watched or read (0..1), as a bar under the details, such as an episode
@@ -136,6 +139,7 @@ fun ChapterRow(
     hasMusic: Boolean = false,
     lock: ChapterLock? = null,
     note: String? = null,
+    wholeTitle: Boolean = false,
 ) {
     val spacing = KatariTheme.spacing
     val inset = if (LocalRowDensity.current == RowDensity.Compact) LocalRowInset.current else spacing.contentInset
@@ -163,31 +167,37 @@ fun ChapterRow(
                     }
                 },
                 words = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                        // The marks stay beside the title's first line when it takes more
+                        val firstLine = Modifier.height(TextRole.Body.lineHeight)
                         // A locked chapter isn't counted as unread, so it isn't marked as one
-                        ChapterMarks(
-                            unread = read == false && lock == null,
-                            bookmark = bookmark,
-                            unreadLabel = unreadLabel,
-                        )
+                        val unread = read == false && lock == null
+                        if (unread || bookmark) {
+                            Row(
+                                modifier = firstLine,
+                                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                ChapterMarks(unread = unread, bookmark = bookmark, unreadLabel = unreadLabel)
+                            }
+                        }
                         Text(
                             text = title,
                             modifier = Modifier.weight(1f, fill = false),
                             role = TextRole.Body,
                             tone = if (read == true) ContentTone.Disabled else ContentTone.Inherit,
-                            maxLines = 1,
+                            maxLines = if (wholeTitle) WHOLE_TITLE_MAX_LINES else 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (hasMusic) {
-                            Icon(
-                                imageVector = MaterialSymbols.Rounded.MusicNote,
-                                contentDescription = stringResource(MR.strings.pref_chapter_music),
-                                modifier = Modifier.size(TextRole.Body.lineHeight - spacing.xxs),
-                                tone = if (read == true) ContentTone.Disabled else ContentTone.Secondary,
-                            )
+                            Box(modifier = firstLine, contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = MaterialSymbols.Rounded.MusicNote,
+                                    contentDescription = stringResource(MR.strings.pref_chapter_music),
+                                    modifier = Modifier.size(TextRole.Body.lineHeight - spacing.xxs),
+                                    tone = if (read == true) ContentTone.Disabled else ContentTone.Secondary,
+                                )
+                            }
                         }
                     }
                     ChapterDetails(
@@ -497,4 +507,5 @@ private fun ChapterCopiesChip(copies: ChapterCopies) {
 
 private val UnreadMarkSize = 8.dp
 private const val SUMMARY_MAX_LINES = 2
+private const val WHOLE_TITLE_MAX_LINES = 3
 private const val DETAIL_SEPARATOR = " • "

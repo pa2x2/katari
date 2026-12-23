@@ -182,7 +182,6 @@
     <string name="transition_no_next">ไม่มีตอนต่อไป</string>
     <string name="transition_no_previous">ไม่มีตอนก่อนหน้านี้</string>
     <string name="transition_pages_loading">กำลังโหลดหน้า …</string>
-    <string name="transition_pages_error">ไม่สามารถโหลดหน้า: %1$s</string>
     <string name="migration_dialog_what_to_include">เลือกข้อมูลที่จะรวมไว้</string>
     <string name="action_copy">คัดลอก</string>
     <string name="notification_cover_update_failed">อัปเดตหน้าปกล้มเหลว</string>
@@ -282,7 +281,6 @@
     <string name="nav_zone_next">ถัดไป</string>
     <string name="edge_nav">ขอบ</string>
     <string name="migration_help_guide">คู่มือการโยกย้ายแหล่งที่มา</string>
-    <string name="clear_history_confirmation">แน่ใจไหม? ประวัติทั้งหมดจะหายไป</string>
     <string name="clear_history_completed">ลบประวัติแล้ว</string>
     <string name="pref_clear_history">ล้างประวัติ</string>
     <string name="recent_manga_time">ตอน %1$s - %2$s</string>
@@ -310,7 +308,6 @@
     <string name="manga_from_library">จากคลัง</string>
     <string name="downloaded_only_summary">กรองรายการทั้งหมดในคลังของคุณ</string>
     <string name="notification_incognito_text">ปิดใช้งานโหมดไม่ระบุตัวตน</string>
-    <string name="pref_incognito_mode_summary">หยุดประวัติการอ่านชั่วคราว</string>
     <string name="pref_incognito_mode">โหมดไม่ระบุตัวตน</string>
     <string name="label_downloaded_only">ดาวน์โหลดแล้วเท่านั้น</string>
     <string name="check_for_updates">ตรวจสอบการอัปเดต</string>
@@ -431,7 +428,6 @@
     <string name="internal_error">InternalError: ตรวจสอบบันทึกการแครชสำหรับข้อมูลเพิ่มเติม</string>
     <string name="pref_user_agent_string">ตัวแทนผู้ใช้เริ่มต้น</string>
     <string name="pref_reset_user_agent_string">รีเซ็ตตัวแทนผู้ใช้</string>
-    <string name="action_remove_everything">นำทุกอย่างออก</string>
     <string name="appwidget_updates_description">แสดงรายการในคลังที่อัปเดตล่าสุดของคุณ</string>
     <string name="appwidget_unavailable_locked">วิดเจ็ตไม่พร้อมใช้งานขณะการล็อกแอปเปิดไว้</string>
     <string name="update_already_running">กำลังอัปเดตอยู่แล้ว</string>

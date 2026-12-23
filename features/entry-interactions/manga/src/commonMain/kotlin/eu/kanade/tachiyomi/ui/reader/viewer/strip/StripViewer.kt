@@ -26,6 +26,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ReaderViewerItem
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
 import eu.kanade.tachiyomi.ui.reader.model.automaticTransitionLoadDestination
 import eu.kanade.tachiyomi.ui.reader.model.automaticTransitionLoadItemAtAnchor
+import eu.kanade.tachiyomi.ui.reader.model.pageInPlaceOf
 import eu.kanade.tachiyomi.ui.reader.screen.MangaReaderController
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.key
@@ -39,7 +40,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.system.logcat
 import kotlin.math.abs
-import kotlin.math.min
 
 /**
  * The long strip reading modes: every page one under the other at the strip's width, with the transitions between
@@ -62,7 +62,6 @@ internal class StripViewer(
     var items by mutableStateOf<List<ReaderViewerItem>>(emptyList())
         private set
 
-    /** Moved once, when the first chapter is set, to the page reading starts from. */
     val listState = LazyListState()
 
     val zoom = StripZoom()
@@ -80,7 +79,8 @@ internal class StripViewer(
     /** The width pages show at in pixels, which Content reports; zero until it is laid out. */
     internal var pageWidth = 0
 
-    private var laidOut = false
+    /** The key of the page the controls moved the strip to, until the reader scrolls on from it. */
+    private var movedToKey: Any? = null
     private var currentItem: ReaderViewerItem? = null
     private var anchoredItem: ReaderViewerItem.Transition? = null
     private var topItem: ReaderViewerItem? = null
@@ -108,24 +108,34 @@ internal class StripViewer(
             // reader is parked on turns into pages instead of waiting for another scroll
             ChapterTransitionMode.HIDDEN -> false
         }
+        val shownBefore = items
         items = stripItems(chapters, forceTransition, singleTitle = singleTitle.title.value != null)
-        if (laidOut) return
-        // The strip keeps its place by the keys of the slots shown; only the first chapter decides where it starts
-        val pages = chapters.current.pages ?: return
-        laidOut = true
-        val start = items.indexOf(ReaderViewerItem.Page(pages[min(chapters.current.requestedPage, pages.lastIndex)]))
+        val onScreen = listState.layoutInfo.visibleItemsInfo
+        // The strip keeps its place by the key of its first slot on screen
+        if (onScreen.firstOrNull()?.let { itemWithKey(it.key) } != null) return
+        val stillThere = onScreen.firstNotNullOfOrNull { slot -> itemWithKey(slot.key)?.let { it to slot.offset } }
+        if (stillThere != null) {
+            val (item, offset) = stillThere
+            listState.requestScrollToItem(items.indexOf(item), listState.layoutInfo.viewportStartOffset - offset)
+            return
+        }
+        val topBefore = onScreen.firstOrNull()?.let { top -> shownBefore.firstOrNull { it.key == top.key } }
+        val start = chapters.pageInPlaceOf(topBefore) ?: return
         // Moved along with the slots rather than replaced by a state that starts there: a new state reaches the list
         // only when Content recomposes, and a layout can come first (Android lays out between frames for content
         // capture and accessibility), which would lay the old state out at the chapter's top and read it there
-        listState.requestScrollToItem(start.coerceAtLeast(0))
+        listState.requestScrollToItem(items.indexOf(ReaderViewerItem.Page(start)).coerceAtLeast(0))
     }
 
-    override fun moveToPage(page: ReaderPage) {
+    private fun itemWithKey(key: Any): ReaderViewerItem? = items.firstOrNull { it.key == key }
+
+    override fun moveToPage(page: ReaderPage, keepsMenu: Boolean) {
         val position = items.indexOf(ReaderViewerItem.Page(page))
         if (position == -1) {
             logcat { "Page $page not found in the strip" }
             return
         }
+        movedToKey = items[position].key
         listState.requestScrollToItem(position)
     }
 
@@ -140,16 +150,22 @@ internal class StripViewer(
             topItem = top
             controller.onMusicPageShown((top as? ReaderViewerItem.Page)?.page)
         }
-        val reached = info.lastItemEndingOnScreen()?.let { items.getOrNull(it) }
+        // The controls put a page's very start at the top, where one taller than the screen doesn't count as read yet
+        val movedTo = info.visibleItemsInfo.firstOrNull { it.key == movedToKey }
+        if (movedTo != null && movedTo.offset != info.viewportStartOffset) movedToKey = null
+        val reached = listOfNotNull(info.lastItemEndingOnScreen(), movedTo?.index).maxOrNull()?.let(items::getOrNull)
         loadChapterNearAnchor(info, reached)
         if (reached != null && reached != currentItem) {
             currentItem = reached
             when (reached) {
                 is ReaderViewerItem.Page -> {
                     reached.page.chapter.pageLoader?.selectPage(reached.page)
-                    controller.onPageSelected(reached.page)
+                    controller.onPageSelected(reached.page, jumped = movedTo != null)
                 }
-                is ReaderViewerItem.Transition -> logcat { "onTransitionSelected: ${reached.transition}" }
+                is ReaderViewerItem.Transition -> {
+                    logcat { "onTransitionSelected: ${reached.transition}" }
+                    controller.onTransitionReached(reached.transition)
+                }
             }
         }
         val last = reached as? ReaderViewerItem.Transition

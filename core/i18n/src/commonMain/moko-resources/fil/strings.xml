@@ -215,7 +215,6 @@
     <string name="updating_library">Ina-update ang Aklatan</string>
     <string name="loader_not_implemented_error">Di makita ang source</string>
     <string name="page_list_empty_error">Walang nakitang mga pahina</string>
-    <string name="transition_pages_error">Bigong mai-load ang mga pahinang: %1$s</string>
     <string name="transition_pages_loading">Nilo-load ang mga pahina…</string>
     <string name="transition_no_previous">Walang kabanata bago ito</string>
     <string name="transition_no_next">Wala nang susunod na kabanata</string>
@@ -307,11 +306,9 @@
     <string name="chapter_settings">Pagsasaayos ng Kabanata</string>
     <string name="manga_from_library">Mula sa Aklatan</string>
     <string name="action_search_settings">Maghanap ng setting</string>
-    <string name="pref_incognito_mode_summary">Pinapa-pause ang kasaysayan ng pagbabasa</string>
     <string name="pref_incognito_mode">Incognito na mode</string>
     <string name="pref_clear_history">Linisin ang kasaysayan</string>
     <string name="clear_history_completed">Nabura ang kasaysayan</string>
-    <string name="clear_history_confirmation">Sigurado ka ba talaga? Mawawala ang buong kasaysayan.</string>
     <string name="migration_help_guide">Gabay sa Paglipat ng source</string>
     <string name="action_next_page">Susunod na pahina</string>
     <string name="action_previous_page">Balik</string>
@@ -448,7 +445,6 @@
     <string name="delete_category_confirmation">Gusto mo bang burahin ang kategoryang \"%s\"?</string>
     <string name="pref_reset_user_agent_string">I-reset ang default na string ng user agent</string>
     <string name="pref_user_agent_string">Default na string ng user agent</string>
-    <string name="action_remove_everything">Burahin lahat</string>
     <string name="appwidget_updates_description">Tingnan ang mga kamakailang nai-update na entry sa iyong aklatan</string>
     <string name="appwidget_unavailable_locked">Di available ang widget kapag nakabukas ang lock</string>
     <string name="update_already_running">May ina-update sa ngayon</string>
@@ -573,7 +569,6 @@
     <string name="action_sort_random">Random</string>
     <string name="ext_confirm_remove">Alisin ang Extension?</string>
     <string name="remove_private_extension_message">Gusto mo ba talagang tanggalin ang \"%s\" na extension?</string>
-    <string name="pref_incognito_mode_extension_summary">Pinapa-pause ang kasaysayan ng pagbabasa para sa extension</string>
     <string name="library_exported">Na-export ang Aklatan</string>
     <string name="author">May-akda</string>
     <string name="artist">Artista</string>

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.download
 
+import app.katari.entry.interactions.download.maintenance.SharedEntryDownloads
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.sync.Mutex
 import tachiyomi.domain.category.interactor.GetCategories
@@ -24,6 +25,7 @@ internal class DefaultEntryDownloadLifecycleFeature(
     private val getCategories: GetCategories,
     private val getEntryWithChapters: GetEntryWithChapters,
     entryRepository: EntryRepository,
+    private val shared: SharedEntryDownloads,
     private val downloads: EntryDownloadInteraction,
     private val globalLibraryPreferences: GlobalLibraryPreferences,
 ) : EntryDownloadLifecycleFeature {
@@ -177,14 +179,11 @@ internal class DefaultEntryDownloadLifecycleFeature(
             val categoryAllowed = !isExcluded(owner.entry)
             if (!categoryAllowed) return@forEach
             val removeBookmarked = downloadPreferences.removeBookmarkedChapters.get()
-            val eligible = if (
-                owner.entry.type !in bookmarkProtectedTypes ||
-                removeBookmarked
-            ) {
-                owner.children
-            } else {
-                owner.children.filterNot(EntryChapter::bookmark)
-            }
+            val keepsBookmarked = owner.entry.type in bookmarkProtectedTypes && !removeBookmarked
+            val allowed = owner.children.filterNot { keepsBookmarked && it.bookmark }
+            val eligible = allowed - shared.wantedElsewhere(owner.entry, allowed) { chapter ->
+                !chapter.read || (keepsBookmarked && chapter.bookmark)
+            }.toSet()
             if (eligible.isNotEmpty()) {
                 if (deferUntilViewerCloses) {
                     downloads.cleanup(owner.entry, eligible)

@@ -33,7 +33,7 @@ class AppEntryProfileMoveHost(
             sourceEntries.mapNotNull { sourceEntry ->
                 val destination = findDestinationEntry(request.destinationProfileId, sourceEntry)
                     ?: return@mapNotNull null
-                EntryProfileMoveConflict(sourceEntry, destination, destinationMergeAffected = false)
+                EntryProfileMoveConflict(sourceEntry, destination)
             }
         }
     }

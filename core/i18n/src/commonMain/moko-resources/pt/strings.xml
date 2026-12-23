@@ -180,7 +180,6 @@
     <string name="transition_no_next">Não há próximo capítulo</string>
     <string name="transition_no_previous">Não há capítulo anterior</string>
     <string name="transition_pages_loading">A carregar páginas…</string>
-    <string name="transition_pages_error">Falha ao carregar páginas: %1$s</string>
     <string name="migration_dialog_what_to_include">Selecione dados para incluir</string>
     <string name="action_copy">Copiar</string>
     <string name="notification_cover_update_failed">Falha ao atualizar a capa</string>
@@ -299,10 +298,8 @@
     <string name="also_set_chapter_settings_for_library">Também aplicar a todos os itens na minha biblioteca</string>
     <string name="action_search_settings">Definições de pesquisa</string>
     <string name="manga_from_library">Da biblioteca</string>
-    <string name="pref_incognito_mode_summary">Pausa histórico de leitura</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
     <string name="pref_clear_history">Eliminar histórico</string>
-    <string name="clear_history_confirmation">Tem a certeza? Todo o histórico será perdido.</string>
     <string name="clear_history_completed">Histórico eliminado</string>
     <string name="action_next_page">Página seguinte</string>
     <string name="action_previous_page">Página anterior</string>
@@ -439,7 +436,6 @@
     <string name="pref_user_agent_string">Cadeia de agente de utilizador padrão</string>
     <string name="not_installed">Não instalado</string>
     <string name="custom_cover">Capa personalizada</string>
-    <string name="action_remove_everything">Remover tudo</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="popular">Famoso</string>
     <string name="action_search_hint">Pesquisar…</string>
@@ -572,7 +568,6 @@
     <string name="library_list">Lista da biblioteca</string>
     <string name="library_exported">Biblioteca Exportada</string>
     <string name="clear_database_text">Está prestes a remover entradas da base de dados</string>
-    <string name="pref_incognito_mode_extension_summary">Pausar histórico de leitura para extensão</string>
     <string name="possible_duplicates_title">Possíveis duplicatas</string>
     <string name="download_bookmarked">Favoritos</string>
     <string name="notes_placeholder">Gostou da parte onde…</string>

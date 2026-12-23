@@ -25,7 +25,7 @@ import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * A reader's tap [zones] drawn on a small page in the colours [TapZoneOverlay] shows them in, picturing a tap-zone
+ * A reader's tap [zones] drawn on a small page in the colours [TapZoneOverlay] tints them with, picturing a tap-zone
  * layout among the others in its setting. The page outside every zone opens the menu, as a tap there does.
  */
 @Composable
@@ -73,6 +73,8 @@ fun TapZoneLegend(roles: List<TapZoneRole>, modifier: Modifier = Modifier) {
     }
 }
 
-// The zone colours are translucent so pages show through them; drawn over a dark page, as most comics are read on
+// Toned down, as zones this small in the full colours would stand out from everything around them
 private val TapZoneRole.pictureColor: Color
-    get() = color.compositeOver(Color.Black)
+    get() = color.copy(alpha = PICTURE_ALPHA).compositeOver(Color.Black)
+
+private const val PICTURE_ALPHA = .8f

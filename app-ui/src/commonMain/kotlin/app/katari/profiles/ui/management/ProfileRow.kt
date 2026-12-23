@@ -24,9 +24,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * A profile in profile management: its avatar, marked active, default, archived or locked, with its actions in a menu.
- * The active and the default profile cannot be archived; only archived profiles other than the active one can be
- * deleted, through [onDelete]. While this device syncs, [syncs] says whether it syncs this profile, which
- * [onSyncChange] changes; null for the default profile, which every device syncs.
+ * The default profile's menu greys out archiving and deleting; [onDelete] is null where nothing can be deleted. While
+ * this device syncs, [syncs] says whether it syncs this profile, which [onSyncChange] changes; null for the default
+ * profile, which every device syncs.
  */
 @Composable
 fun ProfileRow(
@@ -88,7 +88,8 @@ fun ProfileRow(
                         icon = MaterialSymbols.Rounded.CloudSync,
                     )
                 }
-                if (!profile.isArchived && !isActive && !isDefault) {
+                val notForDefault = if (isDefault) stringResource(MR.strings.profiles_not_for_default) else null
+                if (!profile.isArchived) {
                     DropdownMenuItem(
                         label = stringResource(MR.strings.action_archive),
                         onClick = {
@@ -96,6 +97,8 @@ fun ProfileRow(
                             onArchive()
                         },
                         icon = MaterialSymbols.Rounded.Archive,
+                        enabled = !isDefault,
+                        supportingLabel = notForDefault,
                     )
                 }
                 if (onDelete != null) {
@@ -107,6 +110,8 @@ fun ProfileRow(
                             onDelete()
                         },
                         icon = MaterialSymbols.Rounded.Delete,
+                        enabled = !isDefault,
+                        supportingLabel = notForDefault,
                     )
                 }
             }

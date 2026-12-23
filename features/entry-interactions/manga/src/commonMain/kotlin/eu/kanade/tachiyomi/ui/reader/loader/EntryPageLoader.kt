@@ -43,6 +43,8 @@ internal class EntryPageLoader(
     private val appScope: CoroutineScope,
     /** Called when the page list isn't cached and the source is asked for it. */
     private val onRequestPageList: () -> Unit,
+    /** Words an error from the source for the person reading. */
+    private val describeError: (Throwable) -> String,
 ) : PageLoader() {
 
     private val imageSource = source as EntryImageSource
@@ -343,7 +345,7 @@ internal class EntryPageLoader(
                 if (e is PreemptedMangaPagePreload) return
                 throw e
             }
-            page.status = Page.State.Error(e)
+            page.status = Page.State.Error(ReaderLoadException(describeError(e), canRetry = true, cause = e))
         }
     }
 }

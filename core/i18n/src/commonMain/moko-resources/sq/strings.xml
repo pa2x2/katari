@@ -173,7 +173,6 @@
     <string name="action_next_chapter">Kapitulli tjetër</string>
     <string name="action_retry">Provo sërish</string>
     <string name="action_remove">Hiq</string>
-    <string name="action_remove_everything">Hiqni gjithçka</string>
     <string name="action_start">Fillo</string>
     <string name="action_resume">Rifillo</string>
     <string name="action_show_manga">Shfaq hyrjen</string>
@@ -349,7 +348,6 @@
     <string name="transition_finished">Përfunduar:</string>
     <string name="transition_current">Aktuale:</string>
     <string name="transition_previous">E mëparshme:</string>
-    <string name="clear_history_confirmation">A je i sigurt? E gjithë historia do të humbasë.</string>
     <string name="empty_screen">Epo, kjo është e sikletshme</string>
     <string name="not_installed">Nuk është instaluar</string>
     <string name="action_copy">Kopjo</string>
@@ -383,7 +381,6 @@
     <string name="check_for_updates">Kontrolloni për përditësime</string>
     <string name="label_downloaded_only">Vetëm të shkarkuarat</string>
     <string name="pref_incognito_mode">Modaliteti i fshehtë</string>
-    <string name="pref_incognito_mode_summary">Ndalon leximin e historisë</string>
     <string name="downloaded_only_summary">Filtro të gjitha elementet në bibliotekën tuaj</string>
     <string name="unknown_error">Gabim i panjohur</string>
     <string name="updating_category">Kategoria po përditësohet</string>
@@ -423,7 +420,6 @@
     <string name="custom_filter">Filtri i personalizuar</string>
     <string name="cover_updated">Kopertina u përditësua</string>
     <string name="transition_pages_loading">Po ngarkon faqet…</string>
-    <string name="transition_pages_error">Ngarkimi i faqeve dështoi: %1$s</string>
     <string name="page_list_empty_error">Nuk u gjet asnjë faqe</string>
     <string name="loader_not_implemented_error">Burimi nuk u gjet</string>
     <string name="update_already_running">Një përditësim po funksionon tashmë</string>

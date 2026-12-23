@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.model
 
+import app.katari.core.platform.network.ConnectionProblem
+
 sealed interface InstallStep {
     data object Idle : InstallStep
     data object Pending : InstallStep
@@ -15,15 +17,21 @@ sealed interface InstallStep {
     data object RequiresUserAction : InstallStep
 
     /**
-     * [message] says what went wrong; [stackTrace] is there when an exception did.
+     * [message] says what went wrong; [stackTrace] is there when an exception did. [connection] is why the download got
+     * no answer, null for any other failure.
      */
-    data class Error(val message: String, val stackTrace: String? = null) : InstallStep {
+    data class Error(
+        val message: String,
+        val stackTrace: String? = null,
+        val connection: ConnectionProblem? = null,
+    ) : InstallStep {
         companion object {
-            fun from(e: Throwable): Error {
+            fun from(e: Throwable, connection: ConnectionProblem? = null): Error {
                 val root = generateSequence(e) { it.cause }.last()
                 return Error(
                     message = root.message ?: root::class.simpleName.orEmpty(),
                     stackTrace = e.stackTraceToString(),
+                    connection = connection,
                 )
             }
         }

@@ -12,8 +12,8 @@ import app.katari.entry.ui.cover.EntryCover
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
-import app.katari.presentation.kit.button.InlineIconButton
 import app.katari.presentation.kit.content.CoverFrame
+import app.katari.presentation.kit.content.InlineIcon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.RowGroupSeparator
@@ -44,7 +44,7 @@ internal fun ActivityDayTitles(
                 title = title,
                 unfolded = key in unfoldedTitles,
                 formatDuration = formatDuration,
-                onClick = { onEntryClick(title.entryId) },
+                onOpen = { onEntryClick(title.entryId) },
                 onToggleUnfolded = { onToggleUnfolded(key) },
             )
         }
@@ -54,13 +54,16 @@ internal fun ActivityDayTitles(
 /**
  * A title within a day of a period's list: its cover, name, what it read and the day's time. Several chapters or
  * episodes are counted, and [unfolded] lists them under it; a lone one is named only when its name isn't the title's.
+ *
+ * Tapping a counted row shows or hides its list, as an Updates group does, and its cover opens the title; a lone one's
+ * row has nothing to show and opens the title itself.
  */
 @Composable
 internal fun ActivityDayTitleRow(
     title: HistoryActivityDayTitle,
     unfolded: Boolean,
     formatDuration: (Long) -> String,
-    onClick: () -> Unit,
+    onOpen: () -> Unit,
     onToggleUnfolded: () -> Unit,
 ) {
     val presentation = title.entryType.entryTypePresentation()
@@ -73,9 +76,10 @@ internal fun ActivityDayTitleRow(
                     contentDescription = "",
                     modifier = Modifier.fillMaxSize(),
                     frame = CoverFrame.Thumbnail,
+                    onClick = onOpen,
                 )
             },
-            onClick = onClick,
+            onClick = if (foldable) onToggleUnfolded else onOpen,
             trailing = { Text(text = formatDuration(title.durationMillis), role = TextRole.Label, maxLines = 1) },
         ) {
             Text(
@@ -104,7 +108,7 @@ internal fun ActivityDayTitleRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (foldable) {
-                    InlineIconButton(
+                    InlineIcon(
                         imageVector = if (unfolded) {
                             MaterialSymbols.Rounded.KeyboardArrowUp
                         } else {
@@ -114,7 +118,6 @@ internal fun ActivityDayTitleRow(
                             if (unfolded) MR.strings.action_collapse else MR.strings.action_expand,
                         ),
                         role = TextRole.Supporting,
-                        onClick = onToggleUnfolded,
                     )
                 }
             }

@@ -174,7 +174,6 @@
     <string name="transition_no_next">Nu există capitolul următor</string>
     <string name="transition_no_previous">Nu există capitolul precedent</string>
     <string name="transition_pages_loading">Paginile se încarcă…</string>
-    <string name="transition_pages_error">Încărcarea paginilor a eșuat: %1$s</string>
     <string name="migration_dialog_what_to_include">Selectați ce date să fie incluse</string>
     <string name="action_copy">Copiază</string>
     <string name="notification_cover_update_failed">Actualizarea copertei a eșuat</string>
@@ -299,10 +298,8 @@
     <string name="chapter_settings">Setările capitolului</string>
     <string name="manga_from_library">Din bibliotecă</string>
     <string name="action_search_settings">Setări de căutare</string>
-    <string name="pref_incognito_mode_summary">Întrerupe citirea istoricului</string>
     <string name="pref_incognito_mode">Modul incognito</string>
     <string name="pref_clear_history">Sterge istoricul</string>
-    <string name="clear_history_confirmation">Esti sigur? Toată istoria va fi pierdută.</string>
     <string name="clear_history_completed">Istoricul a fost șters</string>
     <string name="action_next_page">Pagina următoare</string>
     <string name="action_previous_page">Pagina anterioară</string>
@@ -409,7 +406,6 @@
     <string name="error_saving_picture">Eroare la salvarea imaginii</string>
     <string name="ext_update_all">Actualizează tot</string>
     <string name="disabled_nav">Deactivat</string>
-    <string name="action_remove_everything">Șterge tot</string>
     <string name="pref_reader_actions">Acțiuni</string>
     <string name="pref_create_folder_per_manga">Salvează pagini în dosare separate</string>
     <string name="description_placeholder">Fără descriere</string>
@@ -553,7 +549,6 @@
     <string name="telemetry_summary">Trimiterea jurnalelor de erori și a analizelor ne va permite să identificăm și să rezolvăm problemele, să îmbunătățim performanța și să facem actualizările viitoare mai relevante pentru nevoile dumneavoastră</string>
     <string name="ext_confirm_remove">Eliminați extensia?</string>
     <string name="remove_private_extension_message">Chiar doriți să eliminați extensia „%s”?</string>
-    <string name="pref_incognito_mode_extension_summary">Întrerupeți istoricul de lectură pentru extensie</string>
     <string name="action_notes">Notițe</string>
     <string name="action_edit_notes">Editează notițe</string>
     <string name="theme_catppuccin">Catppuccino</string>

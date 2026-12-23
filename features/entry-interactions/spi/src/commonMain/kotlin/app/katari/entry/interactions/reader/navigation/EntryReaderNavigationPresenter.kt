@@ -20,6 +20,7 @@ data class EntryReaderNavigationPresentation(
     val progressLabels: Map<Long, EntryChildProgressLabel>,
 ) {
     private val severalLanguages = chapters.areInSeveralLanguages()
+    private val severalGroups = chapters.mapNotNullTo(hashSetOf(), EntryChapter::scanlator).size > 1
 
     /** Top-level row for one reader chapter, carrying its live status and progress label. */
     fun <T> chapterRow(chapter: EntryChapter, item: T): EntryReaderNavigationRow<T> = EntryReaderNavigationRow(
@@ -29,6 +30,7 @@ data class EntryReaderNavigationPresentation(
         bookmark = chapter.bookmark,
         progressLabel = progressLabels[chapter.id],
         language = chapter.language.takeIf { severalLanguages },
+        scanlator = chapter.scanlator.takeIf { severalGroups },
         hasMusic = chapter.hasMusic,
     )
 }

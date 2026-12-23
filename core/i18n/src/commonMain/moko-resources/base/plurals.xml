@@ -855,6 +855,17 @@
         <item quantity="other">%s downloads</item>
     </plurals>
 
+    <!-- Titles moved to another profile, with its name -->
+    <plurals name="move_entries_moved">
+        <item quantity="one">Moved %1$d title to %2$s</item>
+        <item quantity="other">Moved %1$d titles to %2$s</item>
+    </plurals>
+    <!-- Follows it after a comma: the titles the person chose not to move -->
+    <plurals name="move_entries_stayed">
+        <item quantity="one">%1$d stayed</item>
+        <item quantity="other">%1$d stayed</item>
+    </plurals>
+
     <!-- A notification: how many series an extension moved to where its sources have them now, with its name -->
     <plurals name="series_moved_to">
         <item quantity="one">%1$d series moved to %2$s</item>

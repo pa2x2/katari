@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -22,20 +22,40 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
-fun HistoryDeleteDialog(
+fun HistoryRemoveDialog(
+    title: String,
     onDismissRequest: () -> Unit,
-    onDelete: (Boolean) -> Unit,
+    onRemove: () -> Unit,
 ) {
-    var removeEverything by remember { mutableStateOf(false) }
+    ConfirmDialog(
+        title = stringResource(MR.strings.history_remove_title),
+        text = stringResource(MR.strings.history_remove_text, title),
+        confirmLabel = stringResource(MR.strings.action_remove),
+        onConfirm = {
+            onRemove()
+            onDismissRequest()
+        },
+        onDismissRequest = onDismissRequest,
+        destructive = true,
+        icon = MaterialSymbols.Rounded.Delete,
+    )
+}
+
+@Composable
+fun HistoryClearDialog(
+    onDismissRequest: () -> Unit,
+    onClear: (clearStatistics: Boolean) -> Unit,
+) {
+    var clearStatistics by rememberSaveable { mutableStateOf(false) }
 
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(MR.strings.action_remove),
-        icon = MaterialSymbols.Rounded.Delete,
+        title = stringResource(MR.strings.clear_history_title),
+        icon = MaterialSymbols.Rounded.DeleteSweep,
         confirm = DialogAction(
-            label = stringResource(MR.strings.action_remove),
+            label = stringResource(MR.strings.action_clear),
             onClick = {
-                onDelete(removeEverything)
+                onClear(clearStatistics)
                 onDismissRequest()
             },
             destructive = true,
@@ -43,42 +63,24 @@ fun HistoryDeleteDialog(
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
-            Text(text = stringResource(MR.strings.dialog_with_checkbox_remove_description))
+            Text(text = stringResource(MR.strings.clear_history_text))
             CheckRow(
-                title = stringResource(MR.strings.dialog_with_checkbox_reset),
-                checked = removeEverything,
-                onCheckedChange = { removeEverything = it },
+                title = stringResource(MR.strings.clear_history_statistics),
+                subtitle = stringResource(MR.strings.clear_history_statistics_summary),
+                checked = clearStatistics,
+                onCheckedChange = { clearStatistics = it },
             )
         }
     }
 }
 
-@Composable
-fun HistoryDeleteAllDialog(
-    onDismissRequest: () -> Unit,
-    onDelete: () -> Unit,
-) {
-    ConfirmDialog(
-        title = stringResource(MR.strings.action_remove_everything),
-        text = stringResource(MR.strings.clear_history_confirmation),
-        confirmLabel = stringResource(MR.strings.action_remove),
-        onConfirm = {
-            onDelete()
-            onDismissRequest()
-        },
-        onDismissRequest = onDismissRequest,
-        destructive = true,
-        icon = MaterialSymbols.Rounded.DeleteSweep,
-    )
-}
-
 @PreviewLightDark
 @Composable
-private fun HistoryDeleteDialogPreview() {
+private fun HistoryClearDialogPreview() {
     KatariPreviewTheme {
-        HistoryDeleteDialog(
+        HistoryClearDialog(
             onDismissRequest = {},
-            onDelete = {},
+            onClear = {},
         )
     }
 }

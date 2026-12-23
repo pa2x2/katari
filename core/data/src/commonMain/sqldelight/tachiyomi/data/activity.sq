@@ -215,6 +215,10 @@ deleteActivityByProfile:
 DELETE FROM activity_sessions
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
 
+deleteCompletionEventsByProfile:
+DELETE FROM activity_completion_events
+WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
+
 getStatisticsEpoch:
 SELECT coalesce(max(started_at, cleared_at), started_at)
 FROM statistics_epochs

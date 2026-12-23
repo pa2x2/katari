@@ -177,7 +177,16 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
                 key = { items.getOrNull(it)?.key ?: it },
             ) { slot(it) }
         }
-        ReaderTapZonesOverlay(tapZones, tapMode, vertical, tapInversion, tapZonesHeld, Modifier.fillMaxSize())
+        ReaderTapZonesOverlay(
+            zones = tapZones,
+            page = (currentSlot as? ReaderViewerItem.Page)?.page,
+            mode = tapMode,
+            vertical = vertical,
+            rightToLeft = direction == PagerDirection.RightToLeft,
+            inversion = tapInversion,
+            held = tapZonesHeld,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 

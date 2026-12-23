@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.extension.util
 
+import app.katari.core.platform.network.NetworkConnectivity
+import app.katari.core.platform.network.connectionProblem
 import eu.kanade.tachiyomi.extension.file.FileExtensionInstaller
 import eu.kanade.tachiyomi.extension.file.FileExtensionStorage
 import eu.kanade.tachiyomi.extension.kind.ExtensionKinds
@@ -27,6 +29,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import logcat.LogPriority
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import tachiyomi.core.common.util.system.logcat
@@ -45,6 +48,7 @@ class ExtensionInstaller internal constructor(
     private val kinds: ExtensionKinds,
     private val files: ExtensionFiles,
     private val installEvents: ExtensionInstallEvents,
+    private val network: NetworkConnectivity,
 ) {
 
     enum class UserActionBehavior {
@@ -115,7 +119,8 @@ class ExtensionInstaller internal constructor(
                 throw e
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e)
-                updateInstallStep(downloadId, InstallStep.Error.from(e))
+                val connection = network.connectionProblem(e, extension.download.url.toHttpUrlOrNull()?.host)
+                updateInstallStep(downloadId, InstallStep.Error.from(e, connection))
             }
         }
 

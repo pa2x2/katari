@@ -25,7 +25,7 @@ internal fun LinkNotOpened(
     val errors = rememberSourceErrorPresentation(source.id, onSignedIn = onRetry)
     val signIn = cause?.let(errors.signIn)
     ProblemContent(
-        message = cause?.let(errors.message) ?: stringResource(MR.strings.no_results_found),
+        message = cause?.let(errors::message) ?: stringResource(MR.strings.no_results_found),
         actions = listOfNotNull(
             signIn?.let {
                 ProblemAction(

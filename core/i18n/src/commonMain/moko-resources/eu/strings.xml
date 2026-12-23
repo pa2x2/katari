@@ -100,7 +100,6 @@
     <string name="licenses">Open Source lizentziak</string>
     <string name="label_downloaded_only">Deskargatuak bakarrik</string>
     <string name="pref_incognito_mode">Ezkutuko modua</string>
-    <string name="pref_incognito_mode_summary">Irakurketa historia gelditu egiten du</string>
     <string name="last_used_source">Azken erabilera</string>
     <string name="pinned_sources">Ainguratua</string>
     <string name="no_pinned_sources">Ez duzu iturri ainguraturik</string>
@@ -163,7 +162,6 @@
     <string name="ext_app_info">Aplikazioaren informazioa</string>
     <string name="pref_show_reading_mode">Erakutsi irakurketa modua</string>
     <string name="gray_background">Grisa</string>
-    <string name="transition_pages_error">Ezin izan dira orriak kargatu: %1$s</string>
     <string name="pref_clear_history">Garbitu historia</string>
     <string name="lock_with_biometrics">Desblokeatzea eskatu</string>
     <string name="default_category_summary">Galdetu beti</string>
@@ -306,7 +304,6 @@
     <string name="other_source">Besteak</string>
     <string name="action_global_search_hint">Bilaketa globala…</string>
     <string name="clear_history_completed">Historia ezabatu da</string>
-    <string name="clear_history_confirmation">Ziur zaude? Historia guztia galduko da.</string>
     <string name="migration_help_guide">Iturrien migrazio gida</string>
     <string name="migration_dialog_what_to_include">Hautatu sartu nahi dituzun datuak</string>
     <string name="information_no_downloads">Deskargarik ez</string>
@@ -407,7 +404,6 @@
     <string name="pref_app_language">App hizkuntza</string>
     <string name="action_search_hint">Bilatu…</string>
     <string name="delete_category_confirmation">\"%s\" kategoria ezabatu nahi duzu?</string>
-    <string name="action_remove_everything">Guztia kendu</string>
     <string name="label_stats">Estatistikak</string>
     <string name="label_started">Hasia</string>
     <string name="label_downloaded">Deskargatuak</string>

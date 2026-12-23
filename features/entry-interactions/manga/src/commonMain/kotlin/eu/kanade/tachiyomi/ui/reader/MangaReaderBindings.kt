@@ -60,6 +60,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.EntryCustomCoverWriter
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.image.LocalCoverManager
 
@@ -76,6 +77,7 @@ object MangaReaderBindings {
         downloadProvider: DownloadProvider,
         sourceManager: SourceManager,
         webViewFeature: EntryWebViewFeature,
+        errorMessages: SourceErrorMessages,
         pageStore: MangaPageStore,
         pageAcquisition: MangaPageAcquisitionCoordinator,
         archives: ArchiveOpener,
@@ -86,6 +88,7 @@ object MangaReaderBindings {
         downloadProvider = downloadProvider,
         sourceManager = sourceManager,
         webViewFeature = webViewFeature,
+        errorMessages = errorMessages,
         pageStore = pageStore,
         pageAcquisition = pageAcquisition,
         appScope = appScope,
