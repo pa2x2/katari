@@ -59,7 +59,7 @@ fun HistoryScreen(
     onClickCover: (HistoryUiItem) -> Unit,
     canResume: (HistoryUiItem) -> Boolean,
     onClickResume: (HistoryUiItem) -> Unit,
-    onClickDelete: (HistoryItem) -> Unit,
+    onClickDelete: (HistoryUiItem) -> Unit,
     onDialogChange: (HistoryViewModel.Dialog?) -> Unit,
     syncAction: AppBar.Action?,
     /** The other device an item was last read on, null when it was this one. */
@@ -133,7 +133,7 @@ private fun HistoryScreenContent(
     onClickCover: (HistoryUiItem) -> Unit,
     canResume: (HistoryUiItem) -> Boolean,
     onClickResume: (HistoryUiItem) -> Unit,
-    onClickDelete: (HistoryItem) -> Unit,
+    onClickDelete: (HistoryUiItem) -> Unit,
     otherReadingDevice: suspend (HistoryItem) -> String?,
 ) {
     val formatDuration = rememberStatisticsDurationFormatter()
@@ -186,7 +186,7 @@ private fun HistoryScreenContent(
                             } else {
                                 null
                             },
-                            onClickDelete = { onClickDelete(item.item.historyItem) },
+                            onClickDelete = { onClickDelete(item.item) },
                         )
                     }
                 }

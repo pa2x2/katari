@@ -43,6 +43,7 @@ import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import eu.kanade.tachiyomi.ui.translator.TranslatorTab
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -54,7 +55,10 @@ import cafe.adriel.voyager.navigator.tab.Tab as VoyagerTab
 object HomeScreen : Screen() {
 
     private val librarySearchEvent = Channel<String>()
-    private val openTabEvent = Channel<Tab>()
+
+    // Kept until the home has opened it: a switch to a profile with another theme recreates the Android activity, and
+    // with it everything that would be waiting to hand the tab over.
+    private val requestedTab = MutableStateFlow<Tab?>(null)
 
     @Suppress("ConstPropertyName")
     private const val TabFadeDuration = 200
@@ -210,7 +214,8 @@ object HomeScreen : Screen() {
                     }
                 }
                 launch {
-                    openTabEvent.receiveAsFlow().collectLatest {
+                    requestedTab.filterNotNull().collect {
+                        requestedTab.compareAndSet(it, null)
                         if (it == Tab.Profiles) {
                             val switcher = profileSwitcher
                             if (switcher != null && switcher.canSwitch) {
@@ -218,9 +223,9 @@ object HomeScreen : Screen() {
                             } else {
                                 goToFallbackTab()
                             }
-                            return@collectLatest
+                            return@collect
                         }
-                        val requestedTab = when (it) {
+                        val homeTab = when (it) {
                             Tab.Library -> HomeScreenTabs.Library
                             Tab.Updates -> HomeScreenTabs.Updates
                             Tab.History -> HomeScreenTabs.History
@@ -229,7 +234,7 @@ object HomeScreen : Screen() {
                             Tab.Profiles -> error("Handled above")
                         }
                         val resolvedTab =
-                            resolveContentTab(resolveHomeScreenTab(requestedTab, contentTabs, configuredTabOrder))
+                            resolveContentTab(resolveHomeScreenTab(homeTab, contentTabs, configuredTabOrder))
                         tabNavigator.current = resolvedTab
 
                         if (it is Tab.Browse && resolvedTab::class == BrowseTab::class && it.page != null) {
@@ -245,8 +250,9 @@ object HomeScreen : Screen() {
         librarySearchEvent.send(query)
     }
 
-    suspend fun openTab(tab: Tab) {
-        openTabEvent.send(tab)
+    /** Shows [tab] now, or once the home is back on top. */
+    fun openTab(tab: Tab) {
+        requestedTab.value = tab
     }
 
     private fun resolveVisibleTab(

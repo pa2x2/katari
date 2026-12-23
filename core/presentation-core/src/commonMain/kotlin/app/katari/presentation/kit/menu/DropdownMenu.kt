@@ -137,6 +137,7 @@ private fun MenuItem(
     trailing: (@Composable () -> Unit)? = null,
     selected: Boolean = false,
     closesMenu: Boolean,
+    supportingLines: Int = 1,
 ) {
     val dismissMenu = LocalDismissMenu.current
     MaterialDropdownMenuItem(
@@ -145,12 +146,12 @@ private fun MenuItem(
                 if (supportingLabel == null) {
                     Text(label)
                 } else {
-                    Column {
+                    Column(Modifier.padding(vertical = KatariTheme.spacing.xs)) {
                         Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
                             supportingLabel,
                             role = TextRole.Supporting,
-                            maxLines = 1,
+                            maxLines = supportingLines,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -176,7 +177,8 @@ private fun MenuItem(
 /**
  * An item that turns something on and off, with a check at its end. It keeps the menu open, so several can be changed
  * at once, unless [closesMenu]: an item whose change reshapes the menu it is in, such as an app bar toggle folded into
- * ⋮ that adds or removes the actions beside it, closes it like a plain item.
+ * ⋮ that adds or removes the actions beside it, closes it like a plain item. [supportingLabel] adds a second line that
+ * says what turning it on does, such as what incognito mode doesn't keep.
  */
 @Composable
 fun CheckMenuItem(
@@ -186,6 +188,7 @@ fun CheckMenuItem(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    supportingLabel: String? = null,
     closesMenu: Boolean = false,
 ) {
     MenuItem(
@@ -194,8 +197,11 @@ fun CheckMenuItem(
         modifier = modifier,
         icon = icon,
         enabled = enabled,
+        supportingLabel = supportingLabel,
         trailing = { Checkbox(checked = checked, onCheckedChange = null) },
         closesMenu = closesMenu,
+        // It explains rather than names, so cutting it off could lose the point
+        supportingLines = 2,
     )
 }
 

@@ -221,6 +221,19 @@ class EntryRepositoryImpl(
         }
     }
 
+    override suspend fun getEntriesSharingDownloads(entry: Entry): List<Entry> {
+        return handler.awaitList {
+            entriesQueries.getEntriesSharingDownloads(
+                source = entry.source,
+                type = entry.type.name.lowercase(),
+                entryId = entry.id,
+                url = entry.url,
+                downloadFolderTitle = entry.downloadFolderTitle,
+                mapper = EntryMapper::mapEntry,
+            )
+        }
+    }
+
     override suspend fun getLibraryEntries(): List<Entry> {
         return handler.awaitList {
             entriesQueries.getFavorites(profileProvider.activeProfileId, EntryMapper::mapEntry)

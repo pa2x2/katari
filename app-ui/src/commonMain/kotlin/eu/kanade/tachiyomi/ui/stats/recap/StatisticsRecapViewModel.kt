@@ -20,7 +20,6 @@ import eu.kanade.tachiyomi.ui.stats.recap.period.StatisticsRecapPeriod
 import eu.kanade.tachiyomi.ui.stats.recap.period.previous
 import eu.kanade.tachiyomi.ui.stats.recap.period.scope
 import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapStory
-import eu.kanade.tachiyomi.ui.stats.recap.story.StatisticsRecapTitle
 import eu.kanade.tachiyomi.ui.stats.recap.story.buildStatisticsRecapStory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -108,6 +107,8 @@ class StatisticsRecapViewModel(
         activity: StatisticsRecapActivity,
         previous: Pair<StatisticsRecapPeriod, StatisticsRecapPeriodTotals>?,
     ) {
+        val durations = activity.segments.groupingBy { it.entryId }
+            .fold(0L) { sum, segment -> sum + segment.durationMillis }
         combine(
             preferences.recapHiddenEntries.changes(),
             preferences.recapIncludeNsfw.changes(),
@@ -118,9 +119,7 @@ class StatisticsRecapViewModel(
             val nsfwHidden = if (includeNsfw) {
                 emptySet()
             } else {
-                activity.entries.filter {
-                    it.sourceId in nsfw
-                }.map { it.id }
+                activity.entries.filter { it.sourceId in nsfw }.mapTo(HashSet()) { it.id }
             }
             val story = buildStatisticsRecapStory(
                 period = period,
@@ -129,9 +128,10 @@ class StatisticsRecapViewModel(
                 hiddenEntryIds = handHidden + nsfwHidden,
                 contributions = statisticsFeature.contributions,
             )
-            val hiddenTitles = activity.entries.filter { it.id in handHidden }
-                .map { StatisticsRecapTitle(it.id, it.type, it.title, it.cover, 0L) }
-            State.Success(story, hiddenTitles, includeNsfw)
+            val titles = activity.entries.filterNot { it.id in nsfwHidden }
+                .sortedByDescending { durations[it.id] ?: 0L }
+                .map { RecapListedTitle(it.id, it.title, shown = it.id !in handHidden) }
+            State.Success(story, titles, includeNsfw)
         }.collect { success ->
             state.update { success }
             loadCoverSeeds(success.story)
@@ -172,11 +172,14 @@ class StatisticsRecapViewModel(
         /** Nothing was timed in the period. */
         data object Empty : State
 
-        /** @param hiddenTitles titles hidden by hand; titles left out as 18+ aren't listed. */
+        /** @param titles every title of the period, the longest read first; titles left out as 18+ aren't listed. */
         data class Success(
             val story: StatisticsRecapStory,
-            val hiddenTitles: List<StatisticsRecapTitle>,
+            val titles: List<RecapListedTitle>,
             val includeNsfw: Boolean,
         ) : State
     }
 }
+
+/** A title the recap can show, or leaves out while it isn't [shown]. */
+data class RecapListedTitle(val entryId: Long, val title: String, val shown: Boolean)

@@ -283,7 +283,6 @@
     <string name="pref_webtoon_side_padding">모서리 여백</string>
     <string name="ext_app_info">앱 정보</string>
     <string name="getting_started_guide">초기 설정 도움말</string>
-    <string name="pref_incognito_mode_summary">읽은 내역의 기록을 일시 정지합니다</string>
     <string name="action_enable_all">모두 활성화</string>
     <string name="vertical_plus_viewer">간격이 있는 긴 스트립</string>
     <string name="none">없음</string>
@@ -336,7 +335,6 @@
     <string name="ext_update_all">전부 업데이트</string>
     <string name="pref_dump_crash_logs_summary">개발자와 공유할 수 있는 오류 로그 파일을 생성합니다</string>
     <string name="share_page_info">%1$s: %2$s, %3$d페이지</string>
-    <string name="clear_history_confirmation">계속하시겠습니까? 모든 기록이 삭제됩니다.</string>
     <string name="disabled_nav">비활성화</string>
     <string name="tabs_header">탭</string>
     <string name="pinned_sources">핀 설정됨</string>
@@ -443,7 +441,6 @@
     <string name="description_placeholder">요약 없음</string>
     <string name="empty_screen">와...이거 좀 어색하네</string>
     <string name="custom_cover">맞춤 표지</string>
-    <string name="action_remove_everything">모두 제거</string>
     <string name="pref_reset_viewer_flags_success">모든 뷰어 설정을 초기화했습니다</string>
     <string name="pref_user_agent_string">기본 사용자 에이전트 문자열</string>
     <string name="pref_reset_user_agent_string">기본 사용자 에이전트 문자열 초기화</string>
@@ -575,7 +572,6 @@
     <string name="library_list">라이브러리 목록</string>
     <string name="library_exported">라이브러리 내보냄</string>
     <string name="clear_database_text">데이터베이스에서 항목을 삭제하려 합니다</string>
-    <string name="pref_incognito_mode_extension_summary">확장 앱 읽기 기록 중지</string>
     <string name="author">저자</string>
     <string name="artist">아티스트</string>
     <string name="possible_duplicates_title">중복 가능</string>

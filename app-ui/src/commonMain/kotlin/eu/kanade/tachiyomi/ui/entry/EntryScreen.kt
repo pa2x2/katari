@@ -56,9 +56,9 @@ import eu.kanade.presentation.entry.components.ScanlatorFilterDialog
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
 import eu.kanade.presentation.entry.toRequest
 import eu.kanade.presentation.entry.updates.EntryUpdatesPopover
-import eu.kanade.presentation.entry.updates.daysUntilRelease
 import eu.kanade.presentation.entry.updates.entryReleaseEstimateText
 import eu.kanade.presentation.entry.updates.entryUpdatesLabel
+import eu.kanade.presentation.entry.updates.rememberDaysUntilRelease
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
@@ -259,9 +259,7 @@ class EntryScreen(
         ) {
             create(successState.entry.source)
         }
-        val nextUpdateDays = remember(successState.entry.expectedNextUpdate) {
-            daysUntilRelease(successState.entry.expectedNextUpdate)
-        }
+        val nextUpdateDays = rememberDaysUntilRelease(successState.entry.expectedNextUpdate)
         val updatesLabel = entryUpdatesLabel(
             mode = updatesState.mode,
             status = updatesState.status,

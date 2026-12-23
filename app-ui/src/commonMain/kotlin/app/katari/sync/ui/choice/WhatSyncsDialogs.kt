@@ -7,20 +7,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.ConfirmDialog
 import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.list.ChoiceRow
 import app.katari.profiles.core.Profile
-import app.katari.profiles.core.ProfileConstants
-import app.katari.profiles.ui.switcher.switchToProfile
+import app.katari.profiles.ui.switcher.profileSwitchAway
 import app.katari.sync.client.firstsync.SettingsWinner
 import app.katari.sync.client.part.ProfileSync
 import app.katari.sync.ui.guide.SyncGuide
 import app.katari.sync.ui.guide.rememberOpenSyncGuide
-import app.katari.ui.di.LocalAppUiGraph
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -88,31 +85,11 @@ internal fun SettingsAgainQuestion(model: WhatSyncsViewModel) {
 internal fun ProfileRemovalQuestion(model: WhatSyncsViewModel) {
     val profile by model.removingProfile.collectAsState()
     val removing = profile ?: return
-    val context = currentPlatformContext()
-    val graph = LocalAppUiGraph.current
-    val profileManager = graph.profileManager
-    val active by profileManager.activeProfile.collectAsState()
-    val profiles by profileManager.profiles.collectAsState()
-    val switchTo = profiles.firstOrNull { it.id == ProfileConstants.DEFAULT_PROFILE_ID }
-        ?.takeIf { active?.uuid == removing.uuid }
+    val switchAway = profileSwitchAway(removing.uuid)
     RemoveProfileDialog(
         profile = removing,
-        switchTo = switchTo,
-        onConfirm = {
-            model.removeProfile(
-                switchAway = switchTo?.let { target ->
-                    {
-                        switchToProfile(
-                            context = context,
-                            profileManager = profileManager,
-                            profileUnlock = graph.profileUnlock,
-                            lock = graph.activeProfileLock,
-                            profile = target,
-                        )
-                    }
-                },
-            )
-        },
+        switchTo = switchAway?.to,
+        onConfirm = { model.removeProfile(switchAway?.switch) },
         onDismissRequest = model::dismissProfileRemoval,
     )
 }

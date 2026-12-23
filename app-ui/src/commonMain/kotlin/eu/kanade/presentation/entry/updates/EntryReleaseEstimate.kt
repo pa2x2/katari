@@ -1,8 +1,9 @@
 package eu.kanade.presentation.entry.updates
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.util.LocalCurrentDate
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.daysUntil
@@ -13,10 +14,13 @@ import kotlin.math.absoluteValue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** Days until [nextUpdate], or null when no release is predicted. */
-fun daysUntilRelease(nextUpdate: Instant?): Int? {
-    return nextUpdate?.let {
-        Clock.System.now().daysUntil(it, TimeZoneContext.System.currentTimeZone()).coerceAtLeast(0)
+/** Days until [nextUpdate], counted again each day it shows, or null when no release is predicted. */
+@Composable
+fun rememberDaysUntilRelease(nextUpdate: Instant?): Int? {
+    return remember(nextUpdate, LocalCurrentDate.current) {
+        nextUpdate?.let {
+            Clock.System.now().daysUntil(it, TimeZoneContext.System.currentTimeZone()).coerceAtLeast(0)
+        }
     }
 }
 
@@ -26,10 +30,9 @@ fun daysUntilRelease(nextUpdate: Instant?): Int? {
  * @param interval days between releases; negative when the user set it.
  */
 @Composable
-@ReadOnlyComposable
 fun entryReleaseEstimateText(interval: Int, nextUpdate: Instant?, entryType: EntryType?): String {
     val presentation = entryType.entryTypePresentation()
-    val nextUpdateDays = daysUntilRelease(nextUpdate)
+    val nextUpdateDays = rememberDaysUntilRelease(nextUpdate)
     return if (nextUpdateDays != null && interval >= 0) {
         stringResource(
             presentation.intervalExpectedUpdateLabel,
