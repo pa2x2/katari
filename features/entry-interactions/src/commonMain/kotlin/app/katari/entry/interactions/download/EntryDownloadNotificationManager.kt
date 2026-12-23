@@ -98,7 +98,6 @@ internal class EntryDownloadNotificationManager(
         val failures = failed.associate { it.identity to it.failure() }
         val hasNew = failures.any { (identity, failure) -> told[identity] != failure }
         when {
-            failures.isEmpty() -> if (told.isNotEmpty()) presenter.withdrawFailures()
             hasNew && conditions.isStorageUnusable() -> return
             hasNew -> presenter.showFailures(
                 failed.map { item ->
@@ -110,6 +109,8 @@ internal class EntryDownloadNotificationManager(
                     )
                 },
             )
+            // Some are retried or removed, so it counts too many; bringing it back with fewer would alert again
+            failures.size < told.size -> presenter.withdrawFailures()
         }
         told = failures
     }
