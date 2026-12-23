@@ -61,11 +61,12 @@ internal class VideoPlayerMarkerSkip {
 
     /**
      * Skips [offer] by itself under [mode] while this runs: at once when automatic, or after the countdown fills, which
-     * picks up where it stopped when playback paused. A yes is kept for Undo.
+     * picks up where it stopped when playback paused. A yes is kept for Undo, except one that [leavesEpisode].
      */
     suspend fun skipsByItself(
         mode: AnimeMarkerSkipMode?,
         offer: VideoPlayerSkipOffer,
+        leavesEpisode: Boolean,
         positionMs: () -> Long,
     ): Boolean {
         when (mode) {
@@ -74,7 +75,7 @@ internal class VideoPlayerMarkerSkip {
             else -> return false
         }
         if (!autoSkip.claim(offer)) return false
-        skipped = VideoPlayerSkippedMarker(offer.marker, positionMs())
+        if (!leavesEpisode) skipped = VideoPlayerSkippedMarker(offer.marker, positionMs())
         return true
     }
 
@@ -115,20 +116,24 @@ internal fun rememberMarkerSkipSetting(
 }
 
 /**
- * Skips [offer] while the episode plays, when the mode skips by itself and this marker wasn't skipped yet. The Undo
- * notice for the skip clears itself after a while.
+ * Skips [offer] while the episode plays, when the mode skips by itself and this marker wasn't skipped yet. A skip that
+ * [leavesEpisode] for the next one waits while something is open over the video, as the end screen's countdown does.
+ * The Undo notice for the skip clears itself after a while.
  */
 @Composable
 internal fun VideoPlayerMarkerSkip.Effects(
     mode: AnimeMarkerSkipMode?,
     offer: VideoPlayerSkipOffer?,
+    leavesEpisode: Boolean,
     ui: VideoPlayerWatchUiState,
-    seekTo: (Long) -> Unit,
+    onSkip: (VideoPlayerSkipOffer) -> Unit,
 ) {
     val playing = ui.playbackSnapshot.isPlaying && !ui.startupOverlayVisible && !ui.isScrubbing
-    LaunchedEffect(offer?.marker, mode, playing) {
-        if (offer == null || !playing) return@LaunchedEffect
-        if (skipsByItself(mode, offer) { ui.playbackSnapshot.positionMs }) seekTo(offer.targetMs)
+    val covered = ui.settingsVisible || ui.episodesDrawerVisible || ui.subtitleEditorVisible
+    val canSkip = playing && !(leavesEpisode && covered)
+    LaunchedEffect(offer?.marker, mode, leavesEpisode, canSkip) {
+        if (offer == null || !canSkip) return@LaunchedEffect
+        if (skipsByItself(mode, offer, leavesEpisode) { ui.playbackSnapshot.positionMs }) onSkip(offer)
     }
     val shown = skipped
     if (shown != null) {

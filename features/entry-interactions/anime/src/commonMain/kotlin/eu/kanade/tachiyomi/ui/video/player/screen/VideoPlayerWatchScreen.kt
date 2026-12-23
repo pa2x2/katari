@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.ui.video.player.gesture.resolveVideoPlayerSeekPositio
 import eu.kanade.tachiyomi.ui.video.player.introtimes.Effect
 import eu.kanade.tachiyomi.ui.video.player.introtimes.introTimesServices
 import eu.kanade.tachiyomi.ui.video.player.introtimes.onlineMarkers
+import eu.kanade.tachiyomi.ui.video.player.markers.VideoPlayerSkipOffer
 import eu.kanade.tachiyomi.ui.video.player.mediacontrols.VideoMetadata
 import eu.kanade.tachiyomi.ui.video.player.pip.VideoPlayerPictureInPictureScene
 import eu.kanade.tachiyomi.ui.video.player.playback.VideoPlayerPlaybackSnapshot
@@ -156,7 +157,7 @@ internal fun VideoPlayerWatchScreen(
             viewModel.playPreviousEpisode()
         }
     }
-    val onNextEpisode = {
+    val leaveForNextEpisode = { finished: Boolean ->
         if (current.canPlayNext) {
             temporarySpeedBoostActive = false
             nextEpisode.leaveEpisodeEnd(ui.playbackSnapshot.playbackEnded)
@@ -166,10 +167,11 @@ internal fun VideoPlayerWatchScreen(
             ui.subtitleEditorVisible = false
             ui.isScrubbing = false
             ui.controllerInteractionSequence += 1L
-            playback.flush()
+            if (finished) playback.finish() else playback.flush()
             viewModel.playNextEpisode()
         }
     }
+    val onNextEpisode = { leaveForNextEpisode(false) }
     SideEffect {
         mediaControls.onNextEpisode = onNextEpisode
         mediaControls.onPreviousEpisode = onPreviousEpisode
@@ -287,14 +289,19 @@ internal fun VideoPlayerWatchScreen(
         currentPlayer.seekTo(positionMs)
     }
     val skipCountdown = markerSkip.countdownFor(markerSkipMode, skipOffer)
-    markerSkip.Effects(mode = markerSkipMode, offer = skipOffer, ui = ui, seekTo = seekToPosition)
-    val skip = {
-        when {
-            skipOffer == null -> Unit
-            skipOffer.goesToNextEpisode -> onNextEpisode()
-            else -> seekToPosition(skipOffer.targetMs)
-        }
+    val takeSkip = { offer: VideoPlayerSkipOffer, leavesEpisode: Boolean ->
+        if (leavesEpisode) leaveForNextEpisode(true) else seekToPosition(offer.targetMs)
     }
+    // With auto-play off nothing but a press opens the next episode, so an automatic skip stops at the end screen
+    val autoSkipLeavesEpisode = autoPlayNext && skipOffer?.goesToNextEpisode == true
+    markerSkip.Effects(
+        mode = markerSkipMode,
+        offer = skipOffer,
+        leavesEpisode = autoSkipLeavesEpisode,
+        ui = ui,
+        onSkip = { offer -> takeSkip(offer, autoSkipLeavesEpisode) },
+    )
+    val skip: () -> Unit = { skipOffer?.let { takeSkip(it, it.goesToNextEpisode) } }
 
     DisposableEffect(brightness) {
         brightness.show()

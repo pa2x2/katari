@@ -29,14 +29,25 @@ The extension SDK is tagged on its own (`sdk-<version>`) and has its own steps i
    releasing this one. Its last release is its highest tag (`git tag --list '<prefix>*' --sort=-v:refname`, with the
    prefix `v`, `desktop-v` or `sync-server-v`). Inspect `git log <tag>..HEAD` and `git diff <tag>...HEAD`. The configured
    version's tag doesn't exist yet: it is for the changelog's links, not for comparing.
-3. Trace the changes to outcomes its audience notices, keeping notes in a temporary file:
+3. Trace the changes to outcomes its audience notices. Keep a temporary file that lists every commit of the ranges
+   (`git log --no-merges`) once, each marked as an outcome, as part of another commit's outcome, or as left out with the
+   reason. A commit title is a lead, not proof: a commit can hold more outcomes than its title names. What to read:
    - Android app: the `app` module, Android source sets, and shared code as the Android app runs it.
    - Desktop app: the `desktop` module, desktop source sets, and shared code as the desktop app runs it.
    - Sync server: read [sync-server.md](sync-server.md) first.
-4. Write each changelog by the rules below, then its highlights.
-5. Review SDK changes as [sdk.md](sdk.md) describes, whatever the release covers.
-6. Run the `website-update` skill with the outcomes added to every changelog, the server's and the SDK's included, as
-   the list to check. Report its result together with the changelog changes.
+
+   When the diff is too large to read whole, split the commits by area, not by date, so that a feature and its follow-ups
+   stay together, and trace one area at a time, with a subagent for each where they are available. Then go over all the
+   outcomes together yourself: merge those that describe one change, and check at the last tag that what a fix or an
+   improvement touches was already there.
+4. Check that nothing is missing. Every commit has its mark, and every string added, changed or removed since the last
+   tag (`git diff <tag>...HEAD -- 'core/i18n/src/*/moko-resources/base/*.xml'`) belongs to an outcome or to something
+   left out for a reason.
+5. Write each changelog by the rules below, then its highlights.
+6. Review SDK changes as [sdk.md](sdk.md) describes, whatever the release covers.
+7. Run the `website-update` skill with the outcomes added to every changelog, the server's and the SDK's included, as
+   the list to check. Report its result together with the changelog changes, and name the outcomes people would notice
+   that you left out, each with the reason.
 
 ## What goes in
 
@@ -45,6 +56,9 @@ The extension SDK is tagged on its own (`sdk-<version>`) and has its own steps i
   superseded and reverted work. A large range may give only a few lines.
 - Leave out follow-up fixes that complete or correct a feature introduced in the same range, and bugs both introduced
   and fixed within it.
+- A feature new in the range gets a line for what it does. Its options, settings and smaller screens get lines of their
+  own only when someone would look for them without knowing the feature. Another way to get the feature, such as a server
+  instead of the device, is such a line.
 - Leave out by default:
   - documentation, comments, translations, formatting, lint and typos;
   - tests and test infrastructure;
@@ -82,9 +96,8 @@ The section carries the current date. Use only the headings that apply, in this 
 - `Performance`: the same thing is faster or lighter.
 - `Fixed`: something that was broken works.
 
-Keep released sections as they are, and numbered releases in descending order. When an `[Unreleased]` section holds
-notes, move the ones that apply into the release. In the links at the end of the file, point `[Unreleased]` at the
-comparison of the new tag with `HEAD`, and add the version's link to its release,
+Keep released sections as they are, and numbered releases in descending order. In the links at the end of the file, point
+`[Unreleased]` at the comparison of the new tag with `HEAD`, and add the version's link to its release,
 `https://github.com/pa2x2/katari/releases/tag/<tag>`.
 
 The apps' update sheet reads the release bodies from GitHub and relies on this shape: it merges the notes of every
