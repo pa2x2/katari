@@ -25,12 +25,10 @@ import app.katari.icons.materialsymbols.rounded.Subtitles
 import app.katari.icons.materialsymbols.rounded.Visibility
 import app.katari.icons.materialsymbols.rounded.VisibilityOff
 import app.katari.language.api.name.displayName
-import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
-import app.katari.model.artifacts.ui.state.modelArtifactFailureLabel
-import app.katari.model.artifacts.ui.state.modelArtifactStateLabel
+import app.katari.model.artifacts.ui.state.modelDownloadProgress
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
@@ -61,12 +59,10 @@ internal fun MangaReaderTextToolbar(
     languages: String?,
     stored: Boolean,
     observeModels: (List<ModelArtifactDescriptor>) -> Flow<List<ModelArtifactState>>,
-    onDownloadModels: (List<ModelArtifactDescriptor>) -> Unit,
-    onDownloadPlatformModels: (MangaReaderTextBlocker.PlatformModelsRequired) -> Unit,
-    onChooseLanguage: () -> Unit,
+    onSetUp: () -> Unit,
     onOpenLanguages: () -> Unit,
-    onChoosePipeline: (LanguageTag) -> Unit,
     onFixTranslationIssue: (MangaPageTranslationIssue) -> Unit,
+    onChangeEngine: () -> Unit,
     onToggleOverlay: () -> Unit,
     onToggleOriginal: () -> Unit,
     onDeleteStoredTranslation: () -> Unit,
@@ -74,14 +70,11 @@ internal fun MangaReaderTextToolbar(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val message = progressText(progress, observeModels)
-    val blockerFix = blockerFix(
-        blocker = (progress as? MangaReaderTextProgress.Blocked)?.blocker,
-        onDownloadModels = onDownloadModels,
-        onDownloadPlatformModels = onDownloadPlatformModels,
-        onChoosePipeline = onChoosePipeline,
-        onChooseLanguage = onChooseLanguage,
-    )
+    val blocker = (progress as? MangaReaderTextProgress.Blocked)?.blocker
+    val models = (blocker as? MangaReaderTextBlocker.ModelsRequired)?.models.orEmpty()
+    val modelStates by remember(models) { observeModels(models) }.collectAsState(initial = emptyList())
+    val message = progressText(progress, modelStates)
+    val needsSetup = blocker?.needsSetup == true
     OverlayPanel(modifier = modifier.widthIn(max = KatariTheme.sizes.readableWidth)) {
         Column(modifier = Modifier.width(IntrinsicSize.Max)) {
             if (message != null) {
@@ -93,14 +86,22 @@ internal fun MangaReaderTextToolbar(
                             LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.iconSmall))
                         }
                     },
-                    controls = blockerFix?.action?.let { action ->
-                        { Button(label = action.label, onClick = action.onClick, style = ButtonStyle.Text) }
+                    controls = if (needsSetup && modelStates.none { it is ModelArtifactState.InProgress }) {
+                        {
+                            Button(
+                                label = stringResource(MR.strings.action_set_up),
+                                onClick = onSetUp,
+                                style = ButtonStyle.Text,
+                            )
+                        }
+                    } else {
+                        null
                     },
                 )
             }
             OverlayToolRow(
                 actions = toolActions(
-                    selectArea = blockerFix == null,
+                    selectArea = !needsSetup,
                     overlay = overlay,
                     showOriginal = showOriginal,
                     stored = stored,
@@ -128,45 +129,12 @@ internal fun MangaReaderTextToolbar(
                 MangaPageTranslationIssueRow(
                     issue = it.issue,
                     onFix = onFixTranslationIssue,
+                    onChangeEngine = onChangeEngine,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
     }
-}
-
-/**
- * A blocker the toolbar asks to clear before anything else, such as models to download, with the [action] that clears
- * it; null [action] while it clears by itself, such as platform models installing.
- */
-private class BlockerFix(val action: BlockerAction?)
-
-private class BlockerAction(val label: String, val onClick: () -> Unit)
-
-/** How the toolbar has [blocker] cleared; null for no blocker, or one the toolbar offers no way past. */
-@Composable
-private fun blockerFix(
-    blocker: MangaReaderTextBlocker?,
-    onDownloadModels: (List<ModelArtifactDescriptor>) -> Unit,
-    onDownloadPlatformModels: (MangaReaderTextBlocker.PlatformModelsRequired) -> Unit,
-    onChoosePipeline: (LanguageTag) -> Unit,
-    onChooseLanguage: () -> Unit,
-): BlockerFix? = when (blocker) {
-    is MangaReaderTextBlocker.ModelsRequired ->
-        BlockerFix(BlockerAction(stringResource(MR.strings.action_download)) { onDownloadModels(blocker.models) })
-    is MangaReaderTextBlocker.PlatformModelsRequired -> BlockerFix(
-        if (blocker.installing) {
-            null
-        } else {
-            BlockerAction(stringResource(MR.strings.action_download)) { onDownloadPlatformModels(blocker) }
-        },
-    )
-    is MangaReaderTextBlocker.PipelineChoiceRequired -> BlockerFix(
-        BlockerAction(stringResource(MR.strings.action_choose)) { onChoosePipeline(blocker.language) },
-    )
-    is MangaReaderTextBlocker.LanguageRequired ->
-        BlockerFix(BlockerAction(stringResource(MR.strings.action_choose_language), onChooseLanguage))
-    is MangaReaderTextBlocker.UnsupportedLanguage, is MangaReaderTextBlocker.Unavailable, null -> null
 }
 
 /**
@@ -234,7 +202,7 @@ private fun toolActions(
 @Composable
 private fun progressText(
     progress: MangaReaderTextProgress,
-    observeModels: (List<ModelArtifactDescriptor>) -> Flow<List<ModelArtifactState>>,
+    modelStates: List<ModelArtifactState>,
 ): String? = when (progress) {
     MangaReaderTextProgress.Waiting -> stringResource(MR.strings.reader_text_waiting)
     MangaReaderTextProgress.Recognizing -> stringResource(MR.strings.recognizing_text)
@@ -243,58 +211,17 @@ private fun progressText(
     MangaReaderTextProgress.NoText -> stringResource(MR.strings.reader_text_no_text)
     is MangaReaderTextProgress.Failed -> stringResource(MR.strings.reader_text_failed, progress.message.orEmpty())
     is MangaReaderTextProgress.Blocked -> when (val blocker = progress.blocker) {
-        is MangaReaderTextBlocker.ModelsRequired -> modelsText(blocker.models, observeModels)
-        is MangaReaderTextBlocker.PlatformModelsRequired -> if (blocker.installing) {
-            stringResource(MR.strings.reader_text_platform_models_installing)
-        } else {
-            blocker.description
-        }
+        is MangaReaderTextBlocker.ModelsRequired -> modelDownloadProgress(blocker.models, modelStates)
+            ?: stringResource(
+                MR.strings.reader_text_models_required,
+                formatModelArtifactSize(blocker.models.sumOf { it.sizeBytes }),
+            )
+        is MangaReaderTextBlocker.PlatformModelsRequired -> blocker.description
         is MangaReaderTextBlocker.PipelineChoiceRequired ->
             stringResource(MR.strings.reader_text_pipeline_required, blocker.language.displayName())
-        is MangaReaderTextBlocker.LanguageRequired -> stringResource(MR.strings.reader_text_language_required)
+        MangaReaderTextBlocker.LanguageRequired -> stringResource(MR.strings.reader_text_language_required)
         is MangaReaderTextBlocker.UnsupportedLanguage ->
             stringResource(MR.strings.reader_text_unsupported_language, blocker.language.displayName())
         is MangaReaderTextBlocker.Unavailable -> stringResource(MR.strings.reader_text_unavailable, blocker.reason)
     }
-}
-
-/**
- * Download progress once approved models are downloading, waiting for a network or being prepared, otherwise what
- * they would take.
- */
-@Composable
-private fun modelsText(
-    models: List<ModelArtifactDescriptor>,
-    observeModels: (List<ModelArtifactDescriptor>) -> Flow<List<ModelArtifactState>>,
-): String {
-    val states by remember(models) { observeModels(models) }.collectAsState(initial = emptyList())
-    states.filterIsInstance<ModelArtifactState.Failed>().firstOrNull()?.let {
-        return modelArtifactFailureLabel(it.failure)
-    }
-    if (states.any { it is ModelArtifactState.Downloading }) {
-        val total = models.sumOf { it.sizeBytes }
-        val done = states.zip(models).sumOf { (state, model) ->
-            when (state) {
-                is ModelArtifactState.Downloading -> state.downloadedBytes
-                ModelArtifactState.Preparing, is ModelArtifactState.Installed -> model.sizeBytes
-                else -> 0L
-            }
-        }
-        return stringResource(
-            MR.strings.reader_text_models_downloading,
-            formatModelArtifactSize(done),
-            formatModelArtifactSize(total),
-        )
-    }
-    val waiting = states.zip(models).firstOrNull { (state, _) -> state is ModelArtifactState.WaitingForNetwork }
-    if (waiting != null) return modelArtifactStateLabel(waiting.second, waiting.first)
-    if (ModelArtifactState.Preparing in states) return stringResource(MR.strings.reader_text_models_preparing)
-    return stringResource(
-        MR.strings.reader_text_models_required,
-        formatModelArtifactSize(
-            models.sumOf {
-                it.sizeBytes
-            },
-        ),
-    )
 }

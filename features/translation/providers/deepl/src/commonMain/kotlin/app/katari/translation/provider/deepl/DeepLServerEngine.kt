@@ -18,7 +18,7 @@ import app.katari.translation.provider.deepl.protocol.toDeepLContext
 import app.katari.translation.provider.deepl.resources.Res
 import app.katari.translation.provider.deepl.resources.ic_deepl_compatible_server
 import app.katari.translation.provider.server.ServerConnectionSettings
-import app.katari.translation.provider.server.call.ServerCallException
+import app.katari.translation.provider.server.call.ServerProblems
 import app.katari.translation.provider.server.engine.ServerEngineReadiness
 import app.katari.translation.spi.engine.ContextualTranslationEngine
 import app.katari.translation.spi.engine.ReadyTranslationEngineRequest
@@ -35,12 +35,14 @@ import kotlinx.coroutines.CancellationException
  */
 internal class DeepLServerEngine(
     settings: ServerConnectionSettings,
+    problems: ServerProblems,
     private val serviceFactory: () -> DeepLService?,
     catalog: DeepLLanguageCatalog = DeepLLanguageCatalog(settings),
 ) : ContextualTranslationEngine {
     private val readiness = ServerEngineReadiness(
         engine = ENGINE_ID,
         settings = settings,
+        problems = problems,
         disclosure = DISCLOSURE,
         configurationDescription = CONFIGURATION_DESCRIPTION,
         service = serviceFactory,
@@ -63,7 +65,6 @@ internal class DeepLServerEngine(
                 "privacy and retention policies apply.",
         ),
         documentationUrl = DOCUMENTATION_URL,
-        usesNetwork = true,
     )
     override val presentation = TranslationProviderPresentation(
         providerId = PROVIDER_ID,
@@ -75,6 +76,8 @@ internal class DeepLServerEngine(
         documentationUrl = DOCUMENTATION_URL,
     )
     override val maximumInputCodePoints: Int? = null
+    override val usesNetwork: Boolean
+        get() = readiness.usesNetwork
     override val contextSupport = setOf(TranslationContextElement.Work, TranslationContextElement.PrecedingText)
     override val maximumBatchSegments = MAXIMUM_BATCH_SEGMENTS
 
@@ -104,16 +107,8 @@ internal class DeepLServerEngine(
             )
         } catch (error: CancellationException) {
             throw error
-        } catch (error: ServerCallException) {
-            when (error.status) {
-                401, 403 -> TranslationEngineBatchExecution.PreparationChanged(readiness.setupRequired())
-                QUOTA_EXCEEDED_STATUS -> TranslationEngineBatchExecution.Failed(QUOTA_EXCEEDED_DESCRIPTION)
-                else -> TranslationEngineBatchExecution.Failed(
-                    error.localNetworkAccessDenial()?.message ?: FAILURE_DESCRIPTION,
-                )
-            }
-        } catch (_: Exception) {
-            TranslationEngineBatchExecution.Failed(FAILURE_DESCRIPTION)
+        } catch (error: Exception) {
+            TranslationEngineBatchExecution.Failed(readiness.problem(error))
         }
     }
 
@@ -124,11 +119,6 @@ internal class DeepLServerEngine(
         const val ENGINE_NAME = "DeepL-compatible server"
         const val DOCUMENTATION_URL = "https://developers.deepl.com/docs"
         const val CONFIGURATION_DESCRIPTION = "Configure and test a DeepL-compatible server."
-        private const val FAILURE_DESCRIPTION = "DeepL-compatible server did not complete the translation"
-        private const val QUOTA_EXCEEDED_DESCRIPTION = "DeepL-compatible server translation quota is used up"
-
-        /** DeepL's status for a used-up character quota. */
-        private const val QUOTA_EXCEEDED_STATUS = 456
 
         /** Well within what one DeepL API request may carry, and more than a page has speech bubbles. */
         private const val MAXIMUM_BATCH_SEGMENTS = 50

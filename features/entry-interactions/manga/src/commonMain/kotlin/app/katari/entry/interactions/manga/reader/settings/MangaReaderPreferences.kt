@@ -150,7 +150,7 @@ internal class MangaReaderPreferences(
     )
 
     val pageTextTranslationOverlay: Preference<Boolean> =
-        preferenceStore.getBoolean("reader_page_text_translation_overlay", false)
+        preferenceStore.getBoolean("reader_page_text_translation_overlay", true)
 
     val pageTextProcessAheadOnlyOnUnmeteredNetwork: Preference<Boolean> =
         preferenceStore.getBoolean("reader_page_text_process_ahead_unmetered_only", true)

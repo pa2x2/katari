@@ -1,5 +1,6 @@
 package app.katari.translation.api.result
 
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.preparation.TranslationRequirement
 
 /** Progress of a [app.katari.translation.api.request.TranslationBatch]; every segment is reported at most once. */
@@ -20,11 +21,11 @@ sealed interface TranslationBatchUpdate {
     ) : TranslationBatchUpdate
 
     /**
-     * The engine failed to translate, for the reason in [failure] when it gave one. Segments not reported by now stay
+     * The engine failed to translate, for the reason in [failure]. Segments not reported by now stay
      * untranslated and the batch ends here; unlike after [Blocked], translating it again later may succeed as it is.
      */
     data class EngineFailed(
-        val failure: TranslationFailureReason.ProviderFailure,
+        val failure: TranslationEngineFailure,
     ) : TranslationBatchUpdate
 
     /** Nothing more is translated until the user resolves [requirement]; the batch ends here. */

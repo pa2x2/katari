@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
-import app.katari.translation.api.engine.KnownTranslationEngine
 import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.engine.TranslationEngineState
 import app.katari.translation.ui.picker.engine.TranslationEnginePickerList
@@ -36,21 +35,10 @@ internal fun TranslationEnginePickerContent(
             onSelect = onSelect,
             onOpenSetup = onOpenSetup,
             onOpenDocumentation = onOpenDocumentation,
-            showManagementActions = true,
             showMissingSelectionNotice = true,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(contentPadding),
         )
     }
-}
-
-@Composable
-internal fun translationEngineLabel(
-    engine: TranslationEngineId,
-    engines: List<KnownTranslationEngine>,
-): String {
-    val known = engines.firstOrNull { it.id == engine }
-    return known?.engineName
-        ?: stringResource(MR.strings.translation_settings_engine_unknown, engine.value)
 }

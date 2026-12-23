@@ -13,10 +13,12 @@ data class ImageEnhancementServer(
 
 /**
  * @property address where the server is, as the user would recognise it.
+ * @property onThisDevice whether the server runs on this device, which it reaches without a network.
  * @property tested whether it passed the connection test when it was saved.
  */
 data class ImageEnhancementServerConnection(
     val address: String,
+    val onThisDevice: Boolean,
     val tested: Boolean,
 )
 

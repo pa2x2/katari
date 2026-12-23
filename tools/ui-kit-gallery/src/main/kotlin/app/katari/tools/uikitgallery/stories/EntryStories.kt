@@ -14,7 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.Download
+import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.CoverBacking
@@ -22,11 +24,13 @@ import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.content.rememberArtworkPlaceholder
+import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ChapterCopies
 import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.ChapterPreview
 import app.katari.presentation.kit.list.ChapterRow
+import app.katari.presentation.kit.list.ChapterWorkFailureMenu
 import app.katari.presentation.kit.list.ChapterWorkMark
 import app.katari.presentation.kit.list.ChapterWorkMarkState
 import app.katari.presentation.kit.list.CoverRow
@@ -67,7 +71,18 @@ internal val EntryStories = listOf(
                         {},
                         date = "23/11/2026",
                         workMarks = ChapterWorkMarkState.entries.map {
-                            ChapterWorkMark(MaterialSymbols.Rounded.Translate, it, it.name)
+                            ChapterWorkMark(
+                                MaterialSymbols.Rounded.Translate,
+                                it,
+                                it.name,
+                                failure = ChapterWorkFailureMenu(
+                                    "Failed after page 6 of 18 · Couldn't reach translate.example.org",
+                                    listOf(
+                                        ProblemAction("Retry", {}, MaterialSymbols.Rounded.Refresh),
+                                        ProblemAction("Cancel translation", {}, MaterialSymbols.Rounded.Close),
+                                    ),
+                                ).takeIf { _ -> it == ChapterWorkMarkState.Failed },
+                            )
                         },
                         trailing = { IconButton(MaterialSymbols.Rounded.Download, "Download", {}) },
                     )

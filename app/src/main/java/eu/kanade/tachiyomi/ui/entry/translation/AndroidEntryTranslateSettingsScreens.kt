@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.entry.translation
 
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.translation.ui.setup.host.EntryTranslateSettingsScreens
 import app.katari.language.api.tag.LanguageTag
 import app.katari.text.recognition.api.host.openTextRecognitionPipelineChoice
 import app.katari.translation.api.host.openTranslationSettings

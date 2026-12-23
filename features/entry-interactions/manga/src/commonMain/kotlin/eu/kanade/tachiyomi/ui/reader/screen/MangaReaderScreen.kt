@@ -332,7 +332,7 @@ private fun AppBars(
         onClickMusic = viewModel.chapterMusic::toggle,
         onClickChapterNavigation = viewModel::openChapterNavigationDialog,
         textTranslationActive = textState.active,
-        onClickTextTranslation = { controller.textInteraction.setActive(!textState.active) }
+        onClickTextTranslation = controller::toggleTextTranslation
             .takeIf { host.textLayer != null },
         upscalingActive = upscalingPreset.effectiveValue.isNotEmpty(),
         upscalingPage = upscalingPage,

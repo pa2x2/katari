@@ -377,7 +377,6 @@
     <string name="translation_languages_unpairable">Not available from %1$s</string>
     <string name="translation_language_unpairable_reason">%1$s has no %2$s → %3$s</string>
     <string name="translation_models_required">Language data is required before translation can continue.</string>
-    <string name="translation_system_setup_required">Complete translation/language setup in Android settings.</string>
     <string name="translation_service_disabled">Enable the Android translation service to continue.</string>
     <string name="translation_setup_in_progress">Translation setup is in progress…</string>
     <string name="translation_service_missing">This device does not provide the Android translation service.</string>
@@ -388,11 +387,17 @@
     <string name="translation_unsupported_pair_engine_suggestions">%1$s can\'t translate %2$s → %3$s. Translate to:</string>
     <string name="translation_unsupported_shown_pair_suggestions">Translation between these languages is not supported. Translate to:</string>
     <string name="translation_unsupported_shown_pair_engine_suggestions">%1$s can\'t translate between these languages. Translate to:</string>
-    <string name="translation_engine_unavailable">%1$s is unavailable: %2$s</string>
     <string name="translation_blank_input">Select or enter text to translate.</string>
     <string name="translation_input_too_large">The selection contains %1$d characters; this engine accepts at most %2$d.</string>
     <string name="translation_failed">Translation failed. Try again.</string>
     <string name="translation_provider_surface_opened">Translation opened in %s.</string>
+    <string name="translation_engine_problem">%1$s had a problem</string>
+    <string name="translation_engine_no_translation">%1$s has no translation for this text</string>
+    <string name="translation_engine_quota_used_up">%1$s has no translation quota left</string>
+    <string name="translation_engine_wrong_server">Something else answers at the address of %1$s</string>
+    <string name="translation_engine_key_refused">%1$s refused the API key</string>
+    <string name="translation_engine_key_missing">%1$s needs an API key</string>
+    <string name="action_check_key">Check key</string>
     <string name="translation_timed_out">The translation service did not respond.</string>
     <string name="translation_invalid_session">This translation session expired. Try again.</string>
     <string name="translation_series_languages">Series languages</string>
@@ -403,23 +408,17 @@
     <string name="translation_series_languages_clear_all">Clear all</string>
     <string name="translation_series_languages_clear_all_title">Clear all series languages?</string>
     <string name="translation_series_languages_clear_all_message">Every series will use the default languages again.</string>
-    <string name="translation_settings_summary">Translation playground, engine, target language, and series languages</string>
+    <string name="translation_settings_summary">Translation engine, languages, and a preview</string>
     <string name="translation_settings_engine">Translation engine</string>
-    <string name="translation_settings_engine_unknown">Unavailable engine (%s)</string>
-    <string name="translation_settings_engine_device_default">%s when available</string>
-    <string name="translation_settings_target">Target language</string>
+    <string name="translation_settings_target">Translate into</string>
     <string name="translation_settings_language_search">Search languages</string>
     <string name="translation_languages_unavailable">Supported languages could not be loaded.</string>
-    <string name="translation_language_pair_required">Choose a language pair supported by the selected engine.</string>
-    <string name="translation_settings_saved">Translation settings saved</string>
-    <string name="translation_settings_open_provider_settings">Open %s translation settings</string>
     <string name="translation_settings_external_setup_opened">Complete setup in the provider, then return to Katari.</string>
     <string name="translation_settings_setup_unsupported">This engine does not provide a setup action.</string>
     <string name="translation_settings_setup_failed">Translation setup failed: %s</string>
     <string name="translation_settings_models_ready">Translation language data is ready.</string>
     <string name="translation_settings_models_failed">Language data setup failed: %s</string>
-    <string name="translation_settings_playground">Playground</string>
-    <string name="translation_settings_playground_summary">Try a real translation and check setup before using it in a reader</string>
+    <string name="translation_settings_preview">Translation preview</string>
     <string name="translation_settings_swap_languages">Swap languages</string>
     <string name="action_manage">Manage</string>
     <string name="engine_status_checking">Checking</string>
@@ -456,6 +455,17 @@
     <string name="server_connection_invalid_endpoint">Enter an HTTPS URL, or an HTTP URL on your local network, without credentials, query, or fragment.</string>
     <string name="server_connection_ready">Ready to use</string>
     <string name="server_connection_save_failed">Katari could not securely save this server configuration.</string>
+    <string name="server_connection_key_refused">The server refused this API key</string>
+    <string name="server_connection_key_refused_help">Check it for typos, or get a new key from the server.</string>
+    <string name="server_connection_key_missing">This server needs an API key</string>
+    <string name="server_connection_key_missing_help">Enter one above, then test again.</string>
+    <string name="server_connection_address_help">Check the address, or try again later.</string>
+    <!-- %1$s is a kind of server, such as LibreTranslate or DeepL-compatible -->
+    <string name="server_connection_wrong_server">This isn\'t a %1$s server</string>
+    <string name="server_connection_wrong_server_help">Something else answers at this address. Check it.</string>
+    <string name="server_connection_quota_used_up">The server has no translation quota left</string>
+    <string name="server_connection_quota_used_up_help">The connection is saved, and works again once the quota is renewed.</string>
+    <string name="server_connection_problem">The server had a problem</string>
     <string name="translation_provider_status_testing">Testing connection</string>
     <string name="translation_provider_status_success">Connection successful</string>
     <string name="translation_provider_status_failure">Action required</string>
@@ -464,13 +474,13 @@
     <string name="deepl_server_setup_title">DeepL-compatible server setup</string>
     <string name="deepl_server_setup_description">Translation through DeepL, or through a server of your own that speaks the DeepL API. It reads the surrounding text to translate in context.</string>
     <string name="deepl_server_api_key">API key (optional for your own server)</string>
-    <string name="deepl_server_connection_failed">Katari couldn\'t validate this server. Check the URL, the API key, and that it lists languages as the DeepL API does.</string>
+    <!-- Fills "This isn't a %1$s server" -->
+    <string name="deepl_server_kind">DeepL-compatible</string>
     <string name="deepl_server_suggestion_free">DeepL API Free</string>
     <string name="deepl_server_suggestion_pro">DeepL API Pro</string>
     <string name="libretranslate_server_setup_title">LibreTranslate Server setup</string>
     <string name="libretranslate_server_setup_description">Translation through a LibreTranslate-compatible server you choose.</string>
     <string name="libretranslate_server_api_key">API key (optional)</string>
-    <string name="libretranslate_server_connection_failed">Katari could not validate this server. Check that it is reachable and exposes a LibreTranslate-compatible language catalog.</string>
     <!-- Stable Diffusion WebUI and Forge are names of programs; the options that start with two hyphens are theirs and stay as they are -->
     <string name="sd_webui_setup_title">Stable Diffusion WebUI setup</string>
     <string name="sd_webui_setup_description">Upscales pages with the upscalers of a computer running Stable Diffusion WebUI or Forge, started with --api and --listen.</string>
@@ -493,7 +503,7 @@
     <string name="tts_settings_pitch_low">Low</string>
     <string name="tts_settings_pitch_natural">Natural</string>
     <string name="tts_settings_pitch_high">High</string>
-    <string name="tts_settings_preview">Preview</string>
+    <string name="settings_preview">Preview</string>
     <string name="tts_settings_preview_preparing">Preparing preview…</string>
     <string name="tts_settings_preview_speaking">Stop preview</string>
     <string name="tts_settings_preview_play">Play preview</string>
@@ -655,6 +665,9 @@
     <string name="chapter_translation_translating">Translating %1$d/%2$d</string>
     <string name="chapter_translation_failed">Translation failed</string>
     <string name="chapter_work_failed_reason">Failed · %1$s</string>
+    <string name="chapter_work_failed_after_page">Failed after page %1$d of %2$d · %3$s</string>
+    <string name="chapter_work_failure_key_refused">API key refused</string>
+    <string name="chapter_work_failure_key_missing">API key needed</string>
     <string name="chapter_work_failure_download_failed">Download failed</string>
     <string name="chapter_work_failure_download_missing">Download is missing</string>
     <string name="chapter_work_failure_setup_required">Needs setting up</string>
@@ -684,15 +697,13 @@
     <string name="chapter_translation_setup_resolved">Everything is ready.</string>
     <string name="chapter_translation_page_language">Which language are the pages in?</string>
     <string name="chapter_translation_pipeline_required">Choose how %1$s text is read</string>
-    <string name="chapter_translation_recognition_models">Text recognition needs models to download</string>
+    <string name="chapter_translation_recognition_models">Reading the text needs %1$s of models</string>
     <string name="chapter_translation_unsupported_language">Text in %1$s can\'t be read in this build</string>
     <string name="chapter_translation_recognition_unavailable">Text recognition is unavailable: %1$s</string>
-    <string name="chapter_translation_translation_models">Translation needs language data to download</string>
-    <string name="chapter_translation_system_setup">%1$s needs to be set up</string>
     <string name="chapter_translation_setup_in_progress">%1$s is being set up…</string>
     <string name="chapter_translation_target_required">Choose a language to translate to</string>
     <string name="chapter_translation_engine_required">Choose a translation engine</string>
-    <string name="chapter_translation_unavailable">Translation is unavailable for these languages</string>
+    <string name="chapter_translation_other_engine">Use another translation engine</string>
     <string name="chapter_translation_engine_needs_user">%1$s can\'t translate in the background. Choose another engine.</string>
     <string name="reader_text_waiting">Waiting for the page to load</string>
     <string name="reader_text_failed">Text recognition failed: %s</string>
@@ -703,8 +714,7 @@
     <string name="reader_text_controls_expand">Show translation controls</string>
     <string name="reader_text_area_empty">No text found in the selected area</string>
     <string name="reader_text_models_required">Recognizing text needs %s of on-device models</string>
-    <string name="reader_text_models_downloading">Downloading models · %1$s of %2$s</string>
-    <string name="reader_text_models_preparing">Preparing models for use</string>
+    <string name="model_artifacts_downloading_amount">Downloading models · %1$s of %2$s</string>
     <string name="reader_text_pipeline_required">Choose how to read %s text</string>
     <string name="reader_text_language_required">Which language is the text in?</string>
     <string name="reader_text_unsupported_language">%s text cannot be recognized yet</string>
@@ -721,8 +731,10 @@
     <string name="reader_text_translation_target_required">Choose a language to show translations on the page</string>
     <string name="reader_text_translation_unsupported_pair">%1$s can\'t translate %2$s → %3$s</string>
     <string name="reader_text_translation_unsupported_pair_unnamed">%1$s → %2$s can\'t be translated</string>
-    <string name="reader_text_translation_language_data">%1$s needs language data</string>
-    <string name="reader_text_translation_not_set_up">%1$s isn\'t set up yet</string>
+    <string name="translation_engine_needs_languages">%1$s needs %2$s</string>
+    <string name="translation_engine_language_data">%1$s needs language data</string>
+    <string name="translation_not_set_up">Translation isn\'t set up yet</string>
+    <string name="translation_engine_not_set_up">%1$s isn\'t set up yet</string>
     <string name="reader_text_translation_engine_required">Choose a translation engine to show translations on the page</string>
     <string name="action_change">Change</string>
     <string name="reader_text_translation_surface">This translation engine cannot show translations on the page</string>
@@ -943,9 +955,6 @@
     <string name="book_reader_automatic_translation_summary">Translation starts after text selection settles and uses this profile’s Translation engine and target language.</string>
     <string name="book_reader_configure_translation">Configure translation</string>
     <string name="book_reader_translation_engine_not_configured">Choose a translation engine before enabling automatic translation.</string>
-    <string name="book_reader_translation_engine_missing">The selected translation engine (%1$s) is not installed.</string>
-    <string name="book_reader_translation_engine_unavailable">The selected translation engine (%1$s) is unavailable.</string>
-    <string name="book_reader_translation_provider_failure">Translation availability could not be checked: %1$s</string>
     <string name="book_reader_hide_text">Hide text…</string>
     <string name="book_reader_text_rule_title">Hide text</string>
     <string name="book_reader_text_rule_hide">Hide</string>
@@ -1346,7 +1355,7 @@
     <string name="ext_filtered">Filtered</string>
     <string name="ext_damaged">Damaged</string>
     <string name="ext_reinstall">Reinstall</string>
-    <string name="missing_source_title">%1$s isn\'t installed</string>
+    <string name="name_not_installed">%1$s isn\'t installed</string>
     <string name="missing_source_listed">This entry\'s source comes from an extension that isn\'t installed.</string>
     <string name="missing_source_unlisted">This entry\'s extension isn\'t installed, and none of your extension stores lists it. Add a store that does, or migrate the entry.</string>
     <string name="missing_source_install">Install %1$s</string>
@@ -1550,11 +1559,11 @@
     <!-- A series' upscaling names a model this device doesn't have, such as one imported on another device -->
     <string name="image_enhancement_model_missing">Uses a model that isn\'t on this device</string>
     <!-- %1$s is the name the person gave a model they added on another device -->
-    <string name="image_enhancement_named_model_missing">%1$s isn\'t on this device</string>
+    <string name="named_not_on_this_device">%1$s isn\'t on this device</string>
     <!-- %1$s is the model's name, %2$s the file it was added from -->
     <string name="image_enhancement_model_missing_file">%1$s isn\'t on this device. Add %2$s to use it.</string>
     <!-- Beside an added model in the upscaling choices that only another device has -->
-    <string name="image_enhancement_model_not_here">Not on this device</string>
+    <string name="not_on_this_device">Not on this device</string>
     <!-- Takes the download's size -->
     <string name="image_enhancement_needs_download">Upscaling needs a %1$s download</string>
     <string name="image_enhancement_enhancing_page">Enhancing this page…</string>
@@ -3160,6 +3169,7 @@
     <string name="download_state_partly_failed">%1$d of %2$d failed</string>
     <string name="download_failed_for_different_reasons">For different reasons. Open the group to see each.</string>
     <string name="action_retry_failed">Retry failed</string>
+    <string name="action_retry_all_failed">Retry all failed</string>
     <string name="action_cancel_failed">Cancel failed</string>
     <string name="action_download_rest">Download the rest</string>
     <string name="download_state_partly_downloaded">%1$d of %2$d downloaded</string>
@@ -3278,6 +3288,7 @@
     <string name="download_notifier_downloader_title">Downloader</string>
     <string name="translate_notifier_title">Translating chapters</string>
     <string name="chapter_work_waiting_for_charger">Waiting for charger</string>
+    <string name="chapter_work_waiting_for_network">Waiting for a network</string>
     <string name="translate_notifier_paused">Translations paused</string>
     <string name="enhance_notifier_title">Enhancing chapters</string>
     <string name="enhance_notifier_paused">Enhancements paused</string>
@@ -3328,6 +3339,7 @@
     <string name="exception_http">HTTP %d, check website in WebView</string>
     <string name="exception_offline">No Internet connection</string>
     <string name="exception_unknown_host">Couldn\'t reach %s</string>
+    <string name="exception_host_timed_out">%s took too long to respond</string>
     <string name="exception_site_unreachable">Couldn\'t reach the site</string>
     <string name="exception_source_stopped">The source stopped responding</string>
     <string name="exception_source_out_of_memory">The source ran out of memory on this page</string>

@@ -183,15 +183,23 @@ private fun TranslationOutputPane(
             .padding(KatariTheme.spacing.l),
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
-        // Sized in lines of the source pane's text, so both panes line up at any font scale.
+        // Sized in lines of the source pane's text, so both panes line up at any font scale. What a translation still
+        // needs, or why it failed, shows whole with its buttons.
+        val minHeight = lineHeight * WORKBENCH_PANE_MINIMUM_LINES
+        val showsOnlyText = session is TranslationSessionState.Success || session.isTranslationInProgress()
+        val scrollState = rememberScrollState()
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(
-                    min = lineHeight * WORKBENCH_PANE_MINIMUM_LINES,
-                    max = lineHeight * WORKBENCH_PANE_MAXIMUM_LINES,
-                )
-                .verticalScroll(rememberScrollState()),
+                .then(
+                    if (showsOnlyText) {
+                        Modifier
+                            .heightIn(min = minHeight, max = lineHeight * WORKBENCH_PANE_MAXIMUM_LINES)
+                            .verticalScroll(scrollState)
+                    } else {
+                        Modifier.heightIn(min = minHeight)
+                    },
+                ),
         ) {
             val active = session as? TranslationSessionState.Active
             if (active == null) {

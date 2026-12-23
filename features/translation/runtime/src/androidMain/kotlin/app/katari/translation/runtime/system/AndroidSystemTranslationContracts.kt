@@ -50,6 +50,9 @@ internal sealed interface AndroidSystemPlatformExecution {
 
     data object ContextUnsupported : AndroidSystemPlatformExecution
 
+    /** The service answered without a translation of this text. */
+    data object NoTranslation : AndroidSystemPlatformExecution
+
     /**
      * The service declined to open a translator for a pair it had just reported as on-device.
      * Android gives no reason; in practice its installed language data no longer satisfies the
