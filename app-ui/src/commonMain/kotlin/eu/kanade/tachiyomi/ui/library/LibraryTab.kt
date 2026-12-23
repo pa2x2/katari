@@ -27,7 +27,6 @@ import app.katari.missingextensions.ui.MissingExtensionsLibraryNotice
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.missingextensions.ui.OtherDeviceExtensionsLibraryNotice
 import app.katari.presentation.kit.feedback.LoadingScreen
-import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.rememberCoverSizing
@@ -127,7 +126,7 @@ data object LibraryTab : Tab {
         }
         CategoryEditReturnEffect(viewModel.categoryEditReturn)
 
-        val snackbarHostState = remember { SnackbarHostState() }
+        val snackbarHostState = viewModel.snackbarHostState
         val scrollToTopTarget = remember { LibraryScrollToTopTarget() }
         var showMissingExtensions by rememberSaveable { mutableStateOf(false) }
 

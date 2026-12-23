@@ -44,6 +44,7 @@ import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
 import app.katari.entry.interactions.state.EntryConsumptionFeature
 import app.katari.library.search.LibrarySearchMatcher
+import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileDatabase
 import app.katari.profiles.core.ProfileManager
@@ -71,6 +72,8 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import eu.kanade.tachiyomi.ui.category.CategoryEditReturn
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.marking.EntryChapters
+import eu.kanade.tachiyomi.ui.entry.marking.EntryMarker
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdits
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
@@ -168,6 +171,7 @@ class LibraryViewModel(
     mergeWithFactory: MergeWithFlow.Factory,
     private val entryLibraryMembershipFeature: EntryLibraryMembershipFeature,
     private val entryConsumptionFeature: EntryConsumptionFeature,
+    private val marker: EntryMarker,
     private val entryLibraryFilterFeature: EntryLibraryFilterFeature,
     private val sourceDescriptions: EntrySourceDescriptionResolutionPort,
     private val profileStore: ProfileStore,
@@ -182,6 +186,8 @@ class LibraryViewModel(
 ) : GatedStateViewModel<LibraryViewModel.State>(State()) {
 
     private val libraryShownAt = MutableStateFlow<Long?>(null)
+
+    val snackbarHostState = SnackbarHostState()
 
     val categoryEditReturn = CategoryEditReturn(viewModelScope, getCategories)
 
@@ -578,13 +584,14 @@ class LibraryViewModel(
      * Marks selected entries' chapters/episodes read/watch status.
      */
     fun markReadSelection(read: Boolean) {
-        val entryIds = selectedActionEntryIds(mutableState.value.selectedLibraryItems)
-        viewModelScope.launchNonCancellable {
-            val entries = getActionEntries(entryIds)
-            entries.forEach { entry ->
-                val chapters = entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
-                if (chapters.isNotEmpty()) {
-                    val _ = entryConsumptionFeature.setConsumed(entry, chapters, read)
+        val titles = mutableState.value.selectedLibraryItems.map { selectedActionEntryIds(listOf(it)) }
+        marker.markTitles(viewModelScope, snackbarHostState, consumed = read) {
+            val entries = getActionEntries(titles.flatten().distinct()).associateBy(Entry::id)
+            titles.map { memberIds ->
+                memberIds.mapNotNull(entries::get).mapNotNull { entry ->
+                    entryChapterRepository.getChaptersByEntryIdAwait(entry.id)
+                        .takeIf { it.isNotEmpty() }
+                        ?.let { EntryChapters(entry, it) }
                 }
             }
         }

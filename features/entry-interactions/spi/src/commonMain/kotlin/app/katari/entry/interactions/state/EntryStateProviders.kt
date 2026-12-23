@@ -3,12 +3,16 @@ package app.katari.entry.interactions.state
 import app.katari.entry.interactions.media.EntryPlaybackPreferencesSnapshot
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryProgressState
 
 interface EntryMigrationProvider
 
 interface EntryConsumptionProcessor {
     /** Returns exactly the children whose persisted consumed state changed. */
     suspend fun setConsumed(entry: Entry, chapters: List<EntryChapter>, consumed: Boolean): List<EntryChapter>
+
+    /** Whether [progress] is a place inside an unfinished child. */
+    fun hasPlace(progress: EntryProgressState): Boolean
 }
 
 /**

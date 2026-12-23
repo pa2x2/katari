@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.anime.presentation
 
 import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentation
+import app.katari.entry.interactions.presentation.EntryMarkedVocabulary
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
 import app.katari.entry.interactions.presentation.EntryTypePresentation
@@ -18,6 +19,14 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         markAsConsumedLabel = MR.strings.action_mark_as_watched,
         markAsUnconsumedLabel = MR.strings.action_mark_as_unwatched,
         markPreviousAsConsumedLabel = MR.strings.action_mark_previous_as_watched,
+        markedConsumed = EntryMarkedVocabulary(
+            childrenPlural = MR.plurals.marked_episodes_watched,
+            titlesPlural = MR.plurals.marked_titles_watched,
+        ),
+        markedUnconsumed = EntryMarkedVocabulary(
+            childrenPlural = MR.plurals.marked_episodes_unwatched,
+            titlesPlural = MR.plurals.marked_titles_unwatched,
+        ),
         unconsumedIndicatorLabel = MR.strings.action_filter_unwatched,
         bookmarkChildLabel = MR.strings.action_bookmark_episode,
         removeBookmarkChildLabel = MR.strings.action_remove_bookmark_episode,
