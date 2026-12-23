@@ -629,9 +629,6 @@ private fun Screen.FeedsTabContent(
                                     contentPadding = toolbarPadding,
                                     onWebViewClick = openWebView,
                                     onHelpClick = { uriHandler.openUri(Constants.URL_HELP_TROUBLESHOOTING) },
-                                    onLocalSourceHelpClick = {
-                                        uriHandler.openUri("${Constants.URL_DOCS}local-source/")
-                                    },
                                     onItemClick = openItem,
                                     itemMenu = { item ->
                                         val chooser = actionState.dialog as?

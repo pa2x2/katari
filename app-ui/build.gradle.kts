@@ -61,6 +61,8 @@ kotlin {
                 implementation(projects.features.models.engine)
                 // A source's settings screen shows the preference tree the source settings host reads.
                 implementation(projects.sources.sourceCompat)
+                // Local source's page tells what in its folder can't be shown.
+                implementation(projects.sources.sourceLocal)
                 implementation(projects.features.sync.client)
                 // The sync device token and the Google Drive sign-in are kept in the store for secrets that translation
                 // servers' keys use.

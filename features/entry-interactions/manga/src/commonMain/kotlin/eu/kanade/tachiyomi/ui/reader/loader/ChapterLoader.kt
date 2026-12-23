@@ -8,6 +8,7 @@ import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
 import app.katari.entry.interactions.source.EntryWebViewFeature
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryImageSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupStep
@@ -24,6 +25,7 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.io.Format
+import tachiyomi.source.local.isLocal
 
 /**
  * Loader used to retrieve the [PageLoader] for a given chapter.
@@ -69,7 +71,7 @@ internal class ChapterLoader(
 
                 if (pages.isEmpty()) {
                     throw ReaderLoadException(
-                        message = context.stringResource(MR.strings.page_list_empty_error),
+                        message = context.stringResource(emptyMessage(chapter, resolvedLoader)),
                         canRetry = !resolvedLoader.isLocal,
                     )
                 }
@@ -97,6 +99,13 @@ internal class ChapterLoader(
                 throw failure
             }
         }
+    }
+
+    /** What a chapter without pages tells: a local file, which the person can look into, says that it has no pictures. */
+    private fun emptyMessage(chapter: ReaderChapter, loader: PageLoader): StringResource = when {
+        !(chapter.manga ?: manga).isLocal() -> MR.strings.page_list_empty_error
+        loader is DirectoryPageLoader -> MR.strings.local_folder_without_pictures
+        else -> MR.strings.local_file_without_pictures
     }
 
     /**

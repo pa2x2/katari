@@ -733,6 +733,10 @@
         <item quantity="one">Uninstall it too</item>
         <item quantity="other">Uninstall them too</item>
     </plurals>
+    <plurals name="local_source_loose_files">
+        <item quantity="one">%d file doesn’t show: it needs a folder of its own</item>
+        <item quantity="other">%d files don’t show: each needs a folder of its own</item>
+    </plurals>
     <plurals name="missing_extensions_titles">
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>

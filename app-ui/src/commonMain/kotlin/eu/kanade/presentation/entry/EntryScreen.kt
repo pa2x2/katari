@@ -54,6 +54,7 @@ import eu.kanade.presentation.entry.components.EntryContinueActions
 import eu.kanade.presentation.entry.components.EntryHeaderText
 import eu.kanade.presentation.entry.components.EntryInfoBox
 import eu.kanade.presentation.entry.components.EntryToolbar
+import eu.kanade.presentation.entry.components.LocalChaptersMissing
 import eu.kanade.presentation.entry.components.MergeVersionList
 import eu.kanade.presentation.entry.components.MergedEntryRow
 import eu.kanade.presentation.entry.components.continueMergeNote
@@ -260,6 +261,7 @@ fun EntryScreen(
         showsVersions,
         olderChaptersFirst,
         state.chaptersEmptiedBy != null,
+        state.lacksLocalChapters,
     ).count { it }
     var topBarHeight by remember { mutableIntStateOf(0) }
     var titleBottom by remember { mutableIntStateOf(0) }
@@ -489,6 +491,14 @@ fun EntryScreen(
                     state.chaptersEmptiedBy?.let { emptiedBy ->
                         item(key = EntryScreenItem.FILTERED_OUT, contentType = EntryScreenItem.FILTERED_OUT) {
                             EntryChaptersFilteredOut(state, emptiedBy, chapterFilterResets)
+                        }
+                    }
+                    if (state.lacksLocalChapters) {
+                        item(
+                            key = EntryScreenItem.LOCAL_NO_CHAPTERS,
+                            contentType = EntryScreenItem.LOCAL_NO_CHAPTERS,
+                        ) {
+                            LocalChaptersMissing()
                         }
                     }
                     entryChapterRows(
