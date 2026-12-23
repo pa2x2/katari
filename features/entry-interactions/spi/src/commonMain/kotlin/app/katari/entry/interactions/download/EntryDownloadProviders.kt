@@ -3,6 +3,7 @@ package app.katari.entry.interactions.download
 import app.katari.core.platform.PlatformContext
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -21,7 +22,8 @@ interface EntryDownloadProcessor {
      * a mutable media queue and its transfer signals without losing progress-only changes.
      */
     val queueState: Flow<List<EntryDownloadQueueGroup>>
-    val events: Flow<EntryDownloadEvent>
+    val warnings: Flow<EntryDownloadWarning>
+        get() = emptyFlow()
 
     fun updates(): Flow<EntryDownloadStatus>
 
@@ -31,8 +33,10 @@ interface EntryDownloadProcessor {
     /**
      * Awaits queue restoration and drains queued work. May run again within the same worker when
      * more work arrives; failed items stay failed until an explicit start requests their retry.
+     *
+     * @param only the chapter ids it may download, with other queued work left waiting; null for all.
      */
-    suspend fun runDownloadsUntilIdle()
+    suspend fun runDownloadsUntilIdle(only: Set<Long>? = null)
 
     /** Starts the queue, trying every failed download again. */
     fun startDownloads()

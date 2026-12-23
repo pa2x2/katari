@@ -24,7 +24,6 @@ import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberCoverLayoutAction
 import app.katari.coverlayout.rememberSourceCoverSizing
 import app.katari.entry.ui.library.ChangeCategoryDialog
-import app.katari.entry.ui.library.RemoveFromLibraryDialog
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -56,6 +55,7 @@ import eu.kanade.presentation.browse.components.rememberLocalFolderContents
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
 import eu.kanade.presentation.browse.listsSingleTitles
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
+import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
 import eu.kanade.presentation.more.settings.screen.browse.singletitles.SourceSingleTitlesDialog
 import eu.kanade.presentation.util.AssistContentScreen
@@ -489,14 +489,10 @@ data class CatalogScreen(
             is CatalogViewModel.Dialog.LibraryActionChooser -> Unit
             CatalogViewModel.Dialog.CheckingDuplicates -> DuplicateDetectionLoadingDialog()
             is CatalogViewModel.Dialog.RemoveEntry -> {
-                RemoveFromLibraryDialog(
+                LibraryRemovalDialog(
+                    removal = dialog.removal,
                     onDismissRequest = onDismissRequest,
-                    onConfirm = {
-                        viewModel.changeFavorite(
-                            CatalogListItem.EntryItem(dialog.entry, viewModel.sourceItemOrientation),
-                        )
-                    },
-                    entry = dialog.entry,
+                    onConfirm = { removeDownloads -> viewModel.removeFromLibrary(dialog.removal, removeDownloads) },
                 )
             }
             is CatalogViewModel.Dialog.DuplicateEntry -> {

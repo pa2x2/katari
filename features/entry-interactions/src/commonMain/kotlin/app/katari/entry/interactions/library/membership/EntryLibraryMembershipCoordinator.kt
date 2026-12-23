@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.library.membership
 
 import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
-import app.katari.entry.interactions.download.EntryDownloadMaintenanceInspection
 import app.katari.entry.interactions.library.membership.host.EntryLibraryCustomCoverHost
 import app.katari.entry.interactions.library.membership.host.EntryLibraryMembershipCommit
 import app.katari.entry.interactions.library.membership.host.EntryLibraryMembershipHost
@@ -13,6 +12,7 @@ import app.katari.entry.interactions.merge.EntryMergeLibraryLifecycleFeature
 import kotlinx.coroutines.CancellationException
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.library.service.LibraryPreferences
 
 /**
  * Adds entries to and removes them from the Library. Merge groups give up removed members inside the removal
@@ -25,6 +25,7 @@ internal class EntryLibraryMembershipCoordinator(
     private val mergeLibraryLifecycle: () -> EntryMergeLibraryLifecycleFeature,
     private val downloads: () -> EntryDownloadMaintenanceFeature,
     private val customCoverHost: EntryLibraryCustomCoverHost,
+    private val preferences: LibraryPreferences,
 ) : EntryLibraryMembershipFeature {
 
     override suspend fun add(request: EntryLibraryAddRequest): EntryLibraryAddResult {
@@ -72,14 +73,29 @@ internal class EntryLibraryMembershipCoordinator(
         }
     }
 
-    override suspend fun remove(entries: List<Entry>): EntryLibraryRemovalResult {
-        val requested = entries.distinctBy { it.profileId to it.id }
+    override suspend fun askRemoval(entries: List<Entry>): EntryLibraryRemovalQuestion {
+        val leaving = entries.distinctBy { it.profileId to it.id }
+        return EntryLibraryRemovalQuestion(
+            entries = leaving,
+            downloadedChapters = downloads().downloadsLeavingWith(leaving),
+            removeDownloads = preferences.removeDownloadsWithTitles.get(),
+        )
+    }
+
+    override suspend fun remove(
+        question: EntryLibraryRemovalQuestion,
+        removeDownloads: Boolean,
+    ): EntryLibraryRemovalResult {
+        val requested = question.entries
+        val hadDownloads = question.downloadedChapters > 0
+        if (hadDownloads) preferences.removeDownloadsWithTitles.set(removeDownloads)
         if (requested.isEmpty()) return EntryLibraryRemovalResult.NoChange
         return try {
             val locked = mergeLibraryLifecycle().lockedMembersLeavingAlone(requested)
             if (locked.isNotEmpty()) return EntryLibraryRemovalResult.LockedInMerge(locked)
             when (val commit = host.remove(entries = requested, beforeCommit = ::leaveMergeGroups)) {
-                is EntryLibraryMembershipCommit.Applied -> removed(commit.entries)
+                is EntryLibraryMembershipCommit.Applied ->
+                    removed(commit.entries, removeDownloads = hadDownloads && removeDownloads)
                 EntryLibraryMembershipCommit.NoChange -> EntryLibraryRemovalResult.NoChange
                 EntryLibraryMembershipCommit.Conflict -> EntryLibraryRemovalResult.Failed(
                     requested,
@@ -100,26 +116,19 @@ internal class EntryLibraryMembershipCoordinator(
         }
     }
 
-    private suspend fun removed(entries: List<Entry>): EntryLibraryRemovalResult.Removed {
-        val downloadDecisions = mutableListOf<Entry>()
+    private suspend fun removed(entries: List<Entry>, removeDownloads: Boolean): EntryLibraryRemovalResult.Removed {
         val failures = mutableListOf<EntryLifecycleConsequenceFailure>()
         entries.groupBy(Entry::type).values.forEach { typedEntries ->
-            failures.attempt("entry.download.maintenance.library-removal") {
-                typedEntries.forEach { entry ->
-                    if (downloads().inspectEntry(entry) == EntryDownloadMaintenanceInspection.HasDownloads) {
-                        downloadDecisions += entry
-                    }
+            if (removeDownloads) {
+                failures.attempt("entry.download.maintenance.library-removal") {
+                    typedEntries.forEach { entry -> val _ = downloads().removeEntryDownloads(entry) }
                 }
             }
             failures.attempt("entry.library-custom-cover.removal") {
                 typedEntries.forEach { entry -> customCoverHost.cleanupAfterLibraryRemoval(entry) }
             }
         }
-        return EntryLibraryRemovalResult.Removed(
-            entries,
-            downloadDecisions.distinctBy { it.profileId to it.id },
-            failures,
-        )
+        return EntryLibraryRemovalResult.Removed(entries, failures)
     }
 
     private fun resolveDefaultCategories(preparation: EntryLibraryMembershipPreparation): List<Long>? {

@@ -39,6 +39,7 @@ import cafe.adriel.voyager.navigator.Navigator
 import eu.kanade.tachiyomi.ui.browse.feed.sidebar.FeedSidebarItems
 import eu.kanade.tachiyomi.ui.queues.QueuesState
 import eu.kanade.tachiyomi.ui.queues.queuesState
+import eu.kanade.tachiyomi.ui.queues.summary
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import tachiyomi.i18n.*
@@ -107,40 +108,41 @@ internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
 }
 
 /**
- * The queues' mark at the end of the Queues row: how many wait while they run, and that they're paused with how many
- * while they're paused.
+ * The queues' mark at the end of the Queues row: how many are left while they run, or why they don't with how many;
+ * failed downloads are counted apart.
  */
 @Composable
 private fun rememberQueuesMark(): (@Composable () -> Unit)? {
     val graph = LocalAppUiGraph.current
-    val queue by produceState<QueuesState>(QueuesState.Empty, graph) {
+    val queues by produceState(QueuesState(), graph) {
         queuesState(graph.entryDownloadRuntimeFeature, graph.chapterWorkPresentations).collectLatest { value = it }
     }
-    return when (val current = queue) {
-        QueuesState.Empty -> null
-        is QueuesState.Running -> {
-            {
-                val description = pluralStringResource(
-                    MR.plurals.queues_remaining,
-                    count = current.pending,
-                    current.pending,
-                )
-                NotificationBadge(
-                    modifier = Modifier.semantics { contentDescription = description },
-                    count = current.pending,
-                )
-            }
+    if (queues.isEmpty) return null
+    if (queues.hold == null && queues.failed == 0) {
+        return {
+            val description = pluralStringResource(MR.plurals.queues_remaining, queues.pending, queues.pending)
+            NotificationBadge(
+                modifier = Modifier.semantics { contentDescription = description },
+                count = queues.pending,
+            )
         }
-        is QueuesState.Paused -> {
-            {
-                Text(
-                    text = stringResource(MR.strings.home_sidebar_queues_paused, current.pending),
-                    role = TextRole.Caption,
-                    tone = ContentTone.Secondary,
-                    maxLines = 1,
-                )
-            }
+    }
+    return {
+        val description = queues.summary().orEmpty()
+        val failed = queues.failed.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.failed_count, it, it) }
+        // The whole summary wouldn't fit beside the row's name
+        val parts = when (queues.hold) {
+            QueuesState.Hold.Paused -> listOf(stringResource(MR.strings.paused), queues.pending)
+            is QueuesState.Hold.Waiting -> listOf(stringResource(MR.strings.waiting), queues.pending)
+            null -> listOfNotNull(queues.pending.takeIf { it > 0 }, failed)
         }
+        Text(
+            text = parts.joinToString(" · "),
+            modifier = Modifier.semantics { contentDescription = description },
+            role = TextRole.Caption,
+            tone = ContentTone.Secondary,
+            maxLines = 1,
+        )
     }
 }
 

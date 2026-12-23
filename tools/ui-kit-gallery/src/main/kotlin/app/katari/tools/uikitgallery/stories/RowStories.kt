@@ -204,6 +204,15 @@ internal val RowStories = listOf(
                     RowGroup {
                         row { CheckRow("Reading", true, {}) }
                         row { CheckRow("Plan to read", false, {}, subtitle = "24 titles") }
+                        row {
+                            CheckRow(
+                                "Settings",
+                                true,
+                                {},
+                                subtitle = "Replaces this device's settings",
+                                subtitleTone = ContentTone.Warning,
+                            )
+                        }
                         row { CheckRow("Mina", true, {}, avatar = { Avatar(3, AvatarSize.Row) }) }
                         row { ChoiceRow("By title", true, {}) }
                         row { ChoiceRow("By last read", false, {}, subtitle = "Newest first") }

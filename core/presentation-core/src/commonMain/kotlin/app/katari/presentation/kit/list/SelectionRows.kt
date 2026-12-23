@@ -179,6 +179,7 @@ fun CheckRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    subtitleTone: ContentTone = ContentTone.Inherit,
     enabled: Boolean = true,
     avatar: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -188,6 +189,7 @@ fun CheckRow(
         modifier = modifier,
         chosen = checked,
         subtitle = subtitle,
+        subtitleTone = subtitleTone,
         leading = {
             Checkbox(checked, onCheckedChange = null, enabled = enabled)
             avatar?.invoke()

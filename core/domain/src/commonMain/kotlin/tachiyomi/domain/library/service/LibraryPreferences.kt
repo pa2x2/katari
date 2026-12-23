@@ -83,6 +83,12 @@ class LibraryPreferences(
         emptySet(),
     )
 
+    /** How the person last answered whether a title leaving the library takes its downloads along. */
+    val removeDownloadsWithTitles: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("library_remove_downloads_with_titles"),
+        true,
+    )
+
     val autoUpdateMetadata: Preference<Boolean> = preferenceStore.getBoolean("auto_update_metadata", false)
 
     val showContinueReadingButton: Preference<Boolean> = preferenceStore.getBoolean(

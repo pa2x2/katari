@@ -297,7 +297,6 @@
     <string name="confirm_set_chapter_settings">Stvarno želiš spremiti ove postavke kao standardne?</string>
     <string name="chapter_settings">Postavke poglavlja</string>
     <string name="action_search_settings">Postavke pretrage</string>
-    <string name="manga_from_library">Iz biblioteke</string>
     <string name="pref_incognito_mode">Anonimni modus</string>
     <string name="pref_clear_history">Izbriši povijest</string>
     <string name="clear_history_completed">Povijest je izbrisana</string>
@@ -456,7 +455,6 @@
     <string name="download_notifier_cache_renewal">Provjeravanje preuzimanja</string>
     <string name="update_check_open">Otvori na GitHubu</string>
     <string name="appwidget_updates_description">Pogledaj nedavno aktualizirane unose u biblioteci</string>
-    <string name="remove_manga">Uklonit ćeš „%s” iz svoje biblioteke</string>
     <string name="appwidget_unavailable_locked">Widget nije dostupan kada je zaključavanje aplikacije aktivirano</string>
     <string name="action_not_now">Ne sada</string>
     <string name="copied_to_clipboard_plain">Kopirano u međuspremnik</string>

@@ -47,8 +47,12 @@ data class PlatformPresentation(
      */
     val downloadOnlyOnUnmeteredLabel: StringResource,
     val downloadOnlyOnUnmeteredSummary: StringResource?,
+    /** Says why queued downloads wait on this connection. */
+    val downloadsWaitForUnmeteredNote: StringResource,
+    /** Lets the queued downloads go over this connection all the same. */
+    val downloadOnMeteredAction: StringResource,
     val chapterWorkOnlyOnUnmeteredLabel: StringResource,
-    val chapterWorkWaitsForUnmeteredLabel: StringResource,
+    val waitsForUnmeteredLabel: StringResource,
     val loadAheadOnlyOnUnmeteredLabel: StringResource,
     val loadAheadOnlyOnUnmeteredSummary: StringResource,
     val syncFilesOnMeteredLabel: StringResource,

@@ -23,8 +23,8 @@ import eu.kanade.presentation.more.settings.LocalPageHighlights
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScaffold
 import eu.kanade.presentation.more.settings.belongsToProfile
-import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.setting.settingsPageBack
 
 abstract class SearchableSettings : Screen() {
 
@@ -51,7 +51,7 @@ abstract class SearchableSettings : Screen() {
 
     @Composable
     override fun Content() {
-        val handleBack = LocalBackPress.current
+        val handleBack = settingsPageBack()
         val items = getPreferences()
         val profileStore = LocalAppUiGraph.current.profileStore
         var syncViewOpen by rememberSaveable { mutableStateOf(false) }

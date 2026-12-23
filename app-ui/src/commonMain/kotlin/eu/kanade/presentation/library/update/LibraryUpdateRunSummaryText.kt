@@ -53,7 +53,7 @@ fun PlatformContext.libraryUpdateOutcomeCounts(counts: LibraryUpdateOutcomeCount
             add(pluralStringResource(MR.plurals.library_updates_new_chapters, counts.newChapters, counts.newChapters))
         }
         if (counts.failed > 0) {
-            add(pluralStringResource(MR.plurals.library_updates_failed, counts.failed, counts.failed))
+            add(pluralStringResource(MR.plurals.failed_count, counts.failed, counts.failed))
         }
         if (counts.skipped > 0) {
             add(pluralStringResource(MR.plurals.library_updates_skipped, counts.skipped, counts.skipped))

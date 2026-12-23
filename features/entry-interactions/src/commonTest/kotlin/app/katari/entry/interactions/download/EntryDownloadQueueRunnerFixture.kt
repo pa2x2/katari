@@ -27,7 +27,7 @@ internal class EntryDownloadQueueRunnerFixture(
         every { isInitializing } returns flowOf(false)
         every { isRunning } returns running
         every { queueState } returns queue
-        every { events } returns emptyFlow()
+        every { warnings } returns emptyFlow()
         every { updates() } returns emptyFlow()
         coEvery { hasPendingDownloads() } answers {
             queue.value.any { group -> group.items.any { it.state == EntryDownloadState.QUEUE } }
@@ -35,12 +35,17 @@ internal class EntryDownloadQueueRunnerFixture(
         coEvery { queue(any(), any(), any()) } coAnswers {
             secondArg<List<EntryChapter>>().forEach { enqueue(it.id) }
         }
-        coEvery { runDownloadsUntilIdle() } coAnswers {
+        every { retryDownloads(any()) } answers {
+            firstArg<Collection<Long>>().forEach { setState(it, EntryDownloadState.QUEUE) }
+        }
+        coEvery { runDownloadsUntilIdle(any()) } coAnswers {
+            val only = firstArg<Set<Long>?>()
             running.value = true
             try {
                 while (true) {
-                    val next = queue.value.flatMap { it.items }.firstOrNull { it.state == EntryDownloadState.QUEUE }
-                        ?: break
+                    val next = queue.value.flatMap { it.items }.firstOrNull {
+                        it.state == EntryDownloadState.QUEUE && (only == null || it.childId in only)
+                    } ?: break
                     attempted += next.childId
                     setState(next.childId, EntryDownloadState.DOWNLOADING)
                     try {

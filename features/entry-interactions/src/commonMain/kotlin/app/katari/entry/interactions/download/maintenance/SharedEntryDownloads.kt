@@ -28,6 +28,10 @@ internal class SharedEntryDownloads(
         }
     }
 
+    /** Whether the downloads of [entry] will [stay] for a title in another library once all of [leaving] left theirs. */
+    suspend fun willStay(entry: Entry, leaving: Set<Long>): Boolean =
+        entryRepository.getEntriesSharingDownloads(entry).any { other -> other.favorite && other.id !in leaving }
+
     /** Those of [chapters] of [entry] that a title in another library has [stillWanted], and so stay downloaded. */
     suspend fun wantedElsewhere(
         entry: Entry,

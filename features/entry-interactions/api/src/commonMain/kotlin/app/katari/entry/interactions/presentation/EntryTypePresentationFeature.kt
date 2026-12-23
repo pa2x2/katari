@@ -71,6 +71,10 @@ data class EntryTypePresentation(
     val alsoSetSettingsForLibraryLabel: StringResource,
     val settingsUpdatedLabel: StringResource,
     val downloadAmountPlural: PluralsResource,
+    /** Offers to delete what is downloaded along with something else, such as a title leaving the library. */
+    val alsoDeleteDownloadsPlural: PluralsResource,
+    /** Says how many downloaded children are about to be deleted. */
+    val deletedDownloadsPlural: PluralsResource,
     val downloadUnconsumedLabel: StringResource,
     /** Heads an entry's choices about what happens when it gets new children, such as whether they download. */
     val newChildrenHeaderLabel: StringResource,
@@ -213,6 +217,8 @@ val genericEntryTypePresentation = EntryTypePresentation(
     alsoSetSettingsForLibraryLabel = MR.strings.also_set_item_settings_for_library,
     settingsUpdatedLabel = MR.strings.item_settings_updated,
     downloadAmountPlural = MR.plurals.download_amount_items,
+    alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_items,
+    deletedDownloadsPlural = MR.plurals.downloaded_items_are_deleted,
     downloadUnconsumedLabel = MR.strings.download_unseen,
     newChildrenHeaderLabel = MR.strings.entry_new_items_header,
     downloadNewChildrenLabel = MR.strings.pref_download_new,

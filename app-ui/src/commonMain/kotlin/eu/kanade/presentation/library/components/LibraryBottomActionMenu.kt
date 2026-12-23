@@ -18,6 +18,7 @@ import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.RemoveDone
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
 import app.katari.icons.materialsymbols.rounded.Update
+import app.katari.icons.materialsymbols.roundedfilled.Favorite
 import app.katari.icons.materialsymbols.roundedfilled.Keep
 import app.katari.presentation.kit.navigation.SelectionActionBar
 import app.katari.presentation.kit.navigation.SelectionActionLabels
@@ -61,7 +62,8 @@ fun librarySelectionActions(
     onMarkAsReadClicked: (() -> Unit)?,
     onMarkAsUnreadClicked: (() -> Unit)?,
     onDownloadClicked: ((DownloadAction) -> Unit)?,
-    onDeleteClicked: (() -> Unit)?,
+    onDeleteDownloadsClicked: (() -> Unit)?,
+    onRemoveClicked: (() -> Unit)?,
     onMigrateClicked: (() -> Unit)?,
     onMoveToProfileClicked: (() -> Unit)?,
     onCheckForUpdatesClicked: (() -> Unit)?,
@@ -176,10 +178,17 @@ fun librarySelectionActions(
         }
     }
     val removal = listOfNotNull(
-        onDeleteClicked?.let {
+        onDeleteDownloadsClicked?.let {
             ItemAction(
-                label = stringResource(MR.strings.action_delete),
+                label = stringResource(MR.strings.delete_downloads),
                 icon = MaterialSymbols.Rounded.Delete,
+                onClick = it,
+            )
+        },
+        onRemoveClicked?.let {
+            ItemAction(
+                label = stringResource(MR.strings.remove_from_library),
+                icon = MaterialSymbols.RoundedFilled.Favorite,
                 onClick = it,
             )
         },

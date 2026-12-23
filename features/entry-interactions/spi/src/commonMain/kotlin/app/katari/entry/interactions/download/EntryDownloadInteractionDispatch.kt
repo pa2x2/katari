@@ -35,13 +35,12 @@ internal class EntryDownloadInteractionDispatch(
         return processors.values.map { it.updates() }.merged()
     }
 
-    override fun events(): Flow<EntryDownloadEvent> {
-        return processors.values.map { it.events }.merged()
-    }
+    override fun warnings(): Flow<EntryDownloadWarning> = processors.values.map { it.warnings }.merged()
 
     override suspend fun hasPendingDownloads(): Boolean = processors.values.any { it.hasPendingDownloads() }
 
-    override suspend fun runDownloadsUntilIdle() = runEntryDownloadQueuesUntilIdle(processors.values)
+    override suspend fun runDownloadsUntilIdle(only: Set<EntryDownloadIdentity>?) =
+        runEntryDownloadQueuesUntilIdle(processors.values, only)
 
     override fun startDownloads() {
         paused.value = false

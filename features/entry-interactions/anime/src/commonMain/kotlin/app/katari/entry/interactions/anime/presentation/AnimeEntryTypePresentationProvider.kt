@@ -65,6 +65,8 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         alsoSetSettingsForLibraryLabel = MR.strings.also_set_episode_settings_for_library,
         settingsUpdatedLabel = MR.strings.episode_settings_updated,
         downloadAmountPlural = MR.plurals.download_amount_episodes,
+        alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_episodes,
+        deletedDownloadsPlural = MR.plurals.downloaded_episodes_are_deleted,
         downloadUnconsumedLabel = MR.strings.download_unwatched,
         newChildrenHeaderLabel = MR.strings.entry_new_episodes_header,
         downloadNewChildrenLabel = MR.strings.download_new_episodes,

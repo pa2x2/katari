@@ -286,7 +286,6 @@
     <string name="action_disable">غیرفعال کردن</string>
     <string name="action_sort_date_added">تاریخ اضافه شدن</string>
     <string name="action_search_settings">جست و جوی تنضیمات</string>
-    <string name="manga_from_library">مانگاهای کتابخانه</string>
     <string name="pref_incognito_mode">حالت ناشناس</string>
     <string name="clear_history_completed">سابقه پاک شد</string>
     <string name="no_chapters_error">هیچ قسمتی پیدا نشد</string>
@@ -555,7 +554,6 @@
     <string name="download_cache_invalidated">بازسازی فهرست بارگیری</string>
     <string name="migrationConfigScreen.dataToMigrateHeader">داده‌های قابل انتقال</string>
     <string name="custom_cover">جلد سفارشی</string>
-    <string name="remove_manga">شما در حال حذف «%s» از کتابخانه خود هستید</string>
     <string name="pref_verbose_logging_summary">چاپ گزارش‌های مشروح در گزارش سیستم (عملکرد برنامه را کاهش می‌دهد)</string>
     <string name="artist">هنرمند</string>
     <string name="pref_webtoon_vertical_navigator_on_left">ناوبر عمودی را در سمت چپ قرار دهید</string>
