@@ -57,6 +57,7 @@ import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
 import eu.kanade.presentation.more.settings.screen.browse.singletitles.SourceSingleTitlesDialog
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
@@ -192,11 +193,8 @@ data class CatalogScreen(
         }
 
         LaunchedEffect(feedsEnabled, state.dialog) {
-            if (!feedsEnabled) {
-                if (state.dialog is CatalogViewModel.Dialog.SavePreset) {
-                    viewModel.dismissDialog()
-                }
-                presetPendingDeletion = null
+            if (!feedsEnabled && (state.dialog as? CatalogViewModel.Dialog.SavePreset)?.addsFeed == true) {
+                viewModel.dismissDialog()
             }
         }
 
@@ -266,9 +264,7 @@ data class CatalogScreen(
                             },
                             onSingleTitlesClick = { showSingleTitles = true }.takeIf { listsSingleTitles },
                             onSearch = viewModel::search,
-                            onSaveSearch = { viewModel.showSaveSearchDialog() }.takeIf {
-                                feedsEnabled && state.searchCanBeSaved
-                            },
+                            onSaveSearch = { viewModel.showSaveSearchDialog() }.takeIf { state.searchCanBeSaved },
                             onAddSearchAsFeed = { viewModel.showSaveSearchDialog(addsFeed = true) }.takeIf {
                                 feedsEnabled && state.searchCanBeSaved
                             },
@@ -381,10 +377,11 @@ data class CatalogScreen(
         MergeWithSheets(viewModel.mergeWith, snackbarHostState)
         CategoryEditReturnEffect(viewModel.categoryEditReturn)
         val onDismissRequest = viewModel::dismissDialog
-        val draftPreset = if (feedsEnabled) viewModel.draftPreset() else null
-        val draftCustomPreset = if (feedsEnabled) viewModel.draftCustomPreset() else null
+        val draftPreset = viewModel.draftPreset()
+        val draftCustomPreset = viewModel.draftCustomPreset()
         when (val dialog = state.dialog) {
             is CatalogViewModel.Dialog.Filter -> {
+                val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retryFilterLoad)
                 SourceFilterDialog(
                     onDismissRequest = {
                         filterFocusPath = null
@@ -394,22 +391,18 @@ data class CatalogScreen(
                     defaultFilters = state.defaultFilters,
                     filterRevision = state.filterRevision,
                     isLoading = state.filterState is FilterUiState.Loading,
-                    errorMessage = (state.filterState as? FilterUiState.Error)?.throwable?.message,
-                    presetActions = if (feedsEnabled) {
-                        SourceFilterPresetActions(
-                            presets = viewModel.feedPresets(),
-                            currentPresetId = draftPreset?.id,
-                            currentPresetName = draftPreset?.displayName(),
-                            onApply = viewModel::applyPreset,
-                            onEdit = viewModel::showEditPresetDialog,
-                            onDelete = { presetPendingDeletion = it },
-                            canDelete = viewModel::canDeletePreset,
-                            onSaveAsNew = { viewModel.showSavePresetDialog() },
-                            onUpdateCurrent = draftCustomPreset?.let { viewModel::showUpdateCurrentPresetDialog },
-                        )
-                    } else {
-                        null
-                    },
+                    errorMessage = (state.filterState as? FilterUiState.Error)?.let { errors.message(it.throwable) },
+                    presetActions = SourceFilterPresetActions(
+                        presets = viewModel.feedPresets(),
+                        currentPresetId = draftPreset?.id,
+                        currentPresetName = draftPreset?.displayName(),
+                        onApply = viewModel::applyPreset,
+                        onEdit = viewModel::showEditPresetDialog,
+                        onDelete = { presetPendingDeletion = it },
+                        canDelete = viewModel::canDeletePreset,
+                        onSaveAsNew = { viewModel.showSavePresetDialog() },
+                        onUpdateCurrent = draftCustomPreset?.let { viewModel::showUpdateCurrentPresetDialog },
+                    ),
                     focusPath = filterFocusPath,
                     onReset = viewModel::resetFilters,
                     onResetGroup = viewModel::resetFilterGroup,
@@ -439,7 +432,7 @@ data class CatalogScreen(
                     onRetry = viewModel::retryFilterLoad,
                 )
             }
-            is CatalogViewModel.Dialog.SavePreset -> if (feedsEnabled) {
+            is CatalogViewModel.Dialog.SavePreset -> {
                 BrowseFeedNameDialog(
                     title = when {
                         dialog.addsFeed -> MR.strings.browse_feed_add
@@ -455,6 +448,7 @@ data class CatalogScreen(
                     confirmLabel = if (dialog.addsFeed) MR.strings.action_add else MR.strings.action_save,
                     initialValue = dialog.name,
                     initialChronological = dialog.chronological,
+                    forFeeds = feedsEnabled,
                     duplicateName = { name ->
                         viewModel.hasPresetName(name, excludingPresetId = dialog.presetId)
                     },
@@ -534,7 +528,6 @@ data class CatalogScreen(
         }
 
         presetPendingDeletion
-            ?.takeIf { feedsEnabled }
             ?.let { presetId -> viewModel.feedPresets().firstOrNull { it.id == presetId } }
             ?.let { preset ->
                 DeleteBrowsePresetDialog(

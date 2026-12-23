@@ -172,7 +172,7 @@ class CatalogViewModel(
         get() = catalogShowsTypeBadge(sourceManager.get(sourceId)?.supportedEntryTypes(), typeBadges)
     private val homeScreenTabs by customPreferences.homeScreenTabs.asState(viewModelScope)
 
-    /** Whether Feeds is in the navigation; a source's searches are saved as feed presets only then. */
+    /** Whether Feeds is in the navigation; a search or preset can be added as a feed only then. */
     val feedsEnabled: Boolean
         get() = HomeScreenTabs.Feeds.name in homeScreenTabs
     private val defaultBrowseLongPressActionPriority by
@@ -674,7 +674,7 @@ class CatalogViewModel(
     /** Asks for a name to save the filter sheet's draft under, as a preset or, with [addsFeed], a feed of it. */
     fun showSavePresetDialog(addsFeed: Boolean = false) {
         val current = state.value
-        if (!feedsEnabled || !current.canSaveFilterDraft) return
+        if ((addsFeed && !feedsEnabled) || !current.canSaveFilterDraft) return
         setDialog(
             Dialog.SavePreset(
                 mode = Dialog.SavePreset.Mode.Create,
@@ -692,7 +692,7 @@ class CatalogViewModel(
      */
     fun showSaveSearchDialog(addsFeed: Boolean = false) {
         val current = state.value
-        if (!feedsEnabled || !current.searchCanBeSaved) return
+        if ((addsFeed && !feedsEnabled) || !current.searchCanBeSaved) return
         setDialog(
             Dialog.SavePreset(
                 mode = Dialog.SavePreset.Mode.CreateFromSearch,
@@ -704,7 +704,7 @@ class CatalogViewModel(
     }
 
     fun showUpdateCurrentPresetDialog() {
-        if (!feedsEnabled || !state.value.canSaveFilterDraft) return
+        if (!state.value.canSaveFilterDraft) return
 
         val preset = draftCustomPreset() ?: return
 
@@ -719,8 +719,6 @@ class CatalogViewModel(
     }
 
     fun showEditPresetDialog(presetId: String) {
-        if (!feedsEnabled) return
-
         val preset = presetHelper.customPreset(presetId) ?: return
 
         setDialog(
@@ -733,26 +731,19 @@ class CatalogViewModel(
         )
     }
 
-    fun draftCustomPreset(): SourceFeedPreset? {
-        if (!feedsEnabled) return null
-        return presetHelper.customPreset(state.value.draftPresetId)
-    }
+    fun draftCustomPreset(): SourceFeedPreset? = presetHelper.customPreset(state.value.draftPresetId)
 
     /** The preset the draft stands for: the custom preset it was loaded from, or the built-in listing it equals. */
     fun draftPreset(): SourceFeedPreset? {
-        if (!feedsEnabled) return null
         val current = state.value
         return presetHelper.customPreset(current.draftPresetId)
             ?: presetHelper.builtInPreset(current.toSavedPresetState(current.defaultFilters).listingMode)
     }
 
-    fun feedPresets(): List<SourceFeedPreset> {
-        if (!feedsEnabled) return emptyList()
-        return presetHelper.feedPresets()
-    }
+    fun feedPresets(): List<SourceFeedPreset> = presetHelper.feedPresets()
 
     fun applyPreset(presetId: String) {
-        if (!feedsEnabled || catalogSource == null) return
+        if (catalogSource == null) return
         val preset = feedPresets().firstOrNull { it.id == presetId } ?: return
         pagedFilterEdits.discard()
         viewModelScope.launchIO {
@@ -784,7 +775,6 @@ class CatalogViewModel(
     }
 
     fun removePreset(presetId: String) {
-        if (!feedsEnabled) return
         if (!presetHelper.canDeletePreset(presetId)) return
 
         viewModelScope.launchIO { presetHelper.removePreset(presetId) }
@@ -798,13 +788,10 @@ class CatalogViewModel(
     }
 
     fun hasPresetName(name: String, excludingPresetId: String? = null): Boolean {
-        if (!feedsEnabled) return false
         return presetHelper.hasPresetName(name, excludingPresetId)
     }
 
     fun savePreset(name: String, chronological: Boolean) {
-        if (!feedsEnabled) return
-
         val trimmed = name.trim()
         if (trimmed.isBlank()) return
 
