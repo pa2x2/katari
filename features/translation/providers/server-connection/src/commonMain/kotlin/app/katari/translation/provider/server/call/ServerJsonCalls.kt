@@ -1,5 +1,7 @@
 package app.katari.translation.provider.server.call
 
+import app.katari.core.platform.network.ConnectionProblem
+import app.katari.core.platform.network.ownConnectionProblem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.DeserializationStrategy
@@ -16,7 +18,6 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import java.io.IOException
-import java.io.InterruptedIOException
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 import kotlin.time.Duration
@@ -108,9 +109,12 @@ class ServerJsonCalls(
         }
     }
 
-    /** OkHttp reports every limit on a call, of its connection, a read or the call as a whole, as an interruption. */
     private fun IOException.callFailure(): ServerCallFailure =
-        if (this is InterruptedIOException) ServerCallFailure.TimedOut else ServerCallFailure.Connection
+        if (ownConnectionProblem() == ConnectionProblem.TimedOut) {
+            ServerCallFailure.TimedOut
+        } else {
+            ServerCallFailure.Connection
+        }
 
     /** Doubles with every retry, and varies so that calls refused together do not all come back together. */
     private fun retryDelay(retried: Int): Duration =
