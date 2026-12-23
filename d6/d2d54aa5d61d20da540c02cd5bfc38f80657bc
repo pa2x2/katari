@@ -1,0 +1,21 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/content/PageTextMarks.kt
+  s_810a7bfb829941::t_96ef7a6e9b14af 79,95-98,100,109,115-117,127-130,134-135,137
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/MediaStories.kt
+  s_810a7bfb829941::t_2c3f900a1c8b20 198,204,368-375
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d6d2d54aa5d61d20da540c02cd5bfc38f80657bc",
+  "prompts": {},
+  "sessions": {
+    "s_810a7bfb829941": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba4abd61-4dd7-41f1-a56b-a9f593003581",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
