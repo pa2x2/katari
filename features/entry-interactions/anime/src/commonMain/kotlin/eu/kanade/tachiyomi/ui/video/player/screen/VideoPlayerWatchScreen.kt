@@ -426,7 +426,7 @@ internal fun VideoPlayerWatchScreen(
 
     val toolLayout by host.preferences.toolLayout.collectAsState()
     val tools = rememberViewerToolsState(PlayerTool.catalogue, toolLayout, host.preferences.toolLayout::set)
-    VideoPlayerControlsAutoHide(ui, controlsPinned || tools.arranging)
+    VideoPlayerControlsAutoHide(ui, controlsPinned || tools.arranging || tools.menuOpen)
 
     val displayedPositionMs = if (ui.isScrubbing) {
         ui.scrubPositionMs.coerceToPlaybackDuration(ui.playbackSnapshot.durationMs)

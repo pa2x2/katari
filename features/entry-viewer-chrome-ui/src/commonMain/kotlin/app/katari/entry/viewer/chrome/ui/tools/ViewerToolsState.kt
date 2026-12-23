@@ -47,6 +47,10 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
      */
     var rowSlots by mutableStateOf<Int?>(null)
 
+    /** Whether the top bar's menu is open, which a viewer whose controls hide by themselves waits for. */
+    var menuOpen by mutableStateOf(false)
+        internal set
+
     internal var dragged by mutableStateOf<ViewerToolItem<T>?>(null)
     internal var pointer by mutableStateOf(Offset.Unspecified)
     internal var target by mutableStateOf<ViewerToolDropTarget?>(null)
