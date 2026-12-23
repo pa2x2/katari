@@ -2255,6 +2255,7 @@
     <string name="anime_playback_options_failed">Couldn\'t load these options</string>
     <string name="anime_playback_source_quality">Source quality</string>
     <string name="anime_playback_change_source">Change source</string>
+    <string name="anime_playback_source_automatic">Go back to Katari's pick</string>
     <string name="anime_playback_quality">Playback quality</string>
     <string name="anime_playback_speed">Playback speed</string>
     <!-- Under the speed in the player's settings: a speed picked there lasts until the player closes -->

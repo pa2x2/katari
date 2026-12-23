@@ -15,6 +15,7 @@ import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.Settings
+import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.RowGroup
@@ -85,7 +86,7 @@ private val VideoPlayerSettingsSection.page: VideoPlayerSettingsPage?
 /**
  * The player's settings for [title], in tabs. Speed, picture, playback quality, subtitles and audio change as soon as
  * they're tapped. Dub, server, stream and source quality each reload the stream, so on the Source page they collect into
- * a draft that Apply commits in one reload and Back drops; while a different dub or server is drafted, the options
+ * a draft that Apply commits in one reload and Back drops, and the page's reset button leaves them all to Katari; while a different dub or server is drafted, the options
  * offered are its own and a subtitle pick there joins the draft.
  */
 @Composable
@@ -104,6 +105,8 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
     onSelectSubtitle: (VideoPlayerSubtitleSelection) -> Unit,
     onSelectAudioTrack: (String) -> Unit,
     onApplySource: (PlaybackSelection, VideoPlayerSubtitleSelection?) -> Unit,
+    /** Leaves the dub, server, stream and quality to Katari again, dropping the ones picked for the title. */
+    onUseAutomaticSource: () -> Unit,
     onOpenDefaultSettings: () -> Unit,
     /** Starts arranging the player's tools on its bars, from a row ending the Playback tab. */
     onArrangeTools: () -> Unit,
@@ -184,6 +187,17 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
             onBack = {
                 cancelSource()
                 page = null
+            },
+            actions = {
+                IconButton(
+                    icon = MaterialSymbols.Rounded.RestartAlt,
+                    contentDescription = stringResource(MR.strings.anime_playback_source_automatic),
+                    onClick = {
+                        onUseAutomaticSource()
+                        onDismissRequest()
+                    },
+                    enabled = openingEpisodeName == null,
+                )
             },
         ) {
             Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {

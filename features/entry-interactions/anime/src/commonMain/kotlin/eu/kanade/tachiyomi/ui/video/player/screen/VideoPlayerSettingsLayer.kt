@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import app.katari.entry.interactions.anime.introtimes.IntroTimesService
 import app.katari.entry.interactions.anime.mediamatch.MediaMatchResult
@@ -17,6 +16,8 @@ import app.katari.entry.viewer.settings.ui.binding.rememberViewerSettingOverride
 import app.katari.subtitlesearch.api.service.SubtitleServiceId
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
+import eu.kanade.tachiyomi.source.entry.PlaybackSelection
+import eu.kanade.tachiyomi.ui.video.player.VideoAdaptiveQualityPreference
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerSubtitleSelection
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerEngineChoice
@@ -62,9 +63,9 @@ private sealed interface VideoPlayerOpenedPage {
 /**
  * The player settings: speed, picture, the series' upscaling, quality, subtitles, audio, source, the episode's chapters,
  * and the title's skip mode and player engine. Picking a chapter seeks to it through [onSeek] and closes the settings to show it playing.
- * Applying a source or resetting saves the progress first, and a reset leaves an Undo for the notice over the video; the subtitle settings close the settings, pause the video
- * and open the subtitle editor, while adjusting the subtitle or audio timing closes them for the timing bar over the video
- * as it plays. A track only mpv plays moves Auto to mpv when picked. When [introTimes] are looked up online, a row under the
+ * Changing the source saves the progress first, and a reset leaves an Undo for the notice over the video; the subtitle
+ * settings close the settings, pause the video and open the subtitle editor, while adjusting the subtitle or audio
+ * timing closes them for the timing bar over the video as it plays. A track only mpv plays moves Auto to mpv when picked. When [introTimes] are looked up online, a row under the
  * skip choice says where they stand with each service and opens their page, which opens a service's match page. While
  * finding subtitles online is on, the subtitles offer the online search, whose page opens the series match and the
  * services' sign-in.
@@ -88,8 +89,6 @@ internal fun VideoPlayerSettingsLayer(
     onArrangeTools: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    // An Undo after Reset saves the progress of the player playing then, which the reset may have replaced
-    val latestPlayer by rememberUpdatedState(currentPlayer)
     val subtitleTiming by viewModel.subtitleTiming.state.collectAsState()
     val audioTiming by host.audioTiming.state.collectAsState()
     // The title's own values the settings mark, and Reset drops with the rest
@@ -252,6 +251,10 @@ internal fun VideoPlayerSettingsLayer(
                 subtitle?.let(viewModel::selectSubtitle)
                 viewModel.applySourceSelection(selection)
             },
+            onUseAutomaticSource = {
+                host.playback.persist(currentPlayer)
+                viewModel.applySourceSelection(PlaybackSelection(), VideoAdaptiveQualityPreference.Auto)
+            },
             onOpenDefaultSettings = {
                 actions.dismissSettings()
                 host.onOpenDefaultSettings()
@@ -262,13 +265,11 @@ internal fun VideoPlayerSettingsLayer(
             },
             onReset = {
                 actions.endSpeedBoost()
-                host.playback.persist(currentPlayer)
-                val before = viewModel.resetPlayerSettings()
                 scope.launch {
+                    val before = viewModel.resetPlayerSettings()
                     val restoreOverrides = clearEntryOverrides(overridable)
                     ui.settingsResetUndo = {
                         actions.endSpeedBoost()
-                        host.playback.persist(latestPlayer)
                         before?.let(viewModel::restorePlayerSettings)
                         restoreOverrides()
                     }

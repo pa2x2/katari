@@ -71,14 +71,17 @@ internal data class VideoPlaybackUiState(
         )
 }
 
-/** The title's player settings that Reset puts back to the defaults: the session's speed and audio track among them. */
+/**
+ * The title's player settings that Reset puts back to the defaults: the session's speed and audio track among them.
+ * What the viewer chose to watch, the dub, server, stream and quality, isn't one of them.
+ */
 internal data class PlayerSettingsSnapshot(
     val playbackSpeed: PlaybackSpeed,
     val audioTrackKey: String?,
-    val adaptiveQuality: VideoAdaptiveQualityPreference,
     val subtitle: VideoPlayerSubtitleSelection,
+    /** The subtitle saved for the title, null while none was picked, when [subtitle] is the one Katari picks. */
+    val subtitleKey: String?,
     val pictureFraming: PictureFraming,
-    val sourceSelection: PlaybackSelection,
 )
 
 /**
@@ -282,6 +285,9 @@ internal fun subtitleSelectionKey(selection: VideoPlayerSubtitleSelection): Stri
         is VideoPlayerSubtitleSelection.Embedded -> selection.key
     }
 }
+
+internal fun PlaybackPreferences.withAdaptiveQuality(quality: VideoAdaptiveQualityPreference): PlaybackPreferences =
+    copy(playerQualityMode = quality.toPlayerQualityMode(), playerQualityHeight = quality.heightOrNull())
 
 internal fun PlaybackPreferences.toAdaptiveQualityPreference(): VideoAdaptiveQualityPreference {
     return when (playerQualityMode) {
