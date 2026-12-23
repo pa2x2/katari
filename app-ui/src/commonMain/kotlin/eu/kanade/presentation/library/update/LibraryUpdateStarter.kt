@@ -85,7 +85,7 @@ fun rememberReportingLibraryUpdateStarter(
         updateId = awaitedUpdateId,
         updateQueue = updateQueue,
         snackbarHostState = snackbarHostState,
-        onShown = { awaitedUpdateId = null },
+        onFinished = { awaitedUpdateId = null },
         onViewReport = onViewReport,
         onCheckSkipped = { entryIds ->
             scope.launch { val _ = starter.start { updateQueue.startSelection(entryIds) } }
@@ -133,17 +133,24 @@ private fun LibraryUpdateResultSnackbar(
     updateId: String?,
     updateQueue: LibraryUpdateQueue,
     snackbarHostState: SnackbarHostState,
-    onShown: () -> Unit,
+    onFinished: () -> Unit,
     onViewReport: () -> Unit,
     onCheckSkipped: (entryIds: List<Long>) -> Unit,
 ) {
     val context = currentPlatformContext()
-    val currentOnShown by rememberUpdatedState(onShown)
+    // Remembered but not saved, so a message the user has left behind isn't shown again on return
+    var finished by remember { mutableStateOf<LibraryUpdateResult?>(null) }
+    val currentOnFinished by rememberUpdatedState(onFinished)
     val currentOnViewReport by rememberUpdatedState(onViewReport)
     val currentOnCheckSkipped by rememberUpdatedState(onCheckSkipped)
     LaunchedEffect(updateId) {
         if (updateId == null) return@LaunchedEffect
-        val result = updateQueue.awaitResult(updateId)
+        finished = null
+        finished = updateQueue.awaitResult(updateId)
+        currentOnFinished()
+    }
+    LaunchedEffect(finished) {
+        val result = finished ?: return@LaunchedEffect
         // The report gives the reasons, and can check what was skipped too
         val hasFailures = result.counts.failed > 0
         val action = when {
@@ -158,8 +165,6 @@ private fun LibraryUpdateResultSnackbar(
             duration = SnackbarDuration.Long,
             mascot = result.counts.resultFace(),
         )
-        // Clearing the request restarts this effect, so it has to wait until the snackbar is done.
-        currentOnShown()
         if (picked) {
             if (hasFailures) currentOnViewReport() else currentOnCheckSkipped(result.skippedEntryIds)
         }
