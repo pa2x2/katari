@@ -20,7 +20,7 @@ import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
@@ -45,7 +45,7 @@ fun OtherDeviceUpdateReportContent(
     RowList(contentPadding = contentPadding) {
         if (summary.isRunning) {
             item(key = "running") {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                WavyProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
         }
         item(key = "header") {

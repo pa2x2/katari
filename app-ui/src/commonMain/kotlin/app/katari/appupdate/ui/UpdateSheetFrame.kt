@@ -14,7 +14,7 @@ import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.mascot.PonFace
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.surface.Card
@@ -123,7 +123,7 @@ private fun Detail(detail: UpdateSheetDetail, modifier: Modifier = Modifier) {
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
         ) {
-            LinearProgressIndicator(
+            WavyProgressIndicator(
                 progress = detail.fraction?.let { fraction -> { fraction } },
                 modifier = Modifier.fillMaxWidth(),
             )

@@ -18,8 +18,8 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.isLight
@@ -87,7 +87,7 @@ fun StatusStrip(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (progress != null) {
-                    LinearProgressIndicator(
+                    WavyProgressIndicator(
                         modifier = Modifier.fillMaxWidth(),
                         progress = progress,
                         onContainer = tone != StatusStripTone.Neutral,

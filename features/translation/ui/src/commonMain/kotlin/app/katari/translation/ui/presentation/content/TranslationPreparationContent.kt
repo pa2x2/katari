@@ -13,7 +13,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.ContentButton
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -106,12 +106,12 @@ internal fun PreparationContent(
             val progress = preparation.progress
             val total = progress?.total
             if (progress != null && total != null && total > 0) {
-                LinearProgressIndicator(
+                WavyProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
                     progress = { progress.completed.toFloat() / total.toFloat() },
                 )
             } else {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                WavyProgressIndicator(modifier = Modifier.fillMaxWidth())
             }
         }
         is TranslationPreparation.SourceUndetermined -> {

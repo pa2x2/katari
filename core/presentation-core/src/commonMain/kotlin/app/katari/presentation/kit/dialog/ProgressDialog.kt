@@ -9,8 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.progress.LoadingIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
@@ -47,7 +47,7 @@ fun ProgressDialog(
         } else {
             Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.l)) {
                 Text(message)
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), progress = progress)
+                WavyProgressIndicator(modifier = Modifier.fillMaxWidth(), progress = progress)
             }
         }
     }
