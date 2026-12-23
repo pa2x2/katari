@@ -13,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
-import app.katari.presentation.kit.control.Stepper
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SliderRow
@@ -21,6 +20,7 @@ import eu.kanade.presentation.more.settings.widget.EditTextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.InfoWidget
 import eu.kanade.presentation.more.settings.widget.ListPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.MultiSelectListPreferenceWidget
+import eu.kanade.presentation.more.settings.widget.PreferenceStepper
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.preferenceHighlight
@@ -124,29 +124,11 @@ internal fun PreferenceItem(
                 )
             }
             is Preference.PreferenceItem.StepperPreference -> {
-                val value by item.preference.collectAsState()
                 TextPreferenceWidget(
                     title = item.title,
                     subtitle = item.subtitle,
                     isProfileSpecific = showProfileChip,
-                    widget = {
-                        Stepper(
-                            value = value,
-                            valueRange = item.valueRange,
-                            step = item.step,
-                            kind = item.kind,
-                            valueFormatter = item.valueFormatter,
-                            inputSuffix = item.inputSuffix,
-                            decreaseContentDescription = item.decreaseContentDescription,
-                            increaseContentDescription = item.increaseContentDescription,
-                            editContentDescription = item.editContentDescription,
-                            onValueChange = { target ->
-                                scope.launch {
-                                    if (item.onValueChanged(target)) item.preference.set(target)
-                                }
-                            },
-                        )
-                    },
+                    widget = { PreferenceStepper(item) },
                 )
             }
             is Preference.PreferenceItem.ListPreference<*> -> {

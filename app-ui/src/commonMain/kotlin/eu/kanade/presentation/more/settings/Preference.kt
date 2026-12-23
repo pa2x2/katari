@@ -2,6 +2,7 @@ package eu.kanade.presentation.more.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.presentation.kit.control.StepperKind
 import app.katari.profiles.core.ProfileStore
@@ -103,6 +104,8 @@ sealed class Preference {
             val decreaseContentDescription: String,
             val increaseContentDescription: String,
             val editContentDescription: String,
+            /** Lets the setting follow the pointer over the stepper itself. */
+            val stepperModifier: Modifier = Modifier,
             override val title: String,
             override val subtitle: String? = null,
             override val visible: Boolean = true,
