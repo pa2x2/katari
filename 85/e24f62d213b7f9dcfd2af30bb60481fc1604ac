@@ -1,0 +1,37 @@
+features/translation/api/src/commonMain/kotlin/app/katari/translation/api/language/TranslationLanguageSupport.kt
+  s_810a7bfb829941::t_2291e778cdce3a 4,15-27
+features/translation/providers/libretranslate/src/commonTest/kotlin/app/katari/translation/provider/libretranslate/protocol/LibreTranslateLanguageResolverTest.kt
+  s_810a7bfb829941::t_0a4804ce47a12b 4-6,13-15,17-21,24-32
+features/translation/runtime/src/androidHostTest/kotlin/app/katari/translation/runtime/system/DefaultAndroidSystemTranslationPlatformTest.kt
+  s_810a7bfb829941::t_6f3d1204f118d9 15
+features/translation/runtime/src/androidMain/kotlin/app/katari/translation/runtime/system/DefaultAndroidSystemTranslationPlatform.kt
+  s_810a7bfb829941::t_23abca8201d61b 7,27,164-165,168-178
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/picker/language/TranslationLanguageCatalog.kt
+  s_810a7bfb829941::t_1549ffad42f6e7 6,8,47-48,50,52,75-76,85,87
+features/translation/providers/libretranslate/src/commonMain/kotlin/app/katari/translation/provider/libretranslate/protocol/LibreTranslateLanguageResolver.kt
+  s_1c33f902bf2149::t_a0cf9436edcd5b 7,12,14,16,18,20-21,23-28,31-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "85e24f62d213b7f9dcfd2af30bb60481fc1604ac",
+  "prompts": {},
+  "sessions": {
+    "s_1c33f902bf2149": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "772426d0-defc-4e7b-bac1-4111fefc818d",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_810a7bfb829941": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba4abd61-4dd7-41f1-a56b-a9f593003581",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
