@@ -55,8 +55,8 @@ internal interface EntryChapterWorkHandler {
 internal sealed interface EntryChapterWorkSetup {
     data class Ready(val setup: String) : EntryChapterWorkSetup
 
-    /** The work needs the user to resolve something first, such as downloading a model. */
-    data object NeedsUser : EntryChapterWorkSetup
+    /** The work needs the user to resolve something first, such as downloading a model; [failure] is what they are told. */
+    data class NeedsUser(val failure: EntryChapterWorkFailure) : EntryChapterWorkSetup
 
     /** The series has this work turned off. */
     data object Off : EntryChapterWorkSetup

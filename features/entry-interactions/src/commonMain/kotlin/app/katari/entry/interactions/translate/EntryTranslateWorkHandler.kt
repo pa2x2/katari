@@ -8,7 +8,10 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkSetup
 import app.katari.entry.interactions.translate.queue.EntryTranslateSetupCodec
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.preparation.TranslationPreparation
+import app.katari.translation.api.preparation.TranslationUnavailableReason
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -45,7 +48,12 @@ internal class EntryTranslateWorkHandler(
             is EntryTranslatePreparation.Ready -> EntryChapterWorkSetup.Ready(
                 EntryTranslateSetupCodec.encode(preparation.setup),
             )
-            is EntryTranslatePreparation.Blocked -> EntryChapterWorkSetup.NeedsUser
+            is EntryTranslatePreparation.Blocked -> EntryChapterWorkSetup.NeedsUser(
+                preparation.engineFailure()?.let {
+                    EntryChapterWorkFailure.TranslationEngineFailed(it, progress = null)
+                }
+                    ?: EntryChapterWorkFailure.SetupRequired,
+            )
         }
 
     override fun turnedOff(entry: Entry): Flow<Boolean> = flowOf(false)
@@ -78,4 +86,11 @@ internal class EntryTranslateWorkHandler(
     override suspend fun deleteResults(entry: Entry, chapters: List<EntryChapter>) {
         translate.deleteTranslation(entry, chapters)
     }
+}
+
+/** The engine's own reason, where it is all that is in the way. */
+private fun EntryTranslatePreparation.Blocked.engineFailure(): TranslationEngineFailure? {
+    val translation = requirements.singleOrNull() as? EntryTranslateRequirement.Translation
+    val unavailable = translation?.requirement as? TranslationPreparation.Unavailable
+    return (unavailable?.reason as? TranslationUnavailableReason.EngineUnavailable)?.failure
 }

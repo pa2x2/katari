@@ -126,7 +126,7 @@ internal class DefaultEntryChapterWorkFeature(
         chapters.groupBy(EntryChapter::language).forEach { (language, group) ->
             when (val setup = handler.currentSetup(entry, language)) {
                 is EntryChapterWorkSetup.Ready -> enqueue(entry, group, setup.setup, startNow = false)
-                EntryChapterWorkSetup.NeedsUser -> repository.enqueue(
+                is EntryChapterWorkSetup.NeedsUser -> repository.enqueue(
                     kind.id,
                     entry.id,
                     group.map { it.id },
@@ -134,7 +134,7 @@ internal class DefaultEntryChapterWorkFeature(
                     setup = null,
                     first = false,
                     queuedAt = clock(),
-                    failure = EntryChapterWorkFailureCodec.encode(EntryChapterWorkFailure.SetupRequired),
+                    failure = EntryChapterWorkFailureCodec.encode(setup.failure),
                 )
                 EntryChapterWorkSetup.Off -> Unit
             }
