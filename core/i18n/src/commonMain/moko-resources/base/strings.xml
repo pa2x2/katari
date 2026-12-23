@@ -2951,7 +2951,6 @@
     <string name="paused">Paused</string>
     <string name="title">Title</string>
     <string name="source_unsupported">Source is not supported</string>
-    <string name="error_no_match">No match found</string>
 
     <!-- Category activity -->
     <string name="error_category_exists">A category with this name already exists!</string>

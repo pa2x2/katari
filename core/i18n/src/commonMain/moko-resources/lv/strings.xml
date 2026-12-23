@@ -407,7 +407,6 @@
     <string name="source_empty_screen">Nav atrasts avots</string>
     <string name="custom_cover">Pielāgots vāks</string>
     <string name="source_unsupported">Avots netiek atbalstīts</string>
-    <string name="error_no_match">Neizdevās atrast</string>
     <string name="custom_filter">Pielāgots filtrs</string>
     <string name="set_as_cover">Iestatīt kā vāku</string>
     <string name="chapter_progress">Lapa: %1$d</string>

@@ -463,7 +463,6 @@
     <string name="paused">বিৰাম দিয়া</string>
     <string name="title">শিৰোনাম</string>
     <string name="source_unsupported">উৎস সমৰ্থিত নহয়</string>
-    <string name="error_no_match">কোনো মিল পোৱা নগ\'ল</string>
     <string name="error_category_exists">এই নামৰ এটা শ্ৰেণী ইতিমধ্যে আছে!</string>
     <string name="picture_saved">ছবি সাঁচি থোৱা হৈছে</string>
     <string name="error_saving_picture">ছবি সাঁচোঁতে ত্ৰুটি</string>

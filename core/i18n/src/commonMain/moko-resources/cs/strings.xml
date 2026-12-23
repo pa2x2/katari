@@ -342,7 +342,6 @@
     <string name="automatic_background">Auto</string>
     <string name="pref_grayscale">Odstíny šedé</string>
     <string name="cancel_all_for_series">Zrušit vše pro tuto sérii</string>
-    <string name="error_no_match">Žádná shoda nenalezena</string>
     <string name="source_unsupported">Zdroj není podporován</string>
     <string name="unread">Nepřečteno</string>
     <string name="date">Datum</string>

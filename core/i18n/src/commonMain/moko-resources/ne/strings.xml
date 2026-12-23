@@ -383,7 +383,6 @@
     <string name="show_title">स्रोत शीर्षक</string>
     <string name="sort_by_source">स्रोत द्वारा</string>
     <string name="transition_current">हालको:</string>
-    <string name="error_no_match">कुनै मेल फेला परेन</string>
     <string name="source_unsupported">स्रोत समर्थित छैन</string>
     <string name="error_category_exists">सो नाम गरिएको वर्ग पहिले नै अवस्थित छ!</string>
     <string name="no_next_chapter">अर्को अध्याय भेटिएन</string>

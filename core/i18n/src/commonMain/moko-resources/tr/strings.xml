@@ -343,7 +343,6 @@
     <string name="notification_incognito_text">Gizli modu devre dışı bırak</string>
     <string name="automatic_background">Otomatik</string>
     <string name="cancel_all_for_series">Bu seri için tümünü iptal et</string>
-    <string name="error_no_match">Eşleşme bulunamadı</string>
     <string name="source_unsupported">Kaynak desteklenmiyor</string>
     <string name="unread">Okunmamış</string>
     <string name="date">Tarih</string>

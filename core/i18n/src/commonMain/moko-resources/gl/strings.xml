@@ -457,7 +457,6 @@
     <string name="are_you_sure">Estás seguro?</string>
     <string name="other_source">Outros</string>
     <string name="source_not_installed">Fonte non instalada: %1$s</string>
-    <string name="error_no_match">Non se atoparon coincidencias</string>
     <string name="confirm_set_image_as_cover">Queres usar esta imaxe como portada?</string>
     <string name="error_category_exists">Xa hai unha categoría con este nome!</string>
     <string name="updating_library">Actualizando a biblioteca</string>

@@ -353,7 +353,6 @@
     <string name="cancel_all_for_series">Kanselahin lahat para sa seryeng ito</string>
     <string name="local_filter_order_by">Ayusin ayon sa</string>
     <string name="restrictions">Mga Restriksyon: %s</string>
-    <string name="error_no_match">Walang natagpuang katugma</string>
     <string name="date">Petsa</string>
     <string name="local_invalid_format">Di-wastong format ng kabanata</string>
     <string name="chapter_not_found">Hindi makita ang kabanata</string>

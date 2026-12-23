@@ -343,7 +343,6 @@
     <string name="notification_incognito_text">Вимкнути режим інкогніто</string>
     <string name="automatic_background">Авто</string>
     <string name="cancel_all_for_series">Скасувати для усієї серії</string>
-    <string name="error_no_match">Збігів не знайдено</string>
     <string name="source_unsupported">Джерело не підтримується</string>
     <string name="unread">Не прочитане</string>
     <string name="error_sharing_cover">Помилка відправлення обкладинки</string>

@@ -343,7 +343,6 @@
     <string name="automatic_background">自動</string>
     <string name="pref_grayscale">灰階</string>
     <string name="notification_incognito_text">停用無痕模式</string>
-    <string name="error_no_match">未找到匹配項</string>
     <string name="source_unsupported">不支援的來源</string>
     <string name="unread">未讀</string>
     <string name="date">日期</string>

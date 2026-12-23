@@ -375,7 +375,6 @@
     <string name="clipboard_copy_error">क्लिपबोर्ड पर कॉपी करने में विफल</string>
     <string name="error_saving_cover">कवर पेज सहेजने में त्रुटि</string>
     <string name="unread">अपठित</string>
-    <string name="error_no_match">कोई मेल नहीं मिला</string>
     <string name="information_empty_category_dialog">आपके पास अभी तक कोई श्रेणी नहीं है।</string>
     <string name="confirm_lock_change">परिवर्तन की पुष्टि करने के लिए प्रमाणित करें</string>
     <string name="ext_installer_shizuku_unavailable_dialog">शिज़ुकु को एक्सटेंशन इंस्टॉलर के रूप में उपयोग करने के लिए शिज़ुकु को इंस्टॉल और प्रारंभ करें।</string>

@@ -350,7 +350,6 @@
     <string name="off">إيقاف</string>
     <string name="on">تشغيل</string>
     <string name="restrictions">قيود: %s</string>
-    <string name="error_no_match">لا يوجد مطابقات</string>
     <string name="error_sharing_cover">فشلت مشاركة الغلاف</string>
     <string name="error_saving_cover">خطأ في حفظ الغلاف</string>
     <string name="cover_saved">حُفظ الغلاف</string>

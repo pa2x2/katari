@@ -447,7 +447,6 @@
     <string name="copied_to_clipboard_plain">הועתק ללוח כתיבה</string>
     <string name="are_you_sure">האם להמשיך?</string>
     <string name="source_unsupported">המקור לא נתמך</string>
-    <string name="error_no_match">לא נמצאה התאמה</string>
     <string name="not_installed">לא מותקן</string>
     <string name="not_applicable">N/A</string>
     <string name="exception_unknown_host">לא יכל להשיג את %s</string>

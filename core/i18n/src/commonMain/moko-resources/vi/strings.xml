@@ -342,7 +342,6 @@
     <string name="action_order_by_chapter_number">Theo số chương</string>
     <string name="action_order_by_upload_date">Theo ngày đăng</string>
     <string name="cancel_all_for_series">Hủy bỏ tất cả cho phần truyền này</string>
-    <string name="error_no_match">Không tìm thấy</string>
     <string name="source_unsupported">Nguồn không được hỗ trợ</string>
     <string name="unread">Chưa đọc</string>
     <string name="error_sharing_cover">Lỗi khi chia sẻ ảnh bìa</string>

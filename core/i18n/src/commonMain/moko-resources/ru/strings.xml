@@ -351,7 +351,6 @@
     <string name="notification_incognito_text">Выключить режим инкогнито</string>
     <string name="automatic_background">Автоматически</string>
     <string name="cancel_all_for_series">Отменить всё для этой серии</string>
-    <string name="error_no_match">Совпадений не найдено</string>
     <string name="source_unsupported">Источник не поддерживается</string>
     <string name="unread">Не прочитано</string>
     <string name="date">Дата</string>

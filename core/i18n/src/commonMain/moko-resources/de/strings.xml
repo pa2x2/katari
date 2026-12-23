@@ -363,7 +363,6 @@
     <string name="notification_incognito_text">Inkognito-Modus deaktivieren</string>
     <string name="automatic_background">Automatisch</string>
     <string name="cancel_all_for_series">Alles für diese Serie abbrechen</string>
-    <string name="error_no_match">Keine Übereinstimmung gefunden</string>
     <string name="source_unsupported">Quelle wird nicht unterstützt</string>
     <string name="unread">Ungelesen</string>
     <string name="date">Datum</string>

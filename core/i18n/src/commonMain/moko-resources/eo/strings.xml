@@ -555,7 +555,6 @@
     <string name="custom_cover">Propra kovrilo</string>
     <string name="exclude_scanlators">Ekskluzivi skantradukistojn</string>
     <string name="no_scanlators_found">Neniu skantradukisto trovita</string>
-    <string name="error_no_match">Neniu kongruo trovita</string>
     <string name="error_saving_picture">Eraro konservante bildon</string>
     <string name="transition_pages_error">Malsukcesis ŝargi paĝojn: %1$s</string>
     <string name="update_already_running">Ĝisdatigado jam funkcias</string>

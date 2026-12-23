@@ -354,7 +354,6 @@
     <string name="action_start_downloading_now">Empezar la descarga</string>
     <string name="cancel_all_for_series">Cancelar todo para esta serie</string>
     <string name="information_empty_category_dialog">Todavía no existen categorías.</string>
-    <string name="error_no_match">No se han encontrado coincidencias</string>
     <string name="source_unsupported">Fuente no soportada</string>
     <string name="unread">Sin leer</string>
     <string name="error_sharing_cover">Hubo un error al compartir la portada</string>

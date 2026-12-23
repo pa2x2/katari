@@ -343,7 +343,6 @@
     <string name="pref_hide_threshold">Осетљивост за сакривање менија при померању</string>
     <string name="automatic_background">Аутоматски</string>
     <string name="licenses">Лиценце отвореног кода</string>
-    <string name="error_no_match">Ништа није пронађено</string>
     <string name="pref_dual_page_split">Раздели широке странице</string>
     <string name="none">Ништа</string>
     <string name="date">Датум</string>

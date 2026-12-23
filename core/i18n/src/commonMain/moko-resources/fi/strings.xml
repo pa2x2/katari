@@ -343,7 +343,6 @@
     <string name="notification_incognito_text">Poista incognito-tila käytöstä</string>
     <string name="automatic_background">Automaattinen</string>
     <string name="cancel_all_for_series">Peruuta kaikki tälle sarjalle</string>
-    <string name="error_no_match">Yhtään osumaa ei löytynyt</string>
     <string name="source_unsupported">Lähdettä ei tueta</string>
     <string name="unread">Lukemattomat</string>
     <string name="local_invalid_format">Väärä lukuformaatti</string>

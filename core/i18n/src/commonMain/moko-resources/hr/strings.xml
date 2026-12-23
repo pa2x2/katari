@@ -349,7 +349,6 @@
     <string name="error_saving_cover">Greška tijekom spremanja naslovnice</string>
     <string name="cover_saved">Naslovnica spremljena</string>
     <string name="information_empty_category_dialog">Još nemaš kategorija.</string>
-    <string name="error_no_match">Ništa nije pronađeno</string>
     <string name="source_unsupported">Izvor nije podržan</string>
     <string name="manga_cover">Naslovnica</string>
     <string name="date">Datum</string>

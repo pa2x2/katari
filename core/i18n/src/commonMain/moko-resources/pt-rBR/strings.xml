@@ -351,7 +351,6 @@
     <string name="notification_incognito_text">Desabilitar o modo anônimo</string>
     <string name="automatic_background">Auto</string>
     <string name="cancel_all_for_series">Cancelar todos para esta série</string>
-    <string name="error_no_match">Nenhum resultado encontrado</string>
     <string name="source_unsupported">Fonte não suportada</string>
     <string name="unread">Não lido</string>
     <string name="date">Data</string>

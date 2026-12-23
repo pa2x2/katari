@@ -284,7 +284,6 @@
     <string name="pref_clear_history">Išvalyti istoriją</string>
     <string name="chapters_numbered">Skyriai %1$s</string>
     <string name="notification_cover_update_failed">Nepavyko atnaujinti viršelio</string>
-    <string name="error_no_match">Nerasta atitikmenų</string>
     <string name="cover_updated">Atnaujintas viršelis</string>
     <string name="set_as_cover">Nustatyti kaip viršelį</string>
     <string name="source_not_installed">Šaltinis neįdiegtas: %1$s</string>

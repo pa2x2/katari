@@ -353,7 +353,6 @@
     <string name="pref_hide_threshold">ความเร็วในการซ่อนเมนูบนเมื่อเลื่อน</string>
     <string name="restore_miui_warning">การสำรอง/กู้คืนอาจทำงานไม่ถูกต้องหากปิดใช้งานการเพิ่มประสิทธิภาพ MIUI</string>
     <string name="label_background_activity">กิจกรรมเบื้องหลัง</string>
-    <string name="error_no_match">ไม่พบรายการที่ตรงกัน</string>
     <string name="getting_started_guide">คู่มือเริ่มต้นใช้งาน</string>
     <string name="action_next_page">หน้าถัดไป</string>
     <string name="ext_update_all">อัปเดตทั้งหมด</string>

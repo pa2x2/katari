@@ -333,7 +333,6 @@
     <string name="include">下記を含む: %s</string>
     <string name="none">なし</string>
     <string name="information_empty_category_dialog">まだカテゴリーを登録していません。</string>
-    <string name="error_no_match">結果が見つかりませんでした</string>
     <string name="source_unsupported">ソースはサポートされていません</string>
     <string name="unread">未読</string>
     <string name="error_sharing_cover">表紙を共有できませんでした</string>

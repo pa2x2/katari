@@ -496,7 +496,6 @@
     <string name="paused">Прыпынена</string>
     <string name="title">Загаловак</string>
     <string name="source_unsupported">Крыніца не падтрымліваецца</string>
-    <string name="error_no_match">Супадзенняў не знойдзена</string>
     <string name="error_category_exists">Катэгoрыя з такой назвай ужо існуе!</string>
     <string name="picture_saved">Выява захавана</string>
     <string name="error_saving_picture">Памылка захавання выявы</string>

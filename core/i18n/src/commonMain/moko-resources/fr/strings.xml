@@ -340,7 +340,6 @@
     <string name="pref_create_folder_per_manga">Enregistrer les pages dans des dossiers séparés</string>
     <string name="pref_reader_actions">Actions</string>
     <string name="pref_grayscale">Niveaux de gris</string>
-    <string name="error_no_match">Aucune correspondance trouvée</string>
     <string name="source_unsupported">La source n\'est pas prise en charge</string>
     <string name="unread">Non lu</string>
     <string name="date">Date</string>

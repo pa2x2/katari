@@ -392,7 +392,6 @@
     <string name="error_saving_cover">Грешка при запазването на корицата</string>
     <string name="error_sharing_cover">Грешка при споделянето на корицата</string>
     <string name="source_unsupported">Източникът не се поддържа</string>
-    <string name="error_no_match">Не е намерено съвпадение</string>
     <string name="share_page_info">%1$s: %2$s, страница %3$d</string>
     <string name="database_clean">Нищо за почистване</string>
     <string name="ext_update_all">Обнови всички</string>

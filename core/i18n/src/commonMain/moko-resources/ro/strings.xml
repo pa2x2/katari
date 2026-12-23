@@ -431,7 +431,6 @@
     <string name="rotation_reverse_portrait">Format portret întors</string>
     <string name="pref_reset_viewer_flags_success">Toate setările de citire au fost resetate</string>
     <string name="popular">Populare</string>
-    <string name="error_no_match">Nimic asemănător nu a fost găsit</string>
     <string name="remove_manga">Sunteți pe cale să eliminați \"%s\" din biblioteca dvs</string>
     <string name="appwidget_updates_description">Vizualizați intrările recent actualizate din bibliotecă</string>
     <string name="pref_reset_viewer_flags_error">Nu am putut reseta setările de citire</string>

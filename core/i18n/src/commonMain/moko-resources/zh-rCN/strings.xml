@@ -351,7 +351,6 @@
     <string name="notification_incognito_text">关闭无痕模式</string>
     <string name="automatic_background">自动</string>
     <string name="cancel_all_for_series">取消此作品</string>
-    <string name="error_no_match">没有匹配项</string>
     <string name="source_unsupported">图源不受支持</string>
     <string name="unread">未读</string>
     <string name="date">日期</string>

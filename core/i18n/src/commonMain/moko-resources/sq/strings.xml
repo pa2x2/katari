@@ -310,7 +310,6 @@
     <string name="source_not_installed">Burimi nuk është i instaluar: %1$s</string>
     <string name="unread">Të palexuara</string>
     <string name="error_category_exists">Një kategori me këtë emër ekziston tashmë!</string>
-    <string name="error_no_match">Nuk u gjet asnjë përputhje</string>
     <string name="set_as_cover">Vendos si kopertinë</string>
     <string name="transition_next">Tjetra:</string>
     <string name="pref_clear_history">Pastro historinë</string>

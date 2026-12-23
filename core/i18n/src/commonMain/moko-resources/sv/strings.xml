@@ -343,7 +343,6 @@
     <string name="automatic_background">Automatisk</string>
     <string name="notification_incognito_text">Inaktivera inkognitoläge</string>
     <string name="cancel_all_for_series">Avbryt alla för denna serie</string>
-    <string name="error_no_match">Ingen matchning hittad</string>
     <string name="source_unsupported">Källan stöds inte</string>
     <string name="unread">Oläst</string>
     <string name="date">Datum</string>

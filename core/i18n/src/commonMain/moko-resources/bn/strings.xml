@@ -318,7 +318,6 @@
     <string name="action_asc">ঊর্ধ্বগামী</string>
     <string name="action_order_by_chapter_number">অধ্যায়ের নম্বর অনুসারে</string>
     <string name="action_order_by_upload_date">আপলোডের তারিখ অনুসারে</string>
-    <string name="error_no_match">পাওয়া যায়নি</string>
     <string name="source_unsupported">উৎস সমর্থিত নয়</string>
     <string name="unread">অপঠিত</string>
     <string name="error_sharing_cover">কভার শেয়ার করার সময় ত্রুটি</string>
