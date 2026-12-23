@@ -23,6 +23,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.icons.materialsymbols.rounded.Visibility
@@ -90,10 +92,37 @@ fun ServerSetupRoute(
     var apiKey by rememberSaveable { mutableStateOf(initialApiKey) }
     var endpointInvalid by rememberSaveable { mutableStateOf(false) }
     var status by remember { mutableStateOf<ProviderSetupStatus?>(null) }
+    var localNetworkAccessDenied by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val testing = status == ProviderSetupStatus.Testing
     val readyMessage = stringResource(MR.strings.server_connection_ready)
     val saveFailureMessage = stringResource(MR.strings.server_connection_save_failed)
+
+    fun test() {
+        status = ProviderSetupStatus.Testing
+        localNetworkAccessDenied = false
+        scope.launch {
+            status = when (val result = coordinator.saveAndTest(endpoint, apiKey)) {
+                ServerSetupResult.InvalidEndpoint -> {
+                    endpointInvalid = true
+                    null
+                }
+                ServerSetupResult.Ready -> ProviderSetupStatus.Success(readyMessage)
+                ServerSetupResult.ConnectionFailed -> ProviderSetupStatus.Failure(texts.connectionFailed)
+                is ServerSetupResult.LocalNetworkAccessDenied -> {
+                    localNetworkAccessDenied = true
+                    ProviderSetupStatus.Failure(result.message)
+                }
+                ServerSetupResult.SaveFailed -> ProviderSetupStatus.Failure(saveFailureMessage)
+            }
+        }
+    }
+
+    // The connection is refused at once while Android is only now asking for the access, so what the test found is out
+    // of date when the user comes back from that question, or from the app's permissions.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        if (localNetworkAccessDenied) test()
+    }
 
     ServerSetupScreen(
         texts = texts,
@@ -109,29 +138,19 @@ fun ServerSetupRoute(
             endpoint = it
             endpointInvalid = false
             status = null
+            localNetworkAccessDenied = false
         },
         onApiKeyChange = {
             apiKey = it
             status = null
+            localNetworkAccessDenied = false
         },
         onTest = {
             if (ServerEndpointPolicy.validate(endpoint) == null) {
                 endpointInvalid = true
                 return@ServerSetupScreen
             }
-            status = ProviderSetupStatus.Testing
-            scope.launch {
-                status = when (val result = coordinator.saveAndTest(endpoint, apiKey)) {
-                    ServerSetupResult.InvalidEndpoint -> {
-                        endpointInvalid = true
-                        null
-                    }
-                    ServerSetupResult.Ready -> ProviderSetupStatus.Success(readyMessage)
-                    ServerSetupResult.ConnectionFailed -> ProviderSetupStatus.Failure(texts.connectionFailed)
-                    is ServerSetupResult.LocalNetworkAccessDenied -> ProviderSetupStatus.Failure(result.message)
-                    ServerSetupResult.SaveFailed -> ProviderSetupStatus.Failure(saveFailureMessage)
-                }
-            }
+            test()
         },
         onBack = onBack,
         onDone = onDone,
