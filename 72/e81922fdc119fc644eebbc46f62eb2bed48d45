@@ -1,0 +1,65 @@
+CHANGELOG.md
+  s_636cb877bf5dfb::t_3bd4ebaa963fb3 3-8
+app-ui/src/commonMain/kotlin/app/katari/ui/host/AppProcessGraph.kt
+  s_636cb877bf5dfb::t_651e5679243182 15,35
+app-ui/src/commonMain/kotlin/app/katari/ui/host/AppProcessStart.kt
+  s_636cb877bf5dfb::t_1a42806a4d2b71 50-51,55-62
+app-ui/src/commonMain/kotlin/app/katari/ui/host/AppVisibility.kt
+  s_636cb877bf5dfb::t_a162b8608931bf 3-4,13,32,39
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/onboarding/PermissionStep.kt
+  s_636cb877bf5dfb::t_8320a207012636 74-85
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsSecurityScreen.kt
+  s_636cb877bf5dfb::t_1dab5c652a4af5 122-126
+core/common/src/commonMain/kotlin/eu/kanade/tachiyomi/core/security/PrivacyPreferences.kt
+  s_636cb877bf5dfb::t_65c4ca78e718cd 12-13
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_636cb877bf5dfb::t_994d24e01bd1e3 824-825
+core/telemetry/src/noop/commonMain/kotlin/app/katari/telemetry/Telemetry.kt
+  s_636cb877bf5dfb::t_8011920141c23b 7,19,23-26
+core/telemetry/src/posthog/androidMain/kotlin/app/katari/telemetry/PostHogClient.android.kt
+  s_636cb877bf5dfb::t_db4a4ed2d8fe21 15,42-43
+core/telemetry/src/posthog/androidMain/kotlin/app/katari/telemetry/ResumedActivity.kt
+  s_636cb877bf5dfb::t_168cb331a68e67 9,15-16
+core/telemetry/src/posthog/commonMain/kotlin/app/katari/telemetry/TelemetryConsent.kt
+  s_636cb877bf5dfb::t_2ddb4b821073bf 3,13-15,19-24,30,38,41-45,47,54-58
+core/telemetry/src/posthog/commonMain/kotlin/app/katari/telemetry/usage/InstallationActiveReport.kt
+  s_636cb877bf5dfb::t_201ab76147551e 1-39
+core/telemetry/src/posthog/desktopMain/kotlin/app/katari/telemetry/PostHogClient.desktop.kt
+  s_9cf54b1d90d868::t_b50987b40e9abb 13,19-21
+desktop/CHANGELOG.md
+  s_636cb877bf5dfb::t_9d939cad0f4f4a 3-8
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/setting/scope/SystemScopes.kt
+  s_636cb877bf5dfb::t_65c9b40bfab8c9 11
+website/src/home/GoodToKnow.astro
+  s_636cb877bf5dfb::t_fe6e3bab370ee1 32
+website/src/pages/docs/install.astro
+  s_636cb877bf5dfb::t_21669938dbcffe 14-15,88-91
+website/src/pages/download.astro
+  s_636cb877bf5dfb::t_2ad280f0bef332 44-45
+website/src/pages/privacy.astro
+  s_636cb877bf5dfb::t_9aaa9727e663b2 10,17,23,28,31,39-43,57-61,66-68,81-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "72e81922fdc119fc644eebbc46f62eb2bed48d45",
+  "prompts": {},
+  "sessions": {
+    "s_636cb877bf5dfb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e133837a-de0b-4a84-8e43-205346edd2be",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_9cf54b1d90d868": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "73ceb352-d4f7-48f8-a047-9689ea362939",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
