@@ -37,6 +37,16 @@ class ProfileLockGateTest {
         deactivated.requiresAuthNow(LOCKED_PROFILE_ID) shouldBe true
     }
 
+    @Test
+    fun `profile locked again after its idle time asks even when another profile was opened over it`() {
+        val gate = gate(lockDelayMinutes = 10)
+        gate.markAuthenticated(LOCKED_PROFILE_ID)
+        gate.markLocked(LOCKED_PROFILE_ID)
+        gate.markInactive(LOCKED_PROFILE_ID)
+
+        gate.requiresAuthNow(LOCKED_PROFILE_ID) shouldBe true
+    }
+
     private fun gate(lockDelayMinutes: Int = 10): ProfileLockGate {
         val stores = mapOf<Long, PreferenceStore>(
             OPEN_PROFILE_ID to InMemoryPreferenceStore(),
