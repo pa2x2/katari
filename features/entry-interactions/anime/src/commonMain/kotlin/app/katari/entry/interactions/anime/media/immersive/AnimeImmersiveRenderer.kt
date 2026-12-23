@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.media.EntryImmersiveActiveSessionEffect
 import app.katari.entry.interactions.media.EntryImmersiveHandle
@@ -26,13 +27,17 @@ import app.katari.video.engine.spi.VideoEngine
 import app.katari.video.engine.spi.VideoPlayerRole
 import app.katari.video.engine.spi.loading.resolvedRequest
 import app.katari.video.engine.spi.player.VideoPlayer
+import app.katari.video.engine.spi.player.VideoPlayerError
 import app.katari.video.engine.spi.player.VideoPlayerEvent
 import app.katari.video.engine.spi.player.VideoPlayerState
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.video.player.AnimePlayerBasePreferences
+import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.mediacontrols.VideoMetadata
 import eu.kanade.tachiyomi.ui.video.player.playback.capturePlaybackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.playback.playbackSnapshot
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
+import eu.kanade.tachiyomi.ui.video.player.toProblem
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -52,7 +57,15 @@ internal class AnimeImmersiveRenderer(
     private val basePreferencesProvider: () -> AnimePlayerBasePreferences,
     private val platform: AnimeClipPlatform,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
+    private val network: NetworkConnectivity,
 ) : EntryImmersiveRenderer {
+
+    private fun problemWith(error: VideoPlayerError): StringResource = when (error.category) {
+        VideoPlayerError.Category.ConnectionFailed,
+        VideoPlayerError.Category.ConnectionTimedOut,
+        -> VideoPlayerProblem.Cause.Offline.takeUnless { network.current().hasNetwork }
+        else -> null
+    }?.title ?: error.toProblem().cause.title
 
     @Composable
     override fun Content(
@@ -68,9 +81,8 @@ internal class AnimeImmersiveRenderer(
     ) {
         val videoEngine = remember { videoEngineProvider() }
         val preferences = remember { basePreferencesProvider() }
-        val unknownError = stringResource(MR.strings.unknown_error)
-        var playerErrorMessage by remember(handle.chapterId, handle.stream.resolvedRequest.url) {
-            mutableStateOf<String?>(null)
+        var playerProblem by remember(handle.chapterId, handle.stream.resolvedRequest.url) {
+            mutableStateOf<StringResource?>(null)
         }
         var hasRenderedFirstFrame by remember(handle.chapterId, handle.stream.resolvedRequest.url) {
             mutableStateOf(false)
@@ -84,7 +96,7 @@ internal class AnimeImmersiveRenderer(
                 player.addListener { event ->
                     when (event) {
                         VideoPlayerEvent.FirstFrameRendered -> hasRenderedFirstFrame = true
-                        is VideoPlayerEvent.Failed -> playerErrorMessage = event.error.message ?: unknownError
+                        is VideoPlayerEvent.Failed -> playerProblem = problemWith(event.error)
                         is VideoPlayerEvent.PositionJumped -> Unit
                     }
                 }
@@ -199,7 +211,7 @@ internal class AnimeImmersiveRenderer(
             isBuffering = isBuffering,
             hasRenderedFirstFrame = hasRenderedFirstFrame,
             keepAwake = keepAwake,
-            playerErrorMessage = playerErrorMessage,
+            playerErrorMessage = playerProblem?.let { stringResource(it) },
             muted = muted,
             subtitles = subtitles,
             subtitleAppearance = subtitleAppearance,
@@ -210,7 +222,7 @@ internal class AnimeImmersiveRenderer(
                 muted = it
                 preferences.immersiveFeedMuted = it
             },
-            onClearError = { playerErrorMessage = null },
+            onClearError = { playerProblem = null },
             onMediaWidthChange = onMediaWidthChange,
             onNextTitle = onNextTitle,
             modifier = modifier,

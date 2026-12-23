@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
@@ -18,6 +19,7 @@ import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import eu.kanade.presentation.browse.immersive.EntryImmersivePositionState
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveContent
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItem
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveItemKey
@@ -33,6 +35,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun CatalogImmersiveContent(
     catalogList: LazyPagingItems<StateFlow<CatalogListItem?>>,
     immersiveModel: EntryImmersiveViewModel,
+    sourceId: Long,
     sourceName: String,
     snackbarHostState: SnackbarHostState,
     onExitImmersive: () -> Unit,
@@ -45,17 +48,18 @@ internal fun CatalogImmersiveContent(
     val refreshError = catalogList.loadState.refresh as? LoadState.Error
     val appendError = catalogList.loadState.append as? LoadState.Error
     val error = refreshError ?: appendError
-    val retryLabel = stringResource(MR.strings.action_retry)
-    val unknownError = stringResource(MR.strings.unknown_error)
+    val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = catalogList::refresh)
+    val signIn = error?.let { errors.signIn(it.error) }
+    val snackbarAction = stringResource(if (signIn != null) MR.strings.action_sign_in else MR.strings.action_retry)
 
     LaunchedEffect(error) {
         if (catalogList.itemCount == 0 || error == null) return@LaunchedEffect
         val picked = snackbarHostState.showSnackbar(
-            message = error.error.message ?: unknownError,
-            actionLabel = retryLabel,
+            message = errors.message(error.error),
+            actionLabel = snackbarAction,
             duration = SnackbarDuration.Indefinite,
         )
-        if (picked) catalogList.retry()
+        if (picked) signIn?.invoke() ?: catalogList.retry()
     }
 
     if (catalogList.itemCount == 0 && catalogList.loadState.refresh is LoadState.Loading) {
@@ -65,11 +69,16 @@ internal fun CatalogImmersiveContent(
 
     if (catalogList.itemCount == 0) {
         val retry = EmptyScreenAction(MR.strings.action_retry, MaterialSymbols.Rounded.Refresh, catalogList::refresh)
-        val failure = error?.error?.message
-        if (failure != null) {
+        if (error != null) {
+            val actions = listOfNotNull(
+                signIn?.let {
+                    EmptyScreenAction(MR.strings.action_sign_in, MaterialSymbols.Rounded.AccountCircle, it)
+                },
+                retry,
+            )
             ProblemContent(
-                message = failure,
-                actions = listOf(ProblemAction(stringResource(retry.stringRes), retry.onClick, retry.icon)),
+                message = errors.message(error.error),
+                actions = actions.map { ProblemAction(stringResource(it.stringRes), it.onClick, it.icon) },
                 modifier = modifier,
             )
         } else {

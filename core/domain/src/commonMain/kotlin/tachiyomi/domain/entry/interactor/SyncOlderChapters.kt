@@ -1,5 +1,6 @@
 package tachiyomi.domain.entry.interactor
 
+import app.katari.core.platform.PlatformContext
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.source.entry.ChapterListPartsSource
 import eu.kanade.tachiyomi.source.entry.ChapterListRest
@@ -13,6 +14,7 @@ import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.service.ChapterListWalkLocks
 import tachiyomi.domain.source.model.SourceNotInstalledException
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 import kotlin.time.Clock
 
@@ -32,6 +34,8 @@ class SyncOlderChapters(
     private val entryChapterListWalkRepository: EntryChapterListWalkRepository,
     private val sourceManager: SourceManager,
     private val walkLocks: ChapterListWalkLocks,
+    private val errorMessages: SourceErrorMessages,
+    private val context: PlatformContext,
 ) {
     private val chapterSaver = SourceChapterSaver(
         entryChapterRepository = entryChapterRepository,
@@ -49,7 +53,7 @@ class SyncOlderChapters(
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            entryChapterListWalkRepository.setFailure(entry.id, error.message ?: error::class.simpleName)
+            entryChapterListWalkRepository.setFailure(entry.id, errorMessages.message(context, error, entry.source))
             throw error
         }
     }

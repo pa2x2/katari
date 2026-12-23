@@ -217,6 +217,7 @@ data class CatalogScreen(
                 CatalogImmersiveContent(
                     catalogList = catalogList,
                     immersiveModel = immersiveModel,
+                    sourceId = sourceId,
                     sourceName = viewModel.sourceName,
                     snackbarHostState = snackbarHostState,
                     onExitImmersive = { immersiveMode = false },

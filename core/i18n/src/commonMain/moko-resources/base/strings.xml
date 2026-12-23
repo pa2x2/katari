@@ -2472,11 +2472,10 @@
     <string name="anime_series_format_ova">OVA</string>
     <string name="anime_series_format_ona">ONA</string>
     <string name="anime_series_format_music">Music video</string>
-    <string name="anime_problem_offline">You\'re offline</string>
     <string name="anime_problem_offline_explanation">This episode isn\'t downloaded. Connect to the internet and retry.</string>
     <string name="anime_problem_unreachable">Can\'t reach the video server</string>
     <string name="anime_problem_unreachable_explanation">Check your connection. If it\'s working, the source may want you to pass a check in WebView.</string>
-    <string name="anime_problem_timed_out">The source took too long to respond</string>
+    <string name="exception_source_timed_out">The source took too long to respond</string>
     <string name="anime_problem_timed_out_explanation">It may be busy. Retry in a moment.</string>
     <string name="anime_problem_source_failed">The source couldn\'t load this episode</string>
     <string name="anime_problem_sign_in_explanation">The source plays this episode only once you\'re signed in. After you sign in, it opens again.</string>
@@ -2511,8 +2510,8 @@
     <string name="anime_problem_needs_addon">This video needs the mpv add-on</string>
     <string name="anime_problem_needs_addon_explanation">The built-in player can\'t play this video\'s format, but the mpv add-on can. It\'s a %1$s download.</string>
     <string name="anime_problem_needs_addon_explanation_unsized">The built-in player can\'t play this video\'s format, but the mpv add-on can.</string>
-    <string name="anime_problem_needs_addon_offline">You\'re offline. Connect to download it (%1$s), or pick another source.</string>
-    <string name="anime_problem_needs_addon_offline_unsized">You\'re offline. Connect to download it, or pick another source.</string>
+    <string name="anime_problem_needs_addon_offline">No Internet connection. Connect to download it (%1$s), or pick another source.</string>
+    <string name="anime_problem_needs_addon_offline_unsized">No Internet connection. Connect to download it, or pick another source.</string>
     <string name="anime_problem_addon_update">The mpv add-on needs an update</string>
     <string name="anime_problem_addon_update_explanation">This version of Katari works with mpv add-on %1$s. It\'s a %2$s download.</string>
     <string name="anime_problem_addon_update_explanation_unsized">This version of Katari needs a newer mpv add-on.</string>
@@ -3271,6 +3270,7 @@
     <string name="exception_http">HTTP %d, check website in WebView</string>
     <string name="exception_offline">No Internet connection</string>
     <string name="exception_unknown_host">Couldn\'t reach %s</string>
+    <string name="exception_site_unreachable">Couldn\'t reach the site</string>
     <string name="exception_source_stopped">The source stopped responding</string>
     <string name="exception_source_out_of_memory">The source ran out of memory on this page</string>
     <string name="exception_source_load_failed">The source couldn\'t be loaded</string>
