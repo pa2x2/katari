@@ -3266,6 +3266,7 @@
 
     <string name="migrationConfigScreen.title">Sources to search</string>
     <string name="migrationConfigScreen.optionsTitle">Migration options</string>
+    <string name="migrationConfigScreen.chooseNote">Choose at least one source to search.</string>
     <string name="migrationConfigScreen.selectedHeader">Selected</string>
     <string name="migrationConfigScreen.availableHeader">Available</string>
     <string name="migrationConfigScreen.selectNoneLabel">Select none</string>
