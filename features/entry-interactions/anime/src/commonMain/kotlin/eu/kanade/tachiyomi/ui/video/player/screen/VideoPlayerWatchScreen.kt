@@ -47,7 +47,6 @@ import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSingleTitleEndS
 import eu.kanade.tachiyomi.ui.video.player.components.VideoPlayerSwitchingOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.VideoSubtitleEditorOverlay
 import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerSafeContentPadding
-import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerWindowTitle
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerSeekDirection
 import eu.kanade.tachiyomi.ui.video.player.gesture.resolveVideoPlayerSeekPosition
 import eu.kanade.tachiyomi.ui.video.player.introtimes.Effect
@@ -426,7 +425,10 @@ internal fun VideoPlayerWatchScreen(
 
     val toolLayout by host.preferences.toolLayout.collectAsState()
     val tools = rememberViewerToolsState(PlayerTool.catalogue, toolLayout, host.preferences.toolLayout::set)
-    VideoPlayerControlsAutoHide(ui, controlsPinned || tools.arranging || tools.menuOpen)
+    VideoPlayerControlsAutoHide(
+        ui = ui,
+        controlsPinned = controlsPinned || tools.arranging || tools.menuOpen || host.input.usesScreenReader(),
+    )
 
     val displayedPositionMs = if (ui.isScrubbing) {
         ui.scrubPositionMs.coerceToPlaybackDuration(ui.playbackSnapshot.durationMs)
@@ -580,12 +582,7 @@ internal fun VideoPlayerWatchScreen(
                     player = currentPlayer,
                     input = inputTarget,
                     snapshot = ui.playbackSnapshot,
-                    title = videoPlayerWindowTitle(
-                        current.entryTitle,
-                        current.memberTitle,
-                        current.episodeName,
-                        current.childWindow.current.numberLabel,
-                    ),
+                    title = inputTarget.title,
                     endScreenVisible = endScreenVisible,
                     subtitles = { modifier ->
                         VideoPlayerSubtitles(
