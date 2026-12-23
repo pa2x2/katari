@@ -18,13 +18,13 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
-import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.SurfaceContainer
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.filter.HiddenByFiltersLine
+import eu.kanade.presentation.filter.filterStateLabel
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.updates.model.UpdatesFeedFilter
@@ -50,13 +50,7 @@ fun updatesFeedFilterSummary(
             filter.unseen to stringResource(MR.strings.action_filter_unseen),
             filter.started to stringResource(MR.strings.label_started),
             filter.bookmarked to stringResource(MR.strings.action_filter_bookmarked),
-        ).forEach { (state, label) ->
-            when (state) {
-                TriState.ENABLED_IS -> add(label)
-                TriState.ENABLED_NOT -> add(stringResource(MR.strings.updates_filter_not, label))
-                TriState.DISABLED -> Unit
-            }
-        }
+        ).forEach { (state, label) -> filterStateLabel(state, label)?.let(::add) }
         addSelection(filter.categories) { categoryNames[it] }
         addSelection(filter.types) { stringResource(it.entryTypePresentation().displayNameLabel) }
         addSelection(filter.sources) { sources[it] }
@@ -72,7 +66,7 @@ private fun <T> MutableList<String>.addSelection(
 ) {
     selection.included.forEach { value -> name(value)?.let(::add) }
     selection.excluded.forEach { value ->
-        name(value)?.let { add(stringResource(MR.strings.updates_filter_not, it)) }
+        name(value)?.let { label -> filterStateLabel(TriState.ENABLED_NOT, label)?.let(::add) }
     }
 }
 
@@ -132,16 +126,10 @@ internal fun LazyListScope.updatesFeedFooterItem(
                 .padding(horizontal = KatariTheme.spacing.contentInset, vertical = KatariTheme.spacing.s),
         ) {
             if (hiddenByFilters > 0) {
-                Text(
-                    text = listOf(
-                        pluralStringResource(MR.plurals.updates_hidden_by_filters, hiddenByFilters, hiddenByFilters),
-                        stringResource(MR.strings.action_clear),
-                    ).joinToString(" · "),
-                    modifier = Modifier
-                        .pressable(onClick = onClearFilters)
-                        .padding(vertical = KatariTheme.spacing.xs),
-                    role = TextRole.Supporting,
-                    tone = ContentTone.Primary,
+                HiddenByFiltersLine(
+                    count = hiddenByFilters,
+                    resetLabel = stringResource(MR.strings.action_clear),
+                    onReset = onClearFilters,
                 )
             }
             if (fromHiddenSources > 0) {

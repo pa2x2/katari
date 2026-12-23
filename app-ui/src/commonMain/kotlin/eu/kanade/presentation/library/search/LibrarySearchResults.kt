@@ -44,6 +44,7 @@ import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.core.preference.PreferenceMutableState
+import eu.kanade.presentation.filter.HiddenByFiltersLine
 import eu.kanade.presentation.library.components.BindScrollToTop
 import eu.kanade.presentation.library.components.GlobalSearchItem
 import eu.kanade.presentation.library.components.LibraryComfortableGridEntry
@@ -52,18 +53,21 @@ import eu.kanade.presentation.library.components.LibraryDisplaySettings
 import eu.kanade.presentation.library.components.LibraryListEntry
 import eu.kanade.presentation.library.components.LibraryPageClicks
 import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
+import eu.kanade.presentation.library.filter.LibraryFilterResets
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
+import eu.kanade.tachiyomi.ui.library.LibraryFiltering
 import eu.kanade.tachiyomi.ui.library.LibraryPage
 import eu.kanade.tachiyomi.ui.library.displayTitle
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Search results from every library page in one scroll: each page with matches gets a header and a short preview,
- * which "See all" opens in place.
+ * which "See all" opens in place. What the filters hide is counted, as a search looks past them.
  */
 @Composable
 internal fun LibrarySearchResults(
@@ -78,6 +82,8 @@ internal fun LibrarySearchResults(
     pageClicks: LibraryPageClicks,
     onClickContinueReading: ((LibraryItem) -> Unit)?,
     isContinueReadingAvailable: (LibraryItem) -> Boolean,
+    filtering: LibraryFiltering,
+    filterResets: LibraryFilterResets,
     onGlobalSearchClicked: (() -> Unit)?,
     scrollToTopTarget: LibraryScrollToTopTarget,
     modifier: Modifier = Modifier,
@@ -88,6 +94,8 @@ internal fun LibrarySearchResults(
     if (sections.isEmpty()) {
         LibrarySearchNoResults(
             searchQuery = searchQuery,
+            filtering = filtering,
+            filterResets = filterResets,
             contentPadding = contentPadding,
             onGlobalSearchClicked = onGlobalSearchClicked,
             modifier = modifier,
@@ -119,6 +127,8 @@ internal fun LibrarySearchResults(
                 onOpenChange = { page, open ->
                     openedPageIds = if (open) openedPageIds + page.id else openedPageIds - page.id
                 },
+                filtering = filtering,
+                filterResets = filterResets,
                 onGlobalSearchClicked = onGlobalSearchClicked,
             )
         }
@@ -146,6 +156,8 @@ private fun LibrarySearchResultsGrid(
     isContinueReadingAvailable: (LibraryItem) -> Boolean,
     openedPageIds: Set<String>,
     onOpenChange: (LibraryPage, open: Boolean) -> Unit,
+    filtering: LibraryFiltering,
+    filterResets: LibraryFilterResets,
     onGlobalSearchClicked: (() -> Unit)?,
 ) {
     val defaultCategoryTitle = stringResource(MR.strings.label_default)
@@ -171,6 +183,17 @@ private fun LibrarySearchResultsGrid(
                     searchQuery = searchQuery,
                     onClick = onGlobalSearchClicked,
                     modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        if (filtering.hidden.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_search_hidden") {
+                val reset = filterResets.resetFor(filtering, filtering.hidden, MR.strings.action_clear)
+                HiddenByFiltersLine(
+                    count = filtering.hidden.size,
+                    resetLabel = stringResource(reset.stringRes),
+                    onReset = reset.onClick,
+                    modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
                 )
             }
         }
@@ -240,18 +263,31 @@ private fun LibrarySearchResultsGrid(
     }
 }
 
-/** Names the query that matched nothing and offers to look for it in sources instead. */
+/** Names the query that matched nothing, or nothing the filters show, and offers to look for it in sources instead. */
 @Composable
 private fun LibrarySearchNoResults(
     searchQuery: String,
+    filtering: LibraryFiltering,
+    filterResets: LibraryFilterResets,
     contentPadding: PaddingValues,
     onGlobalSearchClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val hidden = filtering.hidden
     EmptyScreen(
-        message = stringResource(MR.strings.library_search_no_match, searchQuery),
+        message = if (hidden.isEmpty()) {
+            stringResource(MR.strings.library_search_no_match, searchQuery)
+        } else {
+            pluralStringResource(
+                MR.plurals.library_search_hidden_by_filters,
+                hidden.size,
+                hidden.size,
+                searchQuery,
+            )
+        },
         reason = EmptyReason.NoMatch,
         modifier = modifier.padding(contentPadding),
+        actions = if (hidden.isEmpty()) null else listOf(filterResets.resetFor(filtering, hidden)),
     ) {
         if (onGlobalSearchClicked != null) {
             Button(
@@ -262,19 +298,20 @@ private fun LibrarySearchNoResults(
                 icon = MaterialSymbols.Rounded.TravelExplore,
             )
         }
-        Text(
-            text = stringResource(MR.strings.library_search_no_match_tip),
-            modifier = Modifier.padding(top = KatariTheme.spacing.l),
-            role = TextRole.Supporting,
-            textAlign = TextAlign.Center,
-        )
+        if (hidden.isEmpty()) {
+            Text(
+                text = stringResource(MR.strings.library_search_no_match_tip),
+                modifier = Modifier.padding(top = KatariTheme.spacing.l),
+                role = TextRole.Supporting,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
 /**
- * A page's heading in the results, whose button shows all of them or only the preview again; without [onOpenChange]
- * the preview is all of them. [overRowGroup] lines it up with the card of list rows
- * under it.
+ * A page's heading in the results, whose button shows all of them or only the preview again; null [onOpenChange] means
+ * the preview is all of them. [overRowGroup] lines it up with the card of list rows under it.
  */
 @Composable
 private fun LibrarySearchSectionHeader(

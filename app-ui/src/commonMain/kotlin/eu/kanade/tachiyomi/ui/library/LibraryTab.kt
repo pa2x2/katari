@@ -56,6 +56,7 @@ import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.LibraryUpdatesSheet
 import eu.kanade.presentation.library.components.librarySelectionActions
+import eu.kanade.presentation.library.filter.LibraryFilterResets
 import eu.kanade.presentation.library.settings.LibraryCoverLayoutSettings
 import eu.kanade.presentation.library.settings.LibrarySettingsDialog
 import eu.kanade.presentation.library.update.rememberReportingLibraryUpdateStarter
@@ -210,7 +211,7 @@ data object LibraryTab : Tab {
                     page = state.coercedActivePageIndex,
                 )
                 LibraryToolbar(
-                    hasActiveFilters = state.hasActiveFilters,
+                    hasActiveFilters = state.libraryData.filtering.isActive,
                     selectedCount = state.selection.size,
                     title = title,
                     currentGrouping = state.grouping,
@@ -253,7 +254,7 @@ data object LibraryTab : Tab {
                 state.isLoading -> {
                     LoadingScreen(Modifier.padding(contentPadding))
                 }
-                state.searchQuery.isNullOrEmpty() && !state.hasActiveFilters && state.isLibraryEmpty -> {
+                state.searchQuery.isNullOrEmpty() && state.isLibraryEmpty -> {
                     val handler = LocalUriHandler.current
                     val restoreBackup = rememberRestoreBackupLauncher()
                     // A restore into an empty library shows here until its first entry arrives
@@ -290,7 +291,13 @@ data object LibraryTab : Tab {
                         selection = state.selection,
                         contentPadding = contentPadding,
                         currentPage = state.coercedActivePageIndex,
-                        hasActiveFilters = state.hasActiveFilters,
+                        filtering = state.displayedFiltering,
+                        filterResets = remember(viewModel) {
+                            LibraryFilterResets(
+                                onClearFilters = viewModel::clearFilters,
+                                onTurnOffDownloadedOnly = viewModel::turnOffDownloadedOnly,
+                            )
+                        },
                         showPageTabs = state.showCategoryTabs,
                         showItemCounts = state.showEntryCount,
                         onChangeCurrentPage = { index ->
@@ -365,7 +372,7 @@ data object LibraryTab : Tab {
                     onDismissRequest = onDismissRequest,
                     viewModel = settingsViewModel,
                     category = state.activeSortCategory,
-                    filterAvailability = state.libraryData.filterAvailability,
+                    filterAvailability = state.libraryData.filtering.availability,
                     sizing = sizing,
                 )
             }

@@ -593,7 +593,12 @@
         <item quantity="one">%d hidden</item>
         <item quantity="other">%d hidden</item>
     </plurals>
-    <plurals name="updates_hidden_by_filters">
+    <plurals name="library_search_hidden_by_filters">
+        <item quantity="one">%1$d title matching “%2$s” is hidden by filters</item>
+        <item quantity="other">%1$d titles matching “%2$s” are hidden by filters</item>
+    </plurals>
+
+    <plurals name="hidden_by_filters">
         <item quantity="one">%d hidden by filters</item>
         <item quantity="other">%d hidden by filters</item>
     </plurals>

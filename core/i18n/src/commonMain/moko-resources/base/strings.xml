@@ -2686,6 +2686,8 @@
     <string name="action_show_less">Show less</string>
     <string name="library_search_tips_title">Search tips</string>
     <string name="library_search_tips_examples">genre:action unread&gt;0 — unread action series\nauthor:ONE || author:Murata — either author\n-genre:romance — leave a genre out</string>
+    <string name="library_no_match">No titles match %1$s</string>
+    <string name="action_turn_off_downloaded_only">Turn off Downloaded only</string>
     <string name="library_search_no_match">Nothing in your library matches “%1$s”</string>
     <string name="library_search_sources_for">Search sources for “%1$s”</string>
     <string name="library_search_no_match_tip">Tip: search a single field with author: or genre:</string>
@@ -3193,7 +3195,7 @@
     <string name="information_no_recent">No recent updates</string>
     <string name="updates_no_match">No updates match %s</string>
     <string name="updates_window">Showing updates from the last 3 months</string>
-    <string name="updates_filter_not">not %s</string>
+    <string name="filter_not">not %s</string>
     <string name="information_empty_library">Your library is empty</string>
     <string name="information_empty_library_hint">Add series from a source, or bring your library back from a backup.</string>
     <string name="action_browse_sources">Browse sources</string>
