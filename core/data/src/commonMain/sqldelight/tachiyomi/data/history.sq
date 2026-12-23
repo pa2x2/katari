@@ -55,17 +55,18 @@ UPDATE history
 SET last_read = 0
 WHERE _id = :historyId;
 
+-- History shows a merged entry as one row, so all of its titles are reset with the one the row names
 resetHistoryByEntryId:
 UPDATE history
 SET last_read = 0
-WHERE _id IN (
-    SELECT H._id
-    FROM entries AS ENT
-    INNER JOIN chapters AS C
-    ON ENT._id = C.entry_id
-    INNER JOIN history AS H
-    ON C._id = H.chapter_id
-    WHERE ENT._id = :entryId
+WHERE entry_id = :entryId
+OR entry_id IN (
+    SELECT MEMBER.entry_id
+    FROM merged_entries OWNER
+    JOIN merged_entries MEMBER
+    ON MEMBER.profile_id = OWNER.profile_id
+    AND MEMBER.target_entry_id = OWNER.target_entry_id
+    WHERE OWNER.entry_id = :entryId
 );
 
 removeAllHistory:
