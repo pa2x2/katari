@@ -1,5 +1,11 @@
 # Desktop Changelog
 
+## [Unreleased]
+
+### Added
+
+- **App:** Katari counts the installations in use, which *Settings › Security and privacy* turns off.
+
 ## [1.11.1] - 2026-12-21
 
 ### Performance

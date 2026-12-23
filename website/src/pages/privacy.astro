@@ -7,33 +7,39 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
 <Page title="Privacy policy · Katari" description="What Katari sends, where it goes, and how to turn it off.">
   <main id="content" data-pagefind-body data-pagefind-filter="section:Privacy">
     <h1>Privacy policy</h1>
-    <p class="updated">Last updated 19 December 2026</p>
+    <p class="updated">Last updated 23 December 2026</p>
     <p>
       Katari keeps your library, reading and watching progress, history, downloads, backups and settings on your device.
       It has no accounts, and no server of its own that receives them. This page lists everything that leaves your
       device, where it goes, and how to stop it.
     </p>
 
-    <h2 id="crash-logs-and-usage-data">Crash logs and usage data</h2>
+    <h2 id="crash-logs-and-usage-data">Crash logs, installation count and usage data</h2>
     <p>
       Only Katari and Katari for Linux as released on GitHub send them. <strong>Katari FOSS</strong> and builds made from
       the source code send nothing.
     </p>
     <p>
-      Two switches decide what is sent. Setup shows them, and you can change them any time in
+      Three switches decide what is sent. Setup shows them, and you can change them any time in
       <Path>Settings › Security and privacy</Path>:
     </p>
     <ul>
       <li><strong>Send crash logs</strong> is on until you turn it off.</li>
+      <li><strong>Count this installation</strong> is on until you turn it off.</li>
       <li><strong>Allow analytics</strong> is off until you turn it on.</li>
     </ul>
-    <p>With both off, Katari sends nothing. Turning a switch off stops what it covers from then on.</p>
+    <p>With all three off, Katari sends nothing. Turning a switch off stops what it covers from then on.</p>
 
     <h3>What they contain</h3>
     <ul>
       <li>
         <strong>Crash logs</strong>: the error and where in Katari's code it happened, including when Katari stops
         responding. An error's message can include what Katari was working on, such as a web address from a source.
+      </li>
+      <li>
+        <strong>Installation count</strong>, sent on each day you use Katari, once you have finished its setup: that this
+        installation is in use, and whether the other two switches are on. It shows how many installations there are and
+        for how long they stay in use, and says nothing about what you do in Katari.
       </li>
       <li>
         <strong>Usage data</strong>, sent on each day you use Katari: how many entries your library holds of each
@@ -48,15 +54,18 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
         was spent waiting on the source. Never a title, or the name of a source or an extension.
       </li>
       <li>
-        <strong>Both</strong>: the screen that was showing and the kind of entry it was about, such as a comic or a
-        video, but never its title. Katari's version. Your device's maker and model, system version, language and screen
+        <strong>Crash logs and usage data</strong>: the screen that was showing and the kind of entry it was about, such
+        as a comic or a video, but never its title.
+      </li>
+      <li>
+        <strong>All three</strong>: Katari's version. Your device's maker and model, system version, language and screen
         size, and on Android its network type and mobile carrier. On Linux, the distribution, the desktop and the
         session type.
       </li>
       <li>
-        A random identifier created on your device, so that reports from one installation can be told apart. It is not
-        linked to your name, an email address or any account. Clearing Katari's data or installing it again creates a
-        new one.
+        A random identifier created on your device, the same in all three, so that reports from one installation can be
+        told apart. It is not linked to your name, an email address or any account. Clearing Katari's data or
+        installing it again creates a new one.
       </li>
     </ul>
 
@@ -69,8 +78,8 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
       covers how it handles them.
     </p>
     <p>
-      Only Katari's developer reads them, to find and fix problems and to learn which parts of the app are used. They
-      are not sold, shared with anyone else or used for advertising.
+      Only Katari's developer reads them, to find and fix problems, to know how many people a change reaches and to
+      learn which parts of the app are used. They are not sold, shared with anyone else or used for advertising.
     </p>
 
     <h2 id="connections-you-choose">Connections you choose</h2>

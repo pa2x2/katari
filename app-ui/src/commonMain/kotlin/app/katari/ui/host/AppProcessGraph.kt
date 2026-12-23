@@ -12,6 +12,7 @@ import app.katari.ui.buildinfo.AppBuild
 import app.katari.ui.telemetry.AppStateReader
 import app.katari.upgrade.MigrationGraph
 import dev.zacsweers.metro.Multibinds
+import eu.kanade.domain.base.OnboardingPreferences
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
@@ -31,6 +32,7 @@ interface AppProcessGraph : MigrationGraph {
     val appBuild: AppBuild
     val networkPreferences: NetworkPreferences
     val privacyPreferences: PrivacyPreferences
+    val onboardingPreferences: OnboardingPreferences
 
     val logDestinations: LogDestinations
     val networkHelper: NetworkHelper

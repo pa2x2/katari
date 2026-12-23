@@ -10,13 +10,15 @@ internal actual object PostHogClient {
     actual fun setUp(
         token: String,
         host: TelemetryHost,
-        addedProperties: (event: String) -> Map<String, Any>?,
+        addedProperties: (event: String, activity: String?) -> Map<String, Any>?,
         onActivityResumed: (name: String) -> Unit,
         scope: CoroutineScope,
     ) {
         val session = LinuxSession.read().properties
         val beforeSend = PostHogBeforeSend { event ->
-            addedProperties(event.event)?.let { added -> event.copy { properties = added + session + properties } }
+            addedProperties(event.event, null)?.let { added ->
+                event.copy { properties = added + session + properties }
+            }
         }
         val config = PostHogConfig(token) {
             this.host = PostHogProject.HOST

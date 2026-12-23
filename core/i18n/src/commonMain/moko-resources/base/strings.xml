@@ -821,6 +821,8 @@
     <string name="onboarding_permission_ignore_battery_opts_description">Avoid interruptions to long-running library updates, downloads, backup restores, and syncs.</string>
     <string name="onboarding_permission_crash_reports">Send crash logs</string>
     <string name="onboarding_permission_crash_reports_description">Send anonymized crash logs to the developers.</string>
+    <string name="onboarding_permission_installation_count">Count this installation</string>
+    <string name="onboarding_permission_installation_count_description">On days you use the app, send its version and your device\'s details. Never what you read or watch.</string>
     <string name="onboarding_permission_analytics">Allow analytics</string>
     <string name="onboarding_permission_analytics_description">Send anonymized usage data to improve app features.</string>
     <string name="onboarding_permission_action_grant">Grant</string>

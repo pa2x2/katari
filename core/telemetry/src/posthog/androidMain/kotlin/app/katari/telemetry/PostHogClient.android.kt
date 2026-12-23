@@ -12,7 +12,7 @@ internal actual object PostHogClient {
     actual fun setUp(
         token: String,
         host: TelemetryHost,
-        addedProperties: (event: String) -> Map<String, Any>?,
+        addedProperties: (event: String, activity: String?) -> Map<String, Any>?,
         onActivityResumed: (name: String) -> Unit,
         scope: CoroutineScope,
     ) {
@@ -39,8 +39,8 @@ internal actual object PostHogClient {
             errorTrackingConfig.autoCapture = true
             errorTrackingConfig.captureNativeCrashes = true
             addBeforeSend { event ->
-                addedProperties(event.event)?.let { added ->
-                    val properties = added + resumedActivity.properties + event.properties.orEmpty()
+                addedProperties(event.event, resumedActivity.name)?.let { added ->
+                    val properties = added + event.properties.orEmpty()
                     event.copy(properties = withoutMainLoopFrames(properties).toMutableMap())
                 }
             }

@@ -11,8 +11,8 @@ import Question from "../../guide/Question.astro";
     <PlatformAnswers>
       <p slot="android">
         Katari runs on phones and tablets with Android 12 or newer. Most people want <strong>Katari</strong>. The same app
-        without Google services is <strong>Katari FOSS</strong>, which never sends crash logs or usage data. Smaller files
-        made for one type of processor are there too.
+        without Google services is <strong>Katari FOSS</strong>, which sends no crash logs, installation count or usage
+        data. Smaller files made for one type of processor are there too.
       </p>
       <p slot="linux">
         The AppImage, for computers with a 64-bit Intel or AMD processor (x86_64). It is the whole app in one file, the
@@ -85,10 +85,10 @@ import Question from "../../guide/Question.astro";
 
   <Question id="data-sent" question="What does Katari send, and can I turn it off?">
     <p>
-      Katari can send crash logs and usage data. Its setup shows both as switches, and you can change them any time in
-      <Path>Settings › Security and privacy</Path>. Crash logs are on until you turn them off, and usage data is off until
-      you turn it on. The <a href="/privacy/">privacy policy</a> lists what they contain and everything else
-      Katari sends. Katari FOSS for Android sends neither.
+      Katari can send crash logs, usage data and, on days you use it, that this installation is in use. Its setup shows
+      all three as switches, and you can change them any time in <Path>Settings › Security and privacy</Path>. Crash logs
+      and the installation count are on until you turn them off, and usage data is off until you turn it on. The
+      <a href="/privacy/">privacy policy</a> lists what they contain and everything else Katari sends. Katari FOSS for Android sends none of them.
     </p>
   </Question>
 </GuidePage>

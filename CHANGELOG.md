@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **App:** Katari counts the installations in use, which *Settings › Security and privacy* turns off.
+
 ## [3.14.2] - 2026-12-23
 
 ### Fixed
