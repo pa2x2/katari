@@ -286,10 +286,15 @@ internal fun RowFrame(
  * there, otherwise on the next line, so a title that wraps doesn't leave it on a line of its own.
  */
 @Composable
-internal fun RowTitle(title: String, suffix: (@Composable () -> Unit)? = null, modifier: Modifier = Modifier) {
-    val role = LocalRowDensity.current.titleRole
+internal fun RowTitle(
+    title: String,
+    suffix: (@Composable () -> Unit)? = null,
+    modifier: Modifier = Modifier,
+    role: TextRole = LocalRowDensity.current.titleRole,
+    tone: ContentTone = ContentTone.Inherit,
+) {
     if (suffix == null) {
-        Text(title, modifier = modifier, role = role, wholeWords = true)
+        Text(title, modifier = modifier, role = role, tone = tone, wholeWords = true)
         return
     }
     val gap = KatariTheme.spacing.s
@@ -301,6 +306,7 @@ internal fun RowTitle(title: String, suffix: (@Composable () -> Unit)? = null, m
                 title,
                 modifier = modifier,
                 role = role,
+                tone = tone,
                 wholeWords = true,
                 onTextLayout = { titleLayout.result = it },
             )

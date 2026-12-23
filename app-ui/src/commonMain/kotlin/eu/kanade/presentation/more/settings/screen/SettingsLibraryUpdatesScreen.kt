@@ -86,8 +86,9 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
             getScheduleGroup(viewModel, state, libraryPreferences),
             getCategoriesGroup(state, viewModel, onOpenCategory = { navigator.push(CategoryUpdateRulesScreen(it)) })
                 .takeIf { state.hasUserCategories },
-            getSourcesGroup(state, viewModel).takeIf { state.sources.isNotEmpty() },
-            getTypesGroup(state, viewModel).takeIf { state.types.size > 1 },
+            // Built while hidden too, so their settings are known wherever these screens list them
+            getSourcesGroup(state, viewModel, libraryPreferences),
+            getTypesGroup(state, viewModel, libraryPreferences),
             getSkipRulesGroup(state, viewModel, libraryPreferences),
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.library_updates_also),
@@ -200,12 +201,15 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
     private fun getSourcesGroup(
         state: LibraryUpdatesSettingsViewModel.State,
         viewModel: LibraryUpdatesSettingsViewModel,
+        libraryPreferences: LibraryPreferences,
     ): Preference.PreferenceGroup {
         var expanded by rememberSaveable { mutableStateOf(false) }
         val off = state.sources.count { !it.checked }
         val total = state.sources.size
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_sources),
+            visible = state.sources.isNotEmpty(),
+            storedPreference = libraryPreferences.updatePausedSources,
             preferenceItems = if (expanded) {
                 state.sources.map { sourceSwitch(it, viewModel) } +
                     showAllToggle(expanded = true, onToggle = { expanded = false })
@@ -247,9 +251,12 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
     private fun getTypesGroup(
         state: LibraryUpdatesSettingsViewModel.State,
         viewModel: LibraryUpdatesSettingsViewModel,
+        libraryPreferences: LibraryPreferences,
     ): Preference.PreferenceGroup {
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.library_updates_types),
+            visible = state.types.size > 1,
+            storedPreference = libraryPreferences.updateExcludedEntryTypes,
             preferenceItems = state.types.map { row ->
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(row.type.entryTypePresentation().displayNameLabel),
@@ -272,6 +279,7 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
         val rules = LibraryPreferences.skipRulesOf(values)
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.library_updates_skip_when),
+            storedPreference = libraryPreferences.updateSkipRules,
             preferenceItems = LibraryUpdateSkipRule.entries.map { rule ->
                 val on = rule.isOn(rules)
                 val hits = state.preview?.skipRuleHits?.get(rule)

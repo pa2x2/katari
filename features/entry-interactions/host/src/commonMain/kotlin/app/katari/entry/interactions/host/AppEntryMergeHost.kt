@@ -266,9 +266,7 @@ internal class AppEntryMergeHost(
                 previousGroups.singleOrNull()?.let { previous ->
                     swapMergedEntryOwnData(profileId, previousMainId = previous.targetEntryId, mainId = targetId)
                 }
-                finalIds.forEachIndexed { index, entryId ->
-                    merged_entriesQueries.insert(profileId, targetId, entryId, index.toLong())
-                }
+                insertGroup(profileId, targetId, finalIds)
                 targetId
             } else {
                 finalIds.singleOrNull()
@@ -441,9 +439,7 @@ internal class AppEntryMergeHost(
 
             merged_entriesQueries.deleteByTargetId(profileId, transition.expected.targetEntryId)
             transition.replacementTargetEntryId?.let { targetId ->
-                transition.replacementOrderedEntryIds.forEachIndexed { index, entryId ->
-                    merged_entriesQueries.insert(profileId, targetId, entryId, index.toLong())
-                }
+                insertGroup(profileId, targetId, transition.replacementOrderedEntryIds)
             }
             transition.libraryRemovalEntryIds.forEach { entryId ->
                 entriesQueries.setFavoriteForProfile(false, profileId, entryId)
@@ -490,9 +486,7 @@ internal class AppEntryMergeHost(
                 merged_entriesQueries.deleteByTargetId(profileId, expected.targetEntryId)
             }
             transition.replacementGroups.forEach { group ->
-                group.orderedEntryIds.forEachIndexed { index, entryId ->
-                    merged_entriesQueries.insert(profileId, group.targetEntryId, entryId, index.toLong())
-                }
+                insertGroup(profileId, group.targetEntryId, group.orderedEntryIds)
             }
             transition.libraryRemovalEntryIds.forEach { entryId ->
                 entriesQueries.setFavoriteForProfile(false, profileId, entryId)
@@ -526,9 +520,7 @@ internal class AppEntryMergeHost(
             transition.expectedGroups.forEach { expected ->
                 merged_entriesQueries.deleteByTargetId(profileId, expected.targetEntryId)
             }
-            transition.orderedEntryIds.forEachIndexed { index, entryId ->
-                merged_entriesQueries.insert(profileId, transition.targetEntryId, entryId, index.toLong())
-            }
+            insertGroup(profileId, transition.targetEntryId, transition.orderedEntryIds)
             return EntryMergeHostTransitionResult.Applied(transition.targetEntryId)
         }
 
@@ -577,9 +569,7 @@ internal class AppEntryMergeHost(
                 merged_entriesQueries.deleteByTargetId(profileId, expected.targetEntryId)
             }
             transition.groups.forEach { group ->
-                group.orderedEntryIds.forEachIndexed { index, entryId ->
-                    merged_entriesQueries.insert(profileId, group.targetEntryId, entryId, index.toLong())
-                }
+                insertGroup(profileId, group.targetEntryId, group.orderedEntryIds)
             }
             source_merge_listingsQueries.deleteByRoot(profileId, root.id)
             transition.listing.forEachIndexed { index, entryId ->
@@ -681,14 +671,7 @@ internal class AppEntryMergeHost(
                 val destinationTargetId = transition.destinationEntryIdsBySourceEntryId
                     .getValue(sourceGroup.targetEntryId)
                 validatePersistedGroup(transition.destinationProfileId, orderedDestinationIds)
-                orderedDestinationIds.forEachIndexed { index, entryId ->
-                    merged_entriesQueries.insert(
-                        transition.destinationProfileId,
-                        destinationTargetId,
-                        entryId,
-                        index.toLong(),
-                    )
-                }
+                insertGroup(transition.destinationProfileId, destinationTargetId, orderedDestinationIds)
             }
             // Listed titles that stayed behind are left out until the next refresh lists them again
             transition.expectedSourceListings.forEach { (sourceRootId, listing) ->
@@ -791,9 +774,19 @@ private suspend fun Database.loadMemberships(profileId: Long): List<EntryMergeMe
 }
 
 /**
- * The merge these rows hold, or null when they hold none. One member left is no merge either: sync writes a merge's
- * members one record at a time, and a member that never syncs, such as a local-source entry, leaves other devices
- * with the rest alone.
+ * Writes the merge of [orderedEntryIds], none of which another merge holds. A member may still have a row left alone
+ * ([toMembership]), which would keep the merge from being saved, so those go first.
+ */
+private suspend fun Database.insertGroup(profileId: Long, targetId: Long, orderedEntryIds: List<Long>) {
+    orderedEntryIds.forEach { merged_entriesQueries.deleteByEntryId(profileId, it) }
+    orderedEntryIds.forEachIndexed { index, entryId ->
+        merged_entriesQueries.insert(profileId, targetId, entryId, index.toLong())
+    }
+}
+
+/**
+ * The merge these rows hold, or null when they hold none. One member left alone is no merge either: sync used to lose
+ * members of the merges it received, and a device that stopped syncing before that was fixed still has such rows.
  */
 private fun List<Pair<Long, Long>>.toMembership(profileId: Long): EntryMergeMembershipSnapshot? {
     if (size < 2) return null

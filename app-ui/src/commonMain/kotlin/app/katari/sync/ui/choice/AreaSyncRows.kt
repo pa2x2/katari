@@ -29,7 +29,7 @@ internal fun areaSyncPreferences(
     // Where a setting is tells apart settings of the same name, such as each reader's own, and says what a title
     // such as "Entry type" is about
     val subtitle: @Composable (AreaSetting, String?) -> String? = { setting, state ->
-        detail(setting.screen, setting.group, state)
+        detail(setting.place, setting.group, state)
     }
     val byScope = settings.groupBy { it.mark.scope }
 
@@ -42,7 +42,7 @@ internal fun areaSyncPreferences(
         val state = if (on) null else stringResource(MR.strings.sync_choice_off)
         settingRow(setting, subtitle(setting, state), on, synced, onSyncSetting)
     }
-    // A menu's settings sync or stay together, after the settings Settings lists one by one
+    // A menu's settings sync or stay together, after those listed one by one
     val menuRows = MenuSettings.entries.filter { PreferenceScopes.areaOf(it) == area }.map { menu ->
         val title = menu.title()
         val on = choices.syncs(menu)

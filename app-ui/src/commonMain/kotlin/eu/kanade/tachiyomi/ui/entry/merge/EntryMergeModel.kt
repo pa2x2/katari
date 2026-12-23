@@ -4,7 +4,6 @@ import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.merge.EntryMergeCommitIntent
 import app.katari.entry.interactions.merge.EntryMergeDissolveIntent
 import app.katari.entry.interactions.merge.EntryMergeEditorProjection
-import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
 import app.katari.entry.interactions.merge.EntryMergePrepareIntent
@@ -23,6 +22,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -63,8 +64,18 @@ class EntryMergeModel(
 
     private val mergedEntryMovedEvents = Channel<Long>(Channel.CONFLATED)
 
-    /** A save made another title the main one: the merged entry now shows under that title's id. */
+    /** Another title became the main one, here or on another device: the merged entry now shows under its id. */
     val mergedEntryMoved: Flow<Long> = mergedEntryMovedEvents.receiveAsFlow()
+
+    init {
+        scope.launchIO {
+            members.mainTitleTakeovers().collectLatest { mainId ->
+                // Leaving the page would close an open sheet with the changes made in it
+                sheetState.first { it == null }
+                mergedEntryMovedEvents.send(mainId)
+            }
+        }
+    }
 
     fun dismiss() {
         sheetState.value = null
@@ -111,14 +122,33 @@ class EntryMergeModel(
         val loaded = state.loaded ?: return
         val edit = (sheetState.value as? EntryMergeSheet.Manage)?.edit ?: return
         scope.launchIO {
-            val result = entryMergeFeature.execute(edit.commitIntent())
-            if (result !is EntryMergeExecutionResult.Applied) return@launchIO
+            val saved = savedOrShown(mergeEdits.save(edit) { prepareExisting(loaded.entry) })
+                ?: return@launchIO
             dismiss()
-            val shownEntryId = result.outcome.visibleSubject?.entryId
+            // The main title taken out of the merge leaves no takeover to observe on its page
+            val shownEntryId = saved.visibleEntryId
             if (!edit.unmerges && shownEntryId != null && shownEntryId != loaded.entry.id) {
                 mergedEntryMovedEvents.trySend(shownEntryId)
             }
         }
+    }
+
+    private suspend fun prepareExisting(entry: Entry): EntryMergePreparationResult =
+        entryMergeFeature.prepare(EntryMergePrepareIntent(listOf(entry)))
+
+    /** [save] where it went through; otherwise null, with the sheet showing the merge as it is now, or closed. */
+    private fun savedOrShown(save: MergeSave): MergeSave.Saved? {
+        when (save) {
+            is MergeSave.Saved -> return save
+            is MergeSave.Open -> updateManage(save.edit)
+            is MergeSave.Lapsed -> {
+                dismiss()
+                scope.launch {
+                    snackbarHostState.showSnackbar(context.stringResource(MR.strings.merge_not_saved_changed))
+                }
+            }
+        }
+        return null
     }
 
     /** Unmerges the merge at once, and offers to merge the same titles again in the same order. */
@@ -126,10 +156,8 @@ class EntryMergeModel(
         val loaded = state.loaded ?: return
         val edit = (sheetState.value as? EntryMergeSheet.Manage)?.edit ?: return
         scope.launchIO {
-            val result = entryMergeFeature.execute(
-                EntryMergeDissolveIntent(EntryMergeSubject(loaded.entry.profileId, loaded.entry.id)),
-            )
-            if (result !is EntryMergeExecutionResult.Applied) return@launchIO
+            val unmerge = EntryMergeDissolveIntent(EntryMergeSubject(loaded.entry.profileId, loaded.entry.id))
+            if (savedOrShown(mergeEdits.save(edit, unmerge) { prepareExisting(loaded.entry) }) == null) return@launchIO
             dismiss()
             val titles = edit.storedOrder.map { it.entry.entry }
             scope.launch {

@@ -48,8 +48,11 @@ internal fun SectionHeader(
             if (icon != null) {
                 Icon(icon, contentDescription = null, tone = iconTone)
             }
-            Text(text, role = TextRole.GroupLabel, tone = tone)
-            trailing?.invoke()
+            if (trailing == null) {
+                Text(text, role = TextRole.GroupLabel, tone = tone)
+            } else {
+                RowTitle(text, trailing, role = TextRole.GroupLabel, tone = tone)
+            }
         }
         actions?.invoke(this)
     }

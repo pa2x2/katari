@@ -9,6 +9,7 @@ import app.katari.presentation.kit.control.StepperKind
 import app.katari.presentation.kit.list.StepperRow
 import app.katari.tts.api.provider.TtsParameterRange
 import eu.kanade.presentation.more.settings.widget.preferenceHighlight
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -20,6 +21,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun TtsSpeedSetting(
     value: Float,
     range: TtsParameterRange,
+    setting: Preference<Float>,
     onChange: (Float) -> Unit,
 ) {
     val slowest = maxOf(PlaybackSpeed.of(range.minimum).hundredths, SPEECH_SPEEDS.first)
@@ -28,6 +30,7 @@ internal fun TtsSpeedSetting(
     val speed = PlaybackSpeed(PlaybackSpeed.of(value).hundredths.coerceIn(offered))
     StepperRow(
         title = stringResource(MR.strings.tts_settings_speed),
+        setting = setting,
         value = speed.hundredths,
         valueRange = offered,
         step = PlaybackSpeed.STEP,

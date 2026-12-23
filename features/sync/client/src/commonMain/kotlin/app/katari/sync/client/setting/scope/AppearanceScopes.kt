@@ -16,10 +16,16 @@ internal val AppearanceScopes = PreferenceScopeTable(SettingsArea.APPEARANCE) {
     deviceByDefault("pref_theme_dark_amoled_key", "tablet_ui_mode")
 
     // CustomPreferences: the home screen's tabs here, and what Browse shows and does in its own area
-    person("home_screen_startup_tab", "home_screen_tabs", "home_screen_tab_order", "home_screen_primary_tabs")
+    menu(MenuSettings.HOME_SCREEN_TABS) {
+        person("home_screen_startup_tab", "home_screen_tabs", "home_screen_tab_order", "home_screen_primary_tabs")
+    }
     area(SettingsArea.BROWSE) {
-        person("browse_long_press_action", "browse_long_press_action_overrides")
-        person("single_title_opening", "single_title_opening_overrides")
+        menu(MenuSettings.LONG_PRESS_PRIORITY) {
+            person("browse_long_press_action", "browse_long_press_action_overrides")
+        }
+        menu(MenuSettings.SINGLE_TITLES) {
+            person("single_title_opening", "single_title_opening_overrides")
+        }
     }
     // The tab arrangement being edited, until it is saved.
     device(DeviceBound.APP, "home_screen_navigation_draft")
