@@ -1,0 +1,45 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/PreferenceItem.kt
+  s_e77b88eede4fea::t_f68756b6034e97 30-31,39,51,64,71
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/PreferenceScreen.kt
+  s_e77b88eede4fea::t_fbb2a70c0ad3b5 8-9,31-37,64,73,86,101-102,112
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/SettingsHighlight.kt
+  s_e77b88eede4fea::t_4111cd97d40115 1-63
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SearchableSettings.kt
+  s_e77b88eede4fea::t_0900e0ab7a6986 5,18,54-58
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsMainScreen.kt
+  s_2b9b4286d58f9b::t_847972c024d0c7 61-62,99,147
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/presentation/TranslationPlaygroundCard.kt
+  s_e77b88eede4fea::t_8548ab98056b9e 28,49,68
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/presentation/TranslationSettingsContent.kt
+  s_2b9b4286d58f9b::t_cc733f289830d0 21,57-60,108,129
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/widget/PreferenceGroupHeader.kt
+  s_e77b88eede4fea::t_6d206306642a47 7,14,19
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/widget/PreferenceHighlight.kt
+  s_e77b88eede4fea::t_feae4be8e76ae2 6,8,10
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/setting/SettingsScreen.kt
+  s_e77b88eede4fea::t_d97e6fa2ae30fd 26-29,73,82-88,112-115,133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "be17647efb981a74b42f672d75c96ebfd9343f71",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_e77b88eede4fea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ccfe431-24ac-401f-ac54-ed290b0964a6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
