@@ -18,5 +18,5 @@ export async function resolveWork(work: WorkDefinition): Promise<ResolvedWork> {
         return resolveSeries(work);
     }
   })();
-  return { id: work.id, source: work.source, ...resolved, cover: work.cover ?? { fromEpub: true } };
+  return { id: work.id, source: work.source, ...resolved, about: work.about, cover: work.cover ?? { fromEpub: true } };
 }

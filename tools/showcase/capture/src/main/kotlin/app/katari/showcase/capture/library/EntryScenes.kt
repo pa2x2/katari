@@ -32,6 +32,20 @@ class EntryScenes {
         capture("entry-activity")
     }
 
+    /** What Pepper&Carrot's source says about it. */
+    @Test
+    fun about() {
+        // Family has the comic on its own, where Personal merges it with its Japanese edition.
+        openProfile("Family")
+        openEntry("Pepper&Carrot")
+        tap(By.text("About"))
+        awaitGone(By.textContains("% read"))
+        // The seeded library leaves out what only the source knows.
+        tapAction("Refresh")
+        find(By.text("Original language"))
+        capture("entry-about")
+    }
+
     /** Caminandes, from its source, with its episodes' stills and summaries. */
     @Test
     fun episodes() {

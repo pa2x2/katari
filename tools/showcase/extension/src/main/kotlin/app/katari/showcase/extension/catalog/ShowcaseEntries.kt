@@ -18,6 +18,13 @@ internal fun ShowcaseWork.toEntry(baseUrl: String): SEntry = SEntry.create().als
         "completed" -> SEntry.COMPLETED
         else -> SEntry.UNKNOWN
     }
+    about?.let {
+        entry.alternativeTitles = it.alternativeTitles
+        entry.originalLanguage = it.originalLanguage
+        entry.contentRating = it.contentRating.contentRating
+        entry.facts = it.facts
+        entry.links = it.links
+    }
     entry.thumbnailUrl = "$baseUrl/$cover"
     entry.type = type.entryType
     entry.initialized = true

@@ -34,6 +34,20 @@ export const works: WorkDefinition[] = [
     description:
       "Pepper, a young witch of Chaosah, and her cat Carrot stumble from one magical mishap to the next in the world of Hereva.",
     genres: ["Fantasy", "Comedy", "Adventure"],
+    // The About scene shows it, all of it from peppercarrot.com: the names from the titles of the translated sites, the
+    // rating from its philosophy page ("suited for everyone, every age"), and the language and date from episode 1's
+    // info.json. The site gives no score, views or followers.
+    about: {
+      alternativeTitles: ["ペッパー＆キャロット", "Pimienta&Zanahoria", "小辣椒与萝卜头", "Pipro kaj Karoĉjo"],
+      originalLanguage: "en",
+      contentRating: "everyone",
+      // More of them would end up under the page's floating Resume button.
+      facts: [{ label: "First published", value: "May 10, 2014" }],
+      links: [
+        { label: "Author's blog", url: "https://www.davidrevoy.com/blog", language: "en" },
+        { label: "Source files", url: "https://framagit.org/peppercarrot", language: "en" },
+      ],
+    },
     cover: pepperCarrotCover,
   },
   {
