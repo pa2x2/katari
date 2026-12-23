@@ -16,9 +16,12 @@ class ServerCallException(
     val status: Int?
         get() = (failure as? ServerCallFailure.Status)?.code
 
-    /** Whether the server refused the request itself, as it does one it cannot read or does not allow. */
+    /**
+     * Whether the server refused the request itself, as it does one it cannot read or does not allow, rather than
+     * asking to be asked less often.
+     */
     val isRejection: Boolean
-        get() = status in 400..499
+        get() = status in 400..499 && status != ServerCallFailure.TOO_MANY_REQUESTS
 }
 
 sealed interface ServerCallFailure {
@@ -30,4 +33,9 @@ sealed interface ServerCallFailure {
 
     /** The server's answer is not what its API describes. */
     data object InvalidAnswer : ServerCallFailure
+
+    companion object {
+        /** The HTTP status of a server that limits how often it is asked. */
+        internal const val TOO_MANY_REQUESTS = 429
+    }
 }

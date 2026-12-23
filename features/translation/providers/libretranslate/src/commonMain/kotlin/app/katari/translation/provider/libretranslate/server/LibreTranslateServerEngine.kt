@@ -83,9 +83,9 @@ internal class LibreTranslateServerEngine(
         val service = serviceFactory()
             ?: return TranslationEngineExecution.PreparationChanged(readiness.setupRequired())
         return try {
-            TranslationEngineExecution.Success(
-                service.translate(text, owned.sourceCode, owned.targetCode),
-            )
+            service.translate(text, owned.sourceCode, owned.targetCode)
+                ?.let(TranslationEngineExecution::Success)
+                ?: TranslationEngineExecution.NoTranslation
         } catch (error: CancellationException) {
             throw error
         } catch (error: ServerCallException) {

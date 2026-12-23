@@ -142,13 +142,9 @@ internal class OfflineTranslatorEngine(
     ): TranslationEngineExecution {
         val owned = ready.requireOwned()
         return try {
-            TranslationEngineExecution.Success(
-                service().translate(
-                    text = text,
-                    source = owned.sourceCode,
-                    target = owned.targetCode,
-                ),
-            )
+            service().translate(text = text, source = owned.sourceCode, target = owned.targetCode)
+                ?.let(TranslationEngineExecution::Success)
+                ?: TranslationEngineExecution.NoTranslation
         } catch (error: CancellationException) {
             throw error
         } catch (error: ServerCallException) {

@@ -107,6 +107,8 @@ internal class DefaultAndroidSystemTranslationPlatform(
                             AndroidSystemPlatformExecution.Success(translated.translatedText)
                         AndroidTranslationManagerResult.ContextUnsupported ->
                             AndroidSystemPlatformExecution.ContextUnsupported
+                        AndroidTranslationManagerResult.NoTranslation ->
+                            AndroidSystemPlatformExecution.NoTranslation
                         is AndroidTranslationManagerResult.Failed ->
                             AndroidSystemPlatformExecution.Failed(translated.reason)
                     }

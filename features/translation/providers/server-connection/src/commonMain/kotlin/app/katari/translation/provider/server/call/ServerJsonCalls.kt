@@ -119,12 +119,11 @@ class ServerJsonCalls(
         data class Refusal(val status: Int, val retryAfter: Duration?) : Answer {
             /** Whether the same request may be answered later: the server is busy, limiting requests, or failing. */
             val mayPass: Boolean
-                get() = status == TOO_MANY_REQUESTS || status in 500..599
+                get() = status == ServerCallFailure.TOO_MANY_REQUESTS || status in 500..599
         }
     }
 
     private companion object {
-        const val TOO_MANY_REQUESTS = 429
         val FIRST_RETRY_DELAY = 1.seconds
         val LONGEST_RETRY_DELAY = 30.seconds
         const val RETRY_DELAY_SPREAD = 0.25

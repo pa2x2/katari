@@ -1,5 +1,6 @@
 package app.katari.translation.runtime.batch
 
+import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.preparation.TranslationRequirement
 import app.katari.translation.api.provider.TranslationProviderOutputMode
 import app.katari.translation.api.request.ResolvedTranslationRequest
@@ -16,6 +17,7 @@ import app.katari.translation.spi.engine.TranslationContextElement
 import app.katari.translation.spi.engine.TranslationEngine
 import app.katari.translation.spi.engine.TranslationEngineBatchExecution
 import app.katari.translation.spi.engine.TranslationEngineExecution
+import app.katari.translation.spi.engine.TranslationEnginePreparation
 import app.katari.translation.spi.engine.TranslationEngineRequirement
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -30,8 +32,8 @@ import kotlinx.coroutines.withContext
  * segments of earlier calls; any other engine translates each segment on its own. A translation is reused when
  * nothing that shaped it differs.
  *
- * A call a contextual engine fails says nothing about any one of its segments, so it ends the batch with the engine's
- * reason instead of leaving each of them untranslated as if the engine had no answer for it.
+ * A call the engine fails says nothing about its segments, so it ends the batch with the engine's reason instead of
+ * leaving each of them untranslated as if the engine had no answer for it.
  */
 internal class TranslationBatchExecutor(
     private val resultCache: TranslationResultCache?,
@@ -82,14 +84,20 @@ internal class TranslationBatchExecutor(
                 }
                 is TranslationEngineExecution.PreparationChanged -> {
                     val changed = execution.preparation
-                    if (changed is TranslationEngineRequirement) {
-                        emit(TranslationBatchUpdate.Blocked(requirement(changed)))
-                        return
-                    }
-                    emit(TranslationBatchUpdate.Failed(index))
+                    emit(
+                        when (changed) {
+                            is TranslationEngineRequirement -> TranslationBatchUpdate.Blocked(requirement(changed))
+                            is TranslationEnginePreparation.Ready -> engineFailed(route.engine)
+                        },
+                    )
+                    return
+                }
+                is TranslationEngineExecution.Failed -> {
+                    emit(engineFailed(route.engine, execution.message))
+                    return
                 }
                 TranslationEngineExecution.ProviderSurfaceOpened,
-                is TranslationEngineExecution.Failed,
+                TranslationEngineExecution.NoTranslation,
                 -> emit(TranslationBatchUpdate.Failed(index))
             }
         }
@@ -123,15 +131,16 @@ internal class TranslationBatchExecutor(
                     }
                     is TranslationEngineBatchExecution.PreparationChanged -> {
                         val changed = execution.preparation
-                        if (changed is TranslationEngineRequirement) {
-                            emit(TranslationBatchUpdate.Blocked(requirement(changed)))
-                            return
-                        }
-                        texts.map { null }
+                        emit(
+                            when (changed) {
+                                is TranslationEngineRequirement -> TranslationBatchUpdate.Blocked(requirement(changed))
+                                is TranslationEnginePreparation.Ready -> engineFailed(batch.route.engine)
+                            },
+                        )
+                        return
                     }
                     is TranslationEngineBatchExecution.Failed -> {
-                        val failure = TranslationFailureReason.ProviderFailure(batch.route.engine, execution.message)
-                        emit(TranslationBatchUpdate.EngineFailed(failure))
+                        emit(engineFailed(batch.route.engine, execution.message))
                         return
                     }
                 }
@@ -147,6 +156,9 @@ internal class TranslationBatchExecutor(
             }
         }
     }
+
+    private fun engineFailed(engine: TranslationEngineId, message: String? = null) =
+        TranslationBatchUpdate.EngineFailed(TranslationFailureReason.ProviderFailure(engine, message))
 
     /** Consecutive segments grouped into as few engine calls as [maximumSegments] and [maximumCodePoints] allow. */
     private fun List<IndexedValue<String>>.calls(

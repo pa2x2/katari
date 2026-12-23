@@ -163,6 +163,10 @@ class DefaultTranslationFeature(
                     invalidProviderOutput(prepared.request.engine)
                 }
 
+            TranslationEngineExecution.NoTranslation -> TranslationExecution.Failed(
+                TranslationFailureReason.ProviderFailure(prepared.request.engine, message = null),
+            )
+
             is TranslationEngineExecution.Failed -> TranslationExecution.Failed(
                 TranslationFailureReason.ProviderFailure(
                     engine = prepared.request.engine,

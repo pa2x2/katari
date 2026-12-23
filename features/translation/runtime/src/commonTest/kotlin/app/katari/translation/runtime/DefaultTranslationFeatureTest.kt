@@ -240,6 +240,28 @@ class DefaultTranslationFeatureTest {
             )
     }
 
+    @Test
+    fun `an engine that breaks off ends the batch while a text it has no answer for is only passed over`() = runTest {
+        val answers = ArrayDeque(
+            listOf(
+                TranslationEngineExecution.NoTranslation,
+                TranslationEngineExecution.Success("Mundo"),
+                TranslationEngineExecution.Failed("Server is off"),
+            ),
+        )
+        val engine = FakeTranslationEngine(executionBlock = { answers.removeFirst() })
+        val batch = TranslationBatch(route(engine), listOf("…", "World", "Hello", "Bye"))
+
+        feature(engine).translateBatch(batch).toList() shouldBe
+            listOf(
+                TranslationBatchUpdate.Failed(0),
+                TranslationBatchUpdate.Translated(1, "Mundo"),
+                TranslationBatchUpdate.EngineFailed(
+                    TranslationFailureReason.ProviderFailure(ENGINE_ID, "Server is off"),
+                ),
+            )
+    }
+
     private fun route(engine: TranslationEngine) = ResolvedTranslationRoute(ENGLISH, SPANISH, engine.catalogEntry.id)
 
     private fun feature(engine: TranslationEngine): DefaultTranslationFeature {

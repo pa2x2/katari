@@ -112,6 +112,10 @@ sealed interface TranslationEngineExecution {
 
     data object ProviderSurfaceOpened : TranslationEngineExecution
 
+    /** The engine answered, but has no translation for this text; asking again gives the same, other texts may work. */
+    data object NoTranslation : TranslationEngineExecution
+
+    /** The engine did not answer, which says nothing about the text: asking again later may succeed. */
     data class Failed(
         val message: String? = null,
     ) : TranslationEngineExecution

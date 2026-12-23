@@ -113,6 +113,7 @@ internal class AndroidSystemTranslationEngine(
                         TranslationSystemSetupReason.ProviderActionRequired(LANGUAGES_REFUSED_DESCRIPTION),
                     ),
                 )
+            AndroidSystemPlatformExecution.NoTranslation -> TranslationEngineExecution.NoTranslation
             is AndroidSystemPlatformExecution.Failed ->
                 TranslationEngineExecution.Failed(result.reason)
         }
