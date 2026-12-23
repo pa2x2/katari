@@ -15,7 +15,8 @@ data class EntryChildListRequest(
     val memberIds: List<Long> = chapters.map(EntryChapter::entryId).distinct(),
     val memberTitleById: Map<Long, String> = emptyMap(),
     val fallbackTitle: String = entry.displayTitle,
-    val includeMissingCounts: Boolean = true,
+    /** Whether the list marks where chapters are missing or hidden. */
+    val includeGaps: Boolean = true,
     /** The groups the members' chapters belong to, each member's in reading order. */
     val chapterGroups: List<EntryChapterGroup> = emptyList(),
     /**
@@ -77,6 +78,12 @@ sealed interface EntryChildListRow {
     ) : EntryChildListRow
 
     data class MissingCount(
+        val id: String,
+        val count: Int,
+    ) : EntryChildListRow
+
+    /** Stands where the filters hide [count] of a section's chapters, whether or not their numbers leave a gap. */
+    data class HiddenCount(
         val id: String,
         val count: Int,
     ) : EntryChildListRow

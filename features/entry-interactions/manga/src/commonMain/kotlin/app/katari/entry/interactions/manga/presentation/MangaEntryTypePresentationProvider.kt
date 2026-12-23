@@ -39,6 +39,7 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         childCountPlural = MR.plurals.manga_num_chapters,
         completedChildCountPlural = MR.plurals.activity_completed_chapters,
         missingChildCountPlural = MR.plurals.missing_chapters,
+        hiddenChildCountPlural = MR.plurals.hidden_chapters,
         mergeTargetsNoteLabel = MR.strings.merge_targets_note_manga,
         mergeTargetsAllLabel = MR.strings.merge_targets_all_manga,
         noPinnedSourcesLabel = MR.strings.no_pinned_sources_manga,

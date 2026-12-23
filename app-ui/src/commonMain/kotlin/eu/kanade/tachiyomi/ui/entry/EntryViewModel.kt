@@ -1090,6 +1090,9 @@ class EntryViewModel(
             val missingChildCount: Int
                 get() = chapterPresentation.aggregateMissingCount
 
+            val hiddenByScanlatorCount: Int
+                get() = chapterPresentation.hiddenByScanlatorCount
+
             val downloadSourceIds: Set<Long>
                 get() = chapterPresentation.sourceIds
 
@@ -1145,14 +1148,14 @@ class EntryViewModel(
             val childListApplicable: Boolean
                 get() = childListFeature.isApplicable(entry.type)
 
-            val scanlatorFilterActive: Boolean
-                get() = (scanlatorFilterState as? EntryScanlatorFilterStateResult.Available)?.state?.active == true
+            val hiddenScanlatorCount: Int
+                get() = (scanlatorFilterState as? EntryScanlatorFilterStateResult.Available)?.state?.hiddenCount ?: 0
 
             val scanlatorFilterApplicable: Boolean
                 get() = scanlatorFilterState is EntryScanlatorFilterStateResult.Available
 
             val filterActive: Boolean
-                get() = scanlatorFilterActive || languages.hidden.isNotEmpty() ||
+                get() = hiddenScanlatorCount > 0 || languages.hidden.isNotEmpty() ||
                     EntryChapterFilters(entry, downloadedOnly).active
 
             val isPartOfMerge: Boolean

@@ -106,6 +106,7 @@ fun EntryScreen(
 
     onFilterButtonClicked: () -> Unit,
     onLanguagesClicked: () -> Unit,
+    onHiddenChaptersClicked: () -> Unit,
     onRefresh: () -> Unit,
     mainAction: EntryMainAction?,
     onMainAction: (EntryMainAction) -> Unit,
@@ -461,6 +462,8 @@ fun EntryScreen(
                             },
                             languages = state.languages,
                             onLanguagesClick = onLanguagesClicked,
+                            hiddenCount = state.hiddenByScanlatorCount,
+                            onHiddenClick = onHiddenChaptersClicked,
                             versions = state.versions,
                             versionsExpanded = state.versionsExpanded,
                             onToggleVersions = mergeListActions.onToggleVersions,

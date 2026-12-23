@@ -35,6 +35,9 @@ fun EntryChapterHeader(
     catchUpMillis: Long?,
     languages: EntryLanguages,
     onLanguagesClick: () -> Unit,
+    /** The chapters left out for their scanlators, which [onHiddenClick] opens the choice of. */
+    hiddenCount: Int,
+    onHiddenClick: () -> Unit,
     /** The titles of a versions merge, empty for any other entry. */
     versions: List<EntryMergeVersion>,
     versionsExpanded: Boolean,
@@ -98,6 +101,13 @@ fun EntryChapterHeader(
 
             if (languages.hidden.isNotEmpty()) {
                 ChapterLanguagesLink(languages, onClick = { if (enabled) onLanguagesClick() })
+            }
+
+            if (hiddenCount > 0) {
+                ChapterHeaderLink(
+                    text = pluralStringResource(presentation.hiddenChildCountPlural, count = hiddenCount, hiddenCount),
+                    onClick = { if (enabled) onHiddenClick() },
+                )
             }
 
             MissingChaptersWarning(missingChapterCount, entryType)

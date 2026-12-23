@@ -38,6 +38,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         childCountPlural = MR.plurals.anime_num_episodes,
         completedChildCountPlural = MR.plurals.activity_completed_episodes,
         missingChildCountPlural = MR.plurals.missing_episodes,
+        hiddenChildCountPlural = MR.plurals.hidden_episodes,
         mergeTargetsNoteLabel = MR.strings.merge_targets_note_anime,
         mergeTargetsAllLabel = MR.strings.merge_targets_all_anime,
         noPinnedSourcesLabel = MR.strings.no_pinned_sources_anime,

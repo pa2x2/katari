@@ -70,7 +70,7 @@ internal class MangaChildListProcessor(
         }
         return EntryChildListDisplay(
             rows = rows,
-            aggregateMissingCount = if (request.includeMissingCounts) {
+            aggregateMissingCount = if (request.includeGaps) {
                 // A versions merge misses only the numbers no title has
                 (if (request.reading.kind == MergeKind.VERSIONS) sortedChapters else request.chapters)
                     .missingChaptersCountByGroup(request.allChapters)
@@ -107,7 +107,7 @@ internal class MangaChildListProcessor(
         request: EntryChildListRequest,
         complete: List<EntryChapter>,
     ): List<EntryChildListRow> {
-        if (!request.includeMissingCounts) {
+        if (!request.includeGaps) {
             return map(EntryChildListRow::Child)
         }
 
