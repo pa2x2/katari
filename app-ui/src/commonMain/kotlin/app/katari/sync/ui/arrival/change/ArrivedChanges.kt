@@ -6,6 +6,7 @@ import app.katari.sync.client.arrival.ArrivedSetting
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.arrival.change.menu.chapterListDefaultChanges
 import app.katari.sync.ui.arrival.change.menu.defaultSubtitleLookChanges
+import app.katari.sync.ui.arrival.change.menu.homeScreenTabsChanges
 import app.katari.sync.ui.arrival.change.menu.libraryFilterChanges
 import app.katari.sync.ui.arrival.change.menu.librarySortChanges
 import app.katari.sync.ui.arrival.change.menu.savedFeedChanges
@@ -41,7 +42,7 @@ internal fun arrivedChanges(
         MenuSettings.SOURCES -> sourcesChanges(changes)
         MenuSettings.SAVED_FEEDS -> savedFeedChanges(changes, lookups)
         MenuSettings.DEFAULT_SUBTITLE_LOOK -> defaultSubtitleLookChanges(changes)
-        MenuSettings.HOME_SCREEN_TABS,
+        MenuSettings.HOME_SCREEN_TABS -> homeScreenTabsChanges(changes, lookups)
         MenuSettings.LONG_PRESS_PRIORITY,
         MenuSettings.SINGLE_TITLES,
         MenuSettings.CONTENT_WARNINGS,
