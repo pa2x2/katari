@@ -1,0 +1,43 @@
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/KatariSettingNames.kt
+  s_4722f69f445c8c::t_0a951164aa4bf3 298-302
+app-ui/src/commonMain/kotlin/app/katari/sync/ui/arrival/change/named/SpeechNamedSettings.kt
+  s_4722f69f445c8c::t_7fa97f79099693 3,13,17-18
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsTtsScreen.kt
+  s_4722f69f445c8c::t_1ac619358ec16c 53
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/TtsSettingsViewModel.kt
+  s_4722f69f445c8c::t_0b3363b4c5e15c 48-49
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/presentation/TtsSettingsContent.kt
+  s_4722f69f445c8c::t_c8da9986fa6fb9 24,41,73-75
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/presentation/TtsSettingsPreferences.kt
+  s_4722f69f445c8c::t_2957e083dcbb42 10,20,45-50
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/presentation/TtsSpeedSetting.kt
+  s_4722f69f445c8c::t_767b900ffbda3b 1-62
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_4722f69f445c8c::t_e90de0fb1e700c 479,488,954
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/player/PlaybackSpeed.kt
+  s_4722f69f445c8c::t_5edc8ab577596d 9,48-50
+features/tts/api/src/commonMain/kotlin/app/katari/tts/api/provider/TtsProviderCapabilities.kt
+  s_4722f69f445c8c::t_d24761e3b5d999 16-24
+features/tts/runtime/src/commonMain/kotlin/app/katari/tts/runtime/feature/DefaultTtsFeature.kt
+  s_4722f69f445c8c::t_d14c53e76cb6ec 145-146
+features/tts/runtime/src/commonTest/kotlin/app/katari/tts/runtime/feature/DefaultTtsFeatureVoiceResolutionTest.kt
+  s_4722f69f445c8c::t_ef7862e8dc6e65 117-131
+features/tts/ui/src/commonMain/kotlin/app/katari/tts/ui/settings/TtsSettingsController.kt
+  s_4722f69f445c8c::t_25223270a0c2e7 42,56-57,87-94,98-103,140,147,215-216,219,222-223,226,326,332,338,444,454-457,487,495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "93564818b57db63673a380b8df2a98d25823c965",
+  "prompts": {},
+  "sessions": {
+    "s_4722f69f445c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0841cf3-4a8a-4737-9514-ec0c3715a99b",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
