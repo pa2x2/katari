@@ -1,0 +1,19 @@
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_2b9b4286d58f9b::t_d410b851befb3d 295
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f0ea1f83a1fae295d9858f6fbf2f07e251cf6cd3",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
