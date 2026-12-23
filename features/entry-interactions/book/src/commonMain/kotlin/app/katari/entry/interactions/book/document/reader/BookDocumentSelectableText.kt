@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockKind
 import app.katari.entry.interactions.book.document.model.BookDocumentInlineStyleRange
@@ -50,7 +51,8 @@ import app.katari.presentation.kit.theme.KatariTheme
  * replaces missing content, such as an unsupported element's notice, and draws it in the page's stand-in colour.
  * [canonicalStart] is where [text] starts within [block]'s canonical text, which places search marks on it; null for
  * text the document doesn't contain, such as a list marker or a notice. [endsInsideWord] says the paragraph goes on
- * elsewhere from inside the word [text] ends with, so its last line ends with a hyphen.
+ * elsewhere from inside the word [text] ends with, so its last line ends with a hyphen. [hangingRoomEm] is the room
+ * beside [text] that a first line the book pulls back may use.
  */
 @Composable
 internal fun BookDocumentSelectableText(
@@ -68,6 +70,7 @@ internal fun BookDocumentSelectableText(
     canonicalStart: Int? = null,
     continuesParagraph: Boolean = false,
     endsInsideWord: Boolean = false,
+    hangingRoomEm: Float = 0f,
     modifier: Modifier = Modifier,
 ) {
     val fonts = rememberBookDocumentFonts(block.style.fontFamily, inlineStyles)
@@ -156,6 +159,7 @@ internal fun BookDocumentSelectableText(
         typography,
         authored.textShadow(block.style.textShadow, textColor, backdrop),
         continuesParagraph,
+        with(density) { (hangingRoomEm * BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * textScale).dp.toSp() },
     )
         .copy(color = textColor)
     val annotatedText = remember(

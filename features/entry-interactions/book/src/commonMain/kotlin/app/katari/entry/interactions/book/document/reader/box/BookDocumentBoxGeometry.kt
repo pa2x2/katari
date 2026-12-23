@@ -3,8 +3,10 @@ package app.katari.entry.interactions.book.document.reader.box
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 import app.katari.entry.interactions.book.document.model.BookDocumentBorder
 import app.katari.entry.interactions.book.document.model.BookDocumentBoxStyle
+import app.katari.entry.interactions.book.document.model.BookDocumentTextDirection
 import kotlin.math.roundToInt
 
 /*
@@ -14,12 +16,18 @@ import kotlin.math.roundToInt
 
 internal data class BookDocumentBoxEdges(val left: Dp, val top: Dp, val right: Dp, val bottom: Dp)
 
-/** Margins outside the slice's border; an open edge has none. */
-internal fun BookDocumentBoxSlice.margins(emDp: Float): BookDocumentBoxEdges = with(style.marginEm) {
+/**
+ * Margins outside the slice's border, in a row with [available] room; an open edge has none. Without a width to take
+ * them from, margins given as a fraction are what [BookDocumentBoxStyle.marginEm] keeps for them.
+ */
+internal fun BookDocumentBoxSlice.margins(
+    emDp: Float,
+    available: Dp = 0.dp,
+): BookDocumentBoxEdges = with(style.marginEm) {
     BookDocumentBoxEdges(
-        left = (left * emDp).dp,
+        left = maxOf((left * emDp).dp, available * style.leftMarginFraction),
         top = if (opens) (top * emDp).dp else 0.dp,
-        right = (right * emDp).dp,
+        right = maxOf((right * emDp).dp, available * style.rightMarginFraction),
         bottom = if (closes) (bottom * emDp).dp else 0.dp,
     )
 }
@@ -45,11 +53,23 @@ internal fun BookDocumentBoxStyle.widthPx(availablePx: Int, emPx: Float): Int {
 /** Width left for a block's content inside [slices], outermost first. */
 internal fun Density.boxedContentWidthPx(slices: List<BookDocumentBoxSlice>, availablePx: Int, emDp: Float): Int =
     slices.fold(availablePx) { available, slice ->
-        val margins = slice.margins(emDp)
+        val margins = slice.margins(emDp, available.toDp())
         val frame = slice.frame(emDp)
         val box = slice.style.widthPx(available - margins.left.roundToPx() - margins.right.roundToPx(), emDp.dp.toPx())
         (box - frame.left.roundToPx() - frame.right.roundToPx()).coerceAtLeast(0)
     }
+
+/**
+ * How far the first line of [block] can be pulled back into the room its boxes leave beside it, in em. Margins given
+ * as a fraction count with the least they take, so text drawn and measured agree without knowing the row's width.
+ */
+internal fun List<BookDocumentBoxSlice>.hangingRoomEm(block: BookDocumentBlock): Float {
+    val rightToLeft = block.style.direction == BookDocumentTextDirection.RIGHT_TO_LEFT
+    return sumOf { slice ->
+        val (margin, padding) = slice.style.marginEm to slice.style.paddingEm
+        (if (rightToLeft) margin.right + padding.right else margin.left + padding.left).toDouble()
+    }.toFloat()
+}
 
 /** Height [slices] add above and below a block's content. */
 internal fun Density.boxedVerticalPx(slices: List<BookDocumentBoxSlice>, emDp: Float): Int = slices.sumOf { slice ->

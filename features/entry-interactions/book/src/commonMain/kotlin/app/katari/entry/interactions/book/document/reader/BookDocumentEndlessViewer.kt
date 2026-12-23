@@ -66,6 +66,7 @@ internal fun BookDocumentEndlessViewer(
     onExternalLinkClick: (String) -> Unit,
     onScrollStarted: () -> Unit,
     onUserScrollStarted: () -> Unit,
+    onReadOn: () -> Unit,
     onReaderTap: () -> Unit,
     chromeVisible: Boolean,
     keys: BookDocumentReaderKeys,
@@ -96,6 +97,7 @@ internal fun BookDocumentEndlessViewer(
     val currentOnLocation by rememberUpdatedState(onLocation)
     val currentOnScrollStarted by rememberUpdatedState(onScrollStarted)
     val currentOnUserScrollStarted by rememberUpdatedState(onUserScrollStarted)
+    val currentOnReadOn by rememberUpdatedState(onReadOn)
     val currentOnAnchorMissing by rememberUpdatedState(onAnchorMissing)
     val currentOnInternalLinkClick by rememberUpdatedState(onInternalLinkClick)
     val currentOnExternalLinkClick by rememberUpdatedState(onExternalLinkClick)
@@ -325,6 +327,18 @@ internal fun BookDocumentEndlessViewer(
             observation.transition?.takeIf { it != observedTransition }?.let { transition ->
                 observedTransition = transition
                 currentOnChapterBoundaryReached(transition)
+            }
+        }
+    }
+    LaunchedEffect(listState) {
+        val travel = BookDocumentScrollTravel()
+        snapshotFlow {
+            listState.layoutInfo.takeIf { initialPositionRestored }?.let { it to (currentNavigationRequest != null) }
+        }.filterNotNull().collect { (layout, navigating) ->
+            if (navigating) {
+                travel.landed(layout)
+            } else if (travel.leftScreen(layout)) {
+                currentOnReadOn()
             }
         }
     }

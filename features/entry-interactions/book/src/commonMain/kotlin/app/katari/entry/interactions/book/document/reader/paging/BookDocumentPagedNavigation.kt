@@ -58,6 +58,7 @@ internal fun rememberBookDocumentPagedNavigation(
     onChapterEndObservation: (EntryChapter, Boolean, Boolean) -> Unit,
     onScrollStarted: () -> Unit,
     onUserScrollStarted: () -> Unit,
+    onReadOn: () -> Unit,
     onViewportLocation: (BookDocumentViewerLocation<EntryChapter>) -> Unit,
 ): BookDocumentPagedNavigation {
     val anchor = remember { PageAnchor(initialLocation) }
@@ -78,6 +79,7 @@ internal fun rememberBookDocumentPagedNavigation(
     val currentOnChapterEndObservation by rememberUpdatedState(onChapterEndObservation)
     val currentChapterEnd by rememberUpdatedState(chapterEnd)
     val currentOnUserScrollStarted by rememberUpdatedState(onUserScrollStarted)
+    val currentOnReadOn by rememberUpdatedState(onReadOn)
     val currentOnScrollStarted by rememberUpdatedState(onScrollStarted)
     val currentPageTurn by rememberUpdatedState(pageTurn)
     val currentLeaves by rememberUpdatedState(leaves)
@@ -176,6 +178,7 @@ internal fun rememberBookDocumentPagedNavigation(
                     page.contains(it.section.key, it.position)
                 }?.position
                 val position = requestedPosition ?: retainedPosition ?: requireNotNull(first.position)
+                if (requestedPosition == null && retainedPosition == null && anchor.location != null) currentOnReadOn()
                 val document = section.document.document
                 val last = page.fragments.last()
                 val lastBlock = last.item as BookDocumentViewerItem.Block

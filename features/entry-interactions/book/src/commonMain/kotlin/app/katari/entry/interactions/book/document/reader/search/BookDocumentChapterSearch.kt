@@ -6,15 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.katari.entry.interactions.book.document.model.locatorAt
 import app.katari.entry.interactions.book.document.reader.BookDocumentViewerLocation
-import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentNavigationTarget
 import tachiyomi.domain.entry.model.EntryChapter
 
 /**
  * Search in the chapter being read. While [query] is set, the chapter's [matches] are marked and one of them is
  * current, which the reader shows. A new query starts from the first match after where reading was when the search
- * opened; closing goes back there, unless the reader moved to another chapter's result in the meantime.
+ * opened; closing stays at the match and says where that was, so the reader can offer the way back.
  */
 @Stable
 internal class BookDocumentChapterSearch {
@@ -28,12 +26,10 @@ internal class BookDocumentChapterSearch {
     var currentIndex by mutableIntStateOf(-1)
         private set
 
-    private var origin: BookDocumentNavigationTarget? = null
+    private var origin: BookDocumentViewerLocation<EntryChapter>? = null
 
-    /** Whether a match was shown, so closing has somewhere to go back from. */
+    /** Whether a match was shown, so there is somewhere to go back from. */
     private var moved = false
-    private var originSectionKey: String? = null
-    private var originOffset = 0
     private var foundQuery: String? = null
     private var foundChapterId: Long? = null
     private var pendingResult: BookDocumentBookSearchResult? = null
@@ -54,12 +50,7 @@ internal class BookDocumentChapterSearch {
 
     fun open(location: BookDocumentViewerLocation<EntryChapter>?) {
         query = ""
-        val document = location?.section?.document?.document
-        origin = location?.let {
-            BookDocumentNavigationTarget(it.section.owner, document?.locatorAt(it.position), restorePosition = true)
-        }
-        originSectionKey = location?.section?.key
-        originOffset = location?.let { document?.logicalOffset(it.position) } ?: 0
+        origin = location
     }
 
     fun changeQuery(value: String) {
@@ -83,7 +74,8 @@ internal class BookDocumentChapterSearch {
         val index = when {
             picked != null -> chapterMatches.indexOfFirst(picked::locates).also { if (it >= 0) pendingResult = null }
             forQuery != foundQuery -> {
-                val originSection = sectionKeys.indexOf(originSectionKey)
+                val originSection = sectionKeys.indexOf(origin?.section?.key)
+                val originOffset = origin?.let { it.section.document.document.logicalOffset(it.position) } ?: 0
                 chapterMatches.indexOfFirst {
                     val section = sectionKeys.indexOf(it.sectionKey)
                     section > originSection || (section == originSection && it.match.start >= originOffset)
@@ -110,10 +102,10 @@ internal class BookDocumentChapterSearch {
 
     /**
      * Makes a whole-book [result] current: straight away when it is in the open chapter, and otherwise once its
-     * chapter opens and its matches come in, so null means there is nothing to show yet. Closing then stays put.
+     * chapter opens and its matches come in, so null means there is nothing to show yet.
      */
     fun showResult(result: BookDocumentBookSearchResult): BookDocumentSearchMatch? {
-        origin = null
+        moved = true
         if (result.chapter.id == foundChapterId) {
             val index = matches.indexOfFirst(result::locates)
             if (index >= 0) {
@@ -125,8 +117,8 @@ internal class BookDocumentChapterSearch {
         return null
     }
 
-    /** Closes the search and returns where to go back to, if anywhere. */
-    fun close(): BookDocumentNavigationTarget? {
+    /** Closes the search and returns where it opened, if it moved the reader. */
+    fun close(): BookDocumentViewerLocation<EntryChapter>? {
         val target = origin?.takeIf { moved }
         moved = false
         query = null

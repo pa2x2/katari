@@ -21,6 +21,7 @@ internal fun TtsSettingsContent(
     onChooseEngine: () -> Unit,
     onChooseDefaultVoice: () -> Unit,
     onChooseVoiceOverrides: () -> Unit,
+    onSpeedChange: (Float) -> Unit,
     onPitchChange: (Float) -> Unit,
     onTogglePreview: () -> Unit,
     onSave: () -> Unit,
@@ -37,6 +38,7 @@ internal fun TtsSettingsContent(
         onDiscard = onDiscard,
         onLeave = onBack,
     )
+    val speedSupport = state.selectedEngineState?.capabilities?.speechRate as? TtsParameterSupport.Supported
     val pitchSupport = state.selectedEngineState?.capabilities?.pitch as? TtsParameterSupport.Supported
 
     Scaffold(
@@ -68,6 +70,9 @@ internal fun TtsSettingsContent(
                 onChooseEngine = onChooseEngine,
                 onChooseDefaultVoice = onChooseDefaultVoice,
                 onChooseVoiceOverrides = onChooseVoiceOverrides,
+                speed = speedSupport?.let { support ->
+                    { TtsSpeedSetting(value = state.speechRate, range = support.range, onChange = onSpeedChange) }
+                },
                 pitch = pitchSupport?.let { support ->
                     { TtsPitchSetting(value = state.pitch, range = support.range, onChange = onPitchChange) }
                 },

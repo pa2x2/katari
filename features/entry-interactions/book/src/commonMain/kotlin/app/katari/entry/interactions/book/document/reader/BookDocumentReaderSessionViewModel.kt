@@ -9,6 +9,7 @@ import app.katari.entry.interactions.book.document.reader.navigation.BookDocumen
 import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.reader.OpenedBookReaderSession
 import app.katari.entry.interactions.reader.settings.BookDocumentReadingMode
+import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,12 +19,15 @@ import kotlin.time.Duration
 
 /**
  * Retains the bounded document-reader session window while the reader is rebuilt, as on an Android configuration
- * change or when it reopens for new text rules. Only the current chapter outlives process death: sessions reopen from
+ * change or when it reopens for changed text rules. Only the current chapter outlives process death: sessions reopen from
  * persisted progress, but the reader must reopen the chapter it had moved on to, not the one it was launched with.
  * It also keeps the usage report of the reader session, which ends with it.
  */
 internal class BookDocumentReaderSessionViewModel(private val savedState: SavedStateHandle) : ViewModel() {
     val jumpHistory = BookDocumentJumpHistory()
+
+    /** Text rules just added from the page, until the message that offers to take them back is gone. */
+    var undoableTextRules: List<BookTextRule> = emptyList()
 
     private val sessions = linkedMapOf<Long, OpenedBookReaderSession>()
     private val locators = mutableMapOf<Long, BookLocator>()
@@ -52,7 +56,7 @@ internal class BookDocumentReaderSessionViewModel(private val savedState: SavedS
 
     /**
      * Attaches the chapter the reader opens with. [report] is the session's unless it has one already, as when the
-     * chapter opens again for new text rules within the same session.
+     * chapter opens again for changed text rules within the same session.
      */
     fun attachInitial(session: OpenedBookReaderSession, report: ReadingSessionReport) {
         check(sessions.isEmpty()) { "An initial document reader session is already attached" }
@@ -75,6 +79,8 @@ internal class BookDocumentReaderSessionViewModel(private val savedState: SavedS
     fun session(chapterId: Long): OpenedBookReaderSession? = sessions[chapterId]
 
     fun currentSession(): OpenedBookReaderSession? = currentChapterId?.let(sessions::get)
+
+    fun followTextRules(rules: List<BookTextRule>): Boolean = sessions.values.all { it.followsTextRules(rules) }
 
     fun activate(chapterId: Long): OpenedBookReaderSession? {
         val session = sessions[chapterId] ?: return null
@@ -112,7 +118,7 @@ internal class BookDocumentReaderSessionViewModel(private val savedState: SavedS
     }
 
     /**
-     * Closes every session so its chapter opens again, as it must for new text rules to apply, keeping the current
+     * Closes every session so its chapter opens again, as it must for changed text rules to apply, keeping the current
      * chapter and where it was.
      */
     fun closeSessionsToReopen() {
