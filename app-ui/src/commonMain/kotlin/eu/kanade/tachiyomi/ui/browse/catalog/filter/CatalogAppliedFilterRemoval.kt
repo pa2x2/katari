@@ -15,7 +15,7 @@ internal fun CatalogViewModel.State.withoutAppliedFilter(path: List<Int>): Catal
     val appliedFilters = search.filters.detachedCopy()
     val appliedTarget = appliedFilters.filterAt(path) ?: return this
     resetFilterToDefault(appliedTarget, appliedFilters, defaultFilters)
-    val next = withNarrowedSearch(search.copy(filters = appliedFilters))
+    val next = withSearch(search.copy(filters = appliedFilters))
     if (hasUnappliedFilterChanges) return next
     val draftTarget = filters.filterAt(path) ?: return next
     resetFilterToDefault(draftTarget, filters, defaultFilters)

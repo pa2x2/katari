@@ -97,13 +97,7 @@ internal val CatalogViewModel.State.hasUnappliedFilterChanges: Boolean
 internal fun CatalogViewModel.State.applyFilterDraft(): CatalogViewModel.State? {
     if (!canSaveFilterDraft || repairNeedsSave) return null
     val saved = toSavedPresetState(defaultFilters)
-    val applied = when (saved.listingMode) {
-        FeedListingMode.Popular -> CatalogViewModel.Listing.Popular
-        FeedListingMode.Latest -> CatalogViewModel.Listing.Latest
-        FeedListingMode.Search -> CatalogViewModel.Listing.Search(saved.query, filters.detachedCopy())
-    }
-    return copy(
-        listing = applied,
+    val committed = copy(
         parkedSearch = null,
         toolbarQuery = saved.query,
         draftMode = null,
@@ -111,6 +105,12 @@ internal fun CatalogViewModel.State.applyFilterDraft(): CatalogViewModel.State? 
         appliedCustomPresetId = draftPresetId,
         appliedFiltersReady = true,
     )
+    return when (saved.listingMode) {
+        FeedListingMode.Popular -> committed.copy(listing = CatalogViewModel.Listing.Popular)
+        FeedListingMode.Latest -> committed.copy(listing = CatalogViewModel.Listing.Latest)
+        FeedListingMode.Search ->
+            committed.withSearch(CatalogViewModel.Listing.Search(saved.query, filters.detachedCopy()))
+    }
 }
 
 /** Draft loading and validation cannot suspend an already applied search. */

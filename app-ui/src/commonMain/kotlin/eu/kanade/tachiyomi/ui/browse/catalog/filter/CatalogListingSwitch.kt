@@ -32,16 +32,16 @@ internal val CatalogViewModel.State.restorableSearch: CatalogViewModel.Listing.S
 internal fun CatalogViewModel.State.withoutSearchedWord(): CatalogViewModel.State {
     val search = listing as? CatalogViewModel.Listing.Search ?: return this
     if (search.query.isNullOrBlank()) return this
-    return withNarrowedSearch(search.copy(query = null))
+    return withSearch(search.copy(query = null))
 }
 
-/** Shows [search] after its word or a filter was taken off; one left with neither is what Popular shows. */
-internal fun CatalogViewModel.State.withNarrowedSearch(
+/** Shows [search], or Popular when it has neither a word nor a filter: such a search is Popular under another name. */
+internal fun CatalogViewModel.State.withSearch(
     search: CatalogViewModel.Listing.Search,
 ): CatalogViewModel.State {
-    val narrowed = copy(listing = search)
-    return if (!appliedFiltersReady || narrowed.searchCanBeSaved) {
-        narrowed
+    val searched = copy(listing = search)
+    return if (!appliedFiltersReady || searched.searchCanBeSaved) {
+        searched
     } else {
         copy(listing = CatalogViewModel.Listing.Popular)
     }
