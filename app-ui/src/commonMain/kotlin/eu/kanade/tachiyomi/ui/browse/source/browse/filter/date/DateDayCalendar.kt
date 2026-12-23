@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.ui.browse.source.browse.filter.date
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.field.PickerCell
 import app.katari.presentation.kit.field.PickerCellKind
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.tachiyomi.source.entry.filter.EntryDateFilter

@@ -1,7 +1,6 @@
 package app.katari.entry.interactions.book.document.reader.paging
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +23,7 @@ import app.katari.entry.interactions.book.document.reader.LocalBookDocumentTypog
 import app.katari.entry.interactions.book.document.reader.vertical.BookDocumentTextFrame
 import app.katari.entry.interactions.book.document.reader.vertical.bookDocumentLineLength
 import app.katari.entry.interactions.book.document.reader.vertical.standsUprightInVerticalText
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import tachiyomi.domain.entry.model.EntryChapter
 
 /**

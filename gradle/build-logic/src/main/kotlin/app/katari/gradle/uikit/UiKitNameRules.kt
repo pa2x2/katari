@@ -61,6 +61,11 @@ private val KIT_ONLY = listOf(
         ),
     ),
     KitOnly(
+        "Compose's own box keeps its old sizes when the density changes while it is open; use " +
+            "app.katari.presentation.kit.layout.BoxWithConstraints; $UI_KIT_SKILL",
+        setOf("$COMPOSE.foundation.layout.BoxWithConstraints"),
+    ),
+    KitOnly(
         "A vertical list of rows is the kit's RowList (fastScroll = true for long lists); $ADAPTIVE_LAYOUT_SKILL",
         setOf("$COMPOSE.foundation.lazy.LazyColumn"),
     ),

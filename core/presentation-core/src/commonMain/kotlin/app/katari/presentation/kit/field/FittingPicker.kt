@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.field
 
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -8,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import app.katari.presentation.kit.layout.BoxWithConstraints
 
 /**
  * One of Material's pickers, whose cells and clock are of a fixed size: drawn smaller as a whole where the room is
