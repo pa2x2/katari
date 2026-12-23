@@ -1,0 +1,43 @@
+app-ui/src/commonMain/kotlin/app/katari/upcoming/UpcomingViewModel.kt
+  s_e77b88eede4fea::t_5cf887da779c71 49,136,139-140,248-251
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/SetIntervalDialog.kt
+  s_e77b88eede4fea::t_3d92af29ace239 44
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/updates/EntryReleaseEstimate.kt
+  s_e77b88eede4fea::t_035c36fd36d5ed 28,30,40
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/updates/EntryUpdatesPopover.kt
+  s_e77b88eede4fea::t_51fe1ff1ad4873 124
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/updates/EntryUpdatesViewModel.kt
+  s_e77b88eede4fea::t_663d171647a834 6,30,37,40,43-45,59,101-104,136-142,156,162,173-177,219
+core/domain/src/commonMain/kotlin/app/katari/domain/upcoming/UpcomingRelease.kt
+  s_2b9b4286d58f9b::t_eafc5c54d6a9d3 10-23,26,40-42
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/nextupdate/ExpectedRelease.kt
+  s_e77b88eede4fea::t_def28f92b38a8b 7-11
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/nextupdate/FetchInterval.kt
+  s_e77b88eede4fea::t_e13ce4f50b5029 18,84-87
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_e77b88eede4fea::t_497ea870b93854 75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b062fd92baf288268e434d0855d7bba376b0f13f",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_e77b88eede4fea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ccfe431-24ac-401f-ac54-ed290b0964a6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
