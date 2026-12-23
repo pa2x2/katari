@@ -36,9 +36,20 @@ data class EntryLibraryFilterPolicy(
     val ownNewChapterChoice: TriState,
 )
 
+enum class EntryLibraryFilterKind {
+    DOWNLOADED,
+    UNCONSUMED,
+    NOT_STARTED,
+    BOOKMARKED,
+    COMPLETED,
+    OUTSIDE_RELEASE_PERIOD,
+    OWN_NEW_CHAPTER_CHOICE,
+}
+
+/** @param activeFilters the filters that narrowed the targets, in the filter page's order. */
 data class EntryLibraryFilterResult(
     val includedTargetIndices: List<Int>,
-    val hasActiveFilters: Boolean,
+    val activeFilters: Map<EntryLibraryFilterKind, TriState>,
     val availability: EntryLibraryFilterAvailability,
 )
 

@@ -33,7 +33,6 @@
     <string name="nav_zone_right">Оң</string>
     <string name="left_to_right_viewer">Бет (солдан оңға қарай)</string>
     <string name="nav_zone_next">Келесі</string>
-    <string name="action_sort_last_manga_update">Соңғы жаңартпа тексеруі</string>
     <string name="action_sort_unread_count">Оқылмаған тарауы</string>
     <string name="action_display_list">Тізім</string>
     <string name="secure_screen">Қолданба экранын қорғау</string>
@@ -373,7 +372,6 @@
     <string name="updating_library">Кітапхана жаңаруда</string>
     <string name="updates_last_update_info">Кітапхананың ақырғы жаңаруы: %s</string>
     <string name="loader_not_implemented_error">Дереккөз табылмады</string>
-    <string name="error_no_match">Ұқсастық табылмады</string>
     <string name="source_unsupported">Дереккөз қолжетімсіз</string>
     <string name="error_saving_picture">Сурет сақталмады</string>
     <string name="transition_next">Келесі:</string>

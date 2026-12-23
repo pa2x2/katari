@@ -41,15 +41,15 @@ internal class DefaultEntryLibraryFilterFeature(
 
         return EntryLibraryFilterResult(
             includedTargetIndices = included,
-            hasActiveFilters = listOf(
-                effectiveDownloaded,
-                unconsumedFilter,
-                notStartedFilter,
-                bookmarkFilter,
-                policy.completed,
-                releasePeriodFilter,
-                policy.ownNewChapterChoice,
-            ).any { it != TriState.DISABLED },
+            activeFilters = mapOf(
+                EntryLibraryFilterKind.DOWNLOADED to effectiveDownloaded,
+                EntryLibraryFilterKind.UNCONSUMED to unconsumedFilter,
+                EntryLibraryFilterKind.NOT_STARTED to notStartedFilter,
+                EntryLibraryFilterKind.BOOKMARKED to bookmarkFilter,
+                EntryLibraryFilterKind.COMPLETED to policy.completed,
+                EntryLibraryFilterKind.OUTSIDE_RELEASE_PERIOD to releasePeriodFilter,
+                EntryLibraryFilterKind.OWN_NEW_CHAPTER_CHOICE to policy.ownNewChapterChoice,
+            ).filterValues { it != TriState.DISABLED },
             availability = availability,
         )
     }

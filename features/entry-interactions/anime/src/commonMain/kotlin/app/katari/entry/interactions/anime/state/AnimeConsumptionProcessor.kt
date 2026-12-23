@@ -7,6 +7,7 @@ import app.katari.entry.interactions.state.shouldChangeConsumption
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressLocator
+import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 
@@ -61,4 +62,6 @@ internal class AnimeConsumptionProcessor(
         }
         return chaptersToUpdate
     }
+
+    override fun hasPlace(progress: EntryProgressState): Boolean = progress.hasPartialAnimeProgress
 }

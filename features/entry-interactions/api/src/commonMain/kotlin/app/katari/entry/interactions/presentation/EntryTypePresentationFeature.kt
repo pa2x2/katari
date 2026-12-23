@@ -19,6 +19,8 @@ data class EntryTypePresentation(
     val markAsConsumedLabel: StringResource,
     val markAsUnconsumedLabel: StringResource,
     val markPreviousAsConsumedLabel: StringResource,
+    val markedConsumed: EntryMarkedVocabulary,
+    val markedUnconsumed: EntryMarkedVocabulary,
     val unconsumedIndicatorLabel: StringResource,
     val bookmarkChildLabel: StringResource,
     val removeBookmarkChildLabel: StringResource,
@@ -77,6 +79,12 @@ data class EntryTypePresentation(
     val historySubtitle: EntryHistorySubtitlePresentation,
     val partialProgress: EntryPartialProgressPresentation,
     val updateNotification: EntryUpdateNotificationVocabulary,
+)
+
+/** Says how many children, or whole titles, were just marked. */
+data class EntryMarkedVocabulary(
+    val childrenPlural: PluralsResource,
+    val titlesPlural: PluralsResource,
 )
 
 sealed interface EntryHistorySubtitlePresentation {
@@ -146,6 +154,14 @@ val genericEntryTypePresentation = EntryTypePresentation(
     markAsConsumedLabel = MR.strings.action_mark_as_seen,
     markAsUnconsumedLabel = MR.strings.action_mark_as_unseen,
     markPreviousAsConsumedLabel = MR.strings.action_mark_previous_as_seen,
+    markedConsumed = EntryMarkedVocabulary(
+        childrenPlural = MR.plurals.marked_items_seen,
+        titlesPlural = MR.plurals.marked_titles_seen,
+    ),
+    markedUnconsumed = EntryMarkedVocabulary(
+        childrenPlural = MR.plurals.marked_items_unseen,
+        titlesPlural = MR.plurals.marked_titles_unseen,
+    ),
     unconsumedIndicatorLabel = MR.strings.action_filter_unseen,
     bookmarkChildLabel = MR.strings.action_bookmark_item,
     removeBookmarkChildLabel = MR.strings.action_remove_bookmark_item,

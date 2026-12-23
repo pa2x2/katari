@@ -343,7 +343,6 @@
     <string name="notification_incognito_text">Вимкнути режим інкогніто</string>
     <string name="automatic_background">Авто</string>
     <string name="cancel_all_for_series">Скасувати для усієї серії</string>
-    <string name="error_no_match">Збігів не знайдено</string>
     <string name="source_unsupported">Джерело не підтримується</string>
     <string name="unread">Не прочитане</string>
     <string name="error_sharing_cover">Помилка відправлення обкладинки</string>
@@ -408,7 +407,6 @@
     <string name="empty_backup_error">Немає елементів у бібліотеці для резервування</string>
     <string name="webview_data_deleted">Дані WebView очищені</string>
     <string name="pref_clear_webview_data">Очистити дані WebView</string>
-    <string name="action_sort_last_manga_update">Остання перевірка оновлень</string>
     <string name="action_sort_unread_count">Кількість непрочитаного</string>
     <string name="pref_reset_viewer_flags_summary">Скидує режим читання та орієнтацію всіх серій</string>
     <string name="theme_lavender">Лаванда</string>

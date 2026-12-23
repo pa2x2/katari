@@ -366,7 +366,6 @@
     <string name="pref_dark_theme_pure_black">Modo escuro preto puro</string>
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="information_empty_category_dialog">Ainda não tens nenhuma categoria.</string>
-    <string name="error_no_match">Nenhuma correspondência encontrada</string>
     <string name="source_unsupported">Fonte não é suportada</string>
     <string name="getting_started_guide">Guia de introdução</string>
     <string name="theme_tealturquoise">Azul-petróleo e Turquesa</string>
@@ -414,7 +413,6 @@
     <string name="pref_landscape_zoom">Ampliar imagem horizontal</string>
     <string name="update_check_open">Abrir no GitHub</string>
     <string name="error_saving_picture">Erro ao guardar a imagem</string>
-    <string name="action_sort_last_manga_update">Última verificação da atualização</string>
     <string name="action_sort_unread_count">Contagem de não lidos</string>
     <string name="empty_screen">Bem, isto é estranho</string>
     <string name="pref_reset_viewer_flags_error">Não foi possível repor as definições do leitor</string>

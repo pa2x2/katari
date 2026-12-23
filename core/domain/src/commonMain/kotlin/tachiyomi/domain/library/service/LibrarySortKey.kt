@@ -7,7 +7,6 @@ data class LibrarySortKey(
     val id: Long,
     val title: String,
     val lastRead: Long?,
-    val lastUpdate: Long,
     val unreadCount: Long?,
     val totalEntries: Long?,
     val latestUpload: Long,
@@ -29,9 +28,6 @@ fun librarySortComparator(sort: LibrarySort): Comparator<LibrarySortKey> {
             }
             LibrarySort.Type.LastRead -> {
                 compareNullable(item1.lastRead, item2.lastRead, sort.isAscending)
-            }
-            LibrarySort.Type.LastUpdate -> {
-                item1.lastUpdate.compareTo(item2.lastUpdate)
             }
             LibrarySort.Type.UnreadCount -> when {
                 item1.unreadCount == item2.unreadCount -> 0

@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.presentation
 
 import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentation
+import app.katari.entry.interactions.presentation.EntryMarkedVocabulary
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
 import app.katari.entry.interactions.presentation.EntryTypePresentation
@@ -18,6 +19,14 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         markAsConsumedLabel = MR.strings.action_mark_as_seen,
         markAsUnconsumedLabel = MR.strings.action_mark_as_unseen,
         markPreviousAsConsumedLabel = MR.strings.action_mark_previous_as_seen,
+        markedConsumed = EntryMarkedVocabulary(
+            childrenPlural = MR.plurals.marked_chapters_seen,
+            titlesPlural = MR.plurals.marked_titles_seen,
+        ),
+        markedUnconsumed = EntryMarkedVocabulary(
+            childrenPlural = MR.plurals.marked_chapters_unseen,
+            titlesPlural = MR.plurals.marked_titles_unseen,
+        ),
         unconsumedIndicatorLabel = MR.strings.action_filter_unseen,
         bookmarkChildLabel = MR.strings.action_bookmark,
         removeBookmarkChildLabel = MR.strings.action_remove_bookmark,

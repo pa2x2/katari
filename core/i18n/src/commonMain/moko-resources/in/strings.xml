@@ -334,7 +334,6 @@
     <string name="pref_category_auto_download">Unduh otomatis</string>
     <string name="notification_incognito_text">Matikan mode penyamaran</string>
     <string name="source_unsupported">Sumber tidak didukung</string>
-    <string name="error_no_match">Tidak ditemukan kecocokan</string>
     <string name="unread">Belum dibaca</string>
     <string name="rotation_landscape">Layar mendatar</string>
     <string name="rotation_portrait">Layar Tegak</string>
@@ -415,7 +414,6 @@
     <string name="webview_data_deleted">Data WebView telah dibersihkan</string>
     <string name="action_close">Tutup</string>
     <string name="source_empty_screen">Tidak ada sumber yang ditemukan</string>
-    <string name="action_sort_last_manga_update">Pembaruan terakhir</string>
     <string name="action_sort_unread_count">Jumlah belum dibaca</string>
     <string name="pref_reset_viewer_flags_success">Atur ulang semua pengaturan pengguna</string>
     <string name="pref_reset_viewer_flags">Muat ulang pengaturan per-pengguna</string>

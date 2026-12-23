@@ -125,6 +125,17 @@ class LibraryPreferences(
         TriState.DISABLED,
     )
 
+    /** Every choice of the library's Filter tab. */
+    val filters: List<Preference<TriState>> = listOf(
+        filterDownloaded,
+        filterUnread,
+        filterNotStarted,
+        filterBookmarked,
+        filterCompleted,
+        filterIntervalCustom,
+        filterOwnNewChapterChoice,
+    )
+
     // endregion
 
     // region Group

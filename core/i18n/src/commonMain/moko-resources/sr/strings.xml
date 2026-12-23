@@ -343,7 +343,6 @@
     <string name="pref_hide_threshold">Осетљивост за сакривање менија при померању</string>
     <string name="automatic_background">Аутоматски</string>
     <string name="licenses">Лиценце отвореног кода</string>
-    <string name="error_no_match">Ништа није пронађено</string>
     <string name="pref_dual_page_split">Раздели широке странице</string>
     <string name="none">Ништа</string>
     <string name="date">Датум</string>
@@ -452,7 +451,6 @@
     <string name="appwidget_updates_description">Погледај твоје недавно ажуриране наслове у колекцији</string>
     <string name="pref_invalidate_download_cache">Поништи индекс преузимања</string>
     <string name="action_sort_unread_count">Број непрочитаних</string>
-    <string name="action_sort_last_manga_update">Последња провера ажурирања</string>
     <string name="delete_category">Обриши категорију</string>
     <string name="delete_category_confirmation">Желиш ли обрисати категорију \"%s\"?</string>
     <string name="action_remove_everything">Уклони све</string>

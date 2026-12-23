@@ -351,7 +351,6 @@
     <string name="notification_incognito_text">关闭无痕模式</string>
     <string name="automatic_background">自动</string>
     <string name="cancel_all_for_series">取消此作品</string>
-    <string name="error_no_match">没有匹配项</string>
     <string name="source_unsupported">图源不受支持</string>
     <string name="unread">未读</string>
     <string name="date">日期</string>
@@ -423,7 +422,6 @@
     <string name="pref_clear_webview_data">清除 WebView 数据</string>
     <string name="action_close">关闭</string>
     <string name="source_empty_screen">没有图源</string>
-    <string name="action_sort_last_manga_update">检查更新时间</string>
     <string name="action_sort_unread_count">未读章数</string>
     <string name="pref_reset_viewer_flags">重置各作品阅读器独立设置</string>
     <string name="pref_reset_viewer_flags_summary">重置所有作品的阅读模式和屏幕方向</string>

@@ -3,17 +3,15 @@ package eu.kanade.presentation.library.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.library.EntryLibraryFilterAvailability
+import app.katari.entry.interactions.library.EntryLibraryFilterKind
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.TriStateRow
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.choice.MenuSyncHeader
-import eu.kanade.presentation.entry.entryTypePresentation
-import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.presentation.library.filter.label
 import eu.kanade.tachiyomi.ui.library.LibrarySettingsViewModel
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.library.service.LibraryPreferences
-import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 
 @Composable
@@ -22,21 +20,13 @@ internal fun LibraryFilterPage(
     filterAvailability: EntryLibraryFilterAvailability,
 ) {
     val updateSkipRules by viewModel.libraryPreferences.updateSkipRules.collectAsState()
-    // Each type names its own unconsumed state; a mixed library lists every distinct name.
-    val unconsumedLabel = filterAvailability.progressSummary.applicableTypes
-        .sortedBy(EntryType::ordinal)
-        .map { it.entryTypePresentation().filterUnconsumedLabel }
-        .distinct()
-        .map { stringResource(it) }
-        .joinToString(separator = " / ")
-
     MenuSyncHeader(MenuSettings.LIBRARY_FILTERS)
     RowGroup {
         row {
             val filterDownloaded by viewModel.libraryPreferences.filterDownloaded.collectAsState()
             val downloadedOnly by viewModel.libraryPreferences.downloadedOnly.collectAsState()
             TriStateRow(
-                title = stringResource(MR.strings.label_downloaded),
+                title = EntryLibraryFilterKind.DOWNLOADED.label(filterAvailability),
                 state = if (downloadedOnly) {
                     TriState.ENABLED_IS
                 } else {
@@ -50,7 +40,7 @@ internal fun LibraryFilterPage(
             row {
                 val filterUnread by viewModel.libraryPreferences.filterUnread.collectAsState()
                 TriStateRow(
-                    title = unconsumedLabel,
+                    title = EntryLibraryFilterKind.UNCONSUMED.label(filterAvailability),
                     state = filterUnread,
                     onStateChange = { viewModel.toggleFilter(LibraryPreferences::filterUnread) },
                 )
@@ -58,7 +48,7 @@ internal fun LibraryFilterPage(
             row {
                 val filterNotStarted by viewModel.libraryPreferences.filterNotStarted.collectAsState()
                 TriStateRow(
-                    title = stringResource(MR.strings.label_not_started),
+                    title = EntryLibraryFilterKind.NOT_STARTED.label(filterAvailability),
                     state = filterNotStarted,
                     onStateChange = { viewModel.toggleFilter(LibraryPreferences::filterNotStarted) },
                 )
@@ -68,7 +58,7 @@ internal fun LibraryFilterPage(
             row {
                 val filterBookmarked by viewModel.libraryPreferences.filterBookmarked.collectAsState()
                 TriStateRow(
-                    title = stringResource(MR.strings.action_filter_bookmarked),
+                    title = EntryLibraryFilterKind.BOOKMARKED.label(filterAvailability),
                     state = filterBookmarked,
                     onStateChange = { viewModel.toggleFilter(LibraryPreferences::filterBookmarked) },
                 )
@@ -77,7 +67,7 @@ internal fun LibraryFilterPage(
         row {
             val filterCompleted by viewModel.libraryPreferences.filterCompleted.collectAsState()
             TriStateRow(
-                title = stringResource(MR.strings.completed),
+                title = EntryLibraryFilterKind.COMPLETED.label(filterAvailability),
                 state = filterCompleted,
                 onStateChange = { viewModel.toggleFilter(LibraryPreferences::filterCompleted) },
             )
@@ -90,7 +80,7 @@ internal fun LibraryFilterPage(
             row {
                 val filterIntervalCustom by viewModel.libraryPreferences.filterIntervalCustom.collectAsState()
                 TriStateRow(
-                    title = stringResource(MR.strings.action_filter_interval_custom),
+                    title = EntryLibraryFilterKind.OUTSIDE_RELEASE_PERIOD.label(filterAvailability),
                     state = filterIntervalCustom,
                     onStateChange = { viewModel.toggleFilter(LibraryPreferences::filterIntervalCustom) },
                 )
@@ -99,7 +89,7 @@ internal fun LibraryFilterPage(
         row {
             val filterOwnNewChapterChoice by viewModel.libraryPreferences.filterOwnNewChapterChoice.collectAsState()
             TriStateRow(
-                title = stringResource(MR.strings.action_filter_own_new_chapter_choice),
+                title = EntryLibraryFilterKind.OWN_NEW_CHAPTER_CHOICE.label(filterAvailability),
                 state = filterOwnNewChapterChoice,
                 onStateChange = { viewModel.toggleFilter(LibraryPreferences::filterOwnNewChapterChoice) },
             )

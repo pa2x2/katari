@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.manga.presentation
 
 import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentation
+import app.katari.entry.interactions.presentation.EntryMarkedVocabulary
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
 import app.katari.entry.interactions.presentation.EntryTypePresentation
@@ -19,6 +20,14 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         markAsConsumedLabel = MR.strings.action_mark_as_read,
         markAsUnconsumedLabel = MR.strings.action_mark_as_unread,
         markPreviousAsConsumedLabel = MR.strings.action_mark_previous_as_read,
+        markedConsumed = EntryMarkedVocabulary(
+            childrenPlural = MR.plurals.marked_chapters_read,
+            titlesPlural = MR.plurals.marked_titles_read,
+        ),
+        markedUnconsumed = EntryMarkedVocabulary(
+            childrenPlural = MR.plurals.marked_chapters_unread,
+            titlesPlural = MR.plurals.marked_titles_unread,
+        ),
         unconsumedIndicatorLabel = MR.strings.unread,
         bookmarkChildLabel = MR.strings.action_bookmark,
         removeBookmarkChildLabel = MR.strings.action_remove_bookmark,

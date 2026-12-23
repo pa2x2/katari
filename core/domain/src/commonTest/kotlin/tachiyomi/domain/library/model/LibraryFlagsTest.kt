@@ -17,4 +17,12 @@ class LibraryFlagsTest {
 
         (currentSort.flag + sort) shouldBe 0b01011100
     }
+
+    @Test
+    fun `the dropped last update check sort is read as the sort in the same order`() {
+        LibrarySort.valueOf(0b01001000L) shouldBe
+            LibrarySort(LibrarySort.Type.ChapterFetchDate, LibrarySort.Direction.Ascending)
+        LibrarySort.deserialize("LAST_MANGA_UPDATE,DESCENDING") shouldBe
+            LibrarySort(LibrarySort.Type.ChapterFetchDate, LibrarySort.Direction.Descending)
+    }
 }

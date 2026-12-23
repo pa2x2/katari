@@ -5,6 +5,7 @@ import app.katari.entry.interactions.runtime.requireProcessor
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.entry.model.EntryProgressState
 
 internal class ProviderBackedEntryConsumptionInteraction(
     private val consumptionProcessors: Map<EntryType, EntryConsumptionProcessor>,
@@ -17,6 +18,9 @@ internal class ProviderBackedEntryConsumptionInteraction(
         val processor = consumptionProcessors.requireProcessor("consumption", entry.type)
         return processor.setConsumed(entry, chapters, consumed)
     }
+
+    override fun hasPlace(entry: Entry, progress: EntryProgressState): Boolean =
+        consumptionProcessors.requireProcessor("consumption", entry.type).hasPlace(progress)
 }
 
 internal class ProviderBackedEntryBookmarkInteraction(

@@ -73,6 +73,7 @@ import eu.kanade.tachiyomi.source.filter.detachedCopy
 import eu.kanade.tachiyomi.ui.base.observation.ObservedItemStore
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.paged.PagedFilterBrowseSession
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.paged.PagedFilterBrowseSessionStore
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturn
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithFlow
 import eu.kanade.tachiyomi.ui.entry.open.EntryTapTarget
 import eu.kanade.tachiyomi.ui.entry.open.GetEntryTapTarget
@@ -97,6 +98,7 @@ import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetLibraryEntries
@@ -137,6 +139,7 @@ class CatalogViewModel(
     private val entryCatalogueFeature: EntryCatalogueFeature,
     private val entrySourceHomeFeature: EntrySourceHomeFeature,
     private val getIncognitoState: GetIncognitoState,
+    getCategories: GetCategories,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -159,6 +162,8 @@ class CatalogViewModel(
 
     val state: StateFlow<CatalogViewModel.State>
         field = MutableStateFlow<CatalogViewModel.State>(initialCatalogState(listingQuery))
+
+    val categoryEditReturn = CategoryEditReturn(viewModelScope, getCategories)
 
     private val typeBadges by libraryPreferences.entryTypeBadge.asState(viewModelScope)
     val showsTypeBadge: Boolean
@@ -687,6 +692,10 @@ class CatalogViewModel(
         }
     }
 
+    fun leaveToEditCategories(entry: Entry, picked: List<CheckboxState<Category>>) {
+        categoryEditReturn.leave(picked) { selection -> setDialog(Dialog.ChangeEntryCategory(entry, selection)) }
+    }
+
     fun showMigrateEntryDialog(current: Entry, target: Entry) {
         setDialog(Dialog.MigrateEntry(current = current, target = target))
     }
@@ -1026,7 +1035,7 @@ class CatalogViewModel(
 
         data class ChangeEntryCategory(
             val entry: Entry,
-            val initialSelection: List<CheckboxState.State<Category>>,
+            val initialSelection: List<CheckboxState<Category>>,
         ) : Dialog
     }
 

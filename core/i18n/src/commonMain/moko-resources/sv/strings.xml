@@ -343,7 +343,6 @@
     <string name="automatic_background">Automatisk</string>
     <string name="notification_incognito_text">Inaktivera inkognitoläge</string>
     <string name="cancel_all_for_series">Avbryt alla för denna serie</string>
-    <string name="error_no_match">Ingen matchning hittad</string>
     <string name="source_unsupported">Källan stöds inte</string>
     <string name="unread">Oläst</string>
     <string name="date">Datum</string>
@@ -414,7 +413,6 @@
     <string name="pref_clear_webview_data">Rensa data från WebView</string>
     <string name="webview_data_deleted">WebView-data rensas</string>
     <string name="action_close">Stäng</string>
-    <string name="action_sort_last_manga_update">Senaste uppdateringskontroll</string>
     <string name="action_sort_unread_count">Antal olästa</string>
     <string name="source_empty_screen">Ingen källa hittad</string>
     <string name="pref_reset_viewer_flags_error">Kunde inte återställa läsarinställningarna</string>

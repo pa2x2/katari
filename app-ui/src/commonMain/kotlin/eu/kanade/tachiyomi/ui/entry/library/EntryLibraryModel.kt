@@ -20,6 +20,7 @@ import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.library.RemovedMergedEntry
 import eu.kanade.presentation.library.RemovedTitle
 import eu.kanade.presentation.library.offersDownloadedItemsRemoval
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturn
 import eu.kanade.tachiyomi.ui.entry.EntryStateAccess
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
@@ -30,11 +31,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.category.interactor.GetCategories
+import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.entry.interactor.SetEntryCategories
 import tachiyomi.domain.entry.model.Entry
@@ -60,6 +64,7 @@ class EntryLibraryModel(
     private val downloadMaintenance: EntryDownloadMaintenanceFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val categoryRepository: CategoryRepository,
+    private val getCategories: GetCategories,
     private val setEntryCategories: SetEntryCategories,
     private val entryRepository: EntryRepository,
     private val sourceNames: SourceInfoNames,
@@ -79,6 +84,8 @@ class EntryLibraryModel(
 
     private val dialogState = MutableStateFlow<EntryLibraryDialog?>(null)
     val dialog: StateFlow<EntryLibraryDialog?> = dialogState.asStateFlow()
+
+    val categoryEditReturn = CategoryEditReturn(scope, getCategories)
 
     val isUpdateIntervalEnabled =
         LibraryPreferences.SKIP_OUTSIDE_RELEASE_PERIOD in libraryPreferences.updateSkipRules.get()
@@ -135,6 +142,12 @@ class EntryLibraryModel(
                 entry = entry,
                 initialSelection = categories.mapAsCheckboxState { it.id in selection },
             )
+        }
+    }
+
+    fun leaveToEditCategories(entry: Entry, picked: List<CheckboxState<Category>>) {
+        categoryEditReturn.leave(picked) { selection ->
+            dialogState.value = EntryLibraryDialog.ChangeCategory(entry, selection)
         }
     }
 

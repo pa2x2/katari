@@ -1,24 +1,23 @@
 package eu.kanade.presentation.library.components
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
-import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.layout.CoverSizing
-import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
-import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.pager.HorizontalPager
-import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.core.preference.PreferenceMutableState
+import eu.kanade.presentation.library.filter.LibraryFilterResets
+import eu.kanade.presentation.library.filter.libraryFilterSummary
+import eu.kanade.tachiyomi.ui.library.LibraryFiltering
 import eu.kanade.tachiyomi.ui.library.LibraryPage
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryItem
@@ -27,10 +26,11 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
-fun LibraryPager(
+internal fun LibraryPager(
     state: PagerState,
     contentPadding: PaddingValues,
-    hasActiveFilters: Boolean,
+    filtering: LibraryFiltering,
+    filterResets: LibraryFilterResets,
     selection: Set<LibraryItemKey>,
     getPageForIndex: (Int) -> LibraryPage,
     getDisplayMode: (Int) -> PreferenceMutableState<LibraryDisplayMode>,
@@ -56,7 +56,9 @@ fun LibraryPager(
 
         if (items.isEmpty()) {
             LibraryPageEmptyScreen(
-                hasActiveFilters = hasActiveFilters,
+                page = libraryPage,
+                filtering = filtering,
+                filterResets = filterResets,
                 contentPadding = contentPadding,
             )
             return@HorizontalPager
@@ -129,28 +131,29 @@ fun LibraryPager(
     }
 }
 
+/** @param page null when the library shows no page at all, as its filters hide everything. */
 @Composable
-fun LibraryPageEmptyScreen(
-    hasActiveFilters: Boolean,
+internal fun LibraryPageEmptyScreen(
+    page: LibraryPage?,
+    filtering: LibraryFiltering,
+    filterResets: LibraryFilterResets,
     contentPadding: PaddingValues,
 ) {
-    // A lazy column so an empty page still drives pull-to-refresh and the collapsing group header.
-    RowList(
-        fastScroll = true,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = contentPadding + PaddingValues(KatariTheme.spacing.s),
-    ) {
-        item {
-            if (hasActiveFilters) {
-                Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
-                    NoResults(message = stringResource(MR.strings.error_no_match))
-                }
-            } else {
-                EmptyScreen(
-                    stringRes = MR.strings.information_no_manga_group,
-                    modifier = Modifier.fillParentMaxSize(),
-                )
-            }
-        }
+    val modifier = Modifier.padding(contentPadding)
+    val hidden = filtering.hiddenFrom(page)
+    if (hidden.isEmpty()) {
+        EmptyScreen(stringRes = MR.strings.information_no_manga_group, modifier = modifier)
+        return
     }
+    val hiding = if (filtering.isDownloadedOnlyHiding(hidden)) {
+        stringResource(MR.strings.label_downloaded_only)
+    } else {
+        libraryFilterSummary(filtering)
+    }
+    EmptyScreen(
+        message = stringResource(MR.strings.library_no_match, hiding),
+        modifier = modifier,
+        reason = EmptyReason.NoMatch,
+        actions = listOf(filterResets.resetFor(filtering, hidden)),
+    )
 }

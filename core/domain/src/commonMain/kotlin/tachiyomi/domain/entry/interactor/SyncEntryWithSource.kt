@@ -347,21 +347,28 @@ class SyncEntryWithSource(
 
         val hasChapterChanges =
             insertedChapters.isNotEmpty() || saved.updatedCount > 0 || chaptersToRemove.isNotEmpty()
-        var entryAfterChapterSync = if (hasChapterChanges) {
-            entryAfterMetadataSync.copy(lastUpdate = now)
-        } else {
-            entryAfterMetadataSync
+        val removedChapterIds = chaptersToRemove.toSet()
+        val removedChapterNumbers = locked.storedChapters
+            .filter { it.id in removedChapterIds && it.isRecognizedNumber }
+            .mapTo(mutableSetOf()) { it.numberKey }
+        // A first fetch lists the back catalogue, and chapters coming back under a removed number were out already
+        val foundRelease = existingChapters.isNotEmpty() &&
+            reportableInsertedChapters.any { !(it.isRecognizedNumber && it.numberKey in removedChapterNumbers) }
+        // The library's Latest item found order goes by this, so renamed and removed chapters leave it alone
+        var entryAfterChapterSync = when {
+            foundRelease -> entryAfterMetadataSync.copy(lastUpdate = now)
+            existingChapters.isEmpty() && insertedChapters.isNotEmpty() -> entryAfterMetadataSync.copy(
+                lastUpdate = if (listsBackCatalogue) {
+                    maxOf(entryAfterMetadataSync.lastUpdate, minOf(now, entryAfterMetadataSync.dateAdded))
+                } else {
+                    now
+                },
+            )
+            else -> entryAfterMetadataSync
         }
         val shouldUpdateFetchInterval = hasChapterChanges || manualFetch || entryAfterMetadataSync.fetchInterval == 0 ||
             (fetchWindow.first != 0L && entryAfterMetadataSync.nextUpdate < fetchWindow.first)
         if (shouldUpdateFetchInterval) {
-            val removedChapterIds = chaptersToRemove.toSet()
-            val removedChapterNumbers = locked.storedChapters
-                .filter { it.id in removedChapterIds && it.isRecognizedNumber }
-                .mapTo(mutableSetOf()) { it.numberKey }
-            // A first fetch lists the back catalogue, and chapters coming back under a removed number were out already
-            val foundRelease = existingChapters.isNotEmpty() &&
-                reportableInsertedChapters.any { !(it.isRecognizedNumber && it.numberKey in removedChapterNumbers) }
             val timeZone = TimeZoneContext.System.currentTimeZone()
             val withInterval = fetchInterval.update(
                 // Only a found release counts as the last update a custom interval is counted from

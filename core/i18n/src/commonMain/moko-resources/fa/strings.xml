@@ -318,7 +318,6 @@
     <string name="action_sort_count">مجموع ورودی ها</string>
     <string name="label_default">پیش فرض</string>
     <string name="pref_create_folder_per_manga">ذخیره صفحات در پوشه های جداگانه</string>
-    <string name="error_no_match">هیچ مورد مشابهی پیدا نشد</string>
     <string name="ext_install_service_notif">در حال نصب کردن افزونه …</string>
     <string name="extension_api_error">دریافت لیست افزونه ها ناموفق بود</string>
     <string name="label_warning">اخطار</string>
@@ -329,7 +328,6 @@
     <string name="information_empty_category_dialog">شما هنوز هیچ دسته‌بندی ندارید.</string>
     <string name="pref_navigate_pan">هنگام ضربه زدن تصاویر را عریض کنید</string>
     <string name="pref_landscape_zoom">بزرگنمایی تصویر چشم انداز</string>
-    <string name="action_sort_last_manga_update">بررسی آخرین به روزرسانی</string>
     <string name="action_sort_unread_count">تعداد نخوانده‌ها</string>
     <string name="action_display_show_number_of_items">نمایش تعداد موارد</string>
     <string name="action_desc">نزولی</string>

@@ -343,7 +343,6 @@
     <string name="pref_reader_actions">Acties</string>
     <string name="pref_grayscale">Grijstinten</string>
     <string name="cancel_all_for_series">Alles annuleren voor deze serie</string>
-    <string name="error_no_match">Geen overeenkomst gevonden</string>
     <string name="source_unsupported">Bron wordt niet ondersteund</string>
     <string name="unread">Ongelezen</string>
     <string name="date">Datum</string>
@@ -412,7 +411,6 @@
     <string name="pref_clear_webview_data">WebView-gegevens wissen</string>
     <string name="internal_error">InternalError: Bekijk de crash logs voor meer informatie</string>
     <string name="theme_lavender">Lavendel</string>
-    <string name="action_sort_last_manga_update">Laatst gecontroleerd op updates</string>
     <string name="action_remove_everything">Alles verwijderen</string>
     <string name="delete_category_confirmation">Wenst u categorie \"%s\" te verwijderen?</string>
     <string name="delete_category">Categorie verwijderen</string>

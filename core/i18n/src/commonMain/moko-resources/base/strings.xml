@@ -67,10 +67,9 @@
     <string name="action_sort_count">Total entries</string>
     <string name="action_sort_total">Total items</string>
     <string name="action_sort_last_read">Last read</string>
-    <string name="action_sort_last_manga_update">Last update check</string>
     <string name="action_sort_unread_count">Unread count</string>
-    <string name="action_sort_latest_chapter">Latest item</string>
-    <string name="action_sort_chapter_fetch_date">Item fetch date</string>
+    <string name="action_sort_latest_chapter">Latest item released</string>
+    <string name="action_sort_chapter_fetch_date">Latest item found</string>
     <string name="action_sort_date_added">Date added</string>
     <string name="action_sort_random">Random</string>
     <string name="library_reshuffle">Shuffle again</string>
@@ -2683,8 +2682,11 @@
     <string name="action_global_search_hint">Global search…</string>
     <string name="action_global_search_query">Search for \"%1$s\" globally</string>
     <string name="action_see_all">See all</string>
+    <string name="action_show_less">Show less</string>
     <string name="library_search_tips_title">Search tips</string>
     <string name="library_search_tips_examples">genre:action unread&gt;0 — unread action series\nauthor:ONE || author:Murata — either author\n-genre:romance — leave a genre out</string>
+    <string name="library_no_match">No titles match %1$s</string>
+    <string name="action_turn_off_downloaded_only">Turn off Downloaded only</string>
     <string name="library_search_no_match">Nothing in your library matches “%1$s”</string>
     <string name="library_search_sources_for">Search sources for “%1$s”</string>
     <string name="library_search_no_match_tip">Tip: search a single field with author: or genre:</string>
@@ -2949,7 +2951,6 @@
     <string name="paused">Paused</string>
     <string name="title">Title</string>
     <string name="source_unsupported">Source is not supported</string>
-    <string name="error_no_match">No match found</string>
 
     <!-- Category activity -->
     <string name="error_category_exists">A category with this name already exists!</string>
@@ -2969,6 +2970,7 @@
     <string name="custom_filter">Custom filter</string>
     <string name="set_as_cover">Set as cover</string>
     <string name="cover_updated">Cover updated</string>
+    <string name="custom_cover_deleted">Your cover was deleted</string>
     <string name="share_page_info">%1$s: %2$s, page %3$d</string>
     <string name="chapter_progress">Page: %1$d</string>
     <string name="book_chapter_progress">%1$d%% read</string>
@@ -3191,7 +3193,7 @@
     <string name="information_no_recent">No recent updates</string>
     <string name="updates_no_match">No updates match %s</string>
     <string name="updates_window">Showing updates from the last 3 months</string>
-    <string name="updates_filter_not">not %s</string>
+    <string name="filter_not">not %s</string>
     <string name="information_empty_library">Your library is empty</string>
     <string name="information_empty_library_hint">Add series from a source, or bring your library back from a backup.</string>
     <string name="action_browse_sources">Browse sources</string>

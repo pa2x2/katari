@@ -53,6 +53,8 @@ import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
+import eu.kanade.tachiyomi.ui.entry.marking.EntryChapters
+import eu.kanade.tachiyomi.ui.entry.marking.EntryMarker
 import eu.kanade.tachiyomi.ui.library.update.activeProfileState
 import eu.kanade.tachiyomi.ui.library.update.report.NewerOtherDeviceUpdate
 import eu.kanade.tachiyomi.util.lang.toLocalDate
@@ -125,6 +127,7 @@ class UpdatesViewModel(
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val entryDownloadActionFeature: EntryDownloadActionFeature,
     private val entryConsumptionFeature: EntryConsumptionFeature,
+    private val marker: EntryMarker,
     private val entryBookmarkFeature: EntryBookmarkFeature,
     private val getUpdates: GetUpdates,
     private val getEntry: GetEntry,
@@ -554,12 +557,7 @@ class UpdatesViewModel(
     }
 
     fun markUpdatesConsumed(updates: List<UpdatesItem>, consumed: Boolean) {
-        viewModelScope.launchNonCancellable {
-            updates.entryChapterSelections()
-                .forEach { (entry, chapters) ->
-                    val _ = entryConsumptionFeature.setConsumed(entry, chapters, consumed)
-                }
-        }
+        marker.markChapters(viewModelScope, snackbarHostState, consumed) { updates.entryChapterSelections() }
         toggleAllSelection(false)
     }
 
@@ -780,13 +778,13 @@ class UpdatesViewModel(
         data object FilterSheet : Dialog
     }
 
-    private suspend fun List<UpdatesItem>.entryChapterSelections(): List<EntryChapterSelection> {
+    private suspend fun List<UpdatesItem>.entryChapterSelections(): List<EntryChapters> {
         return mapNotNull { it.update as? UpdateItem.EntryUpdate }
             .groupBy { it.update.entryId }
             .mapNotNull { (entryId, updates) ->
                 val entry = getEntry.await(entryId) ?: return@mapNotNull null
                 val chapters = updates.mapNotNull { entryChapterRepository.getChapterById(it.update.chapterId) }
-                EntryChapterSelection(entry, chapters)
+                EntryChapters(entry, chapters)
             }
             .filter { it.chapters.isNotEmpty() }
     }
@@ -794,11 +792,6 @@ class UpdatesViewModel(
     private fun downloadActionRequest(type: EntryType, sourceId: Long): EntryDownloadActionRequest {
         return EntryDownloadActionRequest(type, setOf(sourceId))
     }
-
-    private data class EntryChapterSelection(
-        val entry: Entry,
-        val chapters: List<EntryChapter>,
-    )
 }
 
 @Immutable

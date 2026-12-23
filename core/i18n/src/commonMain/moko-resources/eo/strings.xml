@@ -416,7 +416,6 @@
     <string name="action_sort_unread_count">Nombro de nelegitaj</string>
     <string name="action_bar_up_description">Rulumi supren</string>
     <string name="action_sort_count">Elementoj entute</string>
-    <string name="action_sort_last_manga_update">Lasta kontrolo de ĝisdatigoj</string>
     <string name="action_display_cover_only_grid">Nur-kovrila krado</string>
     <string name="internal_error">InternalError: Kontrolu prikolapsajn protokolojn por pliaj informoj</string>
     <string name="onboarding_storage_help_info">Ĉu vi ĝisdatigas de pli malnova versio kaj ne certas kion elekti? Kontrolu la konservejan gvidilon por pliaj informoj.</string>
@@ -556,7 +555,6 @@
     <string name="custom_cover">Propra kovrilo</string>
     <string name="exclude_scanlators">Ekskluzivi skantradukistojn</string>
     <string name="no_scanlators_found">Neniu skantradukisto trovita</string>
-    <string name="error_no_match">Neniu kongruo trovita</string>
     <string name="error_saving_picture">Eraro konservante bildon</string>
     <string name="transition_pages_error">Malsukcesis ŝargi paĝojn: %1$s</string>
     <string name="update_already_running">Ĝisdatigado jam funkcias</string>

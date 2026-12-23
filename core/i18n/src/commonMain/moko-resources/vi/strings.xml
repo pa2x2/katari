@@ -342,7 +342,6 @@
     <string name="action_order_by_chapter_number">Theo số chương</string>
     <string name="action_order_by_upload_date">Theo ngày đăng</string>
     <string name="cancel_all_for_series">Hủy bỏ tất cả cho phần truyền này</string>
-    <string name="error_no_match">Không tìm thấy</string>
     <string name="source_unsupported">Nguồn không được hỗ trợ</string>
     <string name="unread">Chưa đọc</string>
     <string name="error_sharing_cover">Lỗi khi chia sẻ ảnh bìa</string>
@@ -415,7 +414,6 @@
     <string name="webview_data_deleted">Dữ liệu WebView đã được xóa</string>
     <string name="pref_clear_webview_data">Xóa dữ liệu WebView</string>
     <string name="network_not_metered">Chỉ trên mạng lưới không hạn định</string>
-    <string name="action_sort_last_manga_update">Truyện cập nhật gần đây</string>
     <string name="action_sort_unread_count">Số lượng chưa đọc</string>
     <string name="pref_reset_viewer_flags_success">Tất cả cài đặt trình đọc đã được đặt lại</string>
     <string name="pref_reset_viewer_flags_error">Không thể đặt lại cài đặt trình đọc</string>

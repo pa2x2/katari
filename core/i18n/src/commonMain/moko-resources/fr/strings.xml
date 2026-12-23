@@ -340,7 +340,6 @@
     <string name="pref_create_folder_per_manga">Enregistrer les pages dans des dossiers séparés</string>
     <string name="pref_reader_actions">Actions</string>
     <string name="pref_grayscale">Niveaux de gris</string>
-    <string name="error_no_match">Aucune correspondance trouvée</string>
     <string name="source_unsupported">La source n\'est pas prise en charge</string>
     <string name="unread">Non lu</string>
     <string name="date">Date</string>
@@ -414,7 +413,6 @@
     <string name="pref_clear_webview_data">Effacer les données WebView</string>
     <string name="webview_data_deleted">Données WebView effacées</string>
     <string name="action_close">Fermer</string>
-    <string name="action_sort_last_manga_update">Dernière vérification des mises à jour</string>
     <string name="action_sort_unread_count">Nombre de non-lus</string>
     <string name="source_empty_screen">Aucune source trouvée</string>
     <string name="pref_reset_viewer_flags">Réinitialiser les paramètres du lecteur par série</string>
