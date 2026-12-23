@@ -19,14 +19,14 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.EntryLanguages
-import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.service.EntryChapterFilters
+import tachiyomi.domain.entry.service.EntryChapterProgress
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.SectionExpansion
+import tachiyomi.domain.entry.service.chapterProgress
 import tachiyomi.domain.entry.service.chapterSections
-import tachiyomi.domain.entry.service.versionedForReading
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 data class EntryChapterPresentation(
@@ -121,14 +121,6 @@ data class EntryChapterPresentation(
     }
 }
 
-data class EntryChapterProgress(
-    val totalCount: Int,
-    val unreadChapterIds: Set<Long>,
-) {
-    val unreadCount: Int
-        get() = unreadChapterIds.size
-}
-
 private const val SELECTION_INCREMENTAL_UPDATE_LIMIT = 32
 
 internal fun buildChapterPresentation(
@@ -176,25 +168,8 @@ internal fun buildChapterPresentation(
         is EntryScanlatorFilterStateResult.Inapplicable -> chapters
     }
     val unfilteredChapters = scanlatorFilteredChapters.filterNot { languages.hides(it.chapter) }
-    val progress = if (reading.kind == MergeKind.VERSIONS) {
-        // A versions merge counts each chapter once, read when any title's copy is and locked when every copy is
-        val versioned = unfilteredChapters.map(EntryChapterList.Item::chapter)
-            .versionedForReading(entry, memberIds, reading)
-        EntryChapterProgress(
-            totalCount = versioned.size,
-            unreadChapterIds = versioned.filterNot { chapter ->
-                chapter.read ||
-                    chapter.versions.all { it.isLockedAt(now) }
-            }
-                .mapTo(hashSetOf()) { it.shown.id },
-        )
-    } else {
-        EntryChapterProgress(
-            totalCount = unfilteredChapters.size,
-            unreadChapterIds = unfilteredChapters.filterNot { it.chapter.read || it.chapter.isLockedAt(now) }
-                .mapTo(hashSetOf()) { it.chapter.id },
-        )
-    }
+    val progress = unfilteredChapters.map(EntryChapterList.Item::chapter)
+        .chapterProgress(entry, memberIds, reading, now)
     val hasFiller = chapters.any { it.chapter.kind == ChapterKind.FILLER }
     // An active filter keeps its row, so it can be turned off once the chapters it kept out have opened
     val hasLocked = entry.lockedFilter != TriState.DISABLED || chapters.any { !it.chapter.access.isOpen }
