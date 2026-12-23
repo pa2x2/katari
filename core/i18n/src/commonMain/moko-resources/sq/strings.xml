@@ -383,7 +383,6 @@
     <string name="check_for_updates">Kontrolloni për përditësime</string>
     <string name="label_downloaded_only">Vetëm të shkarkuarat</string>
     <string name="pref_incognito_mode">Modaliteti i fshehtë</string>
-    <string name="pref_incognito_mode_summary">Ndalon leximin e historisë</string>
     <string name="downloaded_only_summary">Filtro të gjitha elementet në bibliotekën tuaj</string>
     <string name="unknown_error">Gabim i panjohur</string>
     <string name="updating_category">Kategoria po përditësohet</string>

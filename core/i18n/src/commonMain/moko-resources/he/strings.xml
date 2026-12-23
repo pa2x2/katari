@@ -351,7 +351,6 @@
     <string name="label_data">מידע</string>
     <string name="error_saving_picture">שגיאה בשמירת התמונה</string>
     <string name="share_page_info">%1$s: %2$s עמוד %3$d</string>
-    <string name="pref_incognito_mode_summary">עוצר את קריאת ההיסטוריה</string>
     <string name="notification_incognito_text">ביטול מצב פרטי</string>
     <string name="label_network">רשת</string>
     <string name="cancelled">בוטל/ה</string>

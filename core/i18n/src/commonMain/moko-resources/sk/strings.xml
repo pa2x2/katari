@@ -439,7 +439,6 @@
     <string name="rotation_portrait">Na výšku</string>
     <string name="pref_user_agent_string">Predvolený reťazec pre User-Agent</string>
     <string name="pref_incognito_mode">Režim inkognito</string>
-    <string name="pref_incognito_mode_summary">Pozastaví históriu čítania</string>
     <string name="pref_skip_filtered_chapters">Preskočiť filtrované kapitoly</string>
     <string name="in_library">V knižnici</string>
     <string name="label_downloaded">Stiahnuté</string>

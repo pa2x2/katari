@@ -307,7 +307,6 @@
     <string name="share_page_info">%1$s: %2$s, страница %3$d</string>
     <string name="action_search_settings">Искать настройки</string>
     <string name="manga_from_library">Из библиотеки</string>
-    <string name="pref_incognito_mode_summary">Приостанавливает историю чтения</string>
     <string name="pref_incognito_mode">Режим инкогнито</string>
     <string name="pref_clear_history">Очистить историю</string>
     <string name="clear_history_confirmation">Вы уверены? Вся история будет удалена.</string>
@@ -578,7 +577,6 @@
     <string name="ext_confirm_remove">Удалить расширение?</string>
     <string name="remove_private_extension_message">Вы действительно хотите удалить расширение \"%s\"?</string>
     <string name="non_library_settings">Все прочитанные серии</string>
-    <string name="pref_incognito_mode_extension_summary">Приостановить историю чтения для расширений</string>
     <string name="theme_monochrome">Монохром</string>
     <string name="export">Экспортировать</string>
     <string name="artist">Художник</string>

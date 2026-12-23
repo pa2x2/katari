@@ -298,7 +298,6 @@
     <string name="share_page_info">%1$s : %2$s, page %3$d</string>
     <string name="manga_from_library">De la bibliothèque</string>
     <string name="action_search_settings">Rechercher les paramètres</string>
-    <string name="pref_incognito_mode_summary">Suspend l\'historique de lecture</string>
     <string name="clear_history_confirmation">Êtes-vous sûr(e) ? Tout l\'historique sera effacé.</string>
     <string name="pref_incognito_mode">Mode navigation privée</string>
     <string name="pref_clear_history">Effacer l\'historique</string>
@@ -568,7 +567,6 @@
     <string name="storage_failed_to_create_directory">Impossible de créer le répertoire : %s</string>
     <string name="migrationConfigScreen.removeDownloadsTitle">Supprimer les téléchargements de la série actuelle après la migration</string>
     <string name="migrationConfigScreen.hideUnmatchedTitle">Masquer les séries qui ne sont pas similaire</string>
-    <string name="pref_incognito_mode_extension_summary">Mettre en pause l\'historique de lecture pour cette extension</string>
     <string name="possible_duplicates_title">Doublon possible</string>
     <string name="notes_placeholder">J\'ai apprécié la partie où…</string>
     <string name="migrationConfigScreen.selectedHeader">Sélectionné</string>

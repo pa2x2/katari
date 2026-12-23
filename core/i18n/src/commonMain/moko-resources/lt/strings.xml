@@ -410,7 +410,6 @@
     <string name="action_set_as_default">Nustatyti kaip numatytąjį</string>
     <string name="licenses">Atvirojo kodo licencijos</string>
     <string name="label_downloaded_only">Rodyti tik atsisiųstus</string>
-    <string name="pref_incognito_mode_summary">Pristabdo skaitymo istoriją</string>
     <string name="notification_incognito_text">Išjungti inkognito režimą</string>
     <string name="downloaded_only_summary">Filtruoja visus įrašus jūsų bibliotekoje</string>
     <string name="username">Vartotojo vardas</string>

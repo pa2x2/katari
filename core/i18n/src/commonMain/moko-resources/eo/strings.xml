@@ -538,8 +538,6 @@
     <string name="library_list">Biblioteka listo</string>
     <string name="library_exported">Biblioteko eksportita</string>
     <string name="clear_database_text">Vi forigos elementojn el la datumbazo</string>
-    <string name="pref_incognito_mode_summary">Paŭzigas legadan historion</string>
-    <string name="pref_incognito_mode_extension_summary">Paŭzigas legadan historion por etendaĵo</string>
     <string name="downloaded_only_summary">Filtras ĉiujn elementojn en via biblioteko</string>
     <string name="local_source_help_guide">Gvidilo pri lokaj fontoj</string>
     <string name="author">Aŭtoro</string>

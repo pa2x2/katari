@@ -2247,8 +2247,7 @@
     <!-- More -->
     <string name="label_downloaded_only">Downloaded only</string>
     <string name="pref_incognito_mode">Incognito mode</string>
-    <string name="pref_incognito_mode_summary">Pauses reading history</string>
-    <string name="pref_incognito_mode_extension_summary">Pause reading history for extension</string>
+    <string name="pref_incognito_mode_summary">Nothing is saved, not even your place</string>
     <string name="information_no_recent_history">Nothing read or watched recently</string>
     <!-- Ends a History row's line after when it was read: %1$s is the other device it was read on, such as "Desk PC" -->
     <string name="anime_no_episodes">No episodes available</string>

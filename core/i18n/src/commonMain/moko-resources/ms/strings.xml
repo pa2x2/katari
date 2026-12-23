@@ -299,7 +299,6 @@
     <string name="share_page_info">%1$s: %2$s, muka surat %3$d</string>
     <string name="action_search_settings">Carian tetapan</string>
     <string name="manga_from_library">Dari pustaka</string>
-    <string name="pref_incognito_mode_summary">Menjeda sejarah membaca</string>
     <string name="pref_incognito_mode">Mod inkognito</string>
     <string name="pref_clear_history">Padamkan sejarah</string>
     <string name="clear_history_confirmation">Anda pasti? Semua sejarah akan hilang.</string>
@@ -563,7 +562,6 @@
     <string name="library_list">Senarai Pustaka</string>
     <string name="library_exported">Pustaka Dieksport</string>
     <string name="clear_database_text">Anda akan mengeluarkan entri-entri daripada pangkalan data</string>
-    <string name="pref_incognito_mode_extension_summary">Jeda membaca sejarah untuk lanjutan</string>
     <string name="author">Pengarang</string>
     <string name="artist">Artis</string>
     <string name="possible_duplicates_title">Kemungkinan pendua</string>

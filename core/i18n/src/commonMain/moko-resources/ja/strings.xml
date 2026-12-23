@@ -299,7 +299,6 @@
     <string name="chapter_settings">章の設定</string>
     <string name="action_search_settings">検索設定</string>
     <string name="manga_from_library">ライブラリ内から</string>
-    <string name="pref_incognito_mode_summary">閲覧履歴の記録を一時停止します</string>
     <string name="pref_incognito_mode">シークレット モード</string>
     <string name="pref_clear_history">履歴を消去</string>
     <string name="clear_history_confirmation">続行してもよろしいですか？すべての履歴が削除されます。</string>
@@ -558,7 +557,6 @@
     <string name="action_edit_notes">ノートを編集</string>
     <string name="export">エクスポート</string>
     <string name="pref_behavior">行動</string>
-    <string name="pref_incognito_mode_extension_summary">拡張機能の閲覧履歴を一時停止</string>
     <string name="author">著者</string>
     <string name="artist">アーティスト</string>
     <string name="storage_failed_to_create_download_directory">ダウンロード ディレクトリの作成に失敗しました</string>

@@ -307,7 +307,6 @@
     <string name="share_page_info">%1$s: %2$s, página %3$d</string>
     <string name="action_search_settings">Pesquisar nas configurações</string>
     <string name="manga_from_library">Da biblioteca</string>
-    <string name="pref_incognito_mode_summary">Pausa o histórico de leitura</string>
     <string name="pref_incognito_mode">Modo anônimo</string>
     <string name="pref_clear_history">Limpar o histórico</string>
     <string name="clear_history_confirmation">Você tem certeza? Todo o histórico será perdido.</string>
@@ -579,7 +578,6 @@
     <string name="pref_behavior">Comportamento</string>
     <string name="remove_private_extension_message">Você realmente deseja remover a extensão \"%s\"?</string>
     <string name="export">Exportar</string>
-    <string name="pref_incognito_mode_extension_summary">Pausa o histórico de leitura para a extensão</string>
     <string name="theme_monochrome">Monocromático</string>
     <string name="non_library_settings">Todas as entradas lidas</string>
     <string name="library_list">Lista da biblioteca</string>

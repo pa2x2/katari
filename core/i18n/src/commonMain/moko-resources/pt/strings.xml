@@ -299,7 +299,6 @@
     <string name="also_set_chapter_settings_for_library">Também aplicar a todos os itens na minha biblioteca</string>
     <string name="action_search_settings">Definições de pesquisa</string>
     <string name="manga_from_library">Da biblioteca</string>
-    <string name="pref_incognito_mode_summary">Pausa histórico de leitura</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
     <string name="pref_clear_history">Eliminar histórico</string>
     <string name="clear_history_confirmation">Tem a certeza? Todo o histórico será perdido.</string>
@@ -572,7 +571,6 @@
     <string name="library_list">Lista da biblioteca</string>
     <string name="library_exported">Biblioteca Exportada</string>
     <string name="clear_database_text">Está prestes a remover entradas da base de dados</string>
-    <string name="pref_incognito_mode_extension_summary">Pausar histórico de leitura para extensão</string>
     <string name="possible_duplicates_title">Possíveis duplicatas</string>
     <string name="download_bookmarked">Favoritos</string>
     <string name="notes_placeholder">Gostou da parte onde…</string>

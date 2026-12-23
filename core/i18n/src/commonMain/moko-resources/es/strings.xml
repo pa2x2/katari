@@ -299,7 +299,6 @@
     <string name="share_page_info">%1$s: %2$s, página %3$d</string>
     <string name="action_search_settings">Ajustes de búsqueda</string>
     <string name="manga_from_library">En la biblioteca</string>
-    <string name="pref_incognito_mode_summary">Pausa el historial de lectura</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
     <string name="pref_clear_history">Borrar historial</string>
     <string name="clear_history_confirmation">¿Estás seguro? Perderás todo el historial.</string>
@@ -553,7 +552,6 @@
     <string name="onboarding_permission_analytics_description">Comparte estadísticas de uso con las que mejorar la aplicación.</string>
     <string name="pref_telemetry">Informar de errores y compartir datos</string>
     <string name="non_library_settings">Todas las obras leídas</string>
-    <string name="pref_incognito_mode_extension_summary">Pausa el historial de lectura para las obras que dependan de esta extensión</string>
     <string name="theme_monochrome">Monocromo</string>
     <string name="export">Exportar</string>
     <string name="library_exported">La biblioteca se ha exportado</string>

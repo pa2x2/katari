@@ -297,7 +297,6 @@
     <string name="share_page_info">%1$s: %2$s, halaman %3$d</string>
     <string name="action_search_settings">Cari pengaturan</string>
     <string name="manga_from_library">Dari pustaka</string>
-    <string name="pref_incognito_mode_summary">Jeda riwayat membaca</string>
     <string name="pref_incognito_mode">Mode penyamaran</string>
     <string name="pref_clear_history">Hapus riwayat</string>
     <string name="clear_history_confirmation">Apakah anda yakin? Semua riwayat akan terhapus.</string>
@@ -553,7 +552,6 @@
     <string name="non_library_settings">Semua entri yang sudah dibaca</string>
     <string name="remove_private_extension_message">Apa anda yakin ingin menghapus ekstensi \"%s\"?</string>
     <string name="ext_confirm_remove">Hapus Ekstensi?</string>
-    <string name="pref_incognito_mode_extension_summary">Jeda riwayat membaca untuk ekstensi</string>
     <string name="theme_monochrome">Monokrom</string>
     <string name="export">Ekspor</string>
     <string name="library_list">Daftar pustaka</string>

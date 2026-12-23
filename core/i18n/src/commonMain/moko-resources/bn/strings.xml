@@ -294,7 +294,6 @@
     <string name="tabs_header">ট্যাব গুলি</string>
     <string name="manga_from_library">লাইব্রেরীর মাঙ্গা</string>
     <string name="downloaded_only_summary">লাইব্রেরির সব এন্ট্রি ফিল্টার হবে</string>
-    <string name="pref_incognito_mode_summary">পড়ার ইতিহাসে বিরতি দেয়</string>
     <string name="pref_incognito_mode">ছদ্মবেশী মোড</string>
     <string name="label_downloaded_only">শুধু ডাউনলোড</string>
     <string name="check_for_updates">সংস্করণ যাচাই</string>
@@ -549,7 +548,6 @@
     <string name="pref_reset_viewer_flags">প্রতি সিরিজের রিডার সেটিংস রিসেট</string>
     <string name="pref_reset_viewer_flags_summary">সব সিরিজের রিডিং মোড এবং অভিমুখ রিসেট</string>
     <string name="pref_reset_viewer_flags_error">রিডার সেটিংস রিসেট করা যায়নি</string>
-    <string name="pref_incognito_mode_extension_summary">এক্সটেনশনের জন্য রিডিং হিস্ট্রি বিরতি</string>
     <string name="description_placeholder">কোনও বর্ণনা নেই</string>
     <string name="author">লেখক</string>
     <string name="artist">শিল্পী</string>

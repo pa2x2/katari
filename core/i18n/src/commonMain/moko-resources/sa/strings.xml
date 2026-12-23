@@ -365,7 +365,6 @@
     <string name="pref_refresh_library_covers">ग्रन्थालयमाङ्गामुखचित्राणि नवीकरोतु</string>
     <string name="error_saving_cover">मुखचित्ररक्षणे दोषः</string>
     <string name="error_sharing_cover">मुखचित्रप्रसारणे दोषः</string>
-    <string name="pref_incognito_mode_summary">पठनचरित्रं विरमिष्यति</string>
     <string name="migration_help_guide">मूलस्य सङ्क्रमणमार्गदर्शनम्</string>
     <string name="action_global_search_query">\"%1$s\" कृते सार्वत्रिकेण अवेक्षताम्</string>
     <string name="source_not_installed">मूलं न प्रतिष्ठापितम् - %1$s</string>

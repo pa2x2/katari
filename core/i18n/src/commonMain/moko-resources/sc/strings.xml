@@ -299,7 +299,6 @@
     <string name="share_page_info">%1$s: %2$s, pàgina %3$d</string>
     <string name="action_search_settings">Impostatziones de chirca</string>
     <string name="manga_from_library">Dae sa biblioteca</string>
-    <string name="pref_incognito_mode_summary">Ponet in pàusa sa registratzione de sa cronologia de leghidura</string>
     <string name="pref_incognito_mode">Modalidade anònima</string>
     <string name="pref_clear_history">Isbòida sa cronologia</string>
     <string name="clear_history_confirmation">Seguru ses? As a pèrdere totu sa cronologia.</string>
@@ -553,7 +552,6 @@
     <string name="telemetry_summary">S\'imbiu de sos registros de sos arrestos anòmalos e de sas istatìsticas de impreu non ant a permìtere de identificare e acontzare problemas, megiorare su rendimentu, e fàghere in manera chi sas atualizatziones imbenientes siant prus rilevantes pro sos bisòngios tuos</string>
     <string name="ext_confirm_remove">Bogare s\'estensione?</string>
     <string name="onboarding_permission_crash_reports_description">Imbia registros de arrestos anòmalos anonimizados a sos isvilupadores.</string>
-    <string name="pref_incognito_mode_extension_summary">Pone in pàusa sa cronologia de letura pro s\'estensione</string>
     <string name="library_list">Lista de sa biblioteca</string>
     <string name="export">Esporta</string>
     <string name="theme_monochrome">Monocromo</string>

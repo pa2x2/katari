@@ -303,7 +303,6 @@
     <string name="nav_zone_right">Десно</string>
     <string name="nav_zone_next">След.</string>
     <string name="pref_verbose_logging">Детаљно извештавање</string>
-    <string name="pref_incognito_mode_summary">Зауставља праћење историје читања</string>
     <string name="tabs_header">Картице</string>
     <string name="local_filter_order_by">Поређај по</string>
     <string name="label_network">Мрежа</string>

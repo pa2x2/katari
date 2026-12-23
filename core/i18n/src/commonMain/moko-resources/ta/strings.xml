@@ -419,8 +419,6 @@
     <string name="check_for_updates">புதுப்பிப்புகளை சரிபார்க்கவும்</string>
     <string name="label_downloaded_only">பதிவிறக்கம் மட்டுமே</string>
     <string name="pref_incognito_mode">மறைநிலை பயன்முறை</string>
-    <string name="pref_incognito_mode_summary">வரலாற்றைப் படிப்பதை இடைநிறுத்துகிறது</string>
-    <string name="pref_incognito_mode_extension_summary">நீட்டிப்புக்கு படித்தல் வரலாற்றை இடைநிறுத்துங்கள்</string>
     <string name="notification_incognito_text">மறைநிலை பயன்முறையை முடக்கு</string>
     <string name="downloaded_only_summary">உங்கள் நூலகத்தில் உள்ள அனைத்து உள்ளீடுகளையும் வடிகட்டுகிறது</string>
     <string name="username">பயனர்பெயர்</string>

@@ -351,7 +351,6 @@
     <string name="pref_verbose_logging">Rexistro detallado</string>
     <string name="label_downloaded_only">Só os descargados</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
-    <string name="pref_incognito_mode_summary">Pausar o historial de lectura</string>
     <string name="in_library">Na biblioteca</string>
     <string name="unknown_title">Título descoñecido</string>
     <string name="action_close">Pechar</string>
@@ -539,7 +538,6 @@
     <string name="action_sort_random">Aleatorio</string>
     <string name="onboarding_permission_analytics">Permitir analíticas</string>
     <string name="pref_flash_style_black">Negro</string>
-    <string name="pref_incognito_mode_extension_summary">Pausar o historial de lectura para esta extensión</string>
     <string name="manga_interval_expected_update_null">Este manga está rematado ou non ten unha data de publicación prevista.</string>
     <string name="onboarding_permission_crash_reports_description">Envía rexistros de erros anónimos aos desenvolvedores.</string>
     <string name="onboarding_permission_crash_reports">Enviar rexistro de erros</string>

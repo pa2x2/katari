@@ -418,8 +418,6 @@
     <string name="check_for_updates">Праверыць абнаўленні</string>
     <string name="label_downloaded_only">Толькі спампаваныя</string>
     <string name="pref_incognito_mode">Рэжым інкогніта</string>
-    <string name="pref_incognito_mode_summary">Прыпыняе гісторыю чытання</string>
-    <string name="pref_incognito_mode_extension_summary">Прыпыніць гісторыю чытання для пашырэння</string>
     <string name="notification_incognito_text">Адключыць рэжым інкогніта</string>
     <string name="downloaded_only_summary">Фільтруе ўсе творы ў вашай бібліятэцы</string>
     <string name="username">Імя карыстальніка</string>

@@ -299,7 +299,6 @@
     <string name="chapter_settings">Impostazioni del capitolo</string>
     <string name="action_search_settings">Ricerca impostazioni</string>
     <string name="manga_from_library">Dalla libreria</string>
-    <string name="pref_incognito_mode_summary">Sospendi cronologia di lettura</string>
     <string name="pref_incognito_mode">Modalità incognito</string>
     <string name="pref_clear_history">Svuota cronologia</string>
     <string name="clear_history_confirmation">Sei sicuro? Tutta la cronologia verrà persa.</string>
@@ -577,7 +576,6 @@
     <string name="pref_behavior">Comportamento</string>
     <string name="library_list">Lista libreria</string>
     <string name="library_exported">Libreria esportata</string>
-    <string name="pref_incognito_mode_extension_summary">Metti in pausa la cronologia di lettura per l\'estensione</string>
     <string name="possible_duplicates_title">Possibili duplicati</string>
     <string name="theme_catppuccin">Gattuccino</string>
     <string name="migrationConfigScreen.selectNoneLabel">Annulla selezione</string>
