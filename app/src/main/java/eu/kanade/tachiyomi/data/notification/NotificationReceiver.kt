@@ -3,28 +3,19 @@ package eu.kanade.tachiyomi.data.notification
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import app.katari.android.di.appGraph
-import app.katari.entry.interactions.navigation.EntryOpenOptions
 import app.katari.ui.notification.NotificationCommand
-import eu.kanade.tachiyomi.ui.main.MainActivity
-import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
-import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import tachiyomi.core.common.Constants
-import tachiyomi.i18n.*
-import tachiyomi.i18n.context.stringResource
 import kotlin.coroutines.CoroutineContext
 import kotlin.coroutines.EmptyCoroutineContext
 import eu.kanade.tachiyomi.BuildConfig.APPLICATION_ID as ID
 
 /**
  * Answers notifications where that has to outlive the app's process: it carries out the [NotificationCommand]s the
- * poster sends it, and opens a chapter once the main activity has switched to the chapter's profile.
+ * poster sends it.
  */
 class NotificationReceiver : BroadcastReceiver() {
 
@@ -35,7 +26,6 @@ class NotificationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         graph = context.appGraph
         when (intent.action) {
-            ACTION_OPEN_CHILD -> openChild(context, intent.openChildPayload())
             ACTION_MARK_CONSUMED ->
                 answer(intent, intent.childIdsPayload()?.toCommand(NotificationCommand::MarkConsumed))
             ACTION_DOWNLOAD_CHILDREN ->
@@ -49,28 +39,6 @@ class NotificationReceiver : BroadcastReceiver() {
                 answer(intent, intent.getStringExtra(EXTRA_KIND)?.let(NotificationCommand::ResumeChapterWork))
             ACTION_CANCEL_CHAPTER_WORK ->
                 answer(intent, intent.getStringExtra(EXTRA_KIND)?.let(NotificationCommand::CancelChapterWork))
-        }
-    }
-
-    private fun openChild(context: Context, payload: OpenChildPayload?) {
-        payload ?: return
-        async(scope, Dispatchers.IO) {
-            val destination = HomeDestination.Chapter(
-                profileId = payload.profileId,
-                entryId = payload.visibleEntryId,
-                ownerEntryId = payload.ownerEntryId,
-                chapterId = payload.childId,
-            )
-            val opened = graph.homeChapterOpener.open(
-                context,
-                destination,
-                EntryOpenOptions(newTask = true, clearTop = true),
-            )
-            if (!opened) {
-                withContext(Dispatchers.Main) {
-                    context.toast(context.stringResource(MR.strings.error))
-                }
-            }
         }
     }
 
@@ -102,13 +70,6 @@ class NotificationReceiver : BroadcastReceiver() {
         }
     }
 
-    private data class OpenChildPayload(
-        val profileId: Long,
-        val visibleEntryId: Long,
-        val ownerEntryId: Long,
-        val childId: Long,
-    )
-
     private data class ChildIdsPayload(
         val profileId: Long,
         val entryId: Long,
@@ -118,23 +79,11 @@ class NotificationReceiver : BroadcastReceiver() {
             command(profileId, entryId, childIds.toList())
     }
 
-    private fun Intent.openChildPayload(): OpenChildPayload? {
-        val profileId = getLongExtra(EXTRA_PROFILE_ID, -1)
-        val visibleEntryId = getLongExtra(EXTRA_VISIBLE_ENTRY_ID, -1)
-        val ownerEntryId = getLongExtra(EXTRA_OWNER_ENTRY_ID, visibleEntryId)
-        val childId = getLongExtra(EXTRA_CHILD_ID, -1)
-        return OpenChildPayload(profileId, visibleEntryId, ownerEntryId, childId).takeIf { it.isValid() }
-    }
-
     private fun Intent.childIdsPayload(): ChildIdsPayload? {
         val profileId = getLongExtra(EXTRA_PROFILE_ID, -1L)
         val entryId = getLongExtra(EXTRA_ENTRY_ID, -1)
         val childIds = getLongArrayExtra(EXTRA_CHILD_IDS) ?: return null
         return ChildIdsPayload(profileId, entryId, childIds).takeIf { it.isValid() }
-    }
-
-    private fun OpenChildPayload.isValid(): Boolean {
-        return profileId > -1 && visibleEntryId > -1 && ownerEntryId > -1 && childId > -1
     }
 
     private fun ChildIdsPayload.isValid(): Boolean {
@@ -144,8 +93,6 @@ class NotificationReceiver : BroadcastReceiver() {
     companion object {
         private const val NAME = "NotificationReceiver"
 
-        private const val ACTION_OPEN_CHILD = "$ID.$NAME.ACTION_OPEN_CHILD"
-        private const val ACTION_ROUTE_PROFILE_NOTIFICATION = "$ID.$NAME.ACTION_ROUTE_PROFILE_NOTIFICATION"
         private const val ACTION_MARK_CONSUMED = "$ID.$NAME.MARK_CONSUMED"
         private const val ACTION_DOWNLOAD_CHILDREN = "$ID.$NAME.ACTION_DOWNLOAD_CHILDREN"
         private const val ACTION_PAUSE_DOWNLOADS = "$ID.$NAME.PAUSE_DOWNLOADS"
@@ -155,69 +102,10 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val ACTION_RESUME_CHAPTER_WORK = "$ID.$NAME.RESUME_CHAPTER_WORK"
         private const val ACTION_CANCEL_CHAPTER_WORK = "$ID.$NAME.CANCEL_CHAPTER_WORK"
 
-        private const val EXTRA_VISIBLE_ENTRY_ID = "$ID.$NAME.EXTRA_VISIBLE_ENTRY_ID"
-        private const val EXTRA_OWNER_ENTRY_ID = "$ID.$NAME.EXTRA_OWNER_ENTRY_ID"
         private const val EXTRA_ENTRY_ID = "$ID.$NAME.EXTRA_ENTRY_ID"
-        private const val EXTRA_CHILD_ID = "$ID.$NAME.EXTRA_CHILD_ID"
         private const val EXTRA_CHILD_IDS = "$ID.$NAME.EXTRA_CHILD_IDS"
         private const val EXTRA_PROFILE_ID = "$ID.$NAME.EXTRA_PROFILE_ID"
         private const val EXTRA_KIND = "$ID.$NAME.EXTRA_KIND"
-        private const val EXTRA_ROUTED_ACTION = "$ID.$NAME.EXTRA_ROUTED_ACTION"
-
-        /** The entry whose chapter or episode [intent] opens through the app; null for any other intent. */
-        internal fun routedChildEntryId(intent: Intent): Long? = intent
-            .takeIf {
-                it.action == ACTION_ROUTE_PROFILE_NOTIFICATION &&
-                    it.getStringExtra(EXTRA_ROUTED_ACTION) == ACTION_OPEN_CHILD
-            }
-            ?.getLongExtra(EXTRA_VISIBLE_ENTRY_ID, -1L)
-            ?.takeIf { it > -1L }
-
-        internal fun dispatchProfileNotificationIntent(context: Context, intent: Intent): Boolean {
-            if (intent.action != ACTION_ROUTE_PROFILE_NOTIFICATION) return false
-            val receiverAction = intent.getStringExtra(EXTRA_ROUTED_ACTION) ?: return false
-            val broadcast = Intent(context, NotificationReceiver::class.java).apply {
-                action = receiverAction
-                putExtras(intent)
-                putExtra(EXTRA_PROFILE_ID, intent.getLongExtra(Constants.PROFILE_EXTRA, -1L))
-            }
-            context.sendBroadcast(broadcast)
-            return true
-        }
-
-        /** What has the main activity open a chapter in its profile, as [HomeDestination.Chapter] asks. */
-        internal fun profileChildIntent(
-            context: Context,
-            profileId: Long,
-            visibleEntryId: Long,
-            ownerEntryId: Long,
-            childId: Long,
-        ): Intent {
-            return profileNotificationIntent(context, profileId, ACTION_OPEN_CHILD).apply {
-                putExtra(EXTRA_VISIBLE_ENTRY_ID, visibleEntryId)
-                putExtra(EXTRA_OWNER_ENTRY_ID, ownerEntryId)
-                putExtra(EXTRA_CHILD_ID, childId)
-            }
-        }
-
-        private fun profileNotificationIntent(
-            context: Context,
-            profileId: Long,
-            receiverAction: String,
-        ): Intent {
-            return Intent(context, MainActivity::class.java).apply {
-                action = ACTION_ROUTE_PROFILE_NOTIFICATION
-                data = Uri.Builder()
-                    .scheme("katari")
-                    .authority("notification-action")
-                    .appendPath(receiverAction)
-                    .appendPath(profileId.toString())
-                    .build()
-                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                putExtra(Constants.PROFILE_EXTRA, profileId)
-                putExtra(EXTRA_ROUTED_ACTION, receiverAction)
-            }
-        }
 
         /** What has the receiver carry out [command], as a notification's answer. */
         internal fun commandIntent(context: Context, command: NotificationCommand): Intent {

@@ -6,6 +6,7 @@ import app.katari.profiles.core.ProfilePendingIntent
 import app.katari.sourcemigration.session.SourceMigrationSessionStore
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
+import eu.kanade.tachiyomi.ui.main.destination.HomeChapterOpener
 
 interface MainGraph {
     val uiPreferences: UiPreferences
@@ -13,5 +14,6 @@ interface MainGraph {
     val profileManager: ProfileManager
     val profilePendingIntent: ProfilePendingIntent
     val sourceMigrationSessionStore: SourceMigrationSessionStore
+    val homeChapterOpener: HomeChapterOpener
     val entryMergeNavigationFeature: EntryMergeNavigationFeature
 }

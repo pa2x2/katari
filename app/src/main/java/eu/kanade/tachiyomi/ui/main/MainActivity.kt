@@ -44,7 +44,6 @@ import eu.kanade.presentation.components.IncognitoModeBannerTone
 import eu.kanade.presentation.components.IndexingBannerTone
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.tachiyomi.data.notification.AndroidNotificationPoster
-import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import eu.kanade.tachiyomi.ui.main.destination.openHomeDestination
@@ -390,24 +389,26 @@ class MainActivity : BaseActivity() {
             IntentProfileRouting.REJECTED -> return false
         }
         appGraph.notificationPoster.withdrawAnswered(intent)
-        if (NotificationReceiver.dispatchProfileNotificationIntent(this, intent)) {
-            // An app started only to open a notification's chapter would leave its viewer for the Library; it leaves
-            // for the chapter's entry instead. An app already open keeps the screen the viewer opened over.
-            if (isLaunch) {
-                NotificationReceiver.routedChildEntryId(intent)?.let { entryId ->
-                    openHomeDestination(navigator, HomeDestination.Entry(profileManager.activeProfileId, entryId))
-                }
-            }
-            return true
-        }
         val destination = homeDestinationOf(intent, profileManager.activeProfileId) ?: return false
-        openHomeDestination(navigator, destination)
+        // An app started only to open a chapter would leave its viewer for the Library; it leaves for the chapter's
+        // entry instead. An app already open keeps the screen the viewer opens over.
+        if (destination !is HomeDestination.Chapter || isLaunch) openHomeDestination(navigator, destination)
+        if (destination is HomeDestination.Chapter) openChapter(destination)
         return true
     }
 
     // A tab opens only once the home's screen takes it, which the launch's remaining work doesn't wait for
     private fun openHomeDestination(navigator: Navigator, destination: HomeDestination) {
         lifecycleScope.launch { navigator.openHomeDestination(destination) }
+    }
+
+    private fun openChapter(chapter: HomeDestination.Chapter) {
+        lifecycleScope.launch {
+            // From this activity, so the viewer joins its task and not the one a playing picture-in-picture video has
+            if (!appGraph.homeChapterOpener.open(this@MainActivity, chapter)) {
+                appGraph.appMessages.show(stringResource(MR.strings.error))
+            }
+        }
     }
 
     private suspend fun routeIntentToProfile(intent: Intent): IntentProfileRouting {
