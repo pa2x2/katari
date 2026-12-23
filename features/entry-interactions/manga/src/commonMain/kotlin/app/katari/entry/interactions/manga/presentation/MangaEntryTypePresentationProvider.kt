@@ -51,6 +51,7 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         childNumberSettingLabel = MR.strings.show_chapter_number,
         deleteChildrenConfirmationLabel = MR.strings.confirm_delete_chapters,
         noChildrenFoundLabel = MR.strings.no_chapters_error,
+        noChildrenMatchLabel = MR.strings.chapters_no_match,
         otherChildrenLabel = MR.strings.chapter_group_other_chapters,
         noChildrenYetLabel = MR.strings.chapter_group_no_chapters_yet,
         scanlatorLabel = MR.strings.scanlator,

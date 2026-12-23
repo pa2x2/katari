@@ -17,12 +17,13 @@ internal class MangaReaderJumpHistory {
         location = Position(chapterId, pageIndex)
     }
 
-    suspend fun rememberSuccessfulJump(jump: suspend () -> Boolean): Boolean {
+    /** Runs [jump], which gives null when it went nowhere. */
+    suspend fun <T : Any> rememberSuccessfulJump(jump: suspend () -> T?): T? {
         // Loading may report the destination before it completes; capture the origin first.
         val origin = location
-        if (!jump()) return false
+        val destination = jump() ?: return null
         origin?.let { returnTarget = it }
-        return true
+        return destination
     }
 
     fun beginSeek(pageIndex: Int) {

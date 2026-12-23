@@ -509,7 +509,6 @@
     <string name="transition_no_next">Наступнага раздзела няма</string>
     <string name="transition_no_previous">Папярэдняга раздзела няма</string>
     <string name="transition_pages_loading">Загрузка старонак…</string>
-    <string name="transition_pages_error">Не ўдалося загрузіць старонкі: %1$s</string>
     <string name="page_list_empty_error">Старонкі не знойдзены</string>
     <string name="loader_not_implemented_error">Крыніца не знойдзена</string>
     <string name="updating_library">Абнаўленне бібліятэкі</string>

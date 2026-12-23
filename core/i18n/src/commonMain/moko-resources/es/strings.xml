@@ -182,7 +182,6 @@
     <string name="transition_finished">Finalizado:</string>
     <string name="transition_current">Actual:</string>
     <string name="transition_pages_loading">Cargando páginas…</string>
-    <string name="transition_pages_error">Error al cargar páginas: %1$s</string>
     <string name="migration_dialog_what_to_include">Elige qué datos incluir</string>
     <string name="pager_viewer">Por páginas</string>
     <string name="action_open_in_web_view">Abrir en WebView</string>

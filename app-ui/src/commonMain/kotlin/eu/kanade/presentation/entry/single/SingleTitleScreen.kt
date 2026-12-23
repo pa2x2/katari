@@ -64,7 +64,7 @@ internal fun SingleTitleScreen(
     onTagSearch: (String) -> Unit,
     onCopyTagToClipboard: (tag: String) -> Unit,
     onRefresh: () -> Unit,
-    onSearch: (query: String, global: Boolean) -> Unit,
+    onSearch: (String) -> Unit,
     onSourceClicked: () -> Unit,
     onOtherNamesClicked: () -> Unit,
     onCoverClicked: () -> Unit,

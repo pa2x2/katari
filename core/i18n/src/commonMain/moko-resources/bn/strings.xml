@@ -184,7 +184,6 @@
     <string name="transition_no_next">পরবর্তী কোন অধ্যায় নেই</string>
     <string name="transition_no_previous">কোন পূর্ববর্তী অধ্যায় নেই</string>
     <string name="transition_pages_loading">পৃষ্ঠা লোড হচ্ছে …</string>
-    <string name="transition_pages_error">পৃষ্ঠাগুলো লোড করতে ব্যর্থ হয়েছে: %1$s</string>
     <string name="action_open_in_web_view">WebView তে খুলুন</string>
     <string name="pref_skip_read_chapters">পঠিত অধ্যায়গুলো এড়িয়ে যান</string>
     <string name="pref_color_filter_mode">রঙ ফিল্টার মিশ্রন মোড</string>

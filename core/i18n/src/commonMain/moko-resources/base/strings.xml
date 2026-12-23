@@ -850,6 +850,11 @@
     <string name="pref_category_readers">Readers</string>
     <!-- Under a viewer's settings title, naming the series or book they are for -->
     <string name="viewer_settings_scope">For %s</string>
+    <!-- Under a setting in the settings of one series or book that isn't kept for it alone, saying what a change reaches. "Everything you read" is every manga and every book -->
+    <string name="viewer_setting_for_all_reading">For everything you read</string>
+    <string name="viewer_setting_for_every_manga">For every manga</string>
+    <string name="viewer_setting_for_every_book">For every book</string>
+    <string name="viewer_setting_for_every_video">For every video</string>
     <!-- The tabs of a viewer's settings. Each viewer shows the ones it has settings for, in this order -->
     <string name="viewer_settings_subtitles_audio">Subtitles &amp; audio</string>
     <string name="controls">Controls</string>
@@ -1479,6 +1484,8 @@
     <string name="action.addExtensionStore">Add extension store</string>
     <string name="extensionStoresScreen.emptyLabel">You haven\'t added an extension store yet</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">This extension store already exists</string>
+    <string name="extensionStoresScreen.addStore.notAStore">There\'s no extension store at this address.</string>
+    <string name="extensionStoresScreen.addStore.nothingThere">Nothing was found at this address. Check it for typing mistakes.</string>
     <string name="extensionStoresScreen.addStore.processing">Processing…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Store index URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Do you wish to add the extension store below?</string>
@@ -1554,6 +1561,8 @@
     <string name="image_enhancement_failed">Couldn\'t enhance the picture</string>
     <string name="image_enhancement_compare">Compare on a picture</string>
     <string name="image_enhancement_compare_summary">Shows a picture before and after, with the time it took</string>
+    <!-- The button that makes the upscaling, scaling filter and sharpening tried on a picture the ones every manga series starts with -->
+    <string name="image_enhancement_compare_use">Use for every series</string>
     <!-- Labels the unchanged half of a picture compared before and after enhancement -->
     <string name="image_compare_before">Before</string>
     <!-- Labels the enhanced half of a picture compared before and after enhancement -->
@@ -1675,7 +1684,7 @@
     <!-- The page zones that suit the reading mode: L shaped for vertical pages, Right and Left otherwise -->
     <string name="automatic_nav">Automatic</string>
     <string name="disabled_nav">Disabled</string>
-    <string name="nav_zone_prev">Prev</string>
+    <string name="nav_zone_prev">Previous</string>
     <string name="nav_zone_next">Next</string>
     <string name="nav_zone_left">Left</string>
     <string name="nav_zone_right">Right</string>
@@ -2215,7 +2224,7 @@
     <string name="pref_extensions_auto_update">Enable extensions auto-update</string>
     <string name="pref_auto_scroll">Auto-scroll</string>
     <string name="pref_enable_auto_scroll">Enable auto-scroll</string>
-    <string name="pref_auto_scroll_speed">Default auto-scroll speed</string>
+    <string name="pref_auto_scroll_speed">Auto-scroll speed</string>
     <string name="auto_scroll_speed_slowest">Slowest</string>
     <string name="auto_scroll_speed_slower">Slower</string>
     <string name="auto_scroll_speed_slow">Slow</string>
@@ -2495,11 +2504,10 @@
     <string name="anime_series_format_ova">OVA</string>
     <string name="anime_series_format_ona">ONA</string>
     <string name="anime_series_format_music">Music video</string>
-    <string name="anime_problem_offline">You\'re offline</string>
     <string name="anime_problem_offline_explanation">This episode isn\'t downloaded. Connect to the internet and retry.</string>
     <string name="anime_problem_unreachable">Can\'t reach the video server</string>
     <string name="anime_problem_unreachable_explanation">Check your connection. If it\'s working, the source may want you to pass a check in WebView.</string>
-    <string name="anime_problem_timed_out">The source took too long to respond</string>
+    <string name="exception_source_timed_out">The source took too long to respond</string>
     <string name="anime_problem_timed_out_explanation">It may be busy. Retry in a moment.</string>
     <string name="anime_problem_source_failed">The source couldn\'t load this episode</string>
     <string name="anime_problem_sign_in_explanation">The source plays this episode only once you\'re signed in. After you sign in, it opens again.</string>
@@ -2534,8 +2542,8 @@
     <string name="anime_problem_needs_addon">This video needs the mpv add-on</string>
     <string name="anime_problem_needs_addon_explanation">The built-in player can\'t play this video\'s format, but the mpv add-on can. It\'s a %1$s download.</string>
     <string name="anime_problem_needs_addon_explanation_unsized">The built-in player can\'t play this video\'s format, but the mpv add-on can.</string>
-    <string name="anime_problem_needs_addon_offline">You\'re offline. Connect to download it (%1$s), or pick another source.</string>
-    <string name="anime_problem_needs_addon_offline_unsized">You\'re offline. Connect to download it, or pick another source.</string>
+    <string name="anime_problem_needs_addon_offline">No Internet connection. Connect to download it (%1$s), or pick another source.</string>
+    <string name="anime_problem_needs_addon_offline_unsized">No Internet connection. Connect to download it, or pick another source.</string>
     <string name="anime_problem_addon_update">The mpv add-on needs an update</string>
     <string name="anime_problem_addon_update_explanation">This version of Katari works with mpv add-on %1$s. It\'s a %2$s download.</string>
     <string name="anime_problem_addon_update_explanation_unsized">This version of Katari needs a newer mpv add-on.</string>
@@ -2788,6 +2796,8 @@
     <string name="no_pinned_sources_anime">None of your pinned sources offers anime</string>
     <string name="no_pinned_sources_book">None of your pinned sources offers books</string>
     <string name="no_pinned_sources_generic">None of your pinned sources offers titles of this kind</string>
+    <!-- For a link the user opened; %1$s is the site it is on, such as "example.com" -->
+    <string name="no_source_for_site">None of your sources is for %1$s</string>
     <string name="action_search_all_sources">Search all sources</string>
     <!-- A button beside Retry on the error of a source that couldn't open a pasted web address: searches the sources for it -->
     <string name="action_search_instead">Search instead</string>
@@ -2963,6 +2973,10 @@
     <string name="chapter_group_no_chapters_yet">No chapters yet</string>
     <string name="chapter_group_no_episodes_yet">No episodes yet</string>
     <string name="chapter_group_no_items_yet">No items yet</string>
+    <!-- %1$s names the filters in use, such as "Downloaded" -->
+    <string name="chapters_no_match">No chapters match %1$s</string>
+    <string name="episodes_no_match">No episodes match %1$s</string>
+    <string name="items_no_match">No items match %1$s</string>
     <string name="are_you_sure">Are you sure?</string>
     <string name="exclude_scanlators">Exclude scanlators</string>
     <string name="exclude_languages">Exclude languages</string>
@@ -3017,7 +3031,6 @@
     <string name="transition_no_next">There\'s no next chapter</string>
     <string name="transition_no_previous">There\'s no previous chapter</string>
     <string name="transition_pages_loading">Loading pages…</string>
-    <string name="transition_pages_error">Failed to load pages: %1$s</string>
     <string name="transition_chapter_failed">Couldn\'t open this chapter</string>
     <string name="reader_navigation_return">Return to previous position</string>
     <string name="reader_navigation_dismiss_return">Dismiss return position</string>
@@ -3201,7 +3214,9 @@
     <!-- mpv add-on -->
     <string name="mpv_addon">mpv add-on</string>
     <string name="mpv_addon_section">Add-on</string>
-    <string name="mpv_addon_summary">Plays formats and styled subtitles the built-in player can\'t</string>
+    <string name="mpv_addon_summary">Plays formats and styled subtitles the built-in player can\'t, and upscales and sharpens videos</string>
+    <!-- Under "mpv add-on", above the video upscaling and sharpening choices, which stay disabled until it is installed. The download's size follows it -->
+    <string name="mpv_addon_enhancement_summary">Needed to upscale and sharpen videos</string>
     <string name="mpv_addon_installed">Version %1$s · %2$s on device</string>
     <string name="mpv_addon_foreign_signer">Signed with another key than Katari, so Katari can\'t use it</string>
     <string name="mpv_addon_update_needed">This Katari version needs %1$s</string>
@@ -3282,6 +3297,7 @@
     <string name="channel_download_processing">Processing downloads</string>
     <string name="channel_library_updates_profile">Library updates · %s</string>
     <string name="channel_ext_updates">Extension updates</string>
+    <string name="channel_app_updates">App updates</string>
     <string name="channel_video_playback">Video playback</string>
     <string name="notification_kinds_other">Other</string>
 
@@ -3299,6 +3315,7 @@
     <string name="exception_http">HTTP %d, check website in WebView</string>
     <string name="exception_offline">No Internet connection</string>
     <string name="exception_unknown_host">Couldn\'t reach %s</string>
+    <string name="exception_site_unreachable">Couldn\'t reach the site</string>
     <string name="exception_source_stopped">The source stopped responding</string>
     <string name="exception_source_out_of_memory">The source ran out of memory on this page</string>
     <string name="exception_source_load_failed">The source couldn\'t be loaded</string>
@@ -3582,6 +3599,7 @@
     <string name="filter_date_range_invalid">The start date must not be after the end date.</string>
     <string name="filter_value_invalid">Check this value before continuing.</string>
     <string name="filter_source_callback_failed">This filter reported an error, so its summary and checks are unavailable.</string>
+    <string name="filter_any">Any</string>
     <string name="filter_any_date">Any date</string>
     <string name="filter_clear">Clear selections</string>
     <string name="filter_reset_defaults">Reset to defaults</string>

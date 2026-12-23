@@ -184,7 +184,6 @@
     <string name="transition_no_next">Sonraki bölüm yok</string>
     <string name="transition_no_previous">Önceki bölüm yok</string>
     <string name="transition_pages_loading">Sayfalar yükleniyor…</string>
-    <string name="transition_pages_error">Sayfalar yüklenemedi: %1$s</string>
     <string name="action_open_in_web_view">WebView ile aç</string>
     <string name="pref_skip_read_chapters">Okundu olarak işaretlenmiş bölümleri atla</string>
     <string name="pref_color_filter_mode">Renk filtresi karışım modu</string>

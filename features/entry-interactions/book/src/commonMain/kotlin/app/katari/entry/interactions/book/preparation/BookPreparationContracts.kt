@@ -2,7 +2,9 @@ package app.katari.entry.interactions.book.preparation
 
 import app.katari.book.api.BookContentDescriptor
 import app.katari.entry.interactions.book.content.BookContentSession
+import app.katari.entry.interactions.book.content.BookResourceMaterializationLimitException
 import app.katari.entry.interactions.book.publication.BookFailure
+import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.publication.BookPublication
 import app.katari.entry.interactions.book.publication.BookPublicationModel
@@ -26,10 +28,22 @@ internal interface BookContentPreparer {
 
 internal sealed interface BookPreparationResult {
     data class Success(val publication: PreparedBookPublication) : BookPreparationResult
-    data class Failure(
-        val failure: BookFailure,
-        val canRetry: Boolean,
-    ) : BookPreparationResult
+    data class Failure(val failure: BookFailure) : BookPreparationResult
+
+    /** The book didn't come: whoever holds it failed with [error], so asking again may bring it. */
+    data class Unavailable(val error: Throwable) : BookPreparationResult
+}
+
+/** What came of a content session that gave this error instead of the book. */
+internal fun Throwable.bookNotGiven(): BookPreparationResult = when (this) {
+    // The answer itself is wrong, and would be again
+    is BookResourceMaterializationLimitException,
+    is NoSuchElementException,
+    is IllegalArgumentException,
+    -> BookPreparationResult.Failure(
+        BookFailure(BookFailureReason.MALFORMED_CONTENT, message ?: "The book resource is malformed"),
+    )
+    else -> BookPreparationResult.Unavailable(this)
 }
 
 /** Owns a prepared model and the runtime resources required to render it. */

@@ -325,6 +325,11 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "cutout_short" to MR.strings.pref_cutout_short,
         "pref_keep_screen_on_key" to MR.strings.pref_keep_screen_on,
         "pref_show_page_number_key" to MR.strings.pref_show_page_number,
+        "pref_color_filter_key" to MR.strings.pref_custom_color_filter,
+        "color_filter_value" to MR.strings.color_filter_color,
+        "color_filter_mode" to MR.strings.pref_color_filter_mode,
+        "pref_grayscale" to MR.strings.pref_grayscale,
+        "pref_inverted_colors" to MR.strings.pref_inverted_colors,
     )
     put(
         listOf(reader, MR.strings.pref_category_reading),
@@ -381,11 +386,6 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         listOf(reader, MR.strings.custom_filter),
         "pref_custom_brightness_key" to MR.strings.pref_custom_brightness,
         "custom_brightness_value" to MR.strings.pref_custom_brightness_level,
-        "pref_color_filter_key" to MR.strings.pref_custom_color_filter,
-        "color_filter_value" to MR.strings.color_filter_color,
-        "color_filter_mode" to MR.strings.pref_color_filter_mode,
-        "pref_grayscale" to MR.strings.pref_grayscale,
-        "pref_inverted_colors" to MR.strings.pref_inverted_colors,
     )
 
     val security = MR.strings.pref_category_security

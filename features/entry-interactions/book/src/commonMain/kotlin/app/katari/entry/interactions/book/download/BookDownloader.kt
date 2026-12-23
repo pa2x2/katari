@@ -117,6 +117,10 @@ internal class BookDownloader(
                         BookDownloadFailure.Reason.CONTENT_UNAVAILABLE,
                         prepared.failure.message,
                     )
+                    is BookPreparationResult.Unavailable -> return failure(
+                        BookDownloadFailure.Reason.NETWORK,
+                        prepared.error,
+                    )
                     is BookPreparationResult.Success -> try {
                         (prepared.publication as? BookPublicationResourceDependencies)?.let { resources ->
                             ResolvedBookResourceDependencies(

@@ -8,8 +8,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import app.katari.sync.ui.choice.SettingsSyncViewAction
 import app.katari.sync.ui.choice.SettingsSyncViewQuestion
+import app.katari.sync.ui.choice.hasSettingsSyncView
 import app.katari.sync.ui.choice.settingsSyncPreferences
 import app.katari.sync.ui.choice.syncMarkHint
 import app.katari.ui.di.AppUiGraph
@@ -50,19 +54,28 @@ abstract class SearchableSettings : Screen() {
         val handleBack = LocalBackPress.current
         val items = getPreferences()
         val profileStore = LocalAppUiGraph.current.profileStore
-        var showsSync by rememberSaveable { mutableStateOf(false) }
+        var syncViewOpen by rememberSaveable { mutableStateOf(false) }
+        val hasSyncView = hasSettingsSyncView(items)
+        // Unlinking this device takes the sync view away while it is open; back must then leave the screen
+        val showsSync = syncViewOpen && hasSyncView
+        val closeSyncView = { syncViewOpen = false }
+        NavigationBackHandler(
+            state = rememberNavigationEventState(NavigationEventInfo.None),
+            isBackEnabled = showsSync,
+            onBackCompleted = closeSyncView,
+        )
         val highlight = LocalPageHighlights.current?.waiting
         LaunchedEffect(highlight) {
             // The sync view leaves out what doesn't sync, so the row asked for may not be on it
-            if (highlight != null) showsSync = false
+            if (highlight != null) syncViewOpen = false
         }
         val markHint = syncMarkHint(items)
         PreferenceScaffold(
             titleRes = getTitleRes(),
             isProfileSpecific = items.isNotEmpty() && items.all { it.belongsToProfile(profileStore) },
-            onBackPressed = if (handleBack != null) handleBack::invoke else null,
+            onBackPressed = if (showsSync) closeSyncView else handleBack,
             actions = {
-                SettingsSyncViewAction(items, showing = showsSync, onShowingChange = { showsSync = it })
+                if (hasSyncView) SettingsSyncViewAction(showing = showsSync, onShowingChange = { syncViewOpen = it })
                 AppBarAction()
             },
             itemsProvider = {

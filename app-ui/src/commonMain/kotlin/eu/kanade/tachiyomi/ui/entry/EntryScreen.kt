@@ -49,6 +49,7 @@ import eu.kanade.presentation.entry.chapterwork.ChapterWorkKindUi
 import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.DeleteChaptersDialog
 import eu.kanade.presentation.entry.components.EditDisplayNameDialog
+import eu.kanade.presentation.entry.components.EntryChapterFilterResets
 import eu.kanade.presentation.entry.components.EntryDownloadSettingsDialog
 import eu.kanade.presentation.entry.components.LanguageFilterDialog
 import eu.kanade.presentation.entry.components.OtherNamesSheet
@@ -79,8 +80,7 @@ import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesDialog
 import eu.kanade.tachiyomi.ui.entry.related.RelatedEntriesViewModel
 import eu.kanade.tachiyomi.ui.entry.related.relatedEntriesUi
-import eu.kanade.tachiyomi.ui.entry.search.performGenreSearch
-import eu.kanade.tachiyomi.ui.entry.search.performSearch
+import eu.kanade.tachiyomi.ui.entry.search.EntrySearchNavigation
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
@@ -198,6 +198,12 @@ class EntryScreen(
         val bulkDownloadsAvailable = downloadCapabilities.second
         val bookmarksSupported = entryBookmarkFeature.isApplicable(successState.entry.type)
         val bookmarkedDownloadsSupported = downloadCapabilities.third
+        val entrySearch = remember(navigator, successState.source) {
+            val catalogueSource = successState.source?.takeIf {
+                fromSource && entryCatalogueFeature.description(it.id).catalogue != null
+            }
+            EntrySearchNavigation(navigator, catalogueSource?.id)
+        }
         val chapterEntries = remember(successState.chapters.map { it.entry.id }.distinct()) {
             successState.chapters.map { it.entry }.distinctBy { it.id }
         }
@@ -426,9 +432,7 @@ class EntryScreen(
                     successState.duplicateCandidates.isNotEmpty()
             },
             onTagSearch = {
-                scope.launch {
-                    performGenreSearch(navigator, entryCatalogueFeature, it, viewModel.source)
-                }
+                scope.launch { entrySearch.searchWhereFound(it) }
             },
             onFilterButtonClicked = viewModel::showSettingsDialog,
             onLanguagesClicked = { showLanguagesDialog = true },
@@ -456,8 +460,9 @@ class EntryScreen(
                     }
                 }
             },
-            onSearch = { query, global ->
-                scope.launch { performSearch(navigator, query, global, successState.entry.type) }
+            onSearch = { entrySearch.searchEverySource(it, successState.entry.type) },
+            onSourceClicked = {
+                scope.launch { entrySearch.showSourceTitles(successState.sourceSearchQuery) }
             },
             onCoverClicked = viewModel::showCoverDialog,
             onShareClicked = { linkSharing.share(context, checkNotNull(availableWebView).url) }.takeIf {
@@ -538,6 +543,13 @@ class EntryScreen(
                 }
                 ).takeIf { viewModel.preview.isOpenApplicable(successState.entry.type) },
             onOlderChaptersRetry = viewModel::retryOlderChapters,
+            chapterFilterResets = remember(viewModel) {
+                EntryChapterFilterResets(
+                    onClearFilters = viewModel.displaySettings::clearFilters,
+                    onTurnOffDownloadedOnly = viewModel::turnOffDownloadedOnly,
+                    onShowEveryGroupAndLanguage = viewModel.displaySettings::showEveryGroupAndLanguage,
+                )
+            },
             onStartOver = { openOnlyChapter(true) },
             relatedEntries = if (
                 successState.isSingleTitle &&
@@ -598,7 +610,7 @@ class EntryScreen(
                 names = successState.entry.otherNames,
                 onSearch = { name ->
                     onDismissRequest()
-                    scope.launch { performSearch(navigator, name, global = true, successState.entry.type) }
+                    entrySearch.searchEverySource(name, successState.entry.type)
                 },
                 onCopy = { name -> textClipboard.copy(name, name) },
                 onSetAsDisplayName = viewModel::updateDisplayName.takeIf { libraryChoicesHere },

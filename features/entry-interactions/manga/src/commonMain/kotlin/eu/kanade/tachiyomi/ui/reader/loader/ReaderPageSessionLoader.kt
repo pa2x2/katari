@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 
 internal class ReaderPageSessionLoader(
@@ -20,6 +21,7 @@ internal class ReaderPageSessionLoader(
     private val downloadProvider: DownloadProvider,
     private val sourceManager: SourceManager,
     private val webViewFeature: EntryWebViewFeature,
+    private val errorMessages: SourceErrorMessages,
     private val pageStore: MangaPageStore,
     private val pageAcquisition: MangaPageAcquisitionCoordinator,
     private val appScope: CoroutineScope,
@@ -32,6 +34,7 @@ internal class ReaderPageSessionLoader(
         manga = manga,
         sourceManager = sourceManager,
         webViewFeature = webViewFeature,
+        errorMessages = errorMessages,
         pageStore = pageStore,
         pageAcquisition = pageAcquisition,
         appScope = appScope,

@@ -184,7 +184,6 @@
     <string name="transition_no_next">कोई अगला अध्याय नहीं है</string>
     <string name="transition_no_previous">कोई पिछला अध्याय नहीं है</string>
     <string name="transition_pages_loading">पेज लोड हो रहे है …</string>
-    <string name="transition_pages_error">पृष्ठों को लोड करने में विफल है: %1$s</string>
     <string name="action_open_in_web_view">WebView में खोलें</string>
     <string name="pref_skip_read_chapters">पढ़े हुए अध्यायों को छोड़ें</string>
     <string name="pref_color_filter_mode">रंग फिल्टर मिश्रण मोड</string>

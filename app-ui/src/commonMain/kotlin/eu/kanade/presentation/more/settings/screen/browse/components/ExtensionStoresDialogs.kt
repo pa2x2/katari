@@ -23,6 +23,7 @@ import app.katari.presentation.kit.dialog.Dialog
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.field.TextField
 import app.katari.presentation.kit.theme.KatariTheme
+import eu.kanade.presentation.more.settings.screen.browse.extensionStoreAddress
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -38,8 +39,7 @@ fun ExtensionStoreCreateDialog(
     val state = rememberTextFieldState()
     val storeAlreadyExists by remember(storeIndexUrls) {
         derivedStateOf {
-            val indexUrl = state.text.toString()
-            storeIndexUrls.contains(indexUrl)
+            extensionStoreAddress(state.text.toString()) in storeIndexUrls
         }
     }
 
@@ -51,7 +51,7 @@ fun ExtensionStoreCreateDialog(
         confirm = DialogAction(
             label = stringResource(addLabel(processing)),
             onClick = { onCreate(state.text.toString()) },
-            enabled = !processing && state.text.isNotEmpty() && !storeAlreadyExists,
+            enabled = !processing && state.text.isNotBlank() && !storeAlreadyExists,
         ),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
     ) {

@@ -14,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -211,7 +212,19 @@ internal fun StripViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
                 }
             }
         }
-        ReaderTapZonesOverlay(tapZones, tapMode, vertical = true, tapInversion, tapZonesHeld, Modifier.fillMaxSize())
+        val middlePage by remember(viewer) {
+            derivedStateOf { pageAt(Offset(0f, listState.layoutInfo.viewportSize.height * zoom.scale / 2f)) }
+        }
+        ReaderTapZonesOverlay(
+            zones = tapZones,
+            page = middlePage,
+            mode = tapMode,
+            vertical = true,
+            rightToLeft = false,
+            inversion = tapInversion,
+            held = tapZonesHeld,
+            modifier = Modifier.fillMaxSize(),
+        )
     }
 }
 

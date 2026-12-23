@@ -28,4 +28,19 @@ class CatalogListingSwitchTest {
         searched.hasUnappliedFilterChanges shouldBe true
         (searched.filters.single() as EntryFilter.CheckBox).state shouldBe false
     }
+
+    @Test
+    fun `a cleared word stays gone when the filters are applied again`() {
+        val searched = appliedSearch().searchWithAppliedFilters("one")
+
+        val cleared = searched.copy(toolbarQuery = "").withoutSearchedWord()
+        val reapplied = requireNotNull(cleared.applyFilterDraft())
+
+        listOf(cleared, reapplied).forEach { state ->
+            val listing = state.listing as CatalogViewModel.Listing.Search
+            listing.query shouldBe null
+            (listing.filters.single() as EntryFilter.CheckBox).state shouldBe true
+        }
+        reapplied.toolbarQuery.isNullOrBlank() shouldBe true
+    }
 }

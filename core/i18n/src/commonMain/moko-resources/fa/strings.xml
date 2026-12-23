@@ -9,7 +9,6 @@
     <string name="recent_manga_time">قسمت %1$s - %2$s</string>
     <string name="updating_library">درحال آپدیت کتابخانه</string>
     <string name="page_list_empty_error">صفحه ای یافت نشد</string>
-    <string name="transition_pages_error">لود صفحات با خطا مواجه شد: %1$s</string>
     <string name="transition_pages_loading">درحال لود صفحات…</string>
     <string name="transition_no_previous">قسمت قبلی وجود ندارد</string>
     <string name="transition_no_next">قسمت بعدی وجود ندارد</string>

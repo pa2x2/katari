@@ -499,7 +499,6 @@
     <string name="transition_no_next">அடுத்த அத்தியாயம் இல்லை</string>
     <string name="transition_no_previous">முந்தைய அத்தியாயம் எதுவும் இல்லை</string>
     <string name="transition_pages_loading">பக்கங்களை ஏற்றுகிறது…</string>
-    <string name="transition_pages_error">பக்கங்களை ஏற்றுவதில் தோல்வி: %1$s</string>
     <string name="page_list_empty_error">பக்கங்கள் எதுவும் கிடைக்கவில்லை</string>
     <string name="loader_not_implemented_error">சான்று கிடைக்கவில்லை</string>
     <string name="clear_history_completed">வரலாறு நீக்கப்பட்டது</string>

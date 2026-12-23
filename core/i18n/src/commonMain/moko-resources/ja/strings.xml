@@ -184,7 +184,6 @@
     <string name="transition_no_next">次の章がありません</string>
     <string name="transition_no_previous">前の章がありません</string>
     <string name="transition_pages_loading">ページをロード中…</string>
-    <string name="transition_pages_error">ページのロードに失敗: %1$s</string>
     <string name="pref_skip_read_chapters">読み終わった章をスキップ</string>
     <string name="pref_color_filter_mode">カラーフィルターブレンドモード</string>
     <string name="filter_mode_overlay">オーバーレイ</string>

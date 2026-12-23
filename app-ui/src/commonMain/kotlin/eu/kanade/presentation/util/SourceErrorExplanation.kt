@@ -5,6 +5,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Multibinds
+import tachiyomi.domain.source.service.SourceErrorMessages
 
 /** A platform's own words for source errors that only it recognises, which [SourceErrorMessages] asks first. */
 fun interface SourceErrorExplanation {

@@ -55,7 +55,9 @@ class DeepLinkViewModel(
         viewModelScope.launchIO {
             sources = findSources()
             when (sources.size) {
-                0 -> state.value = State.NoSource
+                0 ->
+                    state.value =
+                        State.NoSource(site = deepLinkFeature.siteOf(query).takeIf { extensionFilter.isNullOrBlank() })
                 1 -> resolve(sources.single())
                 else -> showSources()
             }
@@ -63,7 +65,7 @@ class DeepLinkViewModel(
     }
 
     /**
-     * The sources that recognise the link. Those turned off in Browse, such as the other languages of an extension
+     * The sources that recognise the link, or whose site it is on. Those turned off in Browse, such as the other languages of an extension
      * with a source for each, count only when no other one does.
      */
     private suspend fun findSources(): List<Source> {
@@ -90,6 +92,7 @@ class DeepLinkViewModel(
     private suspend fun resolve(source: Source) {
         state.value = when (val resolution = deepLinkFeature.resolve(query, source.id)) {
             is EntryDeepLinkResolution.Resolved -> State.Result(resolution.entry, resolution.childId)
+            EntryDeepLinkResolution.SeveralFound -> State.SeveralFound(source)
             EntryDeepLinkResolution.NothingFound -> State.NotOpened(
                 source,
                 cause = null,
@@ -113,11 +116,15 @@ class DeepLinkViewModel(
     sealed interface State {
         data object Loading : State
 
-        data object NoSource : State
+        /** No source opens the link, which is on [site]; null when it isn't a web address or only one extension was asked. */
+        data class NoSource(val site: String?) : State
 
         data class Choosing(val sources: List<Source>) : State
 
-        /** [source] recognised the link but failed with [cause], or found nothing there when it is null. */
+        /** [source] has several titles for the link, to pick from in its search. */
+        data class SeveralFound(val source: Source) : State
+
+        /** [source] was asked for the link but failed with [cause], or found nothing there when it is null. */
         data class NotOpened(val source: Source, val cause: Throwable?, val hasOtherSources: Boolean) : State
 
         data class Result(val entry: Entry, val chapterId: Long? = null) : State

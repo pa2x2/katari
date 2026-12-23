@@ -182,7 +182,6 @@
     <string name="transition_no_next">Tak ada bab selanjutnya</string>
     <string name="transition_no_previous">Tak ada bab sebelumnya</string>
     <string name="transition_pages_loading">Memuat halaman…</string>
-    <string name="transition_pages_error">Gagal memuat halaman: %1$s</string>
     <string name="action_open_in_web_view">Buka dalam WebView</string>
     <string name="pref_skip_read_chapters">Lewati bab yang sudah dibaca</string>
     <string name="pref_color_filter_mode">Mode saringan warna campur</string>

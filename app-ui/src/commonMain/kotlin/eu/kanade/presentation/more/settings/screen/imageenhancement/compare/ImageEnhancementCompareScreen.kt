@@ -22,10 +22,12 @@ import app.katari.enhancement.ui.user.rememberUserUpscalerPicker
 import app.katari.entry.interactions.reader.settings.titleRes
 import app.katari.entry.interactions.settings.PictureEnhancementSettings
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Check
 import app.katari.icons.materialsymbols.rounded.Image
 import app.katari.model.compute.ui.ModelComputeViewModel
 import app.katari.model.compute.ui.modelComputeSummary
 import app.katari.model.engine.compute.ModelComputeStatus
+import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
@@ -47,10 +49,12 @@ import eu.kanade.presentation.util.Screen
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.DurationUnit
 
-/** A picture the user picks, before and after the upscaling, scaling filter and sharpening every series starts with. */
+/**
+ * A picture the user picks, before and after an upscaling, scaling filter and sharpening they try on it. What they pick
+ * counts only here; a button makes it what every series starts with.
+ */
 class ImageEnhancementCompareScreen : Screen() {
 
     @Composable
@@ -115,14 +119,13 @@ private fun ComparedPicture(
     comparison: ImageComparison,
     modifier: Modifier = Modifier,
 ) {
-    val scaling by model.scaling.collectAsState()
-    val filter = remember(scaling) { scaling.filter() }
-    val sharpening by model.sharpening.collectAsState()
+    val choices by model.choices.collectAsState()
+    val filter = remember(choices.scaling) { choices.scaling.filter() }
     ImageCompare(
         before = comparison.before,
         after = (comparison.outcome as? ImageComparison.Outcome.Enhanced)?.after ?: comparison.before,
         afterFilter = filter,
-        sharpening = if (runtimeShadersSupported) sharpening / 100f else 0f,
+        sharpening = if (runtimeShadersSupported) choices.sharpening / 100f else 0f,
         modifier = modifier,
     )
 }
@@ -155,6 +158,16 @@ private fun LazyListScope.comparisonChoices(
         item(key = "scaling") { ScalingChoice(model) }
         item(key = "sharpening") { SharpeningChoice(model) }
     }
+    item(key = "use") {
+        val differs by model.differs.collectAsState()
+        Button(
+            label = stringResource(MR.strings.image_enhancement_compare_use),
+            onClick = model::useForEverySeries,
+            modifier = Modifier.fillMaxWidth().padding(KatariTheme.spacing.m),
+            icon = MaterialSymbols.Rounded.Check,
+            enabled = differs,
+        )
+    }
 }
 
 @Composable
@@ -162,7 +175,7 @@ private fun UpscalingChoice(model: ImageEnhancementCompareViewModel, comparison:
     val catalog = model.catalog
     val all by catalog.presets.collectAsState()
     val presets = remember(all) { all.filter { it.work is ImageSteps && catalog.runs(it) } }
-    val selected by model.preset.collectAsState()
+    val selected = model.choices.collectAsState().value.preset
     val compute by metroViewModel<ModelComputeViewModel>().status.collectAsState()
     val onServer = remember(all, selected) {
         all.firstOrNull { it.id.value == selected }
@@ -172,18 +185,17 @@ private fun UpscalingChoice(model: ImageEnhancementCompareViewModel, comparison:
     ChipsRow(
         title = stringResource(MR.strings.pref_image_upscaling),
         supportingText = outcomeSummary(comparison.outcome, compute.takeUnless { onServer }),
-        setting = model.preset,
     ) {
         FilterChip(
             label = stringResource(MR.strings.off),
             selected = selected.isEmpty(),
-            onClick = { model.preset.set("") },
+            onClick = { model.choose { it.copy(preset = "") } },
         )
         presets.forEach { preset ->
             FilterChip(
                 label = preset.displayName(),
                 selected = selected == preset.id.value,
-                onClick = { model.preset.set(preset.id.value) },
+                onClick = { model.choose { it.copy(preset = preset.id.value) } },
             )
         }
     }
@@ -207,13 +219,13 @@ private fun outcomeSummary(outcome: ImageComparison.Outcome, compute: ModelCompu
 
 @Composable
 private fun ScalingChoice(model: ImageEnhancementCompareViewModel) {
-    val selected by model.scaling.collectAsState()
-    ChipsRow(title = stringResource(MR.strings.pref_image_scaling_filter), setting = model.scaling) {
+    val selected = model.choices.collectAsState().value.scaling
+    ChipsRow(title = stringResource(MR.strings.pref_image_scaling_filter)) {
         ImageScaling.entries.forEach { scaling ->
             FilterChip(
                 label = stringResource(scaling.titleRes),
                 selected = selected == scaling,
-                onClick = { model.scaling.set(scaling) },
+                onClick = { model.choose { it.copy(scaling = scaling) } },
             )
         }
     }
@@ -221,7 +233,7 @@ private fun ScalingChoice(model: ImageEnhancementCompareViewModel) {
 
 @Composable
 private fun SharpeningChoice(model: ImageEnhancementCompareViewModel) {
-    val sharpening by model.sharpening.collectAsState()
+    val sharpening = model.choices.collectAsState().value.sharpening
     RowGroup {
         row {
             SliderRow(
@@ -234,8 +246,7 @@ private fun SharpeningChoice(model: ImageEnhancementCompareViewModel) {
                 } else {
                     stringResource(MR.strings.percent, sharpening)
                 },
-                onValueChange = model.sharpening::set,
-                setting = model.sharpening,
+                onValueChange = { value -> model.choose { it.copy(sharpening = value) } },
             )
         }
     }

@@ -192,7 +192,6 @@
     <string name="transition_no_next">Следующей главы нет</string>
     <string name="transition_no_previous">Предыдущей главы нет</string>
     <string name="transition_pages_loading">Идёт загрузка страниц…</string>
-    <string name="transition_pages_error">Не удалось загрузить страницы: %1$s</string>
     <string name="action_open_in_web_view">Открыть в WebView</string>
     <string name="pref_skip_read_chapters">Пропускать прочитанные главы</string>
     <string name="pref_color_filter_mode">Режим светофильтра</string>

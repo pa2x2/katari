@@ -21,13 +21,18 @@ import tachiyomi.presentation.core.i18n.stringResource
  */
 
 /**
- * The app bar action showing or hiding the sync view of a Settings screen with [items], while this device is linked
- * and the screen has a setting that could sync.
+ * Whether a Settings screen with [items] has a sync view: while this device is linked and the screen has a setting that
+ * could sync.
  */
 @Composable
-fun SettingsSyncViewAction(items: List<Preference>, showing: Boolean, onShowingChange: (Boolean) -> Unit) {
-    val marks = rememberSettingSyncMarks() ?: return
-    if (items.storedItems().none { marks.of(it) != null }) return
+fun hasSettingsSyncView(items: List<Preference>): Boolean {
+    val marks = rememberSettingSyncMarks() ?: return false
+    return items.storedItems().any { marks.of(it) != null }
+}
+
+/** The app bar action showing or hiding the sync view of a Settings screen that has one ([hasSettingsSyncView]). */
+@Composable
+fun SettingsSyncViewAction(showing: Boolean, onShowingChange: (Boolean) -> Unit) {
     IconToggleButton(
         icon = MaterialSymbols.Rounded.CloudSync,
         contentDescription = stringResource(MR.strings.sync_choices_title),

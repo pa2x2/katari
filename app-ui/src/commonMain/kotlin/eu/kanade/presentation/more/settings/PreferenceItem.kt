@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.control.Stepper
 import app.katari.presentation.kit.list.RowGroupItem
@@ -30,6 +31,9 @@ import tachiyomi.core.common.preference.Preference as PreferenceData
 /** The request to point out the preference being composed, or null when it isn't the one asked for. */
 val LocalPreferenceHighlight = compositionLocalOf<SettingsHighlight?> { null }
 
+/** Whether the preference being composed can be used, and else its widget dims it. */
+internal val LocalPreferenceEnabled = compositionLocalOf(structuralEqualityPolicy()) { true }
+
 /** The setting the preference being composed stores, whose mark its widget shows after its title. */
 internal val LocalPreferenceSetting = compositionLocalOf<PreferenceData<*>?> { null }
 
@@ -39,6 +43,7 @@ fun StatusWrapper(
     highlight: SettingsHighlight?,
     groupPosition: RowGroupPosition?,
     setting: PreferenceData<*>?,
+    enabled: Boolean,
     content: @Composable () -> Unit,
 ) {
     val visible = item.visible
@@ -50,6 +55,7 @@ fun StatusWrapper(
             CompositionLocalProvider(
                 LocalPreferenceHighlight provides highlight?.takeIf { it.title == item.title },
                 LocalPreferenceSetting provides setting,
+                LocalPreferenceEnabled provides enabled,
             ) {
                 // Inside the visibility animation, so a hidden row takes its card slice and divider with it.
                 if (groupPosition != null) RowGroupItem(groupPosition, content = content) else content()
@@ -64,6 +70,7 @@ internal fun PreferenceItem(
     highlight: SettingsHighlight?,
     showProfileChip: Boolean,
     groupPosition: RowGroupPosition?,
+    enabled: Boolean = true,
 ) {
     val scope = rememberCoroutineScope()
     StatusWrapper(
@@ -71,6 +78,7 @@ internal fun PreferenceItem(
         highlight = highlight,
         groupPosition = groupPosition,
         setting = item.storedPreference,
+        enabled = enabled,
     ) {
         when (item) {
             is Preference.PreferenceItem.SwitchPreference -> {
@@ -83,6 +91,7 @@ internal fun PreferenceItem(
                     checked = value,
                     enabled = item.isInteractive,
                     onDisabledClick = item.onDisabledClick,
+                    preview = item.preview,
                     onCheckedChanged = { newValue ->
                         scope.launch {
                             if (item.onValueChanged(newValue)) {
@@ -109,6 +118,7 @@ internal fun PreferenceItem(
                     subtitle = item.subtitle,
                     valueText = item.valueText(value),
                     steps = item.steps,
+                    enabled = enabled,
                     setting = item.storedPreference,
                 )
             }

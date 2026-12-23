@@ -34,7 +34,7 @@ internal fun BookReaderHostContent(
                 heading = heading,
                 onClose = onClose,
                 onRetry = controller::retry.takeIf { state.canRetry },
-                sourceName = sourceChapter?.sourceName,
+                sourceName = sourceChapter?.sourceName?.takeIf { sourceChapter.inSourceWords },
                 onOpenWebView = if (sourceChapter != null && webView != null) {
                     { onOpenWebView(sourceChapter, webView) }
                 } else {

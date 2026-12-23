@@ -414,7 +414,6 @@
     <string name="manga_info_collapse">Menos</string>
     <string name="transition_previous">Anterior:</string>
     <string name="transition_no_next">Non hai ningún capítulo máis</string>
-    <string name="transition_pages_error">Non se puideron cargar as páxinas: %1$s</string>
     <string name="loader_not_implemented_error">Non se atopou a fonte</string>
     <string name="day_short">%dd</string>
     <string name="remove_from_library">Eliminar da biblioteca</string>

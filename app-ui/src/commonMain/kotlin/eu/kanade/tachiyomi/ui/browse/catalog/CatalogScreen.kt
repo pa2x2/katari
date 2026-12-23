@@ -57,6 +57,7 @@ import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
 import eu.kanade.presentation.more.settings.screen.browse.singletitles.SourceSingleTitlesDialog
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
 import eu.kanade.tachiyomi.ui.browse.immersive.EntryImmersiveViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
@@ -69,10 +70,6 @@ import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
-import eu.kanade.tachiyomi.ui.entry.search.EntryGenreSearchOrigin
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.source.model.CatalogListItem
@@ -89,7 +86,9 @@ data class CatalogScreen(
     private val addsFeed: Boolean = false,
     /** The feed preset whose search and filters the screen opens with, from a feed's Open in source. */
     private val preset: SourceFeedPreset? = null,
-) : Screen(), AssistContentScreen, EntryGenreSearchOrigin {
+    /** The genre the screen opens searching for, picked in the source's filters or, where they lack it, as text. */
+    private val genre: String? = null,
+) : Screen(), AssistContentScreen {
 
     private var assistUrl: String? = null
 
@@ -106,6 +105,7 @@ data class CatalogScreen(
             create(
                 sourceId = sourceId,
                 listingQuery = listingQuery,
+                initialGenre = genre,
                 migrationEntryType = null,
                 initialFilterSnapshot = preset?.filters.orEmpty(),
                 initialPresetId = preset?.id,
@@ -193,11 +193,8 @@ data class CatalogScreen(
         }
 
         LaunchedEffect(feedsEnabled, state.dialog) {
-            if (!feedsEnabled) {
-                if (state.dialog is CatalogViewModel.Dialog.SavePreset) {
-                    viewModel.dismissDialog()
-                }
-                presetPendingDeletion = null
+            if (!feedsEnabled && (state.dialog as? CatalogViewModel.Dialog.SavePreset)?.addsFeed == true) {
+                viewModel.dismissDialog()
             }
         }
 
@@ -218,6 +215,7 @@ data class CatalogScreen(
                 CatalogImmersiveContent(
                     catalogList = catalogList,
                     immersiveModel = immersiveModel,
+                    sourceId = sourceId,
                     sourceName = viewModel.sourceName,
                     snackbarHostState = snackbarHostState,
                     onExitImmersive = { immersiveMode = false },
@@ -266,9 +264,7 @@ data class CatalogScreen(
                             },
                             onSingleTitlesClick = { showSingleTitles = true }.takeIf { listsSingleTitles },
                             onSearch = viewModel::search,
-                            onSaveSearch = { viewModel.showSaveSearchDialog() }.takeIf {
-                                feedsEnabled && state.searchCanBeSaved
-                            },
+                            onSaveSearch = { viewModel.showSaveSearchDialog() }.takeIf { state.searchCanBeSaved },
                             onAddSearchAsFeed = { viewModel.showSaveSearchDialog(addsFeed = true) }.takeIf {
                                 feedsEnabled && state.searchCanBeSaved
                             },
@@ -381,10 +377,11 @@ data class CatalogScreen(
         MergeWithSheets(viewModel.mergeWith, snackbarHostState)
         CategoryEditReturnEffect(viewModel.categoryEditReturn)
         val onDismissRequest = viewModel::dismissDialog
-        val draftPreset = if (feedsEnabled) viewModel.draftPreset() else null
-        val draftCustomPreset = if (feedsEnabled) viewModel.draftCustomPreset() else null
+        val draftPreset = viewModel.draftPreset()
+        val draftCustomPreset = viewModel.draftCustomPreset()
         when (val dialog = state.dialog) {
             is CatalogViewModel.Dialog.Filter -> {
+                val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retryFilterLoad)
                 SourceFilterDialog(
                     onDismissRequest = {
                         filterFocusPath = null
@@ -394,22 +391,18 @@ data class CatalogScreen(
                     defaultFilters = state.defaultFilters,
                     filterRevision = state.filterRevision,
                     isLoading = state.filterState is FilterUiState.Loading,
-                    errorMessage = (state.filterState as? FilterUiState.Error)?.throwable?.message,
-                    presetActions = if (feedsEnabled) {
-                        SourceFilterPresetActions(
-                            presets = viewModel.feedPresets(),
-                            currentPresetId = draftPreset?.id,
-                            currentPresetName = draftPreset?.displayName(),
-                            onApply = viewModel::applyPreset,
-                            onEdit = viewModel::showEditPresetDialog,
-                            onDelete = { presetPendingDeletion = it },
-                            canDelete = viewModel::canDeletePreset,
-                            onSaveAsNew = { viewModel.showSavePresetDialog() },
-                            onUpdateCurrent = draftCustomPreset?.let { viewModel::showUpdateCurrentPresetDialog },
-                        )
-                    } else {
-                        null
-                    },
+                    errorMessage = (state.filterState as? FilterUiState.Error)?.let { errors.message(it.throwable) },
+                    presetActions = SourceFilterPresetActions(
+                        presets = viewModel.feedPresets(),
+                        currentPresetId = draftPreset?.id,
+                        currentPresetName = draftPreset?.displayName(),
+                        onApply = viewModel::applyPreset,
+                        onEdit = viewModel::showEditPresetDialog,
+                        onDelete = { presetPendingDeletion = it },
+                        canDelete = viewModel::canDeletePreset,
+                        onSaveAsNew = { viewModel.showSavePresetDialog() },
+                        onUpdateCurrent = draftCustomPreset?.let { viewModel::showUpdateCurrentPresetDialog },
+                    ),
                     focusPath = filterFocusPath,
                     onReset = viewModel::resetFilters,
                     onResetGroup = viewModel::resetFilterGroup,
@@ -439,7 +432,7 @@ data class CatalogScreen(
                     onRetry = viewModel::retryFilterLoad,
                 )
             }
-            is CatalogViewModel.Dialog.SavePreset -> if (feedsEnabled) {
+            is CatalogViewModel.Dialog.SavePreset -> {
                 BrowseFeedNameDialog(
                     title = when {
                         dialog.addsFeed -> MR.strings.browse_feed_add
@@ -455,6 +448,7 @@ data class CatalogScreen(
                     confirmLabel = if (dialog.addsFeed) MR.strings.action_add else MR.strings.action_save,
                     initialValue = dialog.name,
                     initialChronological = dialog.chronological,
+                    forFeeds = feedsEnabled,
                     duplicateName = { name ->
                         viewModel.hasPresetName(name, excludingPresetId = dialog.presetId)
                     },
@@ -534,7 +528,6 @@ data class CatalogScreen(
         }
 
         presetPendingDeletion
-            ?.takeIf { feedsEnabled }
             ?.let { presetId -> viewModel.feedPresets().firstOrNull { it.id == presetId } }
             ?.let { preset ->
                 DeleteBrowsePresetDialog(
@@ -543,27 +536,5 @@ data class CatalogScreen(
                     onConfirm = { viewModel.removePreset(preset.id) },
                 )
             }
-
-        LaunchedEffect(Unit) {
-            queryEvent.receiveAsFlow()
-                .collectLatest {
-                    when (it) {
-                        is SearchType.Genre -> viewModel.searchGenre(it.txt)
-                        is SearchType.Text -> viewModel.search(it.txt)
-                    }
-                }
-        }
-    }
-
-    override suspend fun search(query: String) = queryEvent.send(SearchType.Text(query))
-    override suspend fun searchGenre(name: String) = queryEvent.send(SearchType.Genre(name))
-
-    companion object {
-        private val queryEvent = Channel<SearchType>()
-    }
-
-    sealed class SearchType(val txt: String) {
-        class Text(txt: String) : SearchType(txt)
-        class Genre(txt: String) : SearchType(txt)
     }
 }

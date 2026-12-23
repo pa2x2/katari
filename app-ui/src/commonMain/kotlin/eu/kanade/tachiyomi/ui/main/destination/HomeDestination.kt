@@ -84,6 +84,10 @@ sealed interface HomeDestination {
     @Serializable
     data object Settings : HomeDestination
 
+    /** The About page, in whichever profile the home shows. */
+    @Serializable
+    data object About : HomeDestination
+
     /** A source's own settings, in whichever profile the home shows. */
     @Serializable
     data class SourceSettings(val sourceId: Long) : HomeDestination

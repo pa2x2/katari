@@ -42,6 +42,9 @@ import app.katari.tools.uikitgallery.story.Specimen
 import app.katari.tools.uikitgallery.story.specimens
 import app.katari.tools.uikitgallery.story.window
 
+private const val LONG_TITLE =
+    "Chapter II: The Internal Prosperity in the Age of the Antonines, and How It Came to Its End, Part II"
+
 internal val EntryStories = listOf(
     specimens("chapter-rows", "Chapter rows", "ChapterRow", "ChapterMarks", "ChapterWorkMarks", "ChapterPreview") {
         Specimen("Unread, read, bookmarked, part read, selected", bleeds = true) {
@@ -104,6 +107,12 @@ internal val EntryStories = listOf(
                 }
                 row { ChapterRow("Chapter 129", false, false, {}, date = "14/12/2026", hasMusic = true) }
                 row { ChapterRow("Capítulo 129", false, false, {}, date = "15/12/2026", language = "pt-BR") }
+            }
+        }
+        Specimen("A table of contents' whole titles", bleeds = true) {
+            RowGroup {
+                row { ChapterRow(LONG_TITLE, false, true, {}, scanlator = "Evening Star", wholeTitle = true) }
+                row { ChapterRow("$LONG_TITLE, continued", null, false, {}, depth = 1, wholeTitle = true) }
             }
         }
         Specimen("Stills of another shape than most of the list's", bleeds = true) {

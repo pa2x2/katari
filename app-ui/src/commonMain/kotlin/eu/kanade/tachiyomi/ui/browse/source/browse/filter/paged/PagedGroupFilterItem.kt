@@ -16,11 +16,12 @@ internal fun PagedGroupSummaryItem(filter: EntryFilter.PagedGroup<*>, changes: F
     val selected = filter.currentSelectedItemCount()
     CollapsibleRowGroupSubheader(
         title = filter.name,
-        summary = listOfNotNull(
-            TonedSpan(
-                text = stringResource(MR.strings.browse_filter_selected_count, selected),
-                tone = ContentTone.Primary,
-            ).takeIf { selected > 0 },
+        summary = listOf(
+            if (selected > 0) {
+                TonedSpan(stringResource(MR.strings.browse_filter_selected_count, selected), ContentTone.Primary)
+            } else {
+                TonedSpan(stringResource(MR.strings.filter_any))
+            },
         ),
         expanded = false,
         onClick = onClick,

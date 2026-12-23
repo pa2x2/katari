@@ -50,6 +50,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         childNumberSettingLabel = MR.strings.show_episode_number,
         deleteChildrenConfirmationLabel = MR.strings.confirm_delete_episodes,
         noChildrenFoundLabel = MR.strings.anime_no_episodes,
+        noChildrenMatchLabel = MR.strings.episodes_no_match,
         otherChildrenLabel = MR.strings.chapter_group_other_episodes,
         noChildrenYetLabel = MR.strings.chapter_group_no_episodes_yet,
         scanlatorLabel = MR.strings.scanlator_release_group,

@@ -1,5 +1,6 @@
 package app.katari.model.artifacts.api.state
 
+import app.katari.core.platform.network.ConnectionProblem
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import java.io.File
 
@@ -48,8 +49,10 @@ sealed interface ModelArtifactFailure {
         val fileName: String,
     ) : ModelArtifactFailure
 
+    /** @property connection why the site gave no answer; null when it did and [message] says what went wrong. */
     data class Network(
         val message: String?,
+        val connection: ConnectionProblem?,
     ) : ModelArtifactFailure
 
     data class Storage(
