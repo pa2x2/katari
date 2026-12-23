@@ -173,7 +173,6 @@
     <string name="transition_no_next">Det finnes ikke flere kapittel</string>
     <string name="transition_no_previous">Det er ikke noe tidligere kapittel</string>
     <string name="transition_pages_loading">Laster inn sider…</string>
-    <string name="transition_pages_error">Klarte ikke å laste inn sider: %1$s</string>
     <string name="migration_dialog_what_to_include">Velg data å inkludere</string>
     <string name="action_copy">Kopier</string>
     <string name="notification_cover_update_failed">Klarte ikke å oppdatere omslag</string>

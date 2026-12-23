@@ -344,7 +344,6 @@
     <string name="loader_not_implemented_error">स्रोत भेटिएन</string>
     <string name="clear_history_completed">इतिहास हटाइयो</string>
     <string name="clear_history_confirmation">के तपाईँ निश्चित हुनुहुन्छ? सबै इतिहास हराउनेछ।</string>
-    <string name="transition_pages_error">पृष्ठहरू लोड हुन असफल भयो: %1$s</string>
     <string name="source_not_installed">स्रोत स्थापना गरिएको छैन: %1$s</string>
     <string name="migration_help_guide">स्रोत स्थानान्तरण गाइड</string>
     <string name="migration_selection_prompt">स्थानान्तरण गर्नको लागि स्रोत चयन गर्नुहोस्</string>

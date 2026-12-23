@@ -192,7 +192,6 @@
     <string name="transition_no_next">Não há próximo capítulo</string>
     <string name="transition_no_previous">Não há capítulo anterior</string>
     <string name="transition_pages_loading">Carregando as páginas…</string>
-    <string name="transition_pages_error">Falha ao carregar as páginas: %1$s</string>
     <string name="action_open_in_web_view">Abrir na WebView</string>
     <string name="pref_skip_read_chapters">Pular os capítulos marcados como lidos</string>
     <string name="filter_mode_screen">Divisão</string>

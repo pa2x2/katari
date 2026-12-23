@@ -187,7 +187,6 @@
     <string name="transition_no_next">Žiadna ďalšia kapitola</string>
     <string name="transition_no_previous">Žiadna predchádzajúca kapitola</string>
     <string name="transition_pages_loading">Načítání stránok…</string>
-    <string name="transition_pages_error">Chyba pri načítání stránok: %1$s</string>
     <string name="migration_dialog_what_to_include">Vyberte data, ktoré chcete zahrnúť</string>
     <string name="action_copy">Kopírovať</string>
     <string name="notification_cover_update_failed">Chyba pri aktualizácii obalu</string>

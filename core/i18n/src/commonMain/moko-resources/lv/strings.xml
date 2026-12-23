@@ -351,7 +351,6 @@
     <string name="also_set_chapter_settings_for_library">Attiecas arī uz visiem ierakstiem manā bibliotēkā</string>
     <string name="action_set_as_default">Uzstādīt kā noklusējuma</string>
     <string name="error_category_exists">Kategorija ar šādu nosaukumu jau pastāv!</string>
-    <string name="transition_pages_error">Neizdevās ielādēt lapas: %1$s</string>
     <string name="recent_manga_time">Nodaļa %1$s-%2$s</string>
     <string name="migration_dialog_what_to_include">Atlasīt iekļaujamos datus</string>
     <string name="pref_clear_history">Notīrīt vēsturi</string>

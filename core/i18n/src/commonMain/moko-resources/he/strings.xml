@@ -14,7 +14,6 @@
     <string name="migration_selection_prompt">בחר מקור שברצונך להעביר ממנו</string>
     <string name="migration_dialog_what_to_include">בחר נתונים כדי לכלול</string>
     <string name="updating_library">מעדכן ספרייה</string>
-    <string name="transition_pages_error">טעינת העמודים נכשלה: %1$s</string>
     <string name="transition_pages_loading">טוען דפים…</string>
     <string name="transition_no_previous">אין פרק קודם</string>
     <string name="transition_no_next">אין פרק הבא</string>

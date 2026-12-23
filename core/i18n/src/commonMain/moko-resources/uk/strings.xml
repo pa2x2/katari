@@ -174,7 +174,6 @@
     <string name="transition_no_next">Наступної частини немає</string>
     <string name="transition_no_previous">Попередньої частини немає</string>
     <string name="transition_pages_loading">Завантаження сторінок…</string>
-    <string name="transition_pages_error">Не вдалось завантажити сторінки %1$s</string>
     <string name="migration_dialog_what_to_include">Виберіть включені дані</string>
     <string name="action_copy">Копіювати</string>
     <string name="notification_cover_update_failed">Не вдалось оновити обкладинку</string>

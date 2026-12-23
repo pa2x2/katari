@@ -183,7 +183,6 @@
     <string name="transition_no_next">C\'était le dernier chapitre</string>
     <string name="transition_no_previous">Il n\'y a pas de chapitre précédent</string>
     <string name="transition_pages_loading">Chargement des pages…</string>
-    <string name="transition_pages_error">Échec du chargement des pages : %1$s</string>
     <string name="action_copy">Copier</string>
     <string name="action_open_in_web_view">Ouvrir dans WebView</string>
     <string name="pref_skip_read_chapters">Passer les chapitres marqués comme lus</string>

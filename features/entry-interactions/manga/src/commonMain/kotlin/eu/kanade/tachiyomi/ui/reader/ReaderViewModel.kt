@@ -95,6 +95,7 @@ import eu.kanade.tachiyomi.ui.reader.model.ref
 import eu.kanade.tachiyomi.ui.reader.model.toEntryChapter
 import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.unref
+import eu.kanade.tachiyomi.ui.reader.navigation.ChapterOpenException
 import eu.kanade.tachiyomi.ui.reader.navigation.MangaReaderJumpHistory
 import eu.kanade.tachiyomi.ui.reader.progress.ChapterReadingTracker
 import eu.kanade.tachiyomi.ui.reader.progress.PageReading
@@ -727,9 +728,11 @@ internal class ReaderViewModel(
 
     /**
      * Called when the user explicitly moves to another chapter through the reader controls, to its page [pageIndex].
-     * Returns the index of the page to show, or null when the chapter didn't load.
+     * Returns the index of the page to show, or null when the reader has nothing to load it with.
+     *
+     * @throws ChapterOpenException when the chapter didn't load; [retry] is the move it offers to make again.
      */
-    private suspend fun openChapter(chapter: ReaderChapter, pageIndex: Int): Int? {
+    private suspend fun openChapter(chapter: ReaderChapter, pageIndex: Int, retry: suspend () -> Int?): Int? {
         val loader = loader ?: return null
 
         logcat { "Loading adjacent ${chapter.chapter.url}" }
@@ -745,7 +748,9 @@ internal class ReaderViewModel(
                 throw e
             }
             logcat(LogPriority.ERROR, e)
-            return null
+            val failed = appContext.stringResource(MR.strings.open_failed_named, chapter.chapter.name)
+            val canRetry = (e as? ReaderLoadException)?.canRetry ?: true
+            throw ChapterOpenException("$failed · ${e.message}", e, retry.takeIf { canRetry })
         } finally {
             mutableState.update { it.copy(isLoadingAdjacentChapter = false) }
         }
@@ -1094,7 +1099,8 @@ internal class ReaderViewModel(
 
     /**
      * Called from the activity to load and set the next chapter as active. Returns the index of the page to show, or
-     * null when it didn't load; so do the other ways to another chapter below.
+     * null when there is nowhere to go, and throws a [ChapterOpenException] when it didn't load; so do the other ways
+     * to another chapter below.
      */
     suspend fun loadNextChapter(): Int? = state.value.viewerChapters?.next?.let { jumpTo(it, pageIndex = 0) }
 
@@ -1116,7 +1122,9 @@ internal class ReaderViewModel(
     }
 
     private suspend fun jumpTo(chapter: ReaderChapter, pageIndex: Int): Int? =
-        jumpHistory.rememberSuccessfulJump { openChapter(chapter, pageIndex) }
+        jumpHistory.rememberSuccessfulJump {
+            openChapter(chapter, pageIndex, retry = { jumpTo(chapter, pageIndex) })
+        }
 
     /** Live status of the reader's navigable chapters, observed only while the table of contents is shown. */
     private fun observeChapterNavigation(): Flow<EntryReaderNavigationPresentation> = flow {
@@ -1130,7 +1138,12 @@ internal class ReaderViewModel(
     suspend fun returnToPreviousPosition(): Int? {
         val target = jumpHistory.returnTarget ?: return null
         val chapter = chapterList.firstOrNull { it.chapter.id == target.chapterId } ?: return null
-        if (chapter != getCurrentChapter() && openChapter(chapter, target.pageIndex) == null) return null
+        if (
+            chapter != getCurrentChapter() &&
+            openChapter(chapter, target.pageIndex, retry = ::returnToPreviousPosition) == null
+        ) {
+            return null
+        }
         val pageIndex = target.pageIndex.coerceIn(0, chapter.pages?.lastIndex ?: return null)
         jumpHistory.dismiss()
         return pageIndex

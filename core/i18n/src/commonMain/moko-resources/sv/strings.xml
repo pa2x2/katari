@@ -174,7 +174,6 @@
     <string name="transition_no_next">Det finns inget mer kapitel</string>
     <string name="transition_no_previous">Det finns inget tidigare kapitel</string>
     <string name="transition_pages_loading">Laddar sidor…</string>
-    <string name="transition_pages_error">Misslyckades att ladda sidor: %1$s</string>
     <string name="migration_dialog_what_to_include">Välj data som ska inkluderas</string>
     <string name="action_copy">Kopiera</string>
     <string name="notification_cover_update_failed">Misslyckades att uppdatera omslag</string>

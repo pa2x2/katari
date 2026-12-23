@@ -13,6 +13,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,7 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
 import app.katari.entry.viewer.settings.shared.ReaderSettingsSection
 import app.katari.presentation.kit.dialog.ProgressDialog
+import app.katari.presentation.kit.feedback.MessageAction
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.rememberScreenMessages
 import app.katari.presentation.kit.theme.KatariTheme
@@ -100,11 +102,16 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
     val menuBounds = remember { ReaderMenuBounds() }
     // Before the notices are collected, so it holds the screen's messages by the time the first one comes
     ReaderMessages(state.menuVisible, menuBounds)
+    val retry by rememberUpdatedState(stringResource(MR.strings.action_retry))
     LaunchedEffect(controller) {
         controller.notices.collect { notice ->
             when (notice) {
                 is MangaReaderNotice.Resource -> messages.show(notice.message)
-                is MangaReaderNotice.Text -> messages.show(notice.message)
+                is MangaReaderNotice.Text -> messages.show(
+                    message = notice.message,
+                    long = notice.onRetry != null,
+                    action = notice.onRetry?.let { MessageAction(retry, it) },
+                )
             }
         }
     }
@@ -213,10 +220,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
     }
 }
 
-/**
- * The screen's messages over everything the reader draws, clear of the bottom menu while it shows. Where the screen
- * has no messages of its own, as in Android's reader activity, they are toasts and this draws nothing.
- */
+/** The screen's messages over everything the reader draws, clear of the bottom menu while it shows. */
 @Composable
 private fun ReaderMessages(menuVisible: Boolean, menuBounds: ReaderMenuBounds) {
     var bottom by remember { mutableFloatStateOf(0f) }

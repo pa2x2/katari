@@ -447,7 +447,6 @@
     <string name="page_list_empty_error">Беттер табылмады</string>
     <string name="transition_no_next">Келесі тарау жоқ</string>
     <string name="transition_no_previous">Алдыңғы тарау жоқ</string>
-    <string name="transition_pages_error">Беттер жүктелінбеді: %1$s</string>
     <string name="unknown_title">Атауы белгісіз</string>
     <string name="invalid_location">Жарамсыз орын: %s</string>
     <string name="updates_last_update_info_just_now">Жаңа ғана</string>

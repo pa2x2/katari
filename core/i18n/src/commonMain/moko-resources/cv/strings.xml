@@ -208,7 +208,6 @@
     <string name="updating_library">Вулавӑша ҫӗнетни</string>
     <string name="loader_not_implemented_error">Ҫӑл куҫ тупӑнман</string>
     <string name="page_list_empty_error">Пӗр ел те тупӑнман</string>
-    <string name="transition_pages_error">Елсем тийенеймерӗҫ: %1$s</string>
     <string name="transition_pages_loading">Елсене тийени…</string>
     <string name="transition_no_previous">Умӗнхи сыпӑк ҫук</string>
     <string name="transition_no_next">Малалли сыпӑк ҫук</string>

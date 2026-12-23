@@ -215,7 +215,6 @@
     <string name="updating_library">Ina-update ang Aklatan</string>
     <string name="loader_not_implemented_error">Di makita ang source</string>
     <string name="page_list_empty_error">Walang nakitang mga pahina</string>
-    <string name="transition_pages_error">Bigong mai-load ang mga pahinang: %1$s</string>
     <string name="transition_pages_loading">Nilo-load ang mga pahina…</string>
     <string name="transition_no_previous">Walang kabanata bago ito</string>
     <string name="transition_no_next">Wala nang susunod na kabanata</string>

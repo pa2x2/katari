@@ -184,7 +184,6 @@
     <string name="transition_no_next">Nessun capitolo successivo</string>
     <string name="transition_no_previous">Nessun capitolo precedente</string>
     <string name="transition_pages_loading">Caricamento pagine…</string>
-    <string name="transition_pages_error">Caricamento pagine fallito: %1$s</string>
     <string name="action_open_in_web_view">Apri in WebView</string>
     <string name="pref_skip_read_chapters">Salta i capitoli segnati come letti</string>
     <string name="filter_mode_screen">Schermo</string>

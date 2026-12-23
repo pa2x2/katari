@@ -163,7 +163,6 @@
     <string name="ext_app_info">Aplikazioaren informazioa</string>
     <string name="pref_show_reading_mode">Erakutsi irakurketa modua</string>
     <string name="gray_background">Grisa</string>
-    <string name="transition_pages_error">Ezin izan dira orriak kargatu: %1$s</string>
     <string name="pref_clear_history">Garbitu historia</string>
     <string name="lock_with_biometrics">Desblokeatzea eskatu</string>
     <string name="default_category_summary">Galdetu beti</string>

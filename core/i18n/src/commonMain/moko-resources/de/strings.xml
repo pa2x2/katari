@@ -204,7 +204,6 @@
     <string name="transition_no_next">Es gibt kein nächstes Kapitel</string>
     <string name="transition_no_previous">Es gibt kein vorheriges Kapitel</string>
     <string name="transition_pages_loading">Lade Seiten…</string>
-    <string name="transition_pages_error">Seiten konnten nicht geladen werden: %1$s</string>
     <string name="action_open_in_web_view">In WebView öffnen</string>
     <string name="pref_skip_read_chapters">Gelesene Kapitel überspringen</string>
     <string name="filter_mode_overlay">Overlay</string>

@@ -18,6 +18,7 @@ import eu.kanade.tachiyomi.ui.reader.ReaderViewModel
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.model.ViewerChapters
+import eu.kanade.tachiyomi.ui.reader.navigation.ChapterOpenException
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.key.ReaderKeyCommand
 import kotlinx.coroutines.CoroutineScope
@@ -272,9 +273,19 @@ internal class MangaReaderController(
 
     fun loadChapter(chapterId: Long) = moveWhereFound(keepsMenu = true) { viewModel.loadNavigationChapter(chapterId) }
 
-    /** Goes to the page index [find] gives, once it has loaded the page's chapter, or nowhere when it gives null. */
+    /**
+     * Goes to the page index [find] gives, once it has loaded the page's chapter, or nowhere when it gives null. When
+     * the chapter doesn't load, the page stays and a notice says why, with a retry of the same move.
+     */
     private fun moveWhereFound(keepsMenu: Boolean, find: suspend () -> Int?) {
-        scope.launch { find()?.let { moveToPageIndex(it, keepsMenu) } }
+        scope.launch {
+            try {
+                find()?.let { moveToPageIndex(it, keepsMenu) }
+            } catch (e: ChapterOpenException) {
+                val onRetry = e.retry?.let { retry -> { moveWhereFound(keepsMenu, retry) } }
+                noticeChannel.trySend(MangaReaderNotice.Text(e.message, onRetry))
+            }
+        }
     }
 
     fun toggleCropBorders() {
