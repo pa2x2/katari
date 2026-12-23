@@ -36,9 +36,9 @@ data class EntryDownloadProgressNotification(
     val hiddenTitle: String? = null,
 )
 
-/** @param destination the entry that failed, which the notification's action opens; null where none is known. */
+/** @param destination the entry that failed, which the notification's action opens. */
 data class EntryDownloadErrorNotification(
-    val destination: EntryDownloadEntryIdentity?,
+    val destination: EntryDownloadEntryIdentity,
     val title: String,
     val failure: EntryDownloadFailure,
 )

@@ -173,13 +173,13 @@ sealed interface EntryDownloadMessage {
 sealed interface EntryDownloadEvent {
     data class Error(
         val entryType: EntryType,
-        val entryIdentity: EntryDownloadEntryIdentity?,
+        val entryIdentity: EntryDownloadEntryIdentity,
         val title: String?,
         val subtitle: String?,
         val failure: EntryDownloadFailure,
     ) : EntryDownloadEvent {
         init {
-            require(entryIdentity == null || entryIdentity.entryType == entryType) {
+            require(entryIdentity.entryType == entryType) {
                 "Download error identity type must match the event type"
             }
         }

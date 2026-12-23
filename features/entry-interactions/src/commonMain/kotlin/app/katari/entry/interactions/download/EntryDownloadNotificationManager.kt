@@ -77,18 +77,16 @@ internal class EntryDownloadNotificationManager(
     private suspend fun handleEvent(event: EntryDownloadEvent) {
         when (event) {
             is EntryDownloadEvent.Error -> {
-                val destination = event.entryIdentity?.let {
-                    ownership.resolveDownloadOwners(EntryMergeSubject(it.profileId, it.entryId))
-                }
+                val destination = ownership.resolveDownloadOwners(
+                    EntryMergeSubject(event.entryIdentity.profileId, event.entryIdentity.entryId),
+                )
                 presenter.showError(
                     EntryDownloadErrorNotification(
-                        destination = destination?.let {
-                            EntryDownloadEntryIdentity(
-                                profileId = it.profileId,
-                                entryType = event.entryType,
-                                entryId = it.visibleEntryId,
-                            )
-                        },
+                        destination = EntryDownloadEntryIdentity(
+                            profileId = destination.profileId,
+                            entryType = event.entryType,
+                            entryId = destination.visibleEntryId,
+                        ),
                         title = listOfNotNull(event.title, event.subtitle)
                             .joinToString(": ")
                             .ifBlank {

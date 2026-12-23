@@ -188,6 +188,13 @@ class ProfileManager(
     }
 
     /**
+     * Whether notifications about [profileId] leave out its titles and covers: it hides notification content, or is
+     * protected by an unlock, whichever profile is open.
+     */
+    fun hidesNotificationContent(profileId: Long): Boolean = profileRequiresUnlock(profileId) ||
+        SecurityPreferences(profileStore.profileStore(profileId)).hideNotificationContent.get()
+
+    /**
      * Whether entering [profileId] must authenticate now, honoring the profile's "Lock when idle" delay.
      *
      * Unlike [profileRequiresUnlock], this reflects the current lock state: a protected profile unlocked earlier in

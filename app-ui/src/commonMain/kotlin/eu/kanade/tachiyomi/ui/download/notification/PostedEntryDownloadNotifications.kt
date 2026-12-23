@@ -7,6 +7,7 @@ import app.katari.entry.interactions.download.EntryDownloadErrorNotification
 import app.katari.entry.interactions.download.EntryDownloadNotificationPresenter
 import app.katari.entry.interactions.download.EntryDownloadProgressNotification
 import app.katari.notification.AppNotificationKind
+import app.katari.profiles.core.ProfileManager
 import app.katari.ui.notification.AppNotification
 import app.katari.ui.notification.NotificationAction
 import app.katari.ui.notification.NotificationCommand
@@ -19,7 +20,6 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.ui.download.DownloadFailureMessages
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import kotlinx.coroutines.CoroutineScope
@@ -43,7 +43,7 @@ import kotlin.time.TimeSource
 /**
  * The download queue's notifications: the progress, replaced in place and opening the queue, with Pause, Cancel all
  * and Show entry; the paused queue, with Resume and Cancel all; and the failures and warnings of single downloads.
- * Titles and texts stay out where the user hides notification content.
+ * Titles and texts stay out where their profile hides notification content.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -51,7 +51,7 @@ import kotlin.time.TimeSource
 class PostedEntryDownloadNotifications(
     private val context: PlatformContext,
     private val notifications: NotificationPoster,
-    private val securityPreferences: SecurityPreferences,
+    private val profileManager: ProfileManager,
     private val failureMessages: DownloadFailureMessages,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) : EntryDownloadNotificationPresenter {
@@ -95,7 +95,7 @@ class PostedEntryDownloadNotifications(
     private fun postProgress(content: EntryDownloadProgressNotification) {
         lastProgressShown = TimeSource.Monotonic.markNow()
         lastProgress = content
-        val hideContent = securityPreferences.hideNotificationContent.get()
+        val hideContent = profileManager.hidesNotificationContent(content.destination.profileId)
         notifications.post(
             PROGRESS,
             AppNotification(
@@ -149,7 +149,7 @@ class PostedEntryDownloadNotifications(
     }
 
     override fun showError(content: EntryDownloadErrorNotification) {
-        val hideContent = securityPreferences.hideNotificationContent.get()
+        val hideContent = profileManager.hidesNotificationContent(content.destination.profileId)
         notifications.post(
             ERROR,
             AppNotification(
@@ -161,7 +161,7 @@ class PostedEntryDownloadNotifications(
                     failureMessages.message(context, content.failure)
                 },
                 onClick = NotificationResponse.Open(HomeDestination.Queues),
-                actions = listOfNotNull(content.destination?.let(::showEntry)),
+                actions = listOf(showEntry(content.destination)),
             ),
         )
     }
