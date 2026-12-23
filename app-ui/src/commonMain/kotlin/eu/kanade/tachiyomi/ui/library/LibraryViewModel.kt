@@ -772,7 +772,7 @@ class LibraryViewModel(
         choosePage(profileId, page.id)
     }
 
-    fun choosePage(profileId: Long, pageId: String) {
+    private fun choosePage(profileId: Long, pageId: String) {
         val newState = mutableState.updateAndGet { state ->
             val index = state.displayedPages.indexOfFirst { it.id == pageId }
             if (state.libraryData.profileId != profileId || index < 0) {

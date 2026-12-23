@@ -229,7 +229,6 @@ fun LibraryContent(
     scrollToTopTarget: LibraryScrollToTopTarget,
     showSearchTips: Boolean,
     onSearchQueryChange: (String?) -> Unit,
-    onSeeAllSearchResults: (LibraryPage) -> Unit,
 ) {
     val pageClicks = LibraryPageClicks(
         onClick = { page, item ->
@@ -264,7 +263,6 @@ fun LibraryContent(
             pageClicks = pageClicks,
             onClickContinueReading = onContinueReadingClicked,
             isContinueReadingAvailable = isContinueReadingAvailable,
-            onSeeAll = onSeeAllSearchResults,
             onGlobalSearchClicked = onGlobalSearchClicked,
             scrollToTopTarget = scrollToTopTarget,
         )

@@ -342,11 +342,6 @@ data object LibraryTab : Tab {
                         displaySettingsForPage = state::displaySettingsForPage,
                         scrollToTopTarget = scrollToTopTarget,
                         onSearchQueryChange = viewModel::search,
-                        onSeeAllSearchResults = { page ->
-                            // Leave search on the chosen group's page; the model maps it onto the unsearched pages.
-                            state.libraryData.profileId?.let { profileId -> viewModel.choosePage(profileId, page.id) }
-                            viewModel.search(null)
-                        },
                     )
                 }
             }

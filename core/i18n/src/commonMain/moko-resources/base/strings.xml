@@ -2683,6 +2683,7 @@
     <string name="action_global_search_hint">Global search…</string>
     <string name="action_global_search_query">Search for \"%1$s\" globally</string>
     <string name="action_see_all">See all</string>
+    <string name="action_show_less">Show less</string>
     <string name="library_search_tips_title">Search tips</string>
     <string name="library_search_tips_examples">genre:action unread&gt;0 — unread action series\nauthor:ONE || author:Murata — either author\n-genre:romance — leave a genre out</string>
     <string name="library_search_no_match">Nothing in your library matches “%1$s”</string>
