@@ -35,7 +35,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * while disabled, such as to explain or fix why. With [onOpen], the setting also has a page of its own, such as a sync
  * area's list of settings: an arrow says the row opens it, and only the switch, set apart by a line, turns it on and
  * off. [setting] is the setting the row turns on and off, whose mark the app shows after the title ([SettingMarks]).
- * [preview] shows what the setting makes at the row's end, such as the colour a filter mixes. [subtitleTone] and
+ * [preview] shows what the setting makes at the row's end, such as the colour a filter mixes; before the arrow of
+ * [onOpen], also a button for something else of the setting's, such as a source's settings. [subtitleTone] and
  * [iconAlert] are as on [SettingsRow], for a subtitle that reports a state, such as a backup destination's last failure.
  */
 @Composable
@@ -68,6 +69,7 @@ fun ToggleRow(
             leading = leading,
             trailing = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    preview?.invoke()
                     Icon(
                         MaterialSymbols.AutoMirroredRounded.KeyboardArrowRight,
                         contentDescription = null,

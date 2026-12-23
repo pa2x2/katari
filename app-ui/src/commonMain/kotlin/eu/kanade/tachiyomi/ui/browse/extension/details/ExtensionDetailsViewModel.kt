@@ -119,10 +119,11 @@ class ExtensionDetailsViewModel(
                         ExtensionDetailsSourceUiModel(
                             id = source.source.id,
                             name = source.source.name,
-                            title = source.source.name,
                             lang = catalogueSource?.language.orEmpty(),
                             labelAsName = source.labelAsName,
+                            sharesName = sources.count { it.source.name == source.source.name } > 1,
                             enabled = source.enabled,
+                            hasCatalogue = catalogueSource != null,
                             hasSettings = sourcePreferencesDestination.isAvailable(source.source.id),
                             supportedEntryTypes = catalogueSource?.supportedEntryTypes,
                         )
