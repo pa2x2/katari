@@ -207,7 +207,7 @@ internal fun Sheet(
             SheetPanelLayout(
                 half = half,
                 dockStart = dockStart,
-                width = frame.panelWidth(widths.panel),
+                widest = widths.panel,
                 frame = frame,
                 snackbarHostState = snackbarHostState,
                 messagesHost = messagesHost,
