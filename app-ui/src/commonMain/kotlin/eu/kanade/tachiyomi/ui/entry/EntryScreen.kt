@@ -226,7 +226,7 @@ class EntryScreen(
         val downloadOptions by viewModel.downloads.optionsSheet.collectAsStateWithLifecycle()
         val previewConfig by viewModel.preview.config.collectAsStateWithLifecycle()
         val previewState by viewModel.preview.previewState.collectAsStateWithLifecycle()
-        val webView = remember(successState.entry) {
+        val webView = remember(successState.entry, successState.source) {
             entryWebViewFeature.resolveEntry(successState.entry)
         }
         val availableWebView = webView as? EntryWebViewResolution.Available
