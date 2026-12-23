@@ -1,6 +1,7 @@
 package app.katari.translation.runtime.system
 
 import app.katari.language.api.tag.LanguageTag
+import app.katari.language.api.tag.closestAmong
 import app.katari.translation.api.engine.KnownTranslationEngine
 import app.katari.translation.api.engine.PlatformTranslationEngine
 import app.katari.translation.api.engine.TranslationEngineArtwork
@@ -197,7 +198,7 @@ internal class AndroidSystemTranslationEngine(
      * English, which it brings along.
      */
     private suspend fun missingLanguages(pair: AndroidSystemTranslationPair): List<LanguageTag> {
-        val others = listOf(pair.source, pair.target).filterNot { it == ENGLISH }
+        val others = listOf(pair.source, pair.target).filter { it.closestAmong(listOf(ENGLISH)) == null }
         val missing = others.filter { language ->
             val throughEnglish = if (language == pair.source) {
                 AndroidSystemTranslationPair(language, ENGLISH)

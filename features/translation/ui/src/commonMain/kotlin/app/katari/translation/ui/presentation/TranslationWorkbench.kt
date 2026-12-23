@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.ContentCopy
@@ -183,13 +184,15 @@ private fun TranslationOutputPane(
             .padding(KatariTheme.spacing.l),
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
-        // Sized in lines of the source pane's text, so both panes line up at any font scale.
+        // Sized in lines of the source pane's text, so both panes line up at any font scale. What a translation still
+        // needs, or why it failed, shows whole with its buttons.
+        val showsOnlyText = session is TranslationSessionState.Success || session.isTranslationInProgress()
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(
                     min = lineHeight * WORKBENCH_PANE_MINIMUM_LINES,
-                    max = lineHeight * WORKBENCH_PANE_MAXIMUM_LINES,
+                    max = if (showsOnlyText) lineHeight * WORKBENCH_PANE_MAXIMUM_LINES else Dp.Unspecified,
                 )
                 .verticalScroll(rememberScrollState()),
         ) {
