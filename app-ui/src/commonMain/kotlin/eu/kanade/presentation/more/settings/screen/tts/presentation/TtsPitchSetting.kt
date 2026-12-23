@@ -7,6 +7,7 @@ import app.katari.presentation.kit.control.SegmentedButtons
 import app.katari.presentation.kit.list.ControlRow
 import app.katari.tts.api.provider.TtsParameterRange
 import eu.kanade.presentation.more.settings.widget.preferenceHighlight
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.abs
@@ -16,12 +17,17 @@ import kotlin.math.abs
 internal fun TtsPitchSetting(
     value: Float,
     range: TtsParameterRange,
+    setting: Preference<Float>,
     onChange: (Float) -> Unit,
 ) {
     val options = pitchOptions(range)
     val selected = options.nearest(value)
 
-    ControlRow(modifier = Modifier.preferenceHighlight(), title = stringResource(MR.strings.tts_settings_pitch)) {
+    ControlRow(
+        modifier = Modifier.preferenceHighlight(),
+        title = stringResource(MR.strings.tts_settings_pitch),
+        setting = setting,
+    ) {
         SegmentedButtons(
             options = options,
             selected = selected,

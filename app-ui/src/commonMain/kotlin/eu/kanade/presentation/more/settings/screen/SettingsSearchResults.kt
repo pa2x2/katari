@@ -121,7 +121,7 @@ private fun search(index: List<SettingsData>, searchKey: String, isLtr: Boolean)
                         is Preference.PreferenceGroup -> {
                             // A matching heading leads to the group itself, not to one of its items
                             val heading = if (p.title.contains(searchKey, true)) {
-                                sequenceOf(result(p.title, null))
+                                sequenceOf(result(p.title, null, p.storedPreference))
                             } else {
                                 emptySequence()
                             }
@@ -179,6 +179,6 @@ internal data class SettingsSearchResult(
     val title: String,
     val breadcrumbs: String,
     val highlightKey: String,
-    /** The setting the result's row edits, whose sync mark the result shows. */
+    /** The setting the result's row or group edits, whose sync mark the result shows. */
     val setting: PreferenceData<*>?,
 )

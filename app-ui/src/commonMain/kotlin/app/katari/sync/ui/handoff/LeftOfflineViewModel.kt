@@ -24,14 +24,17 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 /**
- * Coming back to an entry from its reader or player while sync can't send (D054): [savedOffline] fires when the entry
- * was read while its screen was covered and what was read stays on this device until it is online again. The host
- * says when the screen is covered and shown with [onHidden] and [onShown].
+ * Coming back to an entry from its reader or player while the device is offline (D054): [savedOffline] fires when the
+ * entry was read while its screen was covered and what was read stays on this device until it is online again, once
+ * until sync works again ([SavedOfflineNotice]). A server that can't be reached tells nothing here, as being online
+ * wouldn't help; sync's status says that. The host says when the screen is covered and shown with [onHidden] and
+ * [onShown].
  */
 @AssistedInject
 class LeftOfflineViewModel(
     @Assisted private val entryId: Long,
     private val settledReading: SettledReading,
+    private val notice: SavedOfflineNotice,
     statusState: SyncStatusState,
 ) : ViewModel() {
 
@@ -69,19 +72,22 @@ class LeftOfflineViewModel(
             } ?: return@launch
             // The status from before the reading was recorded says nothing about it: wait for sync to be unable to
             // send, or to finish a sync after it
-            val couldntSend = withTimeoutOrNull(OUTCOME_WAIT) {
+            val leftOffline = withTimeoutOrNull(OUTCOME_WAIT) {
                 status.mapNotNull { it?.leftOffline(settledAt) }.first()
             }
-            if (couldntSend == true) savedOfflineEvents.trySend(Unit)
+            if (leftOffline == true && notice.isDue()) savedOfflineEvents.trySend(Unit)
         }
     }
 
-    /** True when sync can't send now, false once it synced after [settledAt], null while that isn't known yet. */
+    /**
+     * True when the device is offline now, false when sync waits for something else or once it synced after
+     * [settledAt], null while that isn't known yet.
+     */
     private fun SyncStatus.leftOffline(settledAt: Long): Boolean? {
         if (link !is SyncStatus.Link.Linked) return false
         return when (val activity = activity) {
-            is SyncStatus.Activity.Offline, is SyncStatus.Activity.Unreachable, SyncStatus.Activity.TokenUnreadable ->
-                true
+            is SyncStatus.Activity.Offline -> true
+            is SyncStatus.Activity.Unreachable, SyncStatus.Activity.TokenUnreadable -> false
             is SyncStatus.Activity.UpToDate -> if ((activity.atMillis ?: 0L) >= settledAt) false else null
             else -> null
         }

@@ -124,7 +124,8 @@ fun InfoRow(
  * A row whose body is laid out by the caller across the row's width, such as a segmented choice, a pair of buttons or a
  * playground, under an optional [title]. It keeps the inset of the rows beside it, inside a row group card or not.
  * [supportingText] says what the current choice does under the body, such as whether a series' new chapters download;
- * [supportingTone] marks it, such as a warning that the choice can't take effect.
+ * [supportingTone] marks it, such as a warning that the choice can't take effect. [setting] is the setting the body
+ * picks, whose mark the app shows after the title ([SettingMarks]).
  */
 @Composable
 fun ControlRow(
@@ -132,15 +133,18 @@ fun ControlRow(
     title: String? = null,
     supportingText: String? = null,
     supportingTone: ContentTone = ContentTone.Secondary,
+    setting: Preference<*>? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val mark = rememberRowSettingMark(setting, title.orEmpty(), LocalRowDensity.current.titleRole, suffix = null)
     Column(
         modifier = modifier
+            .then(mark.rowModifier)
             .fillMaxWidth()
             .padding(horizontal = LocalRowInset.current, vertical = KatariTheme.spacing.l),
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
     ) {
-        if (title != null) Text(title, role = LocalRowDensity.current.titleRole)
+        if (title != null) MarkedTitleLine(title, mark)
         content()
         if (supportingText != null) Text(supportingText, role = TextRole.Supporting, tone = supportingTone)
     }

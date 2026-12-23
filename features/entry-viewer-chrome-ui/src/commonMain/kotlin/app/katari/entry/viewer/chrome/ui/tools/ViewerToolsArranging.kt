@@ -100,6 +100,7 @@ fun <T : Enum<T>> ViewerToolsArrangingPanel(
                 icon = MaterialSymbols.Rounded.Edit,
                 closeDescription = stringResource(MR.strings.action_cancel),
                 onClose = state::cancelArranging,
+                setting = state.setting,
             )
             val inset = Modifier.padding(horizontal = KatariTheme.spacing.contentInset)
             Text(

@@ -84,6 +84,7 @@ import eu.kanade.tachiyomi.ui.entry.search.EntrySearchNavigation
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
@@ -151,9 +152,8 @@ class EntryScreen(
         // The merged entry shows under its main title's id, so after another title became the main one the screen
         // opens it under that id; a title opened on its own stays itself
         LaunchedEffect(viewModel) {
-            viewModel.merge.mergedEntryMoved.collect { mainId ->
-                if (bypassMerge != true) navigator.replace(EntryScreen(mainId))
-            }
+            val mainId = viewModel.merge.mergedEntryMoved.first()
+            if (bypassMerge != true) navigator.replace(EntryScreen(mainId))
         }
 
         // Before the entry loads, so its progress is asked of the other devices at once

@@ -26,7 +26,8 @@ internal fun translationNamedSettings(
                 is TranslationTargetLanguageSelection.Explicit -> target.language.displayName()
             }
         },
-        orderSetting(MR.strings.sync_setting_recent_languages, { it.getLanguageTags(recentKey) }) { it.displayName() },
+        orderSetting(MR.strings.sync_setting_recent_languages, { it.getLanguageTags(recentKey) }) { it.displayName() }
+            .changedAt(MR.strings.sync_setting_place_recent_languages),
         valueSetting(MR.strings.sync_setting_translator_source, {
             TranslatorLanguagePreferences(it).sourceLanguage
         }) { source ->
@@ -34,7 +35,7 @@ internal fun translationNamedSettings(
                 TranslationSourceLanguageSelection.Automatic -> stringResource(MR.strings.translator_detect_language)
                 is TranslationSourceLanguageSelection.Explicit -> source.language.displayName()
             }
-        },
+        }.changedAt(MR.strings.sync_setting_place_translator),
         valueSetting(MR.strings.sync_setting_translator_target, {
             TranslatorLanguagePreferences(it).targetLanguage
         }) { target ->
@@ -42,6 +43,6 @@ internal fun translationNamedSettings(
                 TranslationTargetLanguageSelection.Default -> stringResource(MR.strings.translator_profile_default)
                 is TranslationTargetLanguageSelection.Explicit -> target.language.displayName()
             }
-        },
+        }.changedAt(MR.strings.sync_setting_place_translator),
     )
 }

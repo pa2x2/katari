@@ -1,6 +1,5 @@
 package eu.kanade.presentation.more.settings.screen
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -59,25 +58,34 @@ class SettingsAppearanceScreen : SearchableSettings() {
         val amoledPref = uiPreferences.themeDarkAmoled
         val amoled by amoledPref.collectAsState()
 
+        val themeModeTitle = stringResource(MR.strings.pref_theme_mode)
+        val colorsTitle = stringResource(MR.strings.pref_theme_colors)
+
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_theme),
             preferenceItems = listOf(
                 Preference.PreferenceItem.CustomPreference(
-                    title = stringResource(MR.strings.pref_app_theme),
-                    isProfileSpecific = true,
+                    title = themeModeTitle,
+                    storedPreference = themeModePref,
                 ) {
-                    Column {
-                        AppThemeModePreferenceWidget(
-                            value = themeMode,
-                            onItemClick = { themeModePref.set(it) },
-                        )
-
-                        AppThemePreferenceWidget(
-                            value = appTheme,
-                            amoled = amoled,
-                            onItemClick = { appThemePref.set(it) },
-                        )
-                    }
+                    AppThemeModePreferenceWidget(
+                        value = themeMode,
+                        onItemClick = { themeModePref.set(it) },
+                        title = themeModeTitle,
+                        setting = themeModePref,
+                    )
+                },
+                Preference.PreferenceItem.CustomPreference(
+                    title = colorsTitle,
+                    storedPreference = appThemePref,
+                ) {
+                    AppThemePreferenceWidget(
+                        value = appTheme,
+                        amoled = amoled,
+                        onItemClick = { appThemePref.set(it) },
+                        title = colorsTitle,
+                        setting = appThemePref,
+                    )
                 },
                 Preference.PreferenceItem.SwitchPreference(
                     preference = amoledPref,
@@ -158,7 +166,7 @@ class SettingsAppearanceScreen : SearchableSettings() {
                 Preference.PreferenceItem.TextPreference(
                     title = homeScreenTabsTitle,
                     subtitle = homeTabsSubtitle,
-                    isProfileSpecific = true,
+                    storedPreference = customPreferences.homeScreenTabs,
                     opensPage = true,
                     onClick = { navigator.push(HomeNavigationEditorScreen()) },
                 ),

@@ -1,0 +1,92 @@
+package app.katari.tools.uikitgallery.stories
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.CloudSync
+import app.katari.icons.materialsymbols.rounded.Tune
+import app.katari.presentation.kit.button.InlineIconButton
+import app.katari.presentation.kit.control.SegmentedButtons
+import app.katari.presentation.kit.list.ControlRow
+import app.katari.presentation.kit.list.LocalSettingMarks
+import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.RowGroupHeader
+import app.katari.presentation.kit.list.SettingMarks
+import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.SliderRow
+import app.katari.presentation.kit.list.ThemeChoiceRow
+import app.katari.presentation.kit.list.ToggleRow
+import app.katari.presentation.kit.navigation.AppBar
+import app.katari.presentation.kit.navigation.AppBarTitle
+import app.katari.presentation.kit.sheet.OverlayDrawerHeader
+import app.katari.presentation.kit.sheet.SheetHeader
+import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.TextRole
+import app.katari.tools.uikitgallery.story.Specimen
+import app.katari.tools.uikitgallery.story.specimens
+import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.AppTheme
+import tachiyomi.core.common.preference.InMemoryPreferenceStore
+import tachiyomi.core.common.preference.Preference
+
+private const val LONG_TITLE = "Source languages, pinned and hidden sources"
+
+/** Every place that shows a setting's mark after its title, with a title that leaves the mark no room beside it. */
+internal val SettingMarkStories = listOf(
+    specimens("setting-marks", "Setting marks", "ControlRow", "ThemeChoiceRow", "SheetHeader", "OverlayDrawerHeader") {
+        CompositionLocalProvider(LocalSettingMarks provides SampleMarks) {
+            Specimen("Rows and a group's header", bleeds = true) {
+                RowGroupHeader("Skip an entry when…", setting = SampleSetting)
+                RowGroup {
+                    row { SettingsRow("Home screen tabs", subtitle = "Library, Updates", setting = SampleSetting) }
+                    row { SettingsRow(LONG_TITLE, opensPage = true, onClick = {}, setting = SampleSetting) }
+                    row { ToggleRow("Incognito mode", true, {}, setting = SampleSetting) }
+                    row { SliderRow("Page gap", 2, 0..5, {}, setting = SampleSetting) }
+                    row {
+                        ControlRow(title = "Light or dark", setting = SampleSetting) {
+                            SegmentedButtons(listOf("System", "Light", "Dark"), "System", {}, { it })
+                        }
+                    }
+                    row {
+                        ThemeChoiceRow(
+                            AppTheme.entries.filter { it.titleRes != null },
+                            AppTheme.DEFAULT,
+                            false,
+                            {},
+                            title = "Colours",
+                            setting = SampleSetting,
+                        )
+                    }
+                }
+            }
+            Specimen("App bar, sheet and drawer titles, short and long", bleeds = true) {
+                listOf("Sources to search", LONG_TITLE).forEach { title ->
+                    AppBar(titleContent = { AppBarTitle(title, setting = SampleSetting) }, navigateUp = {})
+                    SheetHeader(title, setting = SampleSetting)
+                    OverlayDrawerHeader(title, MaterialSymbols.Rounded.Tune, "Close", {}, setting = SampleSetting)
+                }
+            }
+        }
+    },
+)
+
+private val SampleSetting: Preference<*> = UiPreferences(InMemoryPreferenceStore()).themeMode
+
+private object SampleMarks : SettingMarks {
+    override fun hasMark(setting: Preference<*>) = true
+
+    @Composable
+    override fun Mark(
+        setting: Preference<*>,
+        title: String,
+        role: TextRole,
+        open: Boolean,
+        onOpenChange: (Boolean) -> Unit,
+    ) = InlineIconButton(
+        imageVector = MaterialSymbols.Rounded.CloudSync,
+        contentDescription = "Synced",
+        role = role,
+        onClick = { onOpenChange(true) },
+        tone = ContentTone.Secondary,
+    )
+}

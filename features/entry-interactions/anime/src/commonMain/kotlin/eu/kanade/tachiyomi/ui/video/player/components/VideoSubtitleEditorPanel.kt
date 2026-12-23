@@ -29,6 +29,7 @@ import app.katari.presentation.kit.surface.SidePanel
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -37,13 +38,14 @@ import tachiyomi.presentation.core.i18n.stringResource
  * the selected subtitle keeps its own styling, which these settings don't reach, and the panel says so.
  *
  * The look is the series' own, while the last part of the panel is for every series: [keepInPicture] stops subtitles
- * resting at the bottom from moving into the band under the picture.
+ * resting at the bottom from moving into the band under the picture, and is saved as [keepInPictureSetting] when done.
  */
 @Composable
 internal fun VideoSubtitleEditorPanel(
     appearance: VideoSubtitleAppearance,
     subtitleKeepsOwnStyle: Boolean,
     keepInPicture: Boolean,
+    keepInPictureSetting: Preference<Boolean>,
     onDraftChange: (VideoSubtitleAppearance) -> Unit,
     onKeepInPictureChange: (Boolean) -> Unit,
     onReset: () -> Unit,
@@ -76,6 +78,7 @@ internal fun VideoSubtitleEditorPanel(
                             title = stringResource(MR.strings.anime_playback_subtitle_keep_in_picture),
                             subtitle = stringResource(MR.strings.anime_playback_subtitle_keep_in_picture_summary),
                             checked = keepInPicture,
+                            setting = keepInPictureSetting,
                             onCheckedChange = onKeepInPictureChange,
                         )
                     }
