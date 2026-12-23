@@ -948,6 +948,9 @@
     <string name="book_reader_text_rule_this_series">This series</string>
     <string name="book_reader_text_rule_this_source">This source</string>
     <string name="book_reader_loading">Checking book reader compatibility…</string>
+    <string name="book_reader_text_rule_change_later">You can change or remove this later under Text rules, in the book reader\'s settings.</string>
+    <string name="book_reader_text_rule_hidden">Text hidden</string>
+    <string name="book_reader_text_rule_replaced">Text replaced</string>
     <string name="book_opening_requesting">Asking the source for the book…</string>
     <string name="book_opening_downloading">Downloading the book…</string>
     <string name="book_opening_restoring">Opening the book…</string>
