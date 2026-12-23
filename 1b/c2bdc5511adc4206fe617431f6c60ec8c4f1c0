@@ -1,0 +1,23 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/PreferenceItem.kt
+  s_e77b88eede4fea::t_ef2479ce807479 8,235-238
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsSearchResults.kt
+  s_e77b88eede4fea::t_8460c0eba58966 141,143
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsSearchWords.kt
+  s_e77b88eede4fea::t_1b7aab69985efc 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1bc2bdc5511adc4206fe617431f6c60ec8c4f1c0",
+  "prompts": {},
+  "sessions": {
+    "s_e77b88eede4fea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ccfe431-24ac-401f-ac54-ed290b0964a6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
