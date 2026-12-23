@@ -293,7 +293,7 @@
     <string name="merge_editor_summary_versions">Each chapter shows the copy from the version you read last, else from the first title here that has it.</string>
     <string name="merge_editor_main_title">Main title</string>
     <string name="merge_editor_main_source">Cover and details from %1$s</string>
-    <string name="merge_editor_main_keeps">The merged entry keeps its name, notes, chapter sort and filters, and update setting.</string>
+    <string name="merge_editor_main_keeps">The merged entry keeps its notes, chapter sort and filters, and update setting.</string>
     <string name="merge_editor_read_first">Read first</string>
     <string name="merge_editor_remove">Remove from merge</string>
     <string name="merge_editor_keep">Keep in merge</string>
