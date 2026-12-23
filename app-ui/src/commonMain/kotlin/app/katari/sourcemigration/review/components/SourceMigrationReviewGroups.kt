@@ -108,7 +108,7 @@ internal fun SourceMigrationReviewMapping(
     ) {
         SourceMigrationEntryListItem(
             title = item.sourceTitle,
-            thumbnailUrl = item.sourceThumbnailUrl,
+            cover = mapping.sourceCover,
             supportingText = mapping.sourceName,
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -133,7 +133,7 @@ internal fun SourceMigrationReviewMapping(
         if (item.targetTitle != null) {
             SourceMigrationEntryListItem(
                 title = item.targetTitle,
-                thumbnailUrl = item.targetThumbnailUrl,
+                cover = mapping.targetCover,
                 onClick = onTargetClick?.let { onClick ->
                     { onClick(item.sourceEntryId) }
                 },
@@ -190,7 +190,7 @@ private fun SourceMigrationNotSelectedMember(
 ) {
     SourceMigrationEntryListItem(
         title = member.member.title,
-        thumbnailUrl = member.member.thumbnailUrl,
+        cover = member.cover,
         dimmed = true,
         supportingText = member.sourceName,
         trailingContent = {

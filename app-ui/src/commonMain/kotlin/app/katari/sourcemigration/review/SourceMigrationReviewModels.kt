@@ -4,6 +4,7 @@ import app.katari.sourcemigration.session.model.SourceMigrationItemState
 import app.katari.sourcemigration.session.model.SourceMigrationSession
 import app.katari.sourcemigration.session.model.SourceMigrationSessionGroupMember
 import app.katari.sourcemigration.session.model.SourceMigrationSessionItem
+import tachiyomi.domain.entry.model.EntryCover
 
 internal enum class SourceMigrationReviewFilter {
     ALL,
@@ -15,6 +16,15 @@ internal enum class SourceMigrationReviewFilter {
     JOINED,
     NOT_MOVED,
 }
+
+/** The cover of an entry that isn't in the library, such as a replacement. */
+internal fun coverOutsideLibrary(sourceId: Long, thumbnailUrl: String?) = EntryCover(
+    entryId = -1L,
+    sourceId = sourceId,
+    isFavorite = false,
+    url = thumbnailUrl,
+    lastModified = 0L,
+)
 
 internal data class SourceMigrationReviewGroup(
     val id: Long,
@@ -33,9 +43,13 @@ internal data class SourceMigrationReviewGroup(
 
 internal data class SourceMigrationReviewMapping(
     val item: SourceMigrationSessionItem,
+    val sourceCover: EntryCover,
     val sourceName: String,
     val targetSourceName: String?,
 ) {
+    val targetCover: EntryCover?
+        get() = item.targetSourceId?.let { coverOutsideLibrary(it, item.targetThumbnailUrl) }
+
     /** Whether an extension moved the entry onto a series already in the library. */
     val hasJoined: Boolean
         get() = item.joinsSeries && item.isMoved
@@ -43,6 +57,7 @@ internal data class SourceMigrationReviewMapping(
 
 internal data class SourceMigrationReviewMember(
     val member: SourceMigrationSessionGroupMember,
+    val cover: EntryCover,
     val sourceName: String,
 )
 

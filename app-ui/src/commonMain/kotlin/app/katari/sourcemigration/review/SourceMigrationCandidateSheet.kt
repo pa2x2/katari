@@ -99,7 +99,11 @@ internal fun Screen.SourceMigrationCandidateSheet(
                             } else {
                                 { viewModel.select(it.candidate) }
                             },
-                            cover = { SourceMigrationEntryCover(it.candidate.targetThumbnailUrl) },
+                            cover = {
+                                SourceMigrationEntryCover(
+                                    coverOutsideLibrary(it.candidate.targetSourceId, it.candidate.targetThumbnailUrl),
+                                )
+                            },
                             trailing = { candidate ->
                                 CandidateTrailing(
                                     selected = candidate.isChosenFor(item),

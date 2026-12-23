@@ -23,6 +23,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.domain.entry.interactor.GetEntry
+import tachiyomi.domain.entry.model.EntryCover
+import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.source.service.SourceManager
 
 @AssistedInject
@@ -32,6 +35,7 @@ internal class SourceMigrationReviewViewModel(
     private val workScheduler: SourceMigrationWorkScheduler,
     private val reviewVisibility: SourceMigrationReviewVisibility,
     private val sourceManager: SourceManager,
+    private val getEntry: GetEntry,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -46,7 +50,10 @@ internal class SourceMigrationReviewViewModel(
 
     init {
         viewModelScope.launchIO {
+            // A session's members never change, while it changes with every replacement found
+            var covers: Map<Long, EntryCover>? = null
             sessionStore.observe(sessionId).collectLatest { session ->
+                val sourceCovers = covers ?: session?.memberCovers()?.also { covers = it }
                 state.update { state ->
                     val discoveryActive = session?.stage in DISCOVERY_STAGES
                     val filter = when {
@@ -58,7 +65,7 @@ internal class SourceMigrationReviewViewModel(
                         isLoaded = true,
                         session = session,
                         originSourceName = session?.let { sourceName(it.originSourceId) }.orEmpty(),
-                        groups = session?.toReviewGroups().orEmpty(),
+                        groups = session?.toReviewGroups(sourceCovers.orEmpty()).orEmpty(),
                         filter = filter,
                     )
                 }
@@ -152,7 +159,10 @@ internal class SourceMigrationReviewViewModel(
         viewModelScope.launchIO { val _ = workScheduler.startExecution(sessionId) }
     }
 
-    private fun SourceMigrationSession.toReviewGroups(): List<SourceMigrationReviewGroup> {
+    private suspend fun SourceMigrationSession.memberCovers(): Map<Long, EntryCover> =
+        getEntry.await(groups.flatMap { it.members }.map { it.entryId }).associate { it.id to it.asEntryCover() }
+
+    private fun SourceMigrationSession.toReviewGroups(covers: Map<Long, EntryCover>): List<SourceMigrationReviewGroup> {
         val itemByEntryId = items.associateBy { item -> item.sourceEntryId }
         return groups.map { group ->
             SourceMigrationReviewGroup(
@@ -166,6 +176,8 @@ internal class SourceMigrationReviewViewModel(
                     .map { item ->
                         SourceMigrationReviewMapping(
                             item = item,
+                            sourceCover = covers[item.sourceEntryId]
+                                ?: coverOutsideLibrary(item.sourceId, item.sourceThumbnailUrl),
                             sourceName = sourceName(item.sourceId),
                             targetSourceName = item.targetSourceId?.let(::sourceName),
                         )
@@ -175,6 +187,7 @@ internal class SourceMigrationReviewViewModel(
                     .map { member ->
                         SourceMigrationReviewMember(
                             member = member,
+                            cover = covers[member.entryId] ?: coverOutsideLibrary(member.sourceId, member.thumbnailUrl),
                             sourceName = sourceName(member.sourceId),
                         )
                     },
