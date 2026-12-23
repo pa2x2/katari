@@ -591,7 +591,6 @@
     <string name="pref_download_concurrent_sources">एक साथ स्रोत डाउनलोड</string>
     <string name="pref_download_concurrent_pages">एक साथ पेज डाउनलोड</string>
     <string name="pref_download_concurrent_pages_summary">प्रति स्रोत एक साथ डाउनलोड किए जाने वाले पृष्ठ</string>
-    <string name="extensionStoresScreen.deleteStore.body">क्या आप एक्सटेंशन स्टोर \"%1$s\" (%2$s) को हटाना चाहते हैं?</string>
     <string name="pref_vertical_navigator">वर्टिकल चैप्टर नेविगेटर का उपयोग करें</string>
     <string name="downloading_with_progress">डाउनलोड हो रहा है… (%d%%)</string>
     <string name="extensionStoresScreen.addStore.processing">प्रोसेसिंग…</string>
@@ -602,7 +601,6 @@
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">क्या आप नीचे दिए गए एक्सटेंशन स्टोर को जोड़ना चाहते हैं?</string>
     <string name="action.addExtensionStore">एक्सटेंशन स्टोर जोड़ें</string>
     <string name="pref_webtoon_vertical_navigator_on_left">वर्टिकल नेविगेटर को बाईं ओर रखें</string>
-    <string name="extensionStoresScreen.deleteStore.title">एक्सटेंशन स्टोर हटाएँ</string>
     <string name="theme_tokyonight">टोक्यो नाइट</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">यह एक्सटेंशन स्टोर पहले से मौजूद है</string>
     <string name="pref_vertical_navigator_height">वर्टिकल नेविगेटर की ऊँचाई</string>

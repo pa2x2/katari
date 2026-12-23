@@ -599,8 +599,6 @@
     <string name="extensionStoresScreen.addStore.processing">Bearbetar…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Depåindex-URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Vill du lägga till nedan tilläggsdepå?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Ta bort tilläggsdepå</string>
-    <string name="extensionStoresScreen.deleteStore.body">Vill du ta bort följande tilläggsdepå: \"%1$s\" (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Placera navigatorn på vänster sida</string>
     <string name="pref_hardware_bitmap_threshold_summary">Om läsaren laddar en tom bild, minska stegvis tröskelvärdet.\nVal: %s</string>
     <string name="pref_hardware_bitmap_threshold_default">Standard (%d)</string>

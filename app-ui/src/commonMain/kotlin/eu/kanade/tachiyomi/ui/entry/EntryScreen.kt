@@ -227,7 +227,7 @@ class EntryScreen(
         val downloadOptions by viewModel.downloads.optionsSheet.collectAsStateWithLifecycle()
         val previewConfig by viewModel.preview.config.collectAsStateWithLifecycle()
         val previewState by viewModel.preview.previewState.collectAsStateWithLifecycle()
-        val webView = remember(successState.entry) {
+        val webView = remember(successState.entry, successState.source) {
             entryWebViewFeature.resolveEntry(successState.entry)
         }
         val availableWebView = webView as? EntryWebViewResolution.Available
@@ -260,6 +260,7 @@ class EntryScreen(
         ) {
             create(successState.entry.source)
         }
+        val missingSourceCause by missingSource.cause.collectAsStateWithLifecycle()
         val updatesLabel = entryUpdatesLabel(
             mode = updatesState.mode,
             status = updatesState.status,
@@ -442,7 +443,10 @@ class EntryScreen(
             onHiddenChaptersClicked = { showScanlatorsDialog = true },
             onRefresh = viewModel.sourceRefresh::fetchAll,
             mainAction = successState
-                .mainAction(installsExtensions = missingSource.isOffered, opensWebView = openChapterPage != null)
+                .mainAction(
+                    missingSourceAction = missingSourceCause?.mainAction?.takeIf { missingSource.isOffered },
+                    opensWebView = openChapterPage != null,
+                )
                 .takeIf { viewModel.isContinueApplicable(successState.entry) },
             onMainAction = { action ->
                 when (action) {
@@ -458,7 +462,10 @@ class EntryScreen(
                     }
                     EntryMainAction.SignIn -> viewModel.sourceRefresh.signIn(successState.mainActionMemberId)
                     EntryMainAction.Retry -> viewModel.sourceRefresh.fetchAll()
-                    EntryMainAction.InstallExtension -> missingSource.showSheet()
+                    EntryMainAction.InstallExtension,
+                    EntryMainAction.TrustExtension,
+                    EntryMainAction.ExplainNotLoaded,
+                    -> missingSource.showSheet()
                     EntryMainAction.OpenInWebView -> successState.onlyChapter?.let {
                         openChapterPage?.invoke(it.entry, it.chapter)
                     }

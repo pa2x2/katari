@@ -1,6 +1,5 @@
 package app.katari.translation.ui.presentation
 
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
@@ -21,6 +20,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.roundToIntRect
 import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.language.api.tag.LanguageTag
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.translation.api.engine.TranslationEngineSelection
 import app.katari.translation.ui.session.TranslationSessionController

@@ -53,6 +53,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         noChildrenMatchLabel = MR.strings.episodes_no_match,
         otherChildrenLabel = MR.strings.chapter_group_other_episodes,
         noChildrenYetLabel = MR.strings.chapter_group_no_episodes_yet,
+        selectGroupChildrenLabel = MR.strings.chapter_group_select_episodes,
         scanlatorLabel = MR.strings.scanlator_release_group,
         excludeScanlatorsLabel = MR.strings.exclude_release_groups,
         noScanlatorsFoundLabel = MR.strings.no_release_groups_found,

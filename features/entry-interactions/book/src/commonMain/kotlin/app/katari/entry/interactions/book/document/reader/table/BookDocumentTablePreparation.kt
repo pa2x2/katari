@@ -1,6 +1,5 @@
 package app.katari.entry.interactions.book.document.reader.table
 
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +22,7 @@ import app.katari.entry.interactions.book.document.reader.box.boxedContentWidthP
 import app.katari.entry.interactions.book.document.reader.rememberBookDocumentFonts
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.vertical.LocalBookDocumentUprightGlyphs
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext

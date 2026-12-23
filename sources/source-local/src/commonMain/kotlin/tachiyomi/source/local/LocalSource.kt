@@ -100,10 +100,7 @@ class LocalSource(
             0L
         }
 
-        var mangaDirs = fileSystem.getFilesInBaseDirectory()
-            // Filter out files that are hidden and is not a folder
-            .filter { it.isDirectory && !it.name.orEmpty().startsWith('.') }
-            .distinctBy { it.name }
+        var mangaDirs = fileSystem.getContents().seriesDirectories
             .filter {
                 if (lastModifiedLimit == 0L && query.isBlank()) {
                     true
@@ -293,9 +290,8 @@ class LocalSource(
         entry: LocalEntryMetadata,
     ): List<LocalEntryChapterMetadata> = withIOContext {
         val chapters = fileSystem.getFilesInMangaDirectory(entry.url)
-            // Only keep supported formats
             .filterNot { it.name.orEmpty().startsWith('.') }
-            .filter { it.isDirectory || Archive.isSupported(it) || it.extension.equals("epub", true) }
+            .filter(Format::isSupported)
             .map { chapterFile ->
                 LocalEntryChapterMetadata(
                     url = "${entry.url}/${chapterFile.name}",

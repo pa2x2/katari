@@ -39,6 +39,7 @@ import tachiyomi.presentation.core.util.collectAsState
 @Composable
 internal fun SidebarScope.HomeSidebarMenu(
     switcher: ProfileSwitcher,
+    state: HomeNavigationState,
     navigator: Navigator,
     expanded: Boolean,
     onDismissRequest: () -> Unit,
@@ -102,7 +103,7 @@ internal fun SidebarScope.HomeSidebarMenu(
             label = stringResource(MR.strings.sync_title),
             onClick = {
                 endSelection()
-                openSyncFromRoot(navigator)
+                state.openSettings(SettingsScreen.Destination.Sync, navigator)
             },
             icon = MaterialSymbols.Rounded.CloudSync,
         )
@@ -122,11 +123,7 @@ internal fun SidebarScope.HomeSidebarMenu(
             label = stringResource(MR.strings.pref_category_about),
             onClick = {
                 endSelection()
-                openFromRoot(
-                    navigator = navigator,
-                    page = { SettingsScreen(SettingsScreen.Destination.About) },
-                    isOpen = { (it as? SettingsScreen)?.opensAt(SettingsScreen.Destination.About) == true },
-                )
+                state.openSettings(SettingsScreen.Destination.About, navigator)
             },
             icon = MaterialSymbols.Rounded.Info,
         )

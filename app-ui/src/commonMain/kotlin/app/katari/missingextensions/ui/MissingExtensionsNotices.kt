@@ -56,17 +56,25 @@ fun MissingExtensionsNotice(onReview: () -> Unit, modifier: Modifier = Modifier)
 }
 
 /**
- * How many titles need [extensions]. Extensions serve every profile, so the count does too, and says so when some of
- * the titles are in profiles other than the open one.
+ * How many titles need [extensions] that aren't installed, or that aren't trusted where all of them are installed.
+ * Extensions serve every profile, so the count does too, and says so when some of the titles are in profiles other than
+ * the open one.
  */
 @Composable
 internal fun noticeText(extensions: List<MissingExtension>): String {
     val profileManager = LocalAppUiGraph.current.profileManager
     val openProfile by profileManager.activeProfile.collectAsStateWithLifecycle()
-    val titles = extensions.sumOf { it.titleCount }.toInt()
-    val beyondOpenProfile = extensions.any { extension -> extension.countsByProfile.keys.any { it != openProfile?.id } }
+    val notInstalled = extensions.filter { it.untrusted == null }
+    val counted = notInstalled.ifEmpty { extensions }
+    val titles = counted.sumOf { it.titleCount }.toInt()
+    val beyondOpenProfile = counted.any { extension -> extension.countsByProfile.keys.any { it != openProfile?.id } }
     return pluralStringResource(
-        if (beyondOpenProfile) MR.plurals.missing_extensions_notice_profiles else MR.plurals.missing_extensions_notice,
+        when {
+            notInstalled.isEmpty() && beyondOpenProfile -> MR.plurals.untrusted_extensions_notice_profiles
+            notInstalled.isEmpty() -> MR.plurals.untrusted_extensions_notice
+            beyondOpenProfile -> MR.plurals.missing_extensions_notice_profiles
+            else -> MR.plurals.missing_extensions_notice
+        },
         titles,
         titles,
     )

@@ -1,7 +1,6 @@
 package app.katari.presentation.kit.sheet
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +15,7 @@ import androidx.compose.ui.unit.min
 import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.DialogAction
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.list.ChapterDetails
 import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.ChapterPreview

@@ -54,6 +54,7 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         noChildrenMatchLabel = MR.strings.chapters_no_match,
         otherChildrenLabel = MR.strings.chapter_group_other_chapters,
         noChildrenYetLabel = MR.strings.chapter_group_no_chapters_yet,
+        selectGroupChildrenLabel = MR.strings.chapter_group_select_chapters,
         scanlatorLabel = MR.strings.scanlator,
         excludeScanlatorsLabel = MR.strings.exclude_scanlators,
         noScanlatorsFoundLabel = MR.strings.no_scanlators_found,

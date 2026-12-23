@@ -145,6 +145,7 @@
     <string name="action_translate">Translate</string>
     <string name="action_expand">Expand</string>
     <string name="action_collapse">Collapse</string>
+    <string name="action_guide">Guide</string>
     <string name="action_learn_more">Learn more</string>
     <string name="action_remove">Remove</string>
     <string name="action_open">Open</string>
@@ -1362,6 +1363,10 @@
     <string name="missing_source_install">Install %1$s</string>
     <string name="missing_source_install_from">From %1$s · %2$s</string>
     <string name="missing_source_migrate">Migrate to another source</string>
+    <string name="missing_source_untrusted_title">%1$s isn\'t trusted</string>
+    <string name="missing_source_untrusted">This title\'s extension is installed, but Katari doesn\'t run it until you trust it.</string>
+    <string name="missing_source_not_loaded_title">%1$s couldn\'t load</string>
+    <string name="action_trust_extension">Trust extension</string>
     <string name="action_install_extension">Install extension</string>
     <string name="missing_extensions_title">Install extensions</string>
     <string name="missing_extensions_sheet_title">Extensions for this device</string>
@@ -1502,8 +1507,6 @@
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Do you wish to add the extension store below?</string>
     <string name="extensionStoresScreen.addUnsignedStore.title">Add %1$s?</string>
     <string name="extensionStoresScreen.addUnsignedStore.body">This store doesn\'t sign its extensions. Katari sandboxes them, but they can still use your site logins, so only add stores you trust.</string>
-    <string name="extensionStoresScreen.deleteStore.title">Remove extension store</string>
-    <string name="extensionStoresScreen.deleteStore.body">Do you wish to remove the extension store \"%1$s\" (%2$s)?</string>
 
       <!-- Reader section -->
     <string name="pref_show_navigation_mode_summary">Briefly show when reader is opened</string>
@@ -2209,7 +2212,8 @@
     <string name="profiles_locked">Locked</string>
     <string name="profiles_name_exists">A profile with this name already exists</string>
     <string name="profiles_archive_profile_confirmation">Archive %1$s?</string>
-    <string name="profiles_delete_title">Delete %1$s?</string>
+    <string name="profiles_add_sources_off">Its sources start turned off. Turn on the ones you want in Browse.</string>
+    <string name="delete_named_title">Delete %1$s?</string>
     <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads another profile also has stay.</string>
     <!-- The same while this device syncs -->
     <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads another profile also has stay.</string>
@@ -2835,6 +2839,10 @@
     <!-- A button beside Retry on the error of a source that couldn't open a pasted web address: searches the sources for it -->
     <string name="action_search_instead">Search instead</string>
     <string name="chapter_not_found">Chapter not found</string>
+    <string name="local_source_empty">No comics here yet. Put each series in a folder of its own inside “local” in the storage folder.</string>
+    <string name="local_source_no_chapters">Each chapter needs a folder of pictures or an archive of its own, such as .cbz.</string>
+    <string name="local_file_without_pictures">This file has no pictures. Local source reads comics only.</string>
+    <string name="local_folder_without_pictures">This folder has no pictures. Local source reads comics only.</string>
     <string name="local_invalid_format">Invalid chapter format</string>
     <string name="local_archive_library_missing">Reading archives needs libarchive, which isn’t installed on this system</string>
     <string name="local_filter_order_by">Order by</string>
@@ -2886,6 +2894,10 @@
     <string name="source_missing">Source not installed</string>
     <string name="source_turned_off">Source turned off</string>
     <string name="source_language_turned_off">Language turned off</string>
+    <string name="source_turned_off_named">%1$s turned off</string>
+    <string name="sources_turned_off">Turned off</string>
+    <string name="sources_turned_off_in_profile">In this profile</string>
+    <string name="ext_sources_turned_off">Turned off</string>
     <string name="snack_add_to_library">Add to library?</string>
     <string name="description_placeholder">No description</string>
 
@@ -2986,6 +2998,9 @@
     <string name="chapter_group_no_chapters_yet">No chapters yet</string>
     <string name="chapter_group_no_episodes_yet">No episodes yet</string>
     <string name="chapter_group_no_items_yet">No items yet</string>
+    <string name="chapter_group_select_chapters">Select its chapters</string>
+    <string name="chapter_group_select_episodes">Select its episodes</string>
+    <string name="chapter_group_select_items">Select its items</string>
     <!-- %1$s names the filters in use, such as "Downloaded" -->
     <string name="chapters_no_match">No chapters match %1$s</string>
     <string name="episodes_no_match">No episodes match %1$s</string>

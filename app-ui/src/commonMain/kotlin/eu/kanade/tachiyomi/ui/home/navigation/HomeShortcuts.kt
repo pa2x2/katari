@@ -9,7 +9,6 @@ import app.katari.presentation.kit.shortcut.ShortcutGroup
 import app.katari.presentation.kit.shortcut.ShortcutKeys
 import app.katari.presentation.kit.window.currentWindowLayout
 import cafe.adriel.voyager.navigator.Navigator
-import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -34,8 +33,7 @@ internal fun HomeShortcuts(navigator: Navigator, state: HomeNavigationState) {
                 ),
             ) {
                 // The dock's tap on the open tab acts on it, such as More opening the settings; a key only goes there
-                val alreadyOpen = navigator.lastItem is HomeScreen && state.selectedTab == tab
-                if (!alreadyOpen) state.open(tab, navigator)
+                if (!state.isOpen(tab, navigator)) state.open(tab, navigator)
             }
         }
     }
@@ -47,7 +45,8 @@ internal fun HomeShortcuts(navigator: Navigator, state: HomeNavigationState) {
             group = ShortcutGroup.Navigation,
         ),
     ) {
-        if (navigator.lastItem !is SettingsScreen) navigator.push(SettingsScreen())
+        // The settings may be open at a page the sidebar lists on its own, such as Data and storage
+        if (navigator.lastItem !is SettingsScreen) state.openPage(MorePage.Settings, navigator)
     }
 }
 

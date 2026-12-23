@@ -272,6 +272,7 @@ data object LibraryTab : Tab {
                             )
                             EmptyLibraryScreen(
                                 onBrowseSources = {
+                                    navigator.popUntilRoot()
                                     HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources))
                                 },
                                 onRestoreBackup = restoreBackup,

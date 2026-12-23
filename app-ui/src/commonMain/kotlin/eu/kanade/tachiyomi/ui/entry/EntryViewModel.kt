@@ -112,6 +112,7 @@ import tachiyomi.domain.entry.service.expansionSession
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.update.model.EntryUpdateOutcome
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import kotlin.time.Clock
@@ -1012,6 +1013,10 @@ class EntryViewModel(
 
             val processedChapters: List<EntryChapterList.Item>
                 get() = chapterPresentation.processedChapters
+
+            /** Whether a Local source folder was read and holds nothing that can be a chapter. */
+            val lacksLocalChapters: Boolean
+                get() = entry.source == LOCAL_SOURCE_ID && chapters.isEmpty() && !isRefreshingData
 
             val chaptersEmptiedBy: ChapterListEmptiedBy?
                 get() = chapterPresentation.emptiedBy

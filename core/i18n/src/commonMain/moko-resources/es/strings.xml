@@ -599,8 +599,6 @@
     <string name="extensionStoresScreen.addStore.processing">Procesando…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Dirección URL del listado</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">¿Seguro que quieres añadir este listado de extensiones?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Quitar listado de extensiones</string>
-    <string name="extensionStoresScreen.deleteStore.body">¿Seguro que quieres quitar el listado de extensiones «%1$s» (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Ubicar la interfaz de navegación en el margen izquierdo</string>
     <string name="pref_hardware_bitmap_threshold_default">Predeterminado (%d)</string>
     <string name="pref_hardware_bitmap_threshold">Elegir un tamaño máximo con el que decodificar imágenes por hardware</string>

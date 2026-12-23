@@ -599,8 +599,6 @@
     <string name="extensionStoresScreen.addStore.processing">Επεξεργασία…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Ευρετήριο διευθύνσεων URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Θέλετε να προσθέσετε το παρακάτω κατάστημα επεκτάσεων;</string>
-    <string name="extensionStoresScreen.deleteStore.title">Κατάργηση καταστήματος επεκτάσεων</string>
-    <string name="extensionStoresScreen.deleteStore.body">Θέλετε να καταργήσετε το κατάστημα επεκτάσεων \"%1$s\" (%2$s);</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Τοποθέτηση του κάθετου πλοηγού στην αριστερή πλευρά</string>
     <string name="pref_hardware_bitmap_threshold_default">Προεπιλογή (%d)</string>
     <string name="pref_hardware_bitmap_threshold_summary">Εάν ο αναγνώστης φορτώσει μια κενή εικόνα, μειώστε σταδιακά το όριο.\nΕπιλεγμένο: %s</string>

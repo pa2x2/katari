@@ -10,6 +10,7 @@ import app.katari.desktop.application.classdata.ClassDataArchive
 import app.katari.desktop.application.installation.AppInstallation
 import app.katari.desktop.autostart.LoginStart
 import app.katari.desktop.display.backend.DisplayBackend
+import app.katari.desktop.display.size.InterfaceSizePanel
 import app.katari.desktop.display.size.InterfaceSizePreferences
 import app.katari.desktop.display.size.SessionScale
 import app.katari.desktop.extension.ExtensionHostGraph
@@ -101,6 +102,7 @@ interface DesktopGraph : AppUiGraph, AppProcessGraph, ExtensionHostGraph {
     val displayBackend: DisplayBackend
     val sessionScale: SessionScale
     val interfaceSizePreferences: InterfaceSizePreferences
+    val interfaceSizePanel: InterfaceSizePanel
     val appRestart: AppRestart
     val classDataArchive: ClassDataArchive
     val appInstallation: AppInstallation

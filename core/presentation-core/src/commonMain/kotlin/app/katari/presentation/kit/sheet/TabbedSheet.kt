@@ -3,7 +3,6 @@ package app.katari.presentation.kit.sheet
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -31,6 +30,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.fastForEachIndexed
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.navigation.Tab

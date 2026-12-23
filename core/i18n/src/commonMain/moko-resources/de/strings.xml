@@ -623,8 +623,6 @@
     <string name="extensionStoresScreen.addStore.processing">Verarbeite…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Depot-Index-URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Möchtest du dieses Erweiterungsdepot hinzufügen?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Erweiterungsdepot entfernen</string>
-    <string name="extensionStoresScreen.deleteStore.body">Möchtest du das Erweiterungsdepot \"%1$s\" (%2$s) entfernen?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Vertikalen Navigator auf der linken Seite platzieren</string>
     <string name="pref_vertical_navigator">Verwende vertikalen Kapitelnavigator in</string>
     <string name="pref_vertical_navigator_height">Höhe des vertikalen Navigators</string>

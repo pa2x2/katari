@@ -787,6 +787,22 @@
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>
     </plurals>
+    <plurals name="extension_store_delete_kept">
+        <item quantity="one">The extension you installed from it gets no more updates. If you keep it, it goes on working.</item>
+        <item quantity="other">The %d extensions you installed from it get no more updates. If you keep them, they go on working.</item>
+    </plurals>
+    <plurals name="extension_store_delete_uninstall">
+        <item quantity="one">Uninstall it too</item>
+        <item quantity="other">Uninstall them too</item>
+    </plurals>
+    <plurals name="local_source_loose_files">
+        <item quantity="one">%d file doesn’t show: it needs a folder of its own</item>
+        <item quantity="other">%d files don’t show: each needs a folder of its own</item>
+    </plurals>
+    <plurals name="sources_turned_off_count">
+        <item quantity="one">%d source is turned off</item>
+        <item quantity="other">%d sources are turned off</item>
+    </plurals>
     <plurals name="missing_extensions_titles">
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>
@@ -798,6 +814,14 @@
     <plurals name="missing_extensions_notice_profiles">
         <item quantity="one">%d title in another profile needs an extension that isn\'t installed here</item>
         <item quantity="other">%d titles across your profiles need extensions that aren\'t installed here</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice">
+        <item quantity="one">%d title in your library needs an extension you haven\'t trusted here</item>
+        <item quantity="other">%d titles in your library need extensions you haven\'t trusted here</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice_profiles">
+        <item quantity="one">%d title in another profile needs an extension you haven\'t trusted here</item>
+        <item quantity="other">%d titles across your profiles need extensions you haven\'t trusted here</item>
     </plurals>
     <plurals name="onboarding_finish_arriving_missing">
         <item quantity="one">Your library is downloading. So far, %d title needs an extension you can install here.</item>

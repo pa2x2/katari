@@ -92,6 +92,7 @@ private val DRAWS_NOTHING = setOf(
     "HideDocksForSelection",
     "FullWindowContent",
     "ProvideWindowLayout",
+    "BoxWithConstraints",
     "currentWindowLayout",
     "DockedScreen",
     "ProvideTextRole",

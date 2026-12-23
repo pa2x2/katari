@@ -6,9 +6,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Download
+import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.RestartAlt
+import app.katari.icons.materialsymbols.rounded.VerifiedUser
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.FloatingActionButton
 import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
@@ -37,6 +39,8 @@ fun EntryMainActionButton(
             EntryMainAction.SignIn -> stringResource(MR.strings.action_sign_in)
             EntryMainAction.Retry -> stringResource(MR.strings.action_retry)
             EntryMainAction.InstallExtension -> stringResource(MR.strings.action_install_extension)
+            EntryMainAction.TrustExtension -> stringResource(MR.strings.action_trust_extension)
+            EntryMainAction.ExplainNotLoaded -> stringResource(MR.strings.ext_not_loaded_details)
             EntryMainAction.OpenInWebView -> stringResource(MR.strings.action_open_in_web_view)
         },
         icon = shown.icon,
@@ -54,5 +58,7 @@ private val EntryMainAction.icon: ImageVector
         EntryMainAction.SignIn -> MaterialSymbols.Rounded.AccountCircle
         EntryMainAction.Retry -> MaterialSymbols.Rounded.Refresh
         EntryMainAction.InstallExtension -> MaterialSymbols.Rounded.Download
+        EntryMainAction.TrustExtension -> MaterialSymbols.Rounded.VerifiedUser
+        EntryMainAction.ExplainNotLoaded -> MaterialSymbols.Rounded.Info
         EntryMainAction.OpenInWebView -> MaterialSymbols.Rounded.OpenInBrowser
     }

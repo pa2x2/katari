@@ -10,6 +10,7 @@ enum class EntryScreenItem {
     CHAPTER_HEADER,
     VERSIONS,
     FILTERED_OUT,
+    LOCAL_NO_CHAPTERS,
     CHAPTER_GROUP_HEADER,
     CHAPTER,
 }

@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.chip.ChipRow
 import app.katari.presentation.kit.chip.SuggestionChip
+import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -41,7 +42,9 @@ internal fun EntryTags(
         }
         ChipRow(wrap = true) {
             tags.forEach { tag ->
-                SuggestionChip(label = tag, onClick = { onTagClick(tag) })
+                ContextMenuBox(menu = { SearchAndCopyItems(tag, onTagSearch, onCopyTagToClipboard) }) {
+                    SuggestionChip(label = tag, onClick = { onTagClick(tag) })
+                }
             }
         }
     }

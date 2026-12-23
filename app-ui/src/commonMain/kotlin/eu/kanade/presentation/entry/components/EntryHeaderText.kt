@@ -14,10 +14,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
+import app.katari.icons.materialsymbols.rounded.ContentCopy
+import app.katari.icons.materialsymbols.rounded.Search
 import app.katari.icons.materialsymbols.roundedfilled.Star
 import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.menu.ContextMenuBox
+import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -75,45 +79,72 @@ internal fun EntryHeaderText(
     }
 }
 
-/** The title: a tap searches every source for it, press and hold copies it. */
+/** The title: a tap searches every source for it, press and hold copies it, and a right-click offers both. */
 @Composable
 private fun EntryTitle(title: String, onSearch: (String) -> Unit) {
-    val textClipboard = LocalAppUiGraph.current.textClipboard
-    Text(
-        text = title.ifBlank { stringResource(MR.strings.unknown_title) },
-        role = TextRole.DetailTitle,
-        modifier = Modifier.pressable(
-            onClick = { if (title.isNotBlank()) onSearch(title) },
-            onLongClick = { if (title.isNotBlank()) textClipboard.copy(title, title) },
-            ripple = false,
-        ),
-    )
+    if (title.isBlank()) {
+        Text(text = stringResource(MR.strings.unknown_title), role = TextRole.DetailTitle)
+    } else {
+        SearchedName(title, onSearch) { modifier ->
+            Text(text = title, role = TextRole.DetailTitle, modifier = modifier)
+        }
+    }
 }
 
 /**
  * The author and artist on one line while they fit, each cut to a line of its own otherwise, since About names them in
- * full. Pressing one searches for them, and holding one copies the name.
+ * full. Pressing one searches for them, holding one copies the name, and a right-click offers both.
  */
 @Composable
 private fun EntryPeople(entry: Entry, onSearch: (String) -> Unit) {
-    val textClipboard = LocalAppUiGraph.current.textClipboard
     val people = listOfNotNull(entry.author, entry.artist).filter(String::isNotBlank).distinct()
     if (people.isEmpty()) return
     FlowRow(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
         people.forEachIndexed { index, name ->
-            Text(
-                text = if (index < people.lastIndex) "$name," else name,
-                role = TextRole.Body,
-                tone = ContentTone.Secondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.pressable(
-                    onClick = { onSearch(name) },
-                    onLongClick = { textClipboard.copy(name, name) },
-                    ripple = false,
-                ),
-            )
+            SearchedName(name, onSearch) { modifier ->
+                Text(
+                    text = if (index < people.lastIndex) "$name," else name,
+                    role = TextRole.Body,
+                    tone = ContentTone.Secondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = modifier,
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun SearchedName(name: String, onSearch: (String) -> Unit, text: @Composable (Modifier) -> Unit) {
+    val textClipboard = LocalAppUiGraph.current.textClipboard
+    ContextMenuBox(
+        menu = { close ->
+            DropdownMenuItem(
+                label = stringResource(MR.strings.action_search),
+                onClick = {
+                    close()
+                    onSearch(name)
+                },
+                icon = MaterialSymbols.Rounded.Search,
+            )
+            DropdownMenuItem(
+                label = stringResource(MR.strings.action_copy),
+                onClick = {
+                    close()
+                    textClipboard.copy(name, name)
+                },
+                icon = MaterialSymbols.Rounded.ContentCopy,
+            )
+        },
+    ) {
+        text(
+            Modifier.pressable(
+                onClick = { onSearch(name) },
+                onLongClick = { textClipboard.copy(name, name) },
+                ripple = false,
+            ),
+        )
     }
 }
 

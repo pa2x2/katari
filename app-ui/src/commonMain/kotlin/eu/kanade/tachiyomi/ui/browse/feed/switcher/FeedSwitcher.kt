@@ -18,8 +18,10 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
+import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.icons.materialsymbols.rounded.Tune
 import app.katari.presentation.kit.content.LogoSize
+import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -94,12 +96,14 @@ internal fun FeedSwitcher(
             val feed = feeds[page]
             val source = sourceFor(feed.sourceId) ?: return@HorizontalPager
             val preset = presetFor(feed) ?: return@HorizontalPager
-            FeedSwitcherChip(
-                label = rememberFeedLabel(feed, source, preset),
-                source = source,
-                onClick = { onExpandedChange(true) },
-                onLongClick = onRenameFeed,
-            )
+            ContextMenuBox(menu = { close -> RenameFeedMenuItem(close, onRenameFeed) }) {
+                FeedSwitcherChip(
+                    label = rememberFeedLabel(feed, source, preset),
+                    source = source,
+                    onClick = { onExpandedChange(true) },
+                    onLongClick = onRenameFeed,
+                )
+            }
         }
         DropdownMenu(
             expanded = expanded,
@@ -138,6 +142,18 @@ internal fun FeedSwitcher(
             )
         }
     }
+}
+
+@Composable
+internal fun RenameFeedMenuItem(close: () -> Unit, onRename: () -> Unit) {
+    DropdownMenuItem(
+        label = stringResource(MR.strings.action_rename),
+        onClick = {
+            close()
+            onRename()
+        },
+        icon = MaterialSymbols.Rounded.Edit,
+    )
 }
 
 @Composable
