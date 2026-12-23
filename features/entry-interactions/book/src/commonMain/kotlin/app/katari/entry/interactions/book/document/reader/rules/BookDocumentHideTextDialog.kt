@@ -122,6 +122,11 @@ internal fun BookDocumentHideTextDialog(
                     onClick = { wholeSource = true },
                 )
             }
+            Text(
+                stringResource(MR.strings.book_reader_text_rule_change_later),
+                role = TextRole.Supporting,
+                tone = ContentTone.Secondary,
+            )
         }
     }
 }

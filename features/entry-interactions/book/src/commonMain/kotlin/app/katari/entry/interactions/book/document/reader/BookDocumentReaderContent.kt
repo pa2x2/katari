@@ -115,8 +115,9 @@ private fun BookDocumentReaderSurface(
                                 controller.selectNavigationTarget(target)
                             },
                             onRevealSearchMatch = { coordinator.revealSearchMatch(it.sectionKey, it.match.start) },
-                            onSearchClosed = { returnTo ->
-                                returnTo?.let { coordinator.selectNavigationTarget(it, rememberOrigin = false) }
+                            onBookSearchResultSelected = { target ->
+                                focusManager.clearFocus(force = true)
+                                coordinator.selectNavigationTarget(target, rememberOrigin = false)
                             },
                             onChromeToggle = controller::toggleChrome,
                             onChromeHide = { controller.setChromeVisible(false) },
@@ -124,6 +125,7 @@ private fun BookDocumentReaderSurface(
                                 controller.dismissProgressOffer()
                                 coordinator.onUserScrollStarted()
                             },
+                            onReadOn = controller.jumpHistory::readOn,
                             onNavigationVisibilityChange = controller::setNavigationVisible,
                             onSettingsVisibilityChange = controller::setSettingsVisible,
                             onChildWebViewAction = controller::launchChildWebViewAction,

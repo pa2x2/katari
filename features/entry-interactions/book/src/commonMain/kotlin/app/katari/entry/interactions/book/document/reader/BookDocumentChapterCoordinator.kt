@@ -201,7 +201,7 @@ internal class BookDocumentChapterCoordinator(
         navigateWithinPublication(source.owner.id, locator, target is BookDocumentLinkTarget.Reference)
     }
 
-    /** [rememberOrigin] false moves without leaving a return point, as closing a search goes back to where it began. */
+    /** [rememberOrigin] false moves without leaving a return point, as a search's results do until it closes. */
     fun selectNavigationTarget(
         target: BookDocumentNavigationTarget,
         rememberOrigin: Boolean = !target.returnToOrigin,
@@ -320,7 +320,7 @@ internal class BookDocumentChapterCoordinator(
         ) {
             return
         }
-        if (navigationRequest?.returnToOrigin == true) retainedSessions.jumpHistory.dismiss()
+        if (navigationRequest?.returnToOrigin == true) retainedSessions.jumpHistory.completeReturn()
         val chapterActivated =
             chapterId != state.currentChapterId &&
                 activateChapter(

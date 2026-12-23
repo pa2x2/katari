@@ -26,7 +26,7 @@ internal class BookDocumentReaderHost(
     /** The reader's own settings screen, from the settings sheet's menu. */
     val onOpenDefaultSettings: () -> Unit,
     /**
-     * Opens the reader again where it is, with a new controller over the same retained sessions, as new text rules
+     * Opens the reader again where it is, with a new controller over the same retained sessions, as changed text rules
      * apply to chapters only as they open.
      */
     val onReopen: () -> Unit,

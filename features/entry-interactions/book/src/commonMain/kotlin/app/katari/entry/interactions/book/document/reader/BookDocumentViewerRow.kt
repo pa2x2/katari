@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Dp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlockContent
 import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.reader.box.bookDocumentBoxes
+import app.katari.entry.interactions.book.document.reader.box.hangingRoomEm
 import app.katari.entry.interactions.book.document.reader.box.textBackdrop
 import app.katari.entry.interactions.book.document.reader.floats.BookDocumentFloatWrap
 import app.katari.entry.interactions.book.document.reader.floats.bookDocumentFloatSlot
@@ -214,6 +215,7 @@ internal fun BookDocumentViewerBlock(
                 spacing = spacing,
                 continuesParagraph = continuesFromPreviousPage,
                 continuedAfter = continuesOnNextPage,
+                hangingRoomEm = slices.hangingRoomEm(item.content),
                 modifier = modifier,
             )
         }

@@ -8,6 +8,7 @@ import app.katari.entry.interactions.book.content.SourceBookContentSession
 import app.katari.entry.interactions.book.content.bookSourceLanguages
 import app.katari.entry.interactions.book.document.preparation.PreparedBookDocumentPublication
 import app.katari.entry.interactions.book.document.rules.BookTextRuleSet
+import app.katari.entry.interactions.book.document.rules.covering
 import app.katari.entry.interactions.book.download.BookDownloadCache
 import app.katari.entry.interactions.book.download.BookDownloadPackageKey
 import app.katari.entry.interactions.book.download.DownloadedBookContentSession
@@ -218,7 +219,8 @@ internal class BookReaderSessionFactory(
                 content.unavailable(preparedPublication.error, owner, chapter)
             }
             is BookPreparationResult.Success -> {
-                val publication = preparedPublication.publication.withTextRules(owner)
+                val rules = textRules().covering(owner)
+                val publication = preparedPublication.publication.withTextRules(rules)
                 try {
                     check(publication.model.descriptor == preparer.outputModel) {
                         "BOOK preparer ${preparer.id} produced ${publication.model.descriptor} instead of " +
@@ -267,6 +269,7 @@ internal class BookReaderSessionFactory(
                             readerCapabilities = readerProcessor.readerCapabilities(publication.model),
                             sourceName = sourceManager.get(owner.source)?.name,
                             downloaded = contentSession is DownloadedBookContentSession,
+                            textRules = rules,
                         ),
                     )
                 } catch (error: CancellationException) {
@@ -283,12 +286,12 @@ internal class BookReaderSessionFactory(
         }
     }
 
-    /** The reader's text rules for [owner] applied to a document publication; a rule that breaks one is skipped. */
-    private fun PreparedBookPublication.withTextRules(owner: Entry): PreparedBookPublication {
+    /** The reader's text [rules] applied to a document publication; a rule that breaks one is skipped. */
+    private fun PreparedBookPublication.withTextRules(rules: List<BookTextRule>): PreparedBookPublication {
         val documents = this as? PreparedBookDocumentPublication ?: return this
-        val rules = BookTextRuleSet.forSeries(textRules(), owner.source, owner.url) ?: return this
+        val ruleSet = BookTextRuleSet.of(rules) ?: return this
         return try {
-            documents.withDocuments(rules::apply)
+            documents.withDocuments(ruleSet::apply)
         } catch (error: IllegalArgumentException) {
             logcat(LogPriority.WARN, error) { "BOOK text rules could not be applied to a chapter" }
             this

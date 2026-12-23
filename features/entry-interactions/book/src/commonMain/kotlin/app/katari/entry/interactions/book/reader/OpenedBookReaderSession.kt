@@ -2,6 +2,7 @@ package app.katari.entry.interactions.book.reader
 
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.document.model.isSameDocumentLocation
+import app.katari.entry.interactions.book.document.rules.covering
 import app.katari.entry.interactions.book.preparation.PreparedBookPublication
 import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.state.BookProgressIdentity
@@ -9,6 +10,7 @@ import app.katari.entry.interactions.book.state.BookProgressLocatorCodec
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
 import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
+import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.viewer.settings.shared.ReaderCapabilityId
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -30,6 +32,8 @@ internal class OpenedBookReaderSession(
     val sourceName: String? = null,
     /** Whether the chapter opened from its download rather than from the source. */
     val downloaded: Boolean = false,
+    /** The reader's text rules the chapter opened with. */
+    private val textRules: List<BookTextRule> = emptyList(),
 ) : AutoCloseable {
     private val defaultActivitySession = EntryMediaSessionActivitySession()
     private val closeStack = BookSessionCloseStack().apply {
@@ -40,6 +44,9 @@ internal class OpenedBookReaderSession(
     /** The place the reader opened at, or last saved. */
     @Volatile
     private var savedLocator: BookLocator? = initialLocator
+
+    /** Whether the chapter, opened again now that the reader's rules are [rules], would read the same. */
+    fun followsTextRules(rules: List<BookTextRule>): Boolean = rules.covering(owner) == textRules
 
     suspend fun saveLocation(locator: BookLocator, completed: Boolean = false) {
         // Coming back to the place it opened at, or saving it again on leaving, isn't reading: saved now, it would

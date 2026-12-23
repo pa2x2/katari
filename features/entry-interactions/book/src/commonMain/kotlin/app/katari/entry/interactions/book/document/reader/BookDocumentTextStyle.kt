@@ -31,7 +31,11 @@ internal fun bookDocumentFontSize(block: BookDocumentBlock, textScale: Float, ba
     return (baseFontSizeSp * textScale * block.style.fontSizeScale * headingScale).sp
 }
 
-/** [continuesParagraph] says [block] goes on from another page or from beside a float, so its first line is not indented. */
+/**
+ * [continuesParagraph] says [block] goes on from another page or from beside a float, so its first line is not indented.
+ * [hangingRoom] is how much room there is beside the text for a first line the book pulls back; it never goes further,
+ * so its start stays readable where the book's margins aren't drawn.
+ */
 internal fun bookDocumentTextStyle(
     block: BookDocumentBlock,
     fontSize: TextUnit,
@@ -39,6 +43,7 @@ internal fun bookDocumentTextStyle(
     typography: BookDocumentTypography,
     shadow: Shadow? = null,
     continuesParagraph: Boolean = false,
+    hangingRoom: TextUnit = 0.sp,
 ): TextStyle {
     val letterSpacingEm = typography.letterSpacingEm(block)
     val alignment = typography.alignment(block).takeUnless {
@@ -47,7 +52,11 @@ internal fun bookDocumentTextStyle(
     return documentTextStyle(
         fontSize = fontSize,
         lineHeight = fontSize * typography.lineHeightScale(block),
-        firstLineIndent = if (continuesParagraph) 0.sp else fontSize * typography.firstLineIndentEm(block),
+        firstLineIndent = if (continuesParagraph) {
+            0.sp
+        } else {
+            (fontSize.value * typography.firstLineIndentEm(block)).coerceAtLeast(-hangingRoom.value).sp
+        },
         weight = if (block.style.bold || block.role.kind == BookDocumentBlockKind.HEADING) {
             maxOf(BOLD_WEIGHT, typography.textWeight.weight)
         } else {

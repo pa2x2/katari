@@ -12,6 +12,7 @@ import app.katari.telemetry.NamedScreen
 import eu.kanade.presentation.webview.WebViewScreenContent
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
+import eu.kanade.tachiyomi.ui.base.delegate.registerSecureScreen
 import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.view.setComposeContent
@@ -23,10 +24,6 @@ class WebViewActivity : BaseActivity(), NamedScreen {
     override val shownScreenName: String get() = WebViewScreen::class.java.simpleName
 
     private var assistUrl: String? = null
-
-    init {
-        registerSecureActivity(this)
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -40,6 +37,7 @@ class WebViewActivity : BaseActivity(), NamedScreen {
             overridePendingTransition(R.anim.shared_axis_x_push_enter, R.anim.shared_axis_x_push_exit)
         }
         super.onCreate(savedInstanceState)
+        registerSecureScreen()
 
         if (!WebViewUtil.supportsWebView(this)) {
             toast(stringResource(MR.strings.information_webview_required), Toast.LENGTH_LONG)
