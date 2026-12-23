@@ -80,16 +80,9 @@ internal fun LibrarySortPage(
                         onClick = {
                             val isTogglingDirection = sortingMode == mode
                             val direction = when {
-                                isTogglingDirection -> if (sortDescending) {
-                                    LibrarySort.Direction.Ascending
-                                } else {
-                                    LibrarySort.Direction.Descending
-                                }
-                                else -> if (sortDescending) {
-                                    LibrarySort.Direction.Descending
-                                } else {
-                                    LibrarySort.Direction.Ascending
-                                }
+                                sortingMode != mode -> mode.firstDirection
+                                sortDescending -> LibrarySort.Direction.Ascending
+                                else -> LibrarySort.Direction.Descending
                             }
                             viewModel.setSort(category, mode, direction)
                         },

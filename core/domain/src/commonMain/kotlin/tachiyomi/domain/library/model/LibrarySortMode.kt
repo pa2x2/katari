@@ -35,6 +35,14 @@ data class LibrarySort(
         data object Rating : Type(0b00100000)
         data object Random : Type(0b00111100)
 
+        /** The direction the sort starts in when chosen. */
+        val firstDirection: Direction
+            get() = when (this) {
+                Alphabetical, Random -> Direction.Ascending
+                LastRead, LastUpdate, UnreadCount, TotalChapters, LatestChapter, ChapterFetchDate, DateAdded, Rating ->
+                    Direction.Descending
+            }
+
         companion object {
             fun valueOf(flag: Long): Type {
                 return types.find { type -> type.flag == flag and type.mask } ?: default.type
