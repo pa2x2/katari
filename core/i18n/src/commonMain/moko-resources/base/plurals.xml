@@ -454,11 +454,6 @@
         <item quantity="other">%d stores</item>
     </plurals>
 
-    <plurals name="pref_duplicate_detection_title_exclusions_count">
-        <item quantity="one">%d exclusion rule</item>
-        <item quantity="other">%d exclusion rules</item>
-    </plurals>
-
     <!--Migration-->
     <plurals name="migrationListScreen.migrateDialog.migrateTitle">
         <item quantity="one">Migrate %1$d entry?</item>
