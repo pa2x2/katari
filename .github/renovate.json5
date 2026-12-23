@@ -18,6 +18,14 @@
   // Grouping already keeps the pull requests few, and a limit would hold back whichever groups come last.
   prHourlyLimit: 0,
   prConcurrentLimit: 0,
+  hostRules: [
+    {
+      // Renovate asks every repository in settings.gradle.kts for every library, and Maven Central answers GitHub's
+      // shared runners with Too Many Requests. Google's copy of it, listed there too, has the same releases.
+      matchHost: 'repo.maven.apache.org',
+      enabled: false,
+    },
+  ],
   osvVulnerabilityAlerts: true,
   lockFileMaintenance: {
     enabled: true,
