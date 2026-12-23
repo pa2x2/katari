@@ -1,0 +1,23 @@
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_4722f69f445c8c::t_43652f19500db6 2263,2380-2381
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerSpeedRow.kt
+  s_4722f69f445c8c::t_9eb7259202295c 33-35
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/gesture/VideoPlayerShortcuts.kt
+  s_4722f69f445c8c::t_5b97aed8fc4f63 88,95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4637344a0c0ecc18029a560bd4cc87ad2a3cf9bc",
+  "prompts": {},
+  "sessions": {
+    "s_4722f69f445c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0841cf3-4a8a-4737-9514-ec0c3715a99b",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
