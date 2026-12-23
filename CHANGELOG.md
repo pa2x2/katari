@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.14.2] - 2026-12-23
+
+### Fixed
+
+- **Browse:** Resetting a source's filters no longer crashes the app.
+
 ## [3.14.1] - 2026-12-21
 
 ### Performance
@@ -1863,7 +1869,8 @@ immersive-media loading and more reliable downloads.
 - Queued BOOK downloads in reading order.
 - Cleared selected chapters after they are queued for download.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/v3.14.1...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/v3.14.2...HEAD
+[3.14.2]: https://github.com/pa2x2/katari/releases/tag/v3.14.2
 [3.14.1]: https://github.com/pa2x2/katari/releases/tag/v3.14.1
 [3.14.0]: https://github.com/pa2x2/katari/releases/tag/v3.14.0
 [3.13.1]: https://github.com/pa2x2/katari/releases/tag/v3.13.1
