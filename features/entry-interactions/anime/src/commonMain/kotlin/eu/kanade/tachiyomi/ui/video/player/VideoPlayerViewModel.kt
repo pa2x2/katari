@@ -278,7 +278,10 @@ internal class VideoPlayerViewModel(
     var visibleEntryId: Long = INVALID_ID
         private set
     private var ownerEntryId: Long = INVALID_ID
-    private var chapterId: Long = INVALID_ID
+
+    /** The episode on screen, or the first one while it opens. */
+    var chapterId: Long = INVALID_ID
+        private set
     private var bypassMerge: Boolean = false
     private var sessionPlaybackSpeed: PlaybackSpeed =
         savedState.get<Int>(SESSION_PLAYBACK_SPEED_KEY)?.let(PlaybackSpeed::nearest) ?: PlaybackSpeed.NORMAL

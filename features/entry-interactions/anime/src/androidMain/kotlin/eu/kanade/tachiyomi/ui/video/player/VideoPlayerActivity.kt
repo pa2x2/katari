@@ -216,6 +216,17 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         pausedStartPositionMs(intent)?.let { visit.pendingPausedStartMs = it }
+        // The one player is asked to open every episode, also while it plays another one in picture-in-picture. An
+        // intent without an episode, such as the media notification's, only brings it forward.
+        val opensAnother = intent.hasExtra(EXTRA_EPISODE_ID) &&
+            (
+                intent.getLongExtra(EXTRA_EPISODE_ID, INVALID_ID) != viewModel.chapterId ||
+                    intent.hasExtra(EXTRA_START_POSITION_MS)
+                )
+        if (opensAnother) {
+            finish()
+            startActivity(Intent(intent))
+        }
     }
 
     override fun finish() {
