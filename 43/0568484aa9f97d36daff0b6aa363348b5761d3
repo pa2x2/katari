@@ -1,0 +1,19 @@
+core/data/src/commonMain/sqldelight/tachiyomi/data/history.sq
+  s_f16122478c0a83::t_628a55acafb755 58,62-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "430568484aa9f97d36daff0b6aa363348b5761d3",
+  "prompts": {},
+  "sessions": {
+    "s_f16122478c0a83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d8cddb05-613d-4bbc-a235-a22f201e75c3",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
