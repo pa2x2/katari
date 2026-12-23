@@ -1,0 +1,19 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/components/StatisticsTrendChart.kt
+  s_e77b88eede4fea::t_eef0305b9bdbd2 336-344,394-397
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fd7ddeb625b6d2c1a786bb9f6493af8c5394ec31",
+  "prompts": {},
+  "sessions": {
+    "s_e77b88eede4fea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ccfe431-24ac-401f-ac54-ed290b0964a6",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
