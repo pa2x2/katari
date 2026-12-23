@@ -422,7 +422,6 @@
     <string name="custom_cover">Niestandardowa okładka</string>
     <string name="network_not_metered">Tylko na nielimitowanych połączeniach</string>
     <string name="pref_reset_viewer_flags">Resetowanie ustawień czytników serii</string>
-    <string name="pref_reset_viewer_flags_summary">Resetuje tryb czytania i orientację wszystkich serii</string>
     <string name="rotation_reverse_portrait">Do góry nogami</string>
     <string name="pref_user_agent_string">Domyślny user agent string</string>
     <string name="pref_reset_user_agent_string">Zresetuj domyślny user agent string</string>

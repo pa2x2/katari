@@ -408,7 +408,6 @@
     <string name="webview_data_deleted">வெப்வியூ தரவு அழிக்கப்பட்டது</string>
     <string name="pref_refresh_library_covers">நூலக அட்டைகளைப் புதுப்பிக்கவும்</string>
     <string name="pref_reset_viewer_flags">ஒவ்வொரு தொடர் வாசகர் அமைப்புகளையும் மீட்டமைக்கவும்</string>
-    <string name="pref_reset_viewer_flags_summary">அனைத்து தொடர்களின் வாசிப்பு முறை மற்றும் நோக்குநிலையை மீட்டமைக்கிறது</string>
     <string name="pref_reset_viewer_flags_success">அனைத்து வாசகர் அமைப்புகளும் மீட்டமைக்கப்படுகின்றன</string>
     <string name="pref_reset_viewer_flags_error">வாசகர் அமைப்புகளை மீட்டமைக்க முடியவில்லை</string>
     <string name="pref_dump_crash_logs_summary">டெவலப்பர்களுடன் பகிர்வதற்காக பிழை பதிவுகளை ஒரு கோப்பில் சேமிக்கிறது</string>

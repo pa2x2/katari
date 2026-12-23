@@ -417,7 +417,6 @@
     <string name="restoring_backup_error">Nem sikerült a biztonsági mentés helyreállítása</string>
     <string name="clear_database_completed">Elemek törölve</string>
     <string name="webview_data_deleted">WebView adatok törölve</string>
-    <string name="pref_reset_viewer_flags_summary">Helyreállítja az olvasó módot és orientációt minden elemnél</string>
     <string name="pref_reset_viewer_flags_error">Nem lehetett visszaállítani az olvasói beállításokat</string>
     <string name="pref_verbose_logging">Bő feljegyzés</string>
     <string name="pref_verbose_logging_summary">Részletes naplók irása a rendszernaplóba (csökkenti az alkalmazás teljesítményét)</string>

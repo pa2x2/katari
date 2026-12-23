@@ -374,7 +374,6 @@
     <string name="pref_clear_webview_data">Pastro të dhënat e WebView</string>
     <string name="pref_refresh_library_covers">Rifresko kopertinat e bibliotekës</string>
     <string name="pref_reset_viewer_flags">Rivendos cilësimet e lexuesit për seri</string>
-    <string name="pref_reset_viewer_flags_summary">Rivendos modalitetin e leximit dhe orientimin e të gjitha serive</string>
     <string name="pref_reset_viewer_flags_error">Cilësimet e lexuesit nuk mund të rivendoseshin</string>
     <string name="label_background_activity">Aktiviteti në sfond</string>
     <string name="pref_dump_crash_logs_summary">Ruan regjistrat e gabimeve në një skedar për t\'i ndarë me zhvilluesit</string>

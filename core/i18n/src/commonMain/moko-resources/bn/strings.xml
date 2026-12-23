@@ -544,7 +544,6 @@
     <string name="pref_user_agent_string">ডিফল্ট ইউজার এজেন্ট স্ট্রিং</string>
     <string name="error_user_agent_string_invalid">অবৈধ ইউজার এজেন্ট স্ট্রিং</string>
     <string name="pref_reset_viewer_flags">প্রতি সিরিজের রিডার সেটিংস রিসেট</string>
-    <string name="pref_reset_viewer_flags_summary">সব সিরিজের রিডিং মোড এবং অভিমুখ রিসেট</string>
     <string name="pref_reset_viewer_flags_error">রিডার সেটিংস রিসেট করা যায়নি</string>
     <string name="description_placeholder">কোনও বর্ণনা নেই</string>
     <string name="author">লেখক</string>

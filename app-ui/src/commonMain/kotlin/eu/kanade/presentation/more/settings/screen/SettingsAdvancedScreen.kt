@@ -21,6 +21,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
 import eu.kanade.presentation.more.settings.screen.advanced.rememberClearWebViewData
+import eu.kanade.presentation.more.settings.screen.advanced.rememberConfirmedReset
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.presentation.more.settings.screen.debug.rememberLogDump
 import eu.kanade.tachiyomi.network.NetworkPreferences
@@ -176,7 +177,20 @@ class SettingsAdvancedScreen : SearchableSettings() {
         val messages = rememberScreenMessages()
         val networkHelper = graph.networkHelper
         val webViewData = graph.webViewData
-        val clearWebViewData = rememberClearWebViewData()
+        val clearCookies = rememberConfirmedReset(
+            question = MR.strings.clear_cookies_confirm_title,
+            loss = MR.strings.clear_cookies_confirm_text,
+            confirmLabel = MR.strings.action_clear,
+        ) {
+            networkHelper.cookieJar.removeAll()
+            messages.show(MR.strings.cookies_cleared)
+        }
+        val clearWebViewData = rememberConfirmedReset(
+            question = MR.strings.clear_webview_data_confirm_title,
+            loss = MR.strings.clear_webview_data_confirm_text,
+            confirmLabel = MR.strings.action_clear,
+            onConfirm = rememberClearWebViewData(),
+        )
 
         val userAgentPref = networkPreferences.defaultUserAgent
         val userAgent by userAgentPref.collectAsState()
@@ -186,10 +200,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_clear_cookies),
-                    onClick = {
-                        networkHelper.cookieJar.removeAll()
-                        messages.show(MR.strings.cookies_cleared)
-                    },
+                    onClick = clearCookies,
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_clear_webview_data),
@@ -255,6 +266,29 @@ class SettingsAdvancedScreen : SearchableSettings() {
         val graph = LocalAppUiGraph.current
         val messages = rememberScreenMessages()
         val metadataUpdateRunner = graph.metadataUpdateRunner
+        val resetViewerSettings = rememberConfirmedReset(
+            question = MR.strings.pref_reset_viewer_flags_confirm_title,
+            loss = MR.strings.pref_reset_viewer_flags_confirm_text,
+            confirmLabel = MR.strings.action_reset,
+        ) {
+            scope.launchNonCancellable {
+                val success = runCatching {
+                    val profileId = graph.activeProfileProvider.activeProfileId
+                    check(
+                        graph.entryViewerSettingsFeature.resetProfileOverrides(profileId) ==
+                            EntryViewerSettingsResetResult.Reset,
+                    )
+                }.isSuccess
+                withUIContext {
+                    val message = if (success) {
+                        MR.strings.pref_reset_viewer_flags_success
+                    } else {
+                        MR.strings.pref_reset_viewer_flags_error
+                    }
+                    messages.show(message)
+                }
+            }
+        }
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_library),
@@ -266,25 +300,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_reset_viewer_flags),
                     subtitle = stringResource(MR.strings.pref_reset_viewer_flags_summary),
-                    onClick = {
-                        scope.launchNonCancellable {
-                            val success = runCatching {
-                                val profileId = graph.activeProfileProvider.activeProfileId
-                                check(
-                                    graph.entryViewerSettingsFeature.resetProfileOverrides(profileId) ==
-                                        EntryViewerSettingsResetResult.Reset,
-                                )
-                            }.isSuccess
-                            withUIContext {
-                                val message = if (success) {
-                                    MR.strings.pref_reset_viewer_flags_success
-                                } else {
-                                    MR.strings.pref_reset_viewer_flags_error
-                                }
-                                messages.show(message)
-                            }
-                        }
-                    },
+                    onClick = resetViewerSettings,
                 ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = libraryPreferences.updateMangaTitles,
@@ -344,7 +360,12 @@ class SettingsAdvancedScreen : SearchableSettings() {
         globalCustomPreferences: GlobalCustomPreferences,
     ): Preference.PreferenceGroup {
         val graph = LocalAppUiGraph.current
-        val trustExtension = graph.trustExtension
+        val revokeTrust = rememberConfirmedReset(
+            question = MR.strings.ext_revoke_trust_confirm_title,
+            loss = MR.strings.ext_revoke_trust_confirm_text,
+            confirmLabel = MR.strings.ext_revoke_trust_confirm,
+            onConfirm = graph.trustExtension::revokeAll,
+        )
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_extensions),
@@ -356,7 +377,7 @@ class SettingsAdvancedScreen : SearchableSettings() {
                 graph.extensionInstallerSetting.preferenceItem(),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.ext_revoke_trust),
-                    onClick = { trustExtension.revokeAll() },
+                    onClick = revokeTrust,
                 ),
             ),
         )

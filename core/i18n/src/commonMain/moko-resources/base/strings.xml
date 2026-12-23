@@ -1469,6 +1469,9 @@
     <string name="ext_installer_shizuku_stopped">Shizuku is not running</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
     <string name="ext_revoke_trust">Revoke trusted unknown extensions</string>
+    <string name="ext_revoke_trust_confirm_title">Revoke trusted extensions?</string>
+    <string name="ext_revoke_trust_confirm_text">Extensions you trusted by hand stop working until you trust them again.</string>
+    <string name="ext_revoke_trust_confirm">Revoke</string>
     <string name="downloading_with_progress">Downloading… (%d%%)</string>
 
     <!-- Extension store -->
@@ -2092,6 +2095,8 @@
       <!-- Advanced section -->
     <string name="label_network">Networking</string>
     <string name="pref_clear_cookies">Clear cookies</string>
+    <string name="clear_cookies_confirm_title">Clear cookies?</string>
+    <string name="clear_cookies_confirm_text">This signs you out of every source you signed in to on its website.</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
     <string name="pref_user_agent_string">Default user agent string</string>
     <string name="error_user_agent_string_invalid">Invalid user agent string</string>
@@ -2113,10 +2118,14 @@
     <string name="clear_database_completed">Entries deleted</string>
     <string name="database_clean">Nothing to clear</string>
     <string name="pref_clear_webview_data">Clear WebView data</string>
+    <string name="clear_webview_data_confirm_title">Clear WebView data?</string>
+    <string name="clear_webview_data_confirm_text">Websites opened in Katari forget their settings and sign-ins.</string>
     <string name="webview_data_deleted">WebView data cleared</string>
     <string name="pref_refresh_library_covers">Refresh library covers</string>
     <string name="pref_reset_viewer_flags">Reset per-series reader settings</string>
-    <string name="pref_reset_viewer_flags_summary">Resets reading mode and orientation of all series</string>
+    <string name="pref_reset_viewer_flags_summary">Clears every choice made for single series</string>
+    <string name="pref_reset_viewer_flags_confirm_title">Reset settings of every series?</string>
+    <string name="pref_reset_viewer_flags_confirm_text">Reading mode, text size, player and other choices you made for single series go back to your defaults. You can\'t undo this.</string>
     <string name="pref_reset_viewer_flags_success">All reader settings reset</string>
     <string name="pref_reset_viewer_flags_error">Couldn\'t reset reader settings</string>
     <string name="pref_dump_crash_logs_summary">Saves error logs to a file for sharing with the developers</string>

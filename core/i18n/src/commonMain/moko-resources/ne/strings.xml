@@ -445,7 +445,6 @@
     <string name="update_already_running">एउटा अपडेट पहिले नै जारी छ</string>
     <string name="empty_screen">ल, यो के भयो</string>
     <string name="not_installed">स्थापना गरिएको छैन</string>
-    <string name="pref_reset_viewer_flags_summary">पढ्ने मोड र सबै श्रृङ्खलाहरूको अभिमुखीकरण रिसेट गर्दछ</string>
     <string name="are_you_sure">के तपाईँ निश्चित हुनुहुन्छ?</string>
     <string name="internal_error">आन्तरिक त्रुटि: थप जानकारीको लागि Crash logs जाँच गर्नुहोस्</string>
     <string name="download_notifier_cache_renewal">डाउनलोड्स जाँच गर्दै</string>

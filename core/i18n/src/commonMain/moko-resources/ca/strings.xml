@@ -422,7 +422,6 @@
     <string name="source_empty_screen">No s’ha trobat cap font</string>
     <string name="action_sort_unread_count">Nombre de no llegits</string>
     <string name="pref_reset_viewer_flags">Restableix les opcions del lector per sèrie</string>
-    <string name="pref_reset_viewer_flags_summary">Restableix el mode de lectura i l’orientació de totes les sèries</string>
     <string name="pref_reset_viewer_flags_success">S’han restablert tota la configuració del lector</string>
     <string name="pref_reset_viewer_flags_error">No s’ha pogut restablir la configuració del lector</string>
     <string name="empty_screen">Ostres, que estrany</string>

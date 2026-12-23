@@ -402,7 +402,6 @@
     <string name="webview_data_deleted">Даныя WebView ачышчаны</string>
     <string name="pref_refresh_library_covers">Абнавіць вокладкі бібліятэкі</string>
     <string name="pref_reset_viewer_flags">Скінуць налады чытанкі для кожнай серыі</string>
-    <string name="pref_reset_viewer_flags_summary">Скідае рэжым чытання і арыентацыю ўсіх серый</string>
     <string name="pref_reset_viewer_flags_success">Усе налады чытанкі скінуты</string>
     <string name="pref_reset_viewer_flags_error">Не ўдалося скінуць параметры чытанкі</string>
     <string name="pref_dump_crash_logs_summary">Захоўвае журналы збояў у файл для адпраўкі распрацоўнікам</string>

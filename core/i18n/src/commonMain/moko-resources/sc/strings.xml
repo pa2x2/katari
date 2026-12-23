@@ -416,7 +416,6 @@
     <string name="empty_screen">Oja, custu est impitzosu</string>
     <string name="network_not_metered">Petzi in retzes chene datos</string>
     <string name="pref_reset_viewer_flags">Reseta sas impostatziones de su leghidore pro cada sèrie</string>
-    <string name="pref_reset_viewer_flags_summary">Resetat sa modalidade de leghidura e s\'orientamentu de totu sas sèries</string>
     <string name="pref_reset_viewer_flags_success">Totu sas impostatziones de su leghidore resetadas</string>
     <string name="pref_reset_viewer_flags_error">No at fatu a resetare sas impostatziones de su leghidore</string>
     <string name="custom_cover">Cobertedda personalizada</string>

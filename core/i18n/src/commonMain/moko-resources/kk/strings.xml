@@ -333,7 +333,6 @@
     <string name="local_source_help_guide">Локал дереккөзді қолдану нұсқаулығы</string>
     <string name="other_source">Басқа</string>
     <string name="pref_reset_viewer_flags">Оқыма баптауын әрбір туынды үшін қалпына келтіру</string>
-    <string name="pref_reset_viewer_flags_summary">Барлық туындылар үшін оқу режимі мен бағдарын қалпына келтіреді</string>
     <string name="label_background_activity">Аялық белсенділік</string>
     <string name="label_downloaded_only">Жүктелгенді ғана</string>
     <string name="password">Құпиясөз</string>

@@ -525,7 +525,6 @@
     <string name="pref_flash_style_black">مشکی</string>
     <string name="action_copy_link">رونوشت پیوند</string>
     <string name="cover_saved">جلد ذخیره شد</string>
-    <string name="pref_reset_viewer_flags_summary">حالت مطالعه و جهت‌گیری تمام سری‌ها را بازنشانی می‌کند</string>
     <string name="manga_interval_custom_amount">بسامد به‌روزرسانی سفارشی:</string>
     <string name="copied_to_clipboard_plain">در بریده‌دان رونوشت شد</string>
     <string name="webview_data_deleted">داده‌های نمای وب پاک شد</string>

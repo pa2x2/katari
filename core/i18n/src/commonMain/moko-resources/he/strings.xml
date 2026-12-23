@@ -465,7 +465,6 @@
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
     <string name="download_cache_invalidated">תוקף אינדקס ההורדות בוטל</string>
     <string name="webview_data_deleted">מידע של WebView נוקה בהצלחה</string>
-    <string name="pref_reset_viewer_flags_summary">אפס מצב קריאה ואוריינטציה לכל הסדרות</string>
     <string name="pref_debug_info">מידע דיבוג</string>
     <string name="licenses">רישיונות מקורות פתוחים</string>
     <string name="popular">פופולרי</string>

@@ -414,7 +414,6 @@
     <string name="source_empty_screen">لا يوجد مصدر</string>
     <string name="action_sort_unread_count">عدد الغير مقروءة</string>
     <string name="pref_reset_viewer_flags_success">اعادة تعيين جميع اعدادات القارئ</string>
-    <string name="pref_reset_viewer_flags_summary">إعادة تعيين اعدادات القراءه لكل القصص</string>
     <string name="pref_reset_viewer_flags_error">لم يمكن إعادة تعيين إعدادات القارئ</string>
     <string name="empty_screen">هذا محرج</string>
     <string name="network_not_metered">على الشبكات غير المحدودة فقط</string>

@@ -513,7 +513,6 @@
     <string name="pref_clear_webview_data">Viŝi datumojn de WebView</string>
     <string name="pref_reset_viewer_flags_success">Restarigo de ĉiuj legilaj agordoj</string>
     <string name="requires_app_restart">Devigas restartigi apon por efektiviĝi</string>
-    <string name="pref_reset_viewer_flags_summary">Restarigas legadan reĝimon kaj orientiĝon de ĉiuj serioj</string>
     <string name="pref_invalidate_download_cache">Reindeksi elŝutojn</string>
     <string name="download_cache_invalidated">Rekreado de indekso de elŝutoj</string>
     <string name="pref_clear_database_summary">Forigi historion de elementoj ne konservitaj en biblioteko</string>

@@ -375,7 +375,6 @@
     <string name="webview_data_deleted">WebView তথ্য খালী কৰা হৈছে</string>
     <string name="pref_refresh_library_covers">পুথিভঁৰাল কভাৰ ৰিফ্ৰেচ কৰক</string>
     <string name="pref_reset_viewer_flags">প্ৰতি-শৃংখলা পাঠক ছেটিং ৰিছেট কৰক</string>
-    <string name="pref_reset_viewer_flags_summary">সকলো শৃংখলাৰ পঢ়াৰ মোড আৰু অভিমুখ ৰিছেট কৰে</string>
     <string name="pref_reset_viewer_flags_success">সকলো পাঠক ছেটিং ৰিছেট কৰা হৈছে</string>
     <string name="pref_reset_viewer_flags_error">পাঠক ছেটিং ৰিছেট কৰিব পৰা নগ\'ল</string>
     <string name="pref_dump_crash_logs_summary">বিকাশকৰ্তাৰ সৈতে শ্বেয়াৰ কৰিবলৈ ত্ৰুটি লগ এটা ফাইলত সাঁচে</string>

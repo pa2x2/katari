@@ -415,7 +415,6 @@
     <string name="rotation_landscape">Peisaj</string>
     <string name="pref_landscape_zoom">Măriți imaginea în format peisaj</string>
     <string name="pref_reset_viewer_flags">Resetați setările de cititor per serie</string>
-    <string name="pref_reset_viewer_flags_summary">Resetați modul de citire si orientare pentru toate seriile</string>
     <string name="download_ahead">Descarcă înainte</string>
     <string name="multi_lang">Multiple</string>
     <string name="label_background_activity">Activități în fundal</string>
