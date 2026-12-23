@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.ui.video.player.subtitleSelectionKey
 import eu.kanade.tachiyomi.ui.video.player.timing.TimingKeyStep
 import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import tachiyomi.domain.entry.model.PictureFraming
+import tachiyomi.domain.entry.model.numberLabel
 
 /**
  * The watch screen as its input sees it. The screen hands it what it is composing on every composition, through
