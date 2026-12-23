@@ -24,21 +24,34 @@ class MpvPlayerEngineAddon internal constructor(
 
     @Composable
     override fun settingsItems(): List<Preference.PreferenceItem<out Any, out Any>> {
-        val context = LocalContext.current
         val state by addon.state.collectAsState()
         // A missing or outdated add-on already offers what to install on its own row.
         val current = (state as? MpvAddonState.Installed)?.let { it.problem == null } == true
         return listOfNotNull(
-            Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.mpv_addon)) {
-                MpvAddonSettingsRow(
-                    addon = addon,
-                    installation = controller,
-                    onRestart = { restartKatari(context) },
-                )
-            },
+            addonRow(purpose = stringResource(MR.strings.mpv_addon_summary)),
             Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.check_for_updates)) {
                 MpvAddonUpdateCheckRow(controller, preferences)
             }.takeIf { current },
         )
+    }
+
+    @Composable
+    override fun pictureEnhancementOffer(): Preference.PreferenceItem<out Any, out Any>? {
+        val state by addon.state.collectAsState()
+        if (state == MpvAddonState.Unknown || addon.isAvailable) return null
+        return addonRow(purpose = stringResource(MR.strings.mpv_addon_enhancement_summary))
+    }
+
+    @Composable
+    private fun addonRow(purpose: String): Preference.PreferenceItem<out Any, out Any> {
+        val context = LocalContext.current
+        return Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.mpv_addon)) {
+            MpvAddonSettingsRow(
+                addon = addon,
+                installation = controller,
+                purpose = purpose,
+                onRestart = { restartKatari(context) },
+            )
+        }
     }
 }

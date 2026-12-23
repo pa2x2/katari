@@ -3173,7 +3173,9 @@
     <!-- mpv add-on -->
     <string name="mpv_addon">mpv add-on</string>
     <string name="mpv_addon_section">Add-on</string>
-    <string name="mpv_addon_summary">Plays formats and styled subtitles the built-in player can\'t</string>
+    <string name="mpv_addon_summary">Plays formats and styled subtitles the built-in player can\'t, and upscales and sharpens videos</string>
+    <!-- Under "mpv add-on", above the video upscaling and sharpening choices, which stay disabled until it is installed. The download's size follows it -->
+    <string name="mpv_addon_enhancement_summary">Needed to upscale and sharpen videos</string>
     <string name="mpv_addon_installed">Version %1$s · %2$s on device</string>
     <string name="mpv_addon_foreign_signer">Signed with another key than Katari, so Katari can\'t use it</string>
     <string name="mpv_addon_update_needed">This Katari version needs %1$s</string>

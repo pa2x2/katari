@@ -80,6 +80,7 @@ fun PreferenceScreen(
                             showProfileChip = !allItemsProfileSpecific && !showGroupChip &&
                                 item.belongsToProfile(profileStore),
                             groupPosition = positions[index],
+                            enabled = preference.enabled,
                         )
                     }
                     item(key = "gap:$groupKey") { RowGroupGap() }

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.presentation.kit.list.ToggleRow
+import eu.kanade.presentation.more.settings.LocalPreferenceEnabled
 import eu.kanade.presentation.more.settings.LocalPreferenceSetting
 
 @Composable
@@ -29,7 +30,7 @@ fun SwitchPreferenceWidget(
         subtitle = subtitle,
         icon = icon,
         leading = leading,
-        enabled = enabled,
+        enabled = enabled && LocalPreferenceEnabled.current,
         titleSuffix = settingTitleSuffix(isProfileSpecific),
         setting = LocalPreferenceSetting.current,
         onDisabledClick = onDisabledClick,

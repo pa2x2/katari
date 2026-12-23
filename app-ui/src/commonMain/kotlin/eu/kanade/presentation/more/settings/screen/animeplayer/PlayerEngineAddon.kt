@@ -16,4 +16,11 @@ interface PlayerEngineAddon {
      */
     @Composable
     fun settingsItems(): List<Preference.PreferenceItem<out Any, out Any>>
+
+    /**
+     * The row that installs what upscaling, scaling and sharpening videos need, or null where the player can do them
+     * already.
+     */
+    @Composable
+    fun pictureEnhancementOffer(): Preference.PreferenceItem<out Any, out Any>?
 }

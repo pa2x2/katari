@@ -247,6 +247,8 @@ sealed class Preference {
     data class PreferenceGroup(
         override val title: String,
         override val visible: Boolean = true,
+        /** Whether the rows can be used; they show dimmed while something they need is missing. */
+        val enabled: Boolean = true,
 
         val preferenceItems: List<PreferenceItem<out Any, out Any>>,
     ) : Preference()
