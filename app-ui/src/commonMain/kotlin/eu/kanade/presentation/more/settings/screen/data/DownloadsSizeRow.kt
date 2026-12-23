@@ -25,7 +25,7 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.fileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** How much the downloads take, with nothing under its title while the storage location is not there to count in. */
+/** How much the downloads take, shown only while the storage location is there to count in. */
 @Composable
 fun DownloadsSizeRow(modifier: Modifier = Modifier) {
     val size by metroViewModel<DownloadsSizeViewModel>().size.collectAsState()

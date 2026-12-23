@@ -39,13 +39,18 @@ fun storageLocationDisplayPath(location: String): String? {
     return displayPath
 }
 
+/** Whether the app can use the picked storage location now; null until it was looked at. */
+@Composable
+fun rememberStorageLocationState(): StorageLocationState? {
+    val storageManager = LocalAppUiGraph.current.storageManager
+    val states = remember(storageManager) { storageManager.locationStates() }
+    return states.collectAsState(null).value
+}
+
 /** Why the app can't use the picked storage location now, such as a folder that is gone; null while it can. */
 @Composable
 fun rememberStorageLocationProblem(): String? {
-    val storageManager = LocalAppUiGraph.current.storageManager
-    val states = remember(storageManager) { storageManager.locationStates() }
-    val state by states.collectAsState(null)
-    return when (state) {
+    return when (rememberStorageLocationState()) {
         StorageLocationState.Gone -> stringResource(MR.strings.storage_location_gone)
         StorageLocationState.ReadOnly -> stringResource(MR.strings.storage_location_read_only)
         StorageLocationState.NotPicked, StorageLocationState.Ready, null -> null

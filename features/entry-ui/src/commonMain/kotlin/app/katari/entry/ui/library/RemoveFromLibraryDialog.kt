@@ -22,6 +22,7 @@ import app.katari.presentation.kit.dialog.DialogScrollEdges
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.CheckRow
 import app.katari.presentation.kit.list.CoverRow
+import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -91,6 +92,7 @@ fun RemoveFromLibraryDialog(
                                 )
                             }
                             rowGroupItems(single.titles, key = { it.entry.id }) { LeavingTitleRow(it) }
+                            item { RowGroupGap() }
                         } else if (mergedEntries.isNotEmpty()) {
                             item { LeavingSentence(takenAlongSentences(mergedEntries)) }
                         }

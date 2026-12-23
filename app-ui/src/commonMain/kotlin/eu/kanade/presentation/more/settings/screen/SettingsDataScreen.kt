@@ -55,6 +55,7 @@ import eu.kanade.presentation.more.settings.screen.data.destination.BackupDestin
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
 import eu.kanade.presentation.more.settings.screen.data.rememberStorageLocationPicker
 import eu.kanade.presentation.more.settings.screen.data.rememberStorageLocationProblem
+import eu.kanade.presentation.more.settings.screen.data.rememberStorageLocationState
 import eu.kanade.presentation.more.settings.screen.data.storageLocationDisplayPath
 import eu.kanade.presentation.more.settings.widget.preferenceHighlight
 import eu.kanade.tachiyomi.data.export.LibraryExporter
@@ -69,6 +70,7 @@ import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.storage.service.StorageLocationState
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -113,15 +115,19 @@ class SettingsDataScreen : SearchableSettings() {
         val storages by produceState(emptyList<StorageVolume>(), volumes) {
             value = withContext(Dispatchers.IO) { volumes.volumes() }
         }
+        val locationState = rememberStorageLocationState()
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_storage),
             preferenceItems = buildList {
                 add(getStorageLocationPref(storagePreferences = storagePreferences))
-                add(
-                    Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.downloads)) {
-                        DownloadsSizeRow(Modifier.preferenceHighlight())
-                    },
-                )
+                // Without the folder there is nothing to count
+                if (locationState != StorageLocationState.Gone && locationState != StorageLocationState.NotPicked) {
+                    add(
+                        Preference.PreferenceItem.CustomPreference(title = stringResource(MR.strings.downloads)) {
+                            DownloadsSizeRow(Modifier.preferenceHighlight())
+                        },
+                    )
+                }
                 storages.forEach { volume ->
                     add(
                         Preference.PreferenceItem.CustomPreference(title = volume.name) {
