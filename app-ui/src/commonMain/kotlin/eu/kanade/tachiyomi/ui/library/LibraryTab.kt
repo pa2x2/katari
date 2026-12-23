@@ -266,7 +266,7 @@ data object LibraryTab : Tab {
                             )
                             EmptyLibraryScreen(
                                 onBrowseSources = {
-                                    scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources)) }
+                                    HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources))
                                 },
                                 onRestoreBackup = restoreBackup,
                                 onOpenGuide = { handler.openUri(GETTING_STARTED_URL) },

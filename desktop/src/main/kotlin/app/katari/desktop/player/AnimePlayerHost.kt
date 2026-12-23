@@ -11,7 +11,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
@@ -48,8 +47,7 @@ internal fun WindowAnimePlayer.Host(navigator: Navigator) {
             visit.screen != null && navigator.lastItem === visit.screen -> AnimePlayerPlacement.Window
             else -> AnimePlayerPlacement.Covered
         }
-        val scope = rememberCoroutineScope()
-        val navigation = remember(visit) { WindowPlayerNavigation(this, visit, scope, webViewDestination) }
+        val navigation = remember(visit) { WindowPlayerNavigation(this, visit, webViewDestination) }
         Placed(shown = placement == AnimePlayerPlacement.Window) {
             visit.lifecycle.ProvideBeforeScreenContent(provideSaveableState = { _, content -> content() }) {
                 player.Content(visit.request, navigation, placement, mainWindowVisibility.isHidden)

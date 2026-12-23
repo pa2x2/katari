@@ -23,7 +23,7 @@ import eu.kanade.tachiyomi.ui.translator.TranslatorScreen
  * The library, a viewer's title and one related to it, the settings' first page, a source's settings, the translation
  * and readers' settings and the translator open over whatever shows; the others open from the home's root.
  */
-suspend fun Navigator.openHomeDestination(destination: HomeDestination) {
+fun Navigator.openHomeDestination(destination: HomeDestination) {
     when (destination) {
         is HomeDestination.Library -> HomeScreen.openTab(HomeScreen.Tab.Library)
         is HomeDestination.Updates -> fromRoot { HomeScreen.openTab(HomeScreen.Tab.Updates) }
