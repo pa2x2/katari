@@ -14,6 +14,12 @@ sealed class Preference {
     abstract val title: String
     abstract val visible: Boolean
 
+    /**
+     * The preference it stores its value in: a row's own, or the one every row of a group sets together, such as the
+     * types library updates check. Its store tells whether the value is the profile's.
+     */
+    open val storedPreference: PreferenceData<*>? = null
+
     sealed class PreferenceItem<T, R> : Preference() {
         abstract val subtitle: String?
         abstract val icon: ImageVector?
@@ -21,8 +27,6 @@ sealed class Preference {
         /** Marks the row as the active profile's where [storedPreference] can't tell, such as a row a screen builds. */
         open val isProfileSpecific: Boolean = false
 
-        /** The preference the row stores its value in, whose store tells whether the value is the profile's. */
-        open val storedPreference: PreferenceData<*>? = null
         abstract val onValueChanged: suspend (value: T) -> R
 
         /**
@@ -233,11 +237,13 @@ sealed class Preference {
          */
         data class CustomPreference(
             override val title: String,
+            override val visible: Boolean = true,
             override val isProfileSpecific: Boolean = false,
+            /** The preference [content] sets, whose mark it shows after a title of its own. */
+            override val storedPreference: PreferenceData<*>? = null,
             val framed: Boolean = true,
             val content: @Composable () -> Unit,
         ) : PreferenceItem<Unit, Unit>() {
-            override val visible: Boolean = true
             override val subtitle: String? = null
             override val icon: ImageVector? = null
             override val onValueChanged: suspend (value: Unit) -> Unit = {}
@@ -247,17 +253,20 @@ sealed class Preference {
     data class PreferenceGroup(
         override val title: String,
         override val visible: Boolean = true,
+        override val storedPreference: PreferenceData<*>? = null,
         /** Whether the rows can be used; they show dimmed while something they need is missing. */
         val enabled: Boolean = true,
-
         val preferenceItems: List<PreferenceItem<out Any, out Any>>,
     ) : Preference()
 }
 
-/** Whether the row, or every row of the group but its notes, belongs to the active profile. */
-fun Preference.belongsToProfile(profileStore: ProfileStore): Boolean = when (this) {
-    is Preference.PreferenceGroup -> preferenceItems.isNotEmpty() &&
-        preferenceItems.all { it is Preference.PreferenceItem.InfoPreference || it.belongsToProfile(profileStore) }
-    is Preference.PreferenceItem<*, *> ->
-        isProfileSpecific || storedPreference?.let(profileStore::isProfilePreference) == true
-}
+/** Whether the row, or the setting of the group or every row of it but its notes, belongs to the active profile. */
+fun Preference.belongsToProfile(profileStore: ProfileStore): Boolean =
+    storedPreference?.let(profileStore::isProfilePreference) == true ||
+        when (this) {
+            is Preference.PreferenceGroup -> preferenceItems.isNotEmpty() &&
+                preferenceItems.all {
+                    it is Preference.PreferenceItem.InfoPreference || it.belongsToProfile(profileStore)
+                }
+            is Preference.PreferenceItem<*, *> -> isProfileSpecific
+        }

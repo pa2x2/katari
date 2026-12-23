@@ -74,7 +74,7 @@ private fun arrivalText(arrived: List<ArrivedSetting>, lookups: ChangeLookups): 
     val part = parts.singleOrNull()?.takeIf { it.full == it.text }
     val name = when {
         parts.isNotEmpty() -> itemsText(parts.map { it.name }.distinct())
-        single != null -> first.name(settingRows, lookups)
+        single != null -> first.name(settingRows)
         else -> null
     }
     val area = first.areaTitle().takeIf { single != null }

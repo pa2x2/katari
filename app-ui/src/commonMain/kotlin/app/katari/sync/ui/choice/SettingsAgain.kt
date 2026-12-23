@@ -22,7 +22,7 @@ internal sealed interface SettingsAgain {
 
 @Composable
 internal fun SettingsAgain.questionTitle(): String = when (this) {
-    is SettingsAgain.Area -> stringResource(MR.strings.sync_area_again_title, area.title())
+    is SettingsAgain.Area -> stringResource(MR.strings.sync_area_again_title, area.settingsTitle())
     is SettingsAgain.Setting -> stringResource(MR.strings.sync_setting_again_title, title)
     is SettingsAgain.Menu -> stringResource(MR.strings.sync_setting_again_title, menu.title())
 }

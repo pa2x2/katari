@@ -69,6 +69,7 @@ fun PreferenceScreen(
                                 title = preference.title,
                                 isProfileSpecific = showGroupChip,
                                 highlighted = preference.title == highlightKey,
+                                setting = preference.storedPreference,
                             )
                         }
                     }

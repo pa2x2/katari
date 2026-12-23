@@ -188,9 +188,16 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
         val sliders = PageFilterChannel.entries.map { channel ->
             Preference.PreferenceItem.CustomPreference(
                 title = stringResource(channel.title),
-                isProfileSpecific = true,
+                visible = filter,
+                storedPreference = colorPref,
             ) {
-                PageFilterColorSlider(channel, color, colorPref::set, Modifier.preferenceHighlight())
+                PageFilterColorSlider(
+                    channel = channel,
+                    argb = color,
+                    onChange = colorPref::set,
+                    setting = colorPref,
+                    modifier = Modifier.preferenceHighlight(),
+                )
             }
         }
         return listOf(
@@ -203,7 +210,7 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                     null
                 },
             ),
-        ) + sliders.takeIf { filter }.orEmpty() + Preference.PreferenceItem.ListPreference(
+        ) + sliders + Preference.PreferenceItem.ListPreference(
             preference = modePref,
             entries = MangaReaderSettings.ColorFilterMode
                 .mapIndexed { index, (name, _) -> index to stringResource(name) }

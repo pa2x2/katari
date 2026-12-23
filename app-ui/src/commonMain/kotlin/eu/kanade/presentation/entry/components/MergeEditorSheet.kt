@@ -56,12 +56,15 @@ import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetActions
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.sheet.SheetSummaryList
+import app.katari.presentation.kit.surface.NoticeCard
+import app.katari.presentation.kit.surface.NoticeTone
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.GuideButton
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
+import eu.kanade.tachiyomi.ui.entry.merge.MergeEditNotice
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEditTitle
 import eu.kanade.tachiyomi.ui.entry.merge.MergeLeaving
 import sh.calvin.reorderable.ReorderableCollectionItemScope
@@ -79,8 +82,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  *
  * Every change comes back through [onEditChange]. Once the edit differs from the merge it opened, the sheet no longer
  * closes by a swipe, a tap outside or back, and those and Cancel ask before dropping the changes. [confirmLabel] names
- * saving, which reads Unmerge when only the main title would be left. [onUnmerge] adds Unmerge at the start of the
- * buttons.
+ * saving, which reads Unmerge when only the main title would be left. An edit that couldn't be saved says why above its
+ * titles ([MergeEdit.notice]). [onUnmerge] adds Unmerge at the start of the buttons.
  *
  * In a merged entry's merge, the members its source supplies are locked: they show a lock in place of the grip and have
  * no menu, and nothing can be moved above the locked main title. The titles another merge holds are listed greyed in a
@@ -119,6 +122,7 @@ fun MergeEditorSheet(
     ) {
         Column {
             SheetHeader(title = title, actions = { GuideButton(page = "merged-entries/") })
+            edit.notice?.let { NoticeCard(it.message(edit, confirmLabel), NoticeTone.Warning) }
             // Above the list and the summary both, so the two start level beside each other
             RowGroupNote(
                 stringResource(
@@ -200,6 +204,20 @@ fun MergeEditorSheet(
             onDismissRequest = { askingToDiscard = false },
         )
     }
+}
+
+@Composable
+private fun MergeEditNotice.message(edit: MergeEdit, confirmLabel: String): String = when (this) {
+    MergeEditNotice.NOT_SAVED -> stringResource(MR.strings.merge_editor_not_saved)
+    // A merge that exists already starts over from what it is now, so there is nothing to save until it is edited
+    MergeEditNotice.TITLES_CHANGED -> stringResource(
+        if (edit.titles.all { it.inMerge }) {
+            MR.strings.merge_editor_changed_start_over
+        } else {
+            MR.strings.merge_editor_changed_check
+        },
+        confirmLabel,
+    )
 }
 
 /** The merged entry the edit makes: its cover and name, which title they come from, and the pick of that title. */

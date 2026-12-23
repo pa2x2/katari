@@ -47,6 +47,7 @@ import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.LocalScreenFrameMargin
+import app.katari.presentation.kit.list.rememberRowSettingMark
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.colors
@@ -54,6 +55,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.LocalScreenTitles
 import app.katari.presentation.kit.window.ReportScreenTitle
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -234,8 +236,8 @@ internal fun ReportAppBarTitle(title: String?) {
 
 /**
  * A title for an [AppBar]'s title slot, over an optional [subtitle], such as Notes over the name of the entry they are
- * about. [titleSuffix] follows the title, such as the mark of a setting kept per profile. It names the screen to its
- * window.
+ * about. [titleSuffix] follows the title, such as the mark of a setting kept per profile. [setting] is the setting the
+ * whole page chooses, such as a language picker's, whose mark the app shows after that. It names the screen to its window.
  */
 @Composable
 fun AppBarTitle(
@@ -243,11 +245,14 @@ fun AppBarTitle(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     titleSuffix: @Composable (() -> Unit)? = null,
+    setting: Preference<*>? = null,
 ) {
     ReportAppBarTitle(title)
+    val mark = rememberRowSettingMark(setting, title.orEmpty(), TextRole.ScreenTitle, titleSuffix)
     Layout(modifier = modifier, measurePolicy = TitleOverSubtitle, content = {
         title?.let {
             Row(
+                modifier = mark.rowModifier,
                 horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -257,7 +262,7 @@ fun AppBarTitle(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                titleSuffix?.invoke()
+                mark.titleSuffix?.invoke()
             }
         }
         subtitle?.let {

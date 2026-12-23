@@ -146,8 +146,7 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         )
     }
 
-    val toolLayout by viewModel.toolLayout.collectAsState()
-    val tools = rememberViewerToolsState(MangaReaderTool.catalogue, toolLayout, viewModel.toolLayout::set)
+    val tools = rememberViewerToolsState(MangaReaderTool.catalogue, viewModel.toolLayout)
 
     Box(modifier = Modifier.fillMaxSize()) {
         PageNumber(controller, settings, state)

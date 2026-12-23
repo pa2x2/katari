@@ -17,9 +17,12 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.runningFold
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.Entry
@@ -101,6 +104,20 @@ class EntryMembers(
                 }
             }
         }
+    }
+
+    /**
+     * The id the merged entry shows under from now on, each time another title took over from this one as its main
+     * title, on this device or another. Never on a title opened on its own, or on one that wasn't the main title.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun mainTitleTakeovers(): Flow<Long> {
+        if (bypassMerge) return emptyFlow()
+        return getEntry.subscribe(entryId)
+            .flatMapLatest(entryMergeFeature::observeExisting)
+            .map { editor -> editor?.entries?.firstOrNull { it.reference == editor.target }?.entry?.id }
+            .runningFold<Long?, Pair<Long?, Long?>>(null to null) { (_, previous), mainId -> previous to mainId }
+            .mapNotNull { (previous, mainId) -> mainId.takeIf { previous == entryId && it != entryId } }
     }
 
     suspend fun displayedIds(): List<Long> {

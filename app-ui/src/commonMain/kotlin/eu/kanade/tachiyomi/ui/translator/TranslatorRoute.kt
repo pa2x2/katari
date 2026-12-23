@@ -42,6 +42,7 @@ internal fun TranslatorRoute(
 
     TranslatorScreenContent(
         state = state,
+        languagePreferences = viewModel.languagePreferences,
         snackbarHostState = snackbarHostState,
         onNavigateUp = onNavigateUp,
         onOpenSettings = onOpenSettings,

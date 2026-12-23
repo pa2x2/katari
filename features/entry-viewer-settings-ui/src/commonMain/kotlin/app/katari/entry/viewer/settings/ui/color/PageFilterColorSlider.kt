@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.list.SliderRow
 import dev.icerock.moko.resources.StringResource
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToInt
@@ -29,13 +30,14 @@ enum class PageFilterChannel(val title: StringResource, private val bitShift: In
 
 /**
  * The slider that sets [channel] of a page colour filter, whose colour is [argb], in a viewer's settings and on the
- * viewer's page in Settings.
+ * viewer's page in Settings. The four channels are one [setting], so each shows its marks.
  */
 @Composable
 fun PageFilterColorSlider(
     channel: PageFilterChannel,
     argb: Int,
     onChange: (Int) -> Unit,
+    setting: Preference<Int>,
     modifier: Modifier = Modifier,
 ) {
     val level = channel.levelOf(argb)
@@ -51,6 +53,7 @@ fun PageFilterColorSlider(
         },
         onValueChange = { onChange(channel.mixedInto(argb, it)) },
         modifier = modifier,
+        setting = setting,
     )
 }
 

@@ -11,7 +11,10 @@ import kotlinx.collections.immutable.toImmutableList
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Shows [flow]'s picker and merge sheet, and says in [snackbarHostState] when the library has nothing to merge with. */
+/**
+ * Shows [flow]'s picker and merge sheet, and says in [snackbarHostState] when the library has nothing to merge with or
+ * the titles can't be merged any more.
+ */
 @Composable
 fun MergeWithSheets(
     flow: MergeWithFlow,
@@ -20,6 +23,10 @@ fun MergeWithSheets(
     val nothingToMergeMessage = stringResource(MR.strings.merge_target_picker_none)
     LaunchedEffect(flow) {
         flow.nothingToMerge.collect { snackbarHostState.showSnackbar(nothingToMergeMessage) }
+    }
+    val lapsedMessage = stringResource(MR.strings.merge_not_saved_changed)
+    LaunchedEffect(flow) {
+        flow.lapsed.collect { snackbarHostState.showSnackbar(lapsedMessage) }
     }
     val current by flow.sheet.collectAsStateWithLifecycle()
     when (val sheet = current) {

@@ -1,6 +1,7 @@
 package eu.kanade.presentation.more.settings.screen.tts.presentation
 
 import androidx.compose.runtime.Composable
+import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -45,12 +46,14 @@ internal fun ttsSettingsPreferences(
             speed?.let {
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(MR.strings.tts_settings_speed),
+                    storedPreference = LocalAppUiGraph.current.ttsHostActions.speechRate,
                     content = it,
                 )
             },
             pitch?.let {
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(MR.strings.tts_settings_pitch),
+                    storedPreference = LocalAppUiGraph.current.ttsHostActions.pitch,
                     content = it,
                 )
             },

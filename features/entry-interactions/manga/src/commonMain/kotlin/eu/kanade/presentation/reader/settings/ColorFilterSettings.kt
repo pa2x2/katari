@@ -77,6 +77,7 @@ internal fun ColumnScope.ColorFilterSettings(screenModel: ReaderSettingsScreenMo
                         channel = channel,
                         argb = colorFilterValue.effectiveValue,
                         onChange = { argb -> scope.launch { settings.colorFilterValue.updateEntry(argb) } },
+                        setting = settings.colorFilterValue.definition.profilePreference,
                     )
                 }
             }

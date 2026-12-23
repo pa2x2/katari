@@ -31,6 +31,10 @@ sealed interface MergeWithSheet {
 
     data class Edit(
         val entry: Entry,
+        /** The library entry the title joins. */
+        val target: Entry,
+        /** The categories the title gets where it isn't in the library yet. */
+        val categoryIds: List<Long>,
         val edit: MergeEdit,
     ) : MergeWithSheet
 }

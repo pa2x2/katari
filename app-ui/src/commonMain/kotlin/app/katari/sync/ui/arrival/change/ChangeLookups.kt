@@ -2,6 +2,7 @@ package app.katari.sync.ui.arrival.change
 
 import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileManager
+import app.katari.profiles.core.ProfileStore
 import app.katari.sync.ui.arrival.change.named.NamedSetting
 import app.katari.sync.ui.arrival.change.named.NamedSettings
 import dev.zacsweers.metro.Inject
@@ -31,6 +32,7 @@ class ChangeLookups(
     private val extensionManagement: ExtensionManagement,
     private val getEntryById: GetEntryById,
     private val profileManager: ProfileManager,
+    private val profileStore: ProfileStore,
 ) {
     internal fun namedSetting(key: String): NamedSetting? = namedSettings.of(key)
 
@@ -57,6 +59,10 @@ class ChangeLookups(
 
     /** The feed presets saved now, which name the feeds whose presets didn't change. */
     fun savedFeedPresets(): List<SourceFeedPreset> = activeSourcePreferences.savedFeedPresets.get()
+
+    /** The settings of the profile with [profileId] as they stand now, or of the active one when null. */
+    fun profileStore(profileId: Long?): PreferenceStore =
+        profileStore.profileStore(profileId ?: profileManager.activeProfileId)
 
     /** Source preferences read from [store], such as a value before a sync changed it. */
     fun sourcePreferences(store: PreferenceStore): SourcePreferences = SourcePreferences(store, json)

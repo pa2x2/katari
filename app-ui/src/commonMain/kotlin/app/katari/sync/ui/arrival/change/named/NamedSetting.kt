@@ -18,12 +18,17 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * A synced setting no Settings row stores, changed where it is used, such as the player's time label or the migration
  * options: [name] is what that place calls the setting with [key][matches], and [changes] tells what changed in it.
+ * [place] says where it is changed ([changedAt]); null for one a Settings screen or a menu's row in What syncs lists.
  */
 internal class NamedSetting(
     val matches: (key: String) -> Boolean,
     val name: @Composable (key: String) -> String,
     val changes: @Composable (KeyChange) -> List<ChangePart>?,
+    val place: StringResource? = null,
 )
+
+/** This setting, listed by What syncs as changed at [place], such as "Set in the player". */
+internal fun NamedSetting.changedAt(place: StringResource): NamedSetting = NamedSetting(matches, name, changes, place)
 
 /**
  * A setting read through [preference] the way the app reads it, named [name] and told by [tell], which is given the

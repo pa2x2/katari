@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.ui.video.player.posture.VideoPlayerPosture
 import eu.kanade.tachiyomi.ui.video.player.posture.currentVideoPlayerPosture
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import eu.kanade.tachiyomi.ui.video.player.subtitle.videoSubtitleLayout
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.entry.model.PictureFraming
 
 /**
@@ -40,6 +41,7 @@ import tachiyomi.domain.entry.model.PictureFraming
 internal fun VideoSubtitleEditorOverlay(
     draftAppearance: VideoSubtitleAppearance,
     keepInPicture: Boolean,
+    keepInPictureSetting: Preference<Boolean>,
     aspectRatio: Float?,
     framing: PictureFraming,
     subtitleKeepsOwnStyle: Boolean,
@@ -102,6 +104,7 @@ internal fun VideoSubtitleEditorOverlay(
                     appearance = normalizedAppearance,
                     subtitleKeepsOwnStyle = subtitleKeepsOwnStyle,
                     keepInPicture = keepInPicture,
+                    keepInPictureSetting = keepInPictureSetting,
                     onDraftChange = onDraftChange,
                     onKeepInPictureChange = onKeepInPictureChange,
                     onReset = onReset,
