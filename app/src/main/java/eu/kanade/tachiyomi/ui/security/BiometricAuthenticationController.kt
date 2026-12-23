@@ -1,11 +1,13 @@
 package eu.kanade.tachiyomi.ui.security
 
+import androidx.activity.viewModels
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModel
 
 internal sealed interface BiometricAuthenticationResult {
     data object Success : BiometricAuthenticationResult
@@ -30,7 +32,7 @@ internal class BiometricAuthenticationController(
     private lateinit var prompt: BiometricPrompt
     private var pendingPromptInfo: BiometricPrompt.PromptInfo? = null
     private var resultHandler: ((BiometricAuthenticationResult) -> Unit)? = null
-    private var sessionActive = false
+    private val session by activity.viewModels<Session>()
 
     private val callback = object : BiometricPrompt.AuthenticationCallback() {
         override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
@@ -50,11 +52,11 @@ internal class BiometricAuthenticationController(
         promptInfo: BiometricPrompt.PromptInfo,
         resultHandler: ((BiometricAuthenticationResult) -> Unit)? = null,
     ): Boolean {
-        if (sessionActive) return false
+        if (session.isActive) return false
 
-        sessionActive = true
+        session.isActive = true
         this.resultHandler = resultHandler
-        BiometricAuthentication.isAuthenticating = true
+        BiometricAuthentication.authenticating(true)
 
         if (activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
             prompt.authenticate(promptInfo)
@@ -74,9 +76,20 @@ internal class BiometricAuthenticationController(
         pendingPromptInfo = null
     }
 
+    override fun onDestroy(owner: LifecycleOwner) {
+        if (!session.isActive || activity.isChangingConfigurations) return
+        // The result can no longer arrive, and without one the app lock would wait for this session for good
+        prompt.cancelAuthentication()
+        endSession()
+    }
+
+    private fun endSession() {
+        session.isActive = false
+        BiometricAuthentication.authenticating(false)
+    }
+
     private fun onAuthenticationResult(result: BiometricAuthenticationResult) {
-        sessionActive = false
-        BiometricAuthentication.isAuthenticating = false
+        endSession()
 
         val handler = resultHandler
         resultHandler = null
@@ -85,5 +98,10 @@ internal class BiometricAuthenticationController(
         } else {
             onUnclaimedResult(result)
         }
+    }
+
+    /** Whether a prompt of this activity is up; kept while a configuration change recreates the activity. */
+    class Session : ViewModel() {
+        var isActive = false
     }
 }
