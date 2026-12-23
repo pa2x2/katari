@@ -138,8 +138,9 @@ private fun search(index: SettingsIndex, searchKey: String, isLtr: Boolean): Lis
                 is Preference.PreferenceGroup -> {
                     // A matching heading leads to the group itself, not to one of its items
                     add(setting(preference, group = null))
+                    // An item that fills its group has the group's name, which is found already
                     preference.preferenceItems
-                        .filter { it.isSearched() }
+                        .filter { it.isSearched() && it.title != preference.title }
                         .forEach { add(setting(it, group = preference.title), it.searchedDetails()) }
                 }
                 is Preference.PreferenceItem<*, *> -> if (preference.isSearched()) {

@@ -10,6 +10,7 @@ import tachiyomi.i18n.*
 internal val SETTINGS_SEARCH_WORDS: Map<StringResource, StringResource> = mapOf(
     MR.strings.label_data_storage to MR.strings.settings_search_words_storage,
     MR.strings.pref_storage_location to MR.strings.settings_search_words_storage_location,
+    MR.strings.pref_caches to MR.strings.settings_search_words_storage,
     MR.strings.pref_automatic_backups to MR.strings.settings_search_words_automatic_backups,
     MR.strings.pref_create_backup to MR.strings.settings_search_words_create_backup,
     MR.strings.backup_conversion_title to MR.strings.settings_search_words_bring_over,

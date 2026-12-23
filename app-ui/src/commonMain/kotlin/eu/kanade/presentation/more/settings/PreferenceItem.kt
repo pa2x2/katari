@@ -5,6 +5,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -231,7 +232,10 @@ internal fun PreferenceItem(
                 )
             }
             is Preference.PreferenceItem.CustomPreference -> {
-                item.content()
+                // Pointed out as a whole, so the widgets inside, which could point themselves out, don't do it again
+                Box(Modifier.preferenceHighlight()) {
+                    CompositionLocalProvider(LocalPreferenceHighlight provides null, content = item.content)
+                }
             }
         }
     }
