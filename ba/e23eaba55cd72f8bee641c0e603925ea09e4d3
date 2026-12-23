@@ -1,0 +1,35 @@
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/reader/text/session/MangaReaderTextSessionFixtures.kt
+  s_810a7bfb829941::t_e0064846b1e43f 48,140-143,146,170-174
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/reader/text/session/MangaReaderTextSessionTest.kt
+  s_810a7bfb829941::t_1033bb330e8d8b 4-5,29,75-97,108,112-116
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/session/MangaReaderTextSession.kt
+  s_810a7bfb829941::t_51b4d0536d2465 3,13,44,59-61,77,96,98-100,116-120,129,172-173,198,346,357,364-365,369,373,376,379,386-387,394-397,420-426,455,481
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/translation/MangaPageTranslationIssue.kt
+  s_1c33f902bf2149::t_8566b9ccc04182 64-68
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/ReaderViewModel.kt
+  s_810a7bfb829941::t_8ed1c30170b633 352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bae23eaba55cd72f8bee641c0e603925ea09e4d3",
+  "prompts": {},
+  "sessions": {
+    "s_1c33f902bf2149": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "772426d0-defc-4e7b-bac1-4111fefc818d",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_810a7bfb829941": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba4abd61-4dd7-41f1-a56b-a9f593003581",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
