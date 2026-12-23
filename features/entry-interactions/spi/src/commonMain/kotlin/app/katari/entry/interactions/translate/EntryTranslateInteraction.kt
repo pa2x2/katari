@@ -5,6 +5,7 @@ import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.runtime.combinedLatestUnit
 import app.katari.entry.interactions.runtime.requireProcessor
 import app.katari.entry.interactions.translation.EntryTranslationLanguageChoices
+import app.katari.translation.api.engine.TranslationEngineId
 import eu.kanade.tachiyomi.source.entry.EntryType
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.Entry
@@ -21,6 +22,7 @@ interface EntryTranslateInteraction {
         entry: Entry,
         chapterLanguage: String?,
         languages: EntryTranslationLanguageChoices,
+        engine: TranslationEngineId?,
     ): EntryTranslatePreparation
 
     suspend fun translatedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long>
@@ -48,8 +50,10 @@ internal class EntryTranslateInteractionDispatch(
         entry: Entry,
         chapterLanguage: String?,
         languages: EntryTranslationLanguageChoices,
+        engine: TranslationEngineId?,
     ): EntryTranslatePreparation =
-        processors.requireProcessor("prepare translation", entry.type).prepare(entry, chapterLanguage, languages)
+        processors.requireProcessor("prepare translation", entry.type)
+            .prepare(entry, chapterLanguage, languages, engine)
 
     override suspend fun translatedChapters(entry: Entry, chapters: List<EntryChapter>): Set<Long> =
         processors[entry.type]?.translatedChapters(entry, chapters).orEmpty()

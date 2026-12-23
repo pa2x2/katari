@@ -85,4 +85,5 @@
     <string name="anime_sound_output_usb">USB audio</string>
     <string name="anime_sound_output_hdmi">HDMI</string>
     <string name="anime_sound_output_other">Other output</string>
+    <string name="translation_add_language_hint">Opens Android\'s settings: Add a language, then %1$s</string>
 </resources>

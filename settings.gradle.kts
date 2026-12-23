@@ -209,6 +209,7 @@ include(
     ":features:entry-interactions:host",
     ":features:entry-interactions:manga",
     ":features:entry-interactions:spi",
+    ":features:entry-translation-ui",
     ":features:entry-ui",
     ":features:entry-viewer-chrome-ui",
     ":features:entry-viewer-settings-api",

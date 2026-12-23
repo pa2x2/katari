@@ -186,6 +186,12 @@ internal class MangaReaderController(
         )
     }
 
+    fun toggleTextTranslation() {
+        val on = !viewModel.textSession.state.value.active
+        textInteraction.setActive(on)
+        if (on) viewModel.translationSetup.openWhenNeeded()
+    }
+
     private fun onEvent(event: ReaderViewModel.Event) {
         when (event) {
             ReaderViewModel.Event.ReloadViewerChapters -> reloadChapters()

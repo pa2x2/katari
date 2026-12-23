@@ -426,6 +426,8 @@ data object LibraryTab : Tab {
                     newChapters = dialog.newChapters,
                     downloadSetNote = dialog.downloadSetNote,
                     chapterWork = viewModel::chapterWork,
+                    newChapterSetups = viewModel.newChapterSetups,
+                    onSetUpWork = viewModel::setUpNewChapterWork,
                     onUpdateModeSelected = viewModel::setUpdateMode,
                     onNewChapterModeSelected = viewModel::setNewChapterMode,
                     onDismissRequest = viewModel::closeUpdatesDialog,

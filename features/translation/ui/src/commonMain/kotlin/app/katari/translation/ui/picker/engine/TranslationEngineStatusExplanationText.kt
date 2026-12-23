@@ -30,7 +30,7 @@ private fun TranslationSystemSetupReason.text(): String {
     return when (this) {
         TranslationSystemSetupReason.ServiceDisabled ->
             stringResource(MR.strings.translation_service_disabled)
-        TranslationSystemSetupReason.LanguageModelsRequired ->
+        is TranslationSystemSetupReason.LanguageModelsRequired ->
             stringResource(MR.strings.translation_models_required)
         is TranslationSystemSetupReason.ProviderActionRequired -> description
     }

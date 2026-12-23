@@ -180,7 +180,6 @@ internal class DesktopMangaReader(
                     controller = controller,
                     menuVisible = menuVisible,
                     menuBounds = menuBounds,
-                    onChoosePipeline = navigation::openTextRecognitionPipelineChoice,
                     openLink = { url -> linkOpener.open(context, url) },
                     clipboard = textClipboard,
                 )

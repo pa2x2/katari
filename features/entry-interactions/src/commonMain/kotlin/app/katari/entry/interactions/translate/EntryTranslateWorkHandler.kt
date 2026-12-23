@@ -33,11 +33,15 @@ internal class EntryTranslateWorkHandler(
     override val changes: Flow<Unit>
         get() = translate.changes
 
-    suspend fun prepare(entry: Entry, chapterLanguage: String?): EntryTranslatePreparation =
-        translate.prepare(entry, chapterLanguage, languages.observe(entry).first())
+    suspend fun prepare(
+        entry: Entry,
+        chapterLanguage: String?,
+        engine: TranslationEngineId?,
+    ): EntryTranslatePreparation =
+        translate.prepare(entry, chapterLanguage, languages.observe(entry).first(), engine)
 
     override suspend fun currentSetup(entry: Entry, chapterLanguage: String?): EntryChapterWorkSetup =
-        when (val preparation = prepare(entry, chapterLanguage)) {
+        when (val preparation = prepare(entry, chapterLanguage, engine = null)) {
             is EntryTranslatePreparation.Ready -> EntryChapterWorkSetup.Ready(
                 EntryTranslateSetupCodec.encode(preparation.setup),
             )

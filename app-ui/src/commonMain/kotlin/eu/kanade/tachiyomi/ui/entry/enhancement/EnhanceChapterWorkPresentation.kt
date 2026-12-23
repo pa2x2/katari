@@ -17,6 +17,8 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkQueueing
+import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetup
+import kotlinx.coroutines.CoroutineScope
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
@@ -74,6 +76,8 @@ class EnhanceChapterWorkPresentation(
     }
 
     override fun queueing(host: ChapterWorkHost): ChapterWorkQueueing = ChapterEnhancementQueueing(host, feature)
+
+    override fun newChaptersSetup(scope: CoroutineScope): NewChapterWorkSetup? = null
 
     @Composable
     override fun downloadSettings(

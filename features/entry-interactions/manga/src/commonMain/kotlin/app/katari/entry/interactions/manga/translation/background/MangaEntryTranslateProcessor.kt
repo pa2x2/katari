@@ -13,6 +13,7 @@ import app.katari.entry.interactions.translate.EntryTranslateProcessor
 import app.katari.entry.interactions.translate.EntryTranslateSetup
 import app.katari.entry.interactions.translation.EntryTranslationLanguageChoices
 import app.katari.language.api.tag.LanguageTag
+import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.request.ResolvedTranslationRoute
 import eu.kanade.domain.source.language.contentLanguage
 import eu.kanade.tachiyomi.source.entry.EntryCatalogueSource
@@ -45,12 +46,14 @@ internal class MangaEntryTranslateProcessor(
         entry: Entry,
         chapterLanguage: String?,
         languages: EntryTranslationLanguageChoices,
+        engine: TranslationEngineId?,
     ): EntryTranslatePreparation {
         val source = sourceManager.get(entry.source) as? EntryCatalogueSource
         val declared = contentLanguage(entry, chapterLanguage, source?.lang)
         return preparer().prepare(
             pageLanguage = languages.contentLanguage ?: declared?.let(LanguageTag::parse),
             targetLanguage = languages.targetLanguage,
+            engine = engine,
         )
     }
 

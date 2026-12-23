@@ -28,6 +28,7 @@ import app.katari.entry.interactions.manga.reader.text.session.MangaTextProcessA
 import app.katari.entry.interactions.manga.reader.text.speech.MangaTranslationSpeechController
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
 import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateNewChapters
+import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslationSetup
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTextTranslationController
 import app.katari.entry.interactions.manga.reader.text.translation.MangaTranslationLanguageStore
 import app.katari.entry.interactions.manga.state.mangaProgressState
@@ -55,6 +56,9 @@ import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
+import app.katari.entry.translation.ui.newchapters.NewChapterTranslationSetup
+import app.katari.entry.translation.ui.setup.EntryTranslateGroup
+import app.katari.entry.translation.ui.setup.EntryTranslateSetupController
 import app.katari.entry.viewer.settings.ResolvedViewerSetting
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingBinding
@@ -210,6 +214,8 @@ internal class ReaderViewModel(
     translationFeature: TranslationFeature,
     translationLanguagesFeature: EntryTranslationLanguagesFeature,
     translateFeature: EntryTranslateFeature,
+    translationSetups: EntryTranslateSetupController.Factory,
+    newChapterTranslationSetups: NewChapterTranslationSetup.Factory,
     newChaptersFeature: EntryNewChaptersFeature,
     ttsFeature: TtsFeature,
     textRecognitionFeature: TextRecognitionFeature,
@@ -321,6 +327,7 @@ internal class ReaderViewModel(
         series = series,
         newChapters = newChaptersFeature,
         translate = translateFeature,
+        setup = newChapterTranslationSetups.create(viewModelScope),
     )
 
     private val storedTranslations = MangaReaderStoredResults(
@@ -341,7 +348,6 @@ internal class ReaderViewModel(
             languages = textTranslation.hostCoordinator.languages,
             engineName = textTranslation::pageEngineName,
         ),
-        installPlatformModels = textRecognitionHostActions::installPlatformModels,
         scope = viewModelScope,
         declaredLanguage = combine(series, state.map { it.currentChapter?.language }) { entry, chapterLanguage ->
             entry?.let {
@@ -352,6 +358,26 @@ internal class ReaderViewModel(
         network = networkConnectivity.state(),
         storedTranslation = { page -> storedTranslations.of(page.chapter) },
         work = { series.value?.let { mangaWorkContext(it.title, it.description) } },
+    )
+
+    /** What translating the pages still needs, asked for when it is turned on. */
+    val translationSetup = MangaReaderTranslationSetup(
+        scope = viewModelScope,
+        session = textSession,
+        controller = translationSetups.create(viewModelScope),
+        chapter = {
+            series.value?.let { entry ->
+                EntryTranslateGroup(
+                    entry = entry,
+                    language = state.value.currentChapter?.language,
+                    engine = textTranslation.hostCoordinator.languages.choices.value.engine,
+                )
+            }
+        },
+        onSettled = { group ->
+            textTranslation.hostCoordinator.languages.selectEngine(group.engine)
+            textTranslation.onResume()
+        },
     )
 
     /** Languages page text can be read in. */
@@ -374,7 +400,7 @@ internal class ReaderViewModel(
             .distinctUntilChanged()
             .onEach(textSession::setOverlay)
             .launchIn(viewModelScope)
-        // A download or disclosure accepted from the translate toolbar lets page translations continue.
+        // A download or disclosure accepted from the translation popup lets page translations continue.
         textTranslation.hostCoordinator.results
             .filter { it == TranslationHostActionResult.Completed || it == TranslationHostActionResult.ModelsReady }
             .onEach { textSession.resume() }

@@ -43,15 +43,15 @@ internal fun MangaPageTranslationIssueRow(
     )
 }
 
-/** Whether another engine is a way on besides the issue's own fix. */
+/** Whether another engine is a way on besides the issue's own fix; the setup sheet offers one itself. */
 private val MangaPageTranslationIssue.comesFromEngine: Boolean
     get() = when (this) {
         is MangaPageTranslationIssue.EngineFailed,
+        is MangaPageTranslationIssue.UnsupportedPair,
+        -> true
         is MangaPageTranslationIssue.SetupRequired,
         is MangaPageTranslationIssue.LanguageDataRequired,
         is MangaPageTranslationIssue.DisclosureRequired,
-        is MangaPageTranslationIssue.UnsupportedPair,
-        -> true
         is MangaPageTranslationIssue.SameLanguage,
         MangaPageTranslationIssue.TargetRequired,
         MangaPageTranslationIssue.SetupInProgress,
@@ -82,11 +82,14 @@ private fun mangaPageTranslationIssueMessage(issue: MangaPageTranslationIssue): 
                 issue.target.displayName(),
             )
     is MangaPageTranslationIssue.LanguageDataRequired ->
-        stringResource(MR.strings.reader_text_translation_language_data, issue.engineName)
+        stringResource(MR.strings.translation_engine_language_data, issue.engineName)
     is MangaPageTranslationIssue.SetupRequired -> when (val reason = issue.reason) {
         TranslationSystemSetupReason.ServiceDisabled -> stringResource(MR.strings.translation_service_disabled)
-        TranslationSystemSetupReason.LanguageModelsRequired ->
-            stringResource(MR.strings.reader_text_translation_language_data, issue.engineName)
+        is TranslationSystemSetupReason.LanguageModelsRequired -> stringResource(
+            MR.strings.translation_engine_needs_languages,
+            issue.engineName,
+            reason.languages.map { it.displayName() }.joinToString(", "),
+        )
         is TranslationSystemSetupReason.ProviderActionRequired -> reason.description
     }
     is MangaPageTranslationIssue.DisclosureRequired ->
@@ -113,21 +116,16 @@ private fun mangaPageTranslationIssueMessage(issue: MangaPageTranslationIssue): 
 
 @Composable
 private fun mangaPageTranslationIssueAction(issue: MangaPageTranslationIssue): String? = when (issue) {
-    is MangaPageTranslationIssue.SameLanguage,
-    MangaPageTranslationIssue.TargetRequired,
-    -> stringResource(MR.strings.action_choose_language)
+    is MangaPageTranslationIssue.SameLanguage -> stringResource(MR.strings.action_choose_language)
     is MangaPageTranslationIssue.UnsupportedPair -> stringResource(MR.strings.action_change)
-    is MangaPageTranslationIssue.LanguageDataRequired -> stringResource(MR.strings.action_download)
-    is MangaPageTranslationIssue.SetupRequired -> when (issue.reason) {
-        TranslationSystemSetupReason.ServiceDisabled -> stringResource(MR.strings.label_settings)
-        TranslationSystemSetupReason.LanguageModelsRequired -> stringResource(MR.strings.action_download)
-        is TranslationSystemSetupReason.ProviderActionRequired -> stringResource(MR.strings.action_set_up)
-    }
-    is MangaPageTranslationIssue.DisclosureRequired -> stringResource(MR.strings.action_set_up)
-    MangaPageTranslationIssue.SetupInProgress -> null
+    MangaPageTranslationIssue.TargetRequired,
     MangaPageTranslationIssue.EngineChoiceRequired,
-    MangaPageTranslationIssue.EngineUnsupported,
-    -> stringResource(MR.strings.action_choose)
+    is MangaPageTranslationIssue.LanguageDataRequired,
+    is MangaPageTranslationIssue.SetupRequired,
+    is MangaPageTranslationIssue.DisclosureRequired,
+    -> stringResource(MR.strings.action_set_up)
+    MangaPageTranslationIssue.SetupInProgress -> null
+    MangaPageTranslationIssue.EngineUnsupported -> stringResource(MR.strings.action_choose)
     is MangaPageTranslationIssue.EngineFailed -> stringResource(issue.failure.problem.help.label)
     is MangaPageTranslationIssue.Unavailable -> stringResource(MR.strings.translation_change_engine)
 }

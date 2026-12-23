@@ -11,6 +11,7 @@ import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationEngineState
 import app.katari.translation.api.engine.TranslationEngineStatus
 import app.katari.translation.api.engine.failure
+import app.katari.translation.api.engine.translationEngineName
 import app.katari.translation.api.host.TranslationHostActionResult
 import app.katari.translation.api.host.TranslationHostActions
 import app.katari.translation.api.language.TranslationDefaultTarget
@@ -91,7 +92,7 @@ internal class DefaultTranslationHostActions(
                         known.failure(TranslationEngineProblem.Failed),
                     )
                 }
-                ?: TranslationDeviceAvailability.SelectedEngineMissing(selected)
+                ?: TranslationDeviceAvailability.SelectedEngineMissing(translationEngineName(selected, knownEngines))
         fun unavailable(problem: TranslationEngineProblem) =
             TranslationDeviceAvailability.SelectedEngineUnavailable(engine.catalogEntry.failure(problem))
         return try {

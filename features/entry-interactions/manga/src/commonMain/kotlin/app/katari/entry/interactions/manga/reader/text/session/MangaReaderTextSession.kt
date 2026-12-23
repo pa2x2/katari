@@ -16,13 +16,10 @@ import app.katari.entry.interactions.manga.translation.context.mangaPageContext
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
-import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
 import app.katari.model.image.ImageRect
 import app.katari.model.image.ModelImage
 import app.katari.text.recognition.api.TextRecognitionFeature
-import app.katari.text.recognition.api.component.TextRecognitionComponentId
-import app.katari.text.recognition.api.host.TextRecognitionPlatformModelsResult
 import app.katari.text.recognition.api.preparation.TextRecognitionPreparation
 import app.katari.text.recognition.api.preparation.TextRecognitionUnavailableReason
 import app.katari.text.recognition.api.request.TextRecognitionRequest
@@ -67,10 +64,6 @@ internal class MangaReaderTextSession(
     private val recognition: TextRecognitionFeature,
     private val modelStore: ModelArtifactStore,
     private val translator: MangaPageTranslator,
-    private val installPlatformModels: suspend (
-        TextRecognitionComponentId,
-        LanguageTag,
-    ) -> TextRecognitionPlatformModelsResult,
     private val scope: CoroutineScope,
     declaredLanguage: Flow<LanguageTag?>,
     pageLanguage: Flow<LanguageTag?>,
@@ -196,31 +189,6 @@ internal class MangaReaderTextSession(
         }
         recognizeVisible()
         translateRecognized()
-    }
-
-    /** Downloads approved models and resumes recognition when all of them are installed. */
-    fun approveModels(approvals: List<ModelArtifactDownloadApproval>) {
-        approvals.forEach(modelStore::download)
-        modelWait?.cancel()
-        modelWait = scope.launch {
-            val models = approvals.map { it.artifact }
-            combine(models.map(modelStore::observe)) { states -> states.all { it is ModelArtifactState.Installed } }
-                .first { it }
-            resume()
-        }
-    }
-
-    /** Has the platform install models the user approved, and resumes recognition once they are installed. */
-    fun approvePlatformModels(blocker: MangaReaderTextBlocker.PlatformModelsRequired) {
-        mutableState.update { it.copy(blocker = blocker.copy(installing = true)) }
-        modelWait?.cancel()
-        modelWait = scope.launch {
-            when (val result = installPlatformModels(blocker.component, blocker.language)) {
-                TextRecognitionPlatformModelsResult.Installed -> resume()
-                is TextRecognitionPlatformModelsResult.Failed ->
-                    mutableState.update { it.copy(blocker = MangaReaderTextBlocker.Unavailable(result.reason)) }
-            }
-        }
     }
 
     /** Installation states of [models], in order, for showing download progress. */
@@ -499,15 +467,10 @@ internal class MangaReaderTextSession(
     private fun block(preparation: TextRecognitionPreparation) {
         val blocker = when (preparation) {
             is TextRecognitionPreparation.Ready -> return
-            is TextRecognitionPreparation.LanguageRequired ->
-                MangaReaderTextBlocker.LanguageRequired(preparation.supportedLanguages)
+            is TextRecognitionPreparation.LanguageRequired -> MangaReaderTextBlocker.LanguageRequired
             is TextRecognitionPreparation.ModelsRequired -> MangaReaderTextBlocker.ModelsRequired(preparation.models)
-            is TextRecognitionPreparation.PlatformModelsRequired -> MangaReaderTextBlocker.PlatformModelsRequired(
-                component = preparation.component,
-                language = preparation.language,
-                description = preparation.description,
-                approximateSizeBytes = preparation.approximateSizeBytes,
-            )
+            is TextRecognitionPreparation.PlatformModelsRequired ->
+                MangaReaderTextBlocker.PlatformModelsRequired(preparation.description)
             is TextRecognitionPreparation.PipelineChoiceRequired ->
                 MangaReaderTextBlocker.PipelineChoiceRequired(preparation.language)
             is TextRecognitionPreparation.Unavailable -> when (val reason = preparation.reason) {
@@ -519,6 +482,15 @@ internal class MangaReaderTextSession(
         }
         cancelRecognition()
         mutableState.update { it.copy(blocker = blocker) }
+        if (blocker is MangaReaderTextBlocker.ModelsRequired) resumeOnceInstalled(blocker.models)
+    }
+
+    /** Goes on by itself once [models] are there, whichever screen had them downloaded. */
+    private fun resumeOnceInstalled(models: List<ModelArtifactDescriptor>) {
+        modelWait = scope.launch {
+            val _ = observeModels(models).first { states -> states.all { it is ModelArtifactState.Installed } }
+            resume()
+        }
     }
 
     private fun cancelRecognition() {

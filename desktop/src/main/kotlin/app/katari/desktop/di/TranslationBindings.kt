@@ -7,6 +7,7 @@ import app.katari.desktop.translation.WindowEntryTranslateSettingsScreens
 import app.katari.desktop.translation.server.FileServerConnectionPreferenceStores
 import app.katari.desktop.translation.server.UnguardedServerLocalNetwork
 import app.katari.desktop.translation.server.WindowServerSetupDestination
+import app.katari.entry.translation.ui.setup.host.EntryTranslateSettingsScreens
 import app.katari.translation.api.host.TranslationSettingsDestination
 import app.katari.translation.provider.server.SecretStore
 import app.katari.translation.provider.server.ServerConnectionPreferenceStores
@@ -17,7 +18,6 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
-import eu.kanade.tachiyomi.ui.entry.translation.EntryTranslateSettingsScreens
 
 @BindingContainer
 interface TranslationBindings {

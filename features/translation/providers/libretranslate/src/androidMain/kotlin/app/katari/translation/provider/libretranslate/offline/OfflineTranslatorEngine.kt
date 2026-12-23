@@ -1,6 +1,7 @@
 package app.katari.translation.provider.libretranslate.offline
 
 import app.katari.translation.api.engine.KnownTranslationEngine
+import app.katari.translation.api.engine.PlatformTranslationEngine
 import app.katari.translation.api.engine.TranslationEngineArtwork
 import app.katari.translation.api.engine.TranslationEngineBuildAvailability
 import app.katari.translation.api.engine.TranslationEngineDetails
@@ -178,13 +179,13 @@ internal class OfflineTranslatorEngine(
     ) : ReadyTranslationEngineRequest
 
     companion object {
-        val ENGINE_ID = TranslationEngineId("offline-translator")
+        val ENGINE_ID = PlatformTranslationEngine.OfflineTranslator.id
         val PROVIDER_ID = TranslationProviderId("offline-translator")
 
         /** How the app answers when its HTTP API isn't set up for what it is asked. */
         private val CLIENT_ERROR_STATUSES = 400..499
         const val PROVIDER_NAME = "Offline Translator"
-        const val ENGINE_NAME = "Offline Translator"
+        val ENGINE_NAME = PlatformTranslationEngine.OfflineTranslator.engineName
         const val SETUP_DESCRIPTION =
             "Enable the HTTP API in Offline Translator, download the required language models, and verify the port."
         val DISCLOSURE = TranslationProviderDisclosure(

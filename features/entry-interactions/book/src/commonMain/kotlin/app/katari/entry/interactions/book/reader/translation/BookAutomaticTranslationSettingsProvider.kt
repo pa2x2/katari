@@ -19,8 +19,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.book_reader_automatic_translation
 import tachiyomi.i18n.book_reader_automatic_translation_summary
 import tachiyomi.i18n.book_reader_configure_translation
-import tachiyomi.i18n.book_reader_translation_engine_missing
 import tachiyomi.i18n.book_reader_translation_engine_not_configured
+import tachiyomi.i18n.named_not_on_this_device
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.i18n.translation_engine_not_set_up
 import tachiyomi.i18n.translation_service_missing
@@ -73,7 +73,7 @@ internal class BookAutomaticTranslationSettingsProvider(
             TranslationDeviceAvailability.EngineNotConfigured ->
                 disabled(MR.strings.book_reader_translation_engine_not_configured)
             is TranslationDeviceAvailability.SelectedEngineMissing ->
-                disabled(MR.strings.book_reader_translation_engine_missing, engine.value)
+                disabled(MR.strings.named_not_on_this_device, engineName)
             is TranslationDeviceAvailability.SelectedEngineNeedsSetup ->
                 disabled(MR.strings.translation_engine_not_set_up, engineName)
             is TranslationDeviceAvailability.SelectedEngineUnavailable ->

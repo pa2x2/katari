@@ -84,4 +84,5 @@ actual val platformPresentation = PlatformPresentation(
     signInPageQrNote = PlatformStrings.google_drive_qr_note,
     subtitleAccountPasswordNote = PlatformStrings.subtitle_account_password_note,
     subtitleAccountUnavailableNote = PlatformStrings.subtitle_account_needs_keyring,
+    addTranslationLanguageHint = null,
 )

@@ -36,7 +36,6 @@ internal fun TranslationEnginePickerContent(
             onSelect = onSelect,
             onOpenSetup = onOpenSetup,
             onOpenDocumentation = onOpenDocumentation,
-            showManagementActions = true,
             showMissingSelectionNotice = true,
             modifier = Modifier
                 .fillMaxSize()

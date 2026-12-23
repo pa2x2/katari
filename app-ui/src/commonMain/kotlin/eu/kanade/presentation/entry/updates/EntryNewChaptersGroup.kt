@@ -1,6 +1,8 @@
 package eu.kanade.presentation.entry.updates
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.newchapters.EntryAutomaticDownloadRule
 import app.katari.entry.interactions.newchapters.EntryNewChapterAction
@@ -14,6 +16,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetups
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.model.EntryRuleMode
@@ -23,7 +26,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * What happens to [entry]'s new chapters: whether they download, then each kind of [chapterWork] that has a row there,
  * each chosen by the entry or left to the library's rules, with what the choice leads to now. [downloadSetNote] says
- * the download choice was just set to always for a kind of work, in place of its status.
+ * the download choice was just set to always for a kind of work, in place of its status. A kind that lacks something it
+ * needs says so under its row, by [setups].
  */
 @Composable
 internal fun EntryNewChaptersGroup(
@@ -32,8 +36,11 @@ internal fun EntryNewChaptersGroup(
     categories: Map<Long, Category>,
     downloadSetNote: StringResource?,
     chapterWork: (EntryChapterWorkKind) -> ChapterWorkPresentation?,
+    setups: NewChapterWorkSetups,
     onModeSelected: (EntryNewChapterAction, EntryRuleMode) -> Unit,
+    onSetUpWork: (EntryChapterWorkKind) -> Unit,
 ) {
+    val missingSetups by setups.missing.collectAsState()
     val presentation = entry.type.entryTypePresentation()
     RowGroupHeader(stringResource(presentation.newChildrenHeaderLabel))
     RowGroup {
@@ -58,6 +65,11 @@ internal fun EntryNewChaptersGroup(
                     supportingTone = if (work.statusWarns) ContentTone.Warning else ContentTone.Secondary,
                     enabled = turnedOffNote == null,
                 )
+            }
+            if (work.kind in missingSetups) {
+                row(key = "${work.kind.id}-setup") {
+                    setups.MissingRow(work.kind, onSetUp = { onSetUpWork(work.kind) })
+                }
             }
         }
     }

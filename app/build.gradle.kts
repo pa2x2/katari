@@ -261,6 +261,7 @@ dependencies {
     implementation(dependencies.project(mapOf("path" to projects.core.coreMetadata.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.entryInteractions.path)))
     implementation(dependencies.project(mapOf("path" to projects.features.entryInteractions.host.path)))
+    implementation(dependencies.project(mapOf("path" to projects.features.entryTranslationUi.path)))
     implementation(dependencies.project(mapOf("path" to projects.sources.entrySourceApi.path)))
     implementation(dependencies.project(mapOf("path" to projects.sources.extensionRuntime.path)))
     implementation(dependencies.project(mapOf("path" to projects.sources.sourceApi.path)))

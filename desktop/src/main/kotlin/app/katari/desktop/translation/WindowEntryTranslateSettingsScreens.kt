@@ -2,11 +2,11 @@ package app.katari.desktop.translation
 
 import app.katari.core.platform.PlatformContext
 import app.katari.desktop.window.WindowPlatformContext
+import app.katari.entry.translation.ui.setup.host.EntryTranslateSettingsScreens
 import app.katari.language.api.tag.LanguageTag
 import cafe.adriel.voyager.core.screen.Screen
 import dev.zacsweers.metro.Inject
 import eu.kanade.presentation.more.settings.screen.textrecognition.languages.TextRecognitionOverridePipelineScreen
-import eu.kanade.tachiyomi.ui.entry.translation.EntryTranslateSettingsScreens
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 
 /**

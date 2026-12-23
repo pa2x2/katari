@@ -3,6 +3,7 @@ package app.katari.entry.interactions.translate
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkProgress
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkResult
 import app.katari.entry.interactions.translation.EntryTranslationLanguageChoices
+import app.katari.translation.api.engine.TranslationEngineId
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -14,12 +15,13 @@ interface EntryTranslateProcessor {
 
     /**
      * What [entry]'s chapters that state [chapterLanguage] would be translated with, given the series' chosen
-     * [languages], and what blocks it.
+     * [languages] and [engine], null for the profile's, and what blocks it.
      */
     suspend fun prepare(
         entry: Entry,
         chapterLanguage: String?,
         languages: EntryTranslationLanguageChoices,
+        engine: TranslationEngineId?,
     ): EntryTranslatePreparation
 
     /** Those of [chapters] that have a stored translation. */

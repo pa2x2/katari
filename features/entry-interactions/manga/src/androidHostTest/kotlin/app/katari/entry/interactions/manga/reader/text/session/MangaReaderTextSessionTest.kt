@@ -6,7 +6,6 @@ import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTran
 import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslator
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.image.ImageContentKey
-import app.katari.text.recognition.api.host.TextRecognitionPlatformModelsResult
 import app.katari.translation.ui.session.language.TranslationLanguageContext
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter
@@ -101,7 +100,6 @@ class MangaReaderTextSessionTest {
             recognition = recognition,
             modelStore = FakeModelStore(),
             translator = MangaPageTranslator(translation, languages, engineName = { null }),
-            installPlatformModels = { _, _ -> TextRecognitionPlatformModelsResult.Installed },
             scope = backgroundScope,
             declaredLanguage = declaredLanguage,
             pageLanguage = pageLanguage,
