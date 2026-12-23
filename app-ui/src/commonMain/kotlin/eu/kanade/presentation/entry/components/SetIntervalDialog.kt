@@ -41,7 +41,7 @@ fun SetIntervalDialog(
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
-            Text(entryReleaseEstimateText(interval, release, entryType))
+            Text(entryReleaseEstimateText(release, entryType))
 
             if (onValueChanged != null && LocalAppUiGraph.current.entryUpdateIntervalAvailability.isOffered) {
                 val default = stringResource(MR.strings.label_default)

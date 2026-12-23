@@ -1,6 +1,5 @@
 package app.katari.domain.upcoming
 
-import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 import tachiyomi.domain.library.model.LibraryItem
 import kotlin.time.Instant
@@ -9,9 +8,22 @@ import kotlin.time.Instant
 data class UpcomingRelease(val item: LibraryItem, val expectedAt: Instant)
 
 /**
+ * What to expect of the title by what [expectedReleases] says of its entries. A merged one is expected on the earliest
+ * day from [from] on that one of its shown sources is, or else the last day one was; it stopped once all of them did.
+ */
+fun LibraryItem.expectedRelease(from: Instant, expectedReleases: Map<Long, ExpectedRelease>): ExpectedRelease? {
+    val ofShownSources = memberEntries.filter { it.source in sourceIds }.mapNotNull { expectedReleases[it.id] }
+    val days = ofShownSources.filterIsInstance<ExpectedRelease.On>()
+    return days.filter { it.at >= from }.minByOrNull(ExpectedRelease.On::at)
+        ?: days.maxByOrNull(ExpectedRelease.On::at)
+        ?: ofShownSources.filterIsInstance<ExpectedRelease.Stopped>().maxByOrNull(
+            ExpectedRelease.Stopped::lastReleaseAt,
+        )
+}
+
+/**
  * The titles expected to release something from [from] on, soonest first, by what [expectedReleases] says of their
- * entries. A merged title is expected on the earliest day one of its shown sources is, and one that stopped releasing
- * isn't expected at all. With [includedCategories] only titles in one of them count; titles in
+ * entries. With [includedCategories] only titles in one of them count; titles in
  * [excludedCategories] never do.
  */
 fun List<LibraryItem>.upcomingReleases(
@@ -25,14 +37,9 @@ fun List<LibraryItem>.upcomingReleases(
             item.categories.none { it in excludedCategories }
     }
         .mapNotNull { item ->
-            item.memberEntries
-                .filter { it.source in item.sourceIds && it.status in RELEASING_STATUSES }
-                .mapNotNull { (expectedReleases[it.id] as? ExpectedRelease.On)?.at }
-                .filter { it >= from }
-                .minOrNull()
-                ?.let { UpcomingRelease(item, it) }
+            (item.expectedRelease(from, expectedReleases) as? ExpectedRelease.On)
+                ?.takeIf { it.at >= from }
+                ?.let { UpcomingRelease(item, it.at) }
         }
         .sortedBy(UpcomingRelease::expectedAt)
 }
-
-private val RELEASING_STATUSES = setOf(EntryStatus.ONGOING, EntryStatus.PUBLISHING_FINISHED)

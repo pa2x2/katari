@@ -46,6 +46,7 @@ import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.interactor.GetLibraryEntries
+import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.domain.library.model.LibraryItem
@@ -132,10 +133,11 @@ class UpcomingViewModel(
         }
     }
 
-    /** What to expect of the entries whose expected day hasn't passed, the only ones that can be upcoming. */
+    /** What to expect of the still releasing entries whose expected day hasn't passed, the only upcoming ones. */
     private suspend fun expectedReleases(items: List<LibraryItem>): Map<Long, ExpectedRelease> {
         val startOfToday = startOfToday().toEpochMilliseconds()
-        val entries = items.flatMap(LibraryItem::memberEntries).filter { it.nextUpdate >= startOfToday }
+        val entries = items.flatMap(LibraryItem::memberEntries)
+            .filter { it.nextUpdate >= startOfToday && it.status in RELEASING_STATUSES }
         return fetchInterval.expectedReleases(entries).first()
     }
 
@@ -241,6 +243,10 @@ class UpcomingViewModel(
                 includedCategories.getAndSet { it + category.id }
             }
         }
+    }
+
+    private companion object {
+        val RELEASING_STATUSES = setOf(EntryStatus.ONGOING, EntryStatus.PUBLISHING_FINISHED)
     }
 
     private data class CategoryFilter(val included: List<Long>, val excluded: List<Long>)

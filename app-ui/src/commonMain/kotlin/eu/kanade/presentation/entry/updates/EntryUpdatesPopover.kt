@@ -121,7 +121,7 @@ fun EntryUpdatesPopover(
                         onModeSelected = onNewChapterModeSelected,
                     )
                 }
-                val releaseEstimate = entryReleaseEstimateText(entry.fetchInterval, expectedRelease, entry.type)
+                val releaseEstimate = entryReleaseEstimateText(expectedRelease, entry.type)
                 if (onReleaseEstimateClicked != null) {
                     RowGroupGap()
                     RowGroup {

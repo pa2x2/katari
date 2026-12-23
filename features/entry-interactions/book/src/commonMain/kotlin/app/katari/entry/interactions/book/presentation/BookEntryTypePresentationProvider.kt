@@ -72,7 +72,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
             expected = MR.strings.manga_interval_expected_update,
             expectedToday = MR.strings.manga_interval_expected_update_today,
             stopped = MR.strings.manga_interval_no_release,
-            none = MR.strings.manga_interval_expected_update_null,
+            none = MR.strings.item_interval_expected_update_null,
         ),
         immersiveOpenLabel = MR.strings.action_open,
         immersiveOpenIcon = MaterialSymbols.Rounded.Book,

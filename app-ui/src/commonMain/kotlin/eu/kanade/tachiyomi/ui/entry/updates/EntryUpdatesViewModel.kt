@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.entry.updates
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.domain.upcoming.expectedRelease
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import app.katari.entry.interactions.newchapters.EntryNewChapters
@@ -26,16 +27,22 @@ import eu.kanade.tachiyomi.source.visualName
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.category.repository.CategoryRepository
 import tachiyomi.domain.entry.interactor.GetLibraryEntries
@@ -49,6 +56,7 @@ import tachiyomi.domain.library.update.model.EntryUpdateStatus
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
 import tachiyomi.domain.source.service.SourceManager
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 /**
@@ -90,6 +98,10 @@ class EntryUpdatesViewModel(
 
     init {
         val sourceIds = flow { emit(entryRepository.getEntriesByIds(memberIds).map { it.source }.distinct()) }
+        // Null outside the library
+        val libraryItem = getLibraryEntries.subscribe(memberIds)
+            .map { it.firstOrNull() }
+            .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
         viewModelScope.launch {
             combine(
                 rulesRepository.subscribeEntryMode(entryId),
@@ -121,9 +133,13 @@ class EntryUpdatesViewModel(
                 }
         }
         viewModelScope.launch {
-            entryRepository.getEntryByIdAsFlow(entryId)
-                .flatMapLatest { entry -> fetchInterval.expectedReleases(listOf(entry)) }
-                .collectLatest { releases -> state.update { it.copy(expectedRelease = releases[entryId]) } }
+            libraryItem
+                .flatMapLatest { item ->
+                    if (item == null) return@flatMapLatest flowOf(null)
+                    fetchInterval.expectedReleases(item.memberEntries)
+                        .map { releases -> item.expectedRelease(startOfToday(), releases) }
+                }
+                .collectLatest { release -> state.update { it.copy(expectedRelease = release) } }
         }
         viewModelScope.launch {
             val settingsReader = LibraryUpdateSettings.Reader(libraryPreferences, rulesRepository)
@@ -137,13 +153,13 @@ class EntryUpdatesViewModel(
                 .distinctUntilChanged()
                 .flatMapLatest(libraryUpdateSchedule::nextRunFlow)
             combine(
-                getLibraryEntries.subscribe(memberIds),
+                libraryItem,
                 nextRunAt,
                 // The finder reads these itself, so their changes only have it look again
                 settingsReader.changes(),
                 rulesRepository.subscribeEntryMode(entryId),
                 reportRepository.subscribeStatus(entryId),
-            ) { items, runAt, _, _, _ -> items.firstOrNull() to runAt?.let(Instant::fromEpochMilliseconds) }
+            ) { item, runAt, _, _, _ -> item to runAt?.let(Instant::fromEpochMilliseconds) }
                 .mapLatest { (item, runAt) -> item?.let { nextCheckFinder.find(it, runAt) } }
                 .collectLatest { nextCheck -> state.update { it.copy(nextCheck = nextCheck) } }
         }
@@ -152,6 +168,11 @@ class EntryUpdatesViewModel(
                 .flatMapLatest(newChaptersFeature::observe)
                 .collectLatest { newChapters -> state.update { it.copy(newChapters = newChapters) } }
         }
+    }
+
+    private fun startOfToday(): Instant {
+        val timeZone = TimeZoneContext.System.currentTimeZone()
+        return Clock.System.now().toLocalDateTime(timeZone).date.atStartOfDayIn(timeZone)
     }
 
     fun setMode(mode: EntryRuleMode) {
@@ -195,7 +216,7 @@ class EntryUpdatesViewModel(
         /** For naming the category a decision came from. */
         val categories: Map<Long, Category> = emptyMap(),
         val pausedSources: List<PausedSource> = emptyList(),
-        /** Null while loading and when nothing is predicted. */
+        /** Null while loading, outside the library and when nothing is predicted. */
         val expectedRelease: ExpectedRelease? = null,
         /** Null while loading and outside the library. */
         val nextCheck: NextAutomaticCheck? = null,

@@ -15,6 +15,7 @@ import kotlinx.datetime.toLocalDateTime
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryStatus
 import tachiyomi.domain.entry.repository.EntryChapterRepository
+import kotlin.math.absoluteValue
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -80,7 +81,10 @@ class FetchInterval(
                 entry.id to if (stopped) {
                     ExpectedRelease.Stopped(Instant.fromEpochMilliseconds(latestReleases.getValue(entry.id)))
                 } else {
-                    ExpectedRelease.On(Instant.fromEpochMilliseconds(entry.nextUpdate))
+                    ExpectedRelease.On(
+                        at = Instant.fromEpochMilliseconds(entry.nextUpdate),
+                        every = entry.fetchInterval.absoluteValue,
+                    )
                 }
             }
         }

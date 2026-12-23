@@ -13,7 +13,6 @@ import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.math.absoluteValue
 import kotlin.time.Clock
 
 /** Days until [release], counted again each day it shows, or null when none is expected. */
@@ -26,13 +25,9 @@ fun rememberDaysUntilRelease(release: ExpectedRelease?): Int? {
     }
 }
 
-/**
- * When the next release is expected and how often the entry seems to release, or when it last did.
- *
- * @param interval days between releases; negative when the user set it.
- */
+/** When the next release is expected and how often the entry seems to release, or when it last did. */
 @Composable
-fun entryReleaseEstimateText(interval: Int, release: ExpectedRelease?, entryType: EntryType?): String {
+fun entryReleaseEstimateText(release: ExpectedRelease?, entryType: EntryType?): String {
     val vocabulary = entryType.entryTypePresentation().releaseEstimate
     val days = rememberDaysUntilRelease(release)
     return when (release) {
@@ -42,7 +37,7 @@ fun entryReleaseEstimateText(interval: Int, release: ExpectedRelease?, entryType
             stringResource(vocabulary.stopped, absoluteDateText(lastRelease))
         }
         is ExpectedRelease.On -> {
-            val every = pluralStringResource(MR.plurals.day, interval.absoluteValue, interval.absoluteValue)
+            val every = pluralStringResource(MR.plurals.day, release.every, release.every)
             if (days == null || days == 0) {
                 stringResource(vocabulary.expectedToday, every)
             } else {
