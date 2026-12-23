@@ -2,6 +2,7 @@ package app.katari.appupdate
 
 import app.katari.appupdate.check.AvailableUpdate
 import app.katari.appupdate.check.GithubReleaseSource
+import app.katari.appupdate.check.ReleaseVersion
 import app.katari.appupdate.check.selectUpdate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +52,20 @@ class AppUpdateController(
         platform.removeInstalledDownloads()
         if (!preferences.checksAutomatically.get()) return true
         return check(CheckMode.Automatic)
+    }
+
+    /**
+     * Whether to tell the user of [version], which a push says was just released: one an automatic check would offer
+     * and this run hasn't already found.
+     */
+    fun isNews(version: String, prerelease: Boolean): Boolean {
+        val released = ReleaseVersion.parse(version) ?: return false
+        val installed = ReleaseVersion.parse(platform.installedVersion) ?: return false
+        return preferences.checksAutomatically.get() &&
+            preferences.channel.get().offers(prerelease || released.isPrerelease) &&
+            released > installed &&
+            version != preferences.skippedVersion.get() &&
+            version != state.value.update?.version
     }
 
     /** Checks on the user's request: a found update opens the prompt, and a failure is reported. */

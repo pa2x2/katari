@@ -28,7 +28,7 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
       <li><strong>Count this installation</strong> is on until you turn it off.</li>
       <li><strong>Allow analytics</strong> is off until you turn it on.</li>
     </ul>
-    <p>With all three off, Katari sends nothing. Turning a switch off stops what it covers from then on.</p>
+    <p>With all three off, Katari sends none of these. Turning a switch off stops what it covers from then on.</p>
 
     <h3>What they contain</h3>
     <ul>
@@ -101,9 +101,12 @@ import { leavesSite, REPOSITORY } from "../site/links.ts";
       <li>
         <strong>Check for updates automatically</strong>, in <Path>Settings › About</Path>, asks GitHub for the newest
         release of Katari, and on Android of the mpv add-on, every 6 hours while Katari is open. Updates download from
-        GitHub too.
+        GitHub too. Katari for Android as released on GitHub also has Google tell it when a new version comes out: once
+        setup is finished, Google's Firebase Cloud Messaging gives the installation a random identifier and keeps it to
+        deliver that message. Turning the switch off deletes it. Katari FOSS doesn't use it.
         <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" {...leavesSite()}>GitHub's
-        privacy statement</a> applies.
+        privacy statement</a> and <a href="https://firebase.google.com/support/privacy" {...leavesSite()}>Firebase's
+        privacy information</a> apply.
       </li>
       <li>
         <Path>Settings › Players › Anime player › Intro and credits › Find intro and credits times online</Path> is off

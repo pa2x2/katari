@@ -14,12 +14,14 @@ class DesktopAppNotifications : AppNotifications {
     override val isOffered: Boolean = true
 
     override val choices = NotificationChoices.InApp(
-        // Desktop posts none for processing downloads, video playback, incognito mode or keeping sync connected
+        // Desktop posts none for processing downloads, video playback, incognito mode or keeping sync connected,
+        // and tells of its own updates as a common one
         AppNotificationKind.entries - setOf(
             AppNotificationKind.DOWNLOAD_PROCESSING,
             AppNotificationKind.SYNC_CONNECTION,
             AppNotificationKind.VIDEO_PLAYBACK,
             AppNotificationKind.INCOGNITO_MODE,
+            AppNotificationKind.APP_UPDATES,
         ),
     )
 }

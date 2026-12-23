@@ -1,0 +1,53 @@
+name: Release push
+
+# Publishing an Android release, tagged v<version>, tells the installed apps of it through Firebase Cloud Messaging. The
+# app decides whether to show it, so pre-releases are sent too. A sent message can't be taken back, and running this
+# again sends it again, which only replaces the notification.
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  push:
+    name: Tell the apps
+    if: startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-26.04
+    # Google trusts this environment alone to send (its workload identity provider checks for it), and the environment
+    # only runs for v* tags, which only admins may create.
+    environment: release-push
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Sign in to Google
+        id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GOOGLE_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GOOGLE_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/firebase.messaging
+          create_credentials_file: false
+
+      # The topic is the one FirebaseReleasePush.kt follows. Normal priority: a release needn't wake a sleeping phone.
+      # The collapse key leaves a phone that was off with only the newest release.
+      - name: Send
+        env:
+          ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          PROJECT_ID: ${{ steps.google.outputs.project_id }}
+          TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          jq -n --arg version "${TAG#v}" --arg prerelease "$PRERELEASE" '{message: {
+              topic: "android-releases",
+              data: {version: $version, prerelease: $prerelease},
+              android: {priority: "normal", collapse_key: "release"}
+            }}' \
+            | curl --silent --show-error --fail-with-body --json @- \
+                --header "Authorization: Bearer $ACCESS_TOKEN" \
+                "https://fcm.googleapis.com/v1/projects/$PROJECT_ID/messages:send"

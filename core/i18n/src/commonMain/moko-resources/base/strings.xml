@@ -3277,6 +3277,7 @@
     <string name="channel_download_processing">Processing downloads</string>
     <string name="channel_library_updates_profile">Library updates · %s</string>
     <string name="channel_ext_updates">Extension updates</string>
+    <string name="channel_app_updates">App updates</string>
     <string name="channel_video_playback">Video playback</string>
     <string name="notification_kinds_other">Other</string>
 
