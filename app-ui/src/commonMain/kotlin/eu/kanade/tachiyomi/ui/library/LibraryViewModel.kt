@@ -69,6 +69,7 @@ import eu.kanade.presentation.library.offersDownloadedItemsRemoval
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturn
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdit
 import eu.kanade.tachiyomi.ui.entry.merge.MergeEdits
@@ -182,6 +183,8 @@ class LibraryViewModel(
 
     private val libraryShownAt = MutableStateFlow<Long?>(null)
 
+    val categoryEditReturn = CategoryEditReturn(viewModelScope, getCategories)
+
     val mergeWith: MergeWithFlow = mergeWithFactory.create(viewModelScope, onMerged = ::clearSelection)
 
     val moveEvents = Channel<MoveEvent>(Channel.BUFFERED)
@@ -234,6 +237,7 @@ class LibraryViewModel(
             .drop(1)
             .onEach {
                 closeDialog()
+                categoryEditReturn.forget()
                 mergeWith.dismiss()
             }
             .launchIn(viewModelScope)
@@ -800,6 +804,12 @@ class LibraryViewModel(
                 }
 
             mutableState.update { it.copy(dialog = Dialog.ChangeCategory(items = items, preselected)) }
+        }
+    }
+
+    fun leaveToEditCategories(items: List<LibraryItem>, picked: List<CheckboxState<Category>>) {
+        categoryEditReturn.leave(picked, abandon = ::clearSelection) { selection ->
+            mutableState.update { it.copy(dialog = Dialog.ChangeCategory(items, selection)) }
         }
     }
 

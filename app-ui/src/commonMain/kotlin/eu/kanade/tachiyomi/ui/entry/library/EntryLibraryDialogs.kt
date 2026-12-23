@@ -30,7 +30,7 @@ fun EntryLibraryDialogs(
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,
                 onDismissRequest = onDismissRequest,
-                onEditCategories = onEditCategories,
+                onEditCategories = { onEditCategories() },
                 onConfirm = { include, _ ->
                     model.moveEntryToCategoriesAndAddToLibrary(dialog.entry, include)
                 },

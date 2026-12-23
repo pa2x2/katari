@@ -66,6 +66,7 @@ import eu.kanade.presentation.more.settings.screen.data.RestoreStatusNotice
 import eu.kanade.presentation.more.settings.screen.data.rememberRestoreBackupLauncher
 import eu.kanade.presentation.util.Tab
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
+import eu.kanade.tachiyomi.ui.category.CategoryEditReturnEffect
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.deeplink.searchScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
@@ -124,6 +125,7 @@ data object LibraryTab : Tab {
             viewModel.onLibraryShown()
             onStopOrDispose {}
         }
+        CategoryEditReturnEffect(viewModel.categoryEditReturn)
 
         val snackbarHostState = remember { SnackbarHostState() }
         val scrollToTopTarget = remember { LibraryScrollToTopTarget() }
@@ -377,8 +379,8 @@ data object LibraryTab : Tab {
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
                     onDismissRequest = onDismissRequest,
-                    onEditCategories = {
-                        viewModel.clearSelection()
+                    onEditCategories = { picked ->
+                        viewModel.leaveToEditCategories(dialog.items, picked)
                         navigator.push(CategoryScreen())
                     },
                     onConfirm = { include, exclude ->
