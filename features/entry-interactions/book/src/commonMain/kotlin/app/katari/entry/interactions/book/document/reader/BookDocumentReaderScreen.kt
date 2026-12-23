@@ -103,10 +103,12 @@ import app.katari.entry.viewer.settings.ui.ReaderSettingsPanel
 import app.katari.entry.viewer.settings.ui.ReaderSharedSettingDetails
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ViewList
+import app.katari.icons.materialsymbols.rounded.EditNote
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.ReadingPaletteTheme
 import app.katari.translation.ui.presentation.TranslationResultSpeechPhase
@@ -566,6 +568,16 @@ internal fun BookDocumentReaderScreen(
                             ),
                         ),
                         snackbarHostState = settingsSnackbarHostState,
+                        menuItems = { close ->
+                            DropdownMenuItem(
+                                label = stringResource(MR.strings.pref_book_text_rules),
+                                onClick = {
+                                    close()
+                                    host.onOpenTextRules()
+                                },
+                                icon = MaterialSymbols.Rounded.EditNote,
+                            )
+                        },
                     ) { section, sharedRows ->
                         when (section) {
                             ReaderSettingsSection.Reading -> BookDocumentReaderPagingSettings(
