@@ -9,8 +9,8 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The profiles as settings groups: the visible ones, then the archived ones when there are any. Archived profiles other
- * than the active one can be deleted where [canDelete]. [syncStates] holds, by uuid, whether this device syncs each
+ * The profiles as settings groups: the visible ones, then the archived ones when there are any. Every profile but the
+ * default one can be deleted where [canDelete]. [syncStates] holds, by uuid, whether this device syncs each
  * profile while it is linked, empty while it isn't.
  */
 @Composable
@@ -38,7 +38,7 @@ internal fun profileListPreferences(
                     if (profile.isArchived) onRestore(profile) else onDialog(ProfileManagementDialog.Archive(profile))
                 },
                 onSyncChange = { on -> sync?.let { onSyncChange(it, on) } },
-                onDelete = if (profile.isArchived && canDelete && profile.id != activeProfileId) {
+                onDelete = if (canDelete) {
                     { onDialog(ProfileManagementDialog.Delete(profile)) }
                 } else {
                     null

@@ -175,11 +175,10 @@ class ProfileManager(
 
     suspend fun permanentlyDeleteProfile(profileId: Long) {
         if (profileId == ProfileConstants.DEFAULT_PROFILE_ID) return
-        // A restored backup can archive the active profile; switching away from it here would open the next profile
-        // without its unlock, so it is deleted only once another profile is open.
+        // Switching away from the open profile here would open the next one without its unlock, so it is deleted only
+        // once another profile is open.
         if (profileId == activeProfileId) return
-        val profile = profileDatabase.getProfileById(profileId) ?: return
-        if (!profile.isArchived) return
+        if (profileDatabase.getProfileById(profileId) == null) return
         deletion.delete(profileId)
     }
 

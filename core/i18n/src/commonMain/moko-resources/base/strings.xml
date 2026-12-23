@@ -2144,7 +2144,6 @@
     <string name="profiles_add_profile">Add profile</string>
     <string name="profiles_rename_profile">Rename profile</string>
     <string name="profiles_archive_profile">Archive profile</string>
-    <string name="profiles_delete_profile">Delete profile</string>
     <string name="profiles_archived">Archived</string>
     <string name="profiles_active">Active</string>
     <string name="profiles_default">Default</string>
@@ -2152,9 +2151,13 @@
     <string name="profiles_locked">Locked</string>
     <string name="profiles_name_exists">A profile with this name already exists</string>
     <string name="profiles_archive_profile_confirmation">Archive %1$s?</string>
-    <string name="profiles_delete_profile_confirmation">Delete %1$s permanently?</string>
-    <!-- %1$s is the profile's name; asked while this device syncs -->
-    <string name="profiles_delete_profile_confirmation_synced">Delete %1$s permanently, here and on every device linked to your sync account?</string>
+    <string name="profiles_delete_title">Delete %1$s?</string>
+    <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads another profile also has stay.</string>
+    <!-- The same while this device syncs -->
+    <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads another profile also has stay.</string>
+    <string name="profiles_archive_instead">Archive instead</string>
+    <!-- Why the default profile's menu greys out Archive and Delete -->
+    <string name="profiles_not_for_default">Not for the default profile</string>
     <string name="move_entries_action">Move to profile</string>
     <string name="move_entries_select_profile">Select destination profile</string>
     <string name="move_entries_select_category">Select destination category</string>
