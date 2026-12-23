@@ -14,11 +14,11 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScaffold
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.setting.settingsPageBack
-import kotlin.time.Instant
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import kotlin.time.Instant
 
 /**
  * Sync → Changed on other devices: the settings other devices changed here in the last 14 days, by day, newest first,
