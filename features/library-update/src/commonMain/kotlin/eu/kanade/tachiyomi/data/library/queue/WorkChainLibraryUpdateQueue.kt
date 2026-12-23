@@ -144,7 +144,7 @@ class WorkChainLibraryUpdateQueue(
                 run.run(nextInQueue = nextProfileFlow(id), onScoped = onScoped)
             } finally {
                 withNonCancellableContext {
-                    val result = LibraryUpdateResult.of(id, run.ownStatuses())
+                    val result = run.result(id)
                     results.update { it + (input.profileId to result) }
                 }
             }

@@ -2676,6 +2676,8 @@
     <string name="updating_named">Updating %s</string>
     <string name="action_updates_choices">Updates…</string>
     <string name="library_update_done">Update done</string>
+    <!-- Followed by the reason: "Update failed · No Internet connection" -->
+    <string name="library_update_failed">Update failed</string>
     <string name="library_update_nothing_checked">Nothing was checked</string>
     <string name="library_update_check_skipped">Check skipped</string>
     <string name="manga_from_library">From library</string>
@@ -3021,7 +3023,7 @@
     <!-- Updates -->
     <string name="updating_library">Updating library</string>
     <string name="update_already_running">An update is already running</string>
-    <string name="library_update_view_running">View</string>
+    <string name="library_update_view_report">View</string>
     <string name="library_update_queued">Update queued. It starts when %s\'s update finishes.</string>
     <string name="library_update_waiting">Waiting for %s\'s update</string>
     <string name="updates_last_update_info">Library last updated: %s</string>

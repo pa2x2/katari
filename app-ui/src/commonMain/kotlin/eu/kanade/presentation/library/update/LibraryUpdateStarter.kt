@@ -17,6 +17,7 @@ import app.katari.presentation.kit.mascot.PonFace
 import kotlinx.coroutines.launch
 import tachiyomi.domain.library.service.LibraryUpdateQueue
 import tachiyomi.domain.library.update.model.LibraryUpdateOutcomeCounts
+import tachiyomi.domain.library.update.model.LibraryUpdateResult
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.pluralStringResource
@@ -25,8 +26,8 @@ import tachiyomi.i18n.platform.stringResource
 /**
  * Starts library updates from a screen, saying in a snackbar when the update has to wait for another profile's or one
  * is already running. Screens without their own summary of the latest update use
- * [rememberReportingLibraryUpdateStarter], which also sums a started update up once it finishes and offers to check
- * what the rules skipped.
+ * [rememberReportingLibraryUpdateStarter], which also sums a started update up once it finishes and offers its report
+ * when something failed, or to check what the rules skipped.
  */
 class LibraryUpdateStarter internal constructor(
     private val onStarted: (updateId: String) -> Unit,
@@ -64,26 +65,28 @@ fun rememberLibraryUpdateStarter(
 ): LibraryUpdateStarter = rememberStarter(snackbarHostState, onStarted = {}, onViewRunning = onViewRunning)
 
 /**
- * @param onViewRunning opens the report of the update already running when one is refused for it.
+ * @param onViewReport opens the update report, for an update already running when one is refused for it, and for the
+ * reasons when a finished one failed to check something.
  */
 @Composable
 fun rememberReportingLibraryUpdateStarter(
     snackbarHostState: SnackbarHostState,
     updateQueue: LibraryUpdateQueue,
-    onViewRunning: () -> Unit,
+    onViewReport: () -> Unit,
 ): LibraryUpdateStarter {
     val scope = rememberCoroutineScope()
     var awaitedUpdateId by rememberSaveable { mutableStateOf<String?>(null) }
     val starter = rememberStarter(
         snackbarHostState,
         onStarted = { awaitedUpdateId = it },
-        onViewRunning = onViewRunning,
+        onViewRunning = onViewReport,
     )
     LibraryUpdateResultSnackbar(
         updateId = awaitedUpdateId,
         updateQueue = updateQueue,
         snackbarHostState = snackbarHostState,
         onShown = { awaitedUpdateId = null },
+        onViewReport = onViewReport,
         onCheckSkipped = { entryIds ->
             scope.launch { val _ = starter.start { updateQueue.startSelection(entryIds) } }
         },
@@ -116,7 +119,7 @@ private fun rememberStarter(
                     val view = currentOnViewRunning
                     val picked = snackbarHostState.showSnackbar(
                         message = context.stringResource(MR.strings.update_already_running),
-                        actionLabel = view?.let { context.stringResource(MR.strings.library_update_view_running) },
+                        actionLabel = view?.let { context.stringResource(MR.strings.library_update_view_report) },
                     )
                     if (picked) view?.invoke()
                 }
@@ -131,26 +134,35 @@ private fun LibraryUpdateResultSnackbar(
     updateQueue: LibraryUpdateQueue,
     snackbarHostState: SnackbarHostState,
     onShown: () -> Unit,
+    onViewReport: () -> Unit,
     onCheckSkipped: (entryIds: List<Long>) -> Unit,
 ) {
     val context = currentPlatformContext()
     val currentOnShown by rememberUpdatedState(onShown)
+    val currentOnViewReport by rememberUpdatedState(onViewReport)
     val currentOnCheckSkipped by rememberUpdatedState(onCheckSkipped)
     LaunchedEffect(updateId) {
         if (updateId == null) return@LaunchedEffect
         val result = updateQueue.awaitResult(updateId)
+        // The report gives the reasons, and can check what was skipped too
+        val hasFailures = result.counts.failed > 0
+        val action = when {
+            hasFailures -> MR.strings.library_update_view_report
+            result.counts.skipped > 0 -> MR.strings.library_update_check_skipped
+            else -> null
+        }
         val picked = snackbarHostState.showSnackbar(
-            message = context.libraryUpdateResultMessage(result.counts),
-            actionLabel = context.stringResource(MR.strings.library_update_check_skipped).takeIf {
-                result.counts.skipped > 0
-            },
+            message = context.libraryUpdateResultMessage(result),
+            actionLabel = action?.let { context.stringResource(it) },
             withDismissAction = true,
             duration = SnackbarDuration.Long,
             mascot = result.counts.resultFace(),
         )
         // Clearing the request restarts this effect, so it has to wait until the snackbar is done.
         currentOnShown()
-        if (picked) currentOnCheckSkipped(result.skippedEntryIds)
+        if (picked) {
+            if (hasFailures) currentOnViewReport() else currentOnCheckSkipped(result.skippedEntryIds)
+        }
     }
 }
 
@@ -160,10 +172,24 @@ private fun LibraryUpdateOutcomeCounts.resultFace(): PonFace = when {
     else -> PonFace.Asleep
 }
 
-private fun PlatformContext.libraryUpdateResultMessage(counts: LibraryUpdateOutcomeCounts): String {
+private fun PlatformContext.libraryUpdateResultMessage(result: LibraryUpdateResult): String {
+    val counts = result.counts
+    if (result.titleErrors.isNotEmpty()) {
+        // A merged title's sources can fail for different reasons, which only the report has room for
+        val details = if (result.titleErrors.size == 1) {
+            listOf(result.titleErrors.single() ?: stringResource(MR.strings.unknown_error))
+        } else {
+            libraryUpdateOutcomeCounts(counts)
+        }
+        return (listOf(stringResource(MR.strings.library_update_failed)) + details).joinToString(" · ")
+    }
     val nothingChecked = counts.checked == 0
     val headline = stringResource(
-        if (nothingChecked) MR.strings.library_update_nothing_checked else MR.strings.library_update_done,
+        when {
+            nothingChecked -> MR.strings.library_update_nothing_checked
+            counts.newChapters == 0 && counts.failed == 0 -> MR.strings.library_update_report_no_changes
+            else -> MR.strings.library_update_done
+        },
     )
     // Switched-off entries are left out by the user's own choice, so they are only worth naming when they are why a
     // refresh, such as one of a switched-off category's page, checked nothing.

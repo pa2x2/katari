@@ -26,7 +26,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * An entry of the report led by its cover, or with a null [entry] a source standing for several entries. [actions]
- * sit under the text, lined up with the title.
+ * sit under the text, lined up with the title. A [subtitle] that [isError] shows whole, as it says why a check failed.
  *
  * An entry's details start with its type's icon and end with its [sourceName], as in Updates, so entries of the same
  * title, such as a manga and its novel, tell apart. [onClickCover] opens the entry where the row itself does something
@@ -45,6 +45,7 @@ internal fun ReportRow(
     actions: (@Composable () -> Unit)? = null,
 ) {
     val subtitleTone = if (isError) ContentTone.Error else ContentTone.Inherit
+    val subtitleMaxLines = if (isError) Int.MAX_VALUE else 1
     if (entry == null) {
         SettingsRow(
             title = title,
@@ -56,7 +57,7 @@ internal fun ReportRow(
                         text = subtitle,
                         role = TextRole.Supporting,
                         tone = subtitleTone,
-                        maxLines = 1,
+                        maxLines = subtitleMaxLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -79,7 +80,7 @@ internal fun ReportRow(
                 ),
                 role = TextRole.Supporting,
                 separator = " · ",
-                maxLines = 1,
+                maxLines = subtitleMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }

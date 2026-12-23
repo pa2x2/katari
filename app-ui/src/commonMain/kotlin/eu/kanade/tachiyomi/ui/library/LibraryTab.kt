@@ -138,7 +138,7 @@ data object LibraryTab : Tab {
         val updateStarter = rememberReportingLibraryUpdateStarter(
             snackbarHostState,
             updateQueue,
-            onViewRunning = { navigator.push(LibraryUpdateReportScreen()) },
+            onViewReport = { navigator.push(LibraryUpdateReportScreen()) },
         )
 
         val onClickRefresh: suspend (LibraryViewModel.State) -> Boolean = { state ->
