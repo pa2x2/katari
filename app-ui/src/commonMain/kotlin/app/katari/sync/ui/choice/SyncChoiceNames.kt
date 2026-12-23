@@ -90,6 +90,13 @@ internal val SettingsArea.titleRes: StringResource
 @Composable
 internal fun SettingsArea.title(): String = stringResource(titleRes)
 
+/** An area's settings named inside a sentence: "Library settings". */
+@Composable
+internal fun SettingsArea.settingsTitle(): String = when (this) {
+    SettingsArea.EXTENSION_SETTINGS -> title()
+    else -> stringResource(MR.strings.sync_choices_area_settings, title())
+}
+
 internal val SettingsArea.icon: ImageVector
     get() = when (this) {
         SettingsArea.APPEARANCE -> MaterialSymbols.Rounded.Palette

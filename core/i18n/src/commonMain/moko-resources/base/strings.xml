@@ -3932,7 +3932,7 @@
     <string name="sync_area_switch">Sync %1$s settings</string>
     <!-- Two parts of a setting's line in a sync area's list: where Settings shows it and whether it syncs, as in "Manga reader · Display · Off · kept on this device" -->
     <!-- %1$s is a Settings area, such as "Readers" -->
-    <string name="sync_area_again_title">Sync %1$s settings again?</string>
+    <string name="sync_area_again_title">Sync %1$s again?</string>
     <string name="sync_area_again_text">This device changed them while they weren't synced.</string>
     <string name="sync_area_keep_account">Account's settings</string>
     <string name="sync_area_keep_device">This device's settings</string>
