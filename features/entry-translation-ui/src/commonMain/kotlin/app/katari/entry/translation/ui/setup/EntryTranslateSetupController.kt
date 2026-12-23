@@ -10,6 +10,7 @@ import app.katari.entry.interactions.translate.EntryTranslateRequirement
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
 import app.katari.entry.translation.ui.setup.host.EntryTranslateSettingsScreens
 import app.katari.entry.translation.ui.setup.sheet.EntryTranslateSetupSheet
+import app.katari.entry.translation.ui.setup.sheet.PendingFix
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
@@ -67,6 +68,14 @@ class EntryTranslateSetupController private constructor(
     /** The sheet, while something is missing and the person hasn't closed it. */
     val sheet: StateFlow<EntryTranslateSetupState?> = mutableSheet.asStateFlow()
 
+    private val mutableOpenFix = MutableStateFlow<PendingFix?>(null)
+
+    /**
+     * The fix whose dialog or picker is open over the sheet. Kept here because the sheet itself is gone while an engine's
+     * own setup, opened from the picker, covers the screen.
+     */
+    internal val openFix: StateFlow<PendingFix?> = mutableOpenFix.asStateFlow()
+
     private val mutableFixes = MutableSharedFlow<Unit>()
 
     /** Emits when a fix started from the sheet is through, which may be long after the sheet was closed. */
@@ -100,6 +109,7 @@ class EntryTranslateSetupController private constructor(
             if (answer === pending) {
                 answer = null
                 mutableSheet.value = null
+                closeFix()
             }
         }
     }
@@ -130,6 +140,14 @@ class EntryTranslateSetupController private constructor(
 
     internal fun confirm() {
         mutableSheet.value?.ready?.let { answer?.complete(it) }
+    }
+
+    internal fun openFix(fix: PendingFix) {
+        mutableOpenFix.value = fix
+    }
+
+    internal fun closeFix() {
+        mutableOpenFix.value = null
     }
 
     /** Prepares again, for example after the person returned from settings. */

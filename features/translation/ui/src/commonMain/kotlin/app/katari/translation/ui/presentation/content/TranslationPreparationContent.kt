@@ -26,6 +26,9 @@ import app.katari.translation.api.preparation.TranslationTargetChoiceReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.ui.presentation.TranslationSessionExternalAction
 import app.katari.translation.ui.presentation.engine.TranslationEngineHelp
+import app.katari.translation.ui.presentation.engine.actionLabel
+import app.katari.translation.ui.presentation.engine.hint
+import app.katari.translation.ui.presentation.engine.message
 import app.katari.translation.ui.presentation.language.TranslationLanguageChipPair
 import app.katari.translation.ui.presentation.language.TranslationLanguageSuggestionChips
 import app.katari.translation.ui.session.language.TranslationLanguageSuggestions
@@ -93,9 +96,10 @@ internal fun PreparationContent(
             DocumentationAction(preparation.presentation.documentationUrl, onExternalAction, compact)
         }
         is TranslationPreparation.SystemSetupRequired -> {
-            SessionMessage(preparation.reason.message(), compact)
+            SessionMessage(preparation.reason.message(preparation.presentation.engineName), compact)
+            if (!compact) preparation.reason.hint()?.let { SessionMessage(it, compact = false) }
             SessionActionButton(
-                label = stringResource(MR.strings.label_settings),
+                label = stringResource(preparation.reason.actionLabel),
                 onClick = {
                     onExternalAction(TranslationSessionExternalAction.OpenSetup(preparation.engine))
                 },

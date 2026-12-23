@@ -7,7 +7,6 @@ import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.MessageRow
-import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.ui.presentation.engine.help
 import app.katari.translation.ui.presentation.engine.message
@@ -83,15 +82,7 @@ private fun mangaPageTranslationIssueMessage(issue: MangaPageTranslationIssue): 
             )
     is MangaPageTranslationIssue.LanguageDataRequired ->
         stringResource(MR.strings.translation_engine_language_data, issue.engineName)
-    is MangaPageTranslationIssue.SetupRequired -> when (val reason = issue.reason) {
-        TranslationSystemSetupReason.ServiceDisabled -> stringResource(MR.strings.translation_service_disabled)
-        is TranslationSystemSetupReason.LanguageModelsRequired -> stringResource(
-            MR.strings.translation_engine_needs_languages,
-            issue.engineName,
-            reason.languages.map { it.displayName() }.joinToString(", "),
-        )
-        is TranslationSystemSetupReason.ProviderActionRequired -> reason.description
-    }
+    is MangaPageTranslationIssue.SetupRequired -> issue.reason.message(issue.engineName)
     is MangaPageTranslationIssue.DisclosureRequired ->
         stringResource(MR.strings.translation_engine_not_set_up, issue.engineName)
     MangaPageTranslationIssue.SetupInProgress -> stringResource(MR.strings.translation_setup_in_progress)

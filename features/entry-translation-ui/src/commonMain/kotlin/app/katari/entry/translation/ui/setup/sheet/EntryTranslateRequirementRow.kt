@@ -4,25 +4,23 @@ import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.translate.EntryTranslateRequirement
 import app.katari.language.api.name.displayName
 import app.katari.model.artifacts.ui.state.formatModelArtifactSize
-import app.katari.platform.presentation.platformPresentation
 import app.katari.text.recognition.api.preparation.TextRecognitionPreparation
 import app.katari.text.recognition.api.preparation.TextRecognitionRequirement
 import app.katari.text.recognition.api.preparation.TextRecognitionUnavailableReason
 import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.preparation.TranslationPreparation
 import app.katari.translation.api.preparation.TranslationRequirement
-import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.ui.presentation.engine.TranslationEngineHelp
+import app.katari.translation.ui.presentation.engine.actionLabel
 import app.katari.translation.ui.presentation.engine.help
+import app.katari.translation.ui.presentation.engine.hint
 import app.katari.translation.ui.presentation.engine.message
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
-import tachiyomi.i18n.action_add
 import tachiyomi.i18n.action_change
 import tachiyomi.i18n.action_choose
 import tachiyomi.i18n.action_download
-import tachiyomi.i18n.action_set_up
 import tachiyomi.i18n.chapter_translation_engine_needs_user
 import tachiyomi.i18n.chapter_translation_engine_required
 import tachiyomi.i18n.chapter_translation_page_language
@@ -34,8 +32,6 @@ import tachiyomi.i18n.chapter_translation_target_required
 import tachiyomi.i18n.chapter_translation_unsupported_language
 import tachiyomi.i18n.reader_text_translation_unsupported_pair_unnamed
 import tachiyomi.i18n.translation_engine_language_data
-import tachiyomi.i18n.translation_engine_needs_languages
-import tachiyomi.i18n.translation_service_disabled
 import tachiyomi.i18n.translation_service_missing
 import tachiyomi.i18n.translation_settings_unavailable
 import tachiyomi.i18n.translation_unsupported_language
@@ -105,7 +101,11 @@ private fun translationRow(requirement: TranslationRequirement): EntryTranslateR
         stringResource(MR.strings.translation_engine_language_data, requirement.presentation.engineName),
         action(MR.strings.action_download, EntryTranslateFix.DownloadTranslationModels(requirement)),
     )
-    is TranslationPreparation.SystemSetupRequired -> systemSetupRow(requirement)
+    is TranslationPreparation.SystemSetupRequired -> EntryTranslateRequirementRow(
+        requirement.reason.message(requirement.presentation.engineName),
+        action(requirement.reason.actionLabel, EntryTranslateFix.OpenEngineSetup(requirement.engine)),
+        requirement.reason.hint(),
+    )
     is TranslationPreparation.SetupInProgress -> EntryTranslateRequirementRow(
         stringResource(MR.strings.chapter_translation_setup_in_progress, requirement.presentation.engineName),
     )
@@ -118,29 +118,6 @@ private fun translationRow(requirement: TranslationRequirement): EntryTranslateR
         action(MR.strings.action_choose, EntryTranslateFix.ChooseEngine),
     )
     is TranslationPreparation.Unavailable -> unavailableRow(requirement.reason)
-}
-
-@Composable
-private fun systemSetupRow(requirement: TranslationPreparation.SystemSetupRequired): EntryTranslateRequirementRow {
-    val fix = EntryTranslateFix.OpenEngineSetup(requirement.engine)
-    return when (val reason = requirement.reason) {
-        TranslationSystemSetupReason.ServiceDisabled ->
-            EntryTranslateRequirementRow(stringResource(MR.strings.translation_service_disabled), setUp(fix))
-        is TranslationSystemSetupReason.LanguageModelsRequired -> {
-            val languages = reason.languages.map { it.displayName() }.joinToString(", ")
-            EntryTranslateRequirementRow(
-                stringResource(
-                    MR.strings.translation_engine_needs_languages,
-                    requirement.presentation.engineName,
-                    languages,
-                ),
-                action(MR.strings.action_add, fix),
-                platformPresentation.addTranslationLanguageHint?.let { stringResource(it, languages) },
-            )
-        }
-        is TranslationSystemSetupReason.ProviderActionRequired ->
-            EntryTranslateRequirementRow(reason.description, setUp(fix))
-    }
 }
 
 @Composable
@@ -179,9 +156,6 @@ private fun engineHelp(failure: TranslationEngineFailure): EntryTranslateRequire
         },
     )
 }
-
-@Composable
-private fun setUp(fix: EntryTranslateFix) = action(MR.strings.action_set_up, fix)
 
 @Composable
 private fun action(label: StringResource, fix: EntryTranslateFix) =

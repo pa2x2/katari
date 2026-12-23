@@ -377,7 +377,6 @@
     <string name="translation_languages_unpairable">Not available from %1$s</string>
     <string name="translation_language_unpairable_reason">%1$s has no %2$s → %3$s</string>
     <string name="translation_models_required">Language data is required before translation can continue.</string>
-    <string name="translation_system_setup_required">Complete translation/language setup in Android settings.</string>
     <string name="translation_service_disabled">Enable the Android translation service to continue.</string>
     <string name="translation_setup_in_progress">Translation setup is in progress…</string>
     <string name="translation_service_missing">This device does not provide the Android translation service.</string>

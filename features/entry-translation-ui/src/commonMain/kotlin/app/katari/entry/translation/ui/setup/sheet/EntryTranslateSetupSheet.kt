@@ -10,9 +10,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -59,7 +57,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun EntryTranslateSetupSheet(state: EntryTranslateSetupState, controller: EntryTranslateSetupController) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { controller.refresh() }
     val context = currentPlatformContext()
-    var pending by remember { mutableStateOf<PendingFix?>(null) }
+    val openFix by controller.openFix.collectAsState()
 
     Sheet(onDismissRequest = controller::dismiss) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -87,7 +85,8 @@ internal fun EntryTranslateSetupSheet(state: EntryTranslateSetupState, controlle
                             controller = controller,
                             onFix = { requirement, fix ->
                                 when (fix) {
-                                    is EntryTranslateFix.InDialog -> pending = PendingFix(entries, requirement, fix)
+                                    is EntryTranslateFix.InDialog ->
+                                        controller.openFix(PendingFix(entries, requirement, fix))
                                     is EntryTranslateFix.ChoosePipeline ->
                                         controller.openPipelineChoice(context, fix.language)
                                     is EntryTranslateFix.DownloadTranslationModels ->
@@ -111,7 +110,7 @@ internal fun EntryTranslateSetupSheet(state: EntryTranslateSetupState, controlle
         }
     }
 
-    pending?.let { fix -> EntryTranslateFixDialog(fix, controller, onDone = { pending = null }) }
+    openFix?.let { EntryTranslateFixDialog(it, controller, onDone = controller::closeFix) }
 }
 
 @Composable
