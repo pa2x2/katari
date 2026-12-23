@@ -1,0 +1,23 @@
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/service/MissingChapters.kt
+  s_2b9b4286d58f9b::t_e7293000e17768 44,47-54,58-60,62-63,65-75,77-78
+core/domain/src/commonTest/kotlin/tachiyomi/domain/entry/service/ChapterGroupOrderTest.kt
+  s_2b9b4286d58f9b::t_cf2e01e64f43e9 58-60
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/child/MangaChildListProcessor.kt
+  s_2b9b4286d58f9b::t_feada8d81be5cc 21,115,120,131,142-143,151,154-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "54d8f5a748293d34f607fb430d04a7418227026e",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
