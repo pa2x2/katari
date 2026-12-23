@@ -257,6 +257,12 @@ class PostedEntryDownloadNotifications(
         onClick = NotificationResponse.Open(HomeDestination.Queues),
     )
 
+    /** Posts what the queue's work shows now again; nothing while there is none. */
+    @Synchronized
+    fun repostWork() {
+        shownWork?.let { notifications.post(PROGRESS, it) }
+    }
+
     private fun endWork() {
         forgetProgress()
         shownWork = null
