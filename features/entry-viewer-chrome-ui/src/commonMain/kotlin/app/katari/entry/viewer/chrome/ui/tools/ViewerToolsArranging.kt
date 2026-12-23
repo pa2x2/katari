@@ -43,6 +43,7 @@ import app.katari.presentation.kit.control.DragPreview
 import app.katari.presentation.kit.control.DropTargetPanel
 import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.dialog.DialogActions
+import app.katari.presentation.kit.dialog.DialogScrollEdges
 import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -183,7 +184,7 @@ private fun <T : Enum<T>> ShortArranging(state: ViewerToolsState<T>, byTool: Map
                     byTool,
                     place,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                    chipsModifier = Modifier.verticalScroll(rememberScrollState()),
+                    scrolls = true,
                 )
             }
         }
@@ -247,17 +248,18 @@ private const val MAX_FONT_SCALE_BESIDE_ACTIONS = 1.3f
 
 private val PLACES_OFF_BARS = listOf(ViewerToolPlace.Menu, ViewerToolPlace.NotShown)
 
-/** One of [PLACES_OFF_BARS], holding its tools as chips a drag picks up, and taking tools dropped on it. */
+/**
+ * One of [PLACES_OFF_BARS], holding its tools as chips a drag picks up, and taking tools dropped on it. In a place of a
+ * fixed height the chips scroll ([scrolls]), with a line where more of them are cut off.
+ */
 @Composable
 private fun <T : Enum<T>> ViewerToolPlacePanel(
     state: ViewerToolsState<T>,
     byTool: Map<T, ViewerToolItem<T>>,
     place: ViewerToolPlace,
     modifier: Modifier,
-    chipsModifier: Modifier = Modifier.padding(bottom = KatariTheme.spacing.s),
+    scrolls: Boolean = false,
 ) {
-    val shown = state.shown(place, byTool)
-    val shownTools = shown.map { it.tool }
     DropTargetPanel(
         active = state.target?.place == place,
         valid = !state.dropRefused,
@@ -277,16 +279,35 @@ private fun <T : Enum<T>> ViewerToolPlacePanel(
             role = TextRole.Label,
             tone = ContentTone.Secondary,
         )
-        ChipRow(wrap = true, modifier = chipsModifier) {
-            shown.forEach { item ->
-                key(item.tool) {
-                    AssistChip(
-                        label = item.name,
-                        onClick = {},
-                        modifier = Modifier.viewerToolDragSource(state, item, place, shownTools),
-                        icon = item.icon,
-                    )
-                }
+        if (scrolls) {
+            val scroll = rememberScrollState()
+            DialogScrollEdges(scroll) {
+                ViewerToolChips(state, byTool, place, Modifier.fillMaxSize().verticalScroll(scroll))
+            }
+        } else {
+            ViewerToolChips(state, byTool, place, Modifier.padding(bottom = KatariTheme.spacing.s))
+        }
+    }
+}
+
+@Composable
+private fun <T : Enum<T>> ViewerToolChips(
+    state: ViewerToolsState<T>,
+    byTool: Map<T, ViewerToolItem<T>>,
+    place: ViewerToolPlace,
+    modifier: Modifier,
+) {
+    val shown = state.shown(place, byTool)
+    val shownTools = shown.map { it.tool }
+    ChipRow(wrap = true, modifier = modifier) {
+        shown.forEach { item ->
+            key(item.tool) {
+                AssistChip(
+                    label = item.name,
+                    onClick = {},
+                    modifier = Modifier.viewerToolDragSource(state, item, place, shownTools),
+                    icon = item.icon,
+                )
             }
         }
     }
