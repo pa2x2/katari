@@ -1,0 +1,45 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryViewModel.kt
+  s_f16122478c0a83::t_1e74823d44ba78 17,169,646
+core/data/src/commonMain/kotlin/tachiyomi/data/entry/EntryRepositoryImpl.kt
+  s_f16122478c0a83::t_df6faaf902e278 224-236
+core/data/src/commonMain/sqldelight/tachiyomi/data/entries.sq
+  s_f16122478c0a83::t_d066ba491bc051 266-276
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/repository/EntryRepository.kt
+  s_f16122478c0a83::t_736416313194e4 89-94
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadMaintenanceFeature.kt
+  s_f16122478c0a83::t_a94ad9377e6532 23,26,42-45
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/DefaultEntryDownloadLifecycleFeature.kt
+  s_7defa484cbbf01::t_236b85014d0b03 3,28,182-186
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/DefaultEntryDownloadMaintenanceFeature.kt
+  s_7defa484cbbf01::t_9b90dd00c38239 3,8,16,44,52-54,79,81,90-97
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/EntryDownloadBindings.kt
+  s_7defa484cbbf01::t_f3e753e0b812d2 11,130,140,165-170,177,182
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/download/maintenance/SharedEntryDownloads.kt
+  s_f16122478c0a83::t_a62c7b9dc4a528 1-44
+features/entry-interactions/src/commonTest/kotlin/app/katari/entry/interactions/download/EntryDownloadMaintenanceFeatureTest.kt
+  s_f16122478c0a83::t_57e6e52f663529 3,16,37-86,90,102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9fd40286423236f7b4c3043f9a67dcaa2d89a230",
+  "prompts": {},
+  "sessions": {
+    "s_7defa484cbbf01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e95b0c5c-633b-4379-9b7a-5961648ce7e2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_f16122478c0a83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d8cddb05-613d-4bbc-a235-a22f201e75c3",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
