@@ -74,6 +74,8 @@ internal data class SourceMigrationReviewState(
     val groups: List<SourceMigrationReviewGroup> = emptyList(),
     val filter: SourceMigrationReviewFilter = SourceMigrationReviewFilter.ALL,
     val actionInProgress: Boolean = false,
+    /** Replacements can't be searched for until the device is online again. */
+    val isOffline: Boolean = false,
     val discardCompleted: Boolean = false,
 ) {
     val visibleGroups: List<SourceMigrationReviewGroup>

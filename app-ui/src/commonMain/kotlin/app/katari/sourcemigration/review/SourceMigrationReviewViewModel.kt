@@ -2,6 +2,7 @@ package app.katari.sourcemigration.review
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.sourcemigration.session.SourceMigrationSessionStore
 import app.katari.sourcemigration.session.model.SourceMigrationDiscoveryDepth
 import app.katari.sourcemigration.session.model.SourceMigrationSession
@@ -36,6 +37,7 @@ internal class SourceMigrationReviewViewModel(
     private val reviewVisibility: SourceMigrationReviewVisibility,
     private val sourceNames: SourceInfoNames,
     private val getEntry: GetEntry,
+    private val networkConnectivity: NetworkConnectivity,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -49,6 +51,11 @@ internal class SourceMigrationReviewViewModel(
         field = MutableStateFlow<SourceMigrationReviewState>(SourceMigrationReviewState())
 
     init {
+        viewModelScope.launchIO {
+            networkConnectivity.state().collectLatest { network ->
+                state.update { it.copy(isOffline = !network.isOnline) }
+            }
+        }
         viewModelScope.launchIO {
             // A session's members never change, while it changes with every replacement found
             var members: Map<Long, Entry>? = null

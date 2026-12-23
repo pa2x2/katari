@@ -39,6 +39,7 @@ import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSearchScreen
 import eu.kanade.tachiyomi.ui.browse.migration.search.MigrationMatchReceiver
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 class SourceMigrationReviewScreen(
@@ -113,11 +114,12 @@ class SourceMigrationReviewScreen(
                         else -> stringResource(MR.strings.sourceMigrationReview_title)
                     },
                     subtitle = session?.takeIf { extensionName == null }?.let {
-                        stringResource(
-                            MR.strings.sourceMigrationReview_subtitle,
-                            state.originSourceName,
+                        val entries = pluralStringResource(
+                            MR.plurals.entries_selected_to_move,
+                            count = it.items.size,
                             it.items.size,
                         )
+                        "${state.originSourceName} · $entries"
                     },
                     navigateUp = navigator::pop,
                     actions = {

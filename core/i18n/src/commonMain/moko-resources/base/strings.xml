@@ -553,7 +553,7 @@
     <string name="model_artifacts_approval_allow_metered">Allow download on metered networks</string>
     <string name="model_artifacts_state_not_installed">Not downloaded · %s</string>
     <string name="downloading_amount_of_total">Downloading · %1$s of %2$s</string>
-    <string name="model_artifacts_state_waiting_network">Waiting for a network</string>
+    <string name="waiting_for_network">Waiting for a network</string>
     <string name="model_artifacts_state_waiting_unmetered">Waiting for a non-metered network</string>
     <string name="model_artifacts_state_preparing">Preparing for use</string>
     <string name="model_artifacts_state_installed">Downloaded · %s</string>
@@ -3334,7 +3334,6 @@
     <string name="migrationListScreen.migrateDialog.standaloneToMergedExplanation">A match for a standalone entry already belongs to a merged entry. It remains in that merged entry.</string>
     <string name="migrationListScreen.matchWithoutChapterToast">No items found, this entry cannot be used for migration</string>
     <string name="sourceMigrationReview.title">Review replacements</string>
-    <string name="sourceMigrationReview.subtitle">%1$s · %2$d selected entries</string>
     <string name="sourceMigrationReview.filterAll">All %1$d</string>
     <string name="sourceMigrationReview.filterReady">Ready %1$d</string>
     <string name="sourceMigrationReview.filterFound">Found %1$d</string>

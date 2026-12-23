@@ -599,6 +599,12 @@
         <item quantity="one">%d language hidden</item>
         <item quantity="other">%d languages hidden</item>
     </plurals>
+    <!-- Under the title of the page that finds replacements for the series being moved, after their source's name -->
+    <plurals name="entries_selected_to_move">
+        <item quantity="one">%1$d selected entry</item>
+        <item quantity="other">%1$d selected entries</item>
+    </plurals>
+
     <!-- Under "Scanlator" in a series' chapter filters: how many scanlators' chapters are hidden -->
     <plurals name="scanlators_hidden">
         <item quantity="one">%d hidden</item>
