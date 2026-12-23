@@ -1,0 +1,29 @@
+app-ui/src/commonMain/kotlin/app/katari/upcoming/UpcomingScreen.kt
+  s_e77b88eede4fea::t_e87aa279e41108 33
+app-ui/src/commonMain/kotlin/app/katari/upcoming/UpcomingScreenContent.kt
+  s_e77b88eede4fea::t_a64278c8ea32d6 50,154,185,217,233,235
+app-ui/src/commonMain/kotlin/app/katari/upcoming/UpcomingUIModel.kt
+  s_e77b88eede4fea::t_e389342b4939c9 3,14-19
+app-ui/src/commonMain/kotlin/app/katari/upcoming/UpcomingViewModel.kt
+  s_e77b88eede4fea::t_9ebf2133813a93 6-7,26-27,33,39,48,55,83-97,99-100,115-116,123,132-133,136-137,148,153,157,161-162,172-179,200,203-205,235
+app-ui/src/commonMain/kotlin/app/katari/upcoming/components/UpcomingItem.kt
+  s_e77b88eede4fea::t_840732e0e6e90a 14,20,23,34-35,37-38
+core/domain/src/commonMain/kotlin/app/katari/domain/upcoming/UpcomingRelease.kt
+  s_e77b88eede4fea::t_23f0eddc8d1cdd 1,5-6,8-9,11-23,25-33,35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "013fafd28c82eea3c3040b2df31ec88008f791a5",
+  "prompts": {},
+  "sessions": {
+    "s_e77b88eede4fea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ccfe431-24ac-401f-ac54-ed290b0964a6",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
