@@ -1,0 +1,209 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/chapterwork/EntryChapterWorkUi.kt
+  s_810a7bfb829941::t_4fba9d783f53b3 6-11,15,17-19,21,50-53,55,66,69-89
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryChapterListItem.kt
+  s_810a7bfb829941::t_a8786e2ada9d92 130
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MissingSourceSheet.kt
+  s_810a7bfb829941::t_0e963d7db31280 38
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesUiItem.kt
+  s_810a7bfb829941::t_76db9f1eb8c2cd 197
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapterwork/ChapterWork.kt
+  s_810a7bfb829941::t_48b3ba6b76ffed 72-82
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapterwork/ChapterWorkFailureHelp.kt
+  s_810a7bfb829941::t_9ee628ee35d4c4 1-45
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapterwork/ChapterWorkQueueing.kt
+  s_810a7bfb829941::t_0a277cb6a7a7ea 9,24-26
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapterwork/ChapterWorkStatusText.kt
+  s_810a7bfb829941::t_6b20ccc22b8c21 6-7,18-26,29,31,35-39
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/enhancement/ChapterEnhancementQueueing.kt
+  s_810a7bfb829941::t_4ba47bbf783c8d 6,40-42
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/enhancement/EnhanceChapterWorkPresentation.kt
+  s_810a7bfb829941::t_0608d7890d4b1a 73
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/translation/ChapterTranslationModel.kt
+  s_810a7bfb829941::t_8fd478999cae01 25,27,33,163-173
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/translation/DefaultEntryTranslateSetupHost.kt
+  s_810a7bfb829941::t_8d130a311f426d 54-55
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/translation/EntryTranslateSetupHost.kt
+  s_810a7bfb829941::t_9efca39f08f20c 34-36
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/translation/TranslateChapterWorkPresentation.kt
+  s_810a7bfb829941::t_b552072fcacc11 77
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/queues/chapterwork/ChapterWorkQueueTab.kt
+  s_810a7bfb829941::t_910b4822ea69db 23,46,60,67-72,107,136,195
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/queues/chapterwork/ChapterWorkQueueViewModel.kt
+  s_810a7bfb829941::t_947775e7ca2f28 103-109
+app-ui/src/commonTest/kotlin/eu/kanade/presentation/more/settings/screen/translation/TranslationSettingsViewModelTest.kt
+  s_810a7bfb829941::t_c84eece7bae00f 43,231-234
+core/common/src/commonMain/kotlin/app/katari/core/common/network/ServerTransport.kt
+  s_810a7bfb829941::t_3ceea74225e82e 14-17
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_810a7bfb829941::t_ff7641e9a07be7 396-402,466-476,485-486,676-678,746,1360,3132,3249,3299
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ChapterRow.kt
+  s_810a7bfb829941::t_265d70195f6fda 14-17,21,35,46-51,53,384-387,393-400,412-413,422,424-468
+features/enhancement/api/src/commonMain/kotlin/app/katari/enhancement/api/server/ImageEnhancementServer.kt
+  s_810a7bfb829941::t_141a5eb919096a 16,21
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/setup/SdWebUiServerSetup.kt
+  s_810a7bfb829941::t_177038448edb3c 3,27
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/setup/SdWebUiSetupScreen.kt
+  s_810a7bfb829941::t_51fe988bdd1cb5 10,17,33-38
+features/enhancement/providers/sd-webui/src/commonMain/kotlin/app/katari/enhancement/provider/sdwebui/setup/SdWebUiSetupViewModel.kt
+  s_810a7bfb829941::t_4f6f724b9ea8a5 6-8,22,31,34,36
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/stream/SourceReplacement.kt
+  s_810a7bfb829941::t_cfc2cf44690b74 3,52
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/EntryChapterWorkFeature.kt
+  s_810a7bfb829941::t_8bb96234251029 27,48,51
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/EntryChapterWorkModels.kt
+  s_810a7bfb829941::t_e20b9b4076c002 3-4,31-39,57,61
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/translation/BookAutomaticTranslationSettingsProvider.kt
+  s_810a7bfb829941::t_0b5a6f26a6f5b4 15,25,77-78,80,86-89,91
+features/entry-interactions/book/src/commonTest/kotlin/app/katari/entry/interactions/book/reader/translation/BookSelectionTranslationControllerTest.kt
+  s_810a7bfb829941::t_f0e9e654e249f0 35,186-189
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/reader/text/session/MangaReaderTextSessionFixtures.kt
+  s_810a7bfb829941::t_f68613a9eb1d8f 34,36,172,196-201
+features/entry-interactions/manga/src/androidHostTest/kotlin/app/katari/entry/interactions/manga/reader/text/session/MangaReaderTextSessionTest.kt
+  s_810a7bfb829941::t_543a085592bc3b 87
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/download/DownloadProvider.kt
+  s_810a7bfb829941::t_fcafb7ef2ba7c5 203-206,225,228
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/translation/MangaPageTranslationIssue.kt
+  s_810a7bfb829941::t_d060546cb700da 4,58-59,61,67,98-102
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/translation/MangaPageTranslator.kt
+  s_810a7bfb829941::t_917886fe1fa90d 66
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/MangaPageTranslationIssueFix.kt
+  s_810a7bfb829941::t_3979540aa6bab3 5,10,27,30-31
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/MangaReaderTextLayer.kt
+  s_810a7bfb829941::t_ac7b9be19b05be 164-166
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/controls/MangaPageTranslationIssueRow.kt
+  s_810a7bfb829941::t_6362e0e12d4495 12-13,18,23,27,31-41,46-63,93,97,110,131-132
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/reader/text/ui/controls/MangaReaderTextToolbar.kt
+  s_810a7bfb829941::t_04b7194a2e6fc6 70,132
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/translation/artifact/MangaChapterTranslationStore.kt
+  s_810a7bfb829941::t_4b913441a70bcd 14-17,40,44-45,48-67,69,78-105,109,123-137,141,146,162-163
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/translation/background/MangaChapterTranslator.kt
+  s_810a7bfb829941::t_8188b6c8af5f22 11,20,22-23,25,42-43,53-54,56-57,62-69,79,81,90-91,93-95,103-116,121,126-129,147,150-151,156,162-164,167,177-178,191
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/translation/background/MangaEntryTranslateProcessor.kt
+  s_810a7bfb829941::t_f3c5513e3a4cbb 6,19-20,24-26,31,74-98,100,110-112,116-131
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/translate/EntryTranslateInteraction.kt
+  s_810a7bfb829941::t_fbab8b9385ed68 35-36,65-68
+features/entry-interactions/spi/src/commonMain/kotlin/app/katari/entry/interactions/translate/EntryTranslateProcessor.kt
+  s_810a7bfb829941::t_7856b12966f95b 39-40
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/DefaultEntryChapterWorkFeature.kt
+  s_810a7bfb829941::t_afecf75985087e 163,167,206,209-212,224-228
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/EntryChapterWorkHandler.kt
+  s_810a7bfb829941::t_a0a67c74040e93 33,49-51
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/queue/EntryChapterWorkFailureCodec.kt
+  s_810a7bfb829941::t_cd5efe01befa2f 5-10,19,26,34-38,40-72
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/work/EntryChapterWorkConditions.kt
+  s_810a7bfb829941::t_9d092a70ee069b 19-20,32,39,43,46-48,76-78
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/chapterwork/work/EntryChapterWorkRunner.kt
+  s_810a7bfb829941::t_11064e9255ddff 10,14,26,35,62,99-104,110-111,113,132-135,149-153
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/enhance/EntryEnhanceWorkHandler.kt
+  s_810a7bfb829941::t_e8e7bd6b9a88f1 13,44,47-48,64-66
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/translate/EntryTranslateBindings.kt
+  s_810a7bfb829941::t_32c7951ae22941 29
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/translate/EntryTranslateWorkHandler.kt
+  s_810a7bfb829941::t_bf3d34f9da33f2 11,26,49-50,70-73
+features/translation/api/src/commonMain/kotlin/app/katari/translation/api/availability/TranslationDeviceAvailability.kt
+  s_810a7bfb829941::t_814c6c94794c1b 3,21-24,26
+features/translation/api/src/commonMain/kotlin/app/katari/translation/api/engine/TranslationEngineFailure.kt
+  s_810a7bfb829941::t_274af7181187af 1-45
+features/translation/api/src/commonMain/kotlin/app/katari/translation/api/host/TranslationHostActions.kt
+  s_810a7bfb829941::t_8928db1db4c261 85-90
+features/translation/api/src/commonMain/kotlin/app/katari/translation/api/preparation/TranslationPreparation.kt
+  s_810a7bfb829941::t_6c4f842294c299 5,125-126
+features/translation/api/src/commonMain/kotlin/app/katari/translation/api/result/TranslationBatchUpdate.kt
+  s_810a7bfb829941::t_9550d5703286bb 3,24,28
+features/translation/api/src/commonMain/kotlin/app/katari/translation/api/result/TranslationResult.kt
+  s_810a7bfb829941::t_0dcc6bc4fe9f5e 4,40-46
+features/translation/providers/deepl/src/commonMain/kotlin/app/katari/translation/provider/deepl/DeepLBindings.kt
+  s_810a7bfb829941::t_cfa1e054faba0e 5,25,31
+features/translation/providers/deepl/src/commonMain/kotlin/app/katari/translation/provider/deepl/DeepLServerEngine.kt
+  s_810a7bfb829941::t_6254da9f6df212 21,38,45,79-80,110-111
+features/translation/providers/deepl/src/commonMain/kotlin/app/katari/translation/provider/deepl/setup/DeepLServerSetupScreen.kt
+  s_810a7bfb829941::t_197cb47e4e462a 10,15,35
+features/translation/providers/deepl/src/commonMain/kotlin/app/katari/translation/provider/deepl/setup/DeepLServerSetupViewModel.kt
+  s_810a7bfb829941::t_bd5f86ca77988d 5,7-9,23,32-33,37-45
+features/translation/providers/libretranslate/src/androidMain/kotlin/app/katari/translation/provider/libretranslate/offline/OfflineTranslatorEngine.kt
+  s_810a7bfb829941::t_d1fbdf38a5d237 8,22,99,148-149,152,155,183-185
+features/translation/providers/libretranslate/src/androidMain/kotlin/app/katari/translation/provider/libretranslate/offline/setup/OfflineTranslatorSetupActivity.kt
+  s_810a7bfb829941::t_bef1f9023c778c 89,117,123,229
+features/translation/providers/libretranslate/src/commonMain/kotlin/app/katari/translation/provider/libretranslate/server/LibreTranslateServerBindings.kt
+  s_810a7bfb829941::t_4191d08269a8e3 5,25,31
+features/translation/providers/libretranslate/src/commonMain/kotlin/app/katari/translation/provider/libretranslate/server/LibreTranslateServerEngine.kt
+  s_810a7bfb829941::t_e4cc87ceb1bc9a 20,32,38,69-70,94-95
+features/translation/providers/libretranslate/src/commonMain/kotlin/app/katari/translation/provider/libretranslate/server/setup/LibreTranslateServerSetupScreen.kt
+  s_810a7bfb829941::t_26a04f55de19bb 6,10,32
+features/translation/providers/libretranslate/src/commonMain/kotlin/app/katari/translation/provider/libretranslate/server/setup/LibreTranslateServerSetupViewModel.kt
+  s_810a7bfb829941::t_57aac169a34051 4,7-9,26,35-36,40-45
+features/translation/providers/libretranslate/src/commonTest/kotlin/app/katari/translation/provider/libretranslate/server/LibreTranslateServerEngineTest.kt
+  s_810a7bfb829941::t_dfd2a93b123990 9,14-15,63,85-87
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/ServerConnectionConfiguration.kt
+  s_810a7bfb829941::t_3372ee0f256aa8 4-5,25-27,72-75,100
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/call/ServerCallException.kt
+  s_810a7bfb829941::t_f59871b538c26d 10,15,21-28
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/call/ServerJsonCalls.kt
+  s_810a7bfb829941::t_3f933773fe6760 19,66,87,101-102,107,111-114,123,134-137
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/call/ServerProblems.kt
+  s_810a7bfb829941::t_d48629bb89cd24 1-49
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/engine/ServerEngineReadiness.kt
+  s_810a7bfb829941::t_3dcb734a1b5eac 3,5,12,31,49-50,81-82,94-100
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/engine/ServerEngineSetup.kt
+  s_810a7bfb829941::t_f0f13002bc3f10 13,28-30
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/setup/ServerSetupCoordinator.kt
+  s_810a7bfb829941::t_094c54241a210e 3,5,14-15,23-24,27-28,38-40,44,47-49,56-60
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/setup/ServerSetupFailure.kt
+  s_810a7bfb829941::t_87af6d18b4a6a7 1-67
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/setup/ServerSetupScreen.kt
+  s_810a7bfb829941::t_73ed322882f9f7 39,62-66,71,99-100,104,106-108,115,126,131,135,149-160,293,317
+features/translation/providers/server-connection/src/commonMain/kotlin/app/katari/translation/provider/server/setup/components/ProviderSetupStatusPanel.kt
+  s_810a7bfb829941::t_2ec33e2f6e193e 27-28,42
+features/translation/providers/server-connection/src/commonTest/kotlin/app/katari/translation/provider/server/setup/ServerSetupCoordinatorTest.kt
+  s_810a7bfb829941::t_c377937f5079a0 3,14-15,27-28
+features/translation/runtime/src/androidMain/kotlin/app/katari/translation/runtime/system/AndroidSystemTranslationEngine.kt
+  s_810a7bfb829941::t_49e0d9d2adec0a 8,28-29,66,121,146-151,173
+features/translation/runtime/src/commonMain/kotlin/app/katari/translation/runtime/batch/TranslationBatchExecutor.kt
+  s_810a7bfb829941::t_526a91afddb2af 3-4,90-91,97,138-139,145,162-163
+features/translation/runtime/src/commonMain/kotlin/app/katari/translation/runtime/feature/DefaultTranslationFeature.kt
+  s_810a7bfb829941::t_67de6743f1a67e 9,11,20,54-55,157,168,172,175,312-314,327-329,332-334
+features/translation/runtime/src/commonMain/kotlin/app/katari/translation/runtime/host/DefaultTranslationHostActions.kt
+  s_810a7bfb829941::t_f58221c91da847 10,13,43,47,49,88-96,100,102,105,109-111,223-227,265,269-271,277-281,286-288,302
+features/translation/runtime/src/commonTest/kotlin/app/katari/translation/runtime/DefaultTranslationFeatureTest.kt
+  s_810a7bfb829941::t_9eb0ed08950f91 9,12,78-79,148,162,235,241,252,263,334
+features/translation/runtime/src/commonTest/kotlin/app/katari/translation/runtime/host/DefaultTranslationHostActionsTest.kt
+  s_810a7bfb829941::t_74196d6389e23a 9,12,63
+features/translation/spi/src/commonMain/kotlin/app/katari/translation/spi/engine/ContextualTranslationEngine.kt
+  s_810a7bfb829941::t_f0c2cf3c35e7a4 3,43,62
+features/translation/spi/src/commonMain/kotlin/app/katari/translation/spi/engine/TranslationEngine.kt
+  s_810a7bfb829941::t_9e6ec253dca06a 5,23-26,57,92-95,121
+features/translation/spi/src/commonMain/kotlin/app/katari/translation/spi/setup/TranslationEngineSetup.kt
+  s_810a7bfb829941::t_22a2e1374e36c5 8-9,16-19
+features/translation/ui/src/androidHostTest/kotlin/app/katari/translation/ui/session/TranslationLanguageSupportControllerTest.kt
+  s_810a7bfb829941::t_a4df860e57dd47 20-21,128-131
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/picker/engine/TranslationEngineStatusExplanationText.kt
+  s_810a7bfb829941::t_2c69ee0748da54 7,54
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/content/TranslationEngineTrouble.kt
+  s_810a7bfb829941::t_a11d178b713227 1-60
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/content/TranslationFailedContent.kt
+  s_810a7bfb829941::t_62f69cc14adad8 6,19-25,28-44
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/content/TranslationPreparationContent.kt
+  s_810a7bfb829941::t_2353f6a75b0cac 28,103,225-229,231
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/content/TranslationPreparationMessages.kt
+  s_810a7bfb829941::t_d9605aab348b3c 8,39
+features/translation/ui/src/commonMain/kotlin/app/katari/translation/ui/presentation/engine/TranslationEngineFailurePresentation.kt
+  s_810a7bfb829941::t_ebc4b48c538cbc 1-83
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/EntryStories.kt
+  s_810a7bfb829941::t_9354fcc3a4814a 17,19,27,33,71-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7bbb95228a067d6fe22fce4a7cc7e7f5d8c0c131",
+  "prompts": {},
+  "sessions": {
+    "s_810a7bfb829941": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba4abd61-4dd7-41f1-a56b-a9f593003581",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
