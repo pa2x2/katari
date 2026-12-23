@@ -1,0 +1,23 @@
+core/telemetry/src/androidHostTest/kotlin/app/katari/telemetry/crash/MainLoopFramesTest.kt
+  s_c3ef58e871a146::t_8596a1ca58d9ec 1-51
+core/telemetry/src/androidMain/kotlin/app/katari/telemetry/crash/MainLoopFrames.kt
+  s_c3ef58e871a146::t_8e52f224e689d6 1-43
+core/telemetry/src/posthog/androidMain/kotlin/app/katari/telemetry/PostHogClient.android.kt
+  s_c3ef58e871a146::t_0be1a1aa0bca3e 4,44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fdcd0833034f18ef6a54572b4057d2d9665f28af",
+  "prompts": {},
+  "sessions": {
+    "s_c3ef58e871a146": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4f830b49-d324-4db2-9f63-9408ad622c5d",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
