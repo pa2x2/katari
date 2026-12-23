@@ -109,13 +109,15 @@ internal fun LibrarySearchResults(
     val gridPadding = if (displayMode == LibraryDisplayMode.List) KatariTheme.sizes.none else KatariTheme.spacing.s
 
     var openedPageIds by rememberSaveable { mutableStateOf(emptySet<String>()) }
-    // Back ends a selection first, and leaves the search once every page is a preview again
+    // Back ends a selection first, and leaves the search once every page is a preview again. The handler composed last
+    // takes Back, and the search bar's is composed anew when a selection ends, so this one has to be too.
     val lastOpened = openedPageIds.lastOrNull { id -> sections.any { (page, _) -> page.id == id } }
-    NavigationBackHandler(
-        state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = lastOpened != null && selection.isEmpty(),
-        onBackCompleted = { lastOpened?.let { openedPageIds -= it } },
-    )
+    if (lastOpened != null && selection.isEmpty()) {
+        NavigationBackHandler(
+            state = rememberNavigationEventState(NavigationEventInfo.None),
+            onBackCompleted = { openedPageIds -= lastOpened },
+        )
+    }
     val gridState = rememberLazyGridState()
     BindScrollToTop(scrollToTopTarget, gridState) { gridState.animateScrollToItem(0) }
     val results: @Composable (cells: GridCells, contentPadding: PaddingValues) -> Unit =
