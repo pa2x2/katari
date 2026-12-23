@@ -82,9 +82,8 @@ The section carries the current date. Use only the headings that apply, in this 
 - `Performance`: the same thing is faster or lighter.
 - `Fixed`: something that was broken works.
 
-Keep released sections as they are, and numbered releases in descending order. When an `[Unreleased]` section holds
-notes, move the ones that apply into the release. In the links at the end of the file, point `[Unreleased]` at the
-comparison of the new tag with `HEAD`, and add the version's link to its release,
+Keep released sections as they are, and numbered releases in descending order. In the links at the end of the file, point
+`[Unreleased]` at the comparison of the new tag with `HEAD`, and add the version's link to its release,
 `https://github.com/pa2x2/katari/releases/tag/<tag>`.
 
 The apps' update sheet reads the release bodies from GitHub and relies on this shape: it merges the notes of every
