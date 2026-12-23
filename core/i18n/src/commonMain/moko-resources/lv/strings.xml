@@ -317,7 +317,6 @@
     <string name="action_display_cover_only_grid">Tikai vāka režģis</string>
     <string name="username">Lietotājvārds</string>
     <string name="password">Parole</string>
-    <string name="pref_incognito_mode_summary">Pauzē lasīšanas vēsturi</string>
     <string name="pref_incognito_mode">Inkognito režīms</string>
     <string name="no_results_found">Rezultāti nav atrasti</string>
     <string name="downloaded_only_summary">Filtrēt visus ierakstus bibliotēkā</string>
@@ -403,7 +402,6 @@
     <string name="on_hiatus">Pārtraukumā</string>
     <string name="display_mode_chapter">Nodaļa %1$s</string>
     <string name="cover_saved">Vāks saglabāts</string>
-    <string name="clear_history_confirmation">Vai esat pārliecināts? Visa vēsture tiks pazaudēta.</string>
     <string name="source_empty_screen">Nav atrasts avots</string>
     <string name="custom_cover">Pielāgots vāks</string>
     <string name="source_unsupported">Avots netiek atbalstīts</string>
@@ -450,7 +448,6 @@
     <string name="updates_last_update_info_just_now">Tikko</string>
     <string name="action_update_category">Atjaunināt kategoriju</string>
     <string name="action_open_random_manga">Atvērt nejaušu ierakstu</string>
-    <string name="action_remove_everything">Noņemt visu</string>
     <string name="copied_to_clipboard_plain">Kopēts starpliktuvē</string>
     <string name="updates_last_update_info">Bibliotēka pēdējo reizi atjaunināta: %s</string>
     <string name="action_copy_to_clipboard">Kopēt starpliktuvē</string>

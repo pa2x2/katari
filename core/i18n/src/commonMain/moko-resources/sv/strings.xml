@@ -298,10 +298,8 @@
     <string name="also_set_chapter_settings_for_library">Gäller även alla artiklar i biblioteket</string>
     <string name="chapter_settings">Kapitelinställningar</string>
     <string name="manga_from_library">Från biblioteket</string>
-    <string name="pref_incognito_mode_summary">Pausar läshistoriken</string>
     <string name="pref_incognito_mode">Inkognitoläge</string>
     <string name="pref_clear_history">Rensa historik</string>
-    <string name="clear_history_confirmation">Är du säker? All historik kommer att försvinna.</string>
     <string name="clear_history_completed">Historiken har tagits bort</string>
     <string name="action_search_settings">Sök inställningar</string>
     <string name="action_next_page">Nästa sida</string>
@@ -431,7 +429,6 @@
     <string name="delete_category">Ta bort kategori</string>
     <string name="pref_user_agent_string">Standardsträng för användaragent</string>
     <string name="pref_reset_user_agent_string">Återställ standardsträngen för användaragent</string>
-    <string name="action_remove_everything">Ta bort allt</string>
     <string name="appwidget_updates_description">Se dina nyligen uppdaterade biblioteksartiklar</string>
     <string name="appwidget_unavailable_locked">Widget är inte tillgänglig när applåset är aktiverat</string>
     <string name="update_already_running">En uppdatering pågår redan</string>
@@ -552,7 +549,6 @@
     <string name="onboarding_permission_analytics">Tillåt insamling av användningsdata</string>
     <string name="pref_telemetry">Användningsdata och kraschloggar</string>
     <string name="non_library_settings">Alla färdiglästa artiklar</string>
-    <string name="pref_incognito_mode_extension_summary">Pausa tilläggets läshistorik</string>
     <string name="telemetry_summary">Att skicka kraschloggar och användningsdata tillåter oss att identifiera och korrigera fel, förbättra prestanda samt göra framtida uppdateringar mer relevanta till dina behov</string>
     <string name="theme_monochrome">Monokrom</string>
     <string name="export">Exportera</string>

@@ -148,7 +148,6 @@
     <string name="action_learn_more">Learn more</string>
     <string name="action_remove">Remove</string>
     <string name="action_open">Open</string>
-    <string name="action_remove_everything">Remove everything</string>
     <string name="action_start">Start</string>
     <string name="action_resume">Resume</string>
     <string name="action_resume_child">Resume · %1$s</string>
@@ -2158,7 +2157,6 @@
     <string name="profiles_add_profile">Add profile</string>
     <string name="profiles_rename_profile">Rename profile</string>
     <string name="profiles_archive_profile">Archive profile</string>
-    <string name="profiles_delete_profile">Delete profile</string>
     <string name="profiles_archived">Archived</string>
     <string name="profiles_active">Active</string>
     <string name="profiles_default">Default</string>
@@ -2166,22 +2164,27 @@
     <string name="profiles_locked">Locked</string>
     <string name="profiles_name_exists">A profile with this name already exists</string>
     <string name="profiles_archive_profile_confirmation">Archive %1$s?</string>
-    <string name="profiles_delete_profile_confirmation">Delete %1$s permanently?</string>
-    <!-- %1$s is the profile's name; asked while this device syncs -->
-    <string name="profiles_delete_profile_confirmation_synced">Delete %1$s permanently, here and on every device linked to your sync account?</string>
+    <string name="profiles_delete_title">Delete %1$s?</string>
+    <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads another profile also has stay.</string>
+    <!-- The same while this device syncs -->
+    <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads another profile also has stay.</string>
+    <string name="profiles_archive_instead">Archive instead</string>
+    <!-- Why the default profile's menu greys out Archive and Delete -->
+    <string name="profiles_not_for_default">Not for the default profile</string>
     <string name="move_entries_action">Move to profile</string>
     <string name="move_entries_select_profile">Select destination profile</string>
     <string name="move_entries_select_category">Select destination category</string>
     <string name="move_entries_confirm">Move</string>
-    <string name="move_entries_uncategorized">Uncategorized</string>
-    <string name="move_entries_duplicate_title">Duplicate %1$d of %2$d</string>
-    <string name="move_entries_keep_source">Don’t transfer</string>
-    <string name="move_entries_overwrite">Overwrite destination</string>
-    <string name="move_entries_remove_current">Remove from current profile</string>
-    <string name="move_entries_merge_warning">This destination entry belongs to a merged group. Continuing will detach it and may dissolve that group.</string>
+    <!-- %1$s is a profile's name, here and in the choices under this title -->
+    <string name="move_entries_conflict_title">%1$s already has this title</string>
+    <string name="move_entries_keep_copy">Keep %1$s’s copy</string>
+    <string name="move_entries_replace_copy">Replace it with %1$s’s copy</string>
+    <string name="move_entries_progress_lost">%1$s’s progress and history of it are lost</string>
+    <string name="move_entries_stay">Don’t move it</string>
+    <string name="move_entries_stay_summary">Each profile keeps its own copy</string>
+    <string name="move_entries_merge_warning">In %1$s this title is merged with others. Moving it takes it out of that merge.</string>
     <string name="move_entries_auth_title">Unlock destination profile</string>
     <string name="move_entries_auth_subtitle">Authenticate to move entries to %1$s</string>
-    <string name="move_entries_success">Moved %1$d, skipped %2$d, overwritten %3$d, removed from current %4$d</string>
     <string name="move_entries_failed">Entries could not be moved because the library changed or an error occurred.</string>
     <string name="pref_category_home_screen">Home screen</string>
     <string name="pref_home_screen_tabs">Home screen tabs</string>
@@ -2257,8 +2260,7 @@
     <!-- More -->
     <string name="label_downloaded_only">Downloaded only</string>
     <string name="pref_incognito_mode">Incognito mode</string>
-    <string name="pref_incognito_mode_summary">Pauses reading history</string>
-    <string name="pref_incognito_mode_extension_summary">Pause reading history for extension</string>
+    <string name="pref_incognito_mode_summary">Nothing is saved, not even your place</string>
     <string name="information_no_recent_history">Nothing read or watched recently</string>
     <!-- Ends a History row's line after when it was read: %1$s is the other device it was read on, such as "Desk PC" -->
     <string name="anime_no_episodes">No episodes available</string>
@@ -2977,10 +2979,6 @@
     <string name="error_category_exists">A category with this name already exists!</string>
     <!-- missing undo feature after Compose rewrite #7454 -->
 
-    <!-- Dialog option with checkbox view -->
-    <string name="dialog_with_checkbox_remove_description">This will remove the saved progress date for this item. Are you sure?</string>
-    <string name="dialog_with_checkbox_reset">Reset all items for this entry</string>
-
     <!-- Image notifier -->
     <string name="picture_saved">Picture saved</string>
     <string name="error_saving_picture">Error saving picture</string>
@@ -3047,7 +3045,12 @@
     <string name="recent_manga_time">Ch. %1$s - %2$s</string>
     <string name="pref_clear_history">Clear history</string>
     <string name="clear_history_completed">History deleted</string>
-    <string name="clear_history_confirmation">Are you sure? All history will be lost.</string>
+    <string name="clear_history_title">Clear History?</string>
+    <string name="clear_history_text">Every title leaves the list. Your progress stays.</string>
+    <string name="clear_history_statistics">Clear Statistics and recaps too</string>
+    <string name="clear_history_statistics_summary">They start again from today</string>
+    <string name="history_remove_title">Remove from History?</string>
+    <string name="history_remove_text">%1$s leaves the list until you open it again. Your progress and statistics stay.</string>
 
     <!-- Source Screen -->
     <string name="source_empty_screen">No source found</string>
@@ -3549,8 +3552,8 @@
     <string name="statistics_recap_hide_title">Hide from recap</string>
     <string name="statistics_recap_include_nsfw">Include 18+ titles</string>
     <string name="statistics_recap_hidden_titles">Hidden titles</string>
-    <string name="statistics_recap_no_hidden_titles">No titles are hidden from this recap</string>
-    <string name="statistics_recap_show_again">Show again</string>
+    <string name="statistics_recap_titles">Titles in this recap</string>
+    <string name="statistics_recap_titles_text">An unticked title isn’t shown. Its time still counts.</string>
     <string name="entry_catch_up_estimate">%1$s: %2$d · about %3$s</string>
     <!-- A chapter count while older chapters are still loading, such as "1,150 chapters so far" -->
     <string name="entry_child_count_so_far">%1$s so far</string>

@@ -95,6 +95,7 @@ internal fun SidebarScope.HomeSidebarMenu(
             checked = incognito,
             onCheckedChange = incognitoPreference::set,
             icon = MaterialSymbols.Rounded.Eyeglasses2,
+            supportingLabel = stringResource(MR.strings.pref_incognito_mode_summary),
         )
         DropdownMenuDivider()
         DropdownMenuItem(

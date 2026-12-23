@@ -209,7 +209,6 @@
     <string name="internal_error">Ішкі қателік: Қосымша ақпарат алу үшін қателіктер тіркеуін тексеріңіз</string>
     <string name="theme_lavender">Лаванда</string>
     <string name="pref_skip_filtered_chapters">Сүзілген тарауларлы өткізіп жіберу</string>
-    <string name="action_remove_everything">Барлығын жою</string>
     <string name="filter_mode_overlay">Қабаттасу</string>
     <string name="filter_mode_multiply">Көбейту</string>
     <string name="filter_mode_screen">Экран</string>
@@ -287,7 +286,6 @@
     <string name="pref_read_with_volume_keys_inverted">Теріс дыбыс пернелері</string>
     <string name="tapping_inverted_none">Жоқ</string>
     <string name="pager_viewer">Беттеп</string>
-    <string name="pref_incognito_mode_summary">Оқу тарихын тоқтатады</string>
     <string name="backup_created">Сақтық көшірме құрылды</string>
     <string name="restore_completed">Қалпына келтіру дайын</string>
     <string name="pref_user_agent_string">Әдепкі қалпы бойынша user agent</string>
@@ -375,7 +373,6 @@
     <string name="source_unsupported">Дереккөз қолжетімсіз</string>
     <string name="error_saving_picture">Сурет сақталмады</string>
     <string name="transition_next">Келесі:</string>
-    <string name="clear_history_confirmation">Сенімдісіз бе? Бар тарих жоғалады.</string>
     <string name="source_empty_screen">Дереккөз табылмады</string>
     <string name="notification_cover_update_failed">Мұқаба жаңартылмады</string>
     <string name="channel_complete">Аяқталды</string>

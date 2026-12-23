@@ -58,14 +58,6 @@ class HistoryRepositoryImpl(
         }
     }
 
-    override suspend fun resetHistory(historyId: Long) {
-        try {
-            handler.await { historyQueries.resetHistoryById(historyId) }
-        } catch (e: Exception) {
-            logcat(LogPriority.ERROR, throwable = e)
-        }
-    }
-
     override suspend fun resetHistoryByEntryId(entryId: Long) {
         try {
             handler.await { historyQueries.resetHistoryByEntryId(entryId) }
@@ -74,13 +66,18 @@ class HistoryRepositoryImpl(
         }
     }
 
-    override suspend fun deleteAllHistory(): Boolean {
+    override suspend fun clearHistory(clearStatistics: Boolean): Boolean {
         return try {
             val profileId = profileProvider.activeProfileId
             handler.await(inTransaction = true) {
-                historyQueries.removeAllHistory(profileId)
-                activityQueries.deleteActivityByProfile(profileId)
-                activityQueries.resetStatisticsEpoch(profileId, System.currentTimeMillis())
+                if (clearStatistics) {
+                    historyQueries.removeAllHistory(profileId)
+                    activityQueries.deleteActivityByProfile(profileId)
+                    activityQueries.deleteCompletionEventsByProfile(profileId)
+                    activityQueries.resetStatisticsEpoch(profileId, System.currentTimeMillis())
+                } else {
+                    historyQueries.resetAllHistory(profileId)
+                }
             }
             true
         } catch (e: Exception) {

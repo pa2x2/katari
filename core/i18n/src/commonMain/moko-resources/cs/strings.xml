@@ -231,7 +231,6 @@
     <string name="last_used_source">Naposledy použitý</string>
     <string name="tabs_header">Karty</string>
     <string name="manga_from_library">Z knihovny</string>
-    <string name="pref_incognito_mode_summary">Pozastaví historii čtení</string>
     <string name="pref_incognito_mode">Anonymní režim</string>
     <string name="label_downloaded_only">Pouze staženo</string>
     <string name="check_for_updates">Zkontrolovat aktualizace</string>
@@ -287,7 +286,6 @@
     <string name="information_cloudflare_bypass_failure">Nastala chyba při obcházení služby Cloudflare</string>
     <string name="chapters_numbered">Kapitoly %1$s</string>
     <string name="migration_help_guide">Návod k přesunu zdrojů</string>
-    <string name="clear_history_confirmation">Jste si jistý/á? Všechna historie bude navždy ztracena.</string>
     <string name="pref_clear_history">Vymazat historii</string>
     <string name="clear_history_completed">Historie vymazána</string>
     <string name="recent_manga_time">Kap. %1$s - %2$s</string>
@@ -431,7 +429,6 @@
     <string name="internal_error">InternalError: Zkontrolujte záznamy pádu pro další informace</string>
     <string name="pref_reset_user_agent_string">Obnovit výchozí řetězec pro user agent</string>
     <string name="pref_user_agent_string">Výchozí řetězec pro user agent</string>
-    <string name="action_remove_everything">Odstranit vše</string>
     <string name="appwidget_unavailable_locked">Widget není k dispozici, když je povolen zámek aplikace</string>
     <string name="appwidget_updates_description">Podívejte se na své nedávno aktualizované záznamy v knihovně</string>
     <string name="update_already_running">Aktualizace již probíhá</string>
@@ -549,7 +546,6 @@
     <string name="ext_confirm_remove">Odstranit rozšíření?</string>
     <string name="remove_private_extension_message">Opravdu chcete odstranit rozšíření \"%s\"?</string>
     <string name="onboarding_permission_crash_reports">Posílat chybová hlášení</string>
-    <string name="pref_incognito_mode_extension_summary">Pozastavit historii čtení pro rozšíření</string>
     <string name="non_library_settings">Všechny přečtené záznamy</string>
     <string name="upcoming_calendar_prev">Předchozí měsíc</string>
     <string name="upcoming_calendar_next">Následující měsíc</string>

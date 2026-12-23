@@ -149,7 +149,7 @@ internal fun ExtensionDetailsHeader(
         RowGroupItem(position = RowGroupPosition.Alone) {
             ToggleRow(
                 title = stringResource(MR.strings.pref_incognito_mode),
-                subtitle = stringResource(MR.strings.pref_incognito_mode_extension_summary),
+                subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
                 icon = MaterialSymbols.Rounded.Eyeglasses2,
                 checked = extIncognitoMode,
                 onCheckedChange = onExtIncognitoChange,

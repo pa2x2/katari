@@ -208,7 +208,7 @@ data class MigrateSourceSearchScreen(
                     onDismissRequest = onDismissRequest,
                     onComplete = {
                         navigator.popUntilRoot()
-                        scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse()) }
+                        HomeScreen.openTab(HomeScreen.Tab.Browse())
                         navigator.push(EntryScreen(dialog.target.id))
                     },
                 )

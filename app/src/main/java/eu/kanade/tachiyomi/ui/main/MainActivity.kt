@@ -443,7 +443,7 @@ class MainActivity : BaseActivity(), AppLockAware {
         appGraph.appLockPrompt.ask()
     }
 
-    // A tab opens only once the home's screen takes it, which the launch's remaining work doesn't wait for
+    // A search waits for the profile's unlock, which the launch's remaining work doesn't wait for
     private fun openHomeDestination(navigator: Navigator, destination: HomeDestination) {
         lifecycleScope.launch {
             // A link can open its chapter by itself

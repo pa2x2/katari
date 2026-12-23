@@ -294,7 +294,6 @@
     <string name="tabs_header">ট্যাব গুলি</string>
     <string name="manga_from_library">লাইব্রেরীর মাঙ্গা</string>
     <string name="downloaded_only_summary">লাইব্রেরির সব এন্ট্রি ফিল্টার হবে</string>
-    <string name="pref_incognito_mode_summary">পড়ার ইতিহাসে বিরতি দেয়</string>
     <string name="pref_incognito_mode">ছদ্মবেশী মোড</string>
     <string name="label_downloaded_only">শুধু ডাউনলোড</string>
     <string name="check_for_updates">সংস্করণ যাচাই</string>
@@ -302,7 +301,6 @@
     <string name="whats_new">নতুন কি</string>
     <string name="website">ওয়েবসাইট</string>
     <string name="pref_clear_history">ইতিহাস সাফ করুন</string>
-    <string name="clear_history_confirmation">আপনি নিশ্চিত? সব ইতিহাস মুছে যাবে।</string>
     <string name="clear_history_completed">ইতিহাস মুছে ফেলা হয়েছে</string>
     <string name="action_display_show_number_of_items">আইটেমের সংখ্যা প্রদর্শন করুন</string>
     <string name="action_next_page">পরের পৃষ্ঠা</string>
@@ -404,7 +402,6 @@
     <string name="appwidget_updates_description">সম্প্রতি আপনার হালনাগাদকৃত মাঙ্গা দেখুন</string>
     <string name="are_you_sure">আপনি কি নিশ্চিত?</string>
     <string name="action_sort_unread_count">অপঠিত সংখ্যা</string>
-    <string name="action_remove_everything">সবকিছু মুছে ফেলুন</string>
     <string name="action_show_manga">লেখা দেখান</string>
     <string name="delete_category">ক্যাটাগরি ডিলিট</string>
     <string name="theme_lavender">ল্যাভেণ্ডার</string>
@@ -549,7 +546,6 @@
     <string name="pref_reset_viewer_flags">প্রতি সিরিজের রিডার সেটিংস রিসেট</string>
     <string name="pref_reset_viewer_flags_summary">সব সিরিজের রিডিং মোড এবং অভিমুখ রিসেট</string>
     <string name="pref_reset_viewer_flags_error">রিডার সেটিংস রিসেট করা যায়নি</string>
-    <string name="pref_incognito_mode_extension_summary">এক্সটেনশনের জন্য রিডিং হিস্ট্রি বিরতি</string>
     <string name="description_placeholder">কোনও বর্ণনা নেই</string>
     <string name="author">লেখক</string>
     <string name="artist">শিল্পী</string>
