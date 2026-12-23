@@ -1,0 +1,43 @@
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_4722f69f445c8c::t_a4a7fed06eec60 951-953
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderController.kt
+  s_4722f69f445c8c::t_c0973d353a8781 43,144,234-238,245,247,395-424,503-505,594
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderHost.kt
+  s_4722f69f445c8c::t_461bfe7ba46c25 29
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderSessionViewModel.kt
+  s_bc596c5d2d2e45::t_27414f3c529373 12,22,29-31,59,83-84,121
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/rules/BookDocumentHideTextDialog.kt
+  s_4722f69f445c8c::t_d2767d1d7b2b6c 125-129
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/rules/BookTextRuleSet.kt
+  s_4722f69f445c8c::t_f3d143f3cc4820 7,30-32,47-50
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/BookReaderSessionFactory.kt
+  s_4722f69f445c8c::t_3ff7b3167ad410 10,214-215,264,281-282,284,286
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/reader/OpenedBookReaderSession.kt
+  s_4722f69f445c8c::t_5a1aacd065bcc2 5,13,35-36,48-50
+features/entry-interactions/book/src/desktopMain/kotlin/app/katari/entry/interactions/book/reader/window/DesktopBookReader.kt
+  s_4722f69f445c8c::t_47609670b32836 71-77,80-83,203
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "50a4dec9e68151d6dc9625c0264c5b84c020e8b3",
+  "prompts": {},
+  "sessions": {
+    "s_4722f69f445c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0841cf3-4a8a-4737-9514-ec0c3715a99b",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_bc596c5d2d2e45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9442603-e701-4044-a05e-b55fd55498f3",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
