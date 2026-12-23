@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -37,14 +36,13 @@ import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.progress.LinearProgressIndicator
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.helpLabel
 import eu.kanade.tachiyomi.ui.entry.chapterwork.statusText
+import eu.kanade.tachiyomi.ui.queues.QueueRowStatus
 import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -158,12 +156,9 @@ private fun QueueRow(
             )
         },
         below = {
-            Text(
+            QueueRowStatus(
                 text = listOfNotNull(row.entry.nameOf(row.chapter), statusText).joinToString(" · "),
-                role = TextRole.Supporting,
-                tone = if (status is EntryChapterWorkStatus.Failed) ContentTone.Error else ContentTone.Inherit,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                failed = status is EntryChapterWorkStatus.Failed,
             )
             if (status is EntryChapterWorkStatus.Working) {
                 val progress = status.progress
