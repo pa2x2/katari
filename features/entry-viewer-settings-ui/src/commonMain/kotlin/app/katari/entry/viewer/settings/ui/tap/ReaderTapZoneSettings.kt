@@ -41,7 +41,7 @@ fun <T> ReaderTapZoneSettings(
     )
     val roles = remember(vertical) {
         val shown = readerTapZoneLabels.indices.flatMap { mode -> readerTapZones(mode, vertical, 0).map { it.role } }
-        TapZoneRole.entries.filter { it == TapZoneRole.Menu || it in shown }
+        TapZoneRole.entries.filter { it in shown }
     }
     TapZoneLegend(roles)
     if (layout.effectiveValue != DISABLED_LAYOUT) {

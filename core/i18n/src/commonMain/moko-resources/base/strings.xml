@@ -1664,7 +1664,7 @@
     <!-- The page zones that suit the reading mode: L shaped for vertical pages, Right and Left otherwise -->
     <string name="automatic_nav">Automatic</string>
     <string name="disabled_nav">Disabled</string>
-    <string name="nav_zone_prev">Prev</string>
+    <string name="nav_zone_prev">Previous</string>
     <string name="nav_zone_next">Next</string>
     <string name="nav_zone_left">Left</string>
     <string name="nav_zone_right">Right</string>
