@@ -55,6 +55,7 @@ class DeepLinkScreen(
                     title = when (val shown = state) {
                         is State.Choosing -> stringResource(MR.strings.select_source)
                         is State.NotOpened -> shown.source.name
+                        is State.NoSource -> shown.site ?: stringResource(MR.strings.action_search_hint)
                         else -> stringResource(MR.strings.action_search_hint)
                     },
                     subtitle = query,
