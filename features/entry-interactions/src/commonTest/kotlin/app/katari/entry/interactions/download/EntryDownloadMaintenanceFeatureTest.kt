@@ -100,6 +100,7 @@ class EntryDownloadMaintenanceFeatureTest {
                 )
             },
             shared = shared,
+            runtime = mockk(),
         )
     }
 

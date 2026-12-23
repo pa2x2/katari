@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.service.EntryLibraryProgressResolutionPort
+import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.service.SourceManager
 
 @ContributesTo(AppScope::class)
@@ -43,12 +44,14 @@ object EntryLibraryBindings {
         mergeLibraryLifecycle: () -> EntryMergeLibraryLifecycleFeature,
         downloads: () -> EntryDownloadMaintenanceFeature,
         customCoverHost: EntryLibraryCustomCoverHost,
+        preferences: LibraryPreferences,
     ): EntryLibraryMembershipFeature = EntryLibraryMembershipCoordinator(
         host = host,
         mergeCandidates = mergeCandidates,
         mergeLibraryLifecycle = mergeLibraryLifecycle,
         downloads = downloads,
         customCoverHost = customCoverHost,
+        preferences = preferences,
     )
 
     @Provides

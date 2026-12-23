@@ -305,7 +305,6 @@
     <string name="pinned_sources">ที่ตรึงไว้</string>
     <string name="last_used_source">ใช้ล่าสุด</string>
     <string name="tabs_header">แท็บ</string>
-    <string name="manga_from_library">จากคลัง</string>
     <string name="downloaded_only_summary">กรองรายการทั้งหมดในคลังของคุณ</string>
     <string name="notification_incognito_text">ปิดใช้งานโหมดไม่ระบุตัวตน</string>
     <string name="pref_incognito_mode">โหมดไม่ระบุตัวตน</string>
@@ -436,7 +435,6 @@
     <string name="are_you_sure">แน่ใจแล้วใช่หรือไม่?</string>
     <string name="multi_lang">หลายภาษา</string>
     <string name="updates_last_update_info">อัปเดตคลังล่าสุด: %s</string>
-    <string name="remove_manga">คุณกำลังจะนำ \"%s\" ออกจากคลัง</string>
     <string name="popular">ยอดนิยม</string>
     <string name="action_search_hint">ค้นหา…</string>
     <string name="pref_reader_summary">โหมดการอ่าน, การแสดงผล, การนำทาง</string>

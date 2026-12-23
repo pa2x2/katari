@@ -2696,9 +2696,6 @@
     <string name="library_update_done">Update done</string>
     <string name="library_update_nothing_checked">Nothing was checked</string>
     <string name="library_update_check_skipped">Check skipped</string>
-    <string name="manga_from_library">From library</string>
-    <string name="downloaded_chapters">Downloaded items</string>
-    <string name="remove_downloads_of_every_title">From every title</string>
     <!-- For badges/buttons on library covers. -->
     <string name="overlay_header">Cover badges</string>
     <string name="library_cover_actions_header">Cover actions</string>
@@ -2832,6 +2829,9 @@
     <string name="add_to_library">Add to library</string>
     <string name="in_library">In library</string>
     <!-- missing confirm menu after Compose rewrite #7901 -->
+    <string name="remove_title_from_library">Remove “%1$s” from your library?</string>
+    <string name="delete_downloads">Delete downloads</string>
+    <string name="delete_downloads_of_title">Delete the downloads of “%1$s”?</string>
     <string name="remove_from_library">Remove from library</string>
     <string name="unknown_title">Unknown title</string>
     <string name="possible_duplicates_title">Possible duplicates</string>
@@ -2842,7 +2842,6 @@
     <string name="possible_duplicates_reason_genre">Genre</string>
     <string name="manga_info_expand">More</string>
     <string name="manga_info_collapse">Less</string>
-    <string name="delete_downloads_for_manga">Delete downloads?</string>
     <string name="copied_to_clipboard_plain">Copied to clipboard</string>
     <string name="copied_to_clipboard">Copied to clipboard:\n%1$s</string>
     <string name="clipboard_copy_error">Failed to copy to clipboard</string>
@@ -3309,7 +3308,6 @@
     <!-- App widget -->
     <string name="appwidget_updates_description">See your recently updated library entries</string>
     <string name="appwidget_unavailable_locked">Widget not available when app lock is enabled</string>
-    <string name="remove_manga">You are about to remove \"%s\" from your library</string>
 
     <!-- Common exceptions -->
     <!-- Do not translate "WebView" -->

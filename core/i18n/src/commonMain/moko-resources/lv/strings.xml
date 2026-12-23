@@ -320,7 +320,6 @@
     <string name="pref_incognito_mode">Inkognito režīms</string>
     <string name="no_results_found">Rezultāti nav atrasti</string>
     <string name="downloaded_only_summary">Filtrēt visus ierakstus bibliotēkā</string>
-    <string name="manga_from_library">No bibliotēkas</string>
     <string name="last_used_source">Pēdējo reizi izmantots</string>
     <string name="action_global_search_query">Meklēt \"%1$s\" globāli</string>
     <string name="latest">Jaunākais</string>
@@ -460,7 +459,6 @@
     <string name="pref_page_rotate_invert">Apvērst orientācija pagrieztām platām lapām</string>
     <string name="pref_hide_in_library_items">Slēpt ierakstus, kas jau ir bibliotēkā</string>
     <string name="appwidget_updates_description">Skatiet savus nesen atjauninātos bibliotēkas ierakstus</string>
-    <string name="remove_manga">Jūs gatavojaties noņemt \"%s\" no savas bibliotēkas</string>
     <string name="action_not_now">Ne tagad</string>
     <string name="action_search_hint">Meklē…</string>
     <string name="download_notifier_cache_renewal">Pārbauda lejupielādes</string>

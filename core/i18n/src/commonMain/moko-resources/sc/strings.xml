@@ -297,7 +297,6 @@
     <string name="chapter_settings">Impostatziones de sos capìtulos</string>
     <string name="share_page_info">%1$s: %2$s, pàgina %3$d</string>
     <string name="action_search_settings">Impostatziones de chirca</string>
-    <string name="manga_from_library">Dae sa biblioteca</string>
     <string name="pref_incognito_mode">Modalidade anònima</string>
     <string name="pref_clear_history">Isbòida sa cronologia</string>
     <string name="clear_history_completed">Cronologia iscantzellada</string>
@@ -434,7 +433,6 @@
     <string name="theme_tidalwave">Maremotu</string>
     <string name="download_ahead">Iscàrriga sos imbenientes</string>
     <string name="are_you_sure">Seguru ses?</string>
-    <string name="remove_manga">As a bogare \"%s\" dae sa biblioteca tua</string>
     <string name="multi_lang">Mùltiplas</string>
     <string name="updates_last_update_info">Ùrtimu agiornamentu de sa biblioteca: %s</string>
     <string name="popular">Populare</string>

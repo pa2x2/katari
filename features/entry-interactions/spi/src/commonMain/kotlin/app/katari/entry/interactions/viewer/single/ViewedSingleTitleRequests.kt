@@ -56,9 +56,12 @@ fun ViewedSingleTitleRequests(
             onOpenDetails = onOpenDetails,
         )
         is LibraryQuestion.Remove -> RemoveFromLibraryDialog(
+            names = listOf(asked.entry.displayTitle),
+            mergedEntries = emptyList(),
+            alsoDeleteLabel = single.alsoDeleteLabel(asked),
+            removeDownloads = asked.removal.removeDownloads,
             onDismissRequest = single::dismissQuestion,
-            onConfirm = { single.remove(asked.entry) },
-            entry = asked.entry,
+            onConfirm = { removeDownloads -> single.remove(asked, removeDownloads) },
         )
     }
 }

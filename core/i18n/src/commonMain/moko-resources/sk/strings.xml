@@ -304,7 +304,6 @@
     <string name="page_list_empty_error">Nenašli sa žiadne stránky</string>
     <string name="pref_low">Nízke</string>
     <string name="pref_reset_viewer_flags_error">Nepodarilo sa obnoviť nastavenia čítačky</string>
-    <string name="manga_from_library">Manga z knižnice</string>
     <string name="cancelled">Zrušené</string>
     <string name="download_ahead">Stiahnuť dopredu</string>
     <string name="on_hiatus">Prestávka</string>
@@ -383,7 +382,6 @@
     <string name="disabled_nav">Zakázané</string>
     <string name="pref_remove_exclude_categories">Vylúčené kategórie</string>
     <string name="label_downloaded_only">Iba stiahnuté</string>
-    <string name="remove_manga">Chystáte sa odstrániť \"%s\" zo svojej knižnice</string>
     <string name="downloaded_only_summary">Filtruje všetku mangu vo vašej knižnici</string>
     <string name="source_unsupported">Zdroj nie je podporovaný</string>
     <string name="not_installed">Nenainštalované</string>

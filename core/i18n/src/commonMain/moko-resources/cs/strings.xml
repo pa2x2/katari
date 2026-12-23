@@ -229,7 +229,6 @@
     <string name="pinned_sources">Připnuté</string>
     <string name="last_used_source">Naposledy použitý</string>
     <string name="tabs_header">Karty</string>
-    <string name="manga_from_library">Z knihovny</string>
     <string name="pref_incognito_mode">Anonymní režim</string>
     <string name="label_downloaded_only">Pouze staženo</string>
     <string name="check_for_updates">Zkontrolovat aktualizace</string>
@@ -434,7 +433,6 @@
     <string name="theme_tidalwave">Přílivová Vlna</string>
     <string name="download_ahead">Stáhování dopředu</string>
     <string name="are_you_sure">Jste si jistí?</string>
-    <string name="remove_manga">Chystáte se odstranit \"%s\" ze své knihovny</string>
     <string name="multi_lang">Více</string>
     <string name="updates_last_update_info">Poslední aktualizace knihovny: %s</string>
     <string name="popular">Populární</string>

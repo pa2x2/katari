@@ -318,7 +318,6 @@
     <string name="error_saving_cover">שגיאה בשמירת הכריכה</string>
     <string name="error_sharing_cover">שגיאה בשיתוף הכריכה</string>
     <string name="action_set_as_default">קבע כברירת המחדל</string>
-    <string name="manga_from_library">מהספרייה</string>
     <string name="manga_cover">כריכה</string>
     <string name="manga_info_expand">יותר</string>
     <string name="manga_info_collapse">פחות</string>
@@ -402,7 +401,6 @@
     <string name="getting_started_guide">מדריך למתחיל</string>
     <string name="label_stats">סטטיסטיקות</string>
     <string name="internal_error">שגיאה פנימית: בדוק ביומני קריסה למידע נוסף</string>
-    <string name="remove_manga">פעולה זו תסיר את \"%s\" מהספרייה</string>
     <string name="label_started">הותחלו</string>
     <string name="label_downloaded">בהורדות</string>
     <string name="theme_tidalwave">גלים</string>

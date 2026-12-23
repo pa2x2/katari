@@ -362,7 +362,6 @@
     <string name="pref_category_auto_download">Автоматично изтегляне</string>
     <string name="pref_download_new_categories_details">Манга в изключени категории няма да бъде изтеглена, дори да се намира във включени категории.</string>
     <string name="pref_verbose_logging">Описателно записване</string>
-    <string name="manga_from_library">Манга от библиотеката</string>
     <string name="clipboard_copy_error">Не можа да се копира върху клипборда</string>
     <string name="cover_saved">Корицата запазена</string>
     <string name="confirm_set_chapter_settings">Сигурни ли сте, че искате да наложите тези настройки?</string>
@@ -435,7 +434,6 @@
     <string name="custom_cover">Корица по избор</string>
     <string name="action_search_hint">Търсене…</string>
     <string name="disabled_nav">Деактивирано</string>
-    <string name="remove_manga">Искате да премахнете \"%s\" от библиотеката си</string>
     <string name="action_close">Затвори</string>
     <string name="pref_reset_viewer_flags_success">Всички настройки на четеца нулирани</string>
     <string name="pref_reader_summary">Режим на четене, показване, навигация</string>

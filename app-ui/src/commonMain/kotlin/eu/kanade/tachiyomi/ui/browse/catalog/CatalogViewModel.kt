@@ -59,6 +59,7 @@ import eu.kanade.domain.source.model.snapshot
 import eu.kanade.domain.source.service.BrowseFeedService
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.browse.components.catalogShowsTypeBadge
+import eu.kanade.presentation.library.LibraryRemoval
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.EntryFilterNavigationRequest
 import eu.kanade.tachiyomi.source.entry.EntryFilterPageItem
@@ -96,6 +97,7 @@ import logcat.LogPriority
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.GetCategories
@@ -502,10 +504,6 @@ class CatalogViewModel(
 
     // region Library actions
 
-    fun changeFavorite(item: CatalogListItem) {
-        changeFavorite(item.entry)
-    }
-
     fun addFavorite(item: CatalogListItem) {
         addFavorite(item.entry)
     }
@@ -593,7 +591,14 @@ class CatalogViewModel(
 
     private suspend fun handleLibraryAction(entry: Entry) {
         if (entry.favorite) {
-            setDialog(Dialog.RemoveEntry(entry))
+            setDialog(
+                Dialog.RemoveEntry(
+                    LibraryRemoval(
+                        question = entryLibraryMembershipFeature.askRemoval(listOf(entry)),
+                        names = listOf(entry.displayTitle),
+                    ),
+                ),
+            )
             return
         }
 
@@ -601,25 +606,19 @@ class CatalogViewModel(
         applyLibraryAdd(EntryLibraryAddRequest(entry))
     }
 
-    fun changeFavorite(entry: Entry) {
-        viewModelScope.launchIO {
-            if (entry.favorite) {
-                when (val result = entryLibraryMembershipFeature.remove(listOf(entry))) {
-                    is EntryLibraryRemovalResult.Failed -> logcat(LogPriority.ERROR, result.cause)
-                    is EntryLibraryRemovalResult.LockedInMerge -> {
-                        val locked = result.members.first()
-                        _events.trySend(
-                            Event.LockedInMerge(locked.member.displayTitle, locked.mergedEntry.displayTitle),
-                        )
-                    }
-                    is EntryLibraryRemovalResult.Removed,
-                    EntryLibraryRemovalResult.NoChange,
-                    -> Unit
+    fun removeFromLibrary(removal: LibraryRemoval, removeDownloads: Boolean) {
+        viewModelScope.launchNonCancellable {
+            when (val result = entryLibraryMembershipFeature.remove(removal.question, removeDownloads)) {
+                is EntryLibraryRemovalResult.Failed -> logcat(LogPriority.ERROR, result.cause)
+                is EntryLibraryRemovalResult.LockedInMerge -> {
+                    val locked = result.members.first()
+                    _events.trySend(
+                        Event.LockedInMerge(locked.member.displayTitle, locked.mergedEntry.displayTitle),
+                    )
                 }
-            } else {
-                applyLibraryAdd(
-                    EntryLibraryAddRequest(entry, duplicatePolicy = EntryLibraryDuplicatePolicy.ALLOW),
-                )
+                is EntryLibraryRemovalResult.Removed,
+                EntryLibraryRemovalResult.NoChange,
+                -> Unit
             }
         }
     }
@@ -967,7 +966,7 @@ class CatalogViewModel(
 
         data object CheckingDuplicates : Dialog
 
-        data class RemoveEntry(val entry: Entry) : Dialog
+        data class RemoveEntry(val removal: LibraryRemoval) : Dialog
 
         data class DuplicateEntry(
             val entry: Entry,

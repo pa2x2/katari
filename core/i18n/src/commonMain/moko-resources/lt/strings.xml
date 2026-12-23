@@ -293,7 +293,6 @@
     <string name="clipboard_copy_error">Nepavyko nukopijuoti į iškarpinę</string>
     <string name="show_chapter_number">Skyriaus numeris</string>
     <string name="show_title">Šaltinio pavadinimas</string>
-    <string name="manga_from_library">Iš bibliotekos</string>
     <string name="source_unsupported">Šaltinis nepalaikomas</string>
     <string name="delete_category">Ištrinti kategoriją</string>
     <string name="action_sort_unread_count">Neskaitytų skaičius</string>
@@ -434,7 +433,6 @@
     <string name="action_search_hint">Ieškoti…</string>
     <string name="update_already_running">Atnaujinimas jau vykdomas</string>
     <string name="updates_last_update_info">Biblioteka paskutinį kartą atnaujinta: %s</string>
-    <string name="remove_manga">Ketinate pašalinti „%s“ iš bibliotekos</string>
     <string name="download_ahead">Atsisiųsti į priekį</string>
     <string name="pref_backup_summary">Rankinės ir automatinės atsarginės kopijos</string>
     <string name="pref_reader_summary">Skaitymo režimas, rodymas, navigacija</string>

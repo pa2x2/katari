@@ -297,7 +297,6 @@
     <string name="chapter_settings">Ajustes de capítulo</string>
     <string name="share_page_info">%1$s: %2$s, página %3$d</string>
     <string name="action_search_settings">Ajustes de búsqueda</string>
-    <string name="manga_from_library">En la biblioteca</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
     <string name="pref_clear_history">Borrar historial</string>
     <string name="clear_history_completed">Historial eliminado</string>
@@ -435,7 +434,6 @@
     <string name="download_ahead">Descargar por adelantado</string>
     <string name="are_you_sure">¿Estás seguro?</string>
     <string name="updates_last_update_info">La biblioteca se actualizó: %s</string>
-    <string name="remove_manga">Estás a punto de borrar «%s» de tu biblioteca</string>
     <string name="popular">Populares</string>
     <string name="multi_lang">Varios idiomas</string>
     <string name="action_search_hint">Buscar…</string>

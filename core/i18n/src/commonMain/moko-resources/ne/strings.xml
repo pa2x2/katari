@@ -296,7 +296,6 @@
     <string name="pref_verbose_logging_summary">सिस्टम log मा verbose logs प्रिन्ट गर्नुहोस् (एपको कार्यसम्पादन घटाउँछ)</string>
     <string name="local_source">लोकल स्रोत</string>
     <string name="other_source">अन्य</string>
-    <string name="manga_from_library">पुस्तकालयबाट</string>
     <string name="tabs_header">ट्याबहरू</string>
     <string name="latest">नवीनतम</string>
     <string name="local_filter_order_by">द्वारा अर्डर गर्नुहोस्</string>
@@ -454,7 +453,6 @@
     <string name="source_empty_screen">कुनै स्रोत फेला परेन</string>
     <string name="label_overview_section">अवलोकन</string>
     <string name="not_applicable">N/A</string>
-    <string name="remove_manga">तपाईं आफ्नो पुस्तकालयबाट \"%s\" हटाउन लाग्दै हुनुहुन्छ</string>
     <string name="pref_reset_user_agent_string">पूर्वनिर्धारित user agent string रिसेट गर्नुहोस्</string>
     <string name="seconds_short">%dसे</string>
     <string name="minute_short">%dमि</string>

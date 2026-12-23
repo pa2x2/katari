@@ -220,7 +220,6 @@
     <string name="check_for_updates">Procurar actualizacións</string>
     <string name="licenses">Licenzas de código aberto</string>
     <string name="notification_incognito_text">Desactivar o modo incógnito</string>
-    <string name="manga_from_library">Da biblioteca</string>
     <string name="delete_category">Eliminar categoría</string>
     <string name="pinned_sources">Fixados</string>
     <string name="exclude">Excluír: %s</string>
@@ -420,7 +419,6 @@
     <string name="remove_from_library">Eliminar da biblioteca</string>
     <string name="chapter_settings_updated">Actualizáronse os axustes por defecto dos capítulos</string>
     <string name="appwidget_updates_description">Ver os elementos da biblioteca actualizados recentemente</string>
-    <string name="remove_manga">Vas eliminar \"%s\" da túa biblioteca</string>
     <string name="no_next_chapter">Non se atopou a o capítulo seguinte</string>
     <string name="transition_pages_loading">Cargando páxinas…</string>
     <string name="transition_finished">Rematado:</string>

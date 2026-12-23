@@ -297,7 +297,6 @@
     <string name="confirm_set_chapter_settings">デフォルト設定として保存しますか？</string>
     <string name="chapter_settings">章の設定</string>
     <string name="action_search_settings">検索設定</string>
-    <string name="manga_from_library">ライブラリ内から</string>
     <string name="pref_incognito_mode">シークレット モード</string>
     <string name="pref_clear_history">履歴を消去</string>
     <string name="clear_history_completed">履歴が削除されました</string>
@@ -436,7 +435,6 @@
     <string name="are_you_sure">本当に実行しますか？</string>
     <string name="multi_lang">多言語</string>
     <string name="updates_last_update_info">前回のライブラリ更新: %s</string>
-    <string name="remove_manga">ライブラリから「%s」を削除しようとしています</string>
     <string name="popular">人気</string>
     <string name="action_search_hint">検索…</string>
     <string name="invalid_location">無効な場所: %s</string>

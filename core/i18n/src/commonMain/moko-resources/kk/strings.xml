@@ -338,7 +338,6 @@
     <string name="label_downloaded_only">Жүктелгенді ғана</string>
     <string name="password">Құпиясөз</string>
     <string name="updating_category">Санатты жаңартып жатырмыз</string>
-    <string name="manga_from_library">Кітапханадан</string>
     <string name="no_results_found">Нәтиже жоқ</string>
     <string name="local_source">Локал дереккөз</string>
     <string name="last_used_source">Ақырғы қолданылған</string>
@@ -413,7 +412,6 @@
     <string name="action_previous_page">Алдыңғы бет</string>
     <string name="action_next_page">Келесі бет</string>
     <string name="appwidget_updates_description">Жақында кітапханада жаңартылған жазбаларды қарау</string>
-    <string name="remove_manga">\"%s\"ті кітапханадан жойғай тұрсыз</string>
     <string name="channel_errors">Қателіктер</string>
     <string name="title">Атауы</string>
     <string name="transition_pages_loading">Беттер жүктелуде…</string>

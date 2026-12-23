@@ -362,7 +362,6 @@
     <string name="action_start_downloading_now">지금 다운로드 시작</string>
     <string name="ext_installer_pref">인스톨러</string>
     <string name="ext_installer_shizuku_stopped">Shizuku가 실행 중이 아닙니다</string>
-    <string name="manga_from_library">서재에서</string>
     <string name="publishing_finished">출판 완료</string>
     <string name="unread">읽지 않음</string>
     <string name="cancelled">중단</string>
@@ -451,7 +450,6 @@
     <string name="update_already_running">업데이트가 이미 실행 중입니다</string>
     <string name="download_ahead">미리 다운로드</string>
     <string name="multi_lang">다언어</string>
-    <string name="remove_manga">서재에서 \"%s\"을(를) 제거하려고 합니다</string>
     <string name="updates_last_update_info">마지막 서재 업데이트: %s</string>
     <string name="popular">인기</string>
     <string name="are_you_sure">정말로 실행합니까?</string>

@@ -297,7 +297,6 @@
     <string name="confirm_set_chapter_settings">Sei sicuro di voler salvare queste impostazioni come predefinite?</string>
     <string name="chapter_settings">Impostazioni del capitolo</string>
     <string name="action_search_settings">Ricerca impostazioni</string>
-    <string name="manga_from_library">Dalla libreria</string>
     <string name="pref_incognito_mode">Modalità incognito</string>
     <string name="pref_clear_history">Svuota cronologia</string>
     <string name="clear_history_completed">Cronologia cancellata</string>
@@ -441,7 +440,6 @@
     <string name="are_you_sure">Sei sicuro?</string>
     <string name="multi_lang">Multiple</string>
     <string name="updates_last_update_info">Ultimo aggiornamento libreria: %s</string>
-    <string name="remove_manga">Stai per rimuovere «%s» dalla tua libreria</string>
     <string name="popular">Popolare</string>
     <string name="action_search_hint">Ricerca…</string>
     <string name="pref_browse_summary">Fonti, estensioni, ricerca globale</string>

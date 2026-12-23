@@ -192,11 +192,13 @@ object EntryDownloadBindings {
     internal fun maintenanceFeature(
         downloadProcessors: Map<EntryType, EntryDownloadProcessor>,
         interactions: EntryInteractions,
+        runtime: EntryDownloadRuntimeFeature,
         ownership: EntryMergeDownloadOwnershipProjection,
         shared: SharedEntryDownloads,
     ): EntryDownloadMaintenanceFeature = DefaultEntryDownloadMaintenanceFeature(
         types = downloadProcessors.keys,
         interaction = interactions.download,
+        runtime = runtime,
         ownership = ownership,
         shared = shared,
     )

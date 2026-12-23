@@ -204,7 +204,6 @@
     <string name="downloaded_only_summary">Zure liburutegiko manga guztiak iragazten ditu</string>
     <string name="pref_dns_over_https">DNS HTTPS bidez (DoH)</string>
     <string name="notification_incognito_text">Desgaitu ezkutuko modua</string>
-    <string name="manga_from_library">Liburutegiko manga</string>
     <string name="clipboard_copy_error">Ezin izan da arbelean kopiatu</string>
     <string name="add_to_library">Gehitu liburutegira</string>
     <string name="show_title">Iturriaren izenburua</string>

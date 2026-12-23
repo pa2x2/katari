@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.viewer.single
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import app.katari.entry.interactions.child.EntryRelatedEntriesFeature
 import app.katari.entry.interactions.child.EntryRelatedEntriesLoadResult
@@ -8,6 +9,7 @@ import app.katari.entry.interactions.library.membership.EntryLibraryAddResult
 import app.katari.entry.interactions.library.membership.EntryLibraryCategorySelection
 import app.katari.entry.interactions.library.membership.EntryLibraryDuplicatePolicy
 import app.katari.entry.interactions.library.membership.EntryLibraryMembershipFeature
+import app.katari.entry.interactions.library.membership.EntryLibraryRemovalQuestion
 import app.katari.entry.interactions.library.membership.EntryLibraryRemovalResult
 import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
 import dev.icerock.moko.resources.StringResource
@@ -27,6 +29,7 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.IsSingleTitle
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.presentation.core.i18n.pluralStringResource
 
 /**
  * The title a viewer shows while that is always one chapter. The viewer then names no chapter and offers no way to
@@ -78,7 +81,9 @@ class ViewedSingleTitle internal constructor(
     fun toggleLibrary() {
         val entry = title.value ?: return
         if (entry.favorite) {
-            mutableQuestion.value = LibraryQuestion.Remove(entry)
+            scope.launch {
+                mutableQuestion.value = LibraryQuestion.Remove(entry, libraryMembership.askRemoval(listOf(entry)))
+            }
         } else {
             add(EntryLibraryAddRequest(entry))
         }
@@ -98,9 +103,9 @@ class ViewedSingleTitle internal constructor(
         )
     }
 
-    fun remove(entry: Entry) {
+    fun remove(asked: LibraryQuestion.Remove, removeDownloads: Boolean) {
         scope.launch {
-            val result = libraryMembership.remove(listOf(entry))
+            val result = libraryMembership.remove(asked.removal, removeDownloads)
             if (result is EntryLibraryRemovalResult.Failed) logcat(LogPriority.ERROR, result.cause)
         }
     }
@@ -131,6 +136,15 @@ class ViewedSingleTitle internal constructor(
     /** What opening [entry] again is called, such as "Watch again". */
     internal fun againLabel(entry: Entry): StringResource =
         typePresentation.presentation(entry.type).presentation.openChildAgainLabel
+
+    /** Offers to delete the downloads with the title; null where there are none. */
+    @Composable
+    internal fun alsoDeleteLabel(asked: LibraryQuestion.Remove): String? {
+        val count = asked.removal.downloadedChapters
+        if (count == 0) return null
+        val presentation = typePresentation.presentation(asked.entry.type).presentation
+        return pluralStringResource(presentation.alsoDeleteDownloadsPlural, count, count)
+    }
 
     internal fun openDetails() {
         leavingChannel.trySend(Leaving.ForDetails)
@@ -183,6 +197,6 @@ class ViewedSingleTitle internal constructor(
         /** [titles] in the library that may be the same work. */
         data class Duplicates(override val entry: Entry, val titles: List<String>) : LibraryQuestion
 
-        data class Remove(override val entry: Entry) : LibraryQuestion
+        data class Remove(override val entry: Entry, val removal: EntryLibraryRemovalQuestion) : LibraryQuestion
     }
 }

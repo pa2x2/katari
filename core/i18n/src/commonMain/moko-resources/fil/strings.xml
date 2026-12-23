@@ -304,7 +304,6 @@
     <string name="share_page_info">%1$s: %2$s, pahina %3$d</string>
     <string name="also_set_chapter_settings_for_library">Ilapat din sa lahat ng mga entry sa aking aklatan</string>
     <string name="chapter_settings">Pagsasaayos ng Kabanata</string>
-    <string name="manga_from_library">Mula sa Aklatan</string>
     <string name="action_search_settings">Maghanap ng setting</string>
     <string name="pref_incognito_mode">Incognito na mode</string>
     <string name="pref_clear_history">Linisin ang kasaysayan</string>
@@ -452,7 +451,6 @@
     <string name="download_ahead">I-download agad</string>
     <string name="are_you_sure">Sigurado ka ba?</string>
     <string name="multi_lang">Marami</string>
-    <string name="remove_manga">Tatanggalin mo na ang \"%s\" mula sa iyong aklatan</string>
     <string name="updates_last_update_info">Huling update sa aklatan: %s</string>
     <string name="popular">Sikat</string>
     <string name="action_search_hint">Maghanap…</string>

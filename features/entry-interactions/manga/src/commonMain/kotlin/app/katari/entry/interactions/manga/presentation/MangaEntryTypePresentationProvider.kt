@@ -64,6 +64,8 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         alsoSetSettingsForLibraryLabel = MR.strings.also_set_chapter_settings_for_library,
         settingsUpdatedLabel = MR.strings.chapter_settings_updated,
         downloadAmountPlural = MR.plurals.download_amount,
+        alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_chapters,
+        deletedDownloadsPlural = MR.plurals.downloaded_chapters_are_deleted,
         downloadUnconsumedLabel = MR.strings.download_unread,
         newChildrenHeaderLabel = MR.strings.entry_new_chapters_header,
         downloadNewChildrenLabel = MR.strings.download_new_chapters,

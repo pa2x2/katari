@@ -309,7 +309,6 @@
     <string name="pref_refresh_library_covers">Освежи омоте у колекцији</string>
     <string name="whats_new">Шта је ново</string>
     <string name="notification_incognito_text">Деактивирај инкогнито мод</string>
-    <string name="manga_from_library">Из колекције</string>
     <string name="action_global_search_query">Претражи „%1$s” глобално</string>
     <string name="no_pinned_sources">Немате закачених извора</string>
     <string name="chapter_not_found">Поглавље није пронађено</string>
@@ -444,7 +443,6 @@
     <string name="network_not_metered">Само на мрежи без ограничења</string>
     <string name="error_user_agent_string_invalid">Неважећи низ корисничког агента</string>
     <string name="pref_reset_viewer_flags_error">Није могуће ресетовати подешавања читача</string>
-    <string name="remove_manga">Управо ћете уклонити \"%s\" из своје колекције</string>
     <string name="appwidget_updates_description">Погледај твоје недавно ажуриране наслове у колекцији</string>
     <string name="pref_invalidate_download_cache">Поништи индекс преузимања</string>
     <string name="action_sort_unread_count">Број непрочитаних</string>

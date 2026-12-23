@@ -83,7 +83,6 @@
     <string name="recent_manga_time">Ch. %1$s - %2$s</string>
     <string name="pref_clear_history">வரலாற்றை அழிக்கவும்</string>
     <string name="appwidget_unavailable_locked">பயன்பாட்டு பூட்டு இயக்கப்பட்டால் விட்செட் கிடைக்கவில்லை</string>
-    <string name="remove_manga">உங்கள் நூலகத்திலிருந்து \"%s\" ஐ அகற்ற உள்ளீர்கள்</string>
     <string name="exception_http">Http %d, வெப்வியூவில் வலைத்தளத்தைப் பாருங்கள்</string>
     <string name="exception_offline">இணைய இணைப்பு இல்லை</string>
     <string name="exception_unknown_host">%s ஐ அடைய முடியவில்லை</string>
@@ -424,7 +423,6 @@
     <string name="password">கடவுச்சொல்</string>
     <string name="unknown_error">தெரியாத பிழை</string>
     <string name="updating_category">வகை புதுப்பித்தல்</string>
-    <string name="manga_from_library">நூலகத்திலிருந்து</string>
     <string name="tabs_header">தாவல்கள்</string>
     <string name="no_results_found">முடிவுகள் எதுவும் கிடைக்கவில்லை</string>
     <string name="local_source">உள்ளக மூல</string>
