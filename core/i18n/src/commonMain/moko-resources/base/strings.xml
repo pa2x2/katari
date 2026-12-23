@@ -4146,4 +4146,37 @@
     <!-- %1$s is a chapter, such as "Chapter 12", %2$d how far through it in percent -->
     <string name="sync_action_go_there">Go there</string>
     <string name="sync_saved_offline">Saved on this device. It will sync when you\'re online.</string>
+
+    <!-- Everyday words people type in the settings search for something that is called differently. They are never shown.
+         Separate them with commas, and use the words people say in your language rather than translating each one. -->
+    <string name="settings_search_words_storage">disk, space, memory, SD card, files</string>
+    <string name="settings_search_words_storage_location">folder, directory, disk, SD card</string>
+    <string name="settings_search_words_automatic_backups">save, copy, schedule</string>
+    <string name="settings_search_words_create_backup">save, copy, new phone, transfer</string>
+    <string name="settings_search_words_bring_over">import, switch, transfer, Tachiyomi, Mihon, Aniyomi</string>
+    <string name="settings_search_words_light_or_dark">night, day, black, white, theme</string>
+    <string name="settings_search_words_pure_black">night, OLED, AMOLED, battery</string>
+    <string name="settings_search_words_interface_size">bigger, smaller, scale, zoom, text size</string>
+    <string name="settings_search_words_home_tabs">navigation, menu, start page, first screen</string>
+    <string name="settings_search_words_automatic_updates">check, refresh, new chapters, new episodes, schedule</string>
+    <string name="settings_search_words_update_restrictions">Wi-Fi, mobile data, charging, battery</string>
+    <string name="settings_search_words_downloads">offline, save</string>
+    <string name="settings_search_words_remove_after_read">remove, clean up, free space, disk</string>
+    <string name="settings_search_words_require_unlock">password, PIN, fingerprint, face, app lock</string>
+    <string name="settings_search_words_secure_screen">screenshot, incognito, hide, recent apps</string>
+    <string name="settings_search_words_content_rating">adult, NSFW, 18+, mature, children</string>
+    <string name="settings_search_words_notifications">alerts, sound, messages</string>
+    <string name="settings_search_words_profiles">accounts, users, family, children</string>
+    <string name="settings_search_words_sync">cloud, other device, new phone, account</string>
+    <string name="settings_search_words_tts">read aloud, voice, listen, audiobook</string>
+    <string name="settings_search_words_text_recognition">OCR, scan</string>
+    <string name="settings_search_words_image_enhancement">quality, blurry, sharper</string>
+    <string name="settings_search_words_video_enhancement">quality, blurry, sharper</string>
+    <string name="settings_search_words_dns">blocked, provider, unblock</string>
+    <string name="settings_search_words_clear_cookies">sign out, log out, login, Cloudflare</string>
+    <string name="settings_search_words_refresh_covers">pictures, images, thumbnails, missing</string>
+    <string name="settings_search_words_keep_screen_on">sleep, turns off, timeout</string>
+    <string name="settings_search_words_volume_keys">buttons</string>
+    <string name="settings_search_words_incognito">private, secret, history</string>
+    <string name="settings_search_words_downloaded_only">offline, no Internet</string>
 </resources>

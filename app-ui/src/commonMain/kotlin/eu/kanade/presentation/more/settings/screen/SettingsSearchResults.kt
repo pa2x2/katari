@@ -25,21 +25,24 @@ import app.katari.sync.ui.choice.WhatSyncsScreen
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import kotlinx.coroutines.flow.collectLatest
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import cafe.adriel.voyager.core.screen.Screen as VoyagerScreen
 import tachiyomi.core.common.preference.Preference as PreferenceData
 
 /**
  * The settings that match [searchKey], in place of the settings list's groups while something is typed in the field
- * heading it: up to ten, each with the page and group it is on and its sync mark. [onItemClick] opens the result's page.
+ * heading it: pages, settings, and the menu's switches, which can be used right here. Each says where it is; those whose
+ * name matches come first. [onItemClick] opens the result's page.
  */
 @Composable
 internal fun SettingsSearchResults(
     searchKey: () -> String,
     contentPadding: PaddingValues,
-    onItemClick: (SettingsSearchResult) -> Unit,
+    onItemClick: (SettingsSearchResult.OnPage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
@@ -72,13 +75,24 @@ internal fun SettingsSearchResults(
                     contentPadding = contentPadding,
                 ) {
                     rowGroupItems(items = it) { item ->
-                        SettingsRow(
-                            title = item.title,
-                            subtitle = item.breadcrumbs,
-                            subtitleMaxLines = 1,
-                            setting = item.setting,
-                            onClick = { onItemClick(item) },
-                        )
+                        when (item) {
+                            is SettingsSearchResult.OnPage -> SettingsRow(
+                                title = item.title,
+                                subtitle = item.place,
+                                subtitleMaxLines = 1,
+                                setting = item.setting,
+                                onClick = { onItemClick(item) },
+                            )
+                            is SettingsSearchResult.MenuSwitch -> {
+                                val checked by item.preference.collectAsState()
+                                SwitchPreferenceWidget(
+                                    title = item.title,
+                                    subtitle = item.place,
+                                    checked = checked,
+                                    onCheckedChanged = item.preference::set,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -86,71 +100,121 @@ internal fun SettingsSearchResults(
     }
 }
 
-private fun search(index: List<SettingsData>, searchKey: String, isLtr: Boolean): List<SettingsSearchResult> {
-    return index.asSequence()
-        .flatMap { settingsData ->
-            fun result(
-                title: String,
-                categoryTitle: String?,
-                setting: PreferenceData<*>? = null,
-            ) = SettingsSearchResult(
-                route = settingsData.route,
-                title = title,
-                breadcrumbs = getLocalizedBreadcrumb(
-                    path = settingsData.title,
-                    node = categoryTitle,
-                    isLtr = isLtr,
-                ),
-                setting = setting,
-            )
+private fun search(index: SettingsIndex, searchKey: String, isLtr: Boolean): List<SettingsSearchResult> {
+    val named = mutableListOf<SettingsSearchResult>()
+    val others = mutableListOf<SettingsSearchResult>()
 
-            fun Preference.PreferenceItem<*, *>.matches(): Boolean {
-                // Don't show info preference
-                if (this is Preference.PreferenceItem.InfoPreference) return false
-                val inTitle = title.contains(searchKey, true)
-                val inSummary = subtitle?.contains(searchKey, true) ?: false
-                return inTitle || inSummary
-            }
+    fun String.matches() = contains(searchKey, ignoreCase = true)
 
-            settingsData.contents.asSequence()
-                // Only search from visible prefs and one with valid title
-                .filter { it.visible && it.title.isNotBlank() }
-                .flatMap { p ->
-                    when (p) {
-                        is Preference.PreferenceGroup -> {
-                            // A matching heading leads to the group itself, not to one of its items
-                            val heading = if (p.title.contains(searchKey, true)) {
-                                sequenceOf(result(p.title, null, p.storedPreference))
-                            } else {
-                                emptySequence()
-                            }
-                            val items = p.preferenceItems.asSequence()
-                                .filter { it.visible && it.title.isNotBlank() && it.matches() }
-                                .map { result(it.title, p.title, it.storedPreference) }
-                            heading + items
-                        }
-                        is Preference.PreferenceItem<*, *> -> {
-                            if (p.matches()) sequenceOf(result(p.title, null, p.storedPreference)) else emptySequence()
-                        }
-                    }
-                }
+    /** Adds [result] when its title, or else its everyday words or one of its [details], match. */
+    fun add(result: SettingsSearchResult, details: List<String> = emptyList()) {
+        if (result.title.matches()) {
+            named += result
+        } else if ((details + listOfNotNull(index.words[result.title])).any(String::matches)) {
+            others += result
         }
-        .take(10) // Just take top 10 result for quicker result
-        .toList()
+    }
+
+    for (switch in index.menuSwitches) {
+        add(switch.result, listOf(switch.summary))
+    }
+    for (page in index.pages) {
+        fun setting(preference: Preference, group: String?) = SettingsSearchResult.OnPage(
+            route = page.route,
+            title = preference.title,
+            place = getLocalizedBreadcrumb(path = page.title, node = group, isLtr = isLtr),
+            row = preference.title,
+            setting = preference.storedPreference,
+        )
+
+        if (page.isListed) {
+            val result = SettingsSearchResult.OnPage(page.route, page.title, place = page.summary)
+            add(result, listOfNotNull(page.summary))
+        }
+        // Only search from visible prefs and one with valid title
+        for (preference in page.contents.filter { it.visible && it.title.isNotBlank() }) {
+            when (preference) {
+                is Preference.PreferenceGroup -> {
+                    // A matching heading leads to the group itself, not to one of its items
+                    add(setting(preference, group = null))
+                    preference.preferenceItems
+                        .filter { it.isSearched() }
+                        .forEach { add(setting(it, group = preference.title), it.searchedDetails()) }
+                }
+                is Preference.PreferenceItem<*, *> -> if (preference.isSearched()) {
+                    add(setting(preference, group = null), preference.searchedDetails())
+                }
+            }
+        }
+    }
+    return named + others
+}
+
+private fun Preference.PreferenceItem<*, *>.isSearched(): Boolean =
+    visible && title.isNotBlank() && this !is Preference.PreferenceItem.InfoPreference
+
+/** What a setting says about itself besides its title: its explanation and the choices it offers. */
+private fun Preference.PreferenceItem<*, *>.searchedDetails(): List<String> {
+    val choices = when (this) {
+        is Preference.PreferenceItem.ListPreference<*> -> entries.values
+        is Preference.PreferenceItem.BasicListPreference -> entries.values
+        is Preference.PreferenceItem.MultiSelectListPreference<*> -> entries.values
+        else -> emptyList()
+    }
+    return listOfNotNull(subtitle) + choices
 }
 
 @Composable
 @NonRestartableComposable
-private fun getIndex(graph: AppUiGraph): List<SettingsData> {
+private fun getIndex(graph: AppUiGraph): SettingsIndex {
     // Remembered: new screens on every pass would make each pass's results differ from the last and restart the search
     val screens = remember(graph) { settingsScreens(graph) + WhatSyncsScreen() }
-    return screens.map { screen ->
-        SettingsData(
+    val listed = remember(graph) { listedSettingsPages(graph) }
+    val pages = screens.map { screen ->
+        val page = listed.find { it.screen::class == screen::class }
+        SettingsPage(
             title = stringResource(screen.getTitleRes()),
+            summary = page?.summaryRes?.let { stringResource(it) },
             route = screen,
+            // Rows of other pages lead to the rest, and are found by their names
+            isListed = page != null,
             contents = screen.getSearchedPreferences(),
         )
     }
+    val pagesWithoutSettings = listed.filter { it.screen !is SearchableSettings }.map { page ->
+        SettingsPage(
+            title = stringResource(page.titleRes),
+            summary = page.summaryRes?.let { stringResource(it) },
+            route = page.screen,
+            isListed = true,
+            contents = emptyList(),
+        )
+    }
+    val menu = stringResource(MR.strings.action_menu)
+    return SettingsIndex(
+        menuSwitches = listOf(
+            MenuSwitch(
+                SettingsSearchResult.MenuSwitch(
+                    title = stringResource(MR.strings.pref_incognito_mode),
+                    place = menu,
+                    preference = graph.incognitoPreferences.incognitoMode,
+                ),
+                summary = stringResource(MR.strings.pref_incognito_mode_summary),
+            ),
+            MenuSwitch(
+                SettingsSearchResult.MenuSwitch(
+                    title = stringResource(MR.strings.label_downloaded_only),
+                    place = menu,
+                    preference = graph.libraryPreferences.downloadedOnly,
+                ),
+                summary = stringResource(MR.strings.downloaded_only_summary),
+            ),
+        ),
+        pages = pages + pagesWithoutSettings,
+        words = SETTINGS_SEARCH_WORDS.entries.associate { (title, words) ->
+            stringResource(title) to stringResource(words)
+        },
+    )
 }
 
 private fun getLocalizedBreadcrumb(path: String, node: String?, isLtr: Boolean): String {
@@ -167,16 +231,44 @@ private fun getLocalizedBreadcrumb(path: String, node: String?, isLtr: Boolean):
     }
 }
 
-private data class SettingsData(
+private data class SettingsIndex(
+    val menuSwitches: List<MenuSwitch>,
+    val pages: List<SettingsPage>,
+    /** Everyday words by the title of the page or setting they lead to. */
+    val words: Map<String, String>,
+)
+
+private data class MenuSwitch(val result: SettingsSearchResult.MenuSwitch, val summary: String)
+
+/** @param isListed whether the settings list shows the page, which the search then finds as a whole too. */
+private data class SettingsPage(
     val title: String,
+    val summary: String?,
     val route: VoyagerScreen,
+    val isListed: Boolean,
     val contents: List<Preference>,
 )
 
-internal data class SettingsSearchResult(
-    val route: VoyagerScreen,
-    val title: String,
-    val breadcrumbs: String,
-    /** The setting the result's row or group edits, whose sync mark the result shows. */
-    val setting: PreferenceData<*>?,
-)
+internal sealed interface SettingsSearchResult {
+    val title: String
+
+    /** Says where it is, or for a page what is on it. */
+    val place: String?
+
+    /** A settings page, or a [row] or group on one. */
+    data class OnPage(
+        val route: VoyagerScreen,
+        override val title: String,
+        override val place: String?,
+        val row: String? = null,
+        /** The setting the row or group edits, whose sync mark the result shows. */
+        val setting: PreferenceData<*>? = null,
+    ) : SettingsSearchResult
+
+    /** A switch of the app's menu, which has no page to open. */
+    data class MenuSwitch(
+        override val title: String,
+        override val place: String,
+        val preference: PreferenceData<Boolean>,
+    ) : SettingsSearchResult
+}

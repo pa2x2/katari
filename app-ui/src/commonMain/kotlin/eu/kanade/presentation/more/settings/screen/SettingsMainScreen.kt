@@ -144,7 +144,7 @@ internal fun SettingsMainList(twoPane: Boolean) {
                         contentPadding = listPadding,
                         onItemClick = { result ->
                             focusManager.clearFocus()
-                            highlights.request(SettingsHighlight(result.route, result.title))
+                            result.row?.let { row -> highlights.request(SettingsHighlight(result.route, row)) }
                             navigator.navigate(result.route, twoPane)
                         },
                     )
@@ -217,6 +217,18 @@ private fun Navigator.navigate(screen: VoyagerScreen, twoPane: Boolean) {
 /** The page two panes open beside the list when no page was asked for: the list's first, so the list opens at its top. */
 internal fun firstSettingsPage(graph: AppUiGraph): VoyagerScreen =
     itemGroups().asSequence().flatMap { it.items }.first { it.isOffered(graph) }.screen
+
+/** The pages the settings list offers, with what it says about them. */
+internal fun listedSettingsPages(graph: AppUiGraph): List<ListedSettingsPage> =
+    itemGroups().flatMap { it.items }
+        .filter { it.isOffered(graph) }
+        .map { ListedSettingsPage(it.titleRes, it.subtitleRes, it.screen) }
+
+internal data class ListedSettingsPage(
+    val titleRes: StringResource,
+    val summaryRes: StringResource?,
+    val screen: VoyagerScreen,
+)
 
 private data class ItemGroup(val titleRes: StringResource, val items: List<Item>)
 
@@ -315,6 +327,7 @@ private fun itemGroups() = listOf(
         listOf(
             Item(
                 titleRes = MR.strings.label_data_storage,
+                subtitleRes = MR.strings.pref_backup_summary,
                 formatSubtitle = {
                     rememberAutomaticBackupsAttention() ?: TonedSpan(stringResource(MR.strings.pref_backup_summary))
                 },
