@@ -30,6 +30,8 @@ data class EntryReaderNavigationRow<T>(
     val progressLabel: EntryChildProgressLabel? = null,
     /** Set while the listed chapters are in several languages. */
     val language: String? = null,
+    /** Set while the listed chapters come from several groups, whose releases of one chapter otherwise look alike. */
+    val scanlator: String? = null,
     val depth: Int = 0,
     val hasMusic: Boolean = false,
 )
@@ -72,10 +74,12 @@ fun <T> EntryReaderNavigationSheet(
                         },
                         modifier = Modifier.fillMaxWidth(),
                         progress = row.progressLabel?.resolve(currentPlatformContext()),
+                        scanlator = row.scanlator,
                         language = row.language,
                         selected = selected,
                         depth = row.depth,
                         hasMusic = row.hasMusic,
+                        wholeTitle = true,
                         trailing = if (selected) {
                             {
                                 Icon(
