@@ -49,6 +49,7 @@ fun ProfileManagementDialogs(
                 title = stringResource(MR.strings.profiles_add_profile),
                 suggestion = "",
                 existingProfiles = profiles,
+                note = stringResource(MR.strings.profiles_add_sources_off),
                 onDismissRequest = onDismissRequest,
                 onConfirm = { name ->
                     scope.launch {

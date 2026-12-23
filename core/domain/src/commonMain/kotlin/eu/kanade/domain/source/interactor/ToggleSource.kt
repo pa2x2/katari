@@ -8,6 +8,7 @@ import tachiyomi.domain.source.model.Source
 @Inject
 class ToggleSource(
     private val preferences: SourcePreferences,
+    private val toggleLanguage: ToggleLanguage,
 ) {
 
     fun await(source: Source, enable: Boolean = isEnabled(source.id)) {
@@ -25,6 +26,12 @@ class ToggleSource(
         preferences.disabledSources.getAndSet { disabled ->
             if (enable) disabled.minus(transformedSourceIds) else disabled.plus(transformedSourceIds)
         }
+    }
+
+    /** Turns on a source that was turned off, and its language where that's off too. */
+    fun turnOn(turnedOff: TurnedOffSource) {
+        if (turnedOff.sourceOff) await(turnedOff.source.id, enable = true)
+        if (turnedOff.languageOff) toggleLanguage.await(turnedOff.source.lang)
     }
 
     private fun isEnabled(sourceId: Long): Boolean {

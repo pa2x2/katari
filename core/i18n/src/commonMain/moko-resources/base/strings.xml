@@ -2171,6 +2171,7 @@
     <string name="profiles_locked">Locked</string>
     <string name="profiles_name_exists">A profile with this name already exists</string>
     <string name="profiles_archive_profile_confirmation">Archive %1$s?</string>
+    <string name="profiles_add_sources_off">Its sources start turned off. Turn on the ones you want in Browse.</string>
     <string name="delete_named_title">Delete %1$s?</string>
     <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads another profile also has stay.</string>
     <!-- The same while this device syncs -->
@@ -2845,6 +2846,10 @@
     <string name="source_missing">Source not installed</string>
     <string name="source_turned_off">Source turned off</string>
     <string name="source_language_turned_off">Language turned off</string>
+    <string name="source_turned_off_named">%1$s turned off</string>
+    <string name="sources_turned_off">Turned off</string>
+    <string name="sources_turned_off_in_profile">In this profile</string>
+    <string name="ext_sources_turned_off">Turned off</string>
     <string name="snack_add_to_library">Add to library?</string>
     <string name="description_placeholder">No description</string>
 
