@@ -40,6 +40,7 @@ import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.surface.NoticeCard
 import app.katari.presentation.kit.surface.NoticeTone
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.profiles.core.Profile
@@ -210,7 +211,7 @@ class RestoreBackupScreen(
                                         subtitle = when (profile.target) {
                                             RestoreProfileTarget.New -> stringResource(MR.strings.restore_profile_new)
                                             RestoreProfileTarget.Merge ->
-                                                stringResource(MR.strings.restore_profile_merge)
+                                                stringResource(MR.strings.restore_profile_on_device)
                                             RestoreProfileTarget.Locked ->
                                                 stringResource(MR.strings.restore_profile_locked)
                                         },
@@ -228,6 +229,13 @@ class RestoreBackupScreen(
                                 @Composable {
                                     CheckRow(
                                         title = stringResource(option.label),
+                                        subtitle = stringResource(option.effect)
+                                            .takeIf { !option.replaces || state.replacesSettings },
+                                        subtitleTone = if (option.replaces) {
+                                            ContentTone.Warning
+                                        } else {
+                                            ContentTone.Inherit
+                                        },
                                         checked = option.getter(state.options),
                                         onCheckedChange = {
                                             model.toggle(option.setter, it)
@@ -601,6 +609,13 @@ internal class RestoreBackupViewModel(
         /** Whether the stores' lists are still being read for the extensions the backup's titles need. */
         val checkingExtensions: Boolean = false,
     ) {
+        /**
+         * Whether restored settings take the place of this device's: one that syncs keeps the newer of the two, and a
+         * profile made for the backup has none to replace.
+         */
+        val replacesSettings: Boolean
+            get() = !syncLinked && into?.intoNewProfile != true
+
         val lockedSelectedProfileNames: List<String>
             get() = profiles
                 .filter { it.target == RestoreProfileTarget.Locked && it.uuid in selectedProfileUuids }

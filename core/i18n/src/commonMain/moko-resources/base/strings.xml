@@ -788,7 +788,7 @@
     <string name="onboarding_start_new">I\'m new to %1$s</string>
     <string name="onboarding_start_new_summary">Set it up from scratch</string>
     <string name="onboarding_start_backup">I have a backup</string>
-    <string name="onboarding_start_backup_summary">Restore a %1$s backup file</string>
+    <string name="onboarding_start_backup_summary">In a file, Google Drive or on your sync server</string>
     <string name="onboarding_start_other_device">I use %1$s on another device</string>
     <string name="onboarding_start_other_device_summary">Link this one to your sync server</string>
     <string name="onboarding_restore_subtitle">Choose a %1$s backup file. It is restored in the background while you finish setting up.</string>
@@ -1758,6 +1758,7 @@
     <string name="pref_remove_after_read">After seeing automatically delete</string>
     <string name="pref_remove_bookmarked_chapters">Allow deleting bookmarked items</string>
     <string name="pref_remove_exclude_categories">Excluded categories</string>
+    <string name="downloads_counting">Counting… %1$s so far</string>
     <string name="storage_location_gone">This folder is gone. Choose another.</string>
     <string name="storage_location_read_only">Katari can\'t save in this folder. Choose another.</string>
     <!-- %1$s is the name of the folder just picked -->
@@ -1847,6 +1848,7 @@
     <string name="pref_automatic_backups">Automatic backups</string>
     <string name="pref_backup_how_often">How often</string>
     <string name="automatic_backups_to">%1$s · to %2$s</string>
+    <string name="automatic_backups_nowhere">%1$s · nowhere to save them</string>
     <!-- A destination's backup state on the Automatic backups row, when backups go to more than one, such as "Google Drive: Latest try failed: …" -->
     <string name="backup_save_to">Save to</string>
     <string name="backup_to_file">A file you choose</string>
@@ -1859,6 +1861,8 @@
     <string name="backup_contents_nothing">Nothing</string>
     <string name="backup_contents_empty">With nothing picked, no automatic backups are made.</string>
     <string name="backup_last_at">Last backup: %1$s</string>
+    <string name="backup_folder_gone">The folder is gone</string>
+    <string name="backup_folder_read_only">Katari can\'t save in the folder</string>
     <string name="backup_none_yet">No backups yet</string>
     <string name="backup_backing_up">Backing up…</string>
     <string name="backup_last_failed">Latest try failed: %1$s</string>
@@ -1880,6 +1884,7 @@
     <string name="backup_kind_manual">Manual</string>
     <string name="restore_choose_file">Choose a file…</string>
     <string name="restore_choose_file_summary">A backup saved anywhere, or from another app</string>
+    <string name="restore_storage_location_hint">The folder Katari used before</string>
     <string name="restore_destinations">Destinations</string>
     <string name="restore_list_failed">Couldn\'t list the backups: %1$s</string>
     <string name="restore_no_backups">No backups</string>
@@ -2047,7 +2052,11 @@
     <string name="restore_completed">Restore completed</string>
     <string name="restore_completed_profiles">Restored %1$s</string>
     <string name="restore_profile_new">New on this device</string>
-    <string name="restore_profile_merge">Merges into this device\'s profile</string>
+    <string name="restore_profile_on_device">Already on this device</string>
+    <string name="restore_effect_library">Adds what is missing here. Nothing is removed.</string>
+    <string name="restore_effect_categories">Adds missing ones. Titles go to the backup\'s categories.</string>
+    <string name="restore_effect_settings">Replaces this device\'s settings</string>
+    <string name="restore_effect_extension_stores">Adds the ones missing here</string>
     <string name="restore_profile_locked">Locked on this device, asks to unlock</string>
     <string name="restore_into">Restore into</string>
     <string name="restore_reading_backup">Reading the backup</string>

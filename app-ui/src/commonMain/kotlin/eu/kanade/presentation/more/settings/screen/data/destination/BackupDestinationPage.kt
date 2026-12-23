@@ -25,6 +25,12 @@ interface BackupDestinationPage {
     /** What Restore says under the destination's backups; null when nothing needs saying. */
     val backupsNote: StringResource?
 
+    /**
+     * What Restore says of the destination while it was never set up on this device, where that helps the person find
+     * their backups; null leaves it to why it isn't set up.
+     */
+    val setUpToRestoreHint: StringResource? get() = null
+
     /** The rows of the destination's page, under its last backup, that say where it keeps backups and change that. */
     @Composable
     fun placeItems(place: BackupDestinationPlace?): List<Preference.PreferenceItem<*, *>>
