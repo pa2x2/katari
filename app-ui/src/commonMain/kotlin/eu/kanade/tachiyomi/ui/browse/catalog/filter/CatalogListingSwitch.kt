@@ -27,14 +27,24 @@ internal val CatalogViewModel.State.restorableSearch: CatalogViewModel.Listing.S
 
 /**
  * Drops the word from the search once the toolbar's field no longer holds it, so what the field says, the results and
- * the filter sheet agree. The applied filters stay; a search left with neither is what Popular shows.
+ * the filter sheet agree. The applied filters stay.
  */
 internal fun CatalogViewModel.State.withoutSearchedWord(): CatalogViewModel.State {
     val search = listing as? CatalogViewModel.Listing.Search ?: return this
     if (search.query.isNullOrBlank()) return this
-    val filtersOnly = copy(listing = search.copy(query = null))
-    val hasFilters = !appliedFiltersReady || filtersOnly.searchCanBeSaved
-    return if (hasFilters) filtersOnly else copy(listing = CatalogViewModel.Listing.Popular)
+    return withNarrowedSearch(search.copy(query = null))
+}
+
+/** Shows [search] after its word or a filter was taken off; one left with neither is what Popular shows. */
+internal fun CatalogViewModel.State.withNarrowedSearch(
+    search: CatalogViewModel.Listing.Search,
+): CatalogViewModel.State {
+    val narrowed = copy(listing = search)
+    return if (!appliedFiltersReady || narrowed.searchCanBeSaved) {
+        narrowed
+    } else {
+        copy(listing = CatalogViewModel.Listing.Popular)
+    }
 }
 
 /**
