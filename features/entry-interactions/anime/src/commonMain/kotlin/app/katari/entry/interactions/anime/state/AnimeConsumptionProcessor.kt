@@ -63,5 +63,6 @@ internal class AnimeConsumptionProcessor(
         return chaptersToUpdate
     }
 
-    override fun hasPlace(progress: EntryProgressState): Boolean = progress.hasPartialAnimeProgress
+    override fun hasPlace(progress: EntryProgressState): Boolean =
+        progress.hasPartialAnimeProgress || progress.isWatchedAgain
 }

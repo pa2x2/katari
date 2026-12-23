@@ -30,12 +30,18 @@ internal class DefaultEntryConsumptionMarking(
             progressAfter[child.id].orEmpty().forEach { after ->
                 val before = progressBefore[after.identity]
                 val locator = before?.locator ?: EntryProgressLocator(kind = after.locator.kind)
+                // A place saved after a watched mark is one from watching again, which only their order tells
+                val placeIsNewer = before != null && before.locatorUpdatedAt > before.completionUpdatedAt
                 val _ = progress.editAndSyncChild(
                     after.copy(
                         resourceRevision = before?.resourceRevision,
                         locator = locator,
                         completed = before?.completed ?: child.read,
-                        locatorUpdatedAt = if (locator == after.locator) 0L else now,
+                        locatorUpdatedAt = when {
+                            locator == after.locator -> 0L
+                            placeIsNewer -> now + 1
+                            else -> now
+                        },
                         completionUpdatedAt = now,
                     ),
                 )
