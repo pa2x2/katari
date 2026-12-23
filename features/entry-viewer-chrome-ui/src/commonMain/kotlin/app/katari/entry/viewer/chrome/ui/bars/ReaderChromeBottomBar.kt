@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolRow
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.entry.viewer.chrome.ui.tools.arrangingNeedsRoom
 import app.katari.entry.viewer.chrome.ui.tools.viewerToolPlace
 import app.katari.entry.viewer.settings.tools.ViewerToolPlace
 import app.katari.presentation.kit.navigation.ViewerPanel
@@ -14,7 +15,8 @@ import app.katari.presentation.kit.navigation.ViewerPanelEdge
 
 /**
  * A reader's bottom panel: [position], its slider, over the row of its [tools] placed there, which an arranging drop
- * anywhere on the panel joins. [attached] floats above the panel, such as a return pill.
+ * anywhere on the panel joins. [attached] floats above the panel, such as a return pill. Where arranging is short of
+ * room ([arrangingNeedsRoom]), only the row stays.
  */
 @Composable
 fun <T : Enum<T>> ReaderChromeBottomBar(
@@ -24,13 +26,14 @@ fun <T : Enum<T>> ReaderChromeBottomBar(
     attached: @Composable ColumnScope.() -> Unit = {},
     position: (@Composable () -> Unit)? = null,
 ) {
+    val onlyTools = tools.arrangingNeedsRoom()
     ViewerPanel(
         edge = ViewerPanelEdge.Bottom,
         backdrop = ViewerPanelBackdrop.Pages,
         modifier = modifier.viewerToolPlace(tools, ViewerToolPlace.BottomRow),
-        attached = attached,
+        attached = if (onlyTools) ({}) else attached,
     ) {
-        position?.invoke()
+        if (!onlyTools) position?.invoke()
         ViewerToolRow(tools, toolItems)
     }
 }

@@ -32,7 +32,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * player's bar: where playback is, the timeline and the duration on one row, over the tools led by the previous
  * episode, Play or Pause and the next episode. A missing previous or next episode drops its button, and both are
  * dimmed while [episodeNavigationEnabled] is false (another episode is opening). [onPanelPlaced] hears where the panel
- * is each time it moves or changes size, for what sits on it or keeps clear of it.
+ * is each time it moves or changes size, for what sits on it or keeps clear of it. [showsTimeline] is false while the
+ * row of the timeline gives its room to arranging the tools.
  */
 @Composable
 internal fun VideoPlayerBottomPanel(
@@ -51,6 +52,7 @@ internal fun VideoPlayerBottomPanel(
      * null by touch.
      */
     tools: @Composable (transport: (@Composable (slot: Modifier) -> Unit)?) -> Unit,
+    showsTimeline: Boolean,
     onPanelPlaced: (LayoutCoordinates) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,17 +77,19 @@ internal fun VideoPlayerBottomPanel(
                 .onGloballyPositioned(onPanelPlaced)
                 .padding(KatariTheme.spacing.xs),
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (playback == null) previous(Modifier)
-                position()
-                timeline(Modifier.weight(1f))
-                Text(
-                    text = duration,
-                    role = TextRole.Label,
-                    maxLines = 1,
-                    modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
-                )
-                if (playback == null) next(Modifier)
+            if (showsTimeline) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if (playback == null) previous(Modifier)
+                    position()
+                    timeline(Modifier.weight(1f))
+                    Text(
+                        text = duration,
+                        role = TextRole.Label,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
+                    )
+                    if (playback == null) next(Modifier)
+                }
             }
             tools(
                 playback?.let {

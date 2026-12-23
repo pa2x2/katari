@@ -44,8 +44,8 @@ internal fun VideoPlayerTopBar(
                 videoTitle = videoTitle,
                 episodeName = episodeName,
                 onOpenTitle = onOpenTitle.takeUnless { tools.arranging },
-                // While arranging, back drops the changes, as Back does, rather than leave the player
-                onBack = if (tools.arranging) tools::cancelArranging else onBack,
+                // While arranging, back ends it, as Back does, rather than leave the player
+                onBack = if (tools.arranging) tools::finishArranging else onBack,
                 modifier = Modifier.weight(1f),
             )
             ViewerTopTools(tools, toolItems, size = IconButtonSize.Large)

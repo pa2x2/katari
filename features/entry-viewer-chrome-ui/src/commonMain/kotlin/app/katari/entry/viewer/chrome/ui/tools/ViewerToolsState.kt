@@ -22,8 +22,8 @@ import app.katari.presentation.kit.control.DropEdge
 
 /**
  * A viewer's tool layout and its arranging. Outside arranging, the bars show the saved layout, and the bottom row's
- * room ([rowSlots]) decides which of its tools the menu shows instead. Arranging works on a draft that Done saves and
- * leaving or Back drops; while it runs, a drag carries one tool over the bars and the arranging panel.
+ * room ([rowSlots]) decides which of its tools the menu shows instead. While arranging, a drag carries one tool over the
+ * bars and the arranging panel, and each change is saved as it is made, so any way out of it keeps them.
  */
 @Stable
 class ViewerToolsState<T : Enum<T>> internal constructor(
@@ -33,13 +33,12 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
     internal var saved by mutableStateOf(saved)
     internal var onSave: (ViewerToolLayout<T>) -> Unit = {}
 
-    var draft by mutableStateOf<ViewerToolLayout<T>?>(null)
-        private set
+    /** The layout as arranged so far, which [saved] follows a moment behind; null outside arranging. */
+    private var arranged by mutableStateOf<ViewerToolLayout<T>?>(null)
 
-    val arranging: Boolean get() = draft != null
+    val arranging: Boolean get() = arranged != null
 
-    /** The layout the bars show: the draft while arranging. */
-    val layout: ViewerToolLayout<T> get() = draft ?: saved
+    val layout: ViewerToolLayout<T> get() = arranged ?: saved
 
     /**
      * How many tools the bottom row has room for, which the row sets each time it is laid out; null until then, which
@@ -61,31 +60,28 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
     internal var refusedBarOnly by mutableStateOf(false)
 
     fun startArranging() {
-        draft = saved
+        arranged = saved
     }
 
-    fun cancelArranging() {
-        draft = null
+    fun finishArranging() {
+        arranged = null
         endDrag()
         refusedBarOnly = false
         toolBounds.clear()
         placeBounds.clear()
     }
 
-    fun finishArranging() {
-        draft?.let {
-            saved = it
-            onSave(it)
-        }
-        cancelArranging()
-    }
-
     fun resetArranging() {
-        draft = catalogue.default
+        arrange(catalogue.default)
     }
 
     fun setShowsNames(showsNames: Boolean) {
-        draft = draft?.copy(showsNames = showsNames)
+        arrange(layout.copy(showsNames = showsNames))
+    }
+
+    private fun arrange(changed: ViewerToolLayout<T>) {
+        arranged = changed
+        onSave(changed)
     }
 
     /**
@@ -100,6 +96,9 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
         val available = layout.bottomRow.filter { items[it]?.available == true }
         return fitBottomRow(available, rowSlots ?: available.size, catalogue.barOnly)
     }
+
+    /** Whether the bottom row holds more of [items] than it has room for. */
+    internal fun hasToolsPastRow(items: Map<T, ViewerToolItem<T>>): Boolean = rowFit(items).inMenu.isNotEmpty()
 
     /**
      * What the bottom row draws of [items]: outside arranging, the tools that apply now and that its room holds; while
@@ -149,10 +148,9 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
         val tool = dragged?.tool
         val to = target
         endDrag()
-        val current = draft ?: return
-        if (tool == null || to == null) return
-        when (val moved = current.move(tool, to.place, to.index, catalogue.barOnly)) {
-            is ViewerToolMove.Moved -> draft = moved.layout
+        if (!arranging || tool == null || to == null) return
+        when (val moved = layout.move(tool, to.place, to.index, catalogue.barOnly)) {
+            is ViewerToolMove.Moved -> arrange(moved.layout)
             is ViewerToolMove.StaysInBar -> refusedBarOnly = true
         }
     }
@@ -192,7 +190,7 @@ internal data class ViewerToolDropTarget(val place: ViewerToolPlace, val index: 
 /** The tools a bottom row draws, in order, and those of them it has no room for, which it dims. */
 class ViewerToolRowTools<T : Any>(val shown: List<ViewerToolItem<T>>, val dimmed: Set<T>)
 
-/** The tool layout [saved] for a viewer, which Done in arranging passes to [onSave]. */
+/** The tool layout [saved] for a viewer, whose every change while arranging goes to [onSave]. */
 @Composable
 fun <T : Enum<T>> rememberViewerToolsState(
     catalogue: ViewerToolCatalogue<T>,

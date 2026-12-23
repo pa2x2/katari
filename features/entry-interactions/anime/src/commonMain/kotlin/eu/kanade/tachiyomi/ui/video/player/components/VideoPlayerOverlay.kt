@@ -47,6 +47,7 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingPanel
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingScrim
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.entry.viewer.chrome.ui.tools.arrangingNeedsRoom
 import app.katari.entry.viewer.chrome.ui.tools.viewerToolPlace
 import app.katari.entry.viewer.settings.tools.ViewerToolPlace
 import app.katari.presentation.kit.navigation.ViewerPanelArea
@@ -279,6 +280,7 @@ internal fun VideoPlayerOverlay(
                                 toolItems = toolItems,
                             )
                         },
+                        showsTimeline = !tools.arrangingNeedsRoom(),
                         onPanelPlaced = onPanelPlaced,
                         // As on the top panel, an arranging drop anywhere on the panel joins its tools
                         modifier = Modifier.viewerToolPlace(tools, ViewerToolPlace.BottomRow),
@@ -298,9 +300,7 @@ internal fun VideoPlayerOverlay(
                     ViewerToolsArrangingPanel(
                         tools,
                         toolItems,
-                        Modifier
-                            .align(Alignment.Center)
-                            .padding(KatariTheme.spacing.m),
+                        Modifier.align(Alignment.Center),
                     )
                 },
                 locked = {
