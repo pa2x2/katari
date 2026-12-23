@@ -1,0 +1,53 @@
+features/entry-interactions/book/src/androidMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderActivity.kt
+  s_4722f69f445c8c::t_cd74b2ccab38b4 101-102,105
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentChapterCoordinator.kt
+  s_4722f69f445c8c::t_2fa4c15c20aad7 204,323
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentEndlessViewer.kt
+  s_4722f69f445c8c::t_279e0607c765a6 69,100,333-344
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentModeViewport.kt
+  s_4722f69f445c8c::t_dc916ffdb85d38 56,90,162
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderContent.kt
+  s_4722f69f445c8c::t_6f268ccc3aea50 118-120,128
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderController.kt
+  s_4722f69f445c8c::t_750d8c38b2d52a 135,140-143,318
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderScreen.kt
+  s_4722f69f445c8c::t_f5a23ac79bbbd3 142,146,206,208,445,617
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderViewport.kt
+  s_4722f69f445c8c::t_7ed109fd283607 34,57
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentScrollTravel.kt
+  s_4722f69f445c8c::t_39cddd3c0b74c8 1-35
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/navigation/BookDocumentJumpHistory.kt
+  s_bc596c5d2d2e45::t_7dcb84f4626517 11-14,22-31,38,45,48-52,55-58,60-82
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/navigation/BookDocumentSeekState.kt
+  s_4722f69f445c8c::t_6ebea853aaa48e 46-53
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedNavigation.kt
+  s_4722f69f445c8c::t_cde82dc6869c5c 61,82,181
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/paging/BookDocumentPagedViewer.kt
+  s_4722f69f445c8c::t_dc8611e071f8f4 76,86
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/search/BookDocumentChapterSearch.kt
+  s_bc596c5d2d2e45::t_70287ab1444ff4 15,29,31,53,77-78,105,108,120-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5d723b4d83d8e91aff66f47268c7afb1246ac7a2",
+  "prompts": {},
+  "sessions": {
+    "s_4722f69f445c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b0841cf3-4a8a-4737-9514-ec0c3715a99b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_bc596c5d2d2e45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b9442603-e701-4044-a05e-b55fd55498f3",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
