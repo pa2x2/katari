@@ -300,7 +300,6 @@
     <string name="pref_clear_database">Notīrīt datu bāzi</string>
     <string name="pref_clear_database_summary">Dzēst vēsturi ierakstiem, kas nav saglabāti jūsu bibliotēkā</string>
     <string name="pref_reset_viewer_flags">Atiestatīt atsevišķu sēriju lasītāja iestatījumus</string>
-    <string name="pref_reset_viewer_flags_summary">Atiestatīt katras sērijas lasīšanas režīmu un orientāciju</string>
     <string name="pref_verbose_logging">Verbose reģistrēšana</string>
     <string name="website">Tīmekļa vietne</string>
     <string name="version">Versija</string>
@@ -311,7 +310,6 @@
     <string name="webview_data_deleted">WebView dati notīrīti</string>
     <string name="label_background_activity">Fona darbība</string>
     <string name="backup_created">Dublējums izveidots</string>
-    <string name="pref_reset_viewer_flags_success">Visi lasītāja iestatījumi atiestatīti</string>
     <string name="pref_reset_viewer_flags_error">Nevarēja atiestatīt lasītāja iestatījumus</string>
     <string name="requires_app_restart">Lai stātos spēkā, ir nepieciešama lietotnes restartēšana</string>
     <string name="action_display_cover_only_grid">Tikai vāka režģis</string>

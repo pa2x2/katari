@@ -18,7 +18,7 @@ data class EntryUpdatesLabel(val text: String, val emphasis: Emphasis) {
  * The most pressing thing about the entry's updates: a fix it needs, a mode set on it, what the latest update did with
  * it, and otherwise when its next release is expected.
  *
- * @param nextUpdateDays days until the predicted release, or null when there is no prediction.
+ * @param nextUpdateDays days until the expected release, or null when none is expected or nothing checks for it.
  */
 @Composable
 @ReadOnlyComposable

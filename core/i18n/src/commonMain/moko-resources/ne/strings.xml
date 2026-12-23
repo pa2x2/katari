@@ -428,7 +428,6 @@
     <string name="update_check_open">GitHub मा खोल्नुहोस्</string>
     <string name="error_saving_picture">तस्वीर बचत गर्न त्रुटि भयो</string>
     <string name="updates_last_update_info_just_now">भर्खरै</string>
-    <string name="pref_reset_viewer_flags_success">सबै रिडर सेटिंग्स रिसेट गरियो</string>
     <string name="crash_screen_restart_application">एप पुन: सुरु गर्नुहोस्</string>
     <string name="appwidget_updates_description">तपाईंको भर्खरै अपडेट गरिएको पुस्तकालय इन्ट्रीहरू हेर्नुहोस्</string>
     <string name="copied_to_clipboard_plain">क्लिपबोर्डमा प्रतिलिपि गरियो</string>
@@ -444,7 +443,6 @@
     <string name="update_already_running">एउटा अपडेट पहिले नै जारी छ</string>
     <string name="empty_screen">ल, यो के भयो</string>
     <string name="not_installed">स्थापना गरिएको छैन</string>
-    <string name="pref_reset_viewer_flags_summary">पढ्ने मोड र सबै श्रृङ्खलाहरूको अभिमुखीकरण रिसेट गर्दछ</string>
     <string name="are_you_sure">के तपाईँ निश्चित हुनुहुन्छ?</string>
     <string name="internal_error">आन्तरिक त्रुटि: थप जानकारीको लागि Crash logs जाँच गर्नुहोस्</string>
     <string name="download_notifier_cache_renewal">डाउनलोड्स जाँच गर्दै</string>
@@ -514,7 +512,6 @@
     <string name="ext_revoke_trust">विश्वसनीय अज्ञात एक्सटेन्शनहरू रद्द गर्नुहोस्</string>
     <string name="action_apply">अप्लाई</string>
     <string name="pref_storage_location">भण्डारण स्थान</string>
-    <string name="manga_interval_expected_update">नयाँ अध्यायहरू लगभग %1$s मा रिलीज हुने भविष्यवाणी गरिएको छ, हरेक %2$s को वरिपरि जाँच गर्दै।</string>
     <string name="manga_interval_expected_update_soon">छिटै</string>
     <string name="manga_interval_custom_amount">कस्टम अपडेट फ्रिक्वेन्सी:</string>
     <string name="exclude_scanlators">स्क्यानलेटर समावेश नगर्नुहोस्</string>

@@ -415,8 +415,6 @@
     <string name="empty_screen">Oja, custu est impitzosu</string>
     <string name="network_not_metered">Petzi in retzes chene datos</string>
     <string name="pref_reset_viewer_flags">Reseta sas impostatziones de su leghidore pro cada sèrie</string>
-    <string name="pref_reset_viewer_flags_summary">Resetat sa modalidade de leghidura e s\'orientamentu de totu sas sèries</string>
-    <string name="pref_reset_viewer_flags_success">Totu sas impostatziones de su leghidore resetadas</string>
     <string name="pref_reset_viewer_flags_error">No at fatu a resetare sas impostatziones de su leghidore</string>
     <string name="custom_cover">Cobertedda personalizada</string>
     <string name="not_installed">No installada</string>
@@ -529,7 +527,6 @@
     <string name="onboarding_permission_notifications">Permissu pro sas notìficas</string>
     <string name="onboarding_permission_notifications_description">Retzi notìficas pro agiornamentos de sa biblioteca e àteru.</string>
     <string name="onboarding_permission_ignore_battery_opts">Impreu de sa bateria in s\'isfundu</string>
-    <string name="manga_interval_expected_update">Si pensat chi sos capìtulos los pùblichent pagu prus o mancu cada%1$s, cun verìficas cada %2$s.</string>
     <string name="manga_interval_custom_amount">Frecuèntzia de agiornamentu personalizada:</string>
     <string name="upcoming_calendar_next">Su mese chi intrat</string>
     <string name="upcoming_calendar_prev">Su mese coladu</string>

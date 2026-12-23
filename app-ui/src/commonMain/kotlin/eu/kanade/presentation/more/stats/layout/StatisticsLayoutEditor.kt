@@ -2,9 +2,11 @@ package eu.kanade.presentation.more.stats.layout
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -109,6 +111,7 @@ internal fun StatisticsLayoutEditor(
                     itemsIndexed(section, key = { _, card -> card.id }) { index, card ->
                         val label = stringResource(card.label())
                         val shown = card !in layout.hidden
+                        val moves = section.size > 1
                         ReorderableRowGroupItem(
                             state = reorderState,
                             key = card.id,
@@ -116,16 +119,21 @@ internal fun StatisticsLayoutEditor(
                         ) {
                             SettingsRow(
                                 title = label,
-                                modifier = Modifier.dragsWithMouse(this@ReorderableRowGroupItem),
+                                modifier = Modifier.dragsWithMouse(this@ReorderableRowGroupItem, enabled = moves),
                                 subtitle = card.availabilityHint()?.let { stringResource(it) },
                                 leading = {
-                                    ReorderHandle(
-                                        modifier = Modifier.draggableHandle(),
-                                        contentDescription = stringResource(MR.strings.statistics_reorder),
-                                        position = ReorderPosition(index, section.size) { to ->
-                                            moveWithinSection(card, section[to])
-                                        },
-                                    )
+                                    if (moves) {
+                                        ReorderHandle(
+                                            modifier = Modifier.draggableHandle(),
+                                            contentDescription = stringResource(MR.strings.statistics_reorder),
+                                            position = ReorderPosition(index, section.size) { to ->
+                                                moveWithinSection(card, section[to])
+                                            },
+                                        )
+                                    } else {
+                                        // Keeps the title in line with the cards that have a handle
+                                        Spacer(Modifier.size(KatariTheme.sizes.icon))
+                                    }
                                 },
                                 trailing = { Switch(checked = shown, onCheckedChange = null) },
                                 role = Role.Switch,

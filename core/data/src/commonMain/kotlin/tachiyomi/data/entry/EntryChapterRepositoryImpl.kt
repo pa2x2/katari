@@ -64,6 +64,12 @@ class EntryChapterRepositoryImpl(
         }.map(List<Pair<Long, EntryChapterCounts>>::toMap)
     }
 
+    override fun getLatestReleasesByEntryIds(entryIds: List<Long>): Flow<Map<Long, Long>> {
+        return observeByEntryIds(entryIds) { entryIdChunk ->
+            chaptersQueries.getLatestReleasesByEntryIds(entryIdChunk) { entryId, releasedAt -> entryId to releasedAt }
+        }.map(List<Pair<Long, Long>>::toMap)
+    }
+
     /**
      * Observes [query] over [entryIds] as one list. When the IDs don't fit one query, every chunk is read again in one
      * transaction on each chapter change, so a list never mixes chunks from before and after it.

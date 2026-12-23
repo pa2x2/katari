@@ -1,9 +1,8 @@
 package app.katari.sync.ui.link
 
 import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,7 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import app.katari.android.permission.rememberPermissionPrompt
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Keyboard
 import app.katari.presentation.kit.content.ScanFrame
@@ -57,16 +57,10 @@ class ScanCodeScreen(private val typedAddress: String? = null) : Screen() {
         val messages = rememberScreenMessages()
         val notACode = stringResource(MR.strings.sync_not_a_code)
 
-        var granted by remember {
-            mutableStateOf(
-                ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
-                    PackageManager.PERMISSION_GRANTED,
-            )
+        val camera = rememberPermissionPrompt(Manifest.permission.CAMERA) {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
         }
-        val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-            granted = it
-        }
-        LaunchedEffect(Unit) { if (!granted) permission.launch(Manifest.permission.CAMERA) }
+        LaunchedEffect(Unit) { if (!camera.granted) camera.ask() }
         var unavailable by rememberSaveable { mutableStateOf(false) }
         var scanned by rememberSaveable { mutableStateOf<String?>(null) }
         var lastRefused by remember { mutableStateOf<String?>(null) }
@@ -94,9 +88,11 @@ class ScanCodeScreen(private val typedAddress: String? = null) : Screen() {
                     ScanFrame(
                         note = when {
                             unavailable -> ScanFrameNote(stringResource(MR.strings.sync_camera_unavailable))
-                            !granted -> ScanFrameNote(stringResource(MR.strings.sync_camera_needed), allowCamera) {
-                                permission.launch(Manifest.permission.CAMERA)
-                            }
+                            !camera.granted -> ScanFrameNote(
+                                stringResource(MR.strings.sync_camera_needed),
+                                allowCamera,
+                                camera::askOrOpenSettings,
+                            )
                             else -> null
                         },
                     ) {

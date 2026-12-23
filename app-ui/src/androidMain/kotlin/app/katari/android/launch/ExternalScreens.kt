@@ -3,6 +3,7 @@ package app.katari.android.launch
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import androidx.activity.result.ActivityResultLauncher
 import eu.kanade.tachiyomi.util.system.toast
 import logcat.LogPriority
@@ -18,6 +19,10 @@ import tachiyomi.i18n.context.stringResource
 fun Context.startActivityOrToast(intent: Intent) {
     toastIfNoActivity { startActivity(intent) }
 }
+
+/** Android's page of the app's notifications. */
+fun Context.notificationSettingsIntent(): Intent =
+    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
 
 fun <I> ActivityResultLauncher<I>.launchOrToast(context: Context, input: I) {
     context.toastIfNoActivity { launch(input) }

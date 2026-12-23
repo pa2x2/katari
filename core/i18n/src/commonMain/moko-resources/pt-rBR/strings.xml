@@ -420,8 +420,6 @@
     <string name="action_close">Fechar</string>
     <string name="source_empty_screen">Nenhuma fonte encontrada</string>
     <string name="action_sort_unread_count">Contagem de não lidos</string>
-    <string name="pref_reset_viewer_flags_summary">Redefine o modo de leitura e orientação de todas as séries</string>
-    <string name="pref_reset_viewer_flags_success">Todas as configurações do leitor foram redefinidas</string>
     <string name="pref_reset_viewer_flags_error">Não foi possível redefinir as configurações do leitor</string>
     <string name="pref_reset_viewer_flags">Redefinir as configurações do leitor em cada série</string>
     <string name="empty_screen">Bem, isso é esquisito</string>
@@ -536,7 +534,6 @@
     <string name="onboarding_permission_install_apps_description">Para instalar extensões de fontes.</string>
     <string name="onboarding_permission_notifications_description">Seja notificado para atualizações da biblioteca e mais.</string>
     <string name="onboarding_permission_action_grant">Conceder</string>
-    <string name="manga_interval_expected_update">Novos capítulos com previsão de serem lançados em torno de %1$s, verificando em torno de cada %2$s.</string>
     <string name="manga_interval_custom_amount">Frequência de atualização personalizada:</string>
     <string name="onboarding_storage_help_action">Guia de armazenamento</string>
     <string name="onboarding_storage_help_info">Atualizando de uma versão anterior e não tem certeza do que selecionar? Consulte o guia de armazenamento para mais informações.</string>
