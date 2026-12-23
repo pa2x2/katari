@@ -182,7 +182,6 @@
     <string name="transition_no_next">No hi ha capítol següent</string>
     <string name="transition_no_previous">No hi ha capítol anterior</string>
     <string name="transition_pages_loading">S’estan carregant les pàgines…</string>
-    <string name="transition_pages_error">No s’han pogut carregar les pàgines: %1$s</string>
     <string name="migration_dialog_what_to_include">Seleccioneu les dades a incloure</string>
     <string name="action_copy">Copia</string>
     <string name="notification_cover_update_failed">No s’ha pogut actualitzar la portada</string>

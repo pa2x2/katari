@@ -182,7 +182,6 @@
     <string name="transition_no_next">后面没有啦</string>
     <string name="transition_no_previous">前面没有啦</string>
     <string name="transition_pages_loading">正在加载页面…</string>
-    <string name="transition_pages_error">图片加载失败：%1$s</string>
     <string name="migration_dialog_what_to_include">选择需要迁移的数据</string>
     <string name="action_copy">共存</string>
     <string name="notification_cover_update_failed">封面更新失败</string>

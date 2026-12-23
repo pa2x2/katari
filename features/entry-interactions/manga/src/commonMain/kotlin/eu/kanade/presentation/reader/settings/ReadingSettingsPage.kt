@@ -23,8 +23,8 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The comic's Reading tab: how its pages follow each other, how one chapter leads to the next, and the music chapters
- * play. [sharedRows], the readers' shared settings for the tab, end its last group.
+ * The comic's Reading tab: how its pages follow each other, how one chapter leads to the next, the music chapters
+ * play, [sharedRows], the readers' shared settings for the tab, and which chapters reading skips.
  */
 @Composable
 internal fun ColumnScope.ReadingSettingsPage(
@@ -81,6 +81,9 @@ internal fun ColumnScope.ReadingSettingsPage(
         }
         row { MusicVolumeRow(screenModel) }
         sharedRows()
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_skip_read_chapters), settings.skipRead) }
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_skip_filtered_chapters), settings.skipFiltered) }
+        row { ViewerSettingToggleRow(stringResource(MR.strings.pref_skip_dupe_chapters), settings.skipDuplicate) }
     }
 }
 

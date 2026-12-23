@@ -183,7 +183,6 @@
     <string name="pref_skip_read_chapters">略過已讀的章節</string>
     <string name="transition_no_next">以下空白</string>
     <string name="transition_no_previous">已達盡頭</string>
-    <string name="transition_pages_error">頁面載入失敗：%1$s</string>
     <string name="information_no_recent">最近無更新</string>
     <string name="name">名稱</string>
     <string name="ext_trust">信任</string>

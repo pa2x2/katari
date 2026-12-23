@@ -69,6 +69,7 @@ internal fun PagerPage(
     val preview = rememberProgressivePreview(progressive, animationVisibility)
     val shown = content as? PageContent.Shown
     LaunchedEffect(shown) { if (shown != null) page.releaseProgressivePreviewAfterFinalImageReady() }
+    viewer.tapZones.FollowPage(page, drawn = shown != null)
     val previewImage = preview.image?.takeIf { shown == null || preview.keepsAnimation }
     val previewSize = progressive?.metadata?.let { IntSize(it.width, it.height) }
         ?: previewImage?.let { IntSize(it.width, it.height) }

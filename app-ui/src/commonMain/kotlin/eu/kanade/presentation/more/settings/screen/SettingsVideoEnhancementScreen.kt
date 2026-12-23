@@ -20,6 +20,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The upscaling, scaling filter and sharpening every series' videos start with in the player, and the user's shaders.
+ * Where the player needs something installed for them, it is offered first and the rest is dimmed until it is there.
  */
 class SettingsVideoEnhancementScreen : SearchableSettings() {
 
@@ -29,7 +30,10 @@ class SettingsVideoEnhancementScreen : SearchableSettings() {
 
     @Composable
     override fun getPreferences(): List<Preference> {
-        val catalog = LocalAppUiGraph.current.enhancementCatalog
+        val graph = LocalAppUiGraph.current
+        val catalog = graph.enhancementCatalog
+        val addonOffer = graph.playerEngineAddon.pictureEnhancementOffer()
+        val enabled = addonOffer == null
         val player = viewerSurfaceSettings(AnimePlayerPreferences.PROVIDER_ID) as AnimePlayerPreferences
         val userModels = metroViewModel<UserModelsViewModel>()
         val models by userModels.upscalers.models.collectAsState()
@@ -37,7 +41,8 @@ class SettingsVideoEnhancementScreen : SearchableSettings() {
         val modelPicker = rememberUserUpscalerPicker(userModels.upscalers, userModels.files)
         UserUpscalerPickerDialogs(modelPicker)
         UserModelsDialogs(userModels)
-        return listOf(
+        return listOfNotNull(
+            addonOffer,
             pictureEnhancementGroup(
                 title = stringResource(MR.strings.video_enhancement_player_videos),
                 info = stringResource(MR.strings.video_enhancement_player_videos_info),
@@ -45,6 +50,7 @@ class SettingsVideoEnhancementScreen : SearchableSettings() {
                 work = PlayerShaders::class,
                 upscalers = userModels.upscalers,
                 filtersRun = true,
+                enabled = enabled,
             ),
             userModelsGroup(
                 catalog = catalog,
@@ -53,6 +59,7 @@ class SettingsVideoEnhancementScreen : SearchableSettings() {
                 adding = adding,
                 onOpen = userModels::open,
                 onAdd = modelPicker::launch,
+                enabled = enabled,
             ),
         )
     }

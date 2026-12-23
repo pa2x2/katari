@@ -31,6 +31,9 @@ import tachiyomi.core.common.preference.Preference as PreferenceData
 /** Whether the preference being composed is the one settings search opened its screen for. */
 val LocalPreferenceHighlighted = compositionLocalOf(structuralEqualityPolicy()) { false }
 
+/** Whether the preference being composed can be used, and else its widget dims it. */
+internal val LocalPreferenceEnabled = compositionLocalOf(structuralEqualityPolicy()) { true }
+
 /** The setting the preference being composed stores, whose mark its widget shows after its title. */
 internal val LocalPreferenceSetting = compositionLocalOf<PreferenceData<*>?> { null }
 
@@ -40,6 +43,7 @@ fun StatusWrapper(
     highlightKey: String?,
     groupPosition: RowGroupPosition?,
     setting: PreferenceData<*>?,
+    enabled: Boolean,
     content: @Composable () -> Unit,
 ) {
     val visible = item.visible
@@ -52,6 +56,7 @@ fun StatusWrapper(
             CompositionLocalProvider(
                 LocalPreferenceHighlighted provides highlighted,
                 LocalPreferenceSetting provides setting,
+                LocalPreferenceEnabled provides enabled,
             ) {
                 // Inside the visibility animation, so a hidden row takes its card slice and divider with it.
                 if (groupPosition != null) RowGroupItem(groupPosition, content = content) else content()
@@ -66,6 +71,7 @@ internal fun PreferenceItem(
     highlightKey: String?,
     showProfileChip: Boolean,
     groupPosition: RowGroupPosition?,
+    enabled: Boolean = true,
 ) {
     val scope = rememberCoroutineScope()
     StatusWrapper(
@@ -73,6 +79,7 @@ internal fun PreferenceItem(
         highlightKey = highlightKey,
         groupPosition = groupPosition,
         setting = item.storedPreference,
+        enabled = enabled,
     ) {
         when (item) {
             is Preference.PreferenceItem.SwitchPreference -> {
@@ -85,6 +92,7 @@ internal fun PreferenceItem(
                     checked = value,
                     enabled = item.isInteractive,
                     onDisabledClick = item.onDisabledClick,
+                    preview = item.preview,
                     onCheckedChanged = { newValue ->
                         scope.launch {
                             if (item.onValueChanged(newValue)) {
@@ -111,6 +119,7 @@ internal fun PreferenceItem(
                     subtitle = item.subtitle,
                     valueText = item.valueText(value),
                     steps = item.steps,
+                    enabled = enabled,
                     setting = item.storedPreference,
                 )
             }

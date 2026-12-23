@@ -31,7 +31,7 @@ import tachiyomi.presentation.core.util.collectAsState as collectPreferenceAsSta
 /**
  * The upscaling, scaling filter and sharpening a viewer's series start with, as a group of rows titled [title]:
  * Upscaling offers presets of the [work] kind, the rows of a grouped preset (such as its mode and strength) follow it,
- * then the scaling filter and sharpening where [filtersRun], then [info].
+ * then the scaling filter and sharpening where [filtersRun], then [info]. Not [enabled], the rows are dimmed.
  */
 @Composable
 fun pictureEnhancementGroup(
@@ -41,6 +41,7 @@ fun pictureEnhancementGroup(
     work: KClass<out EnhancementWork>,
     upscalers: UserUpscalers,
     filtersRun: Boolean,
+    enabled: Boolean = true,
 ): Preference.PreferenceGroup {
     val graph = LocalAppUiGraph.current
     val catalog = graph.enhancementCatalog
@@ -107,6 +108,7 @@ fun pictureEnhancementGroup(
 
     return Preference.PreferenceGroup(
         title = title,
+        enabled = enabled,
         preferenceItems = listOf(
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.pref_image_upscaling),

@@ -64,6 +64,7 @@ import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
 import app.katari.entry.viewer.chrome.ui.position.ReaderUnderPages
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.presentation.kit.dialog.ProgressDialog
+import app.katari.presentation.kit.feedback.ScreenMessagesHost
 import app.katari.telemetry.NamedScreen
 import app.katari.text.recognition.api.host.openTextRecognitionPipelineChoice
 import app.katari.translation.api.host.openTranslationSettings
@@ -168,8 +169,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     private val viewer: Viewer? get() = if (::controller.isInitialized) controller.viewer.value as Viewer? else null
     private var appliedRuntimeSettings: ReaderRuntimeSettings? = null
 
-    val isNavigatingFromControls: Boolean get() = controller.isNavigatingFromControls
-
     /**
      * Called when the activity is created. Initializes the presenter and configuration.
      */
@@ -212,7 +211,10 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
         )
         val host = screenHost(activityGraph)
         views.composeOverlay.setReaderComposeContent {
-            ReaderEInkScreen(controller.eInkRefresh) { MangaReaderScreen(controller, host) }
+            // The activity is no navigation screen, which would bring messages of its own
+            ScreenMessagesHost {
+                ReaderEInkScreen(controller.eInkRefresh) { MangaReaderScreen(controller, host) }
+            }
         }
 
         dismissNewChaptersNotification(this, viewModel.mangaId.hashCode())
@@ -413,8 +415,6 @@ class ReaderActivity : EntryInteractionActivity(), NamedScreen {
     }
 
     // What the viewers report and ask for, passed on to the controller
-
-    internal fun onPageSelected(page: ReaderPage, facing: ReaderPage? = null) = controller.onPageSelected(page, facing)
 
     internal fun onPageTextSurfacesChanged() = controller.onPageTextSurfacesChanged()
 

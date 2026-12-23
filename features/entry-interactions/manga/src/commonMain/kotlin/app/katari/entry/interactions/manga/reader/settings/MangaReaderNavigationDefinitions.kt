@@ -16,13 +16,13 @@ internal fun mangaReaderNavigationDefinitions(preferences: MangaReaderPreference
             preferences.verticalNavigatorHeight,
             validate = { it in 0..100 },
         ),
-        volumeKeys = profileBoolean("read_with_volume_keys", preferences.readWithVolumeKeys),
-        volumeKeysInverted = profileBoolean(
+        volumeKeys = entryBoolean("read_with_volume_keys", preferences.readWithVolumeKeys),
+        volumeKeysInverted = entryBoolean(
             "read_with_volume_keys_inverted",
             preferences.readWithVolumeKeysInverted,
         ),
-        autoScrollEnabled = profileBoolean("auto_scroll_enabled", preferences.autoScrollEnabled),
-        autoScrollSpeed = profileInt(
+        autoScrollEnabled = entryBoolean("auto_scroll_enabled", preferences.autoScrollEnabled),
+        autoScrollSpeed = entryInt(
             "auto_scroll_speed",
             preferences.autoScrollSpeed,
             validate = { it in MangaReaderSettings.AUTO_SCROLL_SPEED_RANGE },

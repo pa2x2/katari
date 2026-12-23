@@ -174,7 +174,6 @@
     <string name="transition_no_next">Δεν υπάρχει επόμενο κεφάλαιο</string>
     <string name="transition_no_previous">Δεν υπάρχει προηγούμενο κεφάλαιο</string>
     <string name="transition_pages_loading">Φόρτωση σελίδων…</string>
-    <string name="transition_pages_error">Η φόρτωση σελίδων απέτυχε: %1$s</string>
     <string name="migration_dialog_what_to_include">Επιλέξτε τα δεδομένα που θέλετε να συμπεριλάβετε</string>
     <string name="action_copy">Αντιγραφή</string>
     <string name="notification_cover_update_failed">Δεν ήταν δυνατή η ενημέρωση του εξώφυλλου</string>
