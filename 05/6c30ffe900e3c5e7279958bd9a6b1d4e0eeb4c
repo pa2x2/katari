@@ -1,0 +1,69 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryChapterSettingsDialog.kt
+  s_2b9b4286d58f9b::t_30ab6457abead2 44,61,126,176,228-233,257,261
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryScreen.kt
+  s_2b9b4286d58f9b::t_c71c6d28c0ca1f 109,465-466
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/chapters/EntryChapterRows.kt
+  s_2b9b4286d58f9b::t_19aea694f96970 21,86,142-145
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ChapterGapMarker.kt
+  s_2b9b4286d58f9b::t_864f1c729c5b3b 1-39
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ChapterHeaderLink.kt
+  s_2b9b4286d58f9b::t_8481f856952e44 1-44
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ChapterLanguagesLink.kt
+  s_2b9b4286d58f9b::t_513f26232155c1 27-31
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryChapterHeader.kt
+  s_2b9b4286d58f9b::t_87e8abfc103bcc 38-40,106-112
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_2b9b4286d58f9b::t_a27aa986f6e6cf 357,435,623
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryViewModel.kt
+  s_2b9b4286d58f9b::t_5e0b9d824642f8 1093-1095,1151-1152,1158
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapters/EntryChapterDisplaySettings.kt
+  s_2b9b4286d58f9b::t_cdb2a3e9fc035c 169,171,174
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapters/EntryChapterList.kt
+  s_2b9b4286d58f9b::t_5acca9db66677f 47-53
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/chapters/EntryChapterPresentation.kt
+  s_2b9b4286d58f9b::t_35ea1c33b8b3fb 39-40,175-182,204,216,327-332,344
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/interactor/SetHiddenEntryLanguages.kt
+  s_2b9b4286d58f9b::t_5865f1f2028504 24-28
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_2b9b4286d58f9b::t_f1ccee93b25df1 280-294,602-606
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/presentation/AnimeEntryTypePresentationProvider.kt
+  s_2b9b4286d58f9b::t_fdd437d8578e20 41
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerEpisodeDisplay.kt
+  s_2b9b4286d58f9b::t_2dfea051ca4310 59,128
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/child/EntryChildListModels.kt
+  s_2b9b4286d58f9b::t_e53bd2f961b2de 18-19,85-90
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/child/EntryScanlatorFilterFeature.kt
+  s_2b9b4286d58f9b::t_6aef506546bee2 46-48
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/presentation/EntryTypePresentationFeature.kt
+  s_2b9b4286d58f9b::t_c75a6227b57a54 38,176
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_2b9b4286d58f9b::t_f7264f3fa9351d 41
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/child/MangaChildListProcessor.kt
+  s_2b9b4286d58f9b::t_cddce2f068974a 73,110
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/presentation/MangaEntryTypePresentationProvider.kt
+  s_2b9b4286d58f9b::t_1e91811b710f28 42
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/child/ChapterGroupRows.kt
+  s_2b9b4286d58f9b::t_3de05d33f99104 68
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/child/EntryChildListFeature.kt
+  s_2b9b4286d58f9b::t_33f46f9d3806ad 48
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/child/HiddenChapterRows.kt
+  s_2b9b4286d58f9b::t_accd7ceda15ff2 1-90
+features/entry-interactions/src/commonTest/kotlin/app/katari/entry/interactions/child/HiddenChapterRowsTest.kt
+  s_2b9b4286d58f9b::t_38185b90ad3154 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "056c30ffe900e3c5e7279958bd9a6b1d4e0eeb4c",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
