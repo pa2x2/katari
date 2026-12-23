@@ -414,7 +414,6 @@
     <string name="source_empty_screen">Ingen källa hittad</string>
     <string name="pref_reset_viewer_flags_error">Kunde inte återställa läsarinställningarna</string>
     <string name="pref_reset_viewer_flags">Återställ läsinställningarna per serie</string>
-    <string name="pref_reset_viewer_flags_success">Återställning av läsarens inställningar</string>
     <string name="network_not_metered">Endast på nät utan mätning</string>
     <string name="empty_screen">Det här är pinsamt</string>
     <string name="not_installed">Inte installerad</string>

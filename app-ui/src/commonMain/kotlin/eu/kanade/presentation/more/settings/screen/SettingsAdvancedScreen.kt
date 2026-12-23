@@ -360,12 +360,15 @@ class SettingsAdvancedScreen : SearchableSettings() {
         globalCustomPreferences: GlobalCustomPreferences,
     ): Preference.PreferenceGroup {
         val graph = LocalAppUiGraph.current
+        val messages = rememberScreenMessages()
         val revokeTrust = rememberConfirmedReset(
             question = MR.strings.ext_revoke_trust_confirm_title,
             loss = MR.strings.ext_revoke_trust_confirm_text,
             confirmLabel = MR.strings.ext_revoke_trust_confirm,
-            onConfirm = graph.trustExtension::revokeAll,
-        )
+        ) {
+            graph.trustExtension.revokeAll()
+            messages.show(MR.strings.ext_revoke_trust_done)
+        }
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_extensions),

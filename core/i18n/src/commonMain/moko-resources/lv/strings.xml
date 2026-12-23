@@ -310,7 +310,6 @@
     <string name="webview_data_deleted">WebView dati notīrīti</string>
     <string name="label_background_activity">Fona darbība</string>
     <string name="backup_created">Dublējums izveidots</string>
-    <string name="pref_reset_viewer_flags_success">Visi lasītāja iestatījumi atiestatīti</string>
     <string name="pref_reset_viewer_flags_error">Nevarēja atiestatīt lasītāja iestatījumus</string>
     <string name="requires_app_restart">Lai stātos spēkā, ir nepieciešama lietotnes restartēšana</string>
     <string name="action_display_cover_only_grid">Tikai vāka režģis</string>

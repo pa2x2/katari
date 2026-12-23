@@ -1477,6 +1477,7 @@
     <string name="ext_revoke_trust_confirm_title">Revoke trusted extensions?</string>
     <string name="ext_revoke_trust_confirm_text">Extensions you trusted by hand stop working until you trust them again.</string>
     <string name="ext_revoke_trust_confirm">Revoke</string>
+    <string name="ext_revoke_trust_done">Trust revoked</string>
     <string name="downloading_with_progress">Downloading… (%d%%)</string>
 
     <!-- Extension store -->
@@ -2140,7 +2141,7 @@
     <string name="pref_reset_viewer_flags_summary">Clears every choice made for single series</string>
     <string name="pref_reset_viewer_flags_confirm_title">Reset settings of every series?</string>
     <string name="pref_reset_viewer_flags_confirm_text">Reading mode, text size, player and other choices you made for single series go back to your defaults. You can\'t undo this.</string>
-    <string name="pref_reset_viewer_flags_success">All reader settings reset</string>
+    <string name="pref_reset_viewer_flags_success">Every series uses your defaults again</string>
     <string name="pref_reset_viewer_flags_error">Couldn\'t reset reader settings</string>
     <string name="pref_dump_crash_logs_summary">Saves error logs to a file for sharing with the developers</string>
     <string name="label_background_activity">Background activity</string>

@@ -279,7 +279,6 @@
     <string name="nav_zone_left">Esquerda</string>
     <string name="pref_landscape_zoom">Ampliar a imaxe en horizontal</string>
     <string name="label_data">Datos</string>
-    <string name="pref_reset_viewer_flags_success">Restableceuse a configuración do lector</string>
     <string name="publishing_finished">Publicación rematada</string>
     <string name="cancelled">Cancelada</string>
     <string name="action_set_as_default">Establecer por defecto</string>

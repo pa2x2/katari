@@ -421,7 +421,6 @@
     <string name="source_empty_screen">没有图源</string>
     <string name="action_sort_unread_count">未读章数</string>
     <string name="pref_reset_viewer_flags">重置各作品阅读器独立设置</string>
-    <string name="pref_reset_viewer_flags_success">已重置所有阅读器设置</string>
     <string name="pref_reset_viewer_flags_error">重置阅读器设置失败</string>
     <string name="empty_screen">呃…尴尬了</string>
     <string name="ext_content_warning_safe">安全</string>

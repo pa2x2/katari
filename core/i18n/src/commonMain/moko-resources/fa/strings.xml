@@ -567,7 +567,6 @@
     <string name="error_user_agent_string_invalid">رشتهٔ عامل کاربر نامعتبر است</string>
     <string name="migrationListScreen.migrateNowActionLabel">مهاجرت همین حالا</string>
     <string name="pref_disallow_non_ascii_filenames">عدم مجاز دانستن نام‌فایل‌های غیر ASCII</string>
-    <string name="pref_reset_viewer_flags_success">تمام تنظیمات خواندن بازنشانی شدند</string>
     <string name="theme_tokyonight">شبِ توکیو</string>
     <string name="pref_verbose_logging">گزارش‌گیری طولانی</string>
     <string name="hour_short">%dساعت</string>

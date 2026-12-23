@@ -413,7 +413,6 @@
     <string name="source_empty_screen">Kaynak bulunamadı</string>
     <string name="action_sort_unread_count">Okunmamış sayısı</string>
     <string name="pref_reset_viewer_flags">Her seri için okuyucu ayarlarını sıfırla</string>
-    <string name="pref_reset_viewer_flags_success">Tüm okuyucu ayarları sıfırlandı</string>
     <string name="pref_reset_viewer_flags_error">Okuyucu ayarları sıfırlanamadı</string>
     <string name="empty_screen">Peki, bu garip</string>
     <string name="network_not_metered">Yalnızca tarifesiz ağda</string>

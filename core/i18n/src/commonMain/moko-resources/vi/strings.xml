@@ -412,7 +412,6 @@
     <string name="pref_clear_webview_data">Xóa dữ liệu WebView</string>
     <string name="network_not_metered">Chỉ trên mạng lưới không hạn định</string>
     <string name="action_sort_unread_count">Số lượng chưa đọc</string>
-    <string name="pref_reset_viewer_flags_success">Tất cả cài đặt trình đọc đã được đặt lại</string>
     <string name="pref_reset_viewer_flags_error">Không thể đặt lại cài đặt trình đọc</string>
     <string name="pref_user_agent_string">Chuỗi đại diện người dùng mặc định</string>
     <string name="delete_category">Xóa danh mục</string>

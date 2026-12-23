@@ -347,7 +347,6 @@
     <string name="pref_refresh_library_covers">Könyvtár fedők frissítése</string>
     <string name="pref_reset_viewer_flags">Sorozat beállításainak visszaállítása</string>
     <string name="manga_cover">Fedlap</string>
-    <string name="pref_reset_viewer_flags_success">Minden olvasói beállítás visszaállítva</string>
     <string name="loader_not_implemented_error">A forrás nem található</string>
     <string name="action_sort_unread_count">Olvasatlanok száma</string>
     <string name="action_show_manga">Elem mutatása</string>

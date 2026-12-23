@@ -413,7 +413,6 @@
     <string name="source_empty_screen">ソースが見つかりません</string>
     <string name="action_sort_unread_count">未読の章数</string>
     <string name="pref_reset_viewer_flags">シリーズごとのリーダー設定をリセット</string>
-    <string name="pref_reset_viewer_flags_success">すべてのリーダー設定がリセットされました</string>
     <string name="pref_reset_viewer_flags_error">リーダー設定をリセットできませんでした</string>
     <string name="empty_screen">えっと、こりゃまずいですね</string>
     <string name="network_not_metered">非従量制課金接続でのみ</string>

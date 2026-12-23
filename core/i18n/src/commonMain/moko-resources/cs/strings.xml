@@ -411,7 +411,6 @@
     <string name="pref_clear_webview_data">Vyčistit data WebView</string>
     <string name="webview_data_deleted">Data z WebView vyčištěna</string>
     <string name="network_not_metered">Pouze na neměřené síti</string>
-    <string name="pref_reset_viewer_flags_success">Všechna nastavení čtečky byla resetována</string>
     <string name="pref_reset_viewer_flags">Resetování nastavení čtečky pro jednotlivé série</string>
     <string name="pref_reset_viewer_flags_error">Nastavení čtečky se nepodařilo resetovat</string>
     <string name="empty_screen">No, tohle je trapné</string>

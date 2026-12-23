@@ -437,7 +437,6 @@
     <string name="pref_user_agent_string">Varg i parazgjedhur i agjentit të përdoruesit</string>
     <string name="pref_clear_database_summary">Fshi historikun për elementet që nuk janë ruajtur në bibliotekën tënde</string>
     <string name="webview_data_deleted">Të dhënat e WebView u pastruan</string>
-    <string name="pref_reset_viewer_flags_success">Të gjitha cilësimet e lexuesit rivendosen</string>
     <string name="last_used_source">Përdorur për herë të fundit</string>
     <string name="remove_from_library">Hiqe nga biblioteka</string>
     <string name="error_saving_cover">Gabim gjatë ruajtjes së kopertinës</string>

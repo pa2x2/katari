@@ -412,7 +412,6 @@
     <string name="action_close">Cerrar</string>
     <string name="source_empty_screen">No se ha encontrado ninguna fuente</string>
     <string name="action_sort_unread_count">Por capítulos restantes</string>
-    <string name="pref_reset_viewer_flags_success">Se han restablecido los ajustes del visor</string>
     <string name="pref_reset_viewer_flags">Restablecer los ajustes del visor en cada serie</string>
     <string name="pref_reset_viewer_flags_error">No se pudieron restablecer los ajustes del visor</string>
     <string name="empty_screen">Houston, tenemos un problema</string>

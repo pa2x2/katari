@@ -405,7 +405,6 @@
     <string name="action_move_to_top_all_for_series">Przenieś serię na górę</string>
     <string name="action_sort_unread_count">Ilość nieprzeczytanych</string>
     <string name="update_check_open">Otwórz na GitHubie</string>
-    <string name="pref_reset_viewer_flags_success">Reset wszystkich ustawień czytnika</string>
     <string name="not_installed">Niezainstalowane</string>
     <string name="theme_lavender">Lawenda</string>
     <string name="pref_app_language">Język aplikacji</string>

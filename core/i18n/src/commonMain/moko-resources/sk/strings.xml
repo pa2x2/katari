@@ -407,7 +407,6 @@
     <string name="also_set_chapter_settings_for_library">Taktiež nastaviť pre všetky mangy v mojej knižnici</string>
     <string name="pref_navigate_pan">Prejsť na posúvanie</string>
     <string name="migration_help_guide">Príručka k migrácií zdrojov</string>
-    <string name="pref_reset_viewer_flags_success">Všetky nastavenia čítačky sa obnovia</string>
     <string name="label_background_activity">Aktivita na pozadí</string>
     <string name="error_saving_picture">Chyba pri ukladaní obrázka</string>
     <string name="appwidget_unavailable_locked">Widget nie je k dispozícii, keď je povolený zámok aplikácie</string>

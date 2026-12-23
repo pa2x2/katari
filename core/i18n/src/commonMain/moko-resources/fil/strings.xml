@@ -422,7 +422,6 @@
     <string name="action_sort_unread_count">Dami ng di pa nabasa</string>
     <string name="empty_screen">Paano ba \'to</string>
     <string name="pref_reset_viewer_flags_error">Di ma-reset ang pagsasaayos sa reader</string>
-    <string name="pref_reset_viewer_flags_success">Na-reset na ang lahat ng setting sa reader</string>
     <string name="pref_reset_viewer_flags">I-reset ang pagsasaayos sa reader kada serye</string>
     <string name="ext_content_warning_safe">Ligtas</string>
     <string name="ext_content_warning_mixed">Halo</string>

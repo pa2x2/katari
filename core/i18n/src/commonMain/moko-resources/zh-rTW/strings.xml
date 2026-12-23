@@ -413,7 +413,6 @@
     <string name="source_empty_screen">找不到來源</string>
     <string name="action_sort_unread_count">未讀章數</string>
     <string name="pref_reset_viewer_flags">重設個別閱讀器設定</string>
-    <string name="pref_reset_viewer_flags_success">已重設所有閱讀器設定</string>
     <string name="pref_reset_viewer_flags_error">無法重設閱讀器設定</string>
     <string name="empty_screen">呃…尷尬了</string>
     <string name="network_not_metered">僅透過吃到飽網路</string>

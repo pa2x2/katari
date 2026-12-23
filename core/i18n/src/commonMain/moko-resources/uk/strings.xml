@@ -408,7 +408,6 @@
     <string name="theme_lavender">Лаванда</string>
     <string name="description_placeholder">Без опису</string>
     <string name="pref_reset_viewer_flags">Скинути налаштування читалки для кожної серії</string>
-    <string name="pref_reset_viewer_flags_success">Скидання всіх налаштувань</string>
     <string name="custom_cover">Користувацька обкладинка</string>
     <string name="pref_reset_viewer_flags_error">Не вдалось скинути налаштування</string>
     <string name="empty_screen">Йой, трапилась халепа</string>
