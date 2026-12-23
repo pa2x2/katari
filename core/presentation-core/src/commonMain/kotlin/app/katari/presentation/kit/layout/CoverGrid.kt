@@ -29,7 +29,7 @@ import app.katari.presentation.kit.theme.KatariTheme
  * mouse shows a scrollbar at its end edge; [fastScroll] gives a touch window a draggable thumb for long grids.
  * [content] is given how many columns the grid lays out, for items that size themselves by it, such as a preview that
  * fills whole lines. With [sizing], whose size its [coverGridCells] follow, the person resizes the covers on the grid
- * itself and the grid reports its column count.
+ * itself and the grid reports its column count. The title at its top stays there when the columns change.
  */
 @Composable
 fun CoverGrid(
@@ -50,6 +50,7 @@ fun CoverGrid(
         val width = maxWidth - padding.calculateStartPadding(direction) - padding.calculateEndPadding(direction)
         val columnCount = columns.columnCount(width, horizontalArrangement.spacing)
         if (sizing != null) SideEffect { sizing.columns = columnCount }
+        KeepPlace(state, columnCount, width)
         val gridContent: LazyGridScope.() -> Unit = { content(columnCount) }
         SidesApplied {
             Grid(columns, state, padding, fastScroll, verticalArrangement, horizontalArrangement, gridContent)
