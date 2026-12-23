@@ -23,10 +23,12 @@ import app.katari.core.common.HomeScreenTabs
 import app.katari.core.platform.currentPlatformContext
 import app.katari.coverlayout.rememberCoverLayoutAction
 import app.katari.entry.ui.library.ChangeCategoryDialog
+import app.katari.library.search.namesOnlySource
 import app.katari.missingextensions.ui.MissingExtensionsLibraryNotice
 import app.katari.missingextensions.ui.MissingExtensionsSheet
 import app.katari.missingextensions.ui.OtherDeviceExtensionsLibraryNotice
 import app.katari.presentation.kit.feedback.LoadingScreen
+import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.rememberCoverSizing
@@ -35,6 +37,7 @@ import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.selection.ItemSelection
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.theme.KatariTheme
+import app.katari.profiles.ui.switcher.switchToProfile
 import app.katari.sourcemigration.config.MigrationConfigScreen
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -57,6 +60,7 @@ import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.LibraryUpdatesSheet
 import eu.kanade.presentation.library.components.librarySelectionActions
 import eu.kanade.presentation.library.filter.LibraryFilterResets
+import eu.kanade.presentation.library.movedToProfileMessage
 import eu.kanade.presentation.library.settings.LibraryCoverLayoutSettings
 import eu.kanade.presentation.library.settings.LibrarySettingsDialog
 import eu.kanade.presentation.library.update.rememberReportingLibraryUpdateStarter
@@ -266,7 +270,7 @@ data object LibraryTab : Tab {
                             )
                             EmptyLibraryScreen(
                                 onBrowseSources = {
-                                    scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources)) }
+                                    HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources))
                                 },
                                 onRestoreBackup = restoreBackup,
                                 onOpenGuide = { handler.openUri(GETTING_STARTED_URL) },
@@ -283,6 +287,9 @@ data object LibraryTab : Tab {
                     ),
                     actions = selectionActions,
                 ) {
+                    val searchesOnlySource = remember(state.displayedPagesSearchQuery) {
+                        namesOnlySource(state.displayedPagesSearchQuery.orEmpty())
+                    }
                     LibraryContent(
                         pages = state.displayedPages,
                         // Pages are built for the applied query, which trails typing; render what they match.
@@ -342,7 +349,7 @@ data object LibraryTab : Tab {
                         },
                         onGlobalSearchClicked = {
                             navigator.push(searchScreen(viewModel.state.value.searchQuery ?: ""))
-                        },
+                        }.takeUnless { searchesOnlySource },
                         getDisplayMode = { viewModel.getDisplayMode() },
                         sizing = sizing,
                         getItemsForPage = { state.getItemsForPage(it) },
@@ -459,11 +466,12 @@ data object LibraryTab : Tab {
                 )
             }
             is LibraryViewModel.Dialog.MoveConflict -> {
-                val conflict = dialog.preview.conflicts[dialog.conflictIndex]
+                val conflict = dialog.preview.questions[dialog.conflictIndex]
                 MoveEntriesConflictDialog(
                     conflict = conflict,
                     conflictNumber = dialog.conflictIndex + 1,
-                    conflictCount = dialog.preview.conflicts.size,
+                    conflictCount = dialog.preview.questions.size,
+                    sourceProfileName = activeProfile?.name.orEmpty(),
                     destinationProfileName = dialog.profile.name,
                     sourceName = viewModel.getSourceDisplayName(conflict.sourceEntry.source),
                     onDismissRequest = onDismissRequest,
@@ -498,17 +506,27 @@ data object LibraryTab : Tab {
             }
             launch {
                 viewModel.moveEvents.receiveAsFlow().collect { event ->
-                    val message = when (event) {
-                        is LibraryViewModel.MoveEvent.Success -> context.stringResource(
-                            MR.strings.move_entries_success,
-                            event.result.movedSelectedItemCount,
-                            event.result.skippedSelectedItemCount,
-                            event.result.overwrittenDuplicateCount,
-                            event.result.removedSourceDuplicateCount,
-                        )
-                        LibraryViewModel.MoveEvent.Error -> context.stringResource(MR.strings.move_entries_failed)
+                    when (event) {
+                        is LibraryViewModel.MoveEvent.Success -> {
+                            val message = context.movedToProfileMessage(event.result, event.profile) ?: return@collect
+                            val open = snackbarHostState.showSnackbar(
+                                message,
+                                actionLabel = context.stringResource(MR.strings.action_open),
+                                duration = SnackbarDuration.Long,
+                            )
+                            if (open) {
+                                val _ = switchToProfile(
+                                    context = context,
+                                    profileManager = profileManager,
+                                    profileUnlock = profileUnlock,
+                                    lock = graph.activeProfileLock,
+                                    profile = event.profile,
+                                )
+                            }
+                        }
+                        LibraryViewModel.MoveEvent.Error ->
+                            snackbarHostState.showSnackbar(context.stringResource(MR.strings.move_entries_failed))
                     }
-                    snackbarHostState.showSnackbar(message)
                 }
             }
             launch {

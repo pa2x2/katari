@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.theme.ContentTone
+import eu.kanade.presentation.more.settings.LocalPreferenceEnabled
 import eu.kanade.presentation.more.settings.LocalPreferenceSetting
 
 @Composable
@@ -37,7 +38,7 @@ fun TextPreferenceWidget(
         subtitleTone = subtitleTone,
         subtitleState = subtitleState,
         showsProgress = showsProgress,
-        enabled = enabled,
+        enabled = enabled && LocalPreferenceEnabled.current,
         opensPage = opensPage,
         onClick = onPreferenceClick,
     )

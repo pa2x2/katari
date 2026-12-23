@@ -29,6 +29,7 @@ import app.katari.entry.interactions.book.preparation.BookPreparationResult
 import app.katari.entry.interactions.book.preparation.BookPublicationResource
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceReference
 import app.katari.entry.interactions.book.preparation.BookRemoteResourceType
+import app.katari.entry.interactions.book.preparation.bookNotGiven
 import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.publication.BookNavigationItem
@@ -70,9 +71,7 @@ internal class EpubBookPreparer(
         var ownedArchive: EpubArchive? = null
         var ownedMaterialization: app.katari.entry.interactions.book.content.MaterializedBookResource? = null
         return try {
-            val resource = content.getResource(resourceId).getOrElse { error ->
-                return failure(BookFailureReason.CONTENT_UNAVAILABLE, error.message ?: "The EPUB is unavailable", true)
-            }
+            val resource = content.getResource(resourceId).getOrElse { return it.bookNotGiven() }
             require(
                 resource.availability == BookResourceAvailability.UNKNOWN ||
                     resource.availability == BookResourceAvailability.AVAILABLE,
@@ -92,7 +91,7 @@ internal class EpubBookPreparer(
                         ),
                     )
                 }
-            }.getOrThrow()
+            }.getOrElse { return it.bookNotGiven() }
             ownedMaterialization = materialized
             val contentDigest = withContext(Dispatchers.IO) { materialized.file.sha256() }
             val archive = withContext(Dispatchers.IO) { EpubArchive(materialized.file) }
@@ -235,11 +234,8 @@ internal class EpubBookPreparer(
         }
     }
 
-    private fun failure(
-        reason: BookFailureReason,
-        message: String,
-        canRetry: Boolean = false,
-    ) = BookPreparationResult.Failure(BookFailure(reason, message), canRetry)
+    private fun failure(reason: BookFailureReason, message: String) =
+        BookPreparationResult.Failure(BookFailure(reason, message))
 }
 
 private fun List<BookNavigationItem>.withDocumentTitles(titles: Map<String, String?>): List<BookNavigationItem> =

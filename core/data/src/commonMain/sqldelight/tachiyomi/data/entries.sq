@@ -263,6 +263,17 @@ AND (
     )
 );
 
+-- Titles of any profile whose downloads are the same files: a book's are found by its address, the others' by the name
+-- of their folder. Naming the profiles lets it use idx_entries_source.
+getEntriesSharingDownloads:
+SELECT *
+FROM entries
+WHERE profile_id IN (SELECT profiles._id FROM profiles)
+AND source = :source
+AND type = :type
+AND _id != :entryId
+AND (url = :url OR coalesce(download_title, title) = :downloadFolderTitle);
+
 deleteById:
 DELETE FROM entries
 WHERE profile_id = :profileId

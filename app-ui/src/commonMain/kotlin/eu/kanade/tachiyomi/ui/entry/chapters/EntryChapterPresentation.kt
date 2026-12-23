@@ -29,10 +29,22 @@ import tachiyomi.domain.entry.service.chapterProgress
 import tachiyomi.domain.entry.service.chapterSections
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
+/** What an entry's chapter list is empty because of, though the entry has chapters. */
+enum class ChapterListEmptiedBy {
+    /** The app-wide "Downloaded only", which the entry's own filters can't turn off. */
+    DownloadedOnly,
+    Filters,
+
+    /** Every chapter is by an excluded scanlator or in a hidden language. */
+    GroupsOrLanguages,
+}
+
 data class EntryChapterPresentation(
     /** Chapters left after excluded scanlators and hidden languages but before the list's filters. */
     val unfilteredChapters: List<EntryChapter>,
     val processedChapters: PersistentList<EntryChapterList.Item>,
+    /** Null while the list shows a chapter, or the entry has none. */
+    val emptiedBy: ChapterListEmptiedBy?,
     val rows: PersistentList<EntryChapterList>,
     val selectedChapters: PersistentList<EntryChapterList.Item>,
     val aggregateMissingCount: Int,
@@ -193,6 +205,13 @@ internal fun buildChapterPresentation(
     val groupByChapterId = chapters.map(EntryChapterList.Item::chapter).chapterSections()
     val expandedGroupIds = groupExpansion.shown(groupByChapterId[continueTargetChapterId])
     val filteredChapters = unfilteredChapters.applyFilters(entry, reading, downloadedOnly, now)
+    val emptiedBy = when {
+        chapters.isEmpty() || filteredChapters.isNotEmpty() -> null
+        unfilteredChapters.isEmpty() -> ChapterListEmptiedBy.GroupsOrLanguages
+        downloadedOnly && entry.source != LOCAL_SOURCE_ID &&
+            unfilteredChapters.none(EntryChapterList.Item::isDownloaded) -> ChapterListEmptiedBy.DownloadedOnly
+        else -> ChapterListEmptiedBy.Filters
+    }
     val itemByChapterId = filteredChapters.associateBy { it.chapter.id }
     val result = childListFeature.displayList(
         EntryChildListRequest(
@@ -210,6 +229,7 @@ internal fun buildChapterPresentation(
         return EntryChapterPresentation(
             unfilteredChapters = unfilteredChapters.map(EntryChapterList.Item::chapter),
             processedChapters = persistentListOf(),
+            emptiedBy = emptiedBy,
             rows = persistentListOf(),
             selectedChapters = persistentListOf(),
             aggregateMissingCount = 0,
@@ -338,6 +358,7 @@ internal fun buildChapterPresentation(
     return EntryChapterPresentation(
         unfilteredChapters = unfilteredChapters.map(EntryChapterList.Item::chapter),
         processedChapters = processedChapters,
+        emptiedBy = emptiedBy,
         rows = rows,
         selectedChapters = processedChapters.filter(EntryChapterList.Item::selected).toPersistentList(),
         aggregateMissingCount = display.aggregateMissingCount,

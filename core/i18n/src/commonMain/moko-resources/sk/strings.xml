@@ -187,7 +187,6 @@
     <string name="transition_no_next">Žiadna ďalšia kapitola</string>
     <string name="transition_no_previous">Žiadna predchádzajúca kapitola</string>
     <string name="transition_pages_loading">Načítání stránok…</string>
-    <string name="transition_pages_error">Chyba pri načítání stránok: %1$s</string>
     <string name="migration_dialog_what_to_include">Vyberte data, ktoré chcete zahrnúť</string>
     <string name="action_copy">Kopírovať</string>
     <string name="notification_cover_update_failed">Chyba pri aktualizácii obalu</string>
@@ -281,7 +280,6 @@
     <string name="tabs_header">Karty</string>
     <string name="pref_reset_viewer_flags">Obnovenie nastavení čítačky pre jednotlivé série</string>
     <string name="clear_history_completed">História bola odstránená</string>
-    <string name="clear_history_confirmation">Ste si istý? Celá história sa stratí.</string>
     <string name="confirm_set_chapter_settings">Naozaj chcete tieto nastavenia uložiť ako predvolené?</string>
     <string name="add_to_library">Pridať do knižnice</string>
     <string name="pref_show_reading_mode_summary">Krátko zobrazí aktuálny režim pri otvorení čítačky</string>
@@ -399,7 +397,6 @@
     <string name="notification_incognito_text">Zakázať režim inkognito</string>
     <string name="manga_info_collapse">Menej</string>
     <string name="pref_dual_page_split">Rozdelenie na dve strany</string>
-    <string name="action_remove_everything">Odstrániť všetko</string>
     <string name="internal_error">InternalError: Skontrolujte záznmy pre ďalšie informácie</string>
     <string name="pref_dual_page_invert_summary">Ak umiestnenie rozdelenia na dve strany nezodpovedá smeru čítania</string>
     <string name="pref_show_reading_mode">Zobraziť režim čítania</string>
@@ -439,7 +436,6 @@
     <string name="rotation_portrait">Na výšku</string>
     <string name="pref_user_agent_string">Predvolený reťazec pre User-Agent</string>
     <string name="pref_incognito_mode">Režim inkognito</string>
-    <string name="pref_incognito_mode_summary">Pozastaví históriu čítania</string>
     <string name="pref_skip_filtered_chapters">Preskočiť filtrované kapitoly</string>
     <string name="in_library">V knižnici</string>
     <string name="label_downloaded">Stiahnuté</string>

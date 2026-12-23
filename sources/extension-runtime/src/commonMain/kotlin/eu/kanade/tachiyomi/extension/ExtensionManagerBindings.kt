@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.extension
 
 import app.katari.core.common.GlobalCustomPreferences
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.domain.extension.interactor.UpdateExtensionStores
 import app.katari.domain.extension.repository.ExtensionStoreRepository
 import app.katari.profiles.core.ProfileDatabase
@@ -54,6 +55,7 @@ object ExtensionManagerBindings {
         sourceIdentities: SourceIdentityRepository,
         sourceRepository: Lazy<SourceRepository>,
         @AppCoroutineScope scope: CoroutineScope,
+        network: NetworkConnectivity,
     ): ExtensionManager = ExtensionManager(
         loader = loader,
         hostStart = hostStart,
@@ -75,5 +77,6 @@ object ExtensionManagerBindings {
         sourceIdentities = sourceIdentities,
         sourceRepository = sourceRepository,
         scope = scope,
+        network = network,
     )
 }

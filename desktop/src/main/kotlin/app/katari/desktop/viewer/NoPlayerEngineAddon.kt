@@ -10,4 +10,7 @@ import eu.kanade.presentation.more.settings.screen.animeplayer.PlayerEngineAddon
 class NoPlayerEngineAddon : PlayerEngineAddon {
     @Composable
     override fun settingsItems(): List<Preference.PreferenceItem<out Any, out Any>> = emptyList()
+
+    @Composable
+    override fun pictureEnhancementOffer(): Preference.PreferenceItem<out Any, out Any>? = null
 }

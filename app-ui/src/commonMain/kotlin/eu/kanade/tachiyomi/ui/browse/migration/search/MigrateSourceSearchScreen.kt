@@ -29,6 +29,7 @@ import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.core.util.ifSourcesLoaded
 import eu.kanade.presentation.browse.CatalogContent
 import eu.kanade.presentation.util.Screen
+import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreenEventsEffect
 import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
 import eu.kanade.tachiyomi.ui.browse.catalog.FilterUiState
@@ -65,6 +66,7 @@ data class MigrateSourceSearchScreen(
             create(
                 sourceId = sourceId,
                 listingQuery = query,
+                initialGenre = null,
                 migrationEntryType = currentEntry.type,
                 initialFilterSnapshot = emptyList(),
                 initialPresetId = null,
@@ -169,13 +171,14 @@ data class MigrateSourceSearchScreen(
         val onDismissRequest = viewModel::dismissDialog
         when (val dialog = state.dialog) {
             is CatalogViewModel.Dialog.Filter -> {
+                val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retryFilterLoad)
                 SourceFilterDialog(
                     onDismissRequest = onDismissRequest,
                     filters = state.filters,
                     defaultFilters = state.defaultFilters,
                     filterRevision = state.filterRevision,
                     isLoading = state.filterState is FilterUiState.Loading,
-                    errorMessage = (state.filterState as? FilterUiState.Error)?.throwable?.message,
+                    errorMessage = (state.filterState as? FilterUiState.Error)?.let { errors.message(it.throwable) },
                     onReset = viewModel::resetFilters,
                     onResetGroup = viewModel::resetFilterGroup,
                     pendingFilterEdits = state.pendingFilterEdits,
@@ -200,7 +203,7 @@ data class MigrateSourceSearchScreen(
                     onDismissRequest = onDismissRequest,
                     onComplete = {
                         navigator.popUntilRoot()
-                        scope.launch { HomeScreen.openTab(HomeScreen.Tab.Browse()) }
+                        HomeScreen.openTab(HomeScreen.Tab.Browse())
                         navigator.push(EntryScreen(dialog.target.id))
                     },
                 )

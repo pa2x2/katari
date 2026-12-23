@@ -3,6 +3,7 @@ package app.katari.presentation.kit.chip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
@@ -26,6 +28,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Check
@@ -51,7 +54,8 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * A chip that switches a filter or option on and off; shows a check while [selected] unless it has an [icon].
+ * A chip that switches a filter or option on and off; shows a check while [selected] unless it has an [icon]. Picking it
+ * never changes its width, so the chips after it stay where they are.
  * [tag] marks the option with a short word after the label, such as the player a track plays only in.
  * [count] adds a small badge after the label, such as how many filters the chip's sheet has changed; the badge is
  * hidden from accessibility services, so describe it through the chip's state description.
@@ -72,20 +76,14 @@ fun FilterChip(
         onClick = onClick,
         label = {
             OnContainerFill(if (selected) SurfaceContainer.Selected else SurfaceContainer.None) {
-                FilterChipLabel(label, tag, count)
+                SideMark(MaterialSymbols.Rounded.Check.takeIf { selected && icon == null }) {
+                    FilterChipLabel(label, tag, count)
+                }
             }
         },
         modifier = modifier,
         enabled = enabled,
-        leadingIcon = when {
-            icon != null -> {
-                { Icon(icon, null, Modifier.size(FilterChipDefaults.IconSize)) }
-            }
-            selected -> {
-                { Icon(MaterialSymbols.Rounded.Check, null, Modifier.size(FilterChipDefaults.IconSize)) }
-            }
-            else -> null
-        },
+        leadingIcon = icon?.let { { Icon(it, null, Modifier.size(FilterChipDefaults.IconSize)) } },
     )
 }
 
@@ -234,7 +232,8 @@ fun InputChip(
 /**
  * A filter chip that can include, exclude or ignore what it names. Tapping runs [onClick], which normally moves to the
  * next state; [onLongClick] is a shortcut such as excluding directly, announced as [onLongClickLabel]. Excluded chips
- * are struck through on the error container so they never read as included.
+ * are struck through on the error container so they never read as included. Its width is the same in every state, as a
+ * [FilterChip]'s is.
  */
 @Composable
 fun TriStateChip(
@@ -281,25 +280,18 @@ fun TriStateChip(
                     }
                 }
                 .heightIn(min = FilterChipDefaults.Height)
-                .padding(horizontal = KatariTheme.spacing.m),
+                .padding(horizontal = ChipSidePadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
         ) {
-            when (state) {
-                TriState.DISABLED -> Unit
-                TriState.ENABLED_IS -> Icon(
-                    MaterialSymbols.Rounded.Check,
-                    null,
-                    Modifier.size(FilterChipDefaults.IconSize),
-                )
-                TriState.ENABLED_NOT -> Icon(
-                    MaterialSymbols.Rounded.Remove,
-                    null,
-                    Modifier.size(FilterChipDefaults.IconSize),
-                )
+            val mark = when (state) {
+                TriState.DISABLED -> null
+                TriState.ENABLED_IS -> MaterialSymbols.Rounded.Check
+                TriState.ENABLED_NOT -> MaterialSymbols.Rounded.Remove
             }
             ProvideTextRole(TextRole.Label) {
-                ChipLabel(label, struckThrough = state == TriState.ENABLED_NOT, tone = content)
+                SideMark(mark) {
+                    ChipLabel(label, struckThrough = state == TriState.ENABLED_NOT, tone = content)
+                }
             }
         }
     }
@@ -323,6 +315,32 @@ fun SuggestionChip(
     )
 }
 
+/**
+ * Draws [mark] before a chip's [label] in the padding the chip keeps at its sides, moving the label over by as much as
+ * the mark needs, so a chip with a mark is as wide as one without.
+ */
+@Composable
+private fun SideMark(mark: ImageVector?, label: @Composable () -> Unit) {
+    Layout(
+        content = {
+            Box { label() }
+            if (mark != null) Icon(mark, null, Modifier.size(SideMarkSize))
+        },
+    ) { measurables, constraints ->
+        val text = measurables[0].measure(constraints)
+        val drawn = measurables.getOrNull(1)?.measure(Constraints())
+        layout(text.width, text.height) {
+            if (drawn == null) {
+                text.placeRelative(0, 0)
+            } else {
+                val start = (SideMarkInset - ChipSidePadding).roundToPx()
+                drawn.placeRelative(start, (text.height - drawn.height) / 2)
+                text.placeRelative(start + drawn.width + SideMarkGap.roundToPx(), 0)
+            }
+        }
+    }
+}
+
 // Chip labels stay on one line and shorten when the chip is squeezed.
 @Composable
 private fun ChipLabel(label: String, struckThrough: Boolean = false, tone: ContentTone = ContentTone.Inherit) {
@@ -338,6 +356,12 @@ private fun ChipLabel(label: String, struckThrough: Boolean = false, tone: Conte
         Text(label, tone = tone, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+// Material's filter chip keeps the same. With a mark, what is left of it is SideMarkInset at both ends
+private val ChipSidePadding = 16.dp
+private val SideMarkSize = 16.dp
+private val SideMarkGap = 4.dp
+private val SideMarkInset = 6.dp
 
 // The × reaches from the label to the chip's end, and a little past the chip's edges, as the chip's own press does
 private val RemoveSideMargin = 7.dp

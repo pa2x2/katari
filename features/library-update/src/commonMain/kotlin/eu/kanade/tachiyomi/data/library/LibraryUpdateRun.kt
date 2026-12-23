@@ -49,6 +49,7 @@ import tachiyomi.domain.library.update.model.LibraryUpdateScope
 import tachiyomi.domain.library.update.model.LibraryUpdateTrigger
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
@@ -82,6 +83,7 @@ class LibraryUpdateRun(
     private val notifications: LibraryUpdateNotifications,
     private val entryTypePresentationFeature: EntryTypePresentationFeature,
     private val selectionFile: LibraryUpdateSelectionFile,
+    private val sourceErrors: SourceErrorMessages,
     profileStore: ProfileStore,
 ) {
     @AssistedFactory
@@ -364,13 +366,18 @@ class LibraryUpdateRun(
                                                 recordFailedUpdate(
                                                     failedUpdates,
                                                     queuedEntry,
-                                                    result.error.message,
+                                                    sourceErrors.message(context, result.error, queuedEntry.source),
                                                     result.error,
                                                 )
                                             }
                                         }
                                     } catch (e: Throwable) {
-                                        recordFailedUpdate(failedUpdates, queuedEntry, e.message, e)
+                                        recordFailedUpdate(
+                                            failedUpdates,
+                                            queuedEntry,
+                                            sourceErrors.message(context, e, queuedEntry.source),
+                                            e,
+                                        )
                                     }
                                 }
                             }

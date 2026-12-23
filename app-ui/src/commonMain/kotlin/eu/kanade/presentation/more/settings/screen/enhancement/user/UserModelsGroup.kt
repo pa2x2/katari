@@ -18,7 +18,7 @@ import kotlin.reflect.KClass
 /**
  * The upscalers the user added whose presets are of the [work] kind, those being prepared, and the row that adds one of
  * either kind. One this device can't run says why instead of its facts, and still opens to be renamed or removed.
- * Settings search builds it with no models and no actions.
+ * Settings search builds it with no models and no actions. Not [enabled], the rows are dimmed.
  */
 @Composable
 internal fun userModelsGroup(
@@ -28,10 +28,12 @@ internal fun userModelsGroup(
     adding: List<UserUpscalerAdding> = emptyList(),
     onOpen: (UserUpscaler) -> Unit = {},
     onAdd: (() -> Unit)? = null,
+    enabled: Boolean = true,
 ): Preference.PreferenceGroup {
     val presets = catalog.presets.collectAsState().value.associateBy { it.id }
     return Preference.PreferenceGroup(
         title = stringResource(MR.strings.enhancement_your_upscalers),
+        enabled = enabled,
         preferenceItems = models.mapNotNull { model ->
             val preset = presets[model.preset]?.takeIf { work.isInstance(it.work) } ?: return@mapNotNull null
             Preference.PreferenceItem.TextPreference(

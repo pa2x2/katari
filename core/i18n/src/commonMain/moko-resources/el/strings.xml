@@ -174,7 +174,6 @@
     <string name="transition_no_next">Δεν υπάρχει επόμενο κεφάλαιο</string>
     <string name="transition_no_previous">Δεν υπάρχει προηγούμενο κεφάλαιο</string>
     <string name="transition_pages_loading">Φόρτωση σελίδων…</string>
-    <string name="transition_pages_error">Η φόρτωση σελίδων απέτυχε: %1$s</string>
     <string name="migration_dialog_what_to_include">Επιλέξτε τα δεδομένα που θέλετε να συμπεριλάβετε</string>
     <string name="action_copy">Αντιγραφή</string>
     <string name="notification_cover_update_failed">Δεν ήταν δυνατή η ενημέρωση του εξώφυλλου</string>
@@ -299,10 +298,8 @@
     <string name="share_page_info">%1$s: %2$s, σελίδα %3$d</string>
     <string name="action_search_settings">Αναζήτηση ρυθμίσεων</string>
     <string name="manga_from_library">Από βιβλιοθήκη</string>
-    <string name="pref_incognito_mode_summary">Παύει το ιστορικό ανάγνωσης</string>
     <string name="pref_incognito_mode">Λειτουργία ανώνυμης περιήγησης</string>
     <string name="pref_clear_history">Διαγραφή ιστορικού</string>
-    <string name="clear_history_confirmation">Είστε σίγουροι; Όλο το ιστορικό θα χαθεί.</string>
     <string name="clear_history_completed">Το ιστορικό διαγράφηκε</string>
     <string name="action_next_page">Επόμενη σελίδα</string>
     <string name="action_previous_page">Προηγούμενη σελίδα</string>
@@ -431,7 +428,6 @@
     <string name="internal_error">InternalError: Ελέγξτε τα αρχεία καταγραφής σφαλμάτων για περισσότερες πληροφορίες</string>
     <string name="pref_user_agent_string">Προεπιλεγμένη συμβολοσειρά πράκτορα χρήστη</string>
     <string name="pref_reset_user_agent_string">Επαναφορά προεπιλεγμένης συμβολοσειράς πράκτορα χρήστη</string>
-    <string name="action_remove_everything">Καταργήστε τα πάντα</string>
     <string name="appwidget_updates_description">Δείτε τις πρόσφατα ενημερωμένες καταχωρήσεις της βιβλιοθήκης σας</string>
     <string name="appwidget_unavailable_locked">Το widget δεν είναι διαθέσιμο όταν είναι ενεργοποιημένο το κλείδωμα εφαρμογών</string>
     <string name="update_already_running">Εκτελείται ήδη μια ενημέρωση</string>
@@ -553,7 +549,6 @@
     <string name="pref_flash_duration_summary">%1$s ms</string>
     <string name="pref_flash_with">Φλας με</string>
     <string name="pref_flash_style_white_black">Λευκό και Μαύρο</string>
-    <string name="pref_incognito_mode_extension_summary">Παύση ιστορικού ανάγνωσης για επέκταση</string>
     <string name="export">Εξαγωγή</string>
     <string name="library_list">Κατάλογος Βιβλιοθήκης</string>
     <string name="theme_monochrome">Μονόχρωμο</string>

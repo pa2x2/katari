@@ -182,7 +182,6 @@
     <string name="transition_no_next">后面没有啦</string>
     <string name="transition_no_previous">前面没有啦</string>
     <string name="transition_pages_loading">正在加载页面…</string>
-    <string name="transition_pages_error">图片加载失败：%1$s</string>
     <string name="migration_dialog_what_to_include">选择需要迁移的数据</string>
     <string name="action_copy">共存</string>
     <string name="notification_cover_update_failed">封面更新失败</string>
@@ -307,10 +306,8 @@
     <string name="share_page_info">《%1$s》%2$s，第 %3$d 页</string>
     <string name="action_search_settings">搜索设置</string>
     <string name="manga_from_library">书架中的作品</string>
-    <string name="pref_incognito_mode_summary">暂停记录阅读历史</string>
     <string name="pref_incognito_mode">无痕模式</string>
     <string name="pref_clear_history">清除历史记录</string>
-    <string name="clear_history_confirmation">你确定吗？所有历史记录都会丢失。</string>
     <string name="clear_history_completed">历史记录已删除</string>
     <string name="action_next_page">下一页</string>
     <string name="action_previous_page">上一页</string>
@@ -444,7 +441,6 @@
     <string name="internal_error">InternalError: 内部错误，详情请见崩溃日志</string>
     <string name="pref_user_agent_string">默认 User Agent 字符串</string>
     <string name="pref_reset_user_agent_string">恢复默认 User Agent 字符串</string>
-    <string name="action_remove_everything">全部删除</string>
     <string name="appwidget_unavailable_locked">应用锁开启时，小部件不能使用</string>
     <string name="appwidget_updates_description">查看最近更新的作品</string>
     <string name="update_already_running">有其他更新尚未完成</string>
@@ -569,7 +565,6 @@
     <string name="ext_confirm_remove">确定删除？</string>
     <string name="remove_private_extension_message">确定要删除 \"%s\" 插件吗?</string>
     <string name="non_library_settings">所有已读作品</string>
-    <string name="pref_incognito_mode_extension_summary">暂停记录插件的阅读历史</string>
     <string name="theme_monochrome">单色</string>
     <string name="author">作者</string>
     <string name="artist">画师</string>

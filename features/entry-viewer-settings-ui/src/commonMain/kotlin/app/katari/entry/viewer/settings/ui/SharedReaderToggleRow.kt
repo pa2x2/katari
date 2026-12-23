@@ -6,11 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.viewer.settings.ViewerSettingBinding
+import app.katari.entry.viewer.settings.ViewerSettingScope
 import app.katari.entry.viewer.settings.shared.ReaderSharedSettingAvailability
 import app.katari.entry.viewer.settings.shared.ResolvedReaderSharedToggleSetting
 import app.katari.entry.viewer.settings.updateEntry
 import app.katari.presentation.kit.list.ToggleRow
 import kotlinx.coroutines.launch
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 internal fun SharedReaderToggleRow(
@@ -34,7 +37,12 @@ internal fun SharedReaderToggleRow(
             ).joinToString(separator = "\n")
             null,
             ReaderSharedSettingAvailability.Available,
-            -> summary ?: setting.summary.resolve(context)
+            -> listOfNotNull(
+                summary ?: setting.summary.resolve(context),
+                // The panel is one entry's, so a setting it can't keep for that entry alone says so
+                stringResource(MR.strings.viewer_setting_for_all_reading)
+                    .takeIf { binding.definition.scope == ViewerSettingScope.PROFILE_ONLY },
+            ).joinToString(separator = "\n")
         },
         checked = checked,
         enabled = enabled,

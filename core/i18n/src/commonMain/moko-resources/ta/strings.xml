@@ -123,7 +123,6 @@
     <string name="action_next_chapter">அடுத்த அத்தியாயம்</string>
     <string name="action_retry">மீண்டும் முயற்சிக்கவும்</string>
     <string name="action_remove">அகற்று</string>
-    <string name="action_remove_everything">எல்லாவற்றையும் அகற்றவும்</string>
     <string name="action_copy_link">இணைப்பை நகலெடுக்கவும்</string>
     <string name="action_open_in_web_view">வெப்வியூவில் திறக்கவும்</string>
     <string name="action_display_show_tabs">வகை தாவல்களைக் காட்டு</string>
@@ -419,8 +418,6 @@
     <string name="check_for_updates">புதுப்பிப்புகளை சரிபார்க்கவும்</string>
     <string name="label_downloaded_only">பதிவிறக்கம் மட்டுமே</string>
     <string name="pref_incognito_mode">மறைநிலை பயன்முறை</string>
-    <string name="pref_incognito_mode_summary">வரலாற்றைப் படிப்பதை இடைநிறுத்துகிறது</string>
-    <string name="pref_incognito_mode_extension_summary">நீட்டிப்புக்கு படித்தல் வரலாற்றை இடைநிறுத்துங்கள்</string>
     <string name="notification_incognito_text">மறைநிலை பயன்முறையை முடக்கு</string>
     <string name="downloaded_only_summary">உங்கள் நூலகத்தில் உள்ள அனைத்து உள்ளீடுகளையும் வடிகட்டுகிறது</string>
     <string name="username">பயனர்பெயர்</string>
@@ -504,13 +501,11 @@
     <string name="transition_no_next">அடுத்த அத்தியாயம் இல்லை</string>
     <string name="transition_no_previous">முந்தைய அத்தியாயம் எதுவும் இல்லை</string>
     <string name="transition_pages_loading">பக்கங்களை ஏற்றுகிறது…</string>
-    <string name="transition_pages_error">பக்கங்களை ஏற்றுவதில் தோல்வி: %1$s</string>
     <string name="page_list_empty_error">பக்கங்கள் எதுவும் கிடைக்கவில்லை</string>
     <string name="loader_not_implemented_error">சான்று கிடைக்கவில்லை</string>
     <string name="clear_history_completed">வரலாறு நீக்கப்பட்டது</string>
     <string name="updating_library">நூலகம் புதுப்பித்தல்</string>
     <string name="update_already_running">ஒரு புதுப்பிப்பு ஏற்கனவே இயங்குகிறது</string>
-    <string name="clear_history_confirmation">நீங்கள் உறுதியாக இருக்கிறீர்களா? எல்லா வரலாற்றும் இழக்கப்படும்.</string>
     <string name="source_empty_screen">எந்த மூலமும் கிடைக்கவில்லை</string>
     <string name="crash_screen_title">அச்சச்சோ!</string>
     <string name="crash_screen_restart_application">விண்ணப்பத்தை மறுதொடக்கம் செய்யுங்கள்</string>

@@ -184,7 +184,6 @@
     <string name="transition_no_next">Sonraki bölüm yok</string>
     <string name="transition_no_previous">Önceki bölüm yok</string>
     <string name="transition_pages_loading">Sayfalar yükleniyor…</string>
-    <string name="transition_pages_error">Sayfalar yüklenemedi: %1$s</string>
     <string name="action_open_in_web_view">WebView ile aç</string>
     <string name="pref_skip_read_chapters">Okundu olarak işaretlenmiş bölümleri atla</string>
     <string name="pref_color_filter_mode">Renk filtresi karışım modu</string>
@@ -299,10 +298,8 @@
     <string name="share_page_info">%1$s: %2$s, sayfa %3$d</string>
     <string name="action_search_settings">Ayarlarda ara</string>
     <string name="manga_from_library">Kitaplıktan</string>
-    <string name="pref_incognito_mode_summary">Okuma geçmişini duraklatır</string>
     <string name="pref_incognito_mode">Gizli mod</string>
     <string name="pref_clear_history">Geçmişi temizle</string>
-    <string name="clear_history_confirmation">Emin misiniz? Tüm geçmiş kaybolacak.</string>
     <string name="clear_history_completed">Geçmiş temizlendi</string>
     <string name="action_next_page">Sonraki sayfa</string>
     <string name="action_previous_page">Önceki sayfa</string>
@@ -431,7 +428,6 @@
     <string name="internal_error">İç Hata: Daha çok bilgi için çökme günlüklerine bakın</string>
     <string name="pref_user_agent_string">Varsayılan kullanıcı aracısı</string>
     <string name="pref_reset_user_agent_string">Varsayılan kullanıcı aracısını sıfırla</string>
-    <string name="action_remove_everything">Her şeyi kaldır</string>
     <string name="appwidget_unavailable_locked">Uygulama kilidi etkinleştirildiğinde widget kullanılamıyor</string>
     <string name="appwidget_updates_description">Son güncellenen kitaplık girdilerinizi görün</string>
     <string name="update_already_running">Bir güncelleme zaten çalışıyor</string>
@@ -553,7 +549,6 @@
     <string name="remove_private_extension_message">\"%s\" uzantısını kaldırmak istediğinize emin misiniz?</string>
     <string name="ext_confirm_remove">Uzantıyı Kaldır?</string>
     <string name="non_library_settings">Tüm okunmuş girdiler</string>
-    <string name="pref_incognito_mode_extension_summary">Uzantı için okuma geçmişini duraklat</string>
     <string name="theme_monochrome">Monokrom</string>
     <string name="library_exported">Kitaplık Dışa Aktarıldı</string>
     <string name="author">Yazar</string>

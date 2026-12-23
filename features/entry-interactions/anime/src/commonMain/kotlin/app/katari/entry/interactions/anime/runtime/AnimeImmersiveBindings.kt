@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.anime.runtime
 
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.anime.media.immersive.AnimeClipPlatform
 import app.katari.entry.interactions.anime.media.immersive.AnimeImmersiveClips
@@ -32,6 +33,7 @@ object AnimeImmersiveBindings {
         playerPreferences: AnimePlayerPreferences,
         clipPlatform: AnimeClipPlatform,
         screenIdleInhibitor: ScreenIdleInhibitor,
+        network: NetworkConnectivity,
     ): AnimeImmersiveClips = AnimeImmersiveClips(
         entryProgressRepository = entryProgressRepository,
         resolveVideoStream = resolveVideoStream,
@@ -40,5 +42,6 @@ object AnimeImmersiveBindings {
         playerPreferences = playerPreferences,
         clipPlatform = clipPlatform,
         screenIdleInhibitor = screenIdleInhibitor,
+        network = network,
     )
 }

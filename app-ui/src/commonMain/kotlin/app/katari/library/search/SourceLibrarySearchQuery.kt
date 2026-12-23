@@ -1,5 +1,10 @@
 package app.katari.library.search
 
+import app.katari.domain.library.model.search.AndNode
+import app.katari.domain.library.model.search.EntryField
+import app.katari.domain.library.model.search.ExactSourceQueryNode
+import app.katari.domain.library.model.search.FieldQueryNode
+import app.katari.domain.library.model.search.QueryNode
 import tachiyomi.domain.source.model.SourceDisplayInfo
 
 /**
@@ -15,3 +20,13 @@ fun SourceDisplayInfo.librarySearchQuery(): String {
     }
     return if (lang.isBlank()) "source:$quotedName" else "source:$quotedName lang:$lang"
 }
+
+/** Whether [query] only says which source or language entries come from, which other sources can't be searched for. */
+internal fun namesOnlySource(query: String): Boolean {
+    val root = QueryNode.from(query)
+    val terms = if (root is AndNode) root.children else listOf(root)
+    return terms.all { it is ExactSourceQueryNode || (it is FieldQueryNode && it.field in SOURCE_FIELDS) }
+}
+
+/** The library search fields that describe the source an entry comes from. */
+internal val SOURCE_FIELDS = setOf(EntryField.SOURCE, EntryField.SOURCE_ID, EntryField.LANGUAGE)

@@ -54,8 +54,7 @@ internal fun ViewerChapterTransition(
         is ReaderChapter.State.Error -> {
             val signIn = destinationState.signIn
             ReaderEntryChildTransitionLoadState.Failed(
-                message = signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) }
-                    ?: stringResource(MR.strings.transition_pages_error, destinationState.error.message.orEmpty()),
+                message = destinationState.error.message.orEmpty(),
                 onSignIn = signIn?.let { page -> onSignIn?.let { open -> { open(page) } } },
             )
         }

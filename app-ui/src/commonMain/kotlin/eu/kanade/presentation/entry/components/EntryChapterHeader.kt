@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import app.katari.entry.interactions.presentation.EntryTypePresentation
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
@@ -27,6 +28,8 @@ fun EntryChapterHeader(
     enabled: Boolean,
     entryType: EntryType,
     chapterCount: Int?,
+    /** The chapters there are with the list's filters off, which the heading adds while they hide some. */
+    chapterCountBeforeFilters: Int,
     /** Older chapters are still loading, so [chapterCount] is only those listed so far. */
     chapterCountSoFar: Boolean,
     missingChapterCount: Int,
@@ -72,9 +75,9 @@ fun EntryChapterHeader(
                     chapterCount == null -> stringResource(presentation.childListTitle)
                     chapterCountSoFar -> stringResource(
                         MR.strings.entry_child_count_so_far,
-                        pluralStringResource(presentation.childCountPlural, count = chapterCount, chapterCount),
+                        presentation.childCount(chapterCount, chapterCountBeforeFilters),
                     )
-                    else -> pluralStringResource(presentation.childCountPlural, count = chapterCount, chapterCount)
+                    else -> presentation.childCount(chapterCount, chapterCountBeforeFilters)
                 },
                 role = TextRole.SectionTitle,
             )
@@ -114,6 +117,13 @@ fun EntryChapterHeader(
         }
         if (versions.isNotEmpty()) MergeVersionsToggle(versions, versionsExpanded, onToggleVersions)
     }
+}
+
+/** "132 chapters", or "12 of 132 chapters" while only [shown] of [all] are listed. */
+@Composable
+private fun EntryTypePresentation.childCount(shown: Int, all: Int): String {
+    if (shown >= all) return pluralStringResource(childCountPlural, count = shown, shown)
+    return pluralStringResource(childCountPlural, count = all, stringResource(MR.strings.amount_of_total, shown, all))
 }
 
 @Composable

@@ -203,7 +203,6 @@
     <string name="migration_dialog_what_to_include">Изаберите податке које желите да укључите</string>
     <string name="recent_manga_time">Погл. %1$s - %2$s</string>
     <string name="updating_library">Ажурирање колекције</string>
-    <string name="transition_pages_error">Учитавање страница није успело: %1$s</string>
     <string name="transition_pages_loading">Учитавање страница…</string>
     <string name="transition_no_previous">Нема претходног поглавља</string>
     <string name="transition_no_next">Нема следећег поглавља</string>
@@ -303,7 +302,6 @@
     <string name="nav_zone_right">Десно</string>
     <string name="nav_zone_next">След.</string>
     <string name="pref_verbose_logging">Детаљно извештавање</string>
-    <string name="pref_incognito_mode_summary">Зауставља праћење историје читања</string>
     <string name="tabs_header">Картице</string>
     <string name="local_filter_order_by">Поређај по</string>
     <string name="label_network">Мрежа</string>
@@ -393,7 +391,6 @@
     <string name="loader_not_implemented_error">Извор није пронађен</string>
     <string name="pref_clear_history">Избриши историју</string>
     <string name="clear_history_completed">Историја је избрисана</string>
-    <string name="clear_history_confirmation">Да ли сте сигурни? Цела историја ће бити изгубљена.</string>
     <string name="migration_help_guide">Водич за миграцију извора</string>
     <string name="ext_update_all">Ажурирај све</string>
     <string name="extension_api_error">Преузимање листе додатака није успело</string>
@@ -453,7 +450,6 @@
     <string name="action_sort_unread_count">Број непрочитаних</string>
     <string name="delete_category">Обриши категорију</string>
     <string name="delete_category_confirmation">Желиш ли обрисати категорију \"%s\"?</string>
-    <string name="action_remove_everything">Уклони све</string>
     <string name="crash_screen_title">Упс!</string>
     <string name="crash_screen_restart_application">Поново покрени апликацију</string>
     <string name="action_search_hint">Претражи…</string>

@@ -95,6 +95,7 @@ class EntrySourceRefreshFeatureTest {
             mergeSourceGroups = { mockk() },
             finishChapterListWalk = mockk(),
             updateReport = mockk(relaxed = true),
+            errorMessage = { error, _ -> error.message.orEmpty() },
         )
     }
 }

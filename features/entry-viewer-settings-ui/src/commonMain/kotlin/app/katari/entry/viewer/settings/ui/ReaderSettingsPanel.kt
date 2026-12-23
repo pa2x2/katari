@@ -55,6 +55,8 @@ fun ReaderSettingsPanel(
     onDismissRequest: () -> Unit,
     onOpenDefaultSettings: () -> Unit,
     onArrangeTools: () -> Unit,
+    /** Names everything this reader opens, whose tools the panel's row arranges, such as "For every manga". */
+    arrangeToolsReach: String,
     initialSection: ReaderSettingsSection? = null,
     onSectionShown: ((ReaderSettingsSection) -> Unit)? = null,
     sharedSettingDetails: Map<ReaderSharedSettingId, ReaderSharedSettingDetails> = emptyMap(),
@@ -127,6 +129,7 @@ fun ReaderSettingsPanel(
                     row(key = ARRANGE_TOOLS_ROW_KEY) {
                         SettingsRow(
                             title = stringResource(MR.strings.viewer_tools_arrange),
+                            subtitle = arrangeToolsReach,
                             icon = MaterialSymbols.Rounded.Edit,
                             onClick = onArrangeTools,
                         )

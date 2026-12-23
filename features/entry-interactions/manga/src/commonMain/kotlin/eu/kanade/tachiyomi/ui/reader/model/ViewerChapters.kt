@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader.model
 
+import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import app.katari.entry.interactions.viewer.entryChildTransitionItemAtAnchor
@@ -25,6 +26,21 @@ internal fun ReaderViewerItem?.automaticTransitionLoadDestination(): ReaderChapt
         ?.transition
         ?.to
         ?.takeIf { it.state == ReaderChapter.State.Wait }
+
+/**
+ * The page to show when these chapters leave out [shownBefore], the slot shown until now: past a transition out of the
+ * current chapter that gave way to its loaded neighbour, that neighbour's nearest page, and else the page the current
+ * chapter opens at. Null while that chapter has no pages.
+ */
+internal fun ViewerChapters.pageInPlaceOf(shownBefore: ReaderViewerItem?): ReaderPage? {
+    val transition = (shownBefore as? ReaderViewerItem.Transition)?.transition?.takeIf { it.from == current }
+    val beyond = when (transition?.direction) {
+        EntryChildDirection.PREVIOUS -> transition.to?.pages?.lastOrNull()
+        EntryChildDirection.NEXT -> transition.to?.pages?.firstOrNull()
+        null -> null
+    }
+    return beyond ?: current.pages?.let { it[minOf(current.requestedPage, it.lastIndex)] }
+}
 
 internal fun automaticTransitionLoadItemAtAnchor(
     centeredItem: ReaderViewerItem?,

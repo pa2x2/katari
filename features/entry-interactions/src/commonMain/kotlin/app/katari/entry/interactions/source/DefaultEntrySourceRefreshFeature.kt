@@ -28,6 +28,7 @@ internal class DefaultEntrySourceRefreshFeature(
     private val mergeSourceGroups: () -> EntryMergeSourceGroupFeature,
     private val finishChapterListWalk: FinishChapterListWalk,
     private val updateReport: LibraryUpdateReportRepository,
+    private val errorMessage: (error: Throwable, sourceId: Long) -> String,
 ) : EntrySourceRefreshFeature {
 
     override suspend fun refresh(request: EntrySourceRefreshRequest): EntrySourceRefreshResult {
@@ -68,10 +69,10 @@ internal class DefaultEntrySourceRefreshFeature(
         } catch (error: CancellationException) {
             throw error
         } catch (error: NoChaptersException) {
-            recordFailure(request, error)
+            recordFailure(request, message = null)
             EntrySourceRefreshResult.Failed(EntrySourceRefreshFailure.NoChildren)
         } catch (error: Throwable) {
-            recordFailure(request, error)
+            recordFailure(request, errorMessage(error, request.entry.source))
             EntrySourceRefreshResult.Failed(EntrySourceRefreshFailure.Operation(error))
         }
     }
@@ -80,9 +81,9 @@ internal class DefaultEntrySourceRefreshFeature(
         return syncEntryWithSource.saveReleasedChapters(entry, chapters)
     }
 
-    private suspend fun recordFailure(request: EntrySourceRefreshRequest, error: Throwable) {
+    private suspend fun recordFailure(request: EntrySourceRefreshRequest, message: String?) {
         if (request.fetchChildren && request.recordsUpdateCheck) {
-            updateReport.recordRefreshFailed(request.entry.id, System.currentTimeMillis(), error.message)
+            updateReport.recordRefreshFailed(request.entry.id, System.currentTimeMillis(), message)
         }
     }
 

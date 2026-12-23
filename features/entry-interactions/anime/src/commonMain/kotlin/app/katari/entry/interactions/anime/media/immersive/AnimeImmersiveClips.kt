@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.anime.media.immersive
 
 import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.power.ScreenIdleInhibitor
 import app.katari.entry.interactions.anime.state.resumePositionMs
 import app.katari.entry.interactions.media.EntryImmersiveHandle
@@ -17,6 +18,7 @@ import eu.kanade.tachiyomi.ui.video.player.mediacontrols.VideoMetadata
 import eu.kanade.tachiyomi.ui.video.player.subtitle.VideoSubtitleAppearance
 import eu.kanade.tachiyomi.ui.video.player.subtitle.ownSubtitleLook
 import eu.kanade.tachiyomi.ui.video.player.subtitle.subtitleDefault
+import eu.kanade.tachiyomi.ui.video.player.toProblem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -25,6 +27,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.entry.model.progressResourceKey
 import tachiyomi.domain.entry.repository.EntryProgressRepository
+import tachiyomi.i18n.platform.stringResource
 
 /**
  * Anime's clips in the immersive feed, alike on every platform: an episode's stream, resolved as the player resolves
@@ -40,6 +43,7 @@ internal class AnimeImmersiveClips(
     private val playerPreferences: AnimePlayerPreferences,
     private val clipPlatform: AnimeClipPlatform,
     private val screenIdleInhibitor: ScreenIdleInhibitor,
+    private val network: NetworkConnectivity,
 ) {
     val loadMode = EntryImmersiveLoadMode.FIRST_READING_CHILD
 
@@ -80,7 +84,7 @@ internal class AnimeImmersiveClips(
                     ),
                 ),
             )
-            is ResolveVideoStream.Result.Error -> error(result.reason.message())
+            is ResolveVideoStream.Result.Error -> throw result.reason.clipError(context)
         }
     }
 
@@ -99,6 +103,7 @@ internal class AnimeImmersiveClips(
             basePreferencesProvider = basePreferences,
             platform = clipPlatform,
             screenIdleInhibitor = screenIdleInhibitor,
+            network = network,
         )
     }
 
@@ -121,18 +126,8 @@ private data class AnimeImmersiveEpisode(
     val metadata: VideoMetadata,
 )
 
-private fun ResolveVideoStream.Reason.message(): String {
-    return when (this) {
-        ResolveVideoStream.Reason.VideoNotFound -> "Video not found"
-        ResolveVideoStream.Reason.EpisodeNotFound -> "Episode not found"
-        ResolveVideoStream.Reason.EpisodeMismatch -> "Episode does not belong to this entry"
-        ResolveVideoStream.Reason.SourceLoadTimeout -> "Video source took too long to load"
-        ResolveVideoStream.Reason.SourceNotFound -> "Video source not available"
-        ResolveVideoStream.Reason.NoStreams -> "No playable streams returned"
-        ResolveVideoStream.Reason.TorrentOnly -> "Only offered as a torrent"
-        ResolveVideoStream.Reason.StreamFetchTimeout -> "Timed out while resolving streams"
-        ResolveVideoStream.Reason.OfflineNoDownload -> "Device is offline and this episode is not downloaded"
-        ResolveVideoStream.Reason.PickNotOffered -> "The source does not offer this dub or server for this episode"
-        is ResolveVideoStream.Reason.StreamFetchFailed -> cause.message ?: "Unable to resolve video stream"
-    }
+/** The source's own error, for the feed to word as any other of its errors, or why there is no stream to play. */
+private fun ResolveVideoStream.Reason.clipError(context: PlatformContext): Throwable = when (this) {
+    is ResolveVideoStream.Reason.StreamFetchFailed -> cause
+    else -> IllegalStateException(context.stringResource(toProblem().cause.title))
 }

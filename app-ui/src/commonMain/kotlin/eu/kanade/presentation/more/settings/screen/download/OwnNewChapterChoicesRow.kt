@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -13,7 +12,6 @@ import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.launch
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.i18n.*
@@ -36,7 +34,6 @@ internal fun ownNewChapterChoicesRow(action: EntryNewChapterAction): Preference.
     val always = modes.count { it == EntryRuleMode.ALWAYS }
     val never = modes.count { it == EntryRuleMode.NEVER }
     val navigator = LocalNavigator.currentOrThrow
-    val scope = rememberCoroutineScope()
     return Preference.PreferenceItem.TextPreference(
         title = stringResource(MR.strings.pref_own_new_chapter_choices),
         subtitle = listOfNotNull(
@@ -47,10 +44,8 @@ internal fun ownNewChapterChoicesRow(action: EntryNewChapterAction): Preference.
         opensPage = true,
         onClick = {
             graph.libraryPreferences.filterOwnNewChapterChoice.set(TriState.ENABLED_IS)
-            scope.launch {
-                generateSequence(navigator) { it.parent }.last().popUntilRoot()
-                HomeScreen.openTab(HomeScreen.Tab.Library)
-            }
+            generateSequence(navigator) { it.parent }.last().popUntilRoot()
+            HomeScreen.openTab(HomeScreen.Tab.Library)
         },
     )
 }

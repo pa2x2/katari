@@ -114,6 +114,16 @@ class EntryChapterDisplaySettings(
         }
     }
 
+    fun clearFilters() {
+        setFlags { flags ->
+            flags.setUnreadFilter(Entry.SHOW_ALL)
+                .setDownloadedFilter(Entry.SHOW_ALL)
+                .setBookmarkFilter(Entry.SHOW_ALL)
+                .setFillerFilter(Entry.SHOW_ALL)
+                .setLockedFilter(Entry.SHOW_ALL)
+        }
+    }
+
     fun setShowChapterPreviews(show: Boolean) {
         setFlags { flags -> flags.setShowChapterPreviews(show) }
     }
@@ -149,6 +159,11 @@ class EntryChapterDisplaySettings(
     fun setHiddenLanguages(hidden: Set<String>) {
         if (state.loaded == null) return
         scope.launchNonCancellable { setHiddenEntryLanguages.await(members.displayedIds(), hidden) }
+    }
+
+    fun showEveryGroupAndLanguage() {
+        setExcludedScanlators(emptySet())
+        setHiddenLanguages(emptySet())
     }
 
     fun setCurrentSettingsAsDefault(applyToExisting: Boolean) {
