@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.main
 
+import android.app.ActivityManager
 import android.app.assist.AssistContent
 import android.content.Intent
 import android.os.Bundle
@@ -23,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.getSystemService
 import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
@@ -108,6 +110,7 @@ class MainActivity : BaseActivity(), AppLockAware {
 
         // Do not let the launcher create a new activity http://stackoverflow.com/questions/16283079
         if (!isTaskRoot) {
+            openInOwnWindow()
             finish()
             return
         }
@@ -418,6 +421,21 @@ class MainActivity : BaseActivity(), AppLockAware {
         if (isLaunch) openHomeDestination(navigator, destination)
         openChapter(destination)
         return true
+    }
+
+    /**
+     * Without a window of its own the app opens in the one another of its screens started, such as inside the small
+     * window of a video left playing in picture-in-picture.
+     */
+    private fun openInOwnWindow() {
+        val windows = getSystemService<ActivityManager>()?.appTasks.orEmpty()
+            .filter { it.taskInfo?.baseIntent?.component == componentName }
+        if (windows.any { it.taskInfo?.baseActivity != null }) return
+        // Left in Recents by a window closed with Back, beside which this one would be a second
+        windows.forEach(ActivityManager.AppTask::finishAndRemoveTask)
+        startActivity(
+            Intent(intent).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK),
+        )
     }
 
     private fun allowAppUnlock() {
