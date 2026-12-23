@@ -131,7 +131,13 @@ internal class QuickJsScriptRuntime private constructor(
         val message = get("message")?.jsonPrimitive?.contentOrNull.orEmpty()
         // QuickJS also says where it ran out, as in "out of memory in regexp execution"
         if (name == "InternalError" && message.startsWith(OUT_OF_MEMORY)) return ScriptException.OutOfMemory(spec.name)
-        return ScriptException.Thrown(name, message, get("stack")?.jsonPrimitive?.contentOrNull)
+        val failedRequest = network.reportedFailure(message)
+        return ScriptException.Thrown(
+            jsName = name,
+            message = failedRequest?.message ?: message,
+            jsStack = get("stack")?.jsonPrimitive?.contentOrNull,
+            cause = failedRequest,
+        )
     }
 
     private fun QuickJsException.isOutOfMemory() = message?.contains(OUT_OF_MEMORY) == true

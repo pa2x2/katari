@@ -323,6 +323,7 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                     row {
                         SettingsRow(
                             title = stringResource(MR.strings.viewer_tools_arrange),
+                            subtitle = stringResource(MR.strings.viewer_setting_for_every_video),
                             onClick = onArrangeTools,
                         )
                     }

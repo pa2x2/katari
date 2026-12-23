@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.reader.settings.MangaReaderSettings
 import app.katari.entry.interactions.reader.settings.PageTurn
@@ -14,10 +15,14 @@ import app.katari.entry.interactions.reader.settings.titleRes
 import app.katari.entry.viewer.settings.ViewerSettingBinder
 import app.katari.entry.viewer.settings.ViewerSettingDefinition
 import app.katari.entry.viewer.settings.asProfilePreference
+import app.katari.entry.viewer.settings.ui.color.PageFilterChannel
+import app.katari.entry.viewer.settings.ui.color.PageFilterColorSlider
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import app.katari.platform.presentation.platformPresentation
+import app.katari.presentation.kit.content.PageFilterSwatch
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.more.settings.widget.preferenceHighlight
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -154,7 +159,64 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                     preference = settings.profilePreference(settingBinder, settings.display.showPageNumber),
                     title = stringResource(MR.strings.pref_show_page_number),
                 ),
+            ) + getColorFilterItems(settings, settingBinder) + listOf(
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = settings.profilePreference(settingBinder, settings.colorFilter.grayscale),
+                    title = stringResource(MR.strings.pref_grayscale),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = settings.profilePreference(settingBinder, settings.colorFilter.invertedColors),
+                    title = stringResource(MR.strings.pref_inverted_colors),
+                ),
             ),
+        )
+    }
+
+    /** The colour filter, and what it mixes while it is on. */
+    @Composable
+    private fun getColorFilterItems(
+        settings: MangaReaderSettings,
+        settingBinder: ViewerSettingBinder,
+    ): List<Preference.PreferenceItem<out Any, out Any>> {
+        val filterPref = settings.profilePreference(settingBinder, settings.colorFilter.colorFilter)
+        val colorPref = settings.profilePreference(settingBinder, settings.colorFilter.colorFilterValue)
+        val modePref = settings.profilePreference(settingBinder, settings.colorFilter.colorFilterMode)
+        val filter by filterPref.collectAsState()
+        val color by colorPref.collectAsState()
+        val mode by modePref.collectAsState()
+
+        val sliders = PageFilterChannel.entries.map { channel ->
+            Preference.PreferenceItem.CustomPreference(
+                title = stringResource(channel.title),
+                visible = filter,
+                storedPreference = colorPref,
+            ) {
+                PageFilterColorSlider(
+                    channel = channel,
+                    argb = color,
+                    onChange = colorPref::set,
+                    setting = colorPref,
+                    modifier = Modifier.preferenceHighlight(),
+                )
+            }
+        }
+        return listOf(
+            Preference.PreferenceItem.SwitchPreference(
+                preference = filterPref,
+                title = stringResource(MR.strings.pref_custom_color_filter),
+                preview = if (filter) {
+                    { PageFilterSwatch(color, MangaReaderSettings.colorFilterBlendMode(mode)) }
+                } else {
+                    null
+                },
+            ),
+        ) + sliders + Preference.PreferenceItem.ListPreference(
+            preference = modePref,
+            entries = MangaReaderSettings.ColorFilterMode
+                .mapIndexed { index, (name, _) -> index to stringResource(name) }
+                .toMap(),
+            title = stringResource(MR.strings.pref_color_filter_mode),
+            visible = filter,
         )
     }
 

@@ -119,6 +119,7 @@ internal val CatalogListItem.entry: Entry
 class CatalogViewModel(
     @Assisted private val sourceId: Long,
     @Assisted listingQuery: String?,
+    @Assisted private val initialGenre: String?,
     @Assisted private val migrationEntryType: EntryType?,
     @Assisted private val initialFilterSnapshot: List<FilterStateNode>,
     @Assisted private val initialPresetId: String?,
@@ -149,6 +150,7 @@ class CatalogViewModel(
         fun create(
             sourceId: Long,
             listingQuery: String?,
+            initialGenre: String?,
             migrationEntryType: EntryType?,
             initialFilterSnapshot: List<FilterStateNode>,
             initialPresetId: String?,
@@ -170,7 +172,7 @@ class CatalogViewModel(
         get() = catalogShowsTypeBadge(sourceManager.get(sourceId)?.supportedEntryTypes(), typeBadges)
     private val homeScreenTabs by customPreferences.homeScreenTabs.asState(viewModelScope)
 
-    /** Whether Feeds is in the navigation; a source's searches are saved as feed presets only then. */
+    /** Whether Feeds is in the navigation; a search or preset can be added as a feed only then. */
     val feedsEnabled: Boolean
         get() = HomeScreenTabs.Feeds.name in homeScreenTabs
     private val defaultBrowseLongPressActionPriority by
@@ -433,56 +435,6 @@ class CatalogViewModel(
         }
     }
 
-    fun searchGenre(genreName: String) {
-        if (catalogSource == null) return
-
-        viewModelScope.launchIO {
-            val defaultFilters = freshResolvedFilters() ?: return@launchIO
-            pagedFilterBrowseSessions.retain(defaultFilters)
-            var genreExists = false
-
-            filter@ for (sourceFilter in defaultFilters) {
-                if (sourceFilter is SourceModelFilter.Group<*>) {
-                    for (filter in sourceFilter.state) {
-                        if (filter is SourceModelFilter<*> && filter.name.equals(genreName, true)) {
-                            when (filter) {
-                                is SourceModelFilter.TriState -> filter.state = 1
-                                is SourceModelFilter.CheckBox -> filter.state = true
-                                else -> {}
-                            }
-                            genreExists = true
-                            break@filter
-                        }
-                    }
-                } else if (sourceFilter is SourceModelFilter.Select<*>) {
-                    val index = sourceFilter.values.filterIsInstance<String>()
-                        .indexOfFirst { it.equals(genreName, true) }
-
-                    if (index != -1) {
-                        sourceFilter.state = index
-                        genreExists = true
-                        break
-                    }
-                }
-            }
-
-            state.update {
-                val listing = if (genreExists) {
-                    Listing.Search(query = null, filters = defaultFilters.detachedCopy())
-                } else {
-                    Listing.Search(query = genreName, filters = defaultFilters.detachedCopy())
-                }
-                it.withRepublishedDraftFilters(defaultFilters).copy(
-                    listing = listing,
-                    parkedSearch = null,
-                    toolbarQuery = listing.query,
-                    filterState = FilterUiState.Ready,
-                    appliedFiltersReady = true,
-                )
-            }
-        }
-    }
-
     fun openFilterSheet() {
         if (catalogSource == null) return
         state.update { it.copy(dialog = Dialog.Filter) }
@@ -516,6 +468,7 @@ class CatalogViewModel(
                 it.initializeForSource(
                     sourceFilters = sourceFilters,
                     initialFilterSnapshot = initialFilterSnapshot,
+                    genre = initialGenre,
                 ).copy(
                     filterState = FilterUiState.Ready,
                     draftPresetId = initialPresetId,
@@ -721,7 +674,7 @@ class CatalogViewModel(
     /** Asks for a name to save the filter sheet's draft under, as a preset or, with [addsFeed], a feed of it. */
     fun showSavePresetDialog(addsFeed: Boolean = false) {
         val current = state.value
-        if (!feedsEnabled || !current.canSaveFilterDraft) return
+        if ((addsFeed && !feedsEnabled) || !current.canSaveFilterDraft) return
         setDialog(
             Dialog.SavePreset(
                 mode = Dialog.SavePreset.Mode.Create,
@@ -739,7 +692,7 @@ class CatalogViewModel(
      */
     fun showSaveSearchDialog(addsFeed: Boolean = false) {
         val current = state.value
-        if (!feedsEnabled || !current.searchCanBeSaved) return
+        if ((addsFeed && !feedsEnabled) || !current.searchCanBeSaved) return
         setDialog(
             Dialog.SavePreset(
                 mode = Dialog.SavePreset.Mode.CreateFromSearch,
@@ -751,7 +704,7 @@ class CatalogViewModel(
     }
 
     fun showUpdateCurrentPresetDialog() {
-        if (!feedsEnabled || !state.value.canSaveFilterDraft) return
+        if (!state.value.canSaveFilterDraft) return
 
         val preset = draftCustomPreset() ?: return
 
@@ -766,8 +719,6 @@ class CatalogViewModel(
     }
 
     fun showEditPresetDialog(presetId: String) {
-        if (!feedsEnabled) return
-
         val preset = presetHelper.customPreset(presetId) ?: return
 
         setDialog(
@@ -780,26 +731,19 @@ class CatalogViewModel(
         )
     }
 
-    fun draftCustomPreset(): SourceFeedPreset? {
-        if (!feedsEnabled) return null
-        return presetHelper.customPreset(state.value.draftPresetId)
-    }
+    fun draftCustomPreset(): SourceFeedPreset? = presetHelper.customPreset(state.value.draftPresetId)
 
     /** The preset the draft stands for: the custom preset it was loaded from, or the built-in listing it equals. */
     fun draftPreset(): SourceFeedPreset? {
-        if (!feedsEnabled) return null
         val current = state.value
         return presetHelper.customPreset(current.draftPresetId)
             ?: presetHelper.builtInPreset(current.toSavedPresetState(current.defaultFilters).listingMode)
     }
 
-    fun feedPresets(): List<SourceFeedPreset> {
-        if (!feedsEnabled) return emptyList()
-        return presetHelper.feedPresets()
-    }
+    fun feedPresets(): List<SourceFeedPreset> = presetHelper.feedPresets()
 
     fun applyPreset(presetId: String) {
-        if (!feedsEnabled || catalogSource == null) return
+        if (catalogSource == null) return
         val preset = feedPresets().firstOrNull { it.id == presetId } ?: return
         pagedFilterEdits.discard()
         viewModelScope.launchIO {
@@ -831,7 +775,6 @@ class CatalogViewModel(
     }
 
     fun removePreset(presetId: String) {
-        if (!feedsEnabled) return
         if (!presetHelper.canDeletePreset(presetId)) return
 
         viewModelScope.launchIO { presetHelper.removePreset(presetId) }
@@ -845,13 +788,10 @@ class CatalogViewModel(
     }
 
     fun hasPresetName(name: String, excludingPresetId: String? = null): Boolean {
-        if (!feedsEnabled) return false
         return presetHelper.hasPresetName(name, excludingPresetId)
     }
 
     fun savePreset(name: String, chronological: Boolean) {
-        if (!feedsEnabled) return
-
         val trimmed = name.trim()
         if (trimmed.isBlank()) return
 
@@ -955,7 +895,10 @@ class CatalogViewModel(
     }
 
     fun setToolbarQuery(query: String?) {
-        state.update { it.copy(toolbarQuery = query) }
+        state.update {
+            val next = it.copy(toolbarQuery = query)
+            if (query.isNullOrBlank()) next.withoutSearchedWord() else next
+        }
     }
 
     private fun setDialog(dialog: Dialog?) {

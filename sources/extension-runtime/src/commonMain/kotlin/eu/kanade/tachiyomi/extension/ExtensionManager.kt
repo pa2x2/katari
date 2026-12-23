@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.extension
 
 import app.katari.core.common.GlobalCustomPreferences
+import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.domain.extension.interactor.UpdateExtensionStores
 import app.katari.domain.extension.model.ExtensionStore
 import app.katari.domain.extension.model.StoreListings
@@ -102,6 +103,7 @@ class ExtensionManager(
     // Lazy since the source repository reads installed sources from the source manager, which is built on this
     private val sourceRepository: Lazy<SourceRepository>,
     private val scope: CoroutineScope,
+    private val network: NetworkConnectivity,
 ) {
 
     private val isInitialized = MutableStateFlow(false)
@@ -126,7 +128,7 @@ class ExtensionManager(
      * The installer which installs, updates and uninstalls the extensions.
      */
     private val installer by lazy {
-        ExtensionInstaller(scope, networkHelper, packageInstaller, loader, kinds, files, installEvents)
+        ExtensionInstaller(scope, networkHelper, packageInstaller, loader, kinds, files, installEvents, network)
     }
 
     private val fileExtensionRestore by lazy { FileExtensionRestore(installer, kinds, notices) }

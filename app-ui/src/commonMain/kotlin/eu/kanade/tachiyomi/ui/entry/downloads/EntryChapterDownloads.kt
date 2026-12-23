@@ -50,6 +50,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.entry.service.EntryChapterFilters
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
@@ -384,7 +385,8 @@ class EntryChapterDownloads(
             val updatedItem = item.copy(downloadState = download.state)
             loaded.updateChapterItems(
                 items = listOf(updatedItem),
-                rebuildPresentation = loaded.entry.downloadedFilter != TriState.DISABLED &&
+                rebuildPresentation =
+                EntryChapterFilters(loaded.entry, loaded.downloadedOnly).downloaded != TriState.DISABLED &&
                     item.isDownloaded != updatedItem.isDownloaded,
             )
         }

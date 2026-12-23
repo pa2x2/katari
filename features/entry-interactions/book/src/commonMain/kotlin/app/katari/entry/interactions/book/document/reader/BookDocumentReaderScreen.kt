@@ -552,6 +552,7 @@ internal fun BookDocumentReaderScreen(
                             onSettingsVisibilityChange(false)
                             tools.startArranging()
                         },
+                        arrangeToolsReach = stringResource(MR.strings.viewer_setting_for_every_book),
                         sharedSettingDetails = selectionCoordinator?.translationController?.let { controller ->
                             mapOf(
                                 BookAutomaticTranslationPreferences.AUTOMATIC_SELECTION_SETTING_ID to

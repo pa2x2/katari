@@ -118,6 +118,8 @@ internal abstract class BookReaderSessionFixture {
             materializationStore = mockk(relaxed = true),
             downloadCache = emptyDownloadCache(),
             mediaSession = mockk(relaxed = true),
+            sourceErrors = mockk(relaxed = true),
+            context = mockk(relaxed = true),
         )
 
         return assertIs<BookReaderOpenResult.Success>(

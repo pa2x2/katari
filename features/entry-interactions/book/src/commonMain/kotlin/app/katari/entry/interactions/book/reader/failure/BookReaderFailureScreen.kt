@@ -16,7 +16,7 @@ import tachiyomi.presentation.core.i18n.stringResource as mokoStringResource
 
 /**
  * Says why a book reader couldn't open a chapter. [sourceName] is set when [message] is the source's own, such as a
- * chapter it keeps locked; [onOpenWebView] leads to the source's page for it, and is the main way on when available.
+ * chapter it keeps locked; [onOpenWebView] leads to the source's page for it, after trying again with [onRetry].
  * A source that answers only once the person signs in gives [signIn], which [onSignIn] opens in its place.
  */
 @Composable
@@ -47,13 +47,14 @@ internal fun BookReaderFailureScreen(
                     ),
                 )
             }
-        } else {
-            onOpenWebView?.let {
-                add(ProblemAction(mokoStringResource(MR.strings.action_web_view), it, MaterialSymbols.Rounded.Public))
-            }
         }
         onRetry?.let {
             add(ProblemAction(mokoStringResource(MR.strings.action_retry), it, MaterialSymbols.Rounded.Refresh))
+        }
+        if (signIn == null) {
+            onOpenWebView?.let {
+                add(ProblemAction(mokoStringResource(MR.strings.action_web_view), it, MaterialSymbols.Rounded.Public))
+            }
         }
         if (isEmpty()) {
             add(

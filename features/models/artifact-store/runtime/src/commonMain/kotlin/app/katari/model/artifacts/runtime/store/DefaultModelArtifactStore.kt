@@ -1,7 +1,9 @@
 package app.katari.model.artifacts.runtime.store
 
+import app.katari.core.platform.network.ConnectionProblem
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.core.platform.network.NetworkState
+import app.katari.core.platform.network.connectionProblem
 import app.katari.model.artifacts.api.ModelArtifactStore
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
 import app.katari.model.artifacts.api.descriptor.ModelArtifactFile
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
@@ -136,7 +139,7 @@ internal class DefaultModelArtifactStore(
                     ModelArtifactFileDownloadResult.ChecksumMismatch ->
                         return fail(key, ModelArtifactFailure.ChecksumMismatch(file.name))
                     is ModelArtifactFileDownloadResult.NetworkFailed ->
-                        return fail(key, ModelArtifactFailure.Network(result.message))
+                        return fail(key, ModelArtifactFailure.Network(result.message, connectionProblem(file, result)))
                     is ModelArtifactFileDownloadResult.StorageFailed ->
                         return fail(key, ModelArtifactFailure.Storage(result.message))
                 }
@@ -190,6 +193,12 @@ internal class DefaultModelArtifactStore(
             if (!networkLeft) return result
         }
     }
+
+    private fun connectionProblem(
+        file: ModelArtifactFile,
+        failure: ModelArtifactFileDownloadResult.NetworkFailed,
+    ): ConnectionProblem? =
+        failure.error?.let { network.connectionProblem(it, requestedHost = file.url.toHttpUrlOrNull()?.host) }
 
     // Being on a network is enough to try: some that reach the internet never pass the system's check for it.
     private fun allows(state: NetworkState, allowMeteredNetwork: Boolean): Boolean =

@@ -3,6 +3,7 @@ package eu.kanade.presentation.more.settings.screen.imageenhancement.compare
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.core.image.draw.ImageScaling
 import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.preparation.ImageEnhancementPreparation
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.storage.StorageFileResolver
 import tachiyomi.core.common.util.lang.withIOContext
@@ -44,9 +46,9 @@ import tachiyomi.domain.storage.DocumentUri
 import kotlin.time.Duration
 
 /**
- * A picked picture beside the same picture enhanced with the upscaling every series starts with, enhanced again
- * whenever the picture or the upscaling changes or its models finish downloading. The screen's choices change those
- * settings, as the reader's do for a series.
+ * A picked picture beside the same picture enhanced as the [choices] say, enhanced again whenever the picture or the
+ * upscaling changes or its models finish downloading. The choices start as every series does and count only here,
+ * until [useForEverySeries] makes them the setting.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Inject
@@ -64,15 +66,27 @@ class ImageEnhancementCompareViewModel(
 ) : ViewModel() {
     private val display = viewerSettings().destinations.map { it.settings }
         .filterIsInstance<MangaReaderSettings>().first().display
-    val preset = binder.bind(display.pictureEnhancement.preset).asProfilePreference()
-    val scaling = binder.bind(display.pictureEnhancement.scaling).asProfilePreference()
-    val sharpening = binder.bind(display.pictureEnhancement.sharpening).asProfilePreference()
+    private val preset = binder.bind(display.pictureEnhancement.preset).asProfilePreference()
+    private val scaling = binder.bind(display.pictureEnhancement.scaling).asProfilePreference()
+    private val sharpening = binder.bind(display.pictureEnhancement.sharpening).asProfilePreference()
+
+    val choices: StateFlow<ComparedEnhancement>
+        field = MutableStateFlow(ComparedEnhancement(preset.get(), scaling.get(), sharpening.get()))
+
+    /** Whether the choices differ from what every series starts with. */
+    val differs: StateFlow<Boolean> = combine(
+        choices,
+        combine(preset.changes(), scaling.changes(), sharpening.changes(), ::ComparedEnhancement),
+    ) { chosen, used -> chosen != used }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val picture = MutableStateFlow<PickedImage?>(null)
 
     val holds = ImageEnhancementHolds(catalog)
 
-    val status: StateFlow<EnhancementPresetStatus> = preset.changes()
+    val status: StateFlow<EnhancementPresetStatus> = choices
+        .map { it.preset }
+        .distinctUntilChanged()
         .flatMapLatest { catalog.observePresetStatus(store, userUpscalers, it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, EnhancementPresetStatus.Off)
 
@@ -100,6 +114,15 @@ class ImageEnhancementCompareViewModel(
             }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    fun choose(change: (ComparedEnhancement) -> ComparedEnhancement) = choices.update(change)
+
+    fun useForEverySeries() {
+        val chosen = choices.value
+        preset.set(chosen.preset)
+        scaling.set(chosen.scaling)
+        sharpening.set(chosen.sharpening)
+    }
 
     fun pick(uri: DocumentUri) {
         viewModelScope.launch {
@@ -133,6 +156,9 @@ class ImageEnhancementCompareViewModel(
         const val MAX_SHOWN_PIXELS = 4096L * 4096
     }
 }
+
+/** What a picture is enhanced with, as the settings of the same names store it. */
+data class ComparedEnhancement(val preset: String, val scaling: ImageScaling, val sharpening: Int)
 
 /** A picked picture, as it is, beside what enhancing it gave. */
 class ImageComparison(

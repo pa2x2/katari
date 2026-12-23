@@ -20,7 +20,7 @@ class DefaultEntryDeepLinkFeatureTest {
             every { isInitialized } returns MutableStateFlow(true)
             every { getAll() } returns listOf(failing, recognising)
         }
-        val feature = DefaultEntryDeepLinkFeature(sources, mockk(), mockk(), mockk())
+        val feature = DefaultEntryDeepLinkFeature(sources, mockk(), mockk(), mockk(), mockk(), mockk())
 
         feature.sourcesFor("https://example.invalid/title") shouldBe setOf(2L)
     }

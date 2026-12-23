@@ -7,11 +7,11 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.source.model.FilterPresetRepairException
 import eu.kanade.domain.source.model.SourceFeedGap
-import eu.kanade.presentation.util.SourceErrorMessages
 import eu.kanade.presentation.util.SourceErrorPresentation
 import eu.kanade.presentation.util.rememberSourceErrorPresentation
 import eu.kanade.tachiyomi.source.entry.filter.EntryFilterValidationException
 import eu.kanade.tachiyomi.ui.browse.catalog.SourceFeedWithdrawnException
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource as coreStringResource
 
@@ -57,7 +57,7 @@ internal fun rememberFeedErrorPresentation(sourceId: Long?, onSignedIn: () -> Un
     val sourceManager = graph.sourceManager
     return remember(sourceErrors, context, errorMessages, sourceManager, sourceId) {
         SourceErrorPresentation(
-            message = { error ->
+            words = { error ->
                 errorMessages.feedErrorMessage(context, error, sourceId) { sourceManager.getDisplayInfo(it).name }
             },
             signIn = sourceErrors.signIn,

@@ -54,6 +54,7 @@ enum class AppNotificationKind(
     MONTH_RECAP("month_recap_channel", NotificationGroup.RECAPS, MR.strings.statistics_monthly_recap),
     YEAR_RECAP("year_recap_channel", NotificationGroup.RECAPS, MR.strings.statistics_yearly_recap),
     EXTENSION_UPDATES("ext_apk_update_channel", NotificationGroup.EXTENSION_UPDATES, MR.strings.channel_ext_updates),
+    APP_UPDATES("app_updates_channel", null, MR.strings.channel_app_updates),
 
     /** Sync's questions waiting for an answer, and sync having stopped. */
     SYNC("sync_channel", null, MR.strings.sync_title),

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.runtime
 
+import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.book.content.BookMaterializationStore
 import app.katari.entry.interactions.book.document.reader.settings.BookDocumentReaderPreferences
 import app.katari.entry.interactions.book.download.BookDownloadCache
@@ -28,6 +29,7 @@ import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 
 /**
@@ -94,6 +96,8 @@ object BookEntryInteractionBindings {
         materializationStore: BookMaterializationStore,
         downloadCache: BookDownloadCache,
         mediaSession: BookMediaSessionProcessor,
+        sourceErrors: SourceErrorMessages,
+        context: PlatformContext,
         documentReaderPreferences: BookDocumentReaderPreferences,
     ): BookReaderSessionFactory = BookReaderSessionFactory(
         entryRepository = entryRepository,
@@ -107,6 +111,8 @@ object BookEntryInteractionBindings {
         materializationStore = materializationStore,
         downloadCache = downloadCache,
         mediaSession = mediaSession,
+        sourceErrors = sourceErrors,
+        context = context,
         textRules = { documentReaderPreferences.textRules.get() },
     )
 }

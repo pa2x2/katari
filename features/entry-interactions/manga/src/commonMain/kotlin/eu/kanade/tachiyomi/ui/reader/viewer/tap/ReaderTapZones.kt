@@ -1,10 +1,12 @@
 package eu.kanade.tachiyomi.ui.reader.viewer.tap
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -13,35 +15,59 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import app.katari.entry.interactions.manga.reader.settings.MangaReaderSettingsBindings
 import app.katari.entry.viewer.chrome.ui.tap.readerTapZones
+import app.katari.entry.viewer.chrome.ui.tap.turning
 import app.katari.presentation.kit.gesture.TapZoneOverlay
+import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
 import eu.kanade.tachiyomi.ui.reader.viewer.current
 
 /**
  * The tap zones of a viewer, shown over its pages for a moment so a reader learns where to tap: when the viewer opens
  * if the setting asks for it or the reader has never seen them, and whenever the zones or their inversion change.
- * The first touch, click or wheel turn over the pages, or a reader key, hides them again.
+ * They wait for a page to lie over. The first touch, click or wheel turn over the pages, or a reader key, hides them
+ * again.
  */
 @Stable
 internal class ReaderTapZones(private val settings: MangaReaderSettingsBindings) {
-    var visible by mutableStateOf(false)
+    /** Whether the zones are to show, as soon as there is a page to show them over. */
+    var due by mutableStateOf(false)
         private set
 
     private var seen = false
+    private var showing = false
+    private val drawnPages = mutableStateSetOf<ReaderPage>()
+
+    fun isDrawn(page: ReaderPage): Boolean = page in drawnPages
 
     internal fun onZonesChanged() {
         val show = if (seen) {
             true
         } else {
             seen = true
-            val newReader = settings.showNavigationOverlayNewUser.current
-            if (newReader) settings.showNavigationOverlayNewUser.setProfileValue(false)
-            newReader || settings.showNavigationOverlayOnStart.current
+            settings.showNavigationOverlayNewUser.current || settings.showNavigationOverlayOnStart.current
         }
-        if (show) visible = true
+        if (show) due = true
     }
 
+    internal fun onShown() {
+        showing = true
+        if (settings.showNavigationOverlayNewUser.current) settings.showNavigationOverlayNewUser.setProfileValue(false)
+    }
+
+    /** Hides the zones if they show; those still waiting for a page have taught nothing yet and stay due. */
     fun hide() {
-        visible = false
+        if (!showing) return
+        showing = false
+        due = false
+    }
+
+    /** Knows [page] as one the zones can lie over while it stays composed and is [drawn]. */
+    @Composable
+    fun FollowPage(page: ReaderPage, drawn: Boolean) {
+        if (!drawn) return
+        DisposableEffect(page) {
+            drawnPages += page
+            onDispose { drawnPages -= page }
+        }
     }
 }
 
@@ -62,18 +88,25 @@ internal fun Modifier.hidesTapZones(zones: ReaderTapZones): Modifier = pointerIn
 }
 
 /**
- * Draws [zones] while they show and are not [held]: the regions of [mode], mirrored by [inversion], in a viewer
- * [vertical] or not.
+ * Draws [zones] while they are due over [page], the page being read or null where a chapter transition is, once its
+ * picture is there and unless they are [held]: the regions of [mode], mirrored by [inversion], in a viewer [vertical]
+ * or not, each named by the way it turns the pages when read [rightToLeft] or not.
  */
 @Composable
 internal fun ReaderTapZonesOverlay(
     zones: ReaderTapZones,
+    page: ReaderPage?,
     mode: Int,
     vertical: Boolean,
+    rightToLeft: Boolean,
     inversion: Int,
     held: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val tapZones = remember(mode, vertical, inversion) { readerTapZones(mode, vertical, inversion) }
-    TapZoneOverlay(tapZones, zones.visible && !held, modifier)
+    val tapZones = remember(mode, vertical, rightToLeft, inversion) {
+        readerTapZones(mode, vertical, inversion).map { it.copy(role = it.role.turning(rightToLeft)) }
+    }
+    val visible = zones.due && !held && page != null && zones.isDrawn(page)
+    LaunchedEffect(zones, visible) { if (visible) zones.onShown() }
+    TapZoneOverlay(tapZones, visible, modifier)
 }

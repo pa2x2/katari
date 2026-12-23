@@ -35,7 +35,8 @@ import tachiyomi.presentation.core.i18n.stringResource
  * The tappable row that names a group, summarizes its selection, and opens or closes it.
  *
  * The subtitle is the source's own summary, else the host summary of the current selection, else the group's
- * description. A reset action appears only while the group differs from its defaults, and clearing is offered
+ * description, else that anything goes; never missing, and one line in an open group, so picking doesn't move the
+ * options. A reset action appears only while the group differs from its defaults, and clearing is offered
  * separately only when it would do something other than resetting.
  */
 @Composable
@@ -56,15 +57,22 @@ internal fun GroupFilterHeader(
         ?.selectionSummary(filter.state.filterIsInstance<EntryFilter<*>>())
         ?.takeIf { it.isNotBlank() }
     val hostSummary = filter.selectionSummary(changes).takeUnless { it.isEmpty }?.spans()
-    val subtitle = sourceSummary?.let { listOf(TonedSpan(it)) }
-        ?: hostSummary
-        ?: filter.metadata?.description?.takeIf { it.isNotBlank() }?.let { listOf(TonedSpan(it)) }
+    val picked = sourceSummary?.let { listOf(TonedSpan(it)) } ?: hostSummary
+    val subtitle = picked
+        ?: listOf(
+            TonedSpan(
+                filter.metadata?.description?.takeIf {
+                    it.isNotBlank()
+                } ?: stringResource(MR.strings.filter_any),
+            ),
+        )
     val clearDiffersFromReset = filter.canClear() && !changes.hasEmptyDefault(filter) && filter.activeCount() != 0
     Column {
         if (leadingDivider) RowGroupSeparator()
         CollapsibleRowGroupSubheader(
             title = filter.name,
-            summary = subtitle.orEmpty(),
+            summary = subtitle,
+            summaryLines = if (state.expanded && picked != null) 1 else 2,
             expanded = state.expanded,
             onClick = { state.expanded = !state.expanded },
             error = hasIssues,

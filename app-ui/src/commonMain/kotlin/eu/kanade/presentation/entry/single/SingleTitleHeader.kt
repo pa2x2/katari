@@ -62,7 +62,7 @@ internal fun SingleTitleHeader(
     onCoverClicked: () -> Unit,
     onSourceClicked: () -> Unit,
     onOtherNamesClicked: () -> Unit,
-    onSearch: (query: String, global: Boolean) -> Unit,
+    onSearch: (String) -> Unit,
     onStartOver: () -> Unit,
     modifier: Modifier = Modifier,
 ) {

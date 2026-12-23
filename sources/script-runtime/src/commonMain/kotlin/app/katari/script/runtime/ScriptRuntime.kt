@@ -20,8 +20,12 @@ interface ScriptRuntime : AutoCloseable {
 }
 
 sealed class ScriptException(message: String, cause: Throwable? = null) : Exception(message, cause) {
-    /** The script threw or rejected: [jsName] is the error's `name`, the message its `message`. */
-    class Thrown(val jsName: String, message: String, val jsStack: String?) : ScriptException(message)
+    /**
+     * The script threw or rejected: [jsName] is the error's `name`, the message its `message`. A failed request the
+     * script let through is its cause, and gives the message.
+     */
+    class Thrown(val jsName: String, message: String, val jsStack: String?, cause: Throwable? = null) :
+        ScriptException(message, cause)
 
     /**
      * Busy with no host work started or finished for the stall limit, or waiting on a promise nothing is left to

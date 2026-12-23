@@ -184,7 +184,6 @@
     <string name="transition_no_next">لا يوجدُ فصل تالي</string>
     <string name="transition_no_previous">لا يوجدُ فصل سابق</string>
     <string name="transition_pages_loading">جار تحميل الصّفحات…</string>
-    <string name="transition_pages_error">فشل تحميل الصّفحات: %1$s</string>
     <string name="action_open_in_web_view">فتح في المتصفح الداخلي</string>
     <string name="pref_skip_read_chapters">تخطي الفصول المقروءة</string>
     <string name="filter_mode_overlay">التراكب</string>

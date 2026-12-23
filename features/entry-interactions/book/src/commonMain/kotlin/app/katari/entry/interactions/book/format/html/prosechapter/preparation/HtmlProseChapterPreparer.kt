@@ -21,20 +21,16 @@ import app.katari.entry.interactions.book.format.html.prosechapter.sanitization.
 import app.katari.entry.interactions.book.preparation.BookContentPreparer
 import app.katari.entry.interactions.book.preparation.BookOpeningProgress
 import app.katari.entry.interactions.book.preparation.BookPreparationResult
+import app.katari.entry.interactions.book.preparation.bookNotGiven
 import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.publication.BookPublication
 import app.katari.entry.interactions.book.publication.BookReadingDirection
 import app.katari.entry.interactions.book.publication.BookResource
-import eu.kanade.tachiyomi.network.HttpException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.net.ConnectException
-import java.net.NoRouteToHostException
-import java.net.SocketException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
+import java.io.IOException
 
 internal class HtmlProseChapterPreparer(
     private val viewport: () -> CssViewport = ::currentReaderViewport,
@@ -58,13 +54,7 @@ internal class HtmlProseChapterPreparer(
                 "A prose chapter must declare exactly one primary HTML resource",
             )
         return try {
-            val resource = content.getResource(resourceId).getOrElse { error ->
-                return failure(
-                    BookFailureReason.CONTENT_UNAVAILABLE,
-                    error.message ?: "The prose chapter resource is unavailable",
-                    canRetry = error.isTransientBookAccessFailure(),
-                )
-            }
+            val resource = content.getResource(resourceId).getOrElse { return it.bookNotGiven() }
             if (!resource.isReadableBookResource()) {
                 return failure(BookFailureReason.CONTENT_UNAVAILABLE, "The prose chapter resource is not readable")
             }
@@ -74,13 +64,7 @@ internal class HtmlProseChapterPreparer(
             if (resource.size?.let { it > HtmlProseChapterContract.MAX_RAW_BYTES } == true) {
                 return failure(BookFailureReason.MALFORMED_CONTENT, "The prose chapter exceeds its byte limit")
             }
-            val prepared = content.openResource(resourceId).getOrElse { error ->
-                return failure(
-                    BookFailureReason.CONTENT_UNAVAILABLE,
-                    error.message ?: "The prose chapter resource could not be opened",
-                    canRetry = error.isTransientBookAccessFailure(),
-                )
-            }.use { opened ->
+            val prepared = content.openResource(resourceId).getOrElse { return it.bookNotGiven() }.use { opened ->
                 require(opened.metadata.id == resourceId) { "The opened prose resource identity changed" }
                 require(
                     opened.metadata.mediaType.normalizedBookMediaType()
@@ -142,34 +126,16 @@ internal class HtmlProseChapterPreparer(
             failure(BookFailureReason.MALFORMED_CONTENT, error.message ?: "The prose chapter exceeds a safety limit")
         } catch (error: IllegalArgumentException) {
             failure(BookFailureReason.MALFORMED_CONTENT, error.message ?: "The prose chapter is malformed")
+        } catch (error: IOException) {
+            error.bookNotGiven()
         } catch (error: Exception) {
             failure(BookFailureReason.MALFORMED_CONTENT, error.message ?: "The prose chapter could not be prepared")
         }
     }
 
-    private fun failure(
-        reason: BookFailureReason,
-        message: String,
-        canRetry: Boolean = false,
-    ): BookPreparationResult.Failure = BookPreparationResult.Failure(BookFailure(reason, message), canRetry)
+    private fun failure(reason: BookFailureReason, message: String) =
+        BookPreparationResult.Failure(BookFailure(reason, message))
 }
-
-private fun Throwable.isTransientBookAccessFailure(): Boolean {
-    return generateSequence(this) { it.cause }.any { error ->
-        when (error) {
-            is SocketTimeoutException,
-            is UnknownHostException,
-            is ConnectException,
-            is NoRouteToHostException,
-            is SocketException,
-            -> true
-            is HttpException -> error.code in RETRYABLE_HTTP_STATUS_CODES
-            else -> false
-        }
-    }
-}
-
-private val RETRYABLE_HTTP_STATUS_CODES = setOf(408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524)
 
 private data class PreparedHtmlProseChapter(
     val document: BookDocument,
