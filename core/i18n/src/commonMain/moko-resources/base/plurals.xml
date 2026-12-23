@@ -277,6 +277,21 @@
         <item quantity="other">Missing %1$s items</item>
     </plurals>
 
+    <plurals name="hidden_chapters">
+        <item quantity="one">%1$d chapter hidden</item>
+        <item quantity="other">%1$d chapters hidden</item>
+    </plurals>
+
+    <plurals name="hidden_episodes">
+        <item quantity="one">%1$d episode hidden</item>
+        <item quantity="other">%1$d episodes hidden</item>
+    </plurals>
+
+    <plurals name="hidden_items">
+        <item quantity="one">%1$d item hidden</item>
+        <item quantity="other">%1$d items hidden</item>
+    </plurals>
+
     <plurals name="marked_chapters_read">
         <item quantity="one">%d chapter marked as read</item>
         <item quantity="other">%d chapters marked as read</item>
@@ -454,11 +469,6 @@
         <item quantity="other">%d stores</item>
     </plurals>
 
-    <plurals name="pref_duplicate_detection_title_exclusions_count">
-        <item quantity="one">%d exclusion rule</item>
-        <item quantity="other">%d exclusion rules</item>
-    </plurals>
-
     <!--Migration-->
     <plurals name="migrationListScreen.migrateDialog.migrateTitle">
         <item quantity="one">Migrate %1$d entry?</item>
@@ -588,6 +598,17 @@
     <plurals name="chapter_languages_hidden">
         <item quantity="one">%d language hidden</item>
         <item quantity="other">%d languages hidden</item>
+    </plurals>
+    <!-- Under the title of the page that finds replacements for the series being moved, after their source's name -->
+    <plurals name="entries_selected_to_move">
+        <item quantity="one">%1$d selected entry</item>
+        <item quantity="other">%1$d selected entries</item>
+    </plurals>
+
+    <!-- Under "Scanlator" in a series' chapter filters: how many scanlators' chapters are hidden -->
+    <plurals name="scanlators_hidden">
+        <item quantity="one">%d hidden</item>
+        <item quantity="other">%d hidden</item>
     </plurals>
     <plurals name="updates_hidden">
         <item quantity="one">%d hidden</item>

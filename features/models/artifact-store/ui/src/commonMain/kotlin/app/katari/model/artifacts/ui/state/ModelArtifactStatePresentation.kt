@@ -25,7 +25,7 @@ fun modelArtifactStateLabel(descriptor: ModelArtifactDescriptor, state: ModelArt
         if (state.unmeteredOnly) {
             MR.strings.model_artifacts_state_waiting_unmetered
         } else {
-            MR.strings.model_artifacts_state_waiting_network
+            MR.strings.waiting_for_network
         },
     )
     ModelArtifactState.Preparing -> stringResource(MR.strings.model_artifacts_state_preparing)

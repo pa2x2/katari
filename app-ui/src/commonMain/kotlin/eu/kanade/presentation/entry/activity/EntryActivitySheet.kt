@@ -28,7 +28,7 @@ import eu.kanade.presentation.more.stats.components.StatisticsShareBar
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.ui.entry.activity.EntryActivityViewModel
-import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterProgress
+import tachiyomi.domain.entry.service.EntryChapterProgress
 import tachiyomi.domain.statistics.entry.EntryActivitySummary
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource

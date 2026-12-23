@@ -35,7 +35,7 @@ data class EntryTypePresentation(
     val childCountPlural: PluralsResource,
     val completedChildCountPlural: PluralsResource,
     val missingChildCountPlural: PluralsResource,
-    val childCountReasonLabel: StringResource,
+    val hiddenChildCountPlural: PluralsResource,
     /** Says the merge picker lists only this type, as a merged entry holds one type. */
     val mergeTargetsNoteLabel: StringResource,
     /** Heads the merge picker's list of every library entry of this type. */
@@ -185,7 +185,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
     childCountPlural = MR.plurals.entry_num_items,
     completedChildCountPlural = MR.plurals.activity_completed_items,
     missingChildCountPlural = MR.plurals.missing_items,
-    childCountReasonLabel = MR.strings.items,
+    hiddenChildCountPlural = MR.plurals.hidden_items,
     mergeTargetsNoteLabel = MR.strings.merge_targets_note_generic,
     mergeTargetsAllLabel = MR.strings.merge_targets_all_generic,
     noPinnedSourcesLabel = MR.strings.no_pinned_sources_generic,

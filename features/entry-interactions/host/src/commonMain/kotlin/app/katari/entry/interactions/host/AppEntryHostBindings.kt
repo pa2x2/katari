@@ -44,6 +44,7 @@ import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.service.EntryCustomCoverWriter
 import tachiyomi.domain.library.service.DuplicatePreferences
 import tachiyomi.domain.library.service.LibraryPreferences
+import tachiyomi.domain.source.service.SourceManager
 
 /**
  * The app's implementations of the services Entry Features need from their host, over its database, on every
@@ -71,9 +72,14 @@ abstract class AppEntryHostBindings {
             handler: DatabaseHandler,
             duplicatePreferences: DuplicatePreferences,
             libraryPreferences: LibraryPreferences,
+            sourceManager: SourceManager,
         ): EntryMergeHost = AppEntryMergeHost(
             handler = handler,
-            duplicateCandidates = AppEntryMergeDuplicateCandidateHost(handler, duplicatePreferences),
+            duplicateCandidates = AppEntryMergeDuplicateCandidateHost(
+                handler = handler,
+                preferences = duplicatePreferences,
+                sourceManager = sourceManager,
+            ),
             defaultChildFlags = libraryPreferences::defaultChapterFlags,
         )
 

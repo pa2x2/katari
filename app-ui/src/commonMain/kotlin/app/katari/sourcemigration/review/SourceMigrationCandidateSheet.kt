@@ -37,6 +37,7 @@ import app.katari.sourcemigration.review.components.SourceMigrationEntryCover
 import app.katari.sourcemigration.review.components.SourceMigrationEntryDetailsButton
 import app.katari.sourcemigration.review.components.SourceMigrationEntryLines
 import app.katari.sourcemigration.review.components.sourceMigrationMatchKindLabel
+import app.katari.sourcemigration.session.model.SourceMigrationMatchKind
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.session.model.SourceMigrationSessionItem
 import cafe.adriel.voyager.core.screen.Screen
@@ -51,6 +52,9 @@ import tachiyomi.presentation.core.i18n.stringResource
 internal fun Screen.SourceMigrationCandidateSheet(
     sessionId: SourceMigrationSessionId,
     item: SourceMigrationSessionItem,
+    match: ReceivedMatch?,
+    onMatchTaken: () -> Unit,
+    onSearchManually: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
     val navigator = LocalNavigator.currentOrThrow
@@ -64,6 +68,13 @@ internal fun Screen.SourceMigrationCandidateSheet(
     LaunchedEffect(Unit) {
         viewModel.events.collect {
             onDismissRequest()
+        }
+    }
+
+    LaunchedEffect(match) {
+        match?.let {
+            viewModel.selectEntry(it.targetEntryId)
+            onMatchTaken()
         }
     }
 
@@ -99,7 +110,11 @@ internal fun Screen.SourceMigrationCandidateSheet(
                             } else {
                                 { viewModel.select(it.candidate) }
                             },
-                            cover = { SourceMigrationEntryCover(it.candidate.targetThumbnailUrl) },
+                            cover = {
+                                SourceMigrationEntryCover(
+                                    coverOutsideLibrary(it.candidate.targetSourceId, it.candidate.targetThumbnailUrl),
+                                )
+                            },
                             trailing = { candidate ->
                                 CandidateTrailing(
                                     selected = candidate.isChosenFor(item),
@@ -112,14 +127,21 @@ internal fun Screen.SourceMigrationCandidateSheet(
                                 title = candidate.candidate.targetTitle,
                                 supportingText = candidate.sourceName,
                                 supportingTrailing = {
-                                    BadgeGroup {
-                                        Badge(text = sourceMigrationMatchKindLabel(candidate.candidate.matchKind))
+                                    val matchKind = candidate.candidate.matchKind
+                                    // "Selected manually" is no longer true of a pick that was removed
+                                    if (matchKind != SourceMigrationMatchKind.MANUAL || candidate.isChosenFor(item)) {
+                                        BadgeGroup {
+                                            Badge(text = sourceMigrationMatchKindLabel(matchKind))
+                                        }
                                     }
                                 },
                             )
                         }
                     }
                 }
+            }
+            if (state.isLoaded && state.candidates.isEmpty()) {
+                RowGroupNote(stringResource(MR.strings.sourceMigrationReview_nothingFound))
             }
             if (state.failed) {
                 RowGroupNote(
@@ -133,6 +155,11 @@ internal fun Screen.SourceMigrationCandidateSheet(
                     onClick = viewModel::searchAgain,
                     enabled = !state.isWorking,
                     loading = state.isWorking,
+                ),
+                dismiss = DialogAction(
+                    label = stringResource(MR.strings.migrationListScreen_searchManuallyActionLabel),
+                    onClick = onSearchManually,
+                    enabled = !state.isWorking,
                 ),
                 neutral = item.selectedTargetEntryId?.let {
                     DialogAction(

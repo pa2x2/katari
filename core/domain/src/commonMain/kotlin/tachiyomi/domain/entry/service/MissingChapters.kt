@@ -41,33 +41,41 @@ fun List<Double>.missingChaptersCount(fromChapterOne: Boolean = true): Int {
 /**
  * Missing chapters of one entry's [this] chapters, counted within each section of its list so a volume that restarts its
  * numbering adds no gap. Only the section read first counts the chapters before its lowest. [complete] is every chapter
- * the entry has, when [this] leaves some out.
+ * the entry has, when [this] leaves some out: those are hidden, not missing.
  */
 fun List<EntryChapter>.missingChaptersCountByGroup(complete: List<EntryChapter> = this): Int {
-    val heldElsewhere = ChapterNumbersHeldElsewhere(complete)
-    return inSections(complete)
-        .withIndex()
-        .sumOf { (index, section) ->
-            val numbers = section.map(EntryChapter::chapterNumber)
-            val first = if (index == 0) 0.0 else numbers.filter { it >= 0 }.minOrNull() ?: 0.0
-            val last = numbers.max()
-            (numbers + heldElsewhere.of(section.first()).filter { it > first && it < last })
-                .missingChaptersCount(fromChapterOne = index == 0)
-        }
+    val held = HeldChapterNumbers(complete)
+    return inSections(complete).sumOf { section ->
+        val numbers = section.map(EntryChapter::chapterNumber)
+        val fromChapterOne = section.any(held::isReadFirst)
+        val first = if (fromChapterOne) 0.0 else numbers.filter { it >= 0 }.minOrNull() ?: 0.0
+        val last = numbers.max()
+        (numbers + held.around(section.first()).filter { it > first && it < last }).missingChaptersCount(fromChapterOne)
+    }
 }
 
 /**
- * The numbers that aren't missing from a section of a chapter list although another section holds them: a source that
- * gives some chapters of a volume no volume lists them after it, and the numbers they leave there are no gap.
+ * The chapter numbers a title has, which make no gap in a list that doesn't show them there. A filter may hide their
+ * chapters, or another section may hold them: a source that gives some chapters of a volume no volume lists them after
+ * it. [complete] is every chapter the title has.
  */
-class ChapterNumbersHeldElsewhere(chapters: List<EntryChapter>) {
-    private val numbersByGrouped: Map<Boolean, List<Double>> = chapters
+class HeldChapterNumbers(complete: List<EntryChapter>) {
+    private val numbersByGroup: Map<String?, Set<Double>> = complete
         .filter(EntryChapter::isRecognizedNumber)
-        .groupBy(keySelector = { it.groupKey != null }, valueTransform = { floor(it.chapterNumber) })
-        .mapValues { (_, numbers) -> numbers.distinct() }
+        .groupBy(keySelector = EntryChapter::groupKey, valueTransform = { floor(it.chapterNumber) })
+        .mapValues { (_, numbers) -> numbers.toSet() }
+    private val allNumbers = numbersByGroup.values.flatten().toSet()
+    private val idsReadFirst = complete.groupBy(EntryChapter::entryId).values
+        .flatMapTo(hashSetOf()) { ofEntry -> ofEntry.inSections().first().map(EntryChapter::id) }
 
-    /** For [chapter]'s section: the numbers of the chapters in no group when it is in one, else those of the groups'. */
-    fun of(chapter: EntryChapter): List<Double> = numbersByGrouped[chapter.groupKey == null].orEmpty()
+    /** The numbers held in [chapter]'s section or beside it. Another volume's say nothing, as each may restart at 1. */
+    fun around(chapter: EntryChapter): Set<Double> {
+        val groupKey = chapter.groupKey ?: return allNumbers
+        return numbersByGroup[groupKey].orEmpty() + numbersByGroup[null].orEmpty()
+    }
+
+    /** Whether [chapter] is in the section its title begins with, the only one that has to start at chapter 1. */
+    fun isReadFirst(chapter: EntryChapter): Boolean = chapter.id in idsReadFirst
 }
 
 fun calculateChapterGap(higherChapter: EntryChapter?, lowerChapter: EntryChapter?): Int {

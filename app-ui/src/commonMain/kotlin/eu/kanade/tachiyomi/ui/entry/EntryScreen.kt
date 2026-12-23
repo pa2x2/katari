@@ -363,6 +363,7 @@ class EntryScreen(
             Unit
         }
         var showLanguagesDialog by rememberSaveable { mutableStateOf(false) }
+        var showScanlatorsDialog by rememberSaveable { mutableStateOf(false) }
         val libraryChoicesHere = successState.entry.favorite && successState.mergedEntry == null
 
         val openOnlyChapter = { startsOver: Boolean ->
@@ -438,6 +439,7 @@ class EntryScreen(
             },
             onFilterButtonClicked = viewModel::showSettingsDialog,
             onLanguagesClicked = { showLanguagesDialog = true },
+            onHiddenChaptersClicked = { showScanlatorsDialog = true },
             onRefresh = viewModel.sourceRefresh::fetchAll,
             mainAction = successState
                 .mainAction(installsExtensions = missingSource.isOffered, opensWebView = openChapterPage != null)
@@ -585,8 +587,6 @@ class EntryScreen(
             )
         }
 
-        var showScanlatorsDialog by remember { mutableStateOf(false) }
-
         val onDismissRequest = { viewModel.dismissDialog() }
         when (val dialog = successState.dialog) {
             null -> {}
@@ -635,7 +635,7 @@ class EntryScreen(
                     .takeIf { successState.hasChapterPreviews },
                 onSetAsDefault = viewModel.displaySettings::setCurrentSettingsAsDefault,
                 onResetToDefault = viewModel.displaySettings::resetToDefaultSettings,
-                scanlatorFilterActive = successState.scanlatorFilterActive,
+                hiddenScanlatorCount = successState.hiddenScanlatorCount,
                 onScanlatorFilterClicked = {
                     showScanlatorsDialog = true
                 }.takeIf { successState.scanlatorFilterApplicable },

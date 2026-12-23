@@ -19,14 +19,14 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryChapterGroup
 import tachiyomi.domain.entry.model.EntryLanguages
-import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.entry.model.isOpen
 import tachiyomi.domain.entry.service.EntryChapterFilters
+import tachiyomi.domain.entry.service.EntryChapterProgress
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.SectionExpansion
+import tachiyomi.domain.entry.service.chapterProgress
 import tachiyomi.domain.entry.service.chapterSections
-import tachiyomi.domain.entry.service.versionedForReading
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 
 /** What an entry's chapter list is empty because of, though the entry has chapters. */
@@ -48,6 +48,8 @@ data class EntryChapterPresentation(
     val rows: PersistentList<EntryChapterList>,
     val selectedChapters: PersistentList<EntryChapterList.Item>,
     val aggregateMissingCount: Int,
+    /** The chapters the excluded scanlators hide, each once in a versions merge. */
+    val hiddenByScanlatorCount: Int,
     val hasUnreadChapters: Boolean,
     val hasReadChapters: Boolean,
     /** What [unfilteredChapters] hold in all and unread. */
@@ -133,14 +135,6 @@ data class EntryChapterPresentation(
     }
 }
 
-data class EntryChapterProgress(
-    val totalCount: Int,
-    val unreadChapterIds: Set<Long>,
-) {
-    val unreadCount: Int
-        get() = unreadChapterIds.size
-}
-
 private const val SELECTION_INCREMENTAL_UPDATE_LIMIT = 32
 
 internal fun buildChapterPresentation(
@@ -188,24 +182,15 @@ internal fun buildChapterPresentation(
         is EntryScanlatorFilterStateResult.Inapplicable -> chapters
     }
     val unfilteredChapters = scanlatorFilteredChapters.filterNot { languages.hides(it.chapter) }
-    val progress = if (reading.kind == MergeKind.VERSIONS) {
-        // A versions merge counts each chapter once, read when any title's copy is and locked when every copy is
-        val versioned = unfilteredChapters.map(EntryChapterList.Item::chapter)
-            .versionedForReading(entry, memberIds, reading)
-        EntryChapterProgress(
-            totalCount = versioned.size,
-            unreadChapterIds = versioned.filterNot { chapter ->
-                chapter.read ||
-                    chapter.versions.all { it.isLockedAt(now) }
-            }
-                .mapTo(hashSetOf()) { it.shown.id },
-        )
+    val progress = unfilteredChapters.map(EntryChapterList.Item::chapter)
+        .chapterProgress(entry, memberIds, reading, now)
+    val hiddenByScanlatorCount = if (scanlatorFilteredChapters.size == chapters.size) {
+        0
     } else {
-        EntryChapterProgress(
-            totalCount = unfilteredChapters.size,
-            unreadChapterIds = unfilteredChapters.filterNot { it.chapter.read || it.chapter.isLockedAt(now) }
-                .mapTo(hashSetOf()) { it.chapter.id },
-        )
+        chapters.filterNot { languages.hides(it.chapter) }
+            .map(EntryChapterList.Item::chapter)
+            .chapterProgress(entry, memberIds, reading, now)
+            .totalCount - progress.totalCount
     }
     val hasFiller = chapters.any { it.chapter.kind == ChapterKind.FILLER }
     // An active filter keeps its row, so it can be turned off once the chapters it kept out have opened
@@ -235,7 +220,7 @@ internal fun buildChapterPresentation(
             reading = reading,
             memberIds = memberIds,
             memberTitleById = memberTitleById,
-            includeMissingCounts = !hideMissingChapters,
+            includeGaps = !hideMissingChapters,
             chapterGroups = chapterGroups,
             allChapters = chapters.map(EntryChapterList.Item::chapter),
         ),
@@ -248,6 +233,7 @@ internal fun buildChapterPresentation(
             rows = persistentListOf(),
             selectedChapters = persistentListOf(),
             aggregateMissingCount = 0,
+            hiddenByScanlatorCount = hiddenByScanlatorCount,
             hasUnreadChapters = false,
             hasReadChapters = chapters.any { it.chapter.read },
             progress = progress,
@@ -358,6 +344,12 @@ internal fun buildChapterPresentation(
                     count = row.count,
                 ).takeUnless { inCollapsedMember || inCollapsedGroup },
             )
+            is EntryChildListRow.HiddenCount -> listOfNotNull(
+                EntryChapterList.HiddenCount(
+                    id = row.id,
+                    count = row.count,
+                ).takeUnless { inCollapsedMember || inCollapsedGroup },
+            )
         }
     }.toPersistentList()
     val processedChapters = display.rows.mapNotNull { row ->
@@ -370,6 +362,7 @@ internal fun buildChapterPresentation(
         rows = rows,
         selectedChapters = processedChapters.filter(EntryChapterList.Item::selected).toPersistentList(),
         aggregateMissingCount = display.aggregateMissingCount,
+        hiddenByScanlatorCount = hiddenByScanlatorCount,
         hasUnreadChapters = processedChapters.any { !it.chapter.read },
         hasReadChapters = chapters.any { it.chapter.read },
         progress = progress,
