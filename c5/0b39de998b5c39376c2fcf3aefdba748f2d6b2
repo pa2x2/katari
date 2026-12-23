@@ -1,0 +1,35 @@
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/state/AnimeConsumptionProcessor.kt
+  s_2b9b4286d58f9b::t_73716ea3b76947 66-67
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/state/AnimeProgress.kt
+  s_2b9b4286d58f9b::t_754040774a9b2e 27-28,31,37-44
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlaybackSession.kt
+  s_2b9b4286d58f9b::t_865daffce3650e 34
+features/entry-interactions/anime/src/commonTest/kotlin/app/katari/entry/interactions/anime/state/AnimeProgressTest.kt
+  s_e77b88eede4fea::t_eab6c1257a582d 1-25
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/state/DefaultEntryConsumptionMarking.kt
+  s_2b9b4286d58f9b::t_bf6c15742f81b1 33-34,40-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c50b39de998b5c39376c2fcf3aefdba748f2d6b2",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    },
+    "s_e77b88eede4fea": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ccfe431-24ac-401f-ac54-ed290b0964a6",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
