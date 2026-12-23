@@ -1,8 +1,8 @@
 package app.katari.entry.interactions.reader.window
 
 /**
- * Where the desktop book reader leaves for: back to the screen it was opened from, its settings, the book's details
- * page, the web view.
+ * Where the desktop book reader leaves for: back to the screen it was opened from, its settings, the text rules, the
+ * book's details page, the web view.
  */
 interface BookReaderNavigation {
     /** False where the app has no web view; the chapter's menu then leaves it out. */
@@ -11,6 +11,8 @@ interface BookReaderNavigation {
     fun close()
 
     fun openReaderSettings()
+
+    fun openTextRules()
 
     fun openEntry(entryId: Long)
 

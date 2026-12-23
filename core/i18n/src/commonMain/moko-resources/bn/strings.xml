@@ -415,7 +415,6 @@
     <string name="pref_reader_summary">পঠনের ধরন, ডিসপ্লে,নেভিগেশন</string>
     <string name="pref_backup_summary">ম্যানুয়াল ও সয়ংক্রিয় ব্যাকআপ</string>
     <string name="action_copy_to_clipboard">ক্লিপবোর্ডে কপি করুন</string>
-    <string name="pref_reset_viewer_flags_success">সমস্ত পাঠক সেটিংস আবার</string>
     <string name="label_stats">পরিসংখ্যান</string>
     <string name="label_downloaded">ডাউনলোড হয়েছে</string>
     <string name="label_started">শুরু হয়েছে</string>
@@ -543,7 +542,6 @@
     <string name="pref_user_agent_string">ডিফল্ট ইউজার এজেন্ট স্ট্রিং</string>
     <string name="error_user_agent_string_invalid">অবৈধ ইউজার এজেন্ট স্ট্রিং</string>
     <string name="pref_reset_viewer_flags">প্রতি সিরিজের রিডার সেটিংস রিসেট</string>
-    <string name="pref_reset_viewer_flags_summary">সব সিরিজের রিডিং মোড এবং অভিমুখ রিসেট</string>
     <string name="pref_reset_viewer_flags_error">রিডার সেটিংস রিসেট করা যায়নি</string>
     <string name="description_placeholder">কোনও বর্ণনা নেই</string>
     <string name="author">লেখক</string>

@@ -120,6 +120,18 @@ AND _id NOT IN (SELECT chapterId FROM lockedChapters)
 AND _id NOT IN (SELECT chapterId FROM excludedChapters)
 GROUP BY entry_id;
 
+getLatestReleasesByEntryIds:
+-- When each entry's newest shown chapter came out. An upload date of 0 means the source gave none, so an entry without
+-- any counts from when its chapters were found.
+SELECT
+    entry_id,
+    coalesce(nullif(max(date_upload), 0), max(date_fetch), 0) AS releasedAt
+FROM chapters
+WHERE entry_id IN :entryIds
+AND (language IS NULL OR NOT EXISTS (SELECT 1 FROM hidden_entry_languages H WHERE H.entry_id = chapters.entry_id AND H.language = chapters.language))
+AND _id NOT IN (SELECT chapterId FROM excludedChapters)
+GROUP BY entry_id;
+
 getContinueCandidatesByEntryIds:
 -- The chapters Continue can land on: unread ones, and read ones whose progress isn't finished, that no excluded
 -- scanlators or hidden language leave out and that aren't locked

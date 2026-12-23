@@ -18,6 +18,12 @@ interface EntryChapterRepository {
     fun getChapterCountsByEntryIds(entryIds: List<Long>): Flow<Map<Long, EntryChapterCounts>>
 
     /**
+     * When the newest shown chapter of those of [entryIds] that have chapters came out, in epoch milliseconds by entry
+     * ID; when it was found, for an entry whose source gives no upload dates.
+     */
+    fun getLatestReleasesByEntryIds(entryIds: List<Long>): Flow<Map<Long, Long>>
+
+    /**
      * The chapters of [entryIds] that Continue can land on: the unread ones, and the read ones with unfinished progress,
      * that no excluded scanlators or hidden language leave out.
      */

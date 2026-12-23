@@ -20,9 +20,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.toLong
 import tachiyomi.core.common.util.system.logcat
@@ -34,7 +31,6 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.EntrySourceSyncRepository
 import tachiyomi.domain.entry.repository.LibraryLastReadObserver
-import kotlin.time.Clock
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Inject
@@ -277,34 +273,6 @@ class EntryRepositoryImpl(
             handler.subscribeToList {
                 entriesQueries.getFavoritesBySourceId(profileId, sourceId, EntryMapper::mapEntry)
             }
-        }
-    }
-
-    override suspend fun getUpcomingEntries(
-        profileId: Long,
-        statuses: Set<Int>,
-        types: Set<EntryType>,
-        excludedCategories: List<Long>,
-        includedCategories: List<Long>,
-    ): Flow<List<Entry>> {
-        val timeZone = TimeZoneContext.System.currentTimeZone()
-        val epochMillis = Clock.System.now()
-            .toLocalDateTime(timeZone)
-            .date
-            .atStartOfDayIn(timeZone)
-            .toEpochMilliseconds()
-        return handler.subscribeToList {
-            entriesQueries.getUpcomingEntries(
-                profileId = profileId,
-                startOfDay = epochMillis,
-                statuses = statuses.map { it.toLong() },
-                types = types.map { it.name.lowercase() },
-                includedEmpty = includedCategories.isEmpty(),
-                includedCategories = includedCategories,
-                excludedEmpty = excludedCategories.isEmpty(),
-                excludedCategories = excludedCategories,
-                mapper = EntryMapper::mapEntry,
-            )
         }
     }
 

@@ -43,7 +43,7 @@ class OtherDeviceLibraryUpdatesTest {
                     b.otherUpdate().shouldNotBeNull().run {
                         deviceName shouldBe "a"
                         summary.run.finishedAt shouldBe 2000
-                        summary.failed shouldBe 1
+                        summary.counts.failed shouldBe 1
                     }
 
                     // An update b made before a's, read only now, leaves a's in place on both devices
@@ -60,7 +60,7 @@ class OtherDeviceLibraryUpdatesTest {
                     a.otherUpdate().shouldNotBeNull().run {
                         deviceName shouldBe "b"
                         summary.run.startedAt shouldBe 3000
-                        summary.failed shouldBe 0
+                        summary.counts.failed shouldBe 0
                     }
                 }
             }

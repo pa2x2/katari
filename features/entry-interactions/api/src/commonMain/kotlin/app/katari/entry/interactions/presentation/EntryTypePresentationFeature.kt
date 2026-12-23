@@ -74,13 +74,23 @@ data class EntryTypePresentation(
     val newChildrenHeaderLabel: StringResource,
     val downloadNewChildrenLabel: StringResource,
     val downloadNumberSortLabel: StringResource,
-    val intervalExpectedUpdateLabel: StringResource,
-    val intervalExpectedUpdateNullLabel: StringResource,
+    val releaseEstimate: EntryReleaseEstimateVocabulary,
     val immersiveOpenLabel: StringResource,
     val immersiveOpenIcon: ImageVector,
     val historySubtitle: EntryHistorySubtitlePresentation,
     val partialProgress: EntryPartialProgressPresentation,
     val updateNotification: EntryUpdateNotificationVocabulary,
+)
+
+/** Says when an entry's next child is expected. */
+data class EntryReleaseEstimateVocabulary(
+    /** Takes the days until then and the days between releases. */
+    val expected: StringResource,
+    /** Takes the days between releases. */
+    val expectedToday: StringResource,
+    /** Takes the day of the last release, for an entry that stopped releasing. */
+    val stopped: StringResource,
+    val none: StringResource,
 )
 
 /** Says how many children, or whole titles, were just marked. */
@@ -204,8 +214,12 @@ val genericEntryTypePresentation = EntryTypePresentation(
     newChildrenHeaderLabel = MR.strings.entry_new_items_header,
     downloadNewChildrenLabel = MR.strings.pref_download_new,
     downloadNumberSortLabel = MR.strings.action_order_by_item_number,
-    intervalExpectedUpdateLabel = MR.strings.item_interval_expected_update,
-    intervalExpectedUpdateNullLabel = MR.strings.item_interval_expected_update_null,
+    releaseEstimate = EntryReleaseEstimateVocabulary(
+        expected = MR.strings.item_interval_expected_update,
+        expectedToday = MR.strings.item_interval_expected_update_today,
+        stopped = MR.strings.item_interval_no_release,
+        none = MR.strings.item_interval_expected_update_null,
+    ),
     immersiveOpenLabel = MR.strings.action_open,
     immersiveOpenIcon = MaterialSymbols.Rounded.OpenInFull,
     historySubtitle = EntryHistorySubtitlePresentation.NameAndTimestamp,

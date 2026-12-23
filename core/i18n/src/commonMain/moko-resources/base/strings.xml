@@ -1211,6 +1211,9 @@
     <string name="chapter_work_new_not_downloaded">None: new chapters aren\'t downloaded</string>
     <string name="chapter_work_new_never">None in the background</string>
     <string name="chapter_work_new_only_yours">Only chapters you download: new chapters aren\'t downloaded</string>
+    <string name="entry_updates_next_check">Next check</string>
+    <!-- "In 5 days, near its expected release" -->
+    <string name="entry_updates_next_check_near_release">%s, near its expected release</string>
     <string name="entry_updates_fetch_once">Its source checks it only once. Always check overrides that.</string>
     <string name="entry_updates_release_estimate">Release estimate</string>
     <string name="entry_updates_label_failing">Failing</string>
@@ -1472,6 +1475,10 @@
     <string name="ext_installer_shizuku_stopped">Shizuku is not running</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
     <string name="ext_revoke_trust">Revoke trusted unknown extensions</string>
+    <string name="ext_revoke_trust_confirm_title">Revoke trusted extensions?</string>
+    <string name="ext_revoke_trust_confirm_text">Extensions you trusted by hand stop working until you trust them again.</string>
+    <string name="ext_revoke_trust_confirm">Revoke</string>
+    <string name="ext_revoke_trust_done">Trust revoked</string>
     <string name="downloading_with_progress">Downloading… (%d%%)</string>
 
     <!-- Extension store -->
@@ -2104,6 +2111,8 @@
       <!-- Advanced section -->
     <string name="label_network">Networking</string>
     <string name="pref_clear_cookies">Clear cookies</string>
+    <string name="clear_cookies_confirm_title">Clear cookies?</string>
+    <string name="clear_cookies_confirm_text">This signs you out of every source you signed in to on its website.</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
     <string name="pref_user_agent_string">Default user agent string</string>
     <string name="error_user_agent_string_invalid">Invalid user agent string</string>
@@ -2125,11 +2134,15 @@
     <string name="clear_database_completed">Entries deleted</string>
     <string name="database_clean">Nothing to clear</string>
     <string name="pref_clear_webview_data">Clear WebView data</string>
+    <string name="clear_webview_data_confirm_title">Clear WebView data?</string>
+    <string name="clear_webview_data_confirm_text">Websites opened in Katari forget their settings and sign-ins.</string>
     <string name="webview_data_deleted">WebView data cleared</string>
     <string name="pref_refresh_library_covers">Refresh library covers</string>
     <string name="pref_reset_viewer_flags">Reset per-series reader settings</string>
-    <string name="pref_reset_viewer_flags_summary">Resets reading mode and orientation of all series</string>
-    <string name="pref_reset_viewer_flags_success">All reader settings reset</string>
+    <string name="pref_reset_viewer_flags_summary">Clears every choice made for single series</string>
+    <string name="pref_reset_viewer_flags_confirm_title">Reset settings of every series?</string>
+    <string name="pref_reset_viewer_flags_confirm_text">Reading mode, text size, player and other choices you made for single series go back to your defaults. You can\'t undo this.</string>
+    <string name="pref_reset_viewer_flags_success">Every series uses your defaults again</string>
     <string name="pref_reset_viewer_flags_error">Couldn\'t reset reader settings</string>
     <string name="pref_dump_crash_logs_summary">Saves error logs to a file for sharing with the developers</string>
     <string name="label_background_activity">Background activity</string>
@@ -2694,6 +2707,8 @@
     <string name="updating_named">Updating %s</string>
     <string name="action_updates_choices">Updates…</string>
     <string name="library_update_done">Update done</string>
+    <!-- Followed by the reason: "Update failed · No Internet connection" -->
+    <string name="library_update_failed">Update failed</string>
     <string name="library_update_nothing_checked">Nothing was checked</string>
     <string name="library_update_check_skipped">Check skipped</string>
     <string name="manga_from_library">From library</string>
@@ -2881,12 +2896,18 @@
     <string name="display_mode_chapter_short">Ch. %1$s</string>
     <string name="display_mode_episode_short">Ep. %1$s</string>
     <string name="display_mode_item_short">No. %1$s</string>
-    <!-- "... around 2 days" -->
-    <string name="manga_interval_expected_update">New chapters predicted to be released in around %1$s, checking around every %2$s.</string>
+    <!-- "... in about 2 days ... every 7 days" -->
+    <string name="manga_interval_expected_update">New chapters expected in about %1$s. They usually come every %2$s.</string>
+    <string name="manga_interval_expected_update_today">New chapters expected today. They usually come every %s.</string>
+    <string name="manga_interval_no_release">No release expected. The last chapter came out on %s.</string>
     <string name="manga_interval_expected_update_null">This manga is either completed, or there is no predicted release date.</string>
-    <string name="anime_interval_expected_update">New episodes predicted to be released in around %1$s, checking around every %2$s.</string>
+    <string name="anime_interval_expected_update">New episodes expected in about %1$s. They usually come every %2$s.</string>
+    <string name="anime_interval_expected_update_today">New episodes expected today. They usually come every %s.</string>
+    <string name="anime_interval_no_release">No release expected. The last episode came out on %s.</string>
     <string name="anime_interval_expected_update_null">This anime is either completed, or there is no predicted release date.</string>
-    <string name="item_interval_expected_update">New items predicted to be released in around %1$s, checking around every %2$s.</string>
+    <string name="item_interval_expected_update">New items expected in about %1$s. They usually come every %2$s.</string>
+    <string name="item_interval_expected_update_today">New items expected today. They usually come every %s.</string>
+    <string name="item_interval_no_release">No release expected. The last item came out on %s.</string>
     <string name="item_interval_expected_update_null">This entry is either completed, or there is no predicted release date.</string>
     <string name="manga_interval_expected_update_soon">Soon</string>
     <string name="manga_interval_custom_amount">Custom update frequency:</string>
@@ -3016,7 +3037,7 @@
     <!-- Updates -->
     <string name="updating_library">Updating library</string>
     <string name="update_already_running">An update is already running</string>
-    <string name="library_update_view_running">View</string>
+    <string name="library_update_view_report">View</string>
     <string name="library_update_queued">Update queued. It starts when %s\'s update finishes.</string>
     <string name="library_update_waiting">Waiting for %s\'s update</string>
     <string name="updates_last_update_info">Library last updated: %s</string>
@@ -4145,4 +4166,37 @@
     <!-- %1$s is a chapter, such as "Chapter 12", %2$d how far through it in percent -->
     <string name="sync_action_go_there">Go there</string>
     <string name="sync_saved_offline">Saved on this device. It will sync when you\'re online.</string>
+
+    <!-- Everyday words people type in the settings search for something that is called differently. They are never shown.
+         Separate them with commas, and use the words people say in your language rather than translating each one. -->
+    <string name="settings_search_words_storage">disk, space, memory, SD card, files</string>
+    <string name="settings_search_words_storage_location">folder, directory, disk, SD card</string>
+    <string name="settings_search_words_automatic_backups">save, copy, schedule</string>
+    <string name="settings_search_words_create_backup">save, copy, new phone, transfer</string>
+    <string name="settings_search_words_bring_over">import, switch, transfer, Tachiyomi, Mihon, Aniyomi</string>
+    <string name="settings_search_words_light_or_dark">night, day, black, white, theme</string>
+    <string name="settings_search_words_pure_black">night, OLED, AMOLED, battery</string>
+    <string name="settings_search_words_interface_size">bigger, smaller, scale, zoom, text size</string>
+    <string name="settings_search_words_home_tabs">navigation, menu, start page, first screen</string>
+    <string name="settings_search_words_automatic_updates">check, refresh, new chapters, new episodes, schedule</string>
+    <string name="settings_search_words_update_restrictions">Wi-Fi, mobile data, charging, battery</string>
+    <string name="settings_search_words_downloads">offline, save</string>
+    <string name="settings_search_words_remove_after_read">remove, clean up, free space, disk</string>
+    <string name="settings_search_words_require_unlock">password, PIN, fingerprint, face, app lock</string>
+    <string name="settings_search_words_secure_screen">screenshot, incognito, hide, recent apps</string>
+    <string name="settings_search_words_content_rating">adult, NSFW, 18+, mature, children</string>
+    <string name="settings_search_words_notifications">alerts, sound, messages</string>
+    <string name="settings_search_words_profiles">accounts, users, family, children</string>
+    <string name="settings_search_words_sync">cloud, other device, new phone, account</string>
+    <string name="settings_search_words_tts">read aloud, voice, listen, audiobook</string>
+    <string name="settings_search_words_text_recognition">OCR, scan</string>
+    <string name="settings_search_words_image_enhancement">quality, blurry, sharper</string>
+    <string name="settings_search_words_video_enhancement">quality, blurry, sharper</string>
+    <string name="settings_search_words_dns">blocked, provider, unblock</string>
+    <string name="settings_search_words_clear_cookies">sign out, log out, login, Cloudflare</string>
+    <string name="settings_search_words_refresh_covers">pictures, images, thumbnails, missing</string>
+    <string name="settings_search_words_keep_screen_on">sleep, turns off, timeout</string>
+    <string name="settings_search_words_volume_keys">buttons</string>
+    <string name="settings_search_words_incognito">private, secret, history</string>
+    <string name="settings_search_words_downloaded_only">offline, no Internet</string>
 </resources>

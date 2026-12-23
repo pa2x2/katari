@@ -227,7 +227,7 @@ class UpdatesViewModel(
             update = update,
             resultsSoFar = results,
             lastUpdated = latest?.run?.takeIf { it.coversLibrary }?.endedAt ?: 0L,
-            failed = latest?.failed ?: 0,
+            failed = latest?.counts?.failed ?: 0,
             otherDevice = otherDevice,
             pausedSources = pausedSources,
             hasReport = latest != null || otherDevice != null,

@@ -103,16 +103,8 @@ class SettingsTranslationScreen : SearchableSettings() {
         val engines by model.engines.collectAsState()
         val languageSupport by model.languageSupport.collectAsState()
         val seriesLanguages by rememberSeriesTranslationLanguagesViewModel().series.collectAsState()
-        val searchHighlightKey = remember { SearchableSettings.highlightKey }
 
         RefreshTranslationSettingsOnResume(model)
-        DisposableEffect(searchHighlightKey) {
-            onDispose {
-                if (SearchableSettings.highlightKey == searchHighlightKey) {
-                    SearchableSettings.highlightKey = null
-                }
-            }
-        }
 
         fun handleHostResult(result: TranslationHostActionResult) {
             when (result) {
@@ -176,12 +168,6 @@ class SettingsTranslationScreen : SearchableSettings() {
             engines = engines,
             languageSupport = languageSupport,
             controller = model.controller,
-            searchHighlightKey = searchHighlightKey,
-            onSearchHighlightConsumed = { key ->
-                if (SearchableSettings.highlightKey == key) {
-                    SearchableSettings.highlightKey = null
-                }
-            },
             onBack = backPress?.let { { it.invoke() } },
             onTextChange = model::setText,
             onChooseSource = {

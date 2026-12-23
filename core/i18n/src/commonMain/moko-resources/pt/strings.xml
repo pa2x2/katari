@@ -413,10 +413,8 @@
     <string name="action_sort_unread_count">Contagem de não lidos</string>
     <string name="empty_screen">Bem, isto é estranho</string>
     <string name="pref_reset_viewer_flags_error">Não foi possível repor as definições do leitor</string>
-    <string name="pref_reset_viewer_flags_success">Todas as definições do leitor reiniciadas</string>
     <string name="source_empty_screen">Nenhuma fonte encontrada</string>
     <string name="pref_reset_viewer_flags">Repor as definições do leitor por série</string>
-    <string name="pref_reset_viewer_flags_summary">Repõe o modo de leitura e orientação de todas as séries</string>
     <string name="multi_lang">Multi</string>
     <string name="delete_category_confirmation">Deseja eliminar a categoria \"%s\"?</string>
     <string name="delete_category">Eliminar categoria</string>
@@ -524,7 +522,6 @@
     <string name="ext_revoke_trust">Revogar a confiabilidade de extensões desconhecidas</string>
     <string name="no_location_set">Local de armazenamento não definido</string>
     <string name="library_sync_complete">Sincronização da biblioteca finalizada</string>
-    <string name="manga_interval_expected_update">Novos capítulos com previsão de serem lançados em torno de %1$s, verificando em torno de cada %2$s.</string>
     <string name="pref_webtoon_disable_zoom_out">Desativar redução de zoom</string>
     <string name="action_view_upcoming">Exibir as próximas atualizações</string>
     <string name="label_upcoming">A seguir</string>

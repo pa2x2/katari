@@ -1,7 +1,7 @@
 package app.katari.upcoming
 
+import app.katari.domain.upcoming.UpcomingRelease
 import kotlinx.datetime.LocalDate
-import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.library.update.model.EntryUpdateDecisionReason
 
 sealed interface UpcomingUIModel {
@@ -11,8 +11,11 @@ sealed interface UpcomingUIModel {
         override val key: String get() = "upcoming-header-$date"
     }
 
-    /** @param notCheckedReason why the next automatic update would leave the entry out, for reasons that last. */
-    data class Item(val entry: Entry, val notCheckedReason: EntryUpdateDecisionReason? = null) : UpcomingUIModel {
-        override val key: String get() = "upcoming-${entry.id}"
+    /** @param notCheckedReason why the next automatic update would leave the title out, for reasons that last. */
+    data class Item(
+        val release: UpcomingRelease,
+        val notCheckedReason: EntryUpdateDecisionReason? = null,
+    ) : UpcomingUIModel {
+        override val key: String get() = "upcoming-${release.item.entry.id}"
     }
 }
