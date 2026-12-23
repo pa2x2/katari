@@ -35,6 +35,10 @@ FROM merged_entries
 WHERE profile_id = :profileId
 ORDER BY target_entry_id, position;
 
+getMembers:
+SELECT profile_id, entry_id
+FROM merged_entries;
+
 getTargetIdByEntryId:
 SELECT target_entry_id
 FROM merged_entries

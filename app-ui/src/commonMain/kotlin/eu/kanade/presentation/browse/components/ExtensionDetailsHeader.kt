@@ -153,6 +153,7 @@ internal fun ExtensionDetailsHeader(
                 icon = MaterialSymbols.Rounded.Eyeglasses2,
                 checked = extIncognitoMode,
                 onCheckedChange = onExtIncognitoChange,
+                setting = graph.sourcePreferences.incognitoExtensions,
             )
         }
     }

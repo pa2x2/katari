@@ -49,7 +49,7 @@ internal class TranslatorViewModel(
     feature: TranslationFeature,
     private val hostActions: TranslationHostActions,
     ttsFeature: TtsFeature,
-    private val languagePreferences: TranslatorLanguagePreferences,
+    val languagePreferences: TranslatorLanguagePreferences,
 ) : ViewModel() {
 
     @AssistedFactory

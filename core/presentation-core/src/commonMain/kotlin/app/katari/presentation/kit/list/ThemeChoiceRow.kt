@@ -36,15 +36,45 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.domain.ui.model.AppTheme
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The app themes to pick from, each drawn as a small screen in its own colours. [themes] are the ones this device
- * offers; [amoled] draws dark variants on pure black, as they will look once chosen.
+ * offers; [amoled] draws dark variants on pure black, as they will look once chosen. [title] names the choice above
+ * them, where something else in the card is chosen too, and [setting] is the setting they pick, whose mark the app shows
+ * after it ([SettingMarks]).
  */
 @Composable
 fun ThemeChoiceRow(
+    themes: List<AppTheme>,
+    selected: AppTheme,
+    amoled: Boolean,
+    onSelect: (AppTheme) -> Unit,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    setting: Preference<*>? = null,
+) {
+    val verticalPadding = LocalRowDensity.current.verticalPadding
+    if (title == null) {
+        ThemePreviews(themes, selected, amoled, onSelect, modifier.padding(top = verticalPadding))
+        return
+    }
+    val mark = rememberRowSettingMark(setting, title, LocalRowDensity.current.titleRole, suffix = null)
+    Column(
+        modifier = modifier
+            .then(mark.rowModifier)
+            .padding(top = verticalPadding),
+        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
+    ) {
+        MarkedTitleLine(title, mark, Modifier.padding(horizontal = LocalRowInset.current))
+        ThemePreviews(themes, selected, amoled, onSelect)
+    }
+}
+
+@Composable
+private fun ThemePreviews(
     themes: List<AppTheme>,
     selected: AppTheme,
     amoled: Boolean,
@@ -55,7 +85,7 @@ fun ThemeChoiceRow(
     val verticalPadding = LocalRowDensity.current.verticalPadding
     HorizontalScrollbarFrame(
         state = listState,
-        modifier = modifier.padding(top = verticalPadding),
+        modifier = modifier,
         ownMargin = verticalPadding,
     ) { rowModifier ->
         LazyRow(

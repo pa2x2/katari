@@ -43,6 +43,11 @@ SELECT profile_id
 FROM entries
 WHERE _id = :entryId;
 
+entryProfiles:
+SELECT _id, profile_id
+FROM entries
+WHERE _id IN :entryIds;
+
 insertEntry:
 INSERT INTO entries(
     profile_id, source, url, type, title, author, artist, description, genre, status, thumbnail_url, background_url,
@@ -665,11 +670,7 @@ deletePlaybackPreferences:
 DELETE FROM playback_preferences
 WHERE entry_id = :entryId;
 
--- Merges the person made, and the titles the person added to merges a source made
-
-deleteMergeMember:
-DELETE FROM merged_entries
-WHERE profile_id = :profileId AND entry_id = :entryId;
+-- Merges
 
 mergeMemberAt:
 SELECT entry_id
@@ -687,11 +688,6 @@ freeMergePosition {
     SET position = -position
     WHERE profile_id = :profileId AND target_entry_id = :targetEntryId AND position < 0;
 }
-
--- A member already at the position, from a merge applied in another order, gives way; its own record puts it back.
-insertMergeMember:
-INSERT OR REPLACE INTO merged_entries(profile_id, target_entry_id, entry_id, position)
-VALUES (:profileId, :targetEntryId, :entryId, :position);
 
 -- A merged entry's source and the titles it listed, from another device's refresh, for an entry this device hasn't
 -- refreshed yet: one with stored chapters or listed titles keeps what its own refreshes found.

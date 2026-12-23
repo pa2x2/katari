@@ -30,7 +30,7 @@ internal fun ArrivedRow.title(
     settingRows: Map<String, Preference.PreferenceItem<*, *>>,
     lookups: ChangeLookups,
 ): String =
-    newest.name(settingRows, lookups) ?: newest.areaTitle() ?: newest.key
+    newest.name(settingRows) ?: newest.areaTitle() ?: newest.key
 
 /**
  * One setting, or a menu's changes, with whose it is ([profile], when the list shows several profiles'), what changed,

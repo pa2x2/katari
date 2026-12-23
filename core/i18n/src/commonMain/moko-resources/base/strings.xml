@@ -299,6 +299,10 @@
     <string name="merge_editor_remove_from_library">Also remove from library</string>
     <string name="merge_editor_preview">Chapter list</string>
     <string name="merge_editor_too_few">Keep at least two titles to merge.</string>
+    <string name="merge_editor_changed_check">These titles changed while this was open. Check the merge, then press %1$s again.</string>
+    <string name="merge_editor_changed_start_over">These titles changed while this was open. Make your changes again, then press %1$s.</string>
+    <string name="merge_editor_not_saved">This merge couldn\'t be saved. Try again.</string>
+    <string name="merge_not_saved_changed">Nothing saved: these titles changed while the merge was open.</string>
     <string name="merge_editor_discard_title">Discard changes to this merge?</string>
     <string name="action_open_on_its_own">Open on its own</string>
     <string name="merge_target_picker_empty">Nothing in your library matches “%1$s”. Try another title.</string>
@@ -1052,6 +1056,8 @@
       <!-- General section -->
     <string name="pref_category_theme">Theme</string>
     <string name="pref_app_theme">App theme</string>
+    <string name="pref_theme_mode">Light or dark</string>
+    <string name="pref_theme_colors">Colours</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -1622,6 +1628,7 @@
     <string name="anime4k_strength_medium_description">About twice Small\'s work</string>
     <string name="anime4k_strength_ultra_large_description">Sharpest, the most work</string>
     <string name="pref_custom_brightness">Custom brightness</string>
+    <string name="pref_custom_brightness_level">Custom brightness level</string>
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>
     <string name="pref_custom_color_filter">Custom color filter</string>
@@ -1982,12 +1989,10 @@
     <string name="backup_conversion_lnreader_tts_out_of_range">Outside what Katari\'s speech engines take</string>
     <string name="backup_conversion_lnreader_tts_device_choice">The other app\'s choice among the device\'s. Choose again in Katari</string>
     <!-- The report's names for Katari settings that no title names where they are set -->
-    <string name="backup_conversion_setting_light_or_dark">Light or dark</string>
     <string name="backup_conversion_setting_library_sort">Library sort order</string>
     <string name="backup_conversion_setting_chapter_sort">Default chapter sort</string>
     <string name="backup_conversion_setting_chapter_titles">Default chapter titles</string>
     <string name="backup_conversion_setting_migration_order">Migration source order</string>
-    <string name="backup_conversion_setting_brightness_level">Custom brightness level</string>
     <string name="backup_conversion_setting_page_actions">Show page actions when a page is held</string>
     <string name="backup_conversion_category_shared_order">Shares its place with %1$s in the backup, so it can\'t tell their entries apart: they\'re in both</string>
     <string name="backup_conversion_hidden_category">Hidden in the other app, shown in Katari</string>
@@ -3878,12 +3883,23 @@
     <string name="sync_menu_updates_filters">Updates filters</string>
     <string name="sync_menu_sources">Source languages, pinned and hidden sources</string>
     <string name="sync_menu_saved_feeds">Saved feeds</string>
+    <string name="sync_menu_upcoming_categories">Upcoming categories</string>
     <string name="sync_menu_place_library">Set in the library menu</string>
     <string name="sync_menu_place_chapter_list">Saved with Set as default on a title\'s page</string>
     <string name="sync_menu_place_updates">Set in the Updates filter</string>
     <string name="sync_menu_place_sources">Set in Browse\'s source and extension filters</string>
     <string name="sync_menu_place_feeds">Set in Browse\'s Feeds tab</string>
     <string name="sync_menu_place_subtitle_look">Set on its page in the players\' settings</string>
+    <string name="sync_menu_place_migration">Set when you migrate a title</string>
+    <string name="sync_menu_place_upcoming">Set in Upcoming\'s filter</string>
+    <!-- Where a setting that isn't on a Settings page is changed -->
+    <string name="sync_setting_place_browsing">Set while browsing a source</string>
+    <string name="sync_setting_place_extension">Set on an extension\'s page</string>
+    <string name="sync_setting_place_manga_reader">Set in the manga reader</string>
+    <string name="sync_setting_place_book_reader">Set in the book reader</string>
+    <string name="sync_setting_place_player">Set in the player</string>
+    <string name="sync_setting_place_translator">Set in the Translator</string>
+    <string name="sync_setting_place_recent_languages">Kept as you pick languages</string>
     <string name="sync_choice_area_off_note">These settings stay on this device while their area isn't synced.</string>
     <string name="sync_choice_never_downloads_summary">Chapters and episodes stay where they were downloaded</string>
     <string name="sync_choice_never_logins">Tracker logins, cookies and app lock</string>
@@ -3922,7 +3938,7 @@
     <string name="sync_area_switch">Sync %1$s settings</string>
     <!-- Two parts of a setting's line in a sync area's list: where Settings shows it and whether it syncs, as in "Manga reader · Display · Off · kept on this device" -->
     <!-- %1$s is a Settings area, such as "Readers" -->
-    <string name="sync_area_again_title">Sync %1$s settings again?</string>
+    <string name="sync_area_again_title">Sync %1$s again?</string>
     <string name="sync_area_again_text">This device changed them while they weren't synced.</string>
     <string name="sync_area_keep_account">Account's settings</string>
     <string name="sync_area_keep_device">This device's settings</string>

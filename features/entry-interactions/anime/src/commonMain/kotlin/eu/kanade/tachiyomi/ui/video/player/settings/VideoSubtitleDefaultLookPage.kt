@@ -100,6 +100,7 @@ internal class VideoSubtitleDefaultLookPage(private val preferences: AnimePlayer
                                 title = stringResource(MR.strings.anime_playback_subtitle_keep_in_picture),
                                 subtitle = stringResource(MR.strings.anime_playback_subtitle_keep_in_picture_summary),
                                 checked = keepInPicture,
+                                setting = preferences.subtitlesInPicture,
                                 onCheckedChange = preferences.subtitlesInPicture::set,
                             )
                         }

@@ -42,6 +42,8 @@ data class MergeEdit(
     val keptChapterFlags: Long?,
     /** The sheet lists the stored order reversed, as a source's merge sorted newest first shows it. */
     val listedReversed: Boolean = false,
+    /** Why the last save didn't go through; null before one failed. */
+    val notice: MergeEditNotice? = null,
     private val openedOrder: List<Long> = titles.map(MergeEditTitle::id),
     private val openedMainId: Long = mainId,
 ) {
@@ -164,6 +166,14 @@ data class MergeEdit(
         // Reversing the listed order again, the main title kept on top, gives back the stored order
         get() = if (listedReversed) listOf(main) + titles.filter { it.id != mainId }.asReversed() else titles
 
+    /** Whether [stored], the same merge as it is stored now, is already what saving this edit would make. */
+    fun makes(stored: MergeEdit): Boolean =
+        stored.titles.all { it.inMerge } &&
+            movingHereIds.isEmpty() &&
+            mainId == stored.mainId &&
+            storedOrder.filter { it.leaving == null }.map(MergeEditTitle::id) ==
+            stored.storedOrder.map(MergeEditTitle::id)
+
     fun commitIntent(): EntryMergeCommitIntent {
         return EntryMergeCommitIntent(
             editReference = editReference,
@@ -174,6 +184,15 @@ data class MergeEdit(
             claimedEntryIds = movingHereIds,
         )
     }
+}
+
+/** Why a [MergeEdit] couldn't be saved, which its sheet says. */
+enum class MergeEditNotice {
+    /** Its titles or their merges changed while it was open, and it now shows them as they are. */
+    TITLES_CHANGED,
+
+    /** Saving failed, though nothing about the titles changed. */
+    NOT_SAVED,
 }
 
 /** A title in a [MergeEdit]. */

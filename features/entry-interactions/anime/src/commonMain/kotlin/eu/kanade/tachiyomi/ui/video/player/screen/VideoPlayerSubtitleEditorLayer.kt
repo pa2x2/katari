@@ -34,6 +34,7 @@ internal fun VideoPlayerSubtitleEditorLayer(
         VideoSubtitleEditorOverlay(
             draftAppearance = ui.subtitleEditorDraft,
             keepInPicture = ui.subtitleEditorKeepsInPicture,
+            keepInPictureSetting = host.preferences.subtitlesInPicture,
             aspectRatio = host.visit.videoAspectRatio,
             framing = current.playback.pictureFraming,
             subtitleKeepsOwnStyle = playerState.subtitleKeepsOwnStyle(),

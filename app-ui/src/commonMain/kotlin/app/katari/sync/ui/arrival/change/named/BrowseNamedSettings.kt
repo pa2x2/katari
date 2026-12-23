@@ -54,7 +54,7 @@ internal val browseNamedSettings = listOf(
     },
     valueSetting(MR.strings.action_display_mode, { SourcePreferences(it, Json).sourceDisplayMode }) {
         stringResource(it.labelRes)
-    },
+    }.changedAt(MR.strings.sync_setting_place_browsing),
     familySetting(
         prefix = SourcePreferences.SOURCE_DISPLAY_MODE_KEY_FAMILY.value,
         item = String::toLongOrNull,
@@ -67,10 +67,10 @@ internal val browseNamedSettings = listOf(
         preference = { source -> { SourcePreferences(it, Json).sourceDisplayMode(source) } },
     ) { name, value ->
         listOfNotNull(valueChange(name, stringResource(value.before.labelRes), stringResource(value.after.labelRes)))
-    },
+    }.changedAt(MR.strings.sync_setting_place_browsing),
     valueSetting(MR.strings.pref_library_cover_size, { SourcePreferences(it, Json).browseCoverSize }) {
         stringResource(it.labelRes)
-    },
+    }.changedAt(MR.strings.sync_setting_place_browsing),
     familySetting(
         prefix = SourcePreferences.SOURCE_COVER_SIZE_KEY_FAMILY.value,
         item = String::toLongOrNull,
@@ -83,7 +83,7 @@ internal val browseNamedSettings = listOf(
         preference = { source -> { SourcePreferences(it, Json).sourceCoverSize(source) } },
     ) { name, value ->
         listOfNotNull(valueChange(name, stringResource(value.before.labelRes), stringResource(value.after.labelRes)))
-    },
+    }.changedAt(MR.strings.sync_setting_place_browsing),
     namedSetting(MR.strings.pref_incognito_mode, {
         SourcePreferences(it, Json).incognitoExtensions
     }) { name, value, _ ->
@@ -97,7 +97,7 @@ internal val browseNamedSettings = listOf(
             removed = MR.strings.sync_arrived_turned_off_for,
             readsAlone = true,
         )
-    },
+    }.changedAt(MR.strings.sync_setting_place_extension),
     valueSetting(MR.strings.sync_setting_migration_sort, { SourcePreferences(it, Json).migrationSortingMode }) {
         stringResource(
             when (it) {

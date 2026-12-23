@@ -6,6 +6,8 @@ import app.katari.profiles.core.ProfileStore
 import app.katari.sync.client.account.DeviceListFollowing
 import app.katari.sync.client.account.Disconnection
 import app.katari.sync.client.connection.SyncConnection
+import app.katari.sync.client.connection.SyncStage
+import app.katari.sync.client.file.transfer.FileTransferRule
 import app.katari.sync.client.handoff.EntryHandOff
 import app.katari.sync.client.preference.SyncPreferences
 import app.katari.sync.client.record.ChangeTransferRule
@@ -49,7 +51,8 @@ import kotlin.time.Duration.Companion.minutes
  * - In the background: the platform's periodic work while background sync is on, at the interval the person chose.
  *   With instant updates on as well, the platform keeps the app running and the live channel open
  *   ([SyncBackgroundWork.keepConnected]); the periodic work goes on under it, for when the channel can't.
- * - Syncing resumed, or Wi-Fi reached while changes wait for it: a run, for what waited.
+ * - Syncing resumed, or Wi-Fi reached or mobile data allowed while changes, files or a first download wait for it: a
+ *   run, for what waited.
  * - A network back after a run found none ([SyncOutcome.OFFLINE]): a run, even where changes still wait for Wi-Fi, for
  *   the messages between devices, which go on any network.
  * - A long run, moving the whole library in a first sync or a full resync: the platform's work for it, which shows its
@@ -77,6 +80,7 @@ class SyncTriggers(
     private val profileStore: ProfileStore,
     private val handOff: EntryHandOff,
     private val changeRule: ChangeTransferRule,
+    private val fileRule: FileTransferRule,
     private val deviceList: DeviceListFollowing,
     private val disconnection: Disconnection,
     private val network: NetworkConnectivity,
@@ -100,17 +104,7 @@ class SyncTriggers(
         scope.launch {
             connection.states().map { state -> state.stage.takeIf { state.syncs && it.movesLibrary } }
                 .distinctUntilChanged { old, new -> (old == null) == (new == null) }
-                .collect { stage ->
-                    // A first download waits for Wi-Fi as the person chose for it (D022), a full resync as for changes
-                    if (stage != null) {
-                        val onMetered = if (stage.isFirstDownload) {
-                            preferences.useMobileData.get()
-                        } else {
-                            preferences.changesOnMobileData.get()
-                        }
-                        work.longRun(onMetered)
-                    }
-                }
+                .collectLatest { stage -> if (stage != null) keepLongRun(stage) }
         }
         scope.launch { syncing.collect { syncs -> if (!syncs) work.dropLongRun() } }
         scope.launch {
@@ -150,14 +144,17 @@ class SyncTriggers(
                     }
                 }
         }
-        // What waited for syncing to resume, or for Wi-Fi, goes as soon as it may
-        scope.launch {
-            combine(syncing, preferences.paused.changes(), changeRule.allows()) { syncs, paused, allowed ->
-                syncs && !paused && allowed
+        // What waited for syncing to resume, or for Wi-Fi, goes as soon as it may: changes by their rule, and files and
+        // a first download, which mobile data is allowed for apart, by theirs
+        listOf(changeRule.allows(), fileRule.allows()).forEach { allows ->
+            scope.launch {
+                combine(syncing, preferences.paused.changes(), allows) { syncs, paused, allowed ->
+                    syncs && !paused && allowed
+                }
+                    .distinctUntilChanged()
+                    .drop(1)
+                    .collect { mayGo -> if (mayGo) runs.request(SyncRequest()) }
             }
-                .distinctUntilChanged()
-                .drop(1)
-                .collect { mayGo -> if (mayGo) runs.request(SyncRequest()) }
         }
         // Told by the outcome rather than by the network going away, which a network back at once may hide
         scope.launch {
@@ -213,6 +210,21 @@ class SyncTriggers(
             // Checking from now, while a run already going finishes before the one that fetches it
             handOff.checking(setOf(entryId))
             runs.request(SyncRequest(entriesFirst = setOf(entryId)))
+        }
+    }
+
+    /**
+     * Has the platform's work for a long run at [stage] wait for the network the person allows it: a first download
+     * waits for Wi-Fi as they chose for it (D022), a full resync as for changes. Work scheduled before they changed
+     * that would go on waiting for the network it was scheduled for.
+     */
+    private suspend fun keepLongRun(stage: SyncStage) {
+        val onMobileData = if (stage.isFirstDownload) preferences.useMobileData else preferences.changesOnMobileData
+        var scheduled = false
+        onMobileData.changes().distinctUntilChanged().collect { onMetered ->
+            if (scheduled) work.dropLongRun()
+            work.longRun(onMetered)
+            scheduled = true
         }
     }
 
