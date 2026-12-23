@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -61,6 +62,9 @@ class NewChapterTranslationSetup private constructor(
     ) { entries, _, _ -> entries }
         .mapLatest { entries -> notSetUp(entries).firstOrNull() != null }
         .stateIn(scope, SharingStarted.Eagerly, false)
+
+    /** Emits when a fix is through, which also settles it for chapters translated on the spot. */
+    val fixes: SharedFlow<Unit> = controller.fixes
 
     /** Follows whether the new chapters of [entries], which are to be translated, can be. */
     fun watch(entries: List<Entry>) {

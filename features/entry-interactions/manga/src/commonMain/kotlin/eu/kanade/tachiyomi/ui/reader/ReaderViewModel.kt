@@ -411,6 +411,9 @@ internal class ReaderViewModel(
             .filter { it == TranslationHostActionResult.Completed || it == TranslationHostActionResult.ModelsReady }
             .onEach { textSession.resume() }
             .launchIn(viewModelScope)
+        translateNewChapters.setupFixes
+            .onEach { textSession.resume() }
+            .launchIn(viewModelScope)
     }
 
     private val initialState = InitialState.from(savedState)

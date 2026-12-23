@@ -66,6 +66,9 @@ internal class MangaReaderTranslateNewChapters(
     /** Whether the series is set to always but translation still needs something, which [openSetup] lists. */
     val setupMissing: StateFlow<Boolean> = setup.missing
 
+    /** Emits when something [openSetup] listed is settled, which the pages on screen may have waited for too. */
+    val setupFixes: Flow<Unit> = setup.fixes
+
     init {
         scope.launch {
             choice.collect { choice ->

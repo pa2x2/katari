@@ -73,7 +73,7 @@ internal fun MangaReaderTextLayer(
     val messages = rememberScreenMessages()
     var selectingArea by remember { mutableStateOf(false) }
     var choosingLanguage by remember { mutableStateOf(false) }
-    var showingLanguages by remember { mutableStateOf(false) }
+    var showingLanguages by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val choices by translationCoordinator.languages.choices.collectAsState()
     val target = remember(choices) { translationCoordinator.languages.effectiveTarget(choices) }
