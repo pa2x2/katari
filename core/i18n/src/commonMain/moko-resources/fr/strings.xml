@@ -413,8 +413,6 @@
     <string name="action_sort_unread_count">Nombre de non-lus</string>
     <string name="source_empty_screen">Aucune source trouvée</string>
     <string name="pref_reset_viewer_flags">Réinitialiser les paramètres du lecteur par série</string>
-    <string name="pref_reset_viewer_flags_summary">Réinitialise le mode de lecture et l\'orientation de toutes les séries</string>
-    <string name="pref_reset_viewer_flags_success">Paramètres du lecteur réinitialisés</string>
     <string name="pref_reset_viewer_flags_error">Impossible de réinitialiser les paramètres du lecteur</string>
     <string name="empty_screen">Eh bien, c\'est gênant</string>
     <string name="network_not_metered">Uniquement sur réseau illimité</string>
@@ -507,7 +505,6 @@
     <string name="onboarding_storage_folder_info">Sélectionnez un dossier où %1$s stockera les chapitres téléchargés, les sauvegardes et plus encore. \n \nUn dossier dédié est recommandé.</string>
     <string name="onboarding_storage_selected_folder">Dossier sélectionné : %s</string>
     <string name="onboarding_storage_action_select">Sélectionnez un dossier</string>
-    <string name="manga_interval_expected_update">De nouveaux chapitres sont prédits dans environ %1$s, mise à jour prévu tous les %2$s.</string>
     <string name="exclude_scanlators">Exclure la team de scantrad</string>
     <string name="no_scanlators_found">Aucune team de scantrad trouvé</string>
     <string name="relative_time_span_never">Jamais</string>

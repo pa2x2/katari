@@ -206,6 +206,9 @@ internal class DefaultEntryMigrationFeature(
             }
             add(EntryMigrationOption.CATEGORIES)
             if (inspection.source.notes.isNotBlank()) add(EntryMigrationOption.NOTES)
+            if (inspection.source.displayName != null && inspection.target.displayName == null) {
+                add(EntryMigrationOption.DISPLAY_NAME)
+            }
             if (inspection.sourceHasCustomCover && !(sameSeries && inspection.targetHasCustomCover)) {
                 add(EntryMigrationOption.CUSTOM_COVER)
             }
@@ -509,8 +512,10 @@ internal class DefaultEntryMigrationFeature(
                 now = clockMillis(),
             )
             inspected.target.withLibraryFields(libraryFields).copy(
-                // Another source's title gets its own display name, but the same series keeps the one it was given
-                displayName = inspected.target.displayName ?: inspected.source.displayName.takeIf { sameSeries },
+                displayName = inspected.target.displayName
+                    ?: inspected.source.displayName.takeIf {
+                        sameSeries || EntryMigrationOption.DISPLAY_NAME in selectedOptions
+                    },
             )
         } else {
             inspected.target

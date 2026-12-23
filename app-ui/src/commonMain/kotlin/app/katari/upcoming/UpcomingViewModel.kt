@@ -1,16 +1,17 @@
 package app.katari.upcoming
 
-import androidx.compose.runtime.Immutable
 import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMapIndexedNotNull
 import androidx.lifecycle.ViewModel
-import app.katari.domain.upcoming.interactor.GetUpcomingEntries
+import app.katari.domain.upcoming.UpcomingRelease
+import app.katari.domain.upcoming.upcomingReleases
 import app.katari.entry.interactions.state.EntryUpdateEligibilityFeature
 import app.katari.library.update.planning.LibraryUpdateDecision
 import app.katari.library.update.planning.LibraryUpdatePlanner
 import app.katari.library.update.planning.LibraryUpdatePlanningContext
 import app.katari.library.update.planning.LibraryUpdateRequest
 import app.katari.library.update.planning.LibraryUpdateSettings
+import app.katari.library.update.planning.passesWithTime
 import app.katari.profiles.core.ProfileScopedStateEvent
 import app.katari.profiles.core.observeProfileScopedState
 import app.katari.ui.di.AppUiScope
@@ -23,18 +24,21 @@ import eu.kanade.core.util.insertSeparatorsReversed
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.yearMonth
 import tachiyomi.core.common.preference.getAndSet
@@ -42,31 +46,31 @@ import tachiyomi.data.ActiveProfileProvider
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entry.interactor.GetLibraryEntries
-import tachiyomi.domain.entry.model.Entry
+import tachiyomi.domain.entry.model.EntryStatus
+import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
+import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.update.model.EntryUpdateDecisionReason
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
-import tachiyomi.domain.source.service.HiddenSourceIds
 import tachiyomi.domain.upcoming.service.UpcomingPreferences
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Inject
 @ViewModelKey
 @ContributesIntoMap(AppUiScope::class, binding = binding<ViewModel>())
 class UpcomingViewModel(
-    private val getUpcomingEntries: GetUpcomingEntries,
     val getCategories: GetCategories,
     val upcomingPreferences: UpcomingPreferences,
-    private val hiddenSourceIds: HiddenSourceIds,
     private val activeProfileProvider: ActiveProfileProvider,
     private val getLibraryEntries: GetLibraryEntries,
     libraryPreferences: LibraryPreferences,
     rulesRepository: LibraryUpdateRulesRepository,
     reportRepository: LibraryUpdateReportRepository,
-    fetchInterval: FetchInterval,
+    private val fetchInterval: FetchInterval,
     eligibility: EntryUpdateEligibilityFeature,
 ) : GatedStateViewModel<UpcomingViewModel.State>(State()) {
 
@@ -80,21 +84,25 @@ class UpcomingViewModel(
     init {
         gatedScope.launch {
             observeProfileScopedState(activeProfileProvider.activeProfileIdFlow) { profileId ->
-                combine(
-                    getUpcomingItemPreferenceFlow(profileId)
+                channelFlow {
+                    val library = getLibraryEntries.subscribe(profileId)
+                        .shareIn(this, SharingStarted.Lazily, replay = 1)
+                    combine(
+                        library.mapLatest { items -> items to expectedReleases(items) },
+                        categoryFilter().distinctUntilChanged(),
+                        notCheckedReasons(library),
+                    ) { (items, expectedReleases), filter, notChecked ->
+                        val releases = items.upcomingReleases(
+                            from = startOfToday(),
+                            expectedReleases = expectedReleases,
+                            includedCategories = filter.included,
+                            excludedCategories = filter.excluded,
+                        )
+                        Triple(filter, releases, notChecked)
+                    }
                         .distinctUntilChanged()
-                        .flatMapLatest { preferences ->
-                            getUpcomingEntries.subscribe(
-                                profileId = profileId,
-                                excludedCategories = preferences.filterExcludedCategories,
-                                includedCategories = preferences.filterIncludedCategories,
-                                hiddenSources = preferences.hiddenSources,
-                            )
-                                .distinctUntilChanged()
-                                .map { preferences to it }
-                        },
-                    notCheckedReasons(profileId),
-                ) { (preferences, entries), notChecked -> Triple(preferences, entries, notChecked) }
+                        .collect(::send)
+                }
             }.collectLatest { event ->
                 when (event) {
                     is ProfileScopedStateEvent.Reset -> mutableState.update {
@@ -109,16 +117,15 @@ class UpcomingViewModel(
                         )
                     }
                     is ProfileScopedStateEvent.Value -> mutableState.update { state ->
-                        val (preferences, entries, notChecked) = event.value
-                        val upcomingItems = entries.toUpcomingUIModels(notChecked)
+                        val (filter, releases, notChecked) = event.value
+                        val upcomingItems = releases.toUpcomingUIModels(notChecked)
                         state.copy(
                             profileId = event.profileId,
                             isLoading = false,
                             items = upcomingItems,
                             events = upcomingItems.toEvents(),
                             headerIndexes = upcomingItems.getHeaderIndexes(),
-                            hasActiveFilters = preferences.filterIncludedCategories.isNotEmpty() ||
-                                preferences.filterExcludedCategories.isNotEmpty(),
+                            hasActiveFilters = filter.included.isNotEmpty() || filter.excluded.isNotEmpty(),
                         )
                     }
                 }
@@ -126,13 +133,21 @@ class UpcomingViewModel(
         }
     }
 
+    /** What to expect of the still releasing entries whose expected day hasn't passed, the only upcoming ones. */
+    private suspend fun expectedReleases(items: List<LibraryItem>): Map<Long, ExpectedRelease> {
+        val startOfToday = startOfToday().toEpochMilliseconds()
+        val entries = items.flatMap(LibraryItem::memberEntries)
+            .filter { it.nextUpdate >= startOfToday && it.status in RELEASING_STATUSES }
+        return fetchInterval.expectedReleases(entries).first()
+    }
+
     /**
-     * Why the next automatic update would leave out an entry, by entry and merged member id. Reasons that pass with
-     * time are left out: an upcoming entry is outside its release window by definition, and one not yet due will be.
+     * Why the next automatic update would leave out a title, by its entry id. Reasons that pass with
+     * time are left out: an upcoming title is outside its release window by definition, and one not yet due will be.
      * Starts empty so the calendar doesn't wait for the library to be planned.
      */
-    private fun notCheckedReasons(profileId: Long): Flow<Map<Long, EntryUpdateDecisionReason>> {
-        return combine(getLibraryEntries.subscribe(profileId), settingsReader.changes()) { items, _ -> items }
+    private fun notCheckedReasons(library: Flow<List<LibraryItem>>): Flow<Map<Long, EntryUpdateDecisionReason>> {
+        return combine(library, settingsReader.changes()) { items, _ -> items }
             .mapLatest { items ->
                 val now = Clock.System.now()
                 planner.plan(
@@ -142,31 +157,22 @@ class UpcomingViewModel(
                     context = contextReader.read(now),
                 )
                     .filterIsInstance<LibraryUpdateDecision.Leave>()
-                    .filter { it.reason !in PASSING_REASONS }
-                    .flatMap { leave ->
-                        (listOf(leave.item.entry) + leave.item.memberEntries).map { it.id to leave.reason }
-                    }
-                    .toMap()
+                    .filterNot { it.reason.passesWithTime }
+                    .associate { it.item.entry.id to it.reason }
             }
             .onStart { emit(emptyMap()) }
     }
 
-    private fun List<Entry>.toUpcomingUIModels(
+    private fun List<UpcomingRelease>.toUpcomingUIModels(
         notChecked: Map<Long, EntryUpdateDecisionReason>,
     ): List<UpcomingUIModel> {
         var entryCount = 0
-        return fastMap { UpcomingUIModel.Item(it, notChecked[it.id]) }
+        return fastMap { UpcomingUIModel.Item(it, notChecked[it.item.entry.id]) }
             .insertSeparatorsReversed { before, after ->
                 if (after != null) entryCount++
 
-                val beforeDate = before?.entry
-                    ?.expectedNextUpdate
-                    ?.toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-                    ?.date
-                val afterDate = after?.entry
-                    ?.expectedNextUpdate
-                    ?.toLocalDateTime(TimeZoneContext.System.currentTimeZone())
-                    ?.date
+                val beforeDate = before?.release?.expectedAt?.toLocalDate()
+                val afterDate = after?.release?.expectedAt?.toLocalDate()
 
                 if (beforeDate != afterDate && afterDate != null) {
                     UpcomingUIModel.Header(afterDate, entryCount).also { entryCount = 0 }
@@ -174,6 +180,14 @@ class UpcomingViewModel(
                     null
                 }
             }
+    }
+
+    private fun Instant.toLocalDate(): LocalDate {
+        return toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
+    }
+
+    private fun startOfToday(): Instant {
+        return Clock.System.now().toLocalDate().atStartOfDayIn(TimeZoneContext.System.currentTimeZone())
     }
 
     private fun List<UpcomingUIModel>.toEvents(): Map<LocalDate, Int> {
@@ -196,18 +210,12 @@ class UpcomingViewModel(
         mutableState.update { it.copy(selectedYearMonth = yearMonth) }
     }
 
-    private fun getUpcomingItemPreferenceFlow(profileId: Long): Flow<ItemPreferences> {
+    private fun categoryFilter(): Flow<CategoryFilter> {
         return combine(
-            upcomingPreferences.filterExcludedCategories.changes(),
             upcomingPreferences.filterIncludedCategories.changes(),
-            hiddenSourceIds.subscribe(profileId),
-        ) { excluded, included, hiddenSources ->
-            ItemPreferences(
-                filterExcludedCategories = excluded,
-                filterIncludedCategories = included,
-                hiddenSources = hiddenSources,
-            )
-        }
+            upcomingPreferences.filterExcludedCategories.changes(),
+            ::CategoryFilter,
+        )
     }
 
     fun resetDialog() {
@@ -237,12 +245,11 @@ class UpcomingViewModel(
         }
     }
 
-    @Immutable
-    private data class ItemPreferences(
-        val filterExcludedCategories: List<Long>,
-        val filterIncludedCategories: List<Long>,
-        val hiddenSources: Set<Long>,
-    )
+    private companion object {
+        val RELEASING_STATUSES = setOf(EntryStatus.ONGOING, EntryStatus.PUBLISHING_FINISHED)
+    }
+
+    private data class CategoryFilter(val included: List<Long>, val excluded: List<Long>)
 
     data class State(
         val profileId: Long? = null,
@@ -260,12 +267,5 @@ class UpcomingViewModel(
 
     sealed interface Dialog {
         data object FilterSheet : Dialog
-    }
-
-    private companion object {
-        val PASSING_REASONS = setOf(
-            EntryUpdateDecisionReason.OUTSIDE_RELEASE_PERIOD,
-            EntryUpdateDecisionReason.NOT_DUE,
-        )
     }
 }

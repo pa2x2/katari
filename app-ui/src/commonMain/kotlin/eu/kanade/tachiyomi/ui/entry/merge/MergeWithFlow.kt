@@ -95,7 +95,7 @@ class MergeWithFlow(
                 targets = targets,
                 visibleTargets = targets,
             )
-            // The picker is usable while the likely matches, which compare covers and descriptions, are looked for
+            // The picker is usable while the likely matches are looked for among the whole library
             val likely = likelyTargets(entry, targets)
             sheetState.update { sheet ->
                 val current = sheet as? MergeWithSheet.SelectTarget ?: return@update sheet

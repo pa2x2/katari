@@ -53,6 +53,14 @@ data class EntryProgressState(
     val identity: EntryProgressIdentity
         get() = EntryProgressIdentity(entryId, contentKey, resourceKey)
 
+    /**
+     * When the chapter was last opened, 0 when it wasn't. Marking it unread also dates its place, to clear it on other
+     * devices, and that opens nothing. Reading taken over from older versions can lack a place too, but it was saved
+     * together with being read.
+     */
+    val openedAt: Long
+        get() = locatorUpdatedAt.takeIf { !locator.isEmpty || (completed && it == completionUpdatedAt) } ?: 0L
+
     fun mergeWith(incoming: EntryProgressState): EntryProgressState {
         require(identity == incoming.identity) { "progress identities must match" }
 

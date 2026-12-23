@@ -3,21 +3,10 @@ package app.katari.translation.ui.presentation.content
 import androidx.compose.runtime.Composable
 import app.katari.language.api.name.displayName
 import app.katari.translation.api.preparation.TranslationRejectionReason
-import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
+import app.katari.translation.ui.presentation.engine.message
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-
-@Composable
-internal fun TranslationSystemSetupReason.message(): String {
-    return when (this) {
-        TranslationSystemSetupReason.ServiceDisabled ->
-            stringResource(MR.strings.translation_service_disabled)
-        TranslationSystemSetupReason.LanguageModelsRequired ->
-            stringResource(MR.strings.translation_system_setup_required)
-        is TranslationSystemSetupReason.ProviderActionRequired -> description
-    }
-}
 
 @Composable
 internal fun TranslationUnavailableReason.message(): String {
@@ -35,7 +24,7 @@ internal fun TranslationUnavailableReason.message(): String {
                 target.displayName(),
             )
         is TranslationUnavailableReason.EngineUnavailable ->
-            stringResource(MR.strings.translation_engine_unavailable, engine.value, reason)
+            failure.message()
     }
 }
 

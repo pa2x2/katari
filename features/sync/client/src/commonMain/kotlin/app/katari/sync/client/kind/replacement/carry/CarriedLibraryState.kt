@@ -56,6 +56,11 @@ internal class CarriedLibraryState(private val carry: ReplacementCarry) {
                 } else {
                     to.dateAdded
                 },
+                displayName = if (carry.carries(EntryMigrationOption.DISPLAY_NAME)) {
+                    carry.after(from.displayName) ?: to.displayName
+                } else {
+                    to.displayName
+                },
                 notes = carry.ruled(fields.notes, from.notes, to.notes),
                 libraryPinned = if (inLibrary) {
                     carry.ruled(fields.libraryPinned, from.libraryPinned, to.libraryPinned)

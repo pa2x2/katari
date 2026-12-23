@@ -10,6 +10,7 @@ import app.katari.text.recognition.api.preparation.TextRecognitionRequirement
 import app.katari.text.recognition.api.preparation.TextRecognitionSetupPreparation
 import app.katari.text.recognition.api.request.TextRecognitionSetupRequest
 import app.katari.translation.api.TranslationFeature
+import app.katari.translation.api.engine.TranslationEngineId
 import app.katari.translation.api.engine.TranslationEngineSelection
 import app.katari.translation.api.preparation.TranslationPreparation
 import app.katari.translation.api.preparation.TranslationRequirement
@@ -32,9 +33,13 @@ internal class MangaChapterTranslationPreparer(
 ) {
     /**
      * @param pageLanguage the series' chosen page language, else its source's; `null` when neither is known.
-     * @param targetLanguage the series' chosen target; `null` follows the profile.
+     * @param targetLanguage the series' chosen target; `null` follows the profile, as a `null` [engine] does.
      */
-    suspend fun prepare(pageLanguage: LanguageTag?, targetLanguage: LanguageTag?): EntryTranslatePreparation {
+    suspend fun prepare(
+        pageLanguage: LanguageTag?,
+        targetLanguage: LanguageTag?,
+        engine: TranslationEngineId?,
+    ): EntryTranslatePreparation {
         val requirements = mutableListOf<EntryTranslateRequirement>()
         val pipeline = when (val setup = recognition.prepare(TextRecognitionSetupRequest(pageLanguage))) {
             is TextRecognitionSetupPreparation.Ready -> setup.pipeline
@@ -58,7 +63,7 @@ internal class MangaChapterTranslationPreparer(
                 targetLanguage = targetLanguage
                     ?.let(TranslationTargetLanguageSelection::Explicit)
                     ?: TranslationTargetLanguageSelection.Default,
-                engine = TranslationEngineSelection.ProfileDefault,
+                engine = engine?.let(TranslationEngineSelection::Explicit) ?: TranslationEngineSelection.ProfileDefault,
             ),
         )
         val ready = when (route) {

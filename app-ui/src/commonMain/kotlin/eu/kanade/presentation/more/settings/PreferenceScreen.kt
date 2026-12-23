@@ -5,14 +5,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastForEachIndexed
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.ui.di.LocalAppUiGraph
-import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
@@ -29,21 +28,15 @@ fun PreferenceScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val state = rememberLazyListState()
-    // Only a highlight set before the page first composes is its own: a page already shown, such as the one beside
-    // the settings list while a search result opens another, would otherwise take the next page's highlight
-    val highlightKey = remember { SearchableSettings.highlightKey }
+    val currentItems by rememberUpdatedState(items)
+    val highlight = rememberPageHighlight { title ->
+        // A page just opened slides in first, and one showing its sync view goes back to its settings
+        delay(0.5.seconds)
+        val index = currentItems.findHighlightedIndex(title)
+        if (index >= 0) state.animateScrollToItem(index)
+    }
     val profileStore = LocalAppUiGraph.current.profileStore
     val allItemsProfileSpecific = items.isNotEmpty() && items.all { it.belongsToProfile(profileStore) }
-    if (highlightKey != null) {
-        LaunchedEffect(Unit) {
-            val i = items.findHighlightedIndex(highlightKey)
-            if (i >= 0) {
-                delay(0.5.seconds)
-                state.animateScrollToItem(i)
-            }
-            SearchableSettings.highlightKey = null
-        }
-    }
 
     val topLevelPositions = rowGroupPositions(items)
 
@@ -68,7 +61,7 @@ fun PreferenceScreen(
                             PreferenceGroupHeader(
                                 title = preference.title,
                                 isProfileSpecific = showGroupChip,
-                                highlighted = preference.title == highlightKey,
+                                highlight = highlight?.takeIf { it.title == preference.title },
                                 setting = preference.storedPreference,
                             )
                         }
@@ -77,7 +70,7 @@ fun PreferenceScreen(
                     itemsIndexed(preference.preferenceItems, key = { index, _ -> itemKeys[index] }) { index, item ->
                         PreferenceItem(
                             item = item,
-                            highlightKey = highlightKey,
+                            highlight = highlight,
                             showProfileChip = !allItemsProfileSpecific && !showGroupChip &&
                                 item.belongsToProfile(profileStore),
                             groupPosition = positions[index],
@@ -91,7 +84,7 @@ fun PreferenceScreen(
                 is Preference.PreferenceItem<*, *> -> item(key = keys.of(preference)) {
                     PreferenceItem(
                         item = preference,
-                        highlightKey = highlightKey,
+                        highlight = highlight,
                         showProfileChip = !allItemsProfileSpecific && preference.belongsToProfile(profileStore),
                         groupPosition = topLevelPositions[i],
                     )
@@ -106,8 +99,8 @@ fun PreferenceScreen(
     }
 }
 
-private fun List<Preference>.findHighlightedIndex(highlightKey: String): Int {
-    return flatMap {
+private fun List<Preference>.findHighlightedIndex(title: String): Int {
+    return filterNot { it is Preference.PreferenceGroup && !it.visible }.flatMap {
         if (it is Preference.PreferenceGroup) {
             buildList<String?> {
                 add(it.title) // Header
@@ -117,7 +110,7 @@ private fun List<Preference>.findHighlightedIndex(highlightKey: String): Int {
         } else {
             listOf(it.title)
         }
-    }.indexOfFirst { it == highlightKey }
+    }.indexOfFirst { it == title }
 }
 
 private const val END_GAP_KEY = "end-gap"

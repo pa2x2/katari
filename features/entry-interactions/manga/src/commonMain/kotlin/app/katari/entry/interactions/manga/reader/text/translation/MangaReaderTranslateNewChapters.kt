@@ -1,9 +1,11 @@
 package app.katari.entry.interactions.manga.reader.text.translation
 
+import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.newchapters.EntryNewChapterAction
 import app.katari.entry.interactions.newchapters.EntryNewChapterWork
 import app.katari.entry.interactions.newchapters.EntryNewChaptersFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
+import app.katari.entry.translation.ui.newchapters.NewChapterTranslationSetup
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -34,6 +36,7 @@ internal class MangaReaderTranslateNewChapters(
     private val series: StateFlow<Entry?>,
     private val newChapters: EntryNewChaptersFeature,
     private val translate: EntryTranslateFeature,
+    private val setup: NewChapterTranslationSetup,
 ) {
     /** Null when the series' chapters cannot be translated in the background. */
     val choice: StateFlow<EntryNewChapterWork?> = series
@@ -52,7 +55,7 @@ internal class MangaReaderTranslateNewChapters(
 
     private val offered = MutableStateFlow<Offer?>(null)
 
-    /** Downloaded chapters that are not translated, offered right after the choice is set to always. */
+    /** Downloaded chapters that are not translated, offered once the choice is set to always and they can be. */
     val offer: StateFlow<Offer?> = offered.asStateFlow()
 
     private val downloadSet = Channel<Unit>(Channel.CONFLATED)
@@ -60,12 +63,33 @@ internal class MangaReaderTranslateNewChapters(
     /** Emits when setting always also set the series' new chapters to download, which the sheet says. */
     val downloadSetToAlways: Flow<Unit> = downloadSet.receiveAsFlow()
 
+    /** Whether the series is set to always but translation still needs something, which [openSetup] lists. */
+    val setupMissing: StateFlow<Boolean> = setup.missing
+
+    /** Emits when something [openSetup] listed is settled, which the pages on screen may have waited for too. */
+    val setupFixes: Flow<Unit> = setup.fixes
+
+    init {
+        scope.launch {
+            choice.collect { choice ->
+                setup.watch(listOfNotNull(series.value.takeIf { choice?.mode == EntryRuleMode.ALWAYS }))
+            }
+        }
+    }
+
+    fun openSetup() {
+        series.value?.let { setup.open(listOf(it)) }
+    }
+
+    @Composable
+    fun Overlay() = setup.Overlay()
+
     fun setMode(mode: EntryRuleMode) {
         val entry = series.value ?: return
         scope.launch {
             val set = newChapters.setMode(listOf(entry), EntryNewChapterAction.Work(EntryTranslateFeature.KIND), mode)
             if (set.isNotEmpty()) downloadSet.trySend(Unit)
-            offered.value = if (mode == EntryRuleMode.ALWAYS) {
+            offered.value = if (mode == EntryRuleMode.ALWAYS && setup.settle(listOf(entry))) {
                 translate.undoneDownloads(entry).takeIf { it.isNotEmpty() }?.let { Offer(entry, it) }
             } else {
                 null

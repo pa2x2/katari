@@ -6,7 +6,9 @@ import app.katari.language.runtime.identification.AutomaticTextLanguageResolutio
 import app.katari.language.runtime.identification.AutomaticTextLanguageResolver
 import app.katari.translation.api.TranslationFeature
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.api.engine.TranslationEngineSelection
+import app.katari.translation.api.engine.failure
 import app.katari.translation.api.language.TranslationDefaultTarget
 import app.katari.translation.api.preparation.ReadyTranslation
 import app.katari.translation.api.preparation.TranslationEngineChoiceReason
@@ -15,6 +17,7 @@ import app.katari.translation.api.preparation.TranslationRejectionReason
 import app.katari.translation.api.preparation.TranslationRequirement
 import app.katari.translation.api.preparation.TranslationRoutePreparation
 import app.katari.translation.api.preparation.TranslationTargetChoiceReason
+import app.katari.translation.api.preparation.TranslationUnavailableReason
 import app.katari.translation.api.provider.TranslationProviderOutputMode
 import app.katari.translation.api.provider.TranslationProviderPresentation
 import app.katari.translation.api.request.ResolvedTranslationRequest
@@ -48,6 +51,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.logcat
 
 fun interface TranslationDefaultTargetLanguageResolver {
     fun resolve(): TranslationDefaultTarget?
@@ -149,7 +154,7 @@ class DefaultTranslationFeature(
                     remember(prepared.request, execution.translatedText, influences)
                     TranslationExecution.Success(prepared.result(execution.translatedText))
                 } else {
-                    invalidProviderOutput(prepared.request.engine)
+                    invalidProviderOutput(engine)
                 }
 
             is TranslationEngineExecution.PreparationChanged -> TranslationExecution.PreparationChanged(
@@ -160,15 +165,14 @@ class DefaultTranslationFeature(
                 if (prepared.presentation.outputMode == TranslationProviderOutputMode.ProviderSurface) {
                     TranslationExecution.ProviderSurfaceOpened(prepared.presentation)
                 } else {
-                    invalidProviderOutput(prepared.request.engine)
+                    invalidProviderOutput(engine)
                 }
 
-            is TranslationEngineExecution.Failed -> TranslationExecution.Failed(
-                TranslationFailureReason.ProviderFailure(
-                    engine = prepared.request.engine,
-                    message = execution.message,
-                ),
+            TranslationEngineExecution.NoTranslation -> TranslationExecution.Failed(
+                TranslationFailureReason.NoTranslation(engine.catalogEntry.engineName),
             )
+
+            is TranslationEngineExecution.Failed -> engine.failed(execution.problem)
         }
     }
 
@@ -305,6 +309,9 @@ class DefaultTranslationFeature(
             )
 
             is TranslationEnginePreparation.Unavailable -> TranslationPreparation.Unavailable(reason)
+            is TranslationEnginePreparation.Failed -> TranslationPreparation.Unavailable(
+                TranslationUnavailableReason.EngineUnavailable(engine.catalogEntry.failure(problem)),
+            )
         }
     }
 
@@ -317,14 +324,13 @@ class DefaultTranslationFeature(
         )
     }
 
-    private fun invalidProviderOutput(engine: TranslationEngineId): TranslationExecution.Failed {
-        return TranslationExecution.Failed(
-            TranslationFailureReason.ProviderFailure(
-                engine = engine,
-                message = "Translation provider returned an incompatible output mode",
-            ),
-        )
+    private fun invalidProviderOutput(engine: TranslationEngine): TranslationExecution.Failed {
+        logcat(LogPriority.WARN) { "${engine.catalogEntry.id.value} answered in another output mode than it declares" }
+        return engine.failed(TranslationEngineProblem.Failed)
     }
+
+    private fun TranslationEngine.failed(problem: TranslationEngineProblem) =
+        TranslationExecution.Failed(TranslationFailureReason.EngineFailed(catalogEntry.failure(problem)))
 
     private suspend fun cached(request: ResolvedTranslationRequest, influences: List<String>): String? =
         resultCache?.let { cache -> withContext(ioDispatcher) { cache.get(request, influences) } }

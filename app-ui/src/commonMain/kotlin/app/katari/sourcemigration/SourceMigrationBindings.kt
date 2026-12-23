@@ -17,6 +17,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import tachiyomi.data.DatabaseHandler
+import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.NetworkToLocalEntry
 import tachiyomi.domain.entry.repository.EntryRepository
 
@@ -84,9 +85,11 @@ object SourceMigrationBindings {
         sessionStore: SourceMigrationSessionStore,
         candidateEntryResolver: SourceMigrationCandidateEntryResolver,
         migration: EntryMigrationFeature,
+        getEntry: GetEntry,
     ): SourceMigrationTargetSelector = SourceMigrationTargetSelector(
         sessionStore,
         candidateEntryResolver,
         migration,
+        getEntry,
     )
 }

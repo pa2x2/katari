@@ -4,6 +4,7 @@ import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentati
 import app.katari.entry.interactions.presentation.EntryMarkedVocabulary
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
+import app.katari.entry.interactions.presentation.EntryReleaseEstimateVocabulary
 import app.katari.entry.interactions.presentation.EntryTypePresentation
 import app.katari.entry.interactions.presentation.EntryUpdateNotificationVocabulary
 import app.katari.entry.interactions.runtime.EntryTypePresentationProvider
@@ -38,7 +39,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         childCountPlural = MR.plurals.anime_num_episodes,
         completedChildCountPlural = MR.plurals.activity_completed_episodes,
         missingChildCountPlural = MR.plurals.missing_episodes,
-        childCountReasonLabel = MR.strings.episodes,
+        hiddenChildCountPlural = MR.plurals.hidden_episodes,
         mergeTargetsNoteLabel = MR.strings.merge_targets_note_anime,
         mergeTargetsAllLabel = MR.strings.merge_targets_all_anime,
         noPinnedSourcesLabel = MR.strings.no_pinned_sources_anime,
@@ -68,8 +69,12 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         newChildrenHeaderLabel = MR.strings.entry_new_episodes_header,
         downloadNewChildrenLabel = MR.strings.download_new_episodes,
         downloadNumberSortLabel = MR.strings.action_order_by_episode_number,
-        intervalExpectedUpdateLabel = MR.strings.anime_interval_expected_update,
-        intervalExpectedUpdateNullLabel = MR.strings.anime_interval_expected_update_null,
+        releaseEstimate = EntryReleaseEstimateVocabulary(
+            expected = MR.strings.anime_interval_expected_update,
+            expectedToday = MR.strings.anime_interval_expected_update_today,
+            stopped = MR.strings.anime_interval_no_release,
+            none = MR.strings.anime_interval_expected_update_null,
+        ),
         immersiveOpenLabel = MR.strings.browse_anime_feed_open_in_player,
         immersiveOpenIcon = MaterialSymbols.RoundedFilled.PlayArrow,
         historySubtitle = EntryHistorySubtitlePresentation.NameTimestampAndDuration,

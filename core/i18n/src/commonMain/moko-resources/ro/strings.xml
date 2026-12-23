@@ -414,7 +414,6 @@
     <string name="rotation_landscape">Peisaj</string>
     <string name="pref_landscape_zoom">Măriți imaginea în format peisaj</string>
     <string name="pref_reset_viewer_flags">Resetați setările de cititor per serie</string>
-    <string name="pref_reset_viewer_flags_summary">Resetați modul de citire si orientare pentru toate seriile</string>
     <string name="download_ahead">Descarcă înainte</string>
     <string name="multi_lang">Multiple</string>
     <string name="label_background_activity">Activități în fundal</string>
@@ -425,7 +424,6 @@
     <string name="theme_tidalwave">Tsunami</string>
     <string name="ext_installer_legacy">Versiune veche</string>
     <string name="rotation_reverse_portrait">Format portret întors</string>
-    <string name="pref_reset_viewer_flags_success">Toate setările de citire au fost resetate</string>
     <string name="popular">Populare</string>
     <string name="remove_manga">Sunteți pe cale să eliminați \"%s\" din biblioteca dvs</string>
     <string name="appwidget_updates_description">Vizualizați intrările recent actualizate din bibliotecă</string>
@@ -511,7 +509,6 @@
     <string name="onboarding_permission_ignore_battery_opts">Utilizarea bateriei în fundal</string>
     <string name="onboarding_permission_action_grant">Acordă</string>
     <string name="no_location_set">Nici o locație pentru stocare nu a fost setată</string>
-    <string name="manga_interval_expected_update">Se preconizează că vor fi lansate noi capitole în aproximativ %1$s, verifică la fiecare %2$s.</string>
     <string name="manga_interval_expected_update_soon">În curând</string>
     <string name="manga_interval_custom_amount">Frecvența personalizată de actualizare:</string>
     <string name="onboarding_action_finish">Începe</string>

@@ -11,16 +11,17 @@ import tachiyomi.data.DatabaseHandler
 import tachiyomi.data.entry.EntryMapper
 import tachiyomi.domain.entry.model.DuplicateEntryCandidate
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.service.DuplicateConfig
-import tachiyomi.domain.entry.service.DuplicateEntryMetadata
-import tachiyomi.domain.entry.service.DuplicateLibraryCandidate
-import tachiyomi.domain.entry.service.DuplicateLibrarySupport
-import tachiyomi.domain.entry.service.toDuplicateConfig
+import tachiyomi.domain.entry.service.duplicate.DuplicateConfig
+import tachiyomi.domain.entry.service.duplicate.DuplicateFinder
+import tachiyomi.domain.entry.service.duplicate.LibraryTitle
+import tachiyomi.domain.entry.service.duplicate.toDuplicateConfig
 import tachiyomi.domain.library.service.DuplicatePreferences
+import tachiyomi.domain.source.service.SourceManager
 
 internal class AppEntryMergeDuplicateCandidateHost(
     private val handler: DatabaseHandler,
     private val preferences: DuplicatePreferences,
+    private val sourceManager: SourceManager,
 ) {
     suspend fun candidates(
         profileId: Long,
@@ -74,21 +75,8 @@ internal class AppEntryMergeDuplicateCandidateHost(
     private fun duplicateConfig(): Flow<DuplicateConfig> {
         return combine(
             preferences.extendedDuplicateDetectionEnabled.changes(),
-            preferences.minimumMatchScore.changes(),
-            combine(
-                preferences.descriptionWeight.changes(),
-                preferences.authorWeight.changes(),
-                preferences.artistWeight.changes(),
-                preferences.coverWeight.changes(),
-            ) { _, _, _, _ -> Unit },
-            combine(
-                preferences.genreWeight.changes(),
-                preferences.statusWeight.changes(),
-                preferences.chapterCountWeight.changes(),
-                preferences.titleWeight.changes(),
-            ) { _, _, _, _ -> Unit },
             preferences.titleExclusionPatterns.changes(),
-        ) { _, _, _, _, _ -> preferences.toDuplicateConfig() }
+        ) { _, _ -> preferences.toDuplicateConfig() }
     }
 
     private suspend fun libraryEntries(profileId: Long): List<Entry> {
@@ -134,75 +122,31 @@ internal class AppEntryMergeDuplicateCandidateHost(
         val membershipByEntry = memberships
             .flatMap { membership -> membership.orderedEntryIds.map { it to membership } }
             .toMap()
-        val current = entry.toMetadata(counts[entry.id])
         val excludedIds = membershipByEntry[entry.id]?.orderedEntryIds?.toSet() ?: setOf(entry.id)
-        val candidates = buildCandidates(sameTypeLibraryEntries, memberships, counts)
-        DuplicateLibrarySupport.detectDuplicates(
-            currentEntry = current,
-            libraryEntries = candidates,
-            excludedIds = excludedIds,
-            config = config,
-        ).map { match ->
-            DuplicateEntryCandidate(
-                entry = match.item,
-                count = match.count,
-                cheapScore = match.cheapScore,
-                scoreMax = match.scoreMax,
-                score = match.score,
-                reasons = match.reasons,
-            )
-        }
+        DuplicateFinder(config, sourceName = { sourceManager.getDisplayInfo(it).name }).find(
+            entry = entry,
+            library = libraryTitles(sameTypeLibraryEntries, membershipByEntry, counts)
+                .filterNot { title -> title.members.any { it.id in excludedIds } },
+        )
     }
 
-    private fun buildCandidates(
+    private fun libraryTitles(
         libraryEntries: List<Entry>,
-        memberships: List<EntryMergeMembershipSnapshot>,
+        membershipByEntry: Map<Long, EntryMergeMembershipSnapshot>,
         counts: Map<Long, Long>,
-    ): List<DuplicateLibraryCandidate<Entry>> {
+    ): List<LibraryTitle> {
         val entriesById = libraryEntries.associateBy(Entry::id)
-        val membershipByEntry = memberships
-            .flatMap { membership -> membership.orderedEntryIds.map { it to membership } }
-            .toMap()
         val consumed = mutableSetOf<Long>()
         return libraryEntries.mapNotNull { entry ->
             if (!consumed.add(entry.id)) return@mapNotNull null
             val membership = membershipByEntry[entry.id]
-            val members = membership?.orderedEntryIds.orEmpty().mapNotNull(entriesById::get)
-            if (members.size > 1) {
-                consumed += members.map(Entry::id)
-                val target = entriesById[membership!!.targetEntryId] ?: members.first()
-                val total = members.sumOf { counts[it.id] ?: 0L }
-                DuplicateLibraryCandidate(
-                    item = target,
-                    sortTitle = target.displayTitle,
-                    memberIds = members.map(Entry::id),
-                    memberEntries = members.map { it.toMetadata(total) },
-                    count = total,
-                )
-            } else {
-                val count = counts[entry.id] ?: 0L
-                DuplicateLibraryCandidate(
-                    item = entry,
-                    sortTitle = entry.displayTitle,
-                    memberIds = listOf(entry.id),
-                    memberEntries = listOf(entry.toMetadata(count)),
-                    count = count,
-                )
-            }
+            val members = membership?.orderedEntryIds.orEmpty().mapNotNull(entriesById::get).ifEmpty { listOf(entry) }
+            consumed += members.map(Entry::id)
+            LibraryTitle(
+                entry = membership?.targetEntryId?.let(entriesById::get) ?: members.first(),
+                members = members,
+                count = members.sumOf { counts[it.id] ?: 0L },
+            )
         }
-    }
-
-    private fun Entry.toMetadata(count: Long?): DuplicateEntryMetadata {
-        return DuplicateEntryMetadata(
-            id = id,
-            title = title,
-            alternativeTitles = alternativeTitles,
-            description = description,
-            primaryCreator = author,
-            secondaryCreator = artist,
-            genres = genre,
-            status = status.value.toLong(),
-            count = count,
-        )
     }
 }

@@ -411,8 +411,6 @@
     <string name="pref_clear_webview_data">Vyčistit data WebView</string>
     <string name="webview_data_deleted">Data z WebView vyčištěna</string>
     <string name="network_not_metered">Pouze na neměřené síti</string>
-    <string name="pref_reset_viewer_flags_success">Všechna nastavení čtečky byla resetována</string>
-    <string name="pref_reset_viewer_flags_summary">Resetuje režim čtení a orientaci všech sérií</string>
     <string name="pref_reset_viewer_flags">Resetování nastavení čtečky pro jednotlivé série</string>
     <string name="pref_reset_viewer_flags_error">Nastavení čtečky se nepodařilo resetovat</string>
     <string name="empty_screen">No, tohle je trapné</string>
@@ -514,7 +512,6 @@
     <string name="onboarding_permission_action_grant">Udělit</string>
     <string name="onboarding_storage_folder_info">Vyberte složku, kde %1$s bude ukládat stahování kapitol, zálohy a další. \n \nJe doporučena vyhrazená složka.</string>
     <string name="onboarding_storage_selected_folder">Vybraná složka: %s</string>
-    <string name="manga_interval_expected_update">Předpoklad vydání nových kapitol za zhruba %1$s, kontrola co %2$s.</string>
     <string name="manga_interval_custom_amount">Vlastní frekvence aktualizace:</string>
     <string name="onboarding_storage_help_action">Průvodce uložištěm</string>
     <string name="theme_nord">Nord</string>

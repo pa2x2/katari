@@ -6,10 +6,13 @@ import app.katari.translation.api.request.ResolvedTranslationRoute
 import app.katari.translation.provider.libretranslate.protocol.LibreTranslateLanguage
 import app.katari.translation.provider.libretranslate.protocol.LibreTranslateService
 import app.katari.translation.provider.server.ServerConnectionSettings
+import app.katari.translation.provider.server.call.ServerProblems
 import app.katari.translation.spi.engine.TranslationEngineDeviceAvailability
 import app.katari.translation.spi.engine.TranslationEnginePreparation
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.runTest
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -57,7 +60,7 @@ class LibreTranslateServerEngineTest {
     private fun engine(
         settings: FakeSettings = FakeSettings(),
         serviceFactory: () -> LibreTranslateService? = { FakeService() },
-    ) = LibreTranslateServerEngine(settings, serviceFactory)
+    ) = LibreTranslateServerEngine(settings, ServerProblems { true }, serviceFactory)
 
     private fun route(
         source: LanguageTag = ENGLISH,
@@ -79,7 +82,9 @@ class LibreTranslateServerEngineTest {
         override val apiKey: String? = null,
         override val isInitiallyVerified: Boolean = true,
         override var disclosureAccepted: Boolean = true,
-    ) : ServerConnectionSettings
+    ) : ServerConnectionSettings {
+        override val verifications: Flow<Unit> = emptyFlow()
+    }
 
     private class FakeService(
         private val languages: List<LibreTranslateLanguage> = emptyList(),

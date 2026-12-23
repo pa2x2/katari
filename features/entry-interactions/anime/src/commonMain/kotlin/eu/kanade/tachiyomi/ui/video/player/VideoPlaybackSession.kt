@@ -31,6 +31,7 @@ internal class VideoPlaybackSession(
         val safePositionMs = positionMs.coerceAtLeast(0L)
         val safeDurationMs = durationMs.coerceAtLeast(0L)
         // Watching a finished episode again keeps it watched, as re-reading keeps a chapter read.
+        // Leaving the mark's time alone tells its new place from an old one, see isWatchedAgain.
         val completed = savedCompleted || countsAsWatched(safePositionMs, safeDurationMs)
         val completedNow = completed && !savedCompleted
         val timestamp = now()

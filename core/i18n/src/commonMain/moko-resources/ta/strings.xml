@@ -408,8 +408,6 @@
     <string name="webview_data_deleted">வெப்வியூ தரவு அழிக்கப்பட்டது</string>
     <string name="pref_refresh_library_covers">நூலக அட்டைகளைப் புதுப்பிக்கவும்</string>
     <string name="pref_reset_viewer_flags">ஒவ்வொரு தொடர் வாசகர் அமைப்புகளையும் மீட்டமைக்கவும்</string>
-    <string name="pref_reset_viewer_flags_summary">அனைத்து தொடர்களின் வாசிப்பு முறை மற்றும் நோக்குநிலையை மீட்டமைக்கிறது</string>
-    <string name="pref_reset_viewer_flags_success">அனைத்து வாசகர் அமைப்புகளும் மீட்டமைக்கப்படுகின்றன</string>
     <string name="pref_reset_viewer_flags_error">வாசகர் அமைப்புகளை மீட்டமைக்க முடியவில்லை</string>
     <string name="pref_dump_crash_logs_summary">டெவலப்பர்களுடன் பகிர்வதற்காக பிழை பதிவுகளை ஒரு கோப்பில் சேமிக்கிறது</string>
     <string name="label_background_activity">பின்னணி செயல்பாடு</string>
@@ -455,7 +453,6 @@
     <string name="snack_add_to_library">நூலகத்தில் சேர்க்கவா?</string>
     <string name="description_placeholder">விளக்கம் இல்லை</string>
     <string name="display_mode_chapter">அத்தியாயம் %1$s</string>
-    <string name="manga_interval_expected_update">புதிய அத்தியாயங்கள் சுமார் %1$s இல் வெளியிடப்படும் என்று கணிக்கப்பட்டுள்ளது, ஒவ்வொரு %2$s ஐச் சுற்றி உள்ளது.</string>
     <string name="manga_interval_expected_update_null">இந்த மங்கா முடிந்தது, அல்லது கணிக்கப்பட்ட வெளியீட்டு தேதி இல்லை.</string>
     <string name="manga_interval_expected_update_soon">விரைவில்</string>
     <string name="manga_interval_custom_amount">தனிப்பயன் புதுப்பிப்பு அதிர்வெண்:</string>

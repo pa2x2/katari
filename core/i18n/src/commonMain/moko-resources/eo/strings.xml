@@ -511,9 +511,7 @@
     <string name="pref_dump_crash_logs_summary">Konservas protokolojn pri eraroj dosieren por kunigi kun la programistoj</string>
     <string name="label_background_activity">Fona aktiveco</string>
     <string name="pref_clear_webview_data">Viŝi datumojn de WebView</string>
-    <string name="pref_reset_viewer_flags_success">Restarigo de ĉiuj legilaj agordoj</string>
     <string name="requires_app_restart">Devigas restartigi apon por efektiviĝi</string>
-    <string name="pref_reset_viewer_flags_summary">Restarigas legadan reĝimon kaj orientiĝon de ĉiuj serioj</string>
     <string name="pref_invalidate_download_cache">Reindeksi elŝutojn</string>
     <string name="download_cache_invalidated">Rekreado de indekso de elŝutoj</string>
     <string name="pref_clear_database_summary">Forigi historion de elementoj ne konservitaj en biblioteko</string>
@@ -545,7 +543,6 @@
     <string name="cancelled">Rezignita</string>
     <string name="on_hiatus">En hiato</string>
     <string name="copied_to_clipboard_plain">Kopiita al tondujo</string>
-    <string name="manga_interval_expected_update">Novaj ĉapitroj prognozataj eldoni post ĉirkaŭ %1$s, kontrolas ĉirkaŭ ĉiu %2$s.</string>
     <string name="manga_interval_expected_update_null">Ĉi tiu mangao estas aŭ finita, aŭ ne havas prognozatan eldonotan daton.</string>
     <string name="manga_interval_custom_amount">Propra ĝisdatiga ofteco:</string>
     <string name="custom_cover">Propra kovrilo</string>

@@ -26,7 +26,8 @@ private fun TranslationEnginePickerPreview() {
                 engines = previewEngineStates(),
                 selected = PREVIEW_READY_ENGINE.id,
                 onSelect = {},
-                showManagementActions = true,
+                onOpenSetup = {},
+                onOpenDocumentation = {},
                 showMissingSelectionNotice = true,
             )
         }
@@ -43,7 +44,8 @@ private fun TranslationEngineSessionPickerPreview() {
                 engines = previewEngineStates(),
                 selected = PREVIEW_UNAVAILABLE_ENGINE.id,
                 onSelect = {},
-                selectableOnly = true,
+                onOpenSetup = {},
+                onOpenDocumentation = {},
             )
         }
     }
@@ -58,7 +60,8 @@ private fun TranslationEngineMissingSelectionPreview() {
                 engines = previewEngineStates(),
                 selected = TranslationEngineId("removed-engine"),
                 onSelect = {},
-                showManagementActions = true,
+                onOpenSetup = {},
+                onOpenDocumentation = {},
                 showMissingSelectionNotice = true,
             )
         }

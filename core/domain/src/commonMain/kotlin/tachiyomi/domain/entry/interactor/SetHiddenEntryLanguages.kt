@@ -21,4 +21,9 @@ class SetHiddenEntryLanguages(
             repository.setChoices(entryIds, languages.languages.associate { it.language to (it.language in hidden) })
         }
     }
+
+    /** Drops the choice, so the series follows the languages the person uses sources in again. */
+    suspend fun reset(entryIds: Collection<Long>) {
+        repository.clearChoices(entryIds)
+    }
 }

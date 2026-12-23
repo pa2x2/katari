@@ -1,8 +1,10 @@
 package eu.kanade.presentation.library.update.report.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -13,6 +15,7 @@ import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.content.TonedText
+import app.katari.presentation.kit.content.lineHeight
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.theme.ContentTone
@@ -26,7 +29,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * An entry of the report led by its cover, or with a null [entry] a source standing for several entries. [actions]
- * sit under the text, lined up with the title.
+ * sit under the text, lined up with the title. A [subtitle] that [isError] shows whole, as it says why a check failed.
  *
  * An entry's details start with its type's icon and end with its [sourceName], as in Updates, so entries of the same
  * title, such as a manga and its novel, tell apart. [onClickCover] opens the entry where the row itself does something
@@ -45,6 +48,7 @@ internal fun ReportRow(
     actions: (@Composable () -> Unit)? = null,
 ) {
     val subtitleTone = if (isError) ContentTone.Error else ContentTone.Inherit
+    val subtitleMaxLines = if (isError) Int.MAX_VALUE else 1
     if (entry == null) {
         SettingsRow(
             title = title,
@@ -56,7 +60,7 @@ internal fun ReportRow(
                         text = subtitle,
                         role = TextRole.Supporting,
                         tone = subtitleTone,
-                        maxLines = 1,
+                        maxLines = subtitleMaxLines,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -79,7 +83,7 @@ internal fun ReportRow(
                 ),
                 role = TextRole.Supporting,
                 separator = " · ",
-                maxLines = 1,
+                maxLines = subtitleMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -103,14 +107,16 @@ internal fun LibraryUpdateReport.Item.withRecheck(subtitle: String): String {
     return if (isRechecked) stringResource(MR.strings.library_update_report_with_rechecked, subtitle) else subtitle
 }
 
-/** A line of an entry's details led by the icon of its type, as Updates shows them. */
+/** An entry's details led by the icon of its type on their first line, as Updates shows them. */
 @Composable
 internal fun ReportEntryDetails(entry: Entry, content: @Composable () -> Unit) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        entry.type.InlineEntryTypeIndicator()
+    Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
+        Box(
+            modifier = Modifier.heightIn(min = TextRole.Supporting.lineHeight),
+            contentAlignment = Alignment.Center,
+        ) {
+            entry.type.InlineEntryTypeIndicator()
+        }
         content()
     }
 }

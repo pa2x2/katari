@@ -17,13 +17,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Chooses the language pages are read in, with the searchable language list the reader's translation pickers use.
- * A [required] choice asks which language the text of a multi-language source is in. When the source declares a
- * [sourceLanguage], the first row follows it instead of keeping a language for the series.
+ * When the source declares a [sourceLanguage], the first row follows it instead of keeping a language for the series.
  */
 @Composable
 internal fun MangaReaderTextLanguageSheet(
     languages: List<LanguageTag>,
-    required: Boolean,
     selected: LanguageTag?,
     recentLanguages: List<LanguageTag>,
     sourceLanguage: LanguageTag?,
@@ -35,13 +33,7 @@ internal fun MangaReaderTextLanguageSheet(
     val options = remember(languages) { languageNames(languages) }
     val recents = remember(recentLanguages, options) { translationRecentLanguageOptions(recentLanguages, options) }
     TranslationPickerSheet(
-        title = stringResource(
-            if (required) {
-                MR.strings.reader_text_language_required
-            } else {
-                MR.strings.reader_text_page_language
-            },
-        ),
+        title = stringResource(MR.strings.reader_text_page_language),
         onDismiss = onDismiss,
     ) {
         TranslationLanguagePickerList(

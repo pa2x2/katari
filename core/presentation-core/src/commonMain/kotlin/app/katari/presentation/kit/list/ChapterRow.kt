@@ -11,9 +11,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -27,6 +32,7 @@ import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.icons.materialsymbols.rounded.LockClock
 import app.katari.icons.materialsymbols.rounded.MusicNote
+import app.katari.icons.materialsymbols.rounded.Warning
 import app.katari.icons.materialsymbols.roundedfilled.Bookmark
 import app.katari.icons.materialsymbols.roundedfilled.Circle
 import app.katari.presentation.kit.button.IconButton
@@ -37,7 +43,14 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.lineHeight
+import app.katari.presentation.kit.feedback.HoverTooltip
+import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.menu.DropdownMenu
+import app.katari.presentation.kit.menu.DropdownMenuDivider
+import app.katari.presentation.kit.menu.DropdownMenuItem
+import app.katari.presentation.kit.menu.DropdownMenuProblem
 import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.surface.SelectionFill
 import app.katari.presentation.kit.theme.ContentTone
@@ -378,12 +391,23 @@ data class ChapterLock(
         get() = if (scheduled) MaterialSymbols.Rounded.LockClock else MaterialSymbols.Rounded.Lock
 }
 
-/** Background work done or under way on a chapter, such as its translation, as [ChapterWorkMarks] shows it. */
+/**
+ * Background work done or under way on a chapter, such as its translation, as [ChapterWorkMarks] shows it. [failure] is
+ * what pressing the mark of failed work opens.
+ */
 @Immutable
 data class ChapterWorkMark(
     val icon: ImageVector,
     val state: ChapterWorkMarkState,
     val description: String,
+    val failure: ChapterWorkFailureMenu? = null,
+)
+
+/** Why a chapter's work failed, over the [actions] that deal with it. */
+@Immutable
+data class ChapterWorkFailureMenu(
+    val reason: String,
+    val actions: List<ProblemAction>,
 )
 
 enum class ChapterWorkMarkState {
@@ -395,7 +419,8 @@ enum class ChapterWorkMarkState {
 
 /**
  * A small icon for each kind of work done or under way on a chapter, such as its translation, toned by its state: lit
- * when done or working, grey while it waits and red after a failure. Place them after the text they follow, such as a
+ * when done or working and grey while it waits. Failed work shows a red warning sign instead, which opens a menu with
+ * the reason and what to do about it, as a failed download's icon does. Place them after the text they follow, such as a
  * chapter's details; [role] is that text's role, which they match in height. Each reads its [ChapterWorkMark.description]
  * to screen readers.
  */
@@ -404,17 +429,53 @@ fun ChapterWorkMarks(
     marks: List<ChapterWorkMark>,
     role: TextRole = TextRole.Supporting,
 ) {
+    val size = Modifier.size(role.lineHeight - KatariTheme.spacing.xxs)
     marks.forEach { mark ->
-        Icon(
-            imageVector = mark.icon,
-            contentDescription = mark.description,
-            modifier = Modifier.size(role.lineHeight - KatariTheme.spacing.xxs),
-            tone = when (mark.state) {
-                ChapterWorkMarkState.Waiting -> ContentTone.Secondary
-                ChapterWorkMarkState.Working, ChapterWorkMarkState.Done -> ContentTone.Primary
-                ChapterWorkMarkState.Failed -> ContentTone.Error
-            },
-        )
+        val failure = mark.failure
+        if (failure == null) {
+            WorkMarkIcon(mark, size)
+        } else {
+            FailedWorkMark(mark, failure, size)
+        }
+    }
+}
+
+@Composable
+private fun WorkMarkIcon(mark: ChapterWorkMark, modifier: Modifier) {
+    val failed = mark.state == ChapterWorkMarkState.Failed
+    Icon(
+        imageVector = if (failed) MaterialSymbols.Rounded.Warning else mark.icon,
+        contentDescription = mark.description,
+        modifier = modifier,
+        tone = when (mark.state) {
+            ChapterWorkMarkState.Waiting -> ContentTone.Secondary
+            ChapterWorkMarkState.Working, ChapterWorkMarkState.Done -> ContentTone.Primary
+            ChapterWorkMarkState.Failed -> ContentTone.Error
+        },
+    )
+}
+
+@Composable
+private fun FailedWorkMark(mark: ChapterWorkMark, failure: ChapterWorkFailureMenu, modifier: Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        HoverTooltip(failure.reason) {
+            WorkMarkIcon(mark, modifier.pressable(onClick = { expanded = true }, role = Role.Button))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuProblem(failure.reason)
+            DropdownMenuDivider()
+            failure.actions.forEach { action ->
+                DropdownMenuItem(
+                    label = action.label,
+                    onClick = {
+                        expanded = false
+                        action.onClick()
+                    },
+                    icon = action.icon,
+                )
+            }
+        }
     }
 }
 

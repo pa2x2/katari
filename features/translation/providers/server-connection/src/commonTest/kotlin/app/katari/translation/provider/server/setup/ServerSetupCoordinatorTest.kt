@@ -1,5 +1,6 @@
 package app.katari.translation.provider.server.setup
 
+import app.katari.translation.provider.server.call.ServerProblems
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CancellationException
@@ -10,7 +11,8 @@ class ServerSetupCoordinatorTest {
     @Test
     fun `secure storage failure reports save failure without leaking values`() = runTest {
         val coordinator = ServerSetupCoordinator(
-            verify = { _, _ -> true },
+            tryOut = { _, _ -> },
+            problems = ServerProblems { true },
             saveConfiguration = { _, _, _ -> error("keystore rejected private-key") },
         )
 
@@ -22,7 +24,8 @@ class ServerSetupCoordinatorTest {
     fun `cancellation propagates without saving`() = runTest {
         var saved = false
         val coordinator = ServerSetupCoordinator(
-            verify = { _, _ -> throw CancellationException("cancelled") },
+            tryOut = { _, _ -> throw CancellationException("cancelled") },
+            problems = ServerProblems { true },
             saveConfiguration = { _, _, _ -> saved = true },
         )
 

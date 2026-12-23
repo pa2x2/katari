@@ -64,7 +64,7 @@ class AndroidLibraryUpdateWorkChain(
         return application.workManager.getWorkInfosForUniqueWork(WORK_NAME).await().pending(skipped)
     }
 
-    override suspend fun append(input: LibraryUpdateInput) {
+    override suspend fun append(input: LibraryUpdateInput): String {
         val request = OneTimeWorkRequestBuilder<LibraryUpdateJob>()
             .addTag(TAG)
             .addTag("$PROFILE_TAG_PREFIX${input.profileId}")
@@ -73,6 +73,7 @@ class AndroidLibraryUpdateWorkChain(
             .build()
         application.workManager.enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
             .result.await()
+        return request.id.toString()
     }
 
     override suspend fun remove(update: ChainedLibraryUpdate) {

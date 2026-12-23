@@ -138,10 +138,9 @@ data object LibraryTab : Tab {
         // A started update also reports its progress on the library's progress strip.
         val updateStarter = rememberReportingLibraryUpdateStarter(
             snackbarHostState,
-            onViewRunning = { navigator.push(LibraryUpdateReportScreen()) },
-        ) {
-            updateQueue.startSkippedOfLatest()
-        }
+            updateQueue,
+            onViewReport = { navigator.push(LibraryUpdateReportScreen()) },
+        )
 
         val onClickRefresh: suspend (LibraryViewModel.State) -> Boolean = { state ->
             val activePage = state.activePage
@@ -434,6 +433,8 @@ data object LibraryTab : Tab {
                     newChapters = dialog.newChapters,
                     downloadSetNote = dialog.downloadSetNote,
                     chapterWork = viewModel::chapterWork,
+                    newChapterSetups = viewModel.newChapterSetups,
+                    onSetUpWork = viewModel::setUpNewChapterWork,
                     onUpdateModeSelected = viewModel::setUpdateMode,
                     onNewChapterModeSelected = viewModel::setNewChapterMode,
                     onDismissRequest = viewModel::closeUpdatesDialog,

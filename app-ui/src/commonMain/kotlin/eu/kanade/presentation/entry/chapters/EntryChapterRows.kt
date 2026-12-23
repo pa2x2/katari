@@ -18,10 +18,10 @@ import eu.kanade.presentation.entry.EntryMergeListActions
 import eu.kanade.presentation.entry.EntryScreenItem
 import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
+import eu.kanade.presentation.entry.components.ChapterGapMarker
 import eu.kanade.presentation.entry.components.ChapterGroupHeader
 import eu.kanade.presentation.entry.components.EntryChapterListItem
 import eu.kanade.presentation.entry.components.MergedMemberHeader
-import eu.kanade.presentation.entry.components.MissingChapterCountListItem
 import eu.kanade.presentation.entry.components.chapterPreview
 import eu.kanade.presentation.entry.components.entryChapterDate
 import eu.kanade.presentation.entry.components.entryChapterKindLabel
@@ -83,6 +83,7 @@ internal fun LazyListScope.entryChapterRows(
                 is EntryChapterList.GroupHeader ->
                     "group-header-${item.group.entryId}-${item.group.storedKey}"
                 is EntryChapterList.MissingCount -> "missing-count-${item.id}"
+                is EntryChapterList.HiddenCount -> "hidden-count-${item.id}"
                 is EntryChapterList.Item -> "chapter-${item.id}"
             }
         },
@@ -138,7 +139,10 @@ internal fun LazyListScope.entryChapterRows(
                 }
             }
             is EntryChapterList.MissingCount -> RowGroupItem(position = positions[index] ?: RowGroupPosition.Alone) {
-                MissingChapterCountListItem(count = item.count, entryType = entry.type)
+                ChapterGapMarker(entry.type.entryTypePresentation().missingChildCountPlural, item.count)
+            }
+            is EntryChapterList.HiddenCount -> RowGroupItem(position = positions[index] ?: RowGroupPosition.Alone) {
+                ChapterGapMarker(entry.type.entryTypePresentation().hiddenChildCountPlural, item.count)
             }
             is EntryChapterList.Item -> RowGroupItem(position = positions[index] ?: RowGroupPosition.Alone) {
                 val versionRow = versionRows[item.id]

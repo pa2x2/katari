@@ -412,8 +412,6 @@
     <string name="webview_data_deleted">حُذفت بيانات WebView</string>
     <string name="source_empty_screen">لا يوجد مصدر</string>
     <string name="action_sort_unread_count">عدد الغير مقروءة</string>
-    <string name="pref_reset_viewer_flags_success">اعادة تعيين جميع اعدادات القارئ</string>
-    <string name="pref_reset_viewer_flags_summary">إعادة تعيين اعدادات القراءه لكل القصص</string>
     <string name="pref_reset_viewer_flags_error">لم يمكن إعادة تعيين إعدادات القارئ</string>
     <string name="empty_screen">هذا محرج</string>
     <string name="network_not_metered">على الشبكات غير المحدودة فقط</string>
@@ -520,7 +518,6 @@
     <string name="onboarding_storage_help_info">هل تقوم بالتحديث من إصدار أقدم ولست متأكداً مما تختاره؟ إرجع إلى دليل التخزين للمزيد من المعلومات.</string>
     <string name="onboarding_storage_help_action">دليل التخزين</string>
     <string name="theme_nord">نورد</string>
-    <string name="manga_interval_expected_update">من المتوقع أن يتم إصدار فصول جديدة في حوالي 1%1$s، والتحقق من كل 2%2$s .</string>
     <string name="upcoming_calendar_prev">الشهر السابق</string>
     <string name="upcoming_guide">الدليل القادم</string>
     <string name="upcoming_calendar_next">الشهر القادم</string>

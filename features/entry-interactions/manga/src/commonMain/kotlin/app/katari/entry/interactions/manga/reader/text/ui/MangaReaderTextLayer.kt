@@ -19,10 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import app.katari.core.platform.clipboard.TextClipboard
 import app.katari.entry.interactions.manga.reader.text.interaction.MangaReaderTextInteraction
-import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextBlocker
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextState
-import app.katari.entry.interactions.manga.reader.text.translation.MangaPageTranslationIssue
 import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslateNewChapters
+import app.katari.entry.interactions.manga.reader.text.translation.MangaReaderTranslationSetup
 import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTextControlsEdge
 import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTextControlsPlacement
 import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTextFloatingControls
@@ -30,13 +29,10 @@ import app.katari.entry.interactions.manga.reader.text.ui.controls.MangaReaderTe
 import app.katari.language.api.name.displayName
 import app.katari.language.api.tag.LanguageTag
 import app.katari.model.artifacts.api.descriptor.ModelArtifactDescriptor
-import app.katari.model.artifacts.api.download.ModelArtifactDownloadApproval
 import app.katari.model.artifacts.api.state.ModelArtifactState
-import app.katari.model.artifacts.ui.approval.ModelArtifactDownloadApprovalDialog
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.feedback.rememberScreenMessages
-import app.katari.text.recognition.ui.approval.TextRecognitionPlatformModelsDialog
 import app.katari.translation.ui.presentation.CoordinatedTranslationSessionHost
 import app.katari.translation.ui.presentation.TranslationResultSpeechState
 import app.katari.translation.ui.presentation.TranslationResultSpeechTarget
@@ -55,16 +51,14 @@ internal fun MangaReaderTextLayer(
     menuVisible: Boolean,
     menuBounds: ReaderMenuBounds,
     translationCoordinator: TranslationSessionHostCoordinator,
+    translationSetup: MangaReaderTranslationSetup,
     translateNewChapters: MangaReaderTranslateNewChapters,
     recognitionLanguages: List<LanguageTag>,
     areaResult: MangaReaderTextInteraction.AreaResult?,
     observeModels: (List<ModelArtifactDescriptor>) -> Flow<List<ModelArtifactState>>,
     onConsumeAreaResult: () -> Unit,
     onAreaSelected: (Rect) -> Unit,
-    onApproveModels: (List<ModelArtifactDownloadApproval>) -> Unit,
-    onApprovePlatformModels: (MangaReaderTextBlocker.PlatformModelsRequired) -> Unit,
     onChooseLanguage: (LanguageTag?) -> Unit,
-    onChoosePipeline: (LanguageTag) -> Unit,
     onDismissTranslation: () -> Unit,
     translationSpeechState: TranslationResultSpeechState,
     onTranslationSpeechToggle: (TranslationResultSpeechTarget) -> Unit,
@@ -72,22 +66,19 @@ internal fun MangaReaderTextLayer(
     onToggleOverlay: () -> Unit,
     onToggleOriginal: () -> Unit,
     onDeleteStoredTranslation: () -> Unit,
-    onOpenTranslationSettings: () -> Unit,
     openLink: (String) -> Unit,
     clipboard: TextClipboard,
     onClose: () -> Unit,
 ) {
     val messages = rememberScreenMessages()
     var selectingArea by remember { mutableStateOf(false) }
-    var approving by remember { mutableStateOf<List<ModelArtifactDescriptor>?>(null) }
-    var approvingPlatform by remember { mutableStateOf<MangaReaderTextBlocker.PlatformModelsRequired?>(null) }
     var choosingLanguage by remember { mutableStateOf(false) }
-    var showingLanguages by remember { mutableStateOf(false) }
-    var disclosing by remember { mutableStateOf<MangaPageTranslationIssue.DisclosureRequired?>(null) }
+    var showingLanguages by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val choices by translationCoordinator.languages.choices.collectAsState()
     val target = remember(choices) { translationCoordinator.languages.effectiveTarget(choices) }
     val translateNewChaptersChoice by translateNewChapters.choice.collectAsState()
+    val translationNotSetUp by translateNewChapters.setupMissing.collectAsState()
     val translateDownloadsOffer by translateNewChapters.offer.collectAsState()
     var controlsPlacement by rememberSaveable(stateSaver = MangaReaderTextControlsPlacementSaver) {
         mutableStateOf(MangaReaderTextControlsPlacement())
@@ -150,18 +141,17 @@ internal fun MangaReaderTextLayer(
                     },
                     stored = state.storedSetup != null,
                     observeModels = observeModels,
-                    onDownloadModels = { approving = it },
-                    onDownloadPlatformModels = { approvingPlatform = it },
-                    onChooseLanguage = { choosingLanguage = true },
+                    onSetUp = translationSetup::open,
                     onOpenLanguages = { showingLanguages = true },
-                    onChoosePipeline = onChoosePipeline,
                     onFixTranslationIssue = { issue ->
                         translationCoordinator.fixPageTranslation(
                             issue = issue,
-                            openSettings = onOpenTranslationSettings,
-                            askDisclosure = { disclosing = it },
+                            setUp = translationSetup::open,
                             retry = onRetryTranslation,
                         )
+                    },
+                    onChangeEngine = {
+                        translationCoordinator.handleExternalAction(TranslationSessionExternalAction.ChooseEngine) {}
                     },
                     onToggleOverlay = onToggleOverlay,
                     onToggleOriginal = onToggleOriginal,
@@ -193,44 +183,13 @@ internal fun MangaReaderTextLayer(
         )
     }
 
-    approving?.let { models ->
-        ModelArtifactDownloadApprovalDialog(
-            artifacts = models,
-            onApprove = { approvals ->
-                approving = null
-                onApproveModels(approvals)
-            },
-            onDismiss = { approving = null },
-        )
-    }
-    approvingPlatform?.let { blocker ->
-        TextRecognitionPlatformModelsDialog(
-            description = blocker.description,
-            approximateSizeBytes = blocker.approximateSizeBytes,
-            onApprove = {
-                approvingPlatform = null
-                onApprovePlatformModels(blocker)
-            },
-            onDismiss = { approvingPlatform = null },
-        )
-    }
-    disclosing?.let { issue ->
-        MangaPageTranslationDisclosureDialog(
-            issue = issue,
-            onConfirm = {
-                disclosing = null
-                translationCoordinator.handleExternalAction(
-                    TranslationSessionExternalAction.ConfirmProviderDisclosure(issue.engine, issue.disclosure),
-                ) {}
-            },
-            onDismiss = { disclosing = null },
-        )
-    }
+    translationSetup.Overlay()
     if (showingLanguages) {
         MangaReaderTextLanguagesSheet(
             pageLanguage = mangaPageLanguageSummary(state),
             target = target?.let { translationEffectiveTargetSummary(it) },
             translateNewChapters = translateNewChaptersChoice,
+            translationNotSetUp = translationNotSetUp,
             onChoosePageLanguage = {
                 showingLanguages = false
                 choosingLanguage = true
@@ -240,8 +199,10 @@ internal fun MangaReaderTextLayer(
                 translationCoordinator.handleExternalAction(TranslationSessionExternalAction.ChooseTargetLanguage) {}
             },
             onTranslateNewChaptersChange = translateNewChapters::setMode,
+            onSetUpTranslation = translateNewChapters::openSetup,
             onDismiss = { showingLanguages = false },
         )
+        translateNewChapters.Overlay()
     }
     translateDownloadsOffer?.let { offer ->
         MangaTranslateDownloadsOfferDialog(
@@ -252,10 +213,8 @@ internal fun MangaReaderTextLayer(
     }
     if (choosingLanguage) {
         val recentLanguages by translationCoordinator.recentLanguages.collectAsState()
-        val languageBlocker = state.blocker as? MangaReaderTextBlocker.LanguageRequired
         MangaReaderTextLanguageSheet(
-            languages = languageBlocker?.languages ?: recognitionLanguages,
-            required = languageBlocker != null,
+            languages = recognitionLanguages,
             selected = state.language.takeIf { state.languageKept },
             recentLanguages = recentLanguages,
             sourceLanguage = state.declaredLanguage,

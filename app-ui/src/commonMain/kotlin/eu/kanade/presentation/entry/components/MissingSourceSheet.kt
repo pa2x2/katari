@@ -108,7 +108,7 @@ internal fun MissingSourceSheet(
 
 @Composable
 private fun missingSourceTitle(cause: MissingSourceCause, sourceName: String): String = when (cause) {
-    MissingSourceCause.NotInstalled -> stringResource(MR.strings.missing_source_title, sourceName)
+    MissingSourceCause.NotInstalled -> stringResource(MR.strings.name_not_installed, sourceName)
     is MissingSourceCause.NotLoaded -> stringResource(
         if (cause.isUntrusted) {
             MR.strings.missing_source_untrusted_title

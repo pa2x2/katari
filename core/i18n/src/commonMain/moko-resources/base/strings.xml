@@ -251,6 +251,7 @@
     <string name="action_merge">Merge</string>
     <string name="action_set_display_name">Set display name</string>
     <string name="action_set_as_display_name">Set as display name</string>
+    <string name="display_name">Display name</string>
     <string name="other_names_title">Also known as</string>
     <string name="action_manage_merge">Manage merge</string>
     <string name="action_unmerge">Unmerge</string>
@@ -292,7 +293,7 @@
     <string name="merge_editor_summary_versions">Each chapter shows the copy from the version you read last, else from the first title here that has it.</string>
     <string name="merge_editor_main_title">Main title</string>
     <string name="merge_editor_main_source">Cover and details from %1$s</string>
-    <string name="merge_editor_main_keeps">The merged entry keeps its name, notes, chapter sort and filters, and update setting.</string>
+    <string name="merge_editor_main_keeps">The merged entry keeps its notes, chapter sort and filters, and update setting.</string>
     <string name="merge_editor_read_first">Read first</string>
     <string name="merge_editor_remove">Remove from merge</string>
     <string name="merge_editor_keep">Keep in merge</string>
@@ -378,7 +379,6 @@
     <string name="translation_languages_unpairable">Not available from %1$s</string>
     <string name="translation_language_unpairable_reason">%1$s has no %2$s → %3$s</string>
     <string name="translation_models_required">Language data is required before translation can continue.</string>
-    <string name="translation_system_setup_required">Complete translation/language setup in Android settings.</string>
     <string name="translation_service_disabled">Enable the Android translation service to continue.</string>
     <string name="translation_setup_in_progress">Translation setup is in progress…</string>
     <string name="translation_service_missing">This device does not provide the Android translation service.</string>
@@ -389,11 +389,17 @@
     <string name="translation_unsupported_pair_engine_suggestions">%1$s can\'t translate %2$s → %3$s. Translate to:</string>
     <string name="translation_unsupported_shown_pair_suggestions">Translation between these languages is not supported. Translate to:</string>
     <string name="translation_unsupported_shown_pair_engine_suggestions">%1$s can\'t translate between these languages. Translate to:</string>
-    <string name="translation_engine_unavailable">%1$s is unavailable: %2$s</string>
     <string name="translation_blank_input">Select or enter text to translate.</string>
     <string name="translation_input_too_large">The selection contains %1$d characters; this engine accepts at most %2$d.</string>
     <string name="translation_failed">Translation failed. Try again.</string>
     <string name="translation_provider_surface_opened">Translation opened in %s.</string>
+    <string name="translation_engine_problem">%1$s had a problem</string>
+    <string name="translation_engine_no_translation">%1$s has no translation for this text</string>
+    <string name="translation_engine_quota_used_up">%1$s has no translation quota left</string>
+    <string name="translation_engine_wrong_server">Something else answers at the address of %1$s</string>
+    <string name="translation_engine_key_refused">%1$s refused the API key</string>
+    <string name="translation_engine_key_missing">%1$s needs an API key</string>
+    <string name="action_check_key">Check key</string>
     <string name="translation_timed_out">The translation service did not respond.</string>
     <string name="translation_invalid_session">This translation session expired. Try again.</string>
     <string name="translation_series_languages">Series languages</string>
@@ -404,23 +410,17 @@
     <string name="translation_series_languages_clear_all">Clear all</string>
     <string name="translation_series_languages_clear_all_title">Clear all series languages?</string>
     <string name="translation_series_languages_clear_all_message">Every series will use the default languages again.</string>
-    <string name="translation_settings_summary">Translation playground, engine, target language, and series languages</string>
+    <string name="translation_settings_summary">Translation engine, languages, and a preview</string>
     <string name="translation_settings_engine">Translation engine</string>
-    <string name="translation_settings_engine_unknown">Unavailable engine (%s)</string>
-    <string name="translation_settings_engine_device_default">%s when available</string>
-    <string name="translation_settings_target">Target language</string>
+    <string name="translation_settings_target">Translate into</string>
     <string name="translation_settings_language_search">Search languages</string>
     <string name="translation_languages_unavailable">Supported languages could not be loaded.</string>
-    <string name="translation_language_pair_required">Choose a language pair supported by the selected engine.</string>
-    <string name="translation_settings_saved">Translation settings saved</string>
-    <string name="translation_settings_open_provider_settings">Open %s translation settings</string>
     <string name="translation_settings_external_setup_opened">Complete setup in the provider, then return to Katari.</string>
     <string name="translation_settings_setup_unsupported">This engine does not provide a setup action.</string>
     <string name="translation_settings_setup_failed">Translation setup failed: %s</string>
     <string name="translation_settings_models_ready">Translation language data is ready.</string>
     <string name="translation_settings_models_failed">Language data setup failed: %s</string>
-    <string name="translation_settings_playground">Playground</string>
-    <string name="translation_settings_playground_summary">Try a real translation and check setup before using it in a reader</string>
+    <string name="translation_settings_preview">Translation preview</string>
     <string name="translation_settings_swap_languages">Swap languages</string>
     <string name="action_manage">Manage</string>
     <string name="engine_status_checking">Checking</string>
@@ -457,6 +457,17 @@
     <string name="server_connection_invalid_endpoint">Enter an HTTPS URL, or an HTTP URL on your local network, without credentials, query, or fragment.</string>
     <string name="server_connection_ready">Ready to use</string>
     <string name="server_connection_save_failed">Katari could not securely save this server configuration.</string>
+    <string name="server_connection_key_refused">The server refused this API key</string>
+    <string name="server_connection_key_refused_help">Check it for typos, or get a new key from the server.</string>
+    <string name="server_connection_key_missing">This server needs an API key</string>
+    <string name="server_connection_key_missing_help">Enter one above, then test again.</string>
+    <string name="server_connection_address_help">Check the address, or try again later.</string>
+    <!-- %1$s is a kind of server, such as LibreTranslate or DeepL-compatible -->
+    <string name="server_connection_wrong_server">This isn\'t a %1$s server</string>
+    <string name="server_connection_wrong_server_help">Something else answers at this address. Check it.</string>
+    <string name="server_connection_quota_used_up">The server has no translation quota left</string>
+    <string name="server_connection_quota_used_up_help">The connection is saved, and works again once the quota is renewed.</string>
+    <string name="server_connection_problem">The server had a problem</string>
     <string name="translation_provider_status_testing">Testing connection</string>
     <string name="translation_provider_status_success">Connection successful</string>
     <string name="translation_provider_status_failure">Action required</string>
@@ -465,13 +476,13 @@
     <string name="deepl_server_setup_title">DeepL-compatible server setup</string>
     <string name="deepl_server_setup_description">Translation through DeepL, or through a server of your own that speaks the DeepL API. It reads the surrounding text to translate in context.</string>
     <string name="deepl_server_api_key">API key (optional for your own server)</string>
-    <string name="deepl_server_connection_failed">Katari couldn\'t validate this server. Check the URL, the API key, and that it lists languages as the DeepL API does.</string>
+    <!-- Fills "This isn't a %1$s server" -->
+    <string name="deepl_server_kind">DeepL-compatible</string>
     <string name="deepl_server_suggestion_free">DeepL API Free</string>
     <string name="deepl_server_suggestion_pro">DeepL API Pro</string>
     <string name="libretranslate_server_setup_title">LibreTranslate Server setup</string>
     <string name="libretranslate_server_setup_description">Translation through a LibreTranslate-compatible server you choose.</string>
     <string name="libretranslate_server_api_key">API key (optional)</string>
-    <string name="libretranslate_server_connection_failed">Katari could not validate this server. Check that it is reachable and exposes a LibreTranslate-compatible language catalog.</string>
     <!-- Stable Diffusion WebUI and Forge are names of programs; the options that start with two hyphens are theirs and stay as they are -->
     <string name="sd_webui_setup_title">Stable Diffusion WebUI setup</string>
     <string name="sd_webui_setup_description">Upscales pages with the upscalers of a computer running Stable Diffusion WebUI or Forge, started with --api and --listen.</string>
@@ -494,7 +505,7 @@
     <string name="tts_settings_pitch_low">Low</string>
     <string name="tts_settings_pitch_natural">Natural</string>
     <string name="tts_settings_pitch_high">High</string>
-    <string name="tts_settings_preview">Preview</string>
+    <string name="settings_preview">Preview</string>
     <string name="tts_settings_preview_preparing">Preparing preview…</string>
     <string name="tts_settings_preview_speaking">Stop preview</string>
     <string name="tts_settings_preview_play">Play preview</string>
@@ -553,7 +564,7 @@
     <string name="model_artifacts_approval_allow_metered">Allow download on metered networks</string>
     <string name="model_artifacts_state_not_installed">Not downloaded · %s</string>
     <string name="downloading_amount_of_total">Downloading · %1$s of %2$s</string>
-    <string name="model_artifacts_state_waiting_network">Waiting for a network</string>
+    <string name="waiting_for_network">Waiting for a network</string>
     <string name="model_artifacts_state_waiting_unmetered">Waiting for a non-metered network</string>
     <string name="model_artifacts_state_preparing">Preparing for use</string>
     <string name="model_artifacts_state_installed">Downloaded · %s</string>
@@ -656,6 +667,9 @@
     <string name="chapter_translation_translating">Translating %1$d/%2$d</string>
     <string name="chapter_translation_failed">Translation failed</string>
     <string name="chapter_work_failed_reason">Failed · %1$s</string>
+    <string name="chapter_work_failed_after_page">Failed after page %1$d of %2$d · %3$s</string>
+    <string name="chapter_work_failure_key_refused">API key refused</string>
+    <string name="chapter_work_failure_key_missing">API key needed</string>
     <string name="chapter_work_failure_download_failed">Download failed</string>
     <string name="chapter_work_failure_download_missing">Download is missing</string>
     <string name="chapter_work_failure_setup_required">Needs setting up</string>
@@ -685,15 +699,13 @@
     <string name="chapter_translation_setup_resolved">Everything is ready.</string>
     <string name="chapter_translation_page_language">Which language are the pages in?</string>
     <string name="chapter_translation_pipeline_required">Choose how %1$s text is read</string>
-    <string name="chapter_translation_recognition_models">Text recognition needs models to download</string>
+    <string name="chapter_translation_recognition_models">Reading the text needs %1$s of models</string>
     <string name="chapter_translation_unsupported_language">Text in %1$s can\'t be read in this build</string>
     <string name="chapter_translation_recognition_unavailable">Text recognition is unavailable: %1$s</string>
-    <string name="chapter_translation_translation_models">Translation needs language data to download</string>
-    <string name="chapter_translation_system_setup">%1$s needs to be set up</string>
     <string name="chapter_translation_setup_in_progress">%1$s is being set up…</string>
     <string name="chapter_translation_target_required">Choose a language to translate to</string>
     <string name="chapter_translation_engine_required">Choose a translation engine</string>
-    <string name="chapter_translation_unavailable">Translation is unavailable for these languages</string>
+    <string name="chapter_translation_other_engine">Use another translation engine</string>
     <string name="chapter_translation_engine_needs_user">%1$s can\'t translate in the background. Choose another engine.</string>
     <string name="reader_text_waiting">Waiting for the page to load</string>
     <string name="reader_text_failed">Text recognition failed: %s</string>
@@ -704,8 +716,7 @@
     <string name="reader_text_controls_expand">Show translation controls</string>
     <string name="reader_text_area_empty">No text found in the selected area</string>
     <string name="reader_text_models_required">Recognizing text needs %s of on-device models</string>
-    <string name="reader_text_models_downloading">Downloading models · %1$s of %2$s</string>
-    <string name="reader_text_models_preparing">Preparing models for use</string>
+    <string name="model_artifacts_downloading_amount">Downloading models · %1$s of %2$s</string>
     <string name="reader_text_pipeline_required">Choose how to read %s text</string>
     <string name="reader_text_language_required">Which language is the text in?</string>
     <string name="reader_text_unsupported_language">%s text cannot be recognized yet</string>
@@ -722,8 +733,10 @@
     <string name="reader_text_translation_target_required">Choose a language to show translations on the page</string>
     <string name="reader_text_translation_unsupported_pair">%1$s can\'t translate %2$s → %3$s</string>
     <string name="reader_text_translation_unsupported_pair_unnamed">%1$s → %2$s can\'t be translated</string>
-    <string name="reader_text_translation_language_data">%1$s needs language data</string>
-    <string name="reader_text_translation_not_set_up">%1$s isn\'t set up yet</string>
+    <string name="translation_engine_needs_languages">%1$s needs %2$s</string>
+    <string name="translation_engine_language_data">%1$s needs language data</string>
+    <string name="translation_not_set_up">Translation isn\'t set up yet</string>
+    <string name="translation_engine_not_set_up">%1$s isn\'t set up yet</string>
     <string name="reader_text_translation_engine_required">Choose a translation engine to show translations on the page</string>
     <string name="action_change">Change</string>
     <string name="reader_text_translation_surface">This translation engine cannot show translations on the page</string>
@@ -944,9 +957,6 @@
     <string name="book_reader_automatic_translation_summary">Translation starts after text selection settles and uses this profile’s Translation engine and target language.</string>
     <string name="book_reader_configure_translation">Configure translation</string>
     <string name="book_reader_translation_engine_not_configured">Choose a translation engine before enabling automatic translation.</string>
-    <string name="book_reader_translation_engine_missing">The selected translation engine (%1$s) is not installed.</string>
-    <string name="book_reader_translation_engine_unavailable">The selected translation engine (%1$s) is unavailable.</string>
-    <string name="book_reader_translation_provider_failure">Translation availability could not be checked: %1$s</string>
     <string name="book_reader_hide_text">Hide text…</string>
     <string name="book_reader_text_rule_title">Hide text</string>
     <string name="book_reader_text_rule_hide">Hide</string>
@@ -1211,6 +1221,9 @@
     <string name="chapter_work_new_not_downloaded">None: new chapters aren\'t downloaded</string>
     <string name="chapter_work_new_never">None in the background</string>
     <string name="chapter_work_new_only_yours">Only chapters you download: new chapters aren\'t downloaded</string>
+    <string name="entry_updates_next_check">Next check</string>
+    <!-- "In 5 days, near its expected release" -->
+    <string name="entry_updates_next_check_near_release">%s, near its expected release</string>
     <string name="entry_updates_fetch_once">Its source checks it only once. Always check overrides that.</string>
     <string name="entry_updates_release_estimate">Release estimate</string>
     <string name="entry_updates_label_failing">Failing</string>
@@ -1344,7 +1357,7 @@
     <string name="ext_filtered">Filtered</string>
     <string name="ext_damaged">Damaged</string>
     <string name="ext_reinstall">Reinstall</string>
-    <string name="missing_source_title">%1$s isn\'t installed</string>
+    <string name="name_not_installed">%1$s isn\'t installed</string>
     <string name="missing_source_listed">This entry\'s source comes from an extension that isn\'t installed.</string>
     <string name="missing_source_unlisted">This entry\'s extension isn\'t installed, and none of your extension stores lists it. Add a store that does, or migrate the entry.</string>
     <string name="missing_source_install">Install %1$s</string>
@@ -1476,6 +1489,10 @@
     <string name="ext_installer_shizuku_stopped">Shizuku is not running</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
     <string name="ext_revoke_trust">Revoke trusted unknown extensions</string>
+    <string name="ext_revoke_trust_confirm_title">Revoke trusted extensions?</string>
+    <string name="ext_revoke_trust_confirm_text">Extensions you trusted by hand stop working until you trust them again.</string>
+    <string name="ext_revoke_trust_confirm">Revoke</string>
+    <string name="ext_revoke_trust_done">Trust revoked</string>
     <string name="downloading_with_progress">Downloading… (%d%%)</string>
 
     <!-- Extension store -->
@@ -1546,11 +1563,11 @@
     <!-- A series' upscaling names a model this device doesn't have, such as one imported on another device -->
     <string name="image_enhancement_model_missing">Uses a model that isn\'t on this device</string>
     <!-- %1$s is the name the person gave a model they added on another device -->
-    <string name="image_enhancement_named_model_missing">%1$s isn\'t on this device</string>
+    <string name="named_not_on_this_device">%1$s isn\'t on this device</string>
     <!-- %1$s is the model's name, %2$s the file it was added from -->
     <string name="image_enhancement_model_missing_file">%1$s isn\'t on this device. Add %2$s to use it.</string>
     <!-- Beside an added model in the upscaling choices that only another device has -->
-    <string name="image_enhancement_model_not_here">Not on this device</string>
+    <string name="not_on_this_device">Not on this device</string>
     <!-- Takes the download's size -->
     <string name="image_enhancement_needs_download">Upscaling needs a %1$s download</string>
     <string name="image_enhancement_enhancing_page">Enhancing this page…</string>
@@ -2106,6 +2123,8 @@
       <!-- Advanced section -->
     <string name="label_network">Networking</string>
     <string name="pref_clear_cookies">Clear cookies</string>
+    <string name="clear_cookies_confirm_title">Clear cookies?</string>
+    <string name="clear_cookies_confirm_text">This signs you out of every source you signed in to on its website.</string>
     <string name="pref_dns_over_https">DNS over HTTPS (DoH)</string>
     <string name="pref_user_agent_string">Default user agent string</string>
     <string name="error_user_agent_string_invalid">Invalid user agent string</string>
@@ -2127,11 +2146,15 @@
     <string name="clear_database_completed">Entries deleted</string>
     <string name="database_clean">Nothing to clear</string>
     <string name="pref_clear_webview_data">Clear WebView data</string>
+    <string name="clear_webview_data_confirm_title">Clear WebView data?</string>
+    <string name="clear_webview_data_confirm_text">Websites opened in Katari forget their settings and sign-ins.</string>
     <string name="webview_data_deleted">WebView data cleared</string>
     <string name="pref_refresh_library_covers">Refresh library covers</string>
     <string name="pref_reset_viewer_flags">Reset per-series reader settings</string>
-    <string name="pref_reset_viewer_flags_summary">Resets reading mode and orientation of all series</string>
-    <string name="pref_reset_viewer_flags_success">All reader settings reset</string>
+    <string name="pref_reset_viewer_flags_summary">Clears every choice made for single series</string>
+    <string name="pref_reset_viewer_flags_confirm_title">Reset settings of every series?</string>
+    <string name="pref_reset_viewer_flags_confirm_text">Reading mode, text size, player and other choices you made for single series go back to your defaults. You can\'t undo this.</string>
+    <string name="pref_reset_viewer_flags_success">Every series uses your defaults again</string>
     <string name="pref_reset_viewer_flags_error">Couldn\'t reset reader settings</string>
     <string name="pref_dump_crash_logs_summary">Saves error logs to a file for sharing with the developers</string>
     <string name="label_background_activity">Background activity</string>
@@ -2697,6 +2720,8 @@
     <string name="updating_named">Updating %s</string>
     <string name="action_updates_choices">Updates…</string>
     <string name="library_update_done">Update done</string>
+    <!-- Followed by the reason: "Update failed · No Internet connection" -->
+    <string name="library_update_failed">Update failed</string>
     <string name="library_update_nothing_checked">Nothing was checked</string>
     <string name="library_update_check_skipped">Check skipped</string>
     <string name="manga_from_library">From library</string>
@@ -2843,10 +2868,9 @@
     <string name="unknown_title">Unknown title</string>
     <string name="possible_duplicates_title">Possible duplicates</string>
     <string name="possible_duplicates_summary">These titles in your library may be the same work. Merge them into one entry, migrate yours to this source, or add this one anyway.</string>
-    <string name="possible_duplicates_score">Score: %1$d%%</string>
-    <string name="possible_duplicates_strong_match">Strong match</string>
     <string name="possible_duplicates_reason_description">Description</string>
-    <string name="possible_duplicates_reason_genre">Genre</string>
+    <string name="possible_duplicates_reason_other_name">Also called %1$s</string>
+    <string name="possible_duplicates_reason_same_page">The same page in another language</string>
     <string name="manga_info_expand">More</string>
     <string name="manga_info_collapse">Less</string>
     <string name="delete_downloads_for_manga">Delete downloads?</string>
@@ -2867,40 +2891,19 @@
 
     <string name="pref_duplicate_detection">Duplicate detection</string>
     <string name="duplicate_detection_checking">Looking for this title in your library…</string>
-    <string name="pref_duplicate_detection_summary">Configure the extended duplicate matching used by the Duplicate action and add warnings.</string>
-    <string name="pref_duplicate_detection_confidence_budget">Confidence budget</string>
-    <string name="pref_enable_extended_duplicate_detection">Enable extended duplicate detection</string>
-    <string name="pref_enable_extended_duplicate_detection_summary">Uses richer multi-signal matching. When disabled, duplicate detection falls back to legacy title-based logic.</string>
-    <string name="pref_duplicate_detection_minimum_score">Minimum match score</string>
-    <string name="pref_duplicate_detection_minimum_score_summary">Candidates below this score are ignored.</string>
-    <string name="pref_duplicate_detection_matching_info">Weights add to a match\'s confidence, but it\'s only shown with convincing title, description, creator, genre or item-count evidence too.</string>
-    <string name="pref_duplicate_detection_unused_budget">Unused confidence budget: %1$d / %2$d</string>
-    <string name="pref_duplicate_detection_weight_summary_description">Helps when titles differ. Allocated: %1$d / Max: %2$d</string>
-    <string name="pref_duplicate_detection_weight_summary_author">Confirms matching creators. Allocated: %1$d / Max: %2$d</string>
-    <string name="pref_duplicate_detection_weight_summary_artist">Confirms matching artists. Allocated: %1$d / Max: %2$d</string>
-    <string name="pref_duplicate_detection_weight_summary_cover">Applies after cover comparison completes. Allocated: %1$d / Max: %2$d</string>
-    <string name="pref_duplicate_detection_weight_summary_genre">Adds supporting genre overlap. Allocated: %1$d / Max: %2$d</string>
-    <string name="pref_duplicate_detection_weight_summary_status">Adds supporting status agreement. Allocated: %1$d / Max: %2$d</string>
-    <string name="pref_duplicate_detection_weight_summary_chapter_count">Adds supporting item-count similarity. Allocated: %1$d / Max: %2$d</string>
-    <string name="pref_duplicate_detection_weight_summary_title">Primary title match signal. Allocated: %1$d / Max: %2$d</string>
-    <string name="pref_duplicate_detection_weight_description">Description weight</string>
-    <string name="pref_duplicate_detection_weight_author">Author weight</string>
-    <string name="pref_duplicate_detection_weight_artist">Artist weight</string>
-    <string name="pref_duplicate_detection_weight_cover">Cover weight</string>
-    <string name="pref_duplicate_detection_weight_genre">Genre weight</string>
-    <string name="pref_duplicate_detection_weight_status">Status weight</string>
-    <string name="pref_duplicate_detection_weight_chapter_count">Item count weight</string>
-    <string name="pref_duplicate_detection_weight_title">Title weight</string>
-    <string name="pref_duplicate_detection_reset_settings">Reset duplicate detection settings</string>
-    <string name="pref_duplicate_detection_reset_settings_summary">Restore the default threshold and confidence budget.</string>
-    <string name="pref_duplicate_detection_title_exclusions">Title exclusions</string>
-    <string name="pref_duplicate_detection_title_exclusions_screen_summary">Applied in order to both titles before extended title matching.</string>
-    <string name="pref_duplicate_detection_title_exclusions_empty">No title exclusion patterns configured</string>
+    <string name="pref_duplicate_detection_summary">What Katari compares when you add a title</string>
+    <string name="pref_duplicate_detection_info">Katari warns when a title has the same name as one in your library, or one of its other names.</string>
+    <string name="pref_duplicate_detection_compare_details">Also compare descriptions and authors</string>
+    <string name="pref_duplicate_detection_compare_details_summary">Finds more titles that may be the same series, and some that aren\'t</string>
+    <string name="pref_duplicate_detection_title_exclusions">Words to ignore in titles</string>
+    <string name="pref_duplicate_detection_title_exclusions_summary">Text in brackets, and patterns you add</string>
+    <string name="pref_duplicate_detection_title_exclusions_screen_summary">Left out of both titles before they are compared</string>
+    <string name="pref_duplicate_detection_title_exclusions_empty">No patterns yet</string>
     <string name="pref_duplicate_detection_title_exclusions_help">Use one pattern per rule. `*` matches any text. Examples: `[*]`, `(*)`, `(Official*)`. Rules are applied in order on both titles.</string>
-    <string name="pref_duplicate_detection_title_exclusions_add">Add title exclusion</string>
-    <string name="pref_duplicate_detection_title_exclusions_edit">Edit title exclusion</string>
-    <string name="pref_duplicate_detection_title_exclusions_delete">Delete title exclusion</string>
-    <string name="pref_duplicate_detection_title_exclusions_delete_confirmation">Remove the title exclusion pattern "%1$s"?</string>
+    <string name="pref_duplicate_detection_title_exclusions_add">Add pattern</string>
+    <string name="pref_duplicate_detection_title_exclusions_edit">Edit pattern</string>
+    <string name="pref_duplicate_detection_title_exclusions_delete">Delete pattern</string>
+    <string name="pref_duplicate_detection_title_exclusions_delete_confirmation">Remove the pattern "%1$s"?</string>
     <string name="pref_duplicate_detection_title_exclusions_pattern">Pattern</string>
     <string name="pref_duplicate_detection_title_exclusions_pattern_help">`*` matches any text. Matching is case-insensitive.</string>
     <string name="pref_duplicate_detection_title_exclusions_error_blank">Pattern is required</string>
@@ -2914,12 +2917,18 @@
     <string name="display_mode_chapter_short">Ch. %1$s</string>
     <string name="display_mode_episode_short">Ep. %1$s</string>
     <string name="display_mode_item_short">No. %1$s</string>
-    <!-- "... around 2 days" -->
-    <string name="manga_interval_expected_update">New chapters predicted to be released in around %1$s, checking around every %2$s.</string>
+    <!-- "... in about 2 days ... every 7 days" -->
+    <string name="manga_interval_expected_update">New chapters expected in about %1$s. They usually come every %2$s.</string>
+    <string name="manga_interval_expected_update_today">New chapters expected today. They usually come every %s.</string>
+    <string name="manga_interval_no_release">No release expected. The last chapter came out on %s.</string>
     <string name="manga_interval_expected_update_null">This manga is either completed, or there is no predicted release date.</string>
-    <string name="anime_interval_expected_update">New episodes predicted to be released in around %1$s, checking around every %2$s.</string>
+    <string name="anime_interval_expected_update">New episodes expected in about %1$s. They usually come every %2$s.</string>
+    <string name="anime_interval_expected_update_today">New episodes expected today. They usually come every %s.</string>
+    <string name="anime_interval_no_release">No release expected. The last episode came out on %s.</string>
     <string name="anime_interval_expected_update_null">This anime is either completed, or there is no predicted release date.</string>
-    <string name="item_interval_expected_update">New items predicted to be released in around %1$s, checking around every %2$s.</string>
+    <string name="item_interval_expected_update">New items expected in about %1$s. They usually come every %2$s.</string>
+    <string name="item_interval_expected_update_today">New items expected today. They usually come every %s.</string>
+    <string name="item_interval_no_release">No release expected. The last item came out on %s.</string>
     <string name="item_interval_expected_update_null">This entry is either completed, or there is no predicted release date.</string>
     <string name="manga_interval_expected_update_soon">Soon</string>
     <string name="manga_interval_custom_amount">Custom update frequency:</string>
@@ -3052,7 +3061,7 @@
     <!-- Updates -->
     <string name="updating_library">Updating library</string>
     <string name="update_already_running">An update is already running</string>
-    <string name="library_update_view_running">View</string>
+    <string name="library_update_view_report">View</string>
     <string name="library_update_queued">Update queued. It starts when %s\'s update finishes.</string>
     <string name="library_update_waiting">Waiting for %s\'s update</string>
     <string name="updates_last_update_info">Library last updated: %s</string>
@@ -3154,6 +3163,7 @@
     <string name="download_state_partly_failed">%1$d of %2$d failed</string>
     <string name="download_failed_for_different_reasons">For different reasons. Open the group to see each.</string>
     <string name="action_retry_failed">Retry failed</string>
+    <string name="action_retry_all_failed">Retry all failed</string>
     <string name="action_cancel_failed">Cancel failed</string>
     <string name="action_download_rest">Download the rest</string>
     <string name="download_state_partly_downloaded">%1$d of %2$d downloaded</string>
@@ -3272,6 +3282,7 @@
     <string name="download_notifier_downloader_title">Downloader</string>
     <string name="translate_notifier_title">Translating chapters</string>
     <string name="chapter_work_waiting_for_charger">Waiting for charger</string>
+    <string name="chapter_work_waiting_for_network">Waiting for a network</string>
     <string name="translate_notifier_paused">Translations paused</string>
     <string name="enhance_notifier_title">Enhancing chapters</string>
     <string name="enhance_notifier_paused">Enhancements paused</string>
@@ -3322,6 +3333,7 @@
     <string name="exception_http">HTTP %d, check website in WebView</string>
     <string name="exception_offline">No Internet connection</string>
     <string name="exception_unknown_host">Couldn\'t reach %s</string>
+    <string name="exception_host_timed_out">%s took too long to respond</string>
     <string name="exception_site_unreachable">Couldn\'t reach the site</string>
     <string name="exception_source_stopped">The source stopped responding</string>
     <string name="exception_source_out_of_memory">The source ran out of memory on this page</string>
@@ -3333,6 +3345,7 @@
     <string name="notes_placeholder">Enjoyed the part where…</string>
 
     <string name="migrationConfigScreen.title">Sources to search</string>
+    <string name="migrationConfigScreen.chooseNote">Choose at least one source to search.</string>
     <string name="migrationConfigScreen.optionsTitle">Migration options</string>
     <string name="migrationConfigScreen.selectedHeader">Selected</string>
     <string name="migrationConfigScreen.availableHeader">Available</string>
@@ -3382,7 +3395,6 @@
     <string name="migrationListScreen.migrateDialog.standaloneToMergedExplanation">A match for a standalone entry already belongs to a merged entry. It remains in that merged entry.</string>
     <string name="migrationListScreen.matchWithoutChapterToast">No items found, this entry cannot be used for migration</string>
     <string name="sourceMigrationReview.title">Review replacements</string>
-    <string name="sourceMigrationReview.subtitle">%1$s · %2$d selected entries</string>
     <string name="sourceMigrationReview.filterAll">All %1$d</string>
     <string name="sourceMigrationReview.filterReady">Ready %1$d</string>
     <string name="sourceMigrationReview.filterFound">Found %1$d</string>
@@ -3394,6 +3406,7 @@
     <string name="sourceMigrationReview.searchUnresolved">Search unresolved again</string>
     <string name="sourceMigrationReview.clearReplacement">Remove selected match</string>
     <string name="sourceMigrationReview.replacementRejected">This entry cannot be used as a replacement.</string>
+    <string name="sourceMigrationReview.nothingFound">Nothing with this name was found. Try another name.</string>
     <string name="sourceMigrationReview.exactMatch">Exact match</string>
     <string name="sourceMigrationReview.similarMatch">Similar match</string>
     <string name="sourceMigrationReview.manualMatch">Selected manually</string>
@@ -4180,4 +4193,37 @@
     <!-- %1$s is a chapter, such as "Chapter 12", %2$d how far through it in percent -->
     <string name="sync_action_go_there">Go there</string>
     <string name="sync_saved_offline">Saved on this device. It will sync when you\'re online.</string>
+
+    <!-- Everyday words people type in the settings search for something that is called differently. They are never shown.
+         Separate them with commas, and use the words people say in your language rather than translating each one. -->
+    <string name="settings_search_words_storage">disk, space, memory, SD card, files</string>
+    <string name="settings_search_words_storage_location">folder, directory, disk, SD card</string>
+    <string name="settings_search_words_automatic_backups">save, copy, schedule</string>
+    <string name="settings_search_words_create_backup">save, copy, new phone, transfer</string>
+    <string name="settings_search_words_bring_over">import, switch, transfer, Tachiyomi, Mihon, Aniyomi</string>
+    <string name="settings_search_words_light_or_dark">night, day, black, white, theme</string>
+    <string name="settings_search_words_pure_black">night, OLED, AMOLED, battery</string>
+    <string name="settings_search_words_interface_size">bigger, smaller, scale, zoom, text size</string>
+    <string name="settings_search_words_home_tabs">navigation, menu, start page, first screen</string>
+    <string name="settings_search_words_automatic_updates">check, refresh, new chapters, new episodes, schedule</string>
+    <string name="settings_search_words_update_restrictions">Wi-Fi, mobile data, charging, battery</string>
+    <string name="settings_search_words_downloads">offline, save</string>
+    <string name="settings_search_words_remove_after_read">remove, clean up, free space, disk</string>
+    <string name="settings_search_words_require_unlock">password, PIN, fingerprint, face, app lock</string>
+    <string name="settings_search_words_secure_screen">screenshot, incognito, hide, recent apps</string>
+    <string name="settings_search_words_content_rating">adult, NSFW, 18+, mature, children</string>
+    <string name="settings_search_words_notifications">alerts, sound, messages</string>
+    <string name="settings_search_words_profiles">accounts, users, family, children</string>
+    <string name="settings_search_words_sync">cloud, other device, new phone, account</string>
+    <string name="settings_search_words_tts">read aloud, voice, listen, audiobook</string>
+    <string name="settings_search_words_text_recognition">OCR, scan</string>
+    <string name="settings_search_words_image_enhancement">quality, blurry, sharper</string>
+    <string name="settings_search_words_video_enhancement">quality, blurry, sharper</string>
+    <string name="settings_search_words_dns">blocked, provider, unblock</string>
+    <string name="settings_search_words_clear_cookies">sign out, log out, login, Cloudflare</string>
+    <string name="settings_search_words_refresh_covers">pictures, images, thumbnails, missing</string>
+    <string name="settings_search_words_keep_screen_on">sleep, turns off, timeout</string>
+    <string name="settings_search_words_volume_keys">buttons</string>
+    <string name="settings_search_words_incognito">private, secret, history</string>
+    <string name="settings_search_words_downloaded_only">offline, no Internet</string>
 </resources>

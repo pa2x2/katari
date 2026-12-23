@@ -12,11 +12,13 @@ import app.katari.sourcemigration.session.model.SourceMigrationMatchKind
 import app.katari.sourcemigration.session.model.SourceMigrationSessionId
 import app.katari.sourcemigration.session.model.SourceMigrationSessionStage
 import kotlinx.coroutines.CancellationException
+import tachiyomi.domain.entry.interactor.GetEntry
 
 internal class SourceMigrationTargetSelector(
     private val sessionStore: SourceMigrationSessionStore,
     private val candidateEntryResolver: SourceMigrationCandidateEntryResolver,
     private val migration: EntryMigrationFeature,
+    private val getEntry: GetEntry,
 ) {
     suspend fun select(
         sessionId: SourceMigrationSessionId,
@@ -88,6 +90,31 @@ internal class SourceMigrationTargetSelector(
         } catch (_: Exception) {
             return SourceMigrationTargetSelectionResult.Rejected
         }
+    }
+
+    /** Selects an entry picked by hand, which the search for replacements needn't have found. */
+    suspend fun selectEntry(
+        sessionId: SourceMigrationSessionId,
+        sourceEntryId: Long,
+        targetEntryId: Long,
+    ): SourceMigrationTargetSelectionResult {
+        val target = getEntry.await(targetEntryId) ?: return SourceMigrationTargetSelectionResult.Unavailable
+        return select(
+            sessionId = sessionId,
+            sourceEntryId = sourceEntryId,
+            candidate = SourceMigrationCandidate(
+                sessionId = sessionId,
+                sourceEntryId = sourceEntryId,
+                targetSourceId = target.source,
+                targetTitle = target.title,
+                targetUrl = target.url,
+                targetThumbnailUrl = target.thumbnailUrl,
+                rank = 0L,
+                score = null,
+                matchKind = SourceMigrationMatchKind.MANUAL,
+                discoveredAt = System.currentTimeMillis(),
+            ),
+        )
     }
 
     suspend fun clear(

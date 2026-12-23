@@ -17,6 +17,7 @@ import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import tachiyomi.domain.entry.model.EntryCover as DomainEntryCover
 
 /**
  * An entry of a migration, a source entry or a replacement, as its cover, title and [supportingText]. [dimmed] marks a
@@ -25,7 +26,7 @@ import app.katari.presentation.kit.theme.TextRole
 @Composable
 internal fun SourceMigrationEntryListItem(
     title: String,
-    thumbnailUrl: String?,
+    cover: DomainEntryCover?,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
@@ -35,7 +36,7 @@ internal fun SourceMigrationEntryListItem(
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     CoverRow(
-        cover = { SourceMigrationEntryCover(thumbnailUrl) },
+        cover = { SourceMigrationEntryCover(cover) },
         modifier = modifier,
         onClick = onClick?.takeIf { enabled },
         trailing = trailingContent,
@@ -46,9 +47,9 @@ internal fun SourceMigrationEntryListItem(
 
 /** A migration entry's cover, filling the slot it is given. */
 @Composable
-internal fun SourceMigrationEntryCover(thumbnailUrl: String?) {
+internal fun SourceMigrationEntryCover(cover: DomainEntryCover?) {
     EntryCover.Book(
-        data = thumbnailUrl,
+        data = cover,
         modifier = Modifier.fillMaxSize(),
         frame = CoverFrame.Thumbnail,
     )

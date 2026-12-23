@@ -29,7 +29,6 @@ internal fun TranslationEngineCard(
     onSelect: (TranslationEngineId) -> Unit,
     onOpenSetup: (TranslationEngineId) -> Unit,
     onOpenDetails: () -> Unit,
-    showManagementActions: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val spacing = KatariTheme.spacing
@@ -57,14 +56,12 @@ internal fun TranslationEngineCard(
             horizontalArrangement = Arrangement.spacedBy(spacing.s),
             verticalArrangement = Arrangement.spacedBy(spacing.xs),
         ) {
-            if (showManagementActions) {
-                model.action?.let { action ->
-                    Button(
-                        label = action.label(),
-                        onClick = { onOpenSetup(engine.id) },
-                        style = ButtonStyle.Tonal,
-                    )
-                }
+            model.action?.let { action ->
+                Button(
+                    label = action.label(),
+                    onClick = { onOpenSetup(engine.id) },
+                    style = ButtonStyle.Tonal,
+                )
             }
             Button(
                 label = stringResource(MR.strings.action_details),

@@ -12,6 +12,7 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.translation.api.engine.TranslationEngineId
+import app.katari.translation.api.engine.translationEngineName
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -24,7 +25,10 @@ internal fun TranslationMissingEngineCard(selected: TranslationEngineId, modifie
             verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
         ) {
             Text(stringResource(MR.strings.translation_engine_missing_title), role = TextRole.SectionTitle)
-            Text(stringResource(MR.strings.engine_missing_id, selected.value), role = TextRole.Body)
+            Text(
+                stringResource(MR.strings.named_not_on_this_device, translationEngineName(selected, emptyList())),
+                role = TextRole.Body,
+            )
             Text(stringResource(MR.strings.translation_engine_missing_explanation), role = TextRole.Body)
         }
     }

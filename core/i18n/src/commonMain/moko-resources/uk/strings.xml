@@ -405,11 +405,9 @@
     <string name="webview_data_deleted">Дані WebView очищені</string>
     <string name="pref_clear_webview_data">Очистити дані WebView</string>
     <string name="action_sort_unread_count">Кількість непрочитаного</string>
-    <string name="pref_reset_viewer_flags_summary">Скидує режим читання та орієнтацію всіх серій</string>
     <string name="theme_lavender">Лаванда</string>
     <string name="description_placeholder">Без опису</string>
     <string name="pref_reset_viewer_flags">Скинути налаштування читалки для кожної серії</string>
-    <string name="pref_reset_viewer_flags_success">Скидання всіх налаштувань</string>
     <string name="custom_cover">Користувацька обкладинка</string>
     <string name="pref_reset_viewer_flags_error">Не вдалось скинути налаштування</string>
     <string name="empty_screen">Йой, трапилась халепа</string>
@@ -500,7 +498,6 @@
     <string name="onboarding_permission_ignore_battery_opts">Використання батареї на фоні</string>
     <string name="onboarding_permission_notifications">Дозвіл на сповіщення</string>
     <string name="onboarding_permission_notifications_description">Отримувати сповіщення про оновлення бібліотек та інше.</string>
-    <string name="manga_interval_expected_update">Нові розділи передбачено будуть випущені приблизно в %1$s, перевіряючи кожні %2$s.</string>
     <string name="onboarding_storage_help_info">Оновлюєтесь з попередньої версії і не впевнені яку обрати? Перегляньте гайд по сховищу для додаткової інформації.</string>
     <string name="onboarding_storage_help_action">Гайд по сховищу</string>
     <string name="manga_interval_custom_amount">Своя частота оновлення:</string>

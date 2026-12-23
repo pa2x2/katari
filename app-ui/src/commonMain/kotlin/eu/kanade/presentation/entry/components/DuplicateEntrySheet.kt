@@ -3,16 +3,12 @@ package eu.kanade.presentation.entry.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.migration.EntryMigrationAvailability
@@ -21,8 +17,6 @@ import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.content.Badge
-import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TonedSpan
@@ -53,11 +47,10 @@ import tachiyomi.domain.source.model.SourceDisplayInfo
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.collectAsState
 
 /**
  * Warns that entries already in the library look like the one being added: each as a cover row with its source,
- * status and author, a pill on a strong match, and Open, Merge and Migrate. Add anyway is the sheet's main action.
+ * status and author, what else about it matched, and Open, Merge and Migrate. Add anyway is the sheet's main action.
  */
 @Composable
 fun DuplicateEntrySheet(
@@ -73,8 +66,6 @@ fun DuplicateEntrySheet(
     val graph = LocalAppUiGraph.current
     val sourceManager = remember { graph.sourceManager }
     val migration = remember { graph.entryMigrationFeature }
-    val duplicatePreferences = remember { graph.duplicatePreferences }
-    val extendedEnabled by duplicatePreferences.extendedDuplicateDetectionEnabled.collectAsState()
 
     Sheet(
         modifier = modifier,
@@ -101,7 +92,6 @@ fun DuplicateEntrySheet(
                     DuplicateEntryLines(
                         duplicate = duplicate,
                         sourceInfo = sourceManager.getDisplayInfo(duplicate.entry.source),
-                        showScore = extendedEnabled,
                         onOpenEntry = {
                             onDismissRequest()
                             onOpenEntry(duplicate.entry)
@@ -149,31 +139,20 @@ private fun DuplicateEntryCover(entry: Entry) {
 }
 
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
 private fun ColumnScope.DuplicateEntryLines(
     duplicate: DuplicateEntryCandidate,
     sourceInfo: SourceDisplayInfo,
-    showScore: Boolean,
     onOpenEntry: () -> Unit,
     onMerge: () -> Unit,
     onMigrate: (() -> Unit)?,
 ) {
     val entry = duplicate.entry
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = entry.displayTitle,
-            modifier = Modifier.weight(1f, fill = false),
-            role = TextRole.ItemTitle,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        if (duplicate.isStrongMatch) {
-            Badge(text = stringResource(MR.strings.possible_duplicates_strong_match), tone = BadgeTone.Error)
-        }
-    }
+    Text(
+        text = entry.displayTitle,
+        role = TextRole.ItemTitle,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
     TonedText(
         spans = listOfNotNull(
             if (sourceInfo.isMissing) {
@@ -193,20 +172,14 @@ private fun ColumnScope.DuplicateEntryLines(
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
     )
-    if (showScore) {
-        FlowRow(
-            modifier = Modifier.padding(top = KatariTheme.spacing.xs),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-        ) {
-            Badge(
-                text = stringResource(MR.strings.possible_duplicates_score, duplicate.scorePercent),
-                tone = BadgeTone.Tertiary,
-            )
-            duplicate.reasons.forEach { reason ->
-                Badge(text = reason.label(entry.type), tone = BadgeTone.Muted)
-            }
-        }
+    // The same title needs no telling: both are read right here
+    if (duplicate.reasons != listOf(DuplicateMatchReason.Title)) {
+        Text(
+            text = duplicate.reasons.label(),
+            role = TextRole.Supporting,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
     Row(
         modifier = Modifier.padding(top = KatariTheme.spacing.s),
@@ -244,15 +217,15 @@ private fun Long.countLabel(entryType: EntryType): String {
 }
 
 @Composable
-internal fun DuplicateMatchReason.label(entryType: EntryType): String {
+internal fun List<DuplicateMatchReason>.label(): String = map { it.label() }.joinToString(" · ")
+
+@Composable
+private fun DuplicateMatchReason.label(): String {
     return when (this) {
-        DuplicateMatchReason.DESCRIPTION -> stringResource(MR.strings.possible_duplicates_reason_description)
-        DuplicateMatchReason.TITLE -> stringResource(MR.strings.title)
-        DuplicateMatchReason.AUTHOR -> stringResource(MR.strings.author)
-        DuplicateMatchReason.ARTIST -> stringResource(MR.strings.artist)
-        DuplicateMatchReason.COVER -> stringResource(MR.strings.manga_cover)
-        DuplicateMatchReason.STATUS -> stringResource(MR.strings.status)
-        DuplicateMatchReason.GENRE -> stringResource(MR.strings.possible_duplicates_reason_genre)
-        DuplicateMatchReason.CHAPTER_COUNT -> stringResource(entryType.entryTypePresentation().childCountReasonLabel)
+        DuplicateMatchReason.Title -> stringResource(MR.strings.title)
+        is DuplicateMatchReason.OtherName -> stringResource(MR.strings.possible_duplicates_reason_other_name, name)
+        DuplicateMatchReason.SamePage -> stringResource(MR.strings.possible_duplicates_reason_same_page)
+        DuplicateMatchReason.Description -> stringResource(MR.strings.possible_duplicates_reason_description)
+        DuplicateMatchReason.Author -> stringResource(MR.strings.author)
     }
 }

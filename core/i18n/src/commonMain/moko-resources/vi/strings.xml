@@ -412,14 +412,12 @@
     <string name="pref_clear_webview_data">Xóa dữ liệu WebView</string>
     <string name="network_not_metered">Chỉ trên mạng lưới không hạn định</string>
     <string name="action_sort_unread_count">Số lượng chưa đọc</string>
-    <string name="pref_reset_viewer_flags_success">Tất cả cài đặt trình đọc đã được đặt lại</string>
     <string name="pref_reset_viewer_flags_error">Không thể đặt lại cài đặt trình đọc</string>
     <string name="pref_user_agent_string">Chuỗi đại diện người dùng mặc định</string>
     <string name="delete_category">Xóa danh mục</string>
     <string name="internal_error">Lỗi nội bộ: Kiểm tra ghi chép sự cố để biết thêm thông tin</string>
     <string name="theme_lavender">Oải Hương</string>
     <string name="pref_app_language">Ngôn ngữ ứng dụng</string>
-    <string name="pref_reset_viewer_flags_summary">Đặt lại chế độ đọc và điều hướng của tất cả các bộ truyện</string>
     <string name="pref_reset_viewer_flags">Đặt lại cài đặt trình đọc của từng bộ truyện</string>
     <string name="empty_screen">Ờ thì, nó lạ lắm</string>
     <string name="not_installed">Chưa được cài</string>
@@ -513,7 +511,6 @@
     <string name="pref_relative_format_summary">\"%1$s\" thay vì là \"%2$s\"</string>
     <string name="exception_unknown_host">Không thể truy cập %s</string>
     <string name="exclude_scanlators">Loại trừ nhóm dịch</string>
-    <string name="manga_interval_expected_update">Các chương mới được dự đoán sẽ phát hành trong khoảng %1$s, kiểm tra mỗi %2$s.</string>
     <string name="action_add_anyway">Vẫn thêm</string>
     <string name="theme_nord">Phương bắc</string>
     <string name="label_upcoming">Sắp tới</string>
