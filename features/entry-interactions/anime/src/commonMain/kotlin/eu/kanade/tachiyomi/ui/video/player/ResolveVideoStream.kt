@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.video.player
 import app.katari.entry.interactions.anime.download.AnimeDownloadProvider
 import app.katari.entry.interactions.anime.download.model.AnimeDownloadManifest
 import app.katari.entry.interactions.anime.download.model.EpisodePackage
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.ResolvedStreamCache
 import app.katari.entry.interactions.anime.stream.StreamResolveTimeoutException
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
@@ -43,6 +42,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.PlaybackPreferences
 import tachiyomi.domain.entry.model.PlayerQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.PlaybackPreferencesRepository

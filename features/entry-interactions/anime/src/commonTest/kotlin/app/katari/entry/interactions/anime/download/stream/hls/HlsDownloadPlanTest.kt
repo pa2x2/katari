@@ -1,12 +1,12 @@
 package app.katari.entry.interactions.anime.download.stream.hls
 
 import app.katari.entry.interactions.anime.download.stream.RemoteText
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.test.runTest
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.jupiter.api.Test
+import tachiyomi.domain.entry.model.PreferredHeight
 
 class HlsDownloadPlanTest {
 

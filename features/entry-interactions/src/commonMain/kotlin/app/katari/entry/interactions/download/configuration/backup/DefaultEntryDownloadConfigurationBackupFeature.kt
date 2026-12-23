@@ -3,7 +3,7 @@ package app.katari.entry.interactions.download.configuration.backup
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.DownloadPreferences
 import tachiyomi.domain.entry.model.Entry
-import tachiyomi.domain.entry.model.VideoDownloadQualityMode
+import tachiyomi.domain.entry.model.PreferredHeight
 import tachiyomi.domain.entry.repository.DownloadPreferencesRepository
 
 internal class DefaultEntryDownloadConfigurationBackupFeature(
@@ -29,7 +29,7 @@ internal class DefaultEntryDownloadConfigurationBackupFeature(
                 streamKey = state.streamKey,
                 subtitleKey = state.subtitleKey,
                 audioKey = state.audioKey,
-                qualityMode = state.qualityMode.toDomain(),
+                quality = state.quality,
                 updatedAt = state.updatedAt,
             ),
         )
@@ -42,18 +42,18 @@ private fun DownloadPreferences.toBackupState() = EntryDownloadConfigurationBack
     streamKey = streamKey,
     subtitleKey = subtitleKey,
     audioKey = audioKey,
-    qualityMode = when (qualityMode) {
-        VideoDownloadQualityMode.BEST -> EntryDownloadConfigurationQualityMode.BEST
-        VideoDownloadQualityMode.BALANCED -> EntryDownloadConfigurationQualityMode.BALANCED
-        VideoDownloadQualityMode.DATA_SAVING -> EntryDownloadConfigurationQualityMode.DATA_SAVING
+    qualityMode = when (quality) {
+        PreferredHeight.Highest -> EntryDownloadConfigurationQualityMode.BEST
+        PreferredHeight.Lowest -> EntryDownloadConfigurationQualityMode.DATA_SAVING
+        is PreferredHeight.Near -> EntryDownloadConfigurationQualityMode.BALANCED
     },
+    qualityHeight = (quality as? PreferredHeight.Near)?.height,
     updatedAt = updatedAt,
 )
 
-private fun EntryDownloadConfigurationQualityMode.toDomain(): VideoDownloadQualityMode {
-    return when (this) {
-        EntryDownloadConfigurationQualityMode.BEST -> VideoDownloadQualityMode.BEST
-        EntryDownloadConfigurationQualityMode.BALANCED -> VideoDownloadQualityMode.BALANCED
-        EntryDownloadConfigurationQualityMode.DATA_SAVING -> VideoDownloadQualityMode.DATA_SAVING
+private val EntryDownloadConfigurationBackupState.quality: PreferredHeight
+    get() = qualityHeight?.let(PreferredHeight::Near) ?: when (qualityMode) {
+        EntryDownloadConfigurationQualityMode.BEST -> PreferredHeight.Highest
+        EntryDownloadConfigurationQualityMode.BALANCED -> PreferredHeight.DownloadDefault
+        EntryDownloadConfigurationQualityMode.DATA_SAVING -> PreferredHeight.Lowest
     }
-}

@@ -1,12 +1,12 @@
 package eu.kanade.tachiyomi.ui.video.player.tracks
 
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.pickByHeight
 import app.katari.video.engine.spi.player.VideoPlayer
 import app.katari.video.engine.spi.tracks.TrackKind
 import app.katari.video.engine.spi.tracks.VideoTrackSelection
 import app.katari.video.engine.spi.tracks.VideoTracks
 import eu.kanade.tachiyomi.ui.video.player.VideoAdaptiveQualityPreference
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /** The heights of the stream's variants the player can play. */
 internal fun VideoTracks.variantHeights(): List<Int> = variants().map { it.height }.distinct()

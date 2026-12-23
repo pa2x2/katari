@@ -173,7 +173,7 @@ class EntryChapterDownloads(
             when (
                 val resolution = entryDownloadOptionsFeature.resolve(
                     context,
-                    loaded.entry,
+                    items.first().entry,
                     items.first().chapter,
                     selection = null,
                 )
@@ -198,7 +198,6 @@ class EntryChapterDownloads(
     }
 
     fun selectOption(groupKey: String, optionKey: String?) {
-        val entry = state.loaded?.entry ?: return
         var listing: Pair<EntryDownloadOptionsSheet, EntryDownloadChoices.Reload>? = null
         optionsSheetState.update { sheet ->
             val choices = sheet?.choices ?: return@update sheet
@@ -211,7 +210,7 @@ class EntryChapterDownloads(
         optionsReloadJob = scope.launchIO {
             val resolution = entryDownloadOptionsFeature.resolve(
                 context,
-                entry,
+                sheet.items.first().entry,
                 sheet.items.first().chapter,
                 EntryDownloadOptionSelection(reload.picks),
             )

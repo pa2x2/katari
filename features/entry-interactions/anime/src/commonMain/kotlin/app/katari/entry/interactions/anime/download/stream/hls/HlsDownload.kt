@@ -6,9 +6,9 @@ import app.katari.entry.interactions.anime.download.stream.fetchText
 import app.katari.entry.interactions.anime.download.stream.isDecodableOnDevice
 import app.katari.entry.interactions.anime.download.stream.requireRemoteManifest
 import app.katari.entry.interactions.anime.download.stream.segments.SegmentedTransfer
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import eu.kanade.tachiyomi.source.entry.VideoRequest
 import okhttp3.OkHttpClient
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /**
  * Downloads an HLS stream into an episode's staging folder: of a multivariant playlist, the variant

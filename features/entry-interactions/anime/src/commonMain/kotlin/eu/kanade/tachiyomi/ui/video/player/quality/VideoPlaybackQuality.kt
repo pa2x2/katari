@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.ui.video.player.quality
 
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.declaredStreamType
 import app.katari.entry.interactions.anime.stream.pickByHeight
 import app.katari.entry.interactions.anime.stream.rankStreams
@@ -15,6 +14,7 @@ import eu.kanade.tachiyomi.ui.video.player.VideoAdaptiveQualityPreference
 import eu.kanade.tachiyomi.ui.video.player.VideoPlaybackUiState
 import eu.kanade.tachiyomi.ui.video.player.withSelectedSourceQuality
 import eu.kanade.tachiyomi.ui.video.player.withSelectedStream
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /**
  * Every height the site has for what plays, tallest first: the playing stream's own variants, the other streams' and

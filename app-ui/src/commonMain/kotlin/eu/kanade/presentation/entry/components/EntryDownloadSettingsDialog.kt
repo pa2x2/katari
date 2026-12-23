@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import app.katari.entry.interactions.download.EntryDownloadOptionGroup
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.content.Text
@@ -24,11 +25,17 @@ import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.shortFileSize
 import tachiyomi.presentation.core.i18n.stringResource
 
+/** Asks how to download [selectedCount] episodes, showing about how much they take and how much room there is. */
 @Composable
 fun EntryDownloadSettingsDialog(
+    entryType: EntryType,
     selectedCount: Int,
     choices: EntryDownloadChoices?,
     onSelect: (groupKey: String, optionKey: String?) -> Unit,
@@ -47,7 +54,7 @@ fun EntryDownloadSettingsDialog(
                 if (selectedCount > 1) {
                     RowGroupNote(stringResource(MR.strings.download_apply_to_selected, selectedCount))
                 }
-                if (selectedCount >= 5) {
+                if (selectedCount >= 5 && choices != null && choices.sizeBytes == null) {
                     RowGroupNote(stringResource(MR.strings.download_storage_warning), tone = ContentTone.Error)
                 }
 
@@ -55,6 +62,7 @@ fun EntryDownloadSettingsDialog(
                     DownloadChoiceGroup(
                         group = group,
                         selectedKey = choices.selections[group.key],
+                        selectedCount = selectedCount,
                         onSelected = { selected -> onSelect(group.key, selected) },
                     )
                 }
@@ -72,6 +80,7 @@ fun EntryDownloadSettingsDialog(
                 }
             }
 
+            choices?.takeIf { it.reload == null }?.let { DownloadSummary(entryType, selectedCount, it) }
             SheetActions(
                 confirm = DialogAction(
                     label = stringResource(MR.strings.action_download),
@@ -84,10 +93,37 @@ fun EntryDownloadSettingsDialog(
     }
 }
 
+/** "12 episodes · about 2.9 GB · 41 GB free" as far as it is known, or what is still to be picked. */
+@Composable
+private fun DownloadSummary(entryType: EntryType, selectedCount: Int, choices: EntryDownloadChoices) {
+    val missing = choices.missingLabel
+    val size = choices.sizeBytes?.let { shortFileSize(it * selectedCount) }
+    val parts = listOfNotNull(
+        pluralStringResource(entryType.entryTypePresentation().childCountPlural, selectedCount, selectedCount)
+            .takeIf { selectedCount > 1 },
+        size?.let {
+            val amount = if (selectedCount > 1) MR.strings.about_amount else MR.strings.about_amount_start
+            stringResource(amount, it)
+        },
+        choices.freeBytes?.let { stringResource(MR.strings.disk_space_free, shortFileSize(it)) },
+    )
+    Text(
+        text = missing ?: parts.joinToString(" · "),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = KatariTheme.spacing.l)
+            .padding(top = KatariTheme.spacing.s),
+        role = TextRole.Supporting,
+        tone = if (missing != null) ContentTone.Primary else ContentTone.Inherit,
+        textAlign = TextAlign.Center,
+    )
+}
+
 @Composable
 private fun DownloadChoiceGroup(
     group: EntryDownloadOptionGroup,
     selectedKey: String?,
+    selectedCount: Int,
     onSelected: (String?) -> Unit,
 ) {
     if (group.options.isEmpty() && group.defaultLabel == null) return
@@ -102,10 +138,14 @@ private fun DownloadChoiceGroup(
         }
         group.options.forEach { option ->
             row(key = option.key) {
+                val note = option.sizeBytes
+                    ?.let { stringResource(MR.strings.about_amount, shortFileSize(it * selectedCount)) }
+                    ?: option.note
                 ChoiceRow(
                     title = option.label,
                     selected = shownKey == option.key,
                     onClick = { onSelected(option.key) },
+                    trailing = note?.let { { Text(it, role = TextRole.Supporting) } },
                 )
             }
         }

@@ -2,6 +2,7 @@ package app.katari.entry.interactions.anime.stream
 
 import eu.kanade.tachiyomi.source.entry.VideoStream
 import eu.kanade.tachiyomi.source.entry.VideoStreamType
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /**
  * The key a stream is picked, remembered and downloaded by. Streams without a key or label fall back to their hints,
@@ -15,10 +16,10 @@ internal fun streamChoiceKey(stream: VideoStream): String {
 }
 
 /**
- * [streams] in the order the player, a download and the feed try them: the title's saved stream, then the one the source
- * prefers, then those nearest [preferredHeight], then the rest, best transport first. Later ones are only tried when an
- * earlier one can't be resolved. A height the viewer picked for the title, [pickedHeight], comes before both keys: they
- * lead only while their stream has the height nearest it, or names none and may adapt to it.
+ * [streams] in the order the player and the feed try them: the title's saved stream, then the one the source prefers,
+ * then those nearest [preferredHeight], then the rest, best transport first. Later ones are only tried when an earlier
+ * one can't be resolved. A height the viewer picked for the title, [pickedHeight], comes before both keys: they lead
+ * only while their stream has the height nearest it, or names none and may adapt to it.
  */
 internal fun rankStreams(
     streams: List<VideoStream>,

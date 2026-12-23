@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.anime.stream
 
 import eu.kanade.tachiyomi.source.entry.VideoPlaybackOption
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /**
  * The source quality nearest [preferred] among [options], read from labels such as "1080p" or "4K". Null when no

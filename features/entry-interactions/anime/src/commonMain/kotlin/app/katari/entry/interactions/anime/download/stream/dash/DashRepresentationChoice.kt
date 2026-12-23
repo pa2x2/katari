@@ -1,13 +1,14 @@
 package app.katari.entry.interactions.anime.download.stream.dash
 
 import app.katari.entry.interactions.anime.download.stream.UndownloadableStreamException
-import app.katari.entry.interactions.anime.stream.PreferredHeight
 import app.katari.entry.interactions.anime.stream.rankByHeight
 import app.katari.video.engine.dash.DashAdaptationSet
 import app.katari.video.engine.dash.DashContentType
 import app.katari.video.engine.dash.DashManifest
+import app.katari.video.engine.dash.DashPeriod
 import app.katari.video.engine.dash.DashRepresentation
 import app.katari.video.engine.dash.UnsupportedDashManifestException
+import tachiyomi.domain.entry.model.PreferredHeight
 
 /**
  * The representations a DASH download keeps, each with the key its files are named after. In every period: the video
@@ -28,9 +29,8 @@ internal fun chooseDashRepresentations(
 
     manifest.periods.forEach { period ->
         val sets = period.adaptationSets
-        val videoSets = sets.filter { it.contentType == DashContentType.VIDEO && !it.isTrickPlay }
-        val video = pickVideo(videoSets.clearRepresentations(), preferredHeight, isDecodable)
-        if (video == null && videoSets.any { it.representations.isNotEmpty() }) throw copyProtected()
+        val video = pickVideo(period.playableVideo(isDecodable), preferredHeight)
+        if (video == null && period.videoSets.any { it.representations.isNotEmpty() }) throw copyProtected()
         video?.let { keep(it, "v") }
 
         val audioSets = sets.filter { it.contentType == DashContentType.AUDIO }
@@ -46,17 +46,27 @@ internal fun chooseDashRepresentations(
     return kept
 }
 
+/**
+ * The period's video a download may keep: what isn't encrypted and [isDecodable] accepts, or everything that isn't
+ * encrypted when it accepts none.
+ */
+internal fun DashPeriod.playableVideo(isDecodable: (DashRepresentation) -> Boolean): List<DashRepresentation> {
+    val clear = videoSets.clearRepresentations()
+    return clear.filter(isDecodable).ifEmpty { clear }
+}
+
+/** What [representations] take together at their declared bandwidths; null when one doesn't say how long it lasts. */
+internal fun estimatedBytes(representations: Collection<DashRepresentation>): Long? =
+    representations.mapNotNull { it.estimatedBytes }.takeIf { it.size == representations.size }?.sum()
+
+private val DashPeriod.videoSets: List<DashAdaptationSet>
+    get() = adaptationSets.filter { it.contentType == DashContentType.VIDEO && !it.isTrickPlay }
+
 private fun List<DashAdaptationSet>.clearRepresentations(): List<DashRepresentation> =
     flatMap { set -> set.representations.filterNot { it.isProtected } }
 
-private fun pickVideo(
-    representations: List<DashRepresentation>,
-    preferredHeight: PreferredHeight,
-    isDecodable: (DashRepresentation) -> Boolean,
-): DashRepresentation? {
-    val byBandwidth = representations.filter(isDecodable).ifEmpty {
-        representations
-    }.byPreferredBandwidth(preferredHeight)
+private fun pickVideo(playable: List<DashRepresentation>, preferredHeight: PreferredHeight): DashRepresentation? {
+    val byBandwidth = playable.byPreferredBandwidth(preferredHeight)
     return rankByHeight(byBandwidth, preferredHeight) { it.height }.firstOrNull() ?: byBandwidth.firstOrNull()
 }
 
