@@ -1,0 +1,25 @@
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/options/MigrationOptionPresentation.kt
+  s_2b9b4286d58f9b::t_6682012ab72aa4 13
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/migration/EntryMigrationOption.kt
+  s_2b9b4286d58f9b::t_cc5a48286be37c 8-10
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/migration/DefaultEntryMigrationFeature.kt
+  s_2b9b4286d58f9b::t_93aba199e385b2 209-211,515-518
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/replacement/carry/CarriedLibraryState.kt
+  s_2b9b4286d58f9b::t_15f6deb63aa3c5 59-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4526ec2b727ab65efdec1eee5ede3feae57b1b16",
+  "prompts": {},
+  "sessions": {
+    "s_2b9b4286d58f9b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "aaa92ef2-e914-4827-9ef8-db47a806589f",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
