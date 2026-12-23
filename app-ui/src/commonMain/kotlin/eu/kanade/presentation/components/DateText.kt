@@ -6,6 +6,7 @@ import androidx.compose.ui.platform.LocalLocale
 import app.katari.core.platform.currentPlatformContext
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.util.LocalCurrentDate
 import eu.kanade.tachiyomi.util.lang.toRelativeString
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
@@ -41,6 +42,7 @@ fun relativeDateText(
 
     return localDate?.toRelativeString(
         context = context,
+        today = LocalCurrentDate.current,
         relative = relativeTime,
         dateFormat = dateFormat,
     )
