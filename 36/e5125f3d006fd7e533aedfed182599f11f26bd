@@ -1,0 +1,49 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/TranslationSettingsViewModel.kt
+  s_810a7bfb829941::t_e60a49aebe3a4c 11,25-27,31-32,45,50,53-54,57-65,68,70,72-73,76,81,133-134,136-149,165-167,174
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/presentation/TranslationPreviewCard.kt
+  s_810a7bfb829941::t_9c0883ebe9ee3d 13-26
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetSummary.kt
+  s_810a7bfb829941::t_7e7fe3e9fc0eb9 18
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/presentation/TranslationSettingsPreferences.kt
+  s_810a7bfb829941::t_b3cf31d74349ea 1-66
+app-ui/src/commonTest/kotlin/eu/kanade/presentation/more/settings/screen/translation/TranslationSettingsViewModelTest.kt
+  s_810a7bfb829941::t_48e40dbd68b1f6 37,57,94,105
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsTranslationScreen.kt
+  s_810a7bfb829941::t_7761b667bc7fd0 8,23,25,41,51,54,56-59,62-63,66-69,71-85
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/presentation/TranslationSettingSummaries.kt
+  s_810a7bfb829941::t_a73e0d4bca1ad9 1-38
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/language/TranslationLanguagePickerContent.kt
+  s_810a7bfb829941::t_55d37274220f49 12,17-18,28
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/engine/TranslationEnginePickerScreen.kt
+  s_810a7bfb829941::t_6eb2973851b1d5 6-7,14-15,27,30,33,39
+features/enhancement/ui/src/commonMain/kotlin/app/katari/enhancement/ui/preset/EnhancementPresetDialog.kt
+  s_810a7bfb829941::t_a7bdecd6db7fb3 118
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/state/TranslationEngineChoice.kt
+  s_810a7bfb829941::t_6d192820ced943 1-33
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/presentation/TranslationSettingsContent.kt
+  s_810a7bfb829941::t_ffb702c95ada2e 4-7,14-16,21,24-25,29,31-33,44,49-67,69-73
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/language/TranslationLanguagePickerScreen.kt
+  s_810a7bfb829941::t_881f2261bb2759 6-11,13-16,21-22,26,37,39,41-68,70-84,89-92,94-102
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/TranslationHostActionResultPresentation.kt
+  s_810a7bfb829941::t_0861e7fd171786 1-29
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/tts/presentation/TtsSettingsPreferences.kt
+  s_810a7bfb829941::t_55b5e5a8c1abb2 63
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/translation/state/TranslationPreviewState.kt
+  s_810a7bfb829941::t_926089e02f1715 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "36e5125f3d006fd7e533aedfed182599f11f26bd",
+  "prompts": {},
+  "sessions": {
+    "s_810a7bfb829941": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ba4abd61-4dd7-41f1-a56b-a9f593003581",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
