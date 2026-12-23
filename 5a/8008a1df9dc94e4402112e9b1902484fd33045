@@ -1,0 +1,23 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/StatsScreenContent.kt
+  s_f16122478c0a83::t_4d1d15cdbd2eb2 50-52,82-84
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/stats/layout/StatisticsLayoutEditor.kt
+  s_f16122478c0a83::t_ade98c4d455e17 49-53,61-63,65,69-79,84,111,133-134,148-154,163,173,179,182-183
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/stats/StatsScreen.kt
+  s_f16122478c0a83::t_952c924271685b 139-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5a8008a1df9dc94e4402112e9b1902484fd33045",
+  "prompts": {},
+  "sessions": {
+    "s_f16122478c0a83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d8cddb05-613d-4bbc-a235-a22f201e75c3",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
