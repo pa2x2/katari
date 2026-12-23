@@ -109,7 +109,8 @@ fun EntryScreen(
     onRefresh: () -> Unit,
     mainAction: EntryMainAction?,
     onMainAction: (EntryMainAction) -> Unit,
-    onSearch: (query: String, global: Boolean) -> Unit,
+    onSearch: (String) -> Unit,
+    onSourceClicked: () -> Unit,
 
     // For cover dialog
     onCoverClicked: () -> Unit,
@@ -214,7 +215,7 @@ fun EntryScreen(
             onCopyTagToClipboard = onCopyTagToClipboard,
             onRefresh = onRefresh,
             onSearch = onSearch,
-            onSourceClicked = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSearch),
+            onSourceClicked = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSourceClicked),
             onOtherNamesClicked = onOtherNamesClicked,
             onCoverClicked = onCoverClicked,
             onShareClicked = onShareClicked,
@@ -385,7 +386,7 @@ fun EntryScreen(
                     sourceName = state.sourceName,
                     isSourceMissing = state.isSourceMissing,
                     contentRating = state.contentRating,
-                    onSourceClick = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSearch),
+                    onSourceClick = sourceClickAction(state, onTitlesClicked, onMissingSourceClicked, onSourceClicked),
                     onOtherNamesClick = onOtherNamesClicked,
                     onSearch = onSearch,
                     titleCount = state.memberIds.size,
@@ -574,14 +575,14 @@ private fun RevealTitles(
     }
 }
 
-/** Several sources have no single name to search for, so their line opens the titles, which name each one's. */
+/** Several sources have no single one to show more of, so their line opens the titles, which name each one's. */
 private fun sourceClickAction(
     state: EntryViewModel.State.Success,
     onTitlesClicked: (() -> Unit)?,
     onMissingSourceClicked: (() -> Unit)?,
-    onSearch: (query: String, global: Boolean) -> Unit,
+    onSourceClicked: () -> Unit,
 ): () -> Unit {
     return onTitlesClicked?.takeIf { state.isMultiSource }
         ?: onMissingSourceClicked?.takeIf { state.isSourceMissing }
-        ?: { onSearch(state.sourceSearchQuery, false) }
+        ?: onSourceClicked
 }

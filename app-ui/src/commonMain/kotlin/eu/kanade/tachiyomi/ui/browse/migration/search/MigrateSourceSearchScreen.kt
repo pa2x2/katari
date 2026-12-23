@@ -66,6 +66,7 @@ data class MigrateSourceSearchScreen(
             create(
                 sourceId = sourceId,
                 listingQuery = query,
+                initialGenre = null,
                 migrationEntryType = currentEntry.type,
                 initialFilterSnapshot = emptyList(),
                 initialPresetId = null,

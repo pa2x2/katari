@@ -31,7 +31,6 @@ import cafe.adriel.voyager.navigator.tab.TabNavigator
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
-import eu.kanade.tachiyomi.ui.entry.search.EntrySearchOrigin
 import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.home.navigation.HomeNavigationBar
 import eu.kanade.tachiyomi.ui.home.navigation.LocalHomeNavigation
@@ -52,7 +51,7 @@ import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
 import cafe.adriel.voyager.navigator.tab.Tab as VoyagerTab
 
-object HomeScreen : Screen(), EntrySearchOrigin {
+object HomeScreen : Screen() {
 
     private val librarySearchEvent = Channel<String>()
     private val openTabEvent = Channel<Tab>()
@@ -242,7 +241,7 @@ object HomeScreen : Screen(), EntrySearchOrigin {
         }
     }
 
-    override suspend fun search(query: String) {
+    suspend fun searchLibrary(query: String) {
         librarySearchEvent.send(query)
     }
 

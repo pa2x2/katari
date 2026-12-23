@@ -8,14 +8,21 @@ import eu.kanade.tachiyomi.source.entry.EntryFilterList
 import eu.kanade.tachiyomi.source.entry.filter.validationIssues
 import eu.kanade.tachiyomi.source.filter.detachedCopy
 
+/**
+ * Takes in the source's filters once they load. A [genre] the catalogue opens for is picked in them, or searched for
+ * as text where the source has no filter of that name; a query searched for meanwhile stands instead.
+ */
 internal fun CatalogViewModel.State.initializeForSource(
     sourceFilters: EntryFilterList,
     initialFilterSnapshot: List<FilterStateNode> = emptyList(),
+    genre: String? = null,
 ): CatalogViewModel.State {
     val defaults = sourceFilters.detachedCopy()
     val filters = sourceFilters
     val restoration = filters.restoreSnapshot(initialFilterSnapshot)
-    val query = (listing as? CatalogViewModel.Listing.Search)?.query
+    val query = (listing as? CatalogViewModel.Listing.Search)?.let { search ->
+        search.query ?: genre?.takeUnless(filters::selectGenre)
+    }
     val updatedListing = when (listing) {
         is CatalogViewModel.Listing.Search -> CatalogViewModel.Listing.Search(query, filters.detachedCopy())
         else -> listing

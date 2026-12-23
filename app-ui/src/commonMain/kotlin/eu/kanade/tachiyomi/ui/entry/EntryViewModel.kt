@@ -255,9 +255,6 @@ class EntryViewModel(
         entryIds = mutableState.filterIsInstance<State.Success>().map { it.memberIds },
     )
 
-    val source: UnifiedSource?
-        get() = successState?.source
-
     val chapterSwipeStartAction = libraryPreferences.swipeToEndAction.get()
     val chapterSwipeEndAction = libraryPreferences.swipeToStartAction.get()
 

@@ -119,6 +119,7 @@ internal val CatalogListItem.entry: Entry
 class CatalogViewModel(
     @Assisted private val sourceId: Long,
     @Assisted listingQuery: String?,
+    @Assisted private val initialGenre: String?,
     @Assisted private val migrationEntryType: EntryType?,
     @Assisted private val initialFilterSnapshot: List<FilterStateNode>,
     @Assisted private val initialPresetId: String?,
@@ -149,6 +150,7 @@ class CatalogViewModel(
         fun create(
             sourceId: Long,
             listingQuery: String?,
+            initialGenre: String?,
             migrationEntryType: EntryType?,
             initialFilterSnapshot: List<FilterStateNode>,
             initialPresetId: String?,
@@ -433,56 +435,6 @@ class CatalogViewModel(
         }
     }
 
-    fun searchGenre(genreName: String) {
-        if (catalogSource == null) return
-
-        viewModelScope.launchIO {
-            val defaultFilters = freshResolvedFilters() ?: return@launchIO
-            pagedFilterBrowseSessions.retain(defaultFilters)
-            var genreExists = false
-
-            filter@ for (sourceFilter in defaultFilters) {
-                if (sourceFilter is SourceModelFilter.Group<*>) {
-                    for (filter in sourceFilter.state) {
-                        if (filter is SourceModelFilter<*> && filter.name.equals(genreName, true)) {
-                            when (filter) {
-                                is SourceModelFilter.TriState -> filter.state = 1
-                                is SourceModelFilter.CheckBox -> filter.state = true
-                                else -> {}
-                            }
-                            genreExists = true
-                            break@filter
-                        }
-                    }
-                } else if (sourceFilter is SourceModelFilter.Select<*>) {
-                    val index = sourceFilter.values.filterIsInstance<String>()
-                        .indexOfFirst { it.equals(genreName, true) }
-
-                    if (index != -1) {
-                        sourceFilter.state = index
-                        genreExists = true
-                        break
-                    }
-                }
-            }
-
-            state.update {
-                val listing = if (genreExists) {
-                    Listing.Search(query = null, filters = defaultFilters.detachedCopy())
-                } else {
-                    Listing.Search(query = genreName, filters = defaultFilters.detachedCopy())
-                }
-                it.withRepublishedDraftFilters(defaultFilters).copy(
-                    listing = listing,
-                    parkedSearch = null,
-                    toolbarQuery = listing.query,
-                    filterState = FilterUiState.Ready,
-                    appliedFiltersReady = true,
-                )
-            }
-        }
-    }
-
     fun openFilterSheet() {
         if (catalogSource == null) return
         state.update { it.copy(dialog = Dialog.Filter) }
@@ -516,6 +468,7 @@ class CatalogViewModel(
                 it.initializeForSource(
                     sourceFilters = sourceFilters,
                     initialFilterSnapshot = initialFilterSnapshot,
+                    genre = initialGenre,
                 ).copy(
                     filterState = FilterUiState.Ready,
                     draftPresetId = initialPresetId,

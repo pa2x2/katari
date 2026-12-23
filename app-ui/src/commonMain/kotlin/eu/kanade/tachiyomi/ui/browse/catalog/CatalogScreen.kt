@@ -69,10 +69,6 @@ import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
-import eu.kanade.tachiyomi.ui.entry.search.EntryGenreSearchOrigin
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.domain.source.model.CatalogListItem
@@ -89,7 +85,9 @@ data class CatalogScreen(
     private val addsFeed: Boolean = false,
     /** The feed preset whose search and filters the screen opens with, from a feed's Open in source. */
     private val preset: SourceFeedPreset? = null,
-) : Screen(), AssistContentScreen, EntryGenreSearchOrigin {
+    /** The genre the screen opens searching for, picked in the source's filters or, where they lack it, as text. */
+    private val genre: String? = null,
+) : Screen(), AssistContentScreen {
 
     private var assistUrl: String? = null
 
@@ -106,6 +104,7 @@ data class CatalogScreen(
             create(
                 sourceId = sourceId,
                 listingQuery = listingQuery,
+                initialGenre = genre,
                 migrationEntryType = null,
                 initialFilterSnapshot = preset?.filters.orEmpty(),
                 initialPresetId = preset?.id,
@@ -543,27 +542,5 @@ data class CatalogScreen(
                     onConfirm = { viewModel.removePreset(preset.id) },
                 )
             }
-
-        LaunchedEffect(Unit) {
-            queryEvent.receiveAsFlow()
-                .collectLatest {
-                    when (it) {
-                        is SearchType.Genre -> viewModel.searchGenre(it.txt)
-                        is SearchType.Text -> viewModel.search(it.txt)
-                    }
-                }
-        }
-    }
-
-    override suspend fun search(query: String) = queryEvent.send(SearchType.Text(query))
-    override suspend fun searchGenre(name: String) = queryEvent.send(SearchType.Genre(name))
-
-    companion object {
-        private val queryEvent = Channel<SearchType>()
-    }
-
-    sealed class SearchType(val txt: String) {
-        class Text(txt: String) : SearchType(txt)
-        class Genre(txt: String) : SearchType(txt)
     }
 }
