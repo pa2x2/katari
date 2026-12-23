@@ -184,14 +184,17 @@ private fun rememberQueuesMark(): (@Composable () -> Unit)? {
         }
     }
     return {
-        val hold = when (queues.hold) {
-            QueuesState.Hold.Paused -> stringResource(MR.strings.paused)
-            // What it waits for is told in the queue, as it wouldn't fit here
-            is QueuesState.Hold.Waiting -> stringResource(MR.strings.waiting)
-            null -> null
+        val description = queues.summary().orEmpty()
+        val failed = queues.failed.takeIf { it > 0 }?.let { pluralStringResource(MR.plurals.failed_count, it, it) }
+        // The whole summary wouldn't fit beside the row's name
+        val parts = when (queues.hold) {
+            QueuesState.Hold.Paused -> listOf(stringResource(MR.strings.paused), queues.pending)
+            is QueuesState.Hold.Waiting -> listOf(stringResource(MR.strings.waiting), queues.pending)
+            null -> listOfNotNull(queues.pending.takeIf { it > 0 }, failed)
         }
         Text(
-            text = if (hold != null) "$hold · ${queues.pending}" else queues.summary().orEmpty(),
+            text = parts.joinToString(" · "),
+            modifier = Modifier.semantics { contentDescription = description },
             role = TextRole.Caption,
             tone = ContentTone.Secondary,
             maxLines = 1,
