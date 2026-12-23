@@ -167,7 +167,7 @@ private fun BookDocumentReaderFailure(
         heading = heading,
         onClose = host.onClose,
         onRetry = controller::retryOpen.takeIf { surface.canRetry },
-        sourceName = sourceChapter?.sourceName,
+        sourceName = sourceChapter?.sourceName?.takeIf { sourceChapter.inSourceWords },
         onOpenWebView = webView?.let {
             { controller.launchChildWebViewAction(EntryChildWebViewAction.OPEN_IN_WEB_VIEW, it) }
         },

@@ -56,16 +56,20 @@ internal sealed interface BookReaderPrepareResult {
     ) : BookReaderPrepareResult
 }
 
-/** [cause] is what the source failed with. */
+/**
+ * [cause] is what the source failed with. [inSourceWords] is whether the failure's message is what the source wrote,
+ * rather than Katari's words for it.
+ */
 internal data class SourceChapter(
     val owner: Entry,
     val chapter: EntryChapter,
     val sourceName: String,
-    val cause: Throwable? = null,
+    val cause: Throwable,
+    val inSourceWords: Boolean,
 ) {
     /** The sign-in page the source asked for when it failed to give the chapter; null when it asked for none. */
     fun signIn(webViewFeature: EntryWebViewFeature): EntrySignInPage? =
-        cause?.let { webViewFeature.resolveSignIn(owner.source, it) }
+        webViewFeature.resolveSignIn(owner.source, cause)
 }
 
 internal sealed interface BookReaderOpenResult {

@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.book.reader
 
+import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.book.content.AppBookExternalResourceResolver
 import app.katari.entry.interactions.book.content.BookContentSession
 import app.katari.entry.interactions.book.content.BookMaterializationStore
@@ -41,6 +42,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryChapterRepository
 import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.source.service.SourceErrorMessages
 import tachiyomi.domain.source.service.SourceManager
 
 internal class BookReaderSessionFactory(
@@ -55,6 +57,8 @@ internal class BookReaderSessionFactory(
     private val materializationStore: BookMaterializationStore,
     private val downloadCache: BookDownloadCache,
     private val mediaSession: EntryMediaSessionProcessor,
+    private val sourceErrors: SourceErrorMessages,
+    private val context: PlatformContext,
     private val textRules: () -> List<BookTextRule> = { emptyList() },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
@@ -136,12 +140,15 @@ internal class BookReaderSessionFactory(
             throw error
         } catch (error: Exception) {
             return BookReaderPrepareResult.Failure(
-                BookFailure(
-                    BookFailureReason.CONTENT_UNAVAILABLE,
-                    error.message ?: "The source could not resolve this book item.",
-                ),
+                BookFailure(BookFailureReason.CONTENT_UNAVAILABLE, sourceErrors.message(context, error, owner.source)),
                 canRetry = true,
-                sourceChapter = SourceChapter(owner, chapter, source.name, cause = error),
+                sourceChapter = SourceChapter(
+                    owner = owner,
+                    chapter = chapter,
+                    sourceName = source.name,
+                    cause = error,
+                    inSourceWords = sourceErrors.explanation(context, error, owner.source) == null,
+                ),
             )
         } ?: return prepareFailure(
             BookFailureReason.MALFORMED_CONTENT,
@@ -204,10 +211,11 @@ internal class BookReaderSessionFactory(
         return when (preparedPublication) {
             is BookPreparationResult.Failure -> {
                 closeAfterFailure(contentSession)
-                BookReaderOpenResult.Failure(
-                    failure = preparedPublication.failure,
-                    canRetry = preparedPublication.canRetry,
-                )
+                BookReaderOpenResult.Failure(preparedPublication.failure, canRetry = false)
+            }
+            is BookPreparationResult.Unavailable -> {
+                closeAfterFailure(contentSession)
+                content.unavailable(preparedPublication.error, owner, chapter)
             }
             is BookPreparationResult.Success -> {
                 val publication = preparedPublication.publication.withTextRules(owner)
@@ -286,6 +294,22 @@ internal class BookReaderSessionFactory(
             this
         }
     }
+
+    /** A download that can't be read would fail again; what a source couldn't give may come when asked again. */
+    private fun PreparedBookContent.unavailable(
+        error: Throwable,
+        owner: Entry,
+        chapter: EntryChapter,
+    ): BookReaderOpenResult.Failure = BookReaderOpenResult.Failure(
+        failure = BookFailure(
+            BookFailureReason.CONTENT_UNAVAILABLE,
+            sourceErrors.message(context, error, owner.source),
+        ),
+        canRetry = this is PreparedBookContent.Source,
+        sourceChapter = (this as? PreparedBookContent.Source)?.let {
+            SourceChapter(owner, chapter, it.source.name, cause = error, inSourceWords = false)
+        },
+    )
 
     private fun failure(
         reason: BookFailureReason,
