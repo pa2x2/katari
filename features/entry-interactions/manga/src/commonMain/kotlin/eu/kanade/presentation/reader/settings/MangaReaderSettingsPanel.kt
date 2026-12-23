@@ -9,6 +9,8 @@ import app.katari.entry.viewer.settings.ui.ReaderSettingsPanel
 import app.katari.entry.viewer.settings.ui.ReaderSharedSettingDetails
 import app.katari.entry.viewer.settings.ui.device.ViewerDeviceControls
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderSettingsScreenModel
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 private val sections = setOf(
     ReaderSettingsSection.Reading,
@@ -68,6 +70,7 @@ internal fun MangaReaderSettingsPanel(
             onShowMenus()
             onArrangeTools()
         },
+        arrangeToolsReach = stringResource(MR.strings.viewer_setting_for_every_manga),
         onSectionShown = { section ->
             // The colour filters show on the whole page, without the bars over it
             if (section == ReaderSettingsSection.Appearance) onHideMenus() else onShowMenus()

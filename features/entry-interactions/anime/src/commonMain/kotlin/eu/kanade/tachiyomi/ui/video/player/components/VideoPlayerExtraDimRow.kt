@@ -19,6 +19,7 @@ internal fun VideoPlayerExtraDimRow(brightness: VideoPlayerBrightness) {
         row {
             SliderRow(
                 title = stringResource(MR.strings.anime_extra_dim),
+                subtitle = stringResource(MR.strings.viewer_setting_for_every_video),
                 value = depth,
                 valueRange = 0..ExtraDim.LEVELS,
                 valueText = percentFormat.format(depth / ExtraDim.LEVELS.toFloat()),

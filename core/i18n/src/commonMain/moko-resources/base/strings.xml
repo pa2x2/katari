@@ -846,6 +846,11 @@
     <string name="pref_category_readers">Readers</string>
     <!-- Under a viewer's settings title, naming the series or book they are for -->
     <string name="viewer_settings_scope">For %s</string>
+    <!-- Under a setting in the settings of one series or book that isn't kept for it alone, saying what a change reaches. "Everything you read" is every manga and every book -->
+    <string name="viewer_setting_for_all_reading">For everything you read</string>
+    <string name="viewer_setting_for_every_manga">For every manga</string>
+    <string name="viewer_setting_for_every_book">For every book</string>
+    <string name="viewer_setting_for_every_video">For every video</string>
     <!-- The tabs of a viewer's settings. Each viewer shows the ones it has settings for, in this order -->
     <string name="viewer_settings_subtitles_audio">Subtitles &amp; audio</string>
     <string name="controls">Controls</string>
