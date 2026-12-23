@@ -40,6 +40,10 @@ internal class ProfileLockGate(
         authenticated += profileId
     }
 
+    fun markLocked(profileId: Long) {
+        authenticated -= profileId
+    }
+
     fun markInactive(profileId: Long) {
         if (profileId in authenticated) {
             inactiveSince[profileId] = now()

@@ -173,16 +173,17 @@ class NotificationReceiver : BroadcastReceiver() {
             ?.getLongExtra(EXTRA_VISIBLE_ENTRY_ID, -1L)
             ?.takeIf { it > -1L }
 
-        internal fun dispatchProfileNotificationIntent(context: Context, intent: Intent): Boolean {
-            if (intent.action != ACTION_ROUTE_PROFILE_NOTIFICATION) return false
-            val receiverAction = intent.getStringExtra(EXTRA_ROUTED_ACTION) ?: return false
+        internal fun isProfileNotificationIntent(intent: Intent): Boolean =
+            intent.action == ACTION_ROUTE_PROFILE_NOTIFICATION && intent.hasExtra(EXTRA_ROUTED_ACTION)
+
+        internal fun dispatchProfileNotificationIntent(context: Context, intent: Intent) {
+            val receiverAction = intent.getStringExtra(EXTRA_ROUTED_ACTION) ?: return
             val broadcast = Intent(context, NotificationReceiver::class.java).apply {
                 action = receiverAction
                 putExtras(intent)
                 putExtra(EXTRA_PROFILE_ID, intent.getLongExtra(Constants.PROFILE_EXTRA, -1L))
             }
             context.sendBroadcast(broadcast)
-            return true
         }
 
         /** What has the main activity open a chapter in its profile, as [HomeDestination.Chapter] asks. */
