@@ -53,11 +53,13 @@ internal fun translationSettingsPreferences(
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.translation_translate_from),
+                    isProfileSpecific = true,
                     widget = previewSource,
                     onClick = onChoosePreviewSource,
                 ),
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(MR.strings.translation_settings_preview),
+                    isProfileSpecific = true,
                     content = preview,
                 ),
             ),
