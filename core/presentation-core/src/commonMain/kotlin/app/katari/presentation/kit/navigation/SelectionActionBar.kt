@@ -9,18 +9,21 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ripple
@@ -41,6 +44,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -81,25 +85,39 @@ fun SelectionActionBar(
     overEndPane: Boolean = false,
     content: @Composable RowScope.() -> Unit,
 ) {
+    SelectionActionBarFrame(modifier, overEndPane) {
+        Row { content() }
+    }
+}
+
+/** The bar around its row of actions, which is given the width the bar has for them. */
+@Composable
+private fun SelectionActionBarFrame(
+    modifier: Modifier,
+    overEndPane: Boolean,
+    actions: @Composable (room: Dp) -> Unit,
+) {
     if (currentWindowLayout().width == WindowWidth.Compact) {
         Surface(
             modifier = modifier,
             container = SurfaceContainer.High,
             shape = KatariTheme.shapes.extraLargeTop,
         ) {
-            Row(
+            BoxWithConstraints(
                 modifier = Modifier
                     .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                     .padding(horizontal = KatariTheme.spacing.s, vertical = KatariTheme.spacing.m),
-                content = content,
-            )
+            ) {
+                actions(maxWidth)
+            }
         }
     } else {
         Box(
             modifier = modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(
-                    WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                    WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
                 )
                 // Centred over the content rather than the window when a side dock floats beside it
                 .padding(start = LocalDockClearance.current.start)
@@ -111,10 +129,10 @@ fun SelectionActionBar(
                 shape = KatariTheme.shapes.full,
                 shadow = true,
             ) {
-                Row(
+                BoxWithConstraints(
                     modifier = Modifier.padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
                 ) {
-                    CompositionLocalProvider(LocalFloatingSelectionBar provides true) { content() }
+                    CompositionLocalProvider(LocalFloatingSelectionBar provides true) { actions(maxWidth) }
                 }
             }
         }
@@ -151,11 +169,6 @@ fun SelectionActionBar(
     overEndPane: Boolean = false,
     labels: SelectionActionLabels = SelectionActionLabels.OnLongPress,
 ) {
-    val captions = if (labels == SelectionActionLabels.Shown && !captionsFit(actions)) {
-        SelectionActionLabels.OnLongPress
-    } else {
-        labels
-    }
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     var revealed by remember { mutableStateOf<Int?>(null) }
@@ -169,63 +182,70 @@ fun SelectionActionBar(
             if (revealed == index) revealed = null
         }
     }
-    SelectionActionBar(modifier = modifier, overEndPane = overEndPane) {
-        actions.actions.forEachIndexed { index, action ->
-            var choicesShown by remember { mutableStateOf(false) }
-            val toggleChoices = { choicesShown = !choicesShown }
-            val onLongClick: () -> Unit = if (captions == SelectionActionLabels.OnLongPress) {
-                { revealLabel(index) }
-            } else {
-                // Held down, a captioned action does nothing rather than acting as a tap on release
-                {}
-            }
-            SelectionAction(
-                title = action.label,
-                icon = action.icon,
-                onClick = if (action.choices.isEmpty()) action.onClick else toggleChoices,
-                showLabel = captions == SelectionActionLabels.Shown,
-                revealLabel = revealed == index,
-                onLongClick = onLongClick,
-                menu = if (action.choices.isEmpty()) {
-                    null
+    SelectionActionBarFrame(modifier, overEndPane) { room ->
+        val captions = if (labels == SelectionActionLabels.Shown && !captionsFit(actions, room)) {
+            SelectionActionLabels.OnLongPress
+        } else {
+            labels
+        }
+        Row {
+            actions.actions.forEachIndexed { index, action ->
+                var choicesShown by remember { mutableStateOf(false) }
+                val toggleChoices = { choicesShown = !choicesShown }
+                val onLongClick: () -> Unit = if (captions == SelectionActionLabels.OnLongPress) {
+                    { revealLabel(index) }
                 } else {
-                    {
-                        DropdownMenu(expanded = choicesShown, onDismissRequest = { choicesShown = false }) {
-                            action.choices.forEach { choice ->
-                                DropdownMenuItem(label = choice.label, onClick = choice.onClick, icon = choice.icon)
+                    // Held down, a captioned action does nothing rather than acting as a tap on release
+                    {}
+                }
+                SelectionAction(
+                    title = action.label,
+                    icon = action.icon,
+                    onClick = if (action.choices.isEmpty()) action.onClick else toggleChoices,
+                    showLabel = captions == SelectionActionLabels.Shown,
+                    revealLabel = revealed == index,
+                    onLongClick = onLongClick,
+                    menu = if (action.choices.isEmpty()) {
+                        null
+                    } else {
+                        {
+                            DropdownMenu(expanded = choicesShown, onDismissRequest = { choicesShown = false }) {
+                                action.choices.forEach { choice ->
+                                    DropdownMenuItem(label = choice.label, onClick = choice.onClick, icon = choice.icon)
+                                }
                             }
                         }
-                    }
-                },
-            )
-        }
-        val overflow = actions.overflow.filter { it.isNotEmpty() }
-        if (overflow.isNotEmpty()) {
-            val overflowItems: @Composable ColumnScope.() -> Unit = {
-                overflow.forEachIndexed { index, group ->
-                    if (index > 0) DropdownMenuDivider()
-                    group.forEach { DropdownMenuItem(label = it.label, onClick = it.onClick, icon = it.icon) }
-                }
+                    },
+                )
             }
-            when (captions) {
-                SelectionActionLabels.Shown -> {
-                    var overflowShown by remember { mutableStateOf(false) }
-                    SelectionAction(
-                        title = stringResource(MR.strings.label_more),
-                        icon = MaterialSymbols.Rounded.MoreVert,
-                        onClick = { overflowShown = true },
-                        showLabel = true,
-                        onLongClick = {},
-                        menu = {
-                            DropdownMenu(
-                                expanded = overflowShown,
-                                onDismissRequest = { overflowShown = false },
-                                content = overflowItems,
-                            )
-                        },
-                    )
+            val overflow = actions.overflow.filter { it.isNotEmpty() }
+            if (overflow.isNotEmpty()) {
+                val overflowItems: @Composable ColumnScope.() -> Unit = {
+                    overflow.forEachIndexed { index, group ->
+                        if (index > 0) DropdownMenuDivider()
+                        group.forEach { DropdownMenuItem(label = it.label, onClick = it.onClick, icon = it.icon) }
+                    }
                 }
-                SelectionActionLabels.OnLongPress -> OverflowMenu { overflowItems() }
+                when (captions) {
+                    SelectionActionLabels.Shown -> {
+                        var overflowShown by remember { mutableStateOf(false) }
+                        SelectionAction(
+                            title = stringResource(MR.strings.label_more),
+                            icon = MaterialSymbols.Rounded.MoreVert,
+                            onClick = { overflowShown = true },
+                            showLabel = true,
+                            onLongClick = {},
+                            menu = {
+                                DropdownMenu(
+                                    expanded = overflowShown,
+                                    onDismissRequest = { overflowShown = false },
+                                    content = overflowItems,
+                                )
+                            },
+                        )
+                    }
+                    SelectionActionLabels.OnLongPress -> OverflowMenu { overflowItems() }
+                }
             }
         }
     }
@@ -233,15 +253,11 @@ fun SelectionActionBar(
 
 /** Whether every caption of [actions] keeps its words whole in its action's share of the bar. */
 @Composable
-private fun captionsFit(actions: SelectionActions): Boolean {
+private fun captionsFit(actions: SelectionActions, room: Dp): Boolean {
     val more = stringResource(MR.strings.label_more)
     val captions = actions.actions.map { it.label } + listOf(more).filter { actions.overflow.any { it.isNotEmpty() } }
-    val window = currentWindowLayout()
-    val share = if (window.width == WindowWidth.Compact) {
-        (window.size.width - KatariTheme.spacing.s * 2) / captions.size.coerceAtLeast(1)
-    } else {
-        FloatingActionWidth
-    } - KatariTheme.spacing.xxs * 2
+    val widest = if (LocalFloatingSelectionBar.current) FloatingActionWidth else Dp.Infinity
+    val share = minOf(room / captions.size.coerceAtLeast(1), widest) - KatariTheme.spacing.xxs * 2
     val measurer = rememberTextMeasurer()
     val style = TextRole.Badge.drawingStyle.let { it.copy(fontSize = it.fontSize * SMALLEST_WHOLE_WORDS) }
     val longestWord = remember(captions, style, measurer) {
@@ -270,9 +286,9 @@ fun RowScope.SelectionAction(
         targetValue = if (revealLabel) REVEALED_WEIGHT else 1f,
         label = "weight",
     )
-    // A floating bar is only as wide as its actions, so each takes a fixed width rather than a share
+    // A floating bar is only as wide as its actions, so each takes a fixed width; less where the bar hasn't room for all
     val share = if (LocalFloatingSelectionBar.current) {
-        Modifier.width(FloatingActionWidth * weight)
+        Modifier.weight(weight, fill = false).width(FloatingActionWidth * weight)
     } else {
         Modifier.weight(weight)
     }
