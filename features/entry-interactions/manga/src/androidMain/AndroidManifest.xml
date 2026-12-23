@@ -2,11 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
+        <!-- Not singleTask: Android puts a singleTask activity in any task of the app, such as the one a playing
+             video has in picture-in-picture. -->
         <activity
             android:name="eu.kanade.tachiyomi.ui.reader.ReaderActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
-            android:launchMode="singleTask">
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="com.samsung.android.support.REMOTE_ACTION" />
             </intent-filter>

@@ -54,6 +54,21 @@ internal suspend fun OkHttpClient.fetchInto(
     }
 }
 
+/**
+ * How long the file [request] names is; null when its server doesn't say. Asks for its first byte rather than with a
+ * HEAD, which many video hosts refuse.
+ */
+internal suspend fun OkHttpClient.fetchLength(request: VideoRequest): Long? {
+    val firstByte = request.toHttpRequest().newBuilder().header("Range", "bytes=0-0").build()
+    return newCall(firstByte).awaitSuccess().use {
+        if (it.code == HTTP_PARTIAL_CONTENT) {
+            it.header("Content-Range")?.substringAfterLast('/')?.toLongOrNull()
+        } else {
+            it.body.contentLength().takeIf { length -> length > 0L }
+        }
+    }
+}
+
 internal suspend fun OkHttpClient.fetchText(request: VideoRequest): RemoteText =
     newCall(request.toHttpRequest()).awaitSuccess().use { RemoteText(it.body.string(), it.request.url) }
 

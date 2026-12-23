@@ -19,17 +19,20 @@ internal data class VideoSwitchFailure(
 /** [label] is null when the source didn't list the option by name among the playing stream's options. */
 internal data class VideoSwitchTarget(val choice: VideoSourceChoice, val label: String?)
 
-/** What [attempted] changed from [playing], the selection whose options [listed] holds; null for a retry. */
+/**
+ * What [attempted] changed from [playing], the selection whose options [listed] holds; null for a retry and for what
+ * it left to the source.
+ */
 internal fun switchTarget(
     listed: PlaybackDescriptor,
     playing: PlaybackSelection,
     attempted: PlaybackSelection,
 ): VideoSwitchTarget? = when {
-    attempted.dubKey != playing.dubKey ->
+    attempted.dubKey != null && attempted.dubKey != playing.dubKey ->
         VideoSwitchTarget(VideoSourceChoice.Dub, listed.dubs.firstOrNull { it.key == attempted.dubKey }?.label)
-    attempted.serverKey != playing.serverKey ->
+    attempted.serverKey != null && attempted.serverKey != playing.serverKey ->
         VideoSwitchTarget(VideoSourceChoice.Server, listed.servers.firstOrNull { it.key == attempted.serverKey }?.label)
-    attempted.sourceQualityKey != playing.sourceQualityKey -> VideoSwitchTarget(
+    attempted.sourceQualityKey != null && attempted.sourceQualityKey != playing.sourceQualityKey -> VideoSwitchTarget(
         VideoSourceChoice.Quality,
         listed.sourceQualities.firstOrNull { it.key == attempted.sourceQualityKey }?.label,
     )

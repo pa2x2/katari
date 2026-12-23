@@ -28,6 +28,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LinkText
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.field.isSoftKeyboardVisible
 import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.list.LocalInDialog
 import app.katari.presentation.kit.list.LocalRowGroupFramed
@@ -101,7 +102,10 @@ fun Dialog(
     )
 }
 
-/** A [Dialog] at most [maxWidth] wide, such as a [ChoiceDialog] widened to a panel for its options. */
+/**
+ * A [Dialog] at most [maxWidth] wide, such as a [ChoiceDialog] widened to a panel for its options. With
+ * [onlyContentWhileTyping], [content] has the dialog to itself while [typingLeavesLittleRoom], and offers [confirm].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun Dialog(
@@ -116,6 +120,7 @@ internal fun Dialog(
     titleAction: (@Composable () -> Unit)? = null,
     learnMore: (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
+    onlyContentWhileTyping: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
     val half = rememberFoldHalf()
@@ -131,6 +136,7 @@ internal fun Dialog(
                     icon = icon,
                     titleAction = titleAction,
                     learnMore = learnMore,
+                    onlyContentWhileTyping = onlyContentWhileTyping,
                     content = content,
                 )
             }
@@ -184,12 +190,14 @@ private fun DialogPanel(
     icon: ImageVector?,
     titleAction: (@Composable () -> Unit)?,
     learnMore: (() -> Unit)?,
+    onlyContentWhileTyping: Boolean,
     content: (@Composable () -> Unit)?,
 ) {
     val spacing = KatariTheme.spacing
+    val onlyContent = onlyContentWhileTyping && typingLeavesLittleRoom()
     Surface(container = SurfaceContainer.High, shape = KatariTheme.shapes.extraLarge) {
-        Column(modifier = Modifier.padding(spacing.xl)) {
-            if (icon != null) {
+        Column(modifier = Modifier.padding(if (onlyContent) spacing.l else spacing.xl)) {
+            if (icon != null && !onlyContent) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
@@ -197,14 +205,14 @@ private fun DialogPanel(
                     tone = if (confirm?.destructive == true) ContentTone.Error else ContentTone.Secondary,
                 )
             }
-            if (title != null) {
+            if (title != null && !onlyContent) {
                 DialogTitle(title, action = titleAction)
             }
             if (content != null) {
                 Box(
                     modifier = Modifier
                         .weight(1f, fill = false)
-                        .padding(top = if (title != null) spacing.l else KatariTheme.sizes.none),
+                        .padding(top = if (title != null && !onlyContent) spacing.l else KatariTheme.sizes.none),
                 ) {
                     CompositionLocalProvider(
                         LocalContentColor provides KatariTheme.colors.onSurfaceVariant,
@@ -218,14 +226,14 @@ private fun DialogPanel(
                     }
                 }
             }
-            if (learnMore != null) {
+            if (learnMore != null && !onlyContent) {
                 LinkText(
                     text = stringResource(MR.strings.action_learn_more),
                     onClick = learnMore,
                     modifier = Modifier.padding(top = spacing.m),
                 )
             }
-            if (confirm != null || dismiss != null || neutral != null) {
+            if (!onlyContent && (confirm != null || dismiss != null || neutral != null)) {
                 DialogActions(
                     confirm = confirm,
                     dismiss = dismiss,
@@ -236,6 +244,13 @@ private fun DialogPanel(
         }
     }
 }
+
+/**
+ * Whether the on-screen keyboard is open in a window so short, as a phone's held sideways, that a dialog typed in has
+ * room for little more than the field.
+ */
+@Composable
+internal fun typingLeavesLittleRoom(): Boolean = isSoftKeyboardVisible() && currentWindowLayout().isShort
 
 /** The space less a margin on each side, up to [maxWidth]. */
 private fun dialogWidth(available: Dp, maxWidth: Dp): Dp = minOf(available - DialogMargin * 2, maxWidth)

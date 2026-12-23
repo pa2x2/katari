@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import app.katari.video.engine.spi.player.VideoPlayer
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerSubtitleSelection
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
+import eu.kanade.tachiyomi.ui.video.player.components.videoPlayerWindowTitle
 import eu.kanade.tachiyomi.ui.video.player.defaultSubtitleSelection
 import eu.kanade.tachiyomi.ui.video.player.externalSubtitleOptions
 import eu.kanade.tachiyomi.ui.video.player.gesture.VideoPlayerInputTarget
@@ -18,6 +19,7 @@ import eu.kanade.tachiyomi.ui.video.player.subtitleSelectionKey
 import eu.kanade.tachiyomi.ui.video.player.timing.TimingKeyStep
 import eu.kanade.tachiyomi.ui.video.player.timing.VideoPlayerTiming
 import tachiyomi.domain.entry.model.PictureFraming
+import tachiyomi.domain.entry.model.numberLabel
 
 /**
  * The watch screen as its input sees it. The screen hands it what it is composing on every composition, through
@@ -34,6 +36,8 @@ internal class VideoPlayerWatchInputTarget(
     private lateinit var player: VideoPlayer
     private lateinit var actions: VideoPlayerWatchActions
     private var controlsPinned = false
+    override var title by mutableStateOf("")
+        private set
     override var skipOffered = false
         private set
     override var seekStepSeconds = 0
@@ -46,6 +50,7 @@ internal class VideoPlayerWatchInputTarget(
 
     fun update(
         current: VideoPlayerViewModel.State.Ready,
+        title: String,
         player: VideoPlayer,
         actions: VideoPlayerWatchActions,
         controlsPinned: Boolean,
@@ -55,6 +60,7 @@ internal class VideoPlayerWatchInputTarget(
     ) {
         this.seekStepSeconds = seekStepSeconds
         this.current = current
+        this.title = title
         this.player = player
         this.actions = actions
         this.controlsPinned = controlsPinned
@@ -66,6 +72,7 @@ internal class VideoPlayerWatchInputTarget(
     override val controlsLocked get() = host.visit.controlsLocked
     override val controlsVisible get() = ui.controlsVisible
     override val settingsVisible get() = ui.settingsVisible
+    override val meansToPlay get() = ui.playbackSnapshot.meansToPlay
     override val panelOpen get() = ui.settingsVisible || ui.episodesDrawerVisible || ui.subtitleEditorVisible
     override val speedBoostEligible
         get() = (!ui.controlsVisible || controlsPinned) &&
@@ -251,6 +258,12 @@ internal fun rememberVideoPlayerWatchInputTarget(
     seekStepSeconds: Int,
 ): VideoPlayerWatchInputTarget {
     val target = remember(ui) { VideoPlayerWatchInputTarget(ui, host, viewModel, speedBoost) }
-    target.update(current, player, actions, controlsPinned, seekGestureModeActive, skipOffered, seekStepSeconds)
+    val title = videoPlayerWindowTitle(
+        current.entryTitle,
+        current.memberTitle,
+        current.episodeName,
+        current.childWindow.current.numberLabel,
+    )
+    target.update(current, title, player, actions, controlsPinned, seekGestureModeActive, skipOffered, seekStepSeconds)
     return target
 }

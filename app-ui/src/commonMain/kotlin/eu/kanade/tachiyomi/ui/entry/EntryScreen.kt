@@ -650,6 +650,7 @@ class EntryScreen(
 
         downloadOptions?.let { sheet ->
             EntryDownloadSettingsDialog(
+                entryType = successState.entry.type,
                 selectedCount = sheet.items.size,
                 choices = sheet.choices,
                 onSelect = viewModel.downloads::selectOption,

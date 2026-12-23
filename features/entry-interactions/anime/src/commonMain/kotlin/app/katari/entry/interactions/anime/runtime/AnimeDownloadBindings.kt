@@ -11,6 +11,7 @@ import app.katari.entry.interactions.anime.download.AnimeDownloadProcessor
 import app.katari.entry.interactions.anime.download.AnimeDownloadProvider
 import app.katari.entry.interactions.anime.download.AnimeDownloadStore
 import app.katari.entry.interactions.anime.download.AnimeDownloader
+import app.katari.entry.interactions.anime.download.quality.DownloadQualities
 import app.katari.entry.interactions.anime.stream.StreamTypeProbe
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.download.EntryBulkDownloadCandidateProcessor
@@ -141,10 +142,19 @@ object AnimeDownloadBindings {
         sourceManager: SourceManager,
         entryRepository: EntryRepository,
         entryChapterRepository: EntryChapterRepository,
+        networkHelper: NetworkHelper,
+        streamTypeProbe: StreamTypeProbe,
+        devicePreferences: AnimePlayerDevicePreferences,
     ): AnimeDownloadProcessor = AnimeDownloadProcessor(
         animeDownloadManager = downloadManager,
         animeDownloadCache = downloadCache,
         animeDownloadMover = AnimeDownloadMover(downloadProvider, downloadCache, sourceManager),
+        animeDownloadProvider = downloadProvider,
+        downloadQualities = DownloadQualities(
+            client = networkHelper.client,
+            streamTypeProbe = streamTypeProbe,
+            hardwareDecoding = devicePreferences.hardwareDecoding::get,
+        ),
         downloadPreferencesRepository = downloadPreferencesRepository,
         playbackPreferencesRepository = playbackPreferencesRepository,
         sourceManager = sourceManager,
