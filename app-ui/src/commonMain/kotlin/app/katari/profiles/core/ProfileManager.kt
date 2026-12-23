@@ -199,6 +199,9 @@ class ProfileManager(
     /** Records that [profileId] proved presence through authentication during this process. */
     fun markProfileAuthenticated(profileId: Long) = lockGate.markAuthenticated(profileId)
 
+    /** Has [profileId] ask for its unlock again, whatever its "Lock when idle" delay. */
+    fun markProfileLocked(profileId: Long) = lockGate.markLocked(profileId)
+
     private suspend fun migrateLegacyPreferencesIfNeeded() {
         val currentVersion = profilesPreferences.legacyPreferenceMigrationVersion.get()
         if (currentVersion >= LEGACY_PROFILE_MIGRATION_VERSION) return

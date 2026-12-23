@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -53,11 +54,18 @@ class ActiveProfileLock(
         release()
     }
 
+    /** Waits until the open profile's screens may show. */
+    suspend fun awaitOpen() {
+        if (profileManager.profileRequiresUnlock(profileManager.activeProfileId)) held.first { !it }
+    }
+
     fun release() {
         held.value = false
     }
 
+    /** Another profile can open over a held one, so the profile's own unlock is taken back too. */
     fun hold() {
+        profileManager.markProfileLocked(profileManager.activeProfileId)
         held.value = true
     }
 

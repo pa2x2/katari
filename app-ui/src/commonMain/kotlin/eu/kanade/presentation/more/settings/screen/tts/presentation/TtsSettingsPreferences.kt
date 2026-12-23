@@ -7,7 +7,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The Text to speech screen's rows. Settings search builds them without values or actions, so both list the same
- * titles and a search hit highlights the row it names. [pitch] is null when the engine cannot change pitch.
+ * titles and a search hit highlights the row it names. [speed] and [pitch] are null when the engine cannot change them.
  */
 @Composable
 internal fun ttsSettingsPreferences(
@@ -17,6 +17,7 @@ internal fun ttsSettingsPreferences(
     onChooseEngine: (() -> Unit)? = null,
     onChooseDefaultVoice: (() -> Unit)? = null,
     onChooseVoiceOverrides: (() -> Unit)? = null,
+    speed: (@Composable () -> Unit)? = {},
     pitch: (@Composable () -> Unit)? = {},
     preview: @Composable () -> Unit = {},
 ): List<Preference> = listOf(
@@ -41,6 +42,12 @@ internal fun ttsSettingsPreferences(
                 opensPage = true,
                 onClick = onChooseVoiceOverrides,
             ),
+            speed?.let {
+                Preference.PreferenceItem.CustomPreference(
+                    title = stringResource(MR.strings.tts_settings_speed),
+                    content = it,
+                )
+            },
             pitch?.let {
                 Preference.PreferenceItem.CustomPreference(
                     title = stringResource(MR.strings.tts_settings_pitch),

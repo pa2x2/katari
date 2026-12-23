@@ -13,6 +13,15 @@ enum class TtsOptionalCapability {
 }
 
 sealed interface TtsParameterSupport {
+    /**
+     * What the engine speaks with for a profile's [value], which may have been set for another engine or synced from
+     * another device: the nearest it can do, and its voice as it is when it can't change this at all.
+     */
+    fun nearest(value: Float): Float = when (this) {
+        Unsupported -> 1f
+        is Supported -> value.coerceIn(range.minimum, range.maximum)
+    }
+
     data object Unsupported : TtsParameterSupport
 
     data class Supported(

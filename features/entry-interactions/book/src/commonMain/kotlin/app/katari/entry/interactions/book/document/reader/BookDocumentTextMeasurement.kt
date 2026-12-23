@@ -5,6 +5,8 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import app.katari.entry.interactions.book.document.model.BookDocumentBlock
 
 /** A text block laid out off-screen the way [BookDocumentSelectableText] draws it, for page breaks and float splits. */
@@ -26,6 +28,7 @@ internal fun TextMeasurer.measureBookDocumentText(
     typography: BookDocumentTypography,
     width: Int,
     continuesParagraph: Boolean = false,
+    hangingRoom: TextUnit = 0.sp,
 ): BookDocumentMeasuredText {
     // The drawn text leaves out the paragraph's terminal line breaks
     val visibleText = blockText.trimEnd('\n')
@@ -49,7 +52,14 @@ internal fun TextMeasurer.measureBookDocumentText(
     )
     val layout = measure(
         text = annotated,
-        style = bookDocumentTextStyle(block, fontSize, fonts, typography, continuesParagraph = continuesParagraph),
+        style = bookDocumentTextStyle(
+            block,
+            fontSize,
+            fonts,
+            typography,
+            continuesParagraph = continuesParagraph,
+            hangingRoom = hangingRoom,
+        ),
         constraints = Constraints(maxWidth = width.coerceAtLeast(0)),
     )
     return BookDocumentMeasuredText(layout, presentation)

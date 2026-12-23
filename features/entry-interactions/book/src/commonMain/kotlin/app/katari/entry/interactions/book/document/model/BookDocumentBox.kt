@@ -39,6 +39,8 @@ internal data class BookDocumentBox(
  * @property cornerRadiiDp rounding of each corner.
  * @property paddingEm space between the borders and the blocks inside.
  * @property marginEm space around the borders.
+ * @property leftMarginFraction left margin as a fraction of the space the box sits in, where that is more than [marginEm]'s.
+ * @property rightMarginFraction the same for the right margin.
  * @property centered whether the box sits in the middle of the page when narrower than it.
  * @property maxWidthEm optional largest width of the box including its borders.
  * @property widthFraction optional width as a fraction of the space the box sits in.
@@ -53,6 +55,8 @@ internal data class BookDocumentBoxStyle(
     val cornerRadiiDp: BookDocumentCorners = BookDocumentCorners(),
     val paddingEm: BookDocumentInsets = BookDocumentInsets(),
     val marginEm: BookDocumentInsets = BookDocumentInsets(),
+    val leftMarginFraction: Float = 0f,
+    val rightMarginFraction: Float = 0f,
     val centered: Boolean = false,
     val maxWidthEm: Float? = null,
     val widthFraction: Float? = null,
@@ -67,6 +71,9 @@ internal data class BookDocumentBoxStyle(
             },
         ) { "document box padding is outside the supported range" }
         require(marginEm.all { it in 0f..MAX_BOX_SPACING_EM }) { "document box margin is outside the supported range" }
+        require(leftMarginFraction in MARGIN_FRACTIONS && rightMarginFraction in MARGIN_FRACTIONS) {
+            "document box margin fraction is outside the supported range"
+        }
         require(maxWidthEm == null || maxWidthEm in MIN_BOX_WIDTH_EM..MAX_BOX_WIDTH_EM) {
             "document box width is outside the supported range"
         }
@@ -183,6 +190,9 @@ internal data class BookDocumentGradient(
 
 private const val MAX_BOX_ARGB = 0xFFFF_FFFFL
 private const val MAX_BOX_SPACING_EM = 8f
+
+/** Side margins that leave a box some width whichever of the two it has. */
+internal val MARGIN_FRACTIONS = 0f..0.4f
 private const val MIN_BOX_WIDTH_EM = 1f
 private const val MAX_BOX_WIDTH_EM = 200f
 private const val MIN_BOX_FRACTION = 0.05f

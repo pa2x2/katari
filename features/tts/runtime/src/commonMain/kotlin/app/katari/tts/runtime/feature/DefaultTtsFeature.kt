@@ -49,7 +49,6 @@ internal class DefaultTtsFeature(
     knownEngineCatalog: KnownTtsEngineCatalog,
     private val textLanguageDetectors: List<TextLanguageDetector>,
     private val preferences: ProfileTtsPreferences,
-    private val selectedEngine: suspend () -> TtsEngineId?,
     scope: CoroutineScope,
     audioFocus: TtsAudioFocus,
 ) : TtsFeature {
@@ -85,7 +84,7 @@ internal class DefaultTtsFeature(
             }
         }
         val engineId = when (val selection = request.engine) {
-            TtsEngineSelection.ProfileDefault -> selectedEngine()
+            TtsEngineSelection.ProfileDefault -> preferences.selectedEngine()
                 ?: return TtsPreparation.EngineChoiceRequired(
                     TtsEngineChoiceReason.NoEngineConfigured,
                     knownEngines,
@@ -143,8 +142,8 @@ internal class DefaultTtsFeature(
         }
         val parameters = when (val selection = request.parameters) {
             TtsParameterSelection.ProfileDefault -> TtsParameters(
-                speechRate = preferences.speechRate.get(),
-                pitch = preferences.pitch.get(),
+                speechRate = engine.capabilities.speechRate.nearest(preferences.speechRate.get()),
+                pitch = engine.capabilities.pitch.nearest(preferences.pitch.get()),
             )
             is TtsParameterSelection.Explicit -> selection.parameters
         }

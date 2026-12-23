@@ -95,6 +95,8 @@ internal fun Element.documentFloat(): BookDocumentFloat? {
 /** The part of a floated element's box drawn inside its slot, or null when it draws nothing there. */
 internal fun BookDocumentBoxStyle.insideFloat(): BookDocumentBoxStyle? = copy(
     marginEm = marginEm.copy(left = 0f, right = 0f),
+    leftMarginFraction = 0f,
+    rightMarginFraction = 0f,
     centered = false,
     maxWidthEm = null,
     widthFraction = null,
