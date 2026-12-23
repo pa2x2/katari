@@ -316,7 +316,6 @@
     <string name="local_source">Helyi forrás</string>
     <string name="latest">Legújabb</string>
     <string name="date">Dátum</string>
-    <string name="clear_history_confirmation">Biztos benne? Minden előzmény elvész.</string>
     <string name="delete_category">Kategória törlése</string>
     <string name="pref_app_language">Alkalmazás nyelve</string>
     <string name="unread">Olvasatlan</string>
@@ -430,7 +429,6 @@
     <string name="confirm_set_image_as_cover">Ez a kép legyen a fedlap?</string>
     <string name="pref_user_agent_string">Alap hálózati kliens szöveg</string>
     <string name="pref_reset_user_agent_string">Alap hálózati kliens szöveg visszaállítása</string>
-    <string name="action_remove_everything">Minden Eltávolitása</string>
     <string name="appwidget_updates_description">Lásd nemrég frissített mangádat</string>
     <string name="appwidget_unavailable_locked">Widget nem elérhető amikor az alkalmazás zárolva van</string>
     <string name="action_search_hint">Keresés…</string>

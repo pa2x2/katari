@@ -148,7 +148,6 @@
     <string name="action_learn_more">Learn more</string>
     <string name="action_remove">Remove</string>
     <string name="action_open">Open</string>
-    <string name="action_remove_everything">Remove everything</string>
     <string name="action_start">Start</string>
     <string name="action_resume">Resume</string>
     <string name="action_resume_child">Resume · %1$s</string>
@@ -2959,10 +2958,6 @@
     <string name="error_category_exists">A category with this name already exists!</string>
     <!-- missing undo feature after Compose rewrite #7454 -->
 
-    <!-- Dialog option with checkbox view -->
-    <string name="dialog_with_checkbox_remove_description">This will remove the saved progress date for this item. Are you sure?</string>
-    <string name="dialog_with_checkbox_reset">Reset all items for this entry</string>
-
     <!-- Image notifier -->
     <string name="picture_saved">Picture saved</string>
     <string name="error_saving_picture">Error saving picture</string>
@@ -3029,7 +3024,12 @@
     <string name="recent_manga_time">Ch. %1$s - %2$s</string>
     <string name="pref_clear_history">Clear history</string>
     <string name="clear_history_completed">History deleted</string>
-    <string name="clear_history_confirmation">Are you sure? All history will be lost.</string>
+    <string name="clear_history_title">Clear History?</string>
+    <string name="clear_history_text">Every title leaves the list. Your progress stays.</string>
+    <string name="clear_history_statistics">Clear Statistics and recaps too</string>
+    <string name="clear_history_statistics_summary">They start again from today</string>
+    <string name="history_remove_title">Remove from History?</string>
+    <string name="history_remove_text">%1$s leaves the list until you open it again. Your progress and statistics stay.</string>
 
     <!-- Source Screen -->
     <string name="source_empty_screen">No source found</string>

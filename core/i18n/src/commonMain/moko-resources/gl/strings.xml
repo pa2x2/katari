@@ -304,7 +304,6 @@
     <string name="action_show_manga">Mostrar o elemento</string>
     <string name="label_warning">Advertencia</string>
     <string name="confirm_lock_change">Identifícate para confirmar o cambio</string>
-    <string name="action_remove_everything">Quitar todo</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="nav_zone_right">Dereita</string>
     <string name="on_hiatus">En pausa</string>
@@ -461,7 +460,6 @@
     <string name="updating_library">Actualizando a biblioteca</string>
     <string name="updates_last_update_info">Última actualización da biblioteca: %s</string>
     <string name="recent_manga_time">Cap. %1$s - %2$s</string>
-    <string name="clear_history_confirmation">Estás seguro? Perderás o historial.</string>
     <string name="seconds_short">%dseg</string>
     <string name="chapters_numbered">Capítulos %1$s</string>
     <string name="channel_errors">Erros</string>

@@ -249,19 +249,13 @@ class HistoryViewModel(
         }
     }
 
-    fun removeFromHistory(history: HistoryItem, all: Boolean = false) {
-        viewModelScope.launchIO {
-            if (all) {
-                removeHistory.await(history.history.entryId)
-            } else {
-                removeHistory.await(history.history)
-            }
-        }
+    fun removeFromHistory(history: HistoryItem) {
+        viewModelScope.launchIO { removeHistory.await(history.history.entryId) }
     }
 
-    fun removeAllHistory() {
+    fun clearHistory(clearStatistics: Boolean) {
         viewModelScope.launchIO {
-            if (removeHistory.awaitAll()) {
+            if (removeHistory.awaitAll(clearStatistics)) {
                 _events.send(Event.HistoryCleared)
             }
         }
@@ -290,7 +284,7 @@ class HistoryViewModel(
 
     sealed interface Dialog {
         data object DeleteAll : Dialog
-        data class Delete(val history: HistoryItem) : Dialog
+        data class Delete(val item: HistoryUiItem) : Dialog
 
         /** The sheet of [chapter] of [owner], listed under [entry] and locked at its source at [lockTime]. */
         data class LockedChapter(

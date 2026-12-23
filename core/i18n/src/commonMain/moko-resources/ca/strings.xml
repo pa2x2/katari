@@ -307,7 +307,6 @@
     <string name="share_page_info">%1$s: %2$s, pàgina %3$d</string>
     <string name="action_search_settings">Configuració de la cerca</string>
     <string name="manga_from_library">De la biblioteca</string>
-    <string name="clear_history_confirmation">N’esteu segur? Es perdrà tot l’historial.</string>
     <string name="pref_incognito_mode">Mode d’incògnit</string>
     <string name="pref_clear_history">Suprimeix l’historial</string>
     <string name="clear_history_completed">S’ha buidat l’historial</string>
@@ -445,7 +444,6 @@
     <string name="pref_reset_user_agent_string">Restableix la cadena d’agent d’usuari per defecte</string>
     <string name="appwidget_unavailable_locked">El widget no està disponible quan hi ha activat el blocatge de l’aplicació</string>
     <string name="appwidget_updates_description">Vegeu els elements de la biblioteca actualitzats recentment</string>
-    <string name="action_remove_everything">Elimina-ho tot</string>
     <string name="update_already_running">Ja s’està executant una actualització</string>
     <string name="theme_tidalwave">Tsunami</string>
     <string name="are_you_sure">N’esteu segur?</string>

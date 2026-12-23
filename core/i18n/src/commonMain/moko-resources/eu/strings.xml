@@ -305,7 +305,6 @@
     <string name="other_source">Besteak</string>
     <string name="action_global_search_hint">Bilaketa globala…</string>
     <string name="clear_history_completed">Historia ezabatu da</string>
-    <string name="clear_history_confirmation">Ziur zaude? Historia guztia galduko da.</string>
     <string name="migration_help_guide">Iturrien migrazio gida</string>
     <string name="migration_dialog_what_to_include">Hautatu sartu nahi dituzun datuak</string>
     <string name="information_no_downloads">Deskargarik ez</string>
@@ -406,7 +405,6 @@
     <string name="pref_app_language">App hizkuntza</string>
     <string name="action_search_hint">Bilatu…</string>
     <string name="delete_category_confirmation">\"%s\" kategoria ezabatu nahi duzu?</string>
-    <string name="action_remove_everything">Guztia kendu</string>
     <string name="label_stats">Estatistikak</string>
     <string name="label_started">Hasia</string>
     <string name="label_downloaded">Deskargatuak</string>

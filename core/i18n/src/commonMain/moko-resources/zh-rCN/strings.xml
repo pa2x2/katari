@@ -309,7 +309,6 @@
     <string name="manga_from_library">书架中的作品</string>
     <string name="pref_incognito_mode">无痕模式</string>
     <string name="pref_clear_history">清除历史记录</string>
-    <string name="clear_history_confirmation">你确定吗？所有历史记录都会丢失。</string>
     <string name="clear_history_completed">历史记录已删除</string>
     <string name="action_next_page">下一页</string>
     <string name="action_previous_page">上一页</string>
@@ -443,7 +442,6 @@
     <string name="internal_error">InternalError: 内部错误，详情请见崩溃日志</string>
     <string name="pref_user_agent_string">默认 User Agent 字符串</string>
     <string name="pref_reset_user_agent_string">恢复默认 User Agent 字符串</string>
-    <string name="action_remove_everything">全部删除</string>
     <string name="appwidget_unavailable_locked">应用锁开启时，小部件不能使用</string>
     <string name="appwidget_updates_description">查看最近更新的作品</string>
     <string name="update_already_running">有其他更新尚未完成</string>

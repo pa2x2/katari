@@ -309,7 +309,6 @@
     <string name="manga_from_library">Из библиотеки</string>
     <string name="pref_incognito_mode">Режим инкогнито</string>
     <string name="pref_clear_history">Очистить историю</string>
-    <string name="clear_history_confirmation">Вы уверены? Вся история будет удалена.</string>
     <string name="clear_history_completed">История удалена</string>
     <string name="action_next_page">Следующая страница</string>
     <string name="action_previous_page">Предыдущая страница</string>
@@ -443,7 +442,6 @@
     <string name="delete_category">Удалить категорию</string>
     <string name="pref_user_agent_string">User agent по умолчанию</string>
     <string name="pref_reset_user_agent_string">Сбросить user agent по умолчанию</string>
-    <string name="action_remove_everything">Удалить всё</string>
     <string name="appwidget_unavailable_locked">Виджет недоступен при включённой блокировке биометрией</string>
     <string name="appwidget_updates_description">Посмотреть недавно обновлённые серии в библиотеке</string>
     <string name="update_already_running">Обновление уже запущено</string>

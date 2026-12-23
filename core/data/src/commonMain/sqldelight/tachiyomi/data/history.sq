@@ -50,11 +50,6 @@ ON H.chapter_id = C._id
 WHERE C.url = :chapterUrl
 AND C._id = H.chapter_id;
 
-resetHistoryById:
-UPDATE history
-SET last_read = 0
-WHERE _id = :historyId;
-
 -- History shows a merged entry as one row, so all of its titles are reset with the one the row names
 resetHistoryByEntryId:
 UPDATE history
@@ -69,13 +64,21 @@ OR entry_id IN (
     WHERE OWNER.entry_id = :entryId
 );
 
+-- Takes every title off the History list and keeps the time read, which Statistics counts
+resetAllHistory:
+UPDATE history
+SET last_read = 0
+WHERE last_read IS NOT 0
+AND entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
+
 removeAllHistory:
 DELETE FROM history
 WHERE entry_id IN (SELECT _id FROM entries WHERE profile_id = :profileId);
 
 removeResettedHistory:
 DELETE FROM history
-WHERE last_read = 0;
+WHERE last_read = 0
+AND time_read = 0;
 
 upsertUpdate:
 UPDATE history

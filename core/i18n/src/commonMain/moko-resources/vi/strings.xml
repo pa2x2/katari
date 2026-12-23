@@ -252,7 +252,6 @@
     <string name="migration_help_guide">Hướng dẫn chuyển nguồn</string>
     <string name="action_search_settings">Cài đặt tìm kiếm</string>
     <string name="backup_in_progress">Sao lưu đang trong quá trình thực hiện</string>
-    <string name="clear_history_confirmation">Bạn có chắc không? Tất cả lịch sử sẽ bị xoá.</string>
     <string name="filter_mode_lighten">Chế độ làm sáng lên</string>
     <string name="filter_mode_darken">Chế độ làm tối đi</string>
     <string name="manga_from_library">Từ thư viện</string>
@@ -431,7 +430,6 @@
     <string name="custom_cover">Tùy chỉnh ảnh bìa</string>
     <string name="appwidget_unavailable_locked">Tiện ích không khả dụng khi khóa ứng dụng đang bật</string>
     <string name="appwidget_updates_description">Xem các bộ truyện được cập nhật gần đây</string>
-    <string name="action_remove_everything">Loại bỏ tất cả</string>
     <string name="update_already_running">Có một cập nhật đang chạy sẵn</string>
     <string name="theme_tidalwave">Sóng Thủy Triều</string>
     <string name="popular">Đang nổi</string>

@@ -112,7 +112,6 @@
     <string name="action_retry">পুনৰ চেষ্টা কৰক</string>
     <string name="action_remove">আঁতৰাওক</string>
     <string name="action_copy_to_clipboard">ক্লিপব\'ৰ্ডলৈ কপি কৰক</string>
-    <string name="action_remove_everything">সকলো আঁতৰাওক</string>
     <string name="action_start">আৰম্ভ কৰক</string>
     <string name="action_resume">পুনৰ আৰম্ভ কৰক</string>
     <string name="action_copy_link">লিংক কপি কৰক</string>
@@ -495,7 +494,6 @@
     <string name="recent_manga_time">অ. %1$s - %2$s</string>
     <string name="pref_clear_history">ইতিহাস খালী কৰক</string>
     <string name="clear_history_completed">ইতিহাস মচা হৈছে</string>
-    <string name="clear_history_confirmation">আপুনি নিশ্চিত নেকি? সকলো ইতিহাস হেৰাই যাব।</string>
     <string name="source_empty_screen">কোনো উৎস পোৱা নগ\'ল</string>
     <string name="action_copy">নকল</string>
     <string name="empty_screen">ওহো, এইটো অদ্ভুত</string>

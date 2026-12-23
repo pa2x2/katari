@@ -301,7 +301,6 @@
     <string name="manga_from_library">Dae sa biblioteca</string>
     <string name="pref_incognito_mode">Modalidade anònima</string>
     <string name="pref_clear_history">Isbòida sa cronologia</string>
-    <string name="clear_history_confirmation">Seguru ses? As a pèrdere totu sa cronologia.</string>
     <string name="clear_history_completed">Cronologia iscantzellada</string>
     <string name="action_next_page">Pàgina imbeniente</string>
     <string name="action_previous_page">Pàgina anteposta</string>
@@ -430,7 +429,6 @@
     <string name="delete_category">Iscantzella sa categoria</string>
     <string name="pref_user_agent_string">Istringa de agente de utente predefinida</string>
     <string name="pref_reset_user_agent_string">Reseta s\'istringa de agente de utente predefinida</string>
-    <string name="action_remove_everything">Boga totu</string>
     <string name="appwidget_unavailable_locked">Su widget no est a disponimentu cando su blocu de s\'aplicatzione est abilitadu</string>
     <string name="appwidget_updates_description">Pòmpia sos elementos de biblioteca tuos agiornados dae pagu</string>
     <string name="update_already_running">B\'est giai un\'agiornamentu in cursu</string>
