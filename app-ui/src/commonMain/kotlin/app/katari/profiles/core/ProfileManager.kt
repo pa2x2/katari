@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.plus
@@ -193,6 +194,20 @@ class ProfileManager(
      */
     fun hidesNotificationContent(profileId: Long): Boolean = profileRequiresUnlock(profileId) ||
         SecurityPreferences(profileStore.profileStore(profileId)).hideNotificationContent.get()
+
+    /**
+     * Whether the open profile may not see or cancel what [profileId] has in a queue the profiles share: it belongs to
+     * another profile, one that is protected by an unlock.
+     */
+    fun isLockedAway(profileId: Long): Boolean = profileId != activeProfileId && profileRequiresUnlock(profileId)
+
+    /** The name notifications about [profileId] show, to tell the profiles apart; null while it is the only one. */
+    suspend fun notificationLabel(profileId: Long): String? {
+        // Background work can ask before the profiles are first read; there is always the default one
+        val visible = profiles.first { it.isNotEmpty() }.filterNot(Profile::isArchived)
+        if (visible.size < 2) return null
+        return visible.firstOrNull { it.id == profileId }?.name
+    }
 
     /**
      * Whether entering [profileId] must authenticate now, honoring the profile's "Lock when idle" delay.

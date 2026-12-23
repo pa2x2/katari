@@ -20,12 +20,14 @@ object EntryDownloadNotificationBindings {
     internal fun notificationManager(
         context: PlatformContext,
         downloads: EntryDownloadRuntimeCoordinator,
+        conditions: EntryDownloadConditions,
         ownership: EntryMergeDownloadOwnershipProjection,
         presenter: EntryDownloadNotificationPresenter,
         @AppCoroutineScope scope: CoroutineScope,
     ): EntryDownloadNotificationManager = EntryDownloadNotificationManager(
         context = context,
         downloads = downloads,
+        conditions = conditions,
         ownership = ownership,
         presenter = presenter,
         scope = scope,

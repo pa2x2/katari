@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
 import kotlin.time.Duration
 
 /**
- * A notification the app posts, the same on every platform: [NotificationPoster] posts it the platform's way. One with
- * [progress] tells of work under way and stays until the work ends; the others tell a result.
+ * A notification the app posts, the same on every platform: [NotificationPoster] posts it the platform's way. One that
+ * [isOngoing] tells of work under way; the others tell a result.
  *
  * @param body the lines under the title, as plain text; null for none.
  * @param subtitle whose it is where that isn't always the same, such as the profile a library update ran for; null for
@@ -17,6 +17,8 @@ import kotlin.time.Duration
  * a locked screen; null for the platform's own wording.
  * @param image a picture of what it's about, such as an entry's cover, beside the text where the platform shows one.
  * @param onClick what answering the notification itself does; null for nothing.
+ * @param isOngoing whether it shows work under way, which may have no progress to tell while it waits: it stays until
+ * the work ends.
  * @param timeout how long it shows before it's taken away; null for the platform's own default.
  */
 data class AppNotification(
@@ -30,11 +32,9 @@ data class AppNotification(
     val urgency: NotificationUrgency = NotificationUrgency.Normal,
     val onClick: NotificationResponse? = null,
     val actions: List<NotificationAction> = emptyList(),
+    val isOngoing: Boolean = progress != null,
     val timeout: Duration? = null,
-) {
-    val isOngoing: Boolean
-        get() = progress != null
-}
+)
 
 /** How far the work got: [done] of [total], or of an unknown amount while [total] is 0. */
 data class NotificationProgress(val done: Int, val total: Int)

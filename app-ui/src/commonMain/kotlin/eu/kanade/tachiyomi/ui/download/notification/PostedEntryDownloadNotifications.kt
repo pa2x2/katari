@@ -3,9 +3,10 @@ package eu.kanade.tachiyomi.ui.download.notification
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
-import app.katari.entry.interactions.download.EntryDownloadErrorNotification
+import app.katari.entry.interactions.download.EntryDownloadFailureNotification
 import app.katari.entry.interactions.download.EntryDownloadNotificationPresenter
 import app.katari.entry.interactions.download.EntryDownloadProgressNotification
+import app.katari.entry.interactions.download.EntryDownloadWaitingNotification
 import app.katari.notification.AppNotificationKind
 import app.katari.profiles.core.ProfileManager
 import app.katari.ui.notification.AppNotification
@@ -21,6 +22,7 @@ import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.ui.download.DownloadFailureMessages
+import eu.kanade.tachiyomi.ui.download.label
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -31,19 +33,27 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.action_cancel_all
 import tachiyomi.i18n.action_pause
 import tachiyomi.i18n.action_resume
+import tachiyomi.i18n.action_retry_all
 import tachiyomi.i18n.action_show_manga
+import tachiyomi.i18n.and_more
 import tachiyomi.i18n.download_notifier_download_paused
 import tachiyomi.i18n.download_notifier_downloader_title
 import tachiyomi.i18n.download_notifier_unknown_error
+import tachiyomi.i18n.downloads_failed
+import tachiyomi.i18n.list_pair
+import tachiyomi.i18n.name_value
 import tachiyomi.i18n.paused
+import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.i18n.queues_remaining
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 /**
  * The download queue's notifications: the progress, replaced in place and opening the queue, with Pause, Cancel all
- * and Show entry; the paused queue, with Resume and Cancel all; and the failures and warnings of single downloads.
- * Titles and texts stay out where their profile hides notification content.
+ * and Show entry, or what the queue waits for, with Pause and Cancel all; the paused queue, with Resume and Cancel all;
+ * the failed downloads together; and warnings. Titles and texts stay out where their profile hides notification
+ * content, and what belongs to one of several profiles names it.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -55,8 +65,8 @@ class PostedEntryDownloadNotifications(
     private val failureMessages: DownloadFailureMessages,
     @AppCoroutineScope private val scope: CoroutineScope,
 ) : EntryDownloadNotificationPresenter {
-    // False until the first progress after a pause or completion, which then takes the paused notification away
-    private var showingProgress = false
+    // Null until the first progress or wait after a pause or completion, which then takes the paused notification away
+    private var shownWork: AppNotification? = null
     private var lastProgressShown: TimeSource.Monotonic.ValueTimeMark? = null
     private var lastProgress: EntryDownloadProgressNotification? = null
 
@@ -65,12 +75,12 @@ class PostedEntryDownloadNotifications(
 
     // The queue reports every page or segment, and its state again for changes the notification doesn't show; repeats
     // are skipped, and updates closer together than the eye follows wait, except the first of each download
+    override suspend fun showProgress(content: EntryDownloadProgressNotification) {
+        showProgress(content, profileManager.notificationLabel(content.destination.profileId))
+    }
+
     @Synchronized
-    override fun showProgress(content: EntryDownloadProgressNotification) {
-        if (!showingProgress) {
-            notifications.withdraw(PAUSED)
-            showingProgress = true
-        }
+    private fun showProgress(content: EntryDownloadProgressNotification, profile: String?) {
         val last = lastProgressShown
         val previous = lastProgress
         heldProgress?.cancel()
@@ -83,25 +93,25 @@ class PostedEntryDownloadNotifications(
                 synchronized(this@PostedEntryDownloadNotifications) {
                     if (isActive) {
                         heldProgress = null
-                        postProgress(content)
+                        postProgress(content, profile)
                     }
                 }
             }
             return
         }
-        postProgress(content)
+        postProgress(content, profile)
     }
 
-    private fun postProgress(content: EntryDownloadProgressNotification) {
+    private fun postProgress(content: EntryDownloadProgressNotification, profile: String?) {
         lastProgressShown = TimeSource.Monotonic.markNow()
         lastProgress = content
         val hideContent = profileManager.hidesNotificationContent(content.destination.profileId)
-        notifications.post(
-            PROGRESS,
+        postWork(
             AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_PROGRESS,
                 title = if (hideContent) content.hiddenTitle ?: downloader() else content.title,
                 body = content.text.takeUnless { hideContent },
+                subtitle = profile,
                 progress = if (content.indeterminate) {
                     NotificationProgress(0, 0)
                 } else {
@@ -109,21 +119,39 @@ class PostedEntryDownloadNotifications(
                 },
                 urgency = NotificationUrgency.Low,
                 onClick = NotificationResponse.Open(HomeDestination.Queues),
-                actions = listOf(
-                    NotificationAction(
-                        context.stringResource(MR.strings.action_pause),
-                        NotificationResponse.Apply(NotificationCommand.PauseDownloads),
-                    ),
-                    cancelAll(),
-                    showEntry(content.destination),
-                ),
+                actions = listOfNotNull(pause(), cancelAll(content.queue), showEntry(content.destination)),
             ),
         )
     }
 
     @Synchronized
-    override fun showPaused() {
-        endProgress()
+    override fun showWaiting(content: EntryDownloadWaitingNotification) {
+        forgetProgress()
+        postWork(
+            AppNotification(
+                kind = AppNotificationKind.DOWNLOAD_PROGRESS,
+                title = downloader(),
+                body = listOf(
+                    context.stringResource(content.waitingFor.label),
+                    context.pluralStringResource(MR.plurals.queues_remaining, content.pending, content.pending),
+                ).joinToString(" • "),
+                urgency = NotificationUrgency.Low,
+                onClick = NotificationResponse.Open(HomeDestination.Queues),
+                actions = listOfNotNull(pause(), cancelAll(content.queue)),
+                isOngoing = true,
+            ),
+        )
+    }
+
+    private fun postWork(notification: AppNotification) {
+        if (shownWork == null) notifications.withdraw(PAUSED)
+        shownWork = notification
+        notifications.post(PROGRESS, notification)
+    }
+
+    @Synchronized
+    override fun showPaused(queue: Set<Long>) {
+        endWork()
         notifications.post(
             PAUSED,
             AppNotification(
@@ -131,12 +159,12 @@ class PostedEntryDownloadNotifications(
                 title = context.stringResource(MR.strings.paused),
                 body = context.stringResource(MR.strings.download_notifier_download_paused),
                 onClick = NotificationResponse.Open(HomeDestination.Queues),
-                actions = listOf(
+                actions = listOfNotNull(
                     NotificationAction(
                         context.stringResource(MR.strings.action_resume),
                         NotificationResponse.Apply(NotificationCommand.ResumeDownloads),
                     ),
-                    cancelAll(),
+                    cancelAll(queue),
                 ),
             ),
         )
@@ -144,31 +172,68 @@ class PostedEntryDownloadNotifications(
 
     @Synchronized
     override fun onComplete() {
-        endProgress()
+        endWork()
         notifications.withdraw(PAUSED)
     }
 
-    override fun showError(content: EntryDownloadErrorNotification) {
-        val hideContent = profileManager.hidesNotificationContent(content.destination.profileId)
+    override suspend fun showFailures(failures: List<EntryDownloadFailureNotification>) {
+        val single = failures.singleOrNull()
+        val named = failures.filterNot { profileManager.hidesNotificationContent(it.destination.profileId) }
+        val profile = failures.map { it.destination.profileId }.distinct().singleOrNull()
+            ?.let { profileManager.notificationLabel(it) }
         notifications.post(
-            ERROR,
+            FAILURES,
             AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_ERRORS,
-                title = content.title.takeUnless { hideContent } ?: downloader(),
-                body = if (hideContent) {
-                    context.stringResource(MR.strings.download_notifier_unknown_error)
-                } else {
-                    failureMessages.message(context, content.failure)
+                title = when {
+                    single == null ->
+                        context.pluralStringResource(MR.plurals.downloads_failed, failures.size, failures.size)
+                    named.isEmpty() -> downloader()
+                    else -> listOfNotNull(single.title, single.child).joinToString(": ")
                 },
+                body = when {
+                    single == null -> failureLines(named, count = failures.size)
+                    named.isEmpty() -> context.stringResource(MR.strings.download_notifier_unknown_error)
+                    else -> failureMessages.message(context, single.failure)
+                },
+                subtitle = profile,
                 onClick = NotificationResponse.Open(HomeDestination.Queues),
-                actions = listOf(showEntry(content.destination)),
+                actions = listOf(
+                    if (single == null) {
+                        NotificationAction(
+                            context.stringResource(MR.strings.action_retry_all),
+                            NotificationResponse.Apply(NotificationCommand.RetryDownloads),
+                        )
+                    } else {
+                        showEntry(single.destination)
+                    },
+                ),
             ),
         )
     }
 
+    /** The first of the failures that may be [named], and how many of all [count] they leave out; null for none. */
+    private fun failureLines(named: List<EntryDownloadFailureNotification>, count: Int): String? {
+        if (named.isEmpty()) return null
+        val lines = named.take(MAX_FAILURE_LINES).map { failure ->
+            val what = failure.child
+                ?.let { context.stringResource(MR.strings.list_pair, failure.title, it) }
+                ?: failure.title
+            context.stringResource(MR.strings.name_value, what, failureMessages.message(context, failure.failure))
+        }
+        val left = count - lines.size
+        return (lines + listOfNotNull(left.takeIf { it > 0 }?.let(::andMore))).joinToString("\n")
+    }
+
+    private fun andMore(count: Int) = context.pluralStringResource(MR.plurals.and_more, count, count)
+
+    override fun withdrawFailures() {
+        notifications.withdraw(FAILURES)
+    }
+
     override fun showWarning(reason: String, timeoutMillis: Long?, helpUrl: String?) {
         notifications.post(
-            ERROR,
+            WARNING,
             AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_ERRORS,
                 title = downloader(),
@@ -180,8 +245,11 @@ class PostedEntryDownloadNotifications(
         )
     }
 
-    /** What shows while the queue's work starts, until its first progress replaces it under the same key. */
-    fun starting() = AppNotification(
+    /**
+     * What the queue's work shows as it starts: what already shows, such as what the queue waits for, or a stand-in
+     * its first progress replaces under the same key.
+     */
+    fun starting(): AppNotification = shownWork ?: AppNotification(
         kind = AppNotificationKind.DOWNLOAD_PROGRESS,
         title = downloader(),
         progress = NotificationProgress(0, 0),
@@ -189,21 +257,31 @@ class PostedEntryDownloadNotifications(
         onClick = NotificationResponse.Open(HomeDestination.Queues),
     )
 
-    private fun endProgress() {
-        heldProgress?.cancel()
-        heldProgress = null
-        showingProgress = false
-        lastProgressShown = null
-        lastProgress = null
+    private fun endWork() {
+        forgetProgress()
+        shownWork = null
         notifications.withdraw(PROGRESS)
     }
 
+    private fun forgetProgress() {
+        heldProgress?.cancel()
+        heldProgress = null
+        lastProgressShown = null
+        lastProgress = null
+    }
+
+    private fun pause() = NotificationAction(
+        context.stringResource(MR.strings.action_pause),
+        NotificationResponse.Apply(NotificationCommand.PauseDownloads),
+    )
+
     private fun downloader() = context.stringResource(MR.strings.download_notifier_downloader_title)
 
-    private fun cancelAll() = NotificationAction(
+    // The open profile may not cancel what a locked one has queued
+    private fun cancelAll(queue: Set<Long>) = NotificationAction(
         context.stringResource(MR.strings.action_cancel_all),
         NotificationResponse.Apply(NotificationCommand.CancelDownloads),
-    )
+    ).takeUnless { queue.all(profileManager::isLockedAway) }
 
     private fun showEntry(destination: EntryDownloadEntryIdentity) = NotificationAction(
         context.stringResource(MR.strings.action_show_manga),
@@ -213,7 +291,9 @@ class PostedEntryDownloadNotifications(
     companion object {
         val PROGRESS = NotificationKey("download-progress")
         private val PAUSED = NotificationKey("download-paused")
-        private val ERROR = NotificationKey("download-error")
+        private val FAILURES = NotificationKey("download-failures")
+        private val WARNING = NotificationKey("download-warning")
+        private const val MAX_FAILURE_LINES = 4
         private val PROGRESS_INTERVAL = 500.milliseconds
     }
 }

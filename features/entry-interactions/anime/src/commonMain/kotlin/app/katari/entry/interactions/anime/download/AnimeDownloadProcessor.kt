@@ -68,7 +68,6 @@ internal class AnimeDownloadProcessor(
         statusUpdates = animeDownloadManager.statusFlow(),
         progressUpdates = animeDownloadManager.progressFlow(),
     ) { downloads -> downloads.toAnimeEntryDownloadQueueGroups(sourceManager).map { it.requireAnime() } }
-    override val events = animeDownloadManager.events
 
     override fun updates(): Flow<EntryDownloadStatus> {
         return merge(
@@ -79,8 +78,8 @@ internal class AnimeDownloadProcessor(
 
     override suspend fun hasPendingDownloads(): Boolean = animeDownloadManager.hasPendingDownloads()
 
-    override suspend fun runDownloadsUntilIdle() {
-        animeDownloadManager.runDownloadsUntilIdle()
+    override suspend fun runDownloadsUntilIdle(only: Set<Long>?) {
+        animeDownloadManager.runDownloadsUntilIdle(only)
     }
 
     override fun startDownloads() {

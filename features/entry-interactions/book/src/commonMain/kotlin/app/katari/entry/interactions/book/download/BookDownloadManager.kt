@@ -4,11 +4,8 @@ import app.katari.entry.interactions.book.document.preparation.BookDocumentPrepa
 import app.katari.entry.interactions.book.document.resource.BookPublicationResourceGatewayFactory
 import app.katari.entry.interactions.book.download.model.BookDownload
 import app.katari.entry.interactions.book.download.model.BookDownloadFailure
-import app.katari.entry.interactions.download.EntryDownloadEntryIdentity
-import app.katari.entry.interactions.download.EntryDownloadEvent
 import app.katari.entry.interactions.download.EntryDownloadQueuePolicy
 import app.katari.entry.interactions.download.EntryDownloadWorkController
-import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -31,7 +28,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
-import tachiyomi.domain.entry.model.nameOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 
@@ -56,8 +52,6 @@ internal class BookDownloadManager(
         get() = cache.packageUpdates
     private val _isRunning = MutableStateFlow(false)
     val isRunning = _isRunning.asStateFlow()
-    private val _events = MutableSharedFlow<EntryDownloadEvent>(replay = 16, extraBufferCapacity = 16)
-    val events = _events.asSharedFlow()
     private val statusUpdates = MutableSharedFlow<BookDownload>(
         extraBufferCapacity = UPDATE_BUFFER_CAPACITY,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -205,14 +199,17 @@ internal class BookDownloadManager(
         return queueState.value.any { it.status == BookDownload.State.QUEUE }
     }
 
-    suspend fun runDownloads() {
+    /** @param only the ids of the chapters it may download; null for all. */
+    suspend fun runDownloads(only: Set<Long>? = null) {
         initialized.await()
         if (queueState.value.isEmpty()) return
         processorMutex.lock()
         _isRunning.value = true
         try {
             while (true) {
-                val next = queueState.value.firstOrNull { it.status == BookDownload.State.QUEUE } ?: break
+                val next = queueState.value.firstOrNull {
+                    it.status == BookDownload.State.QUEUE && (only == null || it.chapter.id in only)
+                } ?: break
                 activeChapterId = next.chapter.id
                 try {
                     val failure = coroutineScope {
@@ -242,7 +239,6 @@ internal class BookDownloadManager(
                         next.failure = failure
                         next.status = BookDownload.State.ERROR
                         statusUpdates.tryEmit(next)
-                        reportError(next, failure)
                     }
                 } catch (error: CancellationException) {
                     if (queueState.value.any { it.chapter.id == next.chapter.id }) {
@@ -257,7 +253,6 @@ internal class BookDownloadManager(
                     next.failure = failure
                     next.status = BookDownload.State.ERROR
                     statusUpdates.tryEmit(next)
-                    reportError(next, failure)
                 } finally {
                     activeChapterId = null
                 }
@@ -266,18 +261,6 @@ internal class BookDownloadManager(
             _isRunning.value = false
             processorMutex.unlock()
         }
-    }
-
-    private fun reportError(download: BookDownload, failure: BookDownloadFailure) {
-        _events.tryEmit(
-            EntryDownloadEvent.Error(
-                entryType = EntryType.BOOK,
-                entryIdentity = EntryDownloadEntryIdentity.from(download.entry),
-                title = download.entry.title,
-                subtitle = download.entry.nameOf(download.chapter),
-                failure = failure.toEntryDownloadFailure(download.entry.source),
-            ),
-        )
     }
 
     suspend fun delete(entry: Entry, chapters: List<EntryChapter>) {

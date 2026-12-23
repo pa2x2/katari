@@ -25,6 +25,12 @@ interface EntryDownloadRuntimeFeature {
 
     fun start()
     fun pause()
+
+    /**
+     * Lets the downloads in the queue now go over any network, also while downloads are limited to Wi-Fi. Ones queued
+     * later wait as before.
+     */
+    fun allowAnyNetworkForQueue()
     fun clearQueue()
     fun reorderQueue(items: List<EntryDownloadQueueItem>)
     fun reorderEntry(type: EntryType, entryId: Long, moveToTop: Boolean)
@@ -65,5 +71,10 @@ data class EntryDownloadRuntimeState(
     val queue: List<EntryDownloadQueueGroup> = emptyList(),
     val isInitializing: Boolean = false,
     val isRunning: Boolean = false,
+    /** Whether the user paused the queue since the app started. */
     val isPaused: Boolean = false,
+    /** Whether the queue goes as soon as it can, also while it waits; false while the user has it stopped. */
+    val isRequested: Boolean = true,
+    /** What the queued downloads wait for; null while they may go, and while the user has them stopped. */
+    val waitingFor: EntryDownloadWait? = null,
 )

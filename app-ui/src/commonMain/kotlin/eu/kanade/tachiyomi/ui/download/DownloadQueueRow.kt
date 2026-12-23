@@ -39,12 +39,14 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * One queued download: the series, then its chapter and state, with a bar while it transfers. [handleModifier] makes
+ * One queued download: the series, then its chapter and state, with a bar while it transfers. One not started yet says
+ * [held] while the queue waits for something. [handleModifier] makes
  * the leading handle drag the row within its source group, which [position] moves it in without dragging.
  */
 @Composable
 internal fun DownloadQueueRow(
     item: EntryDownloadQueueItem,
+    held: String?,
     isFirstInGroup: Boolean,
     isLastInGroup: Boolean,
     handleModifier: Modifier,
@@ -59,7 +61,8 @@ internal fun DownloadQueueRow(
     val context = currentPlatformContext()
     val presentation = item.presentation
     val failed = presentation.phase == EntryDownloadPhase.FAILED
-    val status = remember(presentation, context) {
+    val status = remember(presentation, held, context) {
+        held?.takeIf { presentation.phase == EntryDownloadPhase.QUEUED }?.let { return@remember it }
         presentation.failure?.let { failureMessages.message(context, it) }
             ?: presentation.description()?.resolve(context)
     }

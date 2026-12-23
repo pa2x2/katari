@@ -55,8 +55,8 @@ internal class DownloadManager(
 
     val queueState
         get() = downloader.queueState
-    val events
-        get() = downloader.events
+    val warnings
+        get() = downloader.warnings
 
     val isDownloaderRunning
         get() = downloader.isRunningFlow
@@ -88,9 +88,10 @@ internal class DownloadManager(
         return queueState.value.any { it.status == DownloadState.QUEUE }
     }
 
-    suspend fun runDownloadsUntilIdle() {
+    /** @param only the ids of the chapters it may download; null for all. */
+    suspend fun runDownloadsUntilIdle(only: Set<Long>? = null) {
         downloader.awaitInitialized()
-        if (!downloader.start()) return
+        if (!downloader.start(only)) return
         try {
             downloader.awaitIdle()
         } catch (error: kotlinx.coroutines.CancellationException) {

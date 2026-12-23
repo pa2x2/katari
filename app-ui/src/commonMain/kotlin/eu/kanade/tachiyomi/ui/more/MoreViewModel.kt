@@ -39,7 +39,7 @@ class MoreViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
-            QueuesState.Empty,
+            QueuesState(),
         )
 
     val hasNewRecap: StateFlow<Boolean> = unopenedYearRecap.subscribe()

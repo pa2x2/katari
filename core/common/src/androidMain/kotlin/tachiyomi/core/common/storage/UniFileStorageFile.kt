@@ -33,6 +33,8 @@ class UniFileStorageFile(val file: UniFile, private val context: Context? = null
 
     override fun exists(): Boolean = file.exists()
 
+    override fun canWrite(): Boolean = file.canWrite()
+
     override fun length(): Long = file.length()
 
     override fun lastModified(): Long = file.lastModified()

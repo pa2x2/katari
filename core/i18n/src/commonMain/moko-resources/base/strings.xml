@@ -552,7 +552,7 @@
     <string name="model_artifacts_approval_allow_metered">Allow download on metered networks</string>
     <string name="model_artifacts_state_not_installed">Not downloaded · %s</string>
     <string name="downloading_amount_of_total">Downloading · %1$s of %2$s</string>
-    <string name="model_artifacts_state_waiting_network">Waiting for a network</string>
+    <string name="waiting_for_network">Waiting for a network</string>
     <string name="model_artifacts_state_waiting_unmetered">Waiting for a non-metered network</string>
     <string name="model_artifacts_state_preparing">Preparing for use</string>
     <string name="model_artifacts_state_installed">Downloaded · %s</string>
@@ -1240,7 +1240,7 @@
     <string name="library_update_pause_pick">Pick a date and time…</string>
     <string name="no_date_picked">No date picked</string>
     <string name="library_update_pause_until_title">Pause until</string>
-    <string name="library_update_report_retry_all">Retry all</string>
+    <string name="action_retry_all">Retry all</string>
     <string name="library_update_report_unknown_source">Unknown source</string>
     <string name="library_update_report_rechecked">Rechecked</string>
     <string name="library_update_report_with_rechecked">%s · rechecked</string>
@@ -1758,6 +1758,10 @@
     <string name="pref_remove_after_read">After seeing automatically delete</string>
     <string name="pref_remove_bookmarked_chapters">Allow deleting bookmarked items</string>
     <string name="pref_remove_exclude_categories">Excluded categories</string>
+    <string name="storage_location_gone">This folder is gone. Choose another.</string>
+    <string name="storage_location_read_only">Katari can\'t save in this folder. Choose another.</string>
+    <!-- %1$s is the name of the folder just picked -->
+    <string name="storage_location_refused">Katari can\'t save in “%1$s”. Choose another folder.</string>
     <string name="no_location_set">No storage location set</string>
     <string name="invalid_location">Invalid location: %s</string>
     <string name="storage_failed_to_create_download_directory">Failed to create download directory</string>
@@ -2974,6 +2978,7 @@
     <string name="unread">Unread</string>
     <string name="completed">Completed</string>
     <string name="paused">Paused</string>
+    <string name="waiting">Waiting</string>
     <string name="title">Title</string>
     <string name="source_unsupported">Source is not supported</string>
 
@@ -3216,6 +3221,14 @@
     <string name="mpv_addon_error_install_detail">The mpv add-on couldn\'t be installed: %1$s</string>
 
     <!-- Information Text -->
+    <string name="waiting_for_storage">Waiting for the storage folder</string>
+    <string name="downloads_storage_gone">The storage folder is gone</string>
+    <string name="downloads_storage_gone_note">Downloads go on once it is back, or you choose another</string>
+    <string name="downloads_storage_read_only">Katari can\'t save in the storage folder</string>
+    <string name="downloads_storage_read_only_note">Downloads go on once it can, or you choose another</string>
+    <string name="action_choose_folder">Choose folder</string>
+    <string name="action_remove_failed">Remove failed</string>
+    <string name="queues_other_profiles">Other profiles</string>
     <string name="information_no_downloads">No downloads</string>
     <string name="information_no_recent">No recent updates</string>
     <string name="updates_no_match">No updates match %s</string>
@@ -3422,7 +3435,6 @@
     <string name="sourceMigration.notification.completeTitle">Migration complete</string>
     <string name="sourceMigration.notification.completeText">%1$d migrated, %2$d need attention</string>
 
-    <string name="home_sidebar_queues_paused">Paused · %1$d</string>
     <string name="book_reader_continuous_scroll">Continuous scrolling</string>
     <string name="statistics_customize">Customize</string>
     <string name="statistics_reset_layout">Reset layout</string>

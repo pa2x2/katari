@@ -170,27 +170,12 @@ sealed interface EntryDownloadMessage {
     ) : EntryDownloadMessage
 }
 
-sealed interface EntryDownloadEvent {
-    data class Error(
-        val entryType: EntryType,
-        val entryIdentity: EntryDownloadEntryIdentity,
-        val title: String?,
-        val subtitle: String?,
-        val failure: EntryDownloadFailure,
-    ) : EntryDownloadEvent {
-        init {
-            require(entryIdentity.entryType == entryType) {
-                "Download error identity type must match the event type"
-            }
-        }
-    }
-
-    data class Warning(
-        val message: EntryDownloadMessage,
-        val timeoutMillis: Long? = null,
-        val helpUrl: String? = null,
-    ) : EntryDownloadEvent
-}
+/** What the user is told about the queue as a whole, besides what its state says. */
+data class EntryDownloadWarning(
+    val message: EntryDownloadMessage,
+    val timeoutMillis: Long? = null,
+    val helpUrl: String? = null,
+)
 
 /** What the download is doing; a failed one's reason is its [EntryDownloadPresentation.failure]. */
 fun EntryDownloadPresentation.description(): EntryDownloadMessage? = when (phase) {

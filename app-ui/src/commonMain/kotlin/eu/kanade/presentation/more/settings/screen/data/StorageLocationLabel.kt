@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import app.katari.ui.di.LocalAppUiGraph
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import tachiyomi.domain.storage.service.StorageLocationState
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -36,4 +37,17 @@ fun storageLocationDisplayPath(location: String): String? {
         } ?: invalidLocation
     }
     return displayPath
+}
+
+/** Why the app can't use the picked storage location now, such as a folder that is gone; null while it can. */
+@Composable
+fun rememberStorageLocationProblem(): String? {
+    val storageManager = LocalAppUiGraph.current.storageManager
+    val states = remember(storageManager) { storageManager.locationStates() }
+    val state by states.collectAsState(null)
+    return when (state) {
+        StorageLocationState.Gone -> stringResource(MR.strings.storage_location_gone)
+        StorageLocationState.ReadOnly -> stringResource(MR.strings.storage_location_read_only)
+        StorageLocationState.NotPicked, StorageLocationState.Ready, null -> null
+    }
 }

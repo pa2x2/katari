@@ -504,7 +504,20 @@
         <item quantity="one">%1$d of %2$d source answered</item>
         <item quantity="other">%1$d of %2$d sources answered</item>
     </plurals>
-    <plurals name="library_updates_failed">
+    <plurals name="download_count">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
+    <plurals name="downloads_failed">
+        <item quantity="one">%d download failed</item>
+        <item quantity="other">%d downloads failed</item>
+    </plurals>
+    <!-- The last line of a list that names only some -->
+    <plurals name="and_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <plurals name="failed_count">
         <item quantity="one">%d failed</item>
         <item quantity="other">%d failed</item>
     </plurals>

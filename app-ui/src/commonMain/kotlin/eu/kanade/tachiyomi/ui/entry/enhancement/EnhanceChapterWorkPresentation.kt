@@ -69,7 +69,7 @@ class EnhanceChapterWorkPresentation(
 
     override fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource = when (waiting) {
         EntryChapterWorkWaiting.Charger -> MR.strings.chapter_work_waiting_for_charger
-        EntryChapterWorkWaiting.Wifi -> platformPresentation.chapterWorkWaitsForUnmeteredLabel
+        EntryChapterWorkWaiting.Wifi -> platformPresentation.waitsForUnmeteredLabel
     }
 
     override fun queueing(host: ChapterWorkHost): ChapterWorkQueueing = ChapterEnhancementQueueing(host, feature)
