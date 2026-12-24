@@ -102,7 +102,7 @@ jobs:
               website/* | .agents/* | .github/ISSUE_TEMPLATE/* | .github/CODEOWNERS | .github/assets/* | .github/hog/*)
                 ;;
               # Scripts run by hand. What they make reaches Gradle as a release the catalog pins or as files in a module.
-              tools/libarchive/* | tools/libmpv/* | tools/hyphenation-patterns/*)
+              tools/libmpv/* | tools/hyphenation-patterns/*)
                 ;;
               # Resources of a module, whatever their type.
               */src/*)
