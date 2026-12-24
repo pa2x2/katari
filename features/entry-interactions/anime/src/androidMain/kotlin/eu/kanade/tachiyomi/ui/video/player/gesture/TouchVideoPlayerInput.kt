@@ -55,7 +55,8 @@ internal object TouchVideoPlayerInput : VideoPlayerInput {
                 modifier = Modifier.matchParentSize().videoPlayerMouseHover(target),
                 configure = { view ->
                     view.isClickable = true
-                    view.isFocusable = true
+                    // It does nothing by key, so Tab goes past it to what brings up the controls
+                    view.isFocusable = false
                     // A screen reader gets the described picture over it, as it can't act on the view's own gestures
                     view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
                     view.setVideoPlayerTouchGestures(

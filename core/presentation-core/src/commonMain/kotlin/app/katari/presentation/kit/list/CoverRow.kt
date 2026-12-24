@@ -72,7 +72,7 @@ fun CoverRow(
                             .selectionWords(selected)
                             .combinedClickable(onLongClick = onLongClick, onClick = { onClick?.invoke() })
                     } else {
-                        Modifier
+                        Modifier.focusableToReorder()
                     },
                 )
                 .then(if (nested) Modifier.heightIn(min = KatariTheme.sizes.touchTarget) else Modifier)

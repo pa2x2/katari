@@ -50,6 +50,7 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
 import app.katari.entry.viewer.chrome.ui.tools.arrangingNeedsRoom
 import app.katari.entry.viewer.chrome.ui.tools.viewerToolPlace
 import app.katari.entry.viewer.settings.tools.ViewerToolPlace
+import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.presentation.kit.navigation.ViewerPanelArea
 import app.katari.presentation.kit.navigation.ViewerPanelEdge
 import app.katari.presentation.kit.progress.LoadingIndicator
@@ -115,6 +116,7 @@ internal fun VideoPlayerOverlay(
     onUnlock: (() -> Unit)?,
     /** The player's tools, which its bars and menu place, and arranging them, which keeps the controls up. */
     tools: ViewerToolsState<PlayerTool>,
+    bars: ViewerBarsFocus,
     toolItems: List<ViewerToolItem<PlayerTool>>,
     /** The volume button and slider, where the controls set the volume. */
     volume: (@Composable () -> Unit)?,
@@ -203,6 +205,7 @@ internal fun VideoPlayerOverlay(
                 skipOffer = skipOffer,
                 skipCountdown = skipCountdown,
                 onSkip = onSkip,
+                bars = bars,
                 onPointerOverControlsChange = onPointerOverControlsChange,
                 onBarReachChange = onBarReachChange,
                 onBottomControlsChange = onBottomControlsChange,
@@ -381,6 +384,7 @@ private fun BoxScope.VideoPlayerControls(
     skipOffer: VideoPlayerSkipOffer?,
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
+    bars: ViewerBarsFocus,
     onPointerOverControlsChange: ((Boolean) -> Unit)?,
     onBarReachChange: (VideoPlayerBarReach) -> Unit,
     onBottomControlsChange: (List<Rect>) -> Unit,
@@ -507,6 +511,7 @@ private fun BoxScope.VideoPlayerControls(
                         offer = offer,
                         countdown = skipCountdown,
                         onClick = onSkip,
+                        bars = bars,
                         modifier = Modifier
                             .padding(bottom = skipLift)
                             .onGloballyPositioned { placeBottomControl(SKIP, it.boundsInWindow()) },

@@ -29,17 +29,21 @@ import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingPanel
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsArrangingScrim
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.presentation.kit.focus.ViewerBarsFocus
+import app.katari.presentation.kit.focus.viewerBars
 import app.katari.presentation.kit.window.stableNavigationBars
 
 /**
  * Animated reader chrome shared by processor-owned reader implementations. While its [tools] are arranged, the bars
- * stay up over shaded pages, with the arranging panel between them.
+ * stay up over shaded pages, with the arranging panel between them. [bars] is the keyboard on them, for which the reader
+ * places the tab stop that brings them up.
  */
 @Composable
 fun <T : Enum<T>> ReaderChrome(
     visible: Boolean,
     tools: ViewerToolsState<T>,
     toolItems: List<ViewerToolItem<T>>,
+    bars: ViewerBarsFocus,
     topBar: @Composable () -> Unit,
     bottomBar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -68,7 +72,7 @@ fun <T : Enum<T>> ReaderChrome(
         }
     }
 
-    Box(modifier = modifier.fillMaxHeight()) {
+    Box(modifier = modifier.fillMaxHeight().viewerBars(bars)) {
         ViewerToolsArrangingScrim(tools)
         Column(modifier = Modifier.fillMaxHeight()) {
             if (retainBars) {

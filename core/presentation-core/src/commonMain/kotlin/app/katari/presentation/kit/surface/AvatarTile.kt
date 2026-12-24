@@ -3,11 +3,16 @@ package app.katari.presentation.kit.surface
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -21,7 +26,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Icon
-import app.katari.presentation.kit.pointer.pressable
+import app.katari.presentation.kit.focus.framedRipple
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
 
@@ -45,7 +51,8 @@ enum class AvatarSize(internal val side: Dp) {
 
 /**
  * A square avatar, such as a profile's, filled with a gradient picked from [seed] so the same seed keeps its colours in
- * every theme; [selected] rings it in the primary colour. [content] draws on top, such as a face or a lock badge, and
+ * every theme; [selected] rings it in the primary colour. [caption] sits under it, such as the profile's name, and
+ * presses it too, while the frame and the ripple stay on the avatar. [content] draws on top, such as a face or a lock badge, and
  * takes the on-primary colour as its content colour.
  */
 @Composable
@@ -53,36 +60,48 @@ fun AvatarTile(
     seed: Long,
     selected: Boolean,
     onClick: () -> Unit,
+    caption: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val colors = KatariTheme.colors
     val shape = KatariTheme.shapes.medium
     val fill = remember(seed) { avatarFill(seed) }
-    Box(
+    val interactions = remember { MutableInteractionSource() }
+    Column(
         modifier = modifier
-            .size(AvatarTileSize)
-            .clip(shape)
-            .background(fill)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        colors.surface.copy(alpha = SHEEN_ALPHA),
-                        Color.Transparent,
-                        colors.media.copy(alpha = SHADE_ALPHA),
-                    ),
-                ),
-            )
-            .border(
-                width = if (selected) KatariTheme.sizes.selectedBorder else KatariTheme.sizes.border,
-                color = if (selected) colors.primary else colors.outlineVariant,
-                shape = shape,
-            )
-            .pressable(shape = shape, role = Role.Button, onClick = onClick),
+            .width(AvatarTileSize)
+            .clickTarget()
+            .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
-        CompositionLocalProvider(LocalContentColor provides colors.onPrimary.copy(alpha = CONTENT_ALPHA)) {
-            content()
+        Box(
+            modifier = Modifier
+                .size(AvatarTileSize)
+                .clip(shape)
+                .background(fill)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            colors.surface.copy(alpha = SHEEN_ALPHA),
+                            Color.Transparent,
+                            colors.media.copy(alpha = SHADE_ALPHA),
+                        ),
+                    ),
+                )
+                .border(
+                    width = if (selected) KatariTheme.sizes.selectedBorder else KatariTheme.sizes.border,
+                    color = if (selected) colors.primary else colors.outlineVariant,
+                    shape = shape,
+                )
+                .indication(interactions, framedRipple(focusRingShape = shape)),
+        ) {
+            CompositionLocalProvider(LocalContentColor provides colors.onPrimary.copy(alpha = CONTENT_ALPHA)) {
+                content()
+            }
         }
+        caption()
     }
 }
 

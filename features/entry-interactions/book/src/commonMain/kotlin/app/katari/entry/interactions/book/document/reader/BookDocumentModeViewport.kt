@@ -1,6 +1,7 @@
 package app.katari.entry.interactions.book.document.reader
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +19,8 @@ import app.katari.entry.interactions.book.document.reader.paging.paginationGroup
 import app.katari.entry.interactions.book.document.reader.paging.paginationWindow
 import app.katari.entry.interactions.book.document.reader.paging.pairedIntoSpreads
 import app.katari.entry.interactions.book.document.reader.paging.withoutResolvedBoundaries
+import app.katari.entry.interactions.book.document.reader.search.BookDocumentMatchClearance
+import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentMatchClearance
 import app.katari.entry.interactions.book.document.reader.table.BookDocumentTablePreparation
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentChapterTransitionMode
 import app.katari.entry.interactions.book.document.reader.transition.LocalBookDocumentSingleTitleEnd
@@ -168,10 +171,14 @@ internal fun BookDocumentModeViewport(
         }
         val showsSpread = mode.isHorizontallyPaged && pageLayout == ReaderPageLayout.AUTOMATIC &&
             currentWindowLayout().usesTwoPanes
-        if (showsSpread) {
-            PageSpread(modifier) { paged(this, Modifier) }
-        } else {
-            paged(null, modifier)
+        val matchClearance = remember { BookDocumentMatchClearance() }
+        val pageModifier = modifier.then(matchClearance.pageModifier())
+        CompositionLocalProvider(LocalBookDocumentMatchClearance provides matchClearance) {
+            if (showsSpread) {
+                PageSpread(pageModifier) { paged(this, Modifier) }
+            } else {
+                paged(null, pageModifier)
+            }
         }
     }
 }

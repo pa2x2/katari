@@ -12,6 +12,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.tachiyomi.source.entry.PlaybackMarker
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -56,6 +57,7 @@ internal fun VideoPlayerControlsLayer(
     skipCountdown: VideoPlayerSkipCountdown?,
     onSkip: () -> Unit,
     tools: ViewerToolsState<PlayerTool>,
+    bars: ViewerBarsFocus,
 ) {
     val windowLayout = currentWindowLayout()
     // The chapters cover every marker; without them the markers alone cut the timeline.
@@ -170,6 +172,7 @@ internal fun VideoPlayerControlsLayer(
             onBack = host.onClose,
             onUnlock = toggleLock,
             tools = tools,
+            bars = bars,
             toolItems = toolItems,
             volume = host.volumeControl?.let { control ->
                 { VideoPlayerVolumeButton(control, host.playback.player) { ui.registerControllerInteraction(true) } }

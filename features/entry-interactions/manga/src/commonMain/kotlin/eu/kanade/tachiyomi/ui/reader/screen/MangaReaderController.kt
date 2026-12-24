@@ -251,6 +251,14 @@ internal class MangaReaderController(
         viewModel.showMenus(visible)
     }
 
+    /** Whether the keyboard is on the menu's controls. The reader's screen sets it. */
+    var keyboardOnMenu: () -> Boolean = { false }
+
+    /** Called from viewers when reading goes on under the menu, which then hides unless the keyboard is on it. */
+    fun onReadOnUnderMenu() {
+        if (!keyboardOnMenu()) setMenuVisibility(false)
+    }
+
     fun toggleMenu() {
         setMenuVisibility(!viewModel.state.value.menuVisible)
     }

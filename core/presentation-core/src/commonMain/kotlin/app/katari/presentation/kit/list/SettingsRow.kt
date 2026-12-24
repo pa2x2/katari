@@ -270,7 +270,7 @@ internal fun RowFrame(
                         onClick = { onClick?.invoke() },
                     )
                 } else {
-                    Modifier
+                    Modifier.focusableToReorder()
                 },
             )
             .fillMaxWidth()

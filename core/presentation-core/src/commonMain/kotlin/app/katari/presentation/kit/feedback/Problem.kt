@@ -25,6 +25,7 @@ import app.katari.presentation.kit.button.SharedButtonRow
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.layout.LocalContentSides
 import app.katari.presentation.kit.layout.sidesPadding
 import app.katari.presentation.kit.mascot.Pon
@@ -121,7 +122,13 @@ fun ProblemContent(
                     verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
                 ) {
                     actions.forEachIndexed { index, action ->
-                        ProblemActionButton(action, main = index == 0, modifier = Modifier.fillMaxWidth())
+                        ProblemActionButton(
+                            action = action,
+                            main = index == 0,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(if (index == 0) Modifier.firstKeyLandsHere() else Modifier),
+                        )
                     }
                 }
             }

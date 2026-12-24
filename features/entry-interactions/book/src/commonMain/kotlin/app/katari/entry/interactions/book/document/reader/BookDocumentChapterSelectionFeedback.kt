@@ -19,6 +19,7 @@ import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemCard
+import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -68,7 +69,8 @@ internal fun BookDocumentChapterSelectionFeedback(
                     ),
                     modifier = Modifier
                         .widthIn(max = KatariTheme.sizes.readableWidth)
-                        .padding(KatariTheme.spacing.xl),
+                        .padding(KatariTheme.spacing.xl)
+                        .firstKeyTakesOffer(),
                 )
             }
         }

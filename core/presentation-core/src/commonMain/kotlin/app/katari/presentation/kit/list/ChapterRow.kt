@@ -127,7 +127,7 @@ fun ChapterRow(
     previewAspectRatio: Float? = null,
     previewSlotAspectRatio: Float? = null,
     onPreviewClick: (() -> Unit)? = null,
-    unreadLabel: String = stringResource(MR.strings.action_filter_unread),
+    stateLabels: ChapterStateLabels = ChapterStateLabels.reading,
     selected: Boolean = false,
     depth: Int = 0,
     onLongClick: (() -> Unit)? = null,
@@ -172,19 +172,19 @@ fun ChapterRow(
                         // The marks stay beside the title's first line when it takes more
                         val firstLine = Modifier.height(TextRole.Body.lineHeight)
                         // A locked chapter isn't counted as unread, so it isn't marked as one
-                        val unread = read == false && lock == null
-                        if (unread || bookmark) {
+                        val state = ChapterState(read.takeIf { lock == null }, bookmark, stateLabels)
+                        if (state.read == false || bookmark) {
                             Row(
                                 modifier = firstLine,
                                 horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                ChapterMarks(unread = unread, bookmark = bookmark, unreadLabel = unreadLabel)
+                                ChapterMarks(state)
                             }
                         }
                         Text(
                             text = title,
-                            modifier = Modifier.weight(1f, fill = false),
+                            modifier = Modifier.weight(1f, fill = false).saysChapterState(title, state),
                             role = TextRole.Body,
                             tone = if (read == true) ContentTone.Done else ContentTone.Inherit,
                             maxLines = if (wholeTitle) WHOLE_TITLE_MAX_LINES else 1,
@@ -274,35 +274,6 @@ fun ChapterRow(
                 lineGap = spacing.xs,
             )
         }
-    }
-}
-
-/**
- * The marks that lead a chapter's title: a dot while it is unread and a bookmark when it is bookmarked. Place them in a
- * row before the text they lead; [role] is that text's role, which the bookmark matches in height.
- */
-@Composable
-fun ChapterMarks(
-    unread: Boolean,
-    bookmark: Boolean,
-    unreadLabel: String = stringResource(MR.strings.action_filter_unread),
-    role: TextRole = TextRole.Body,
-) {
-    if (unread) {
-        Icon(
-            imageVector = MaterialSymbols.RoundedFilled.Circle,
-            contentDescription = unreadLabel,
-            modifier = Modifier.size(UnreadMarkSize),
-            tone = ContentTone.Primary,
-        )
-    }
-    if (bookmark) {
-        Icon(
-            imageVector = MaterialSymbols.RoundedFilled.Bookmark,
-            contentDescription = stringResource(MR.strings.action_filter_bookmarked),
-            modifier = Modifier.size(role.lineHeight - KatariTheme.spacing.xxs),
-            tone = ContentTone.Primary,
-        )
     }
 }
 
@@ -520,7 +491,6 @@ private fun ChapterCopiesChip(copies: ChapterCopies) {
     }
 }
 
-private val UnreadMarkSize = 8.dp
 private const val SUMMARY_MAX_LINES = 2
 private const val WHOLE_TITLE_MAX_LINES = 3
 private const val DETAIL_SEPARATOR = " • "

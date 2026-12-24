@@ -34,6 +34,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.feedback.ProblemCard
+import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.MarkerLine
 import app.katari.presentation.kit.mascot.Pon
@@ -215,6 +216,7 @@ private fun DestinationLoadStatus(
                     ProblemAction(stringResource(MR.strings.action_retry), it, MaterialSymbols.Rounded.Refresh)
                 },
             ),
+            modifier = Modifier.firstKeyTakesOffer(),
         )
     }
 }

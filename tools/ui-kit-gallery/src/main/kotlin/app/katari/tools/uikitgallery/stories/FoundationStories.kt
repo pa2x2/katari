@@ -204,10 +204,11 @@ internal val FoundationStories = listOf(
         }
         Specimen("AvatarTile, unselected and selected") {
             SideBySide {
-                AvatarTile(1, selected = false, onClick = {
-                }) { Icon(MaterialSymbols.Rounded.Person, null, Modifier.align(Alignment.Center)) }
-                AvatarTile(1, selected = true, onClick = {
-                }) { Icon(MaterialSymbols.Rounded.Person, null, Modifier.align(Alignment.Center)) }
+                listOf(false, true).forEach { selected ->
+                    AvatarTile(1, selected, onClick = {}, caption = { Text("Personal", role = TextRole.Body) }) {
+                        Icon(MaterialSymbols.Rounded.Person, null, Modifier.align(Alignment.Center))
+                    }
+                }
             }
         }
         Specimen("LogoFrame sizes, with the LetterTile that stands in for a logo") {

@@ -10,11 +10,13 @@ import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.presentation.kit.button.DownloadedShare
 import app.katari.presentation.kit.content.InlineIcon
 import app.katari.presentation.kit.list.ChapterMarks
+import app.katari.presentation.kit.list.ChapterState
 import app.katari.presentation.kit.list.DetailLine
 import app.katari.presentation.kit.selection.selectableItem
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.InlineEntryTypeIndicator
+import eu.kanade.presentation.entry.chapterStateLabels
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.EntryChapterDownloadIndicator
 import eu.kanade.presentation.entry.entryTypePresentation
@@ -61,6 +63,11 @@ internal fun UpdatesGroupUiItem(
         ),
         onClickCover = { onClickCover(first) }.takeIf { !selectionMode },
         subtitle = { tone ->
+            val state = ChapterState(
+                read = items.all { it.update.consumed },
+                bookmark = false,
+                labels = entryType.entryTypePresentation().chapterStateLabels(),
+            )
             DetailLine(
                 text = pluralStringResource(
                     entryType.entryTypePresentation().childCountPlural,
@@ -68,14 +75,10 @@ internal fun UpdatesGroupUiItem(
                     items.size.toString(),
                 ),
                 tone = tone,
+                state = state,
                 leading = {
                     entryType.InlineEntryTypeIndicator()
-                    ChapterMarks(
-                        unread = items.any { !it.update.consumed },
-                        bookmark = false,
-                        unreadLabel = stringResource(entryType.entryTypePresentation().unconsumedIndicatorLabel),
-                        role = TextRole.Supporting,
-                    )
+                    ChapterMarks(state, role = TextRole.Supporting)
                 },
                 trailing = {
                     InlineIcon(

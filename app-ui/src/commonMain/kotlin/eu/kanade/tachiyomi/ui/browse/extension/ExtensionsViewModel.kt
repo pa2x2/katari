@@ -1,16 +1,22 @@
 package eu.kanade.tachiyomi.ui.browse.extension
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import app.katari.core.platform.PlatformContext
 import app.katari.domain.extension.model.ExtensionStore
 import app.katari.entry.interactions.catalogue.EntryCatalogueFeature
 import app.katari.entry.interactions.source.EntrySourceHomeFeature
 import app.katari.entry.interactions.source.EntrySourceHomeResolution
 import app.katari.ui.di.AppUiScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import eu.kanade.domain.extension.interactor.GetExtensionLanguages
 import eu.kanade.domain.extension.interactor.GetExtensionsByType
 import eu.kanade.domain.source.interactor.GetEnabledCatalogSources
@@ -52,10 +58,9 @@ import tachiyomi.i18n.*
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(FlowPreview::class)
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppUiScope::class)
+@AssistedInject
 class ExtensionsViewModel(
+    @Assisted private val savedState: SavedStateHandle,
     private val context: PlatformContext,
     private val extensions: ExtensionManagement,
     pendingUpdates: PendingExtensionUpdates,
@@ -70,7 +75,16 @@ class ExtensionsViewModel(
     private val storeFilterController: ExtensionStoreFilterController,
 ) : ViewModel() {
 
-    private val _searchQuery = MutableStateFlow<String?>(null)
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(ExtensionsViewModel::class)
+    @ContributesIntoMap(AppUiScope::class)
+    interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): ExtensionsViewModel = create(extras.createSavedStateHandle())
+
+        fun create(savedState: SavedStateHandle): ExtensionsViewModel
+    }
+
+    private val _searchQuery = MutableStateFlow<String?>(savedState[SEARCH_QUERY_KEY])
 
     // Separate from [state] so BrowseTab's search bar and the tab's badges don't subscribe to the extension list
     val searchQuery: StateFlow<String?> = _searchQuery.asStateFlow()
@@ -226,6 +240,7 @@ class ExtensionsViewModel(
     }
 
     fun search(query: String?) {
+        savedState[SEARCH_QUERY_KEY] = query
         _searchQuery.update { query }
     }
 
@@ -342,3 +357,5 @@ class ExtensionsViewModel(
         extensions.trust(extension)
     }
 }
+
+private const val SEARCH_QUERY_KEY = "searchQuery"

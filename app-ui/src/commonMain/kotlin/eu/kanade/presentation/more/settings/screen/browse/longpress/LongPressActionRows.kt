@@ -3,32 +3,27 @@ package eu.kanade.presentation.more.settings.screen.browse.longpress
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.core.common.CustomPreferences
-import app.katari.presentation.kit.list.ReorderHandle
-import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.SettingsRow
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * One long-press action in a priority list. With [position] it can be moved: [handleModifier] makes its grip drag it,
- * and [modifier] carries the row's drag handling.
+ * One long-press action in a priority list. One that can be moved has a [handle], and [modifier] carries the row's drag
+ * handling.
  */
 @Composable
 internal fun LongPressActionRow(
     action: CustomPreferences.BrowseLongPressAction,
     supportingText: String,
     modifier: Modifier = Modifier,
-    handleModifier: Modifier = Modifier,
-    position: ReorderPosition? = null,
+    handle: (@Composable () -> Unit)? = null,
 ) {
     SettingsRow(
         title = stringResource(action.titleRes),
         modifier = modifier,
         subtitle = supportingText,
-        trailing = position?.let {
-            { ReorderHandle(handleModifier, position = it) }
-        },
+        trailing = handle,
     )
 }
 

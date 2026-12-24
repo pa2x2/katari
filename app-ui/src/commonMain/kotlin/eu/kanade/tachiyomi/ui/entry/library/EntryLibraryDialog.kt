@@ -10,6 +10,7 @@ sealed interface EntryLibraryDialog {
     data class ChangeCategory(
         val entry: Entry,
         val initialSelection: List<CheckboxState<Category>>,
+        val added: Category? = null,
     ) : EntryLibraryDialog
 
     data class DuplicateEntry(val entry: Entry, val duplicates: List<DuplicateEntryCandidate>) : EntryLibraryDialog

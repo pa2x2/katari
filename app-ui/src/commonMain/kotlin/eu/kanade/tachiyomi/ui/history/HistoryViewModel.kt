@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.ui.history
 
 import androidx.compose.runtime.Immutable
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.merge.EntryMergeSubject
@@ -15,10 +17,12 @@ import app.katari.profiles.core.observeProfileScopedState
 import app.katari.sync.client.handoff.LastReadDevices
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.binding
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import eu.kanade.core.util.insertSeparators
 import eu.kanade.presentation.history.HistoryUiItem
 import eu.kanade.presentation.history.HistoryUiModel
@@ -68,10 +72,9 @@ import tachiyomi.domain.statistics.repository.StatisticsRepository
 import kotlin.time.Clock
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppUiScope::class, binding = binding<ViewModel>())
+@AssistedInject
 class HistoryViewModel(
+    @Assisted private val savedState: SavedStateHandle,
     private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val entryOpenFeature: EntryOpenFeature,
     private val sourceRefreshFeature: EntrySourceRefreshFeature,
@@ -83,14 +86,23 @@ class HistoryViewModel(
     private val activeProfileProvider: ActiveProfileProvider,
     private val lastReadDevices: LastReadDevices,
     statisticsRepository: StatisticsRepository,
-) : GatedStateViewModel<HistoryViewModel.State>(State()) {
+) : GatedStateViewModel<HistoryViewModel.State>(State(searchQuery = savedState[SEARCH_QUERY_KEY])) {
+
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(HistoryViewModel::class)
+    @ContributesIntoMap(AppUiScope::class)
+    interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): HistoryViewModel = create(extras.createSavedStateHandle())
+
+        fun create(savedState: SavedStateHandle): HistoryViewModel
+    }
 
     private val _events: Channel<Event> = Channel(Channel.UNLIMITED)
     val events: Flow<Event> = _events.receiveAsFlow()
 
     private var visitedEntry: Entry? = null
 
-    private val searchQuery = MutableStateFlow<String?>(null)
+    private val searchQuery = MutableStateFlow<String?>(savedState[SEARCH_QUERY_KEY])
 
     /** Time spent on each day with timed activity, counted as the Activity screen for that day counts it. */
     val dayDurations: StateFlow<Map<LocalDate, Long>> = activeProfileProvider.activeProfileIdFlow
@@ -272,6 +284,7 @@ class HistoryViewModel(
     }
 
     fun updateSearchQuery(query: String?) {
+        savedState[SEARCH_QUERY_KEY] = query
         searchQuery.value = query
         mutableState.update { it.copy(searchQuery = query) }
     }
@@ -318,3 +331,5 @@ class HistoryViewModel(
         const val LAST_LOCAL_DATE = "9999-12-31"
     }
 }
+
+private const val SEARCH_QUERY_KEY = "searchQuery"

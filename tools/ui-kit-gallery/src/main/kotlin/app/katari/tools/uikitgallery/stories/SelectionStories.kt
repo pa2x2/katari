@@ -68,14 +68,14 @@ internal val SelectionStories = listOf(
             RowList(state = list, contentPadding = padding) {
                 itemsIndexed(names, key = { _, name -> name }) { index, name ->
                     val position = ReorderPosition(index, names.size) { to -> names.add(to, names.removeAt(index)) }
-                    ReorderableRowGroupItem(reorder, name, RowGroupPosition.of(index, names.size)) {
+                    ReorderableRowGroupItem(reorder, name, RowGroupPosition.of(index, names.size), position) {
                         SettingsRow(
                             name,
                             modifier = Modifier.dragsWithMouse(this),
                             trailing = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     OverflowMenu { ReorderMenuItems(position) }
-                                    ReorderHandle(Modifier.draggableHandle(), position = position)
+                                    ReorderHandle(Modifier.draggableHandle())
                                 }
                             },
                         )

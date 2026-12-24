@@ -27,6 +27,7 @@ import app.katari.entry.viewer.chrome.ui.bars.readerBarsSlideSpec
 import app.katari.entry.viewer.chrome.ui.position.ReaderReturnPositionBar
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolItem
 import app.katari.entry.viewer.chrome.ui.tools.ViewerToolsState
+import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.presentation.kit.navigation.viewerSidesPadding
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.reader.components.ChapterNavigator
@@ -42,6 +43,7 @@ internal fun ReaderAppBars(
     onClickTopAppBar: () -> Unit,
     tools: ViewerToolsState<MangaReaderTool>,
     toolItems: List<ViewerToolItem<MangaReaderTool>>,
+    bars: ViewerBarsFocus,
 
     chapterNavigatorType: ChapterNavigatorType,
     verticalNavigatorHeight: Float,
@@ -65,6 +67,7 @@ internal fun ReaderAppBars(
         visible = visible,
         tools = tools,
         toolItems = toolItems,
+        bars = bars,
         topBar = {
             ReaderChromeTopBar(
                 title = mangaTitle,

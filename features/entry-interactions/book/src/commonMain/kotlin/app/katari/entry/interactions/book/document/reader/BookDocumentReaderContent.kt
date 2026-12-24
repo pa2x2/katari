@@ -111,17 +111,14 @@ private fun BookDocumentReaderSurface(
                             onChapterBoundaryReached = { coordinator.loadChapter(it, activate = false, retry = true) },
                             onTransitionRetry = { coordinator.loadChapter(it, activate = false, retry = true) },
                             onChapterEndObservation = coordinator::onChapterEndObservation,
-                            onNavigationSelected = { target ->
-                                focusManager.clearFocus(force = true)
-                                controller.selectNavigationTarget(target)
-                            },
+                            onNavigationSelected = controller::selectNavigationTarget,
                             onRevealSearchMatch = { coordinator.revealSearchMatch(it.sectionKey, it.match.start) },
                             onBookSearchResultSelected = { target ->
                                 focusManager.clearFocus(force = true)
                                 coordinator.selectNavigationTarget(target, rememberOrigin = false)
                             },
                             onChromeToggle = controller::toggleChrome,
-                            onChromeHide = { controller.setChromeVisible(false) },
+                            onChromeVisibleChange = controller::setChromeVisible,
                             onUserScrollStarted = {
                                 controller.dismissProgressOffer()
                                 coordinator.onUserScrollStarted()

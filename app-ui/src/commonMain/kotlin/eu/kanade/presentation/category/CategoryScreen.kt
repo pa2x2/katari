@@ -129,12 +129,12 @@ private fun CategoryContent(
                 state = reorderableState,
                 key = category.key,
                 position = RowGroupPosition.of(index, categoriesState.size),
+                reorder = ReorderPosition(index, categoriesState.size) { to -> move(index, to) },
             ) {
                 CategoryListItem(
                     category = category,
                     onEdit = { onClickEdit(category) },
                     onDelete = { onClickDelete(category) },
-                    position = ReorderPosition(index, categoriesState.size) { to -> move(index, to) },
                 )
             }
         }

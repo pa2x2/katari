@@ -3,6 +3,8 @@ package app.katari.presentation.kit.list
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -10,6 +12,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.isTextLarge
@@ -22,7 +25,8 @@ import app.katari.presentation.kit.theme.TextRole
  * The line of details under a [CoverRow]'s title, such as the chapter of an update or of a history entry: [text]
  * between the marks [leading] it, such as the entry type's picture and the unread dot, and what follows it in
  * [trailing], such as where reading stopped. The text ends in "…" where it doesn't fit; at large text sizes, which leave
- * room for little more than its first word, it takes a second line first. The marks stay beside its first line.
+ * room for little more than its first word, it takes a second line first. The marks stay beside its first line. [state]
+ * is the chapter's, which screen readers hear after the text; the [ChapterMarks] in [leading] show it.
  */
 @Composable
 fun DetailLine(
@@ -30,6 +34,7 @@ fun DetailLine(
     modifier: Modifier = Modifier,
     role: TextRole = TextRole.Supporting,
     tone: ContentTone = ContentTone.Inherit,
+    state: ChapterState? = null,
     trailing: @Composable RowScope.() -> Unit = {},
     leading: @Composable RowScope.() -> Unit,
 ) {
@@ -45,16 +50,21 @@ fun DetailLine(
             content = leading,
         )
         if (text != null) {
+            val said = if (state != null) Modifier.saysChapterState(text, state) else Modifier
             Text(
                 text = text,
                 modifier = Modifier
                     .weight(1f, fill = false)
-                    .alignBy { firstLineCentre },
+                    .alignBy { firstLineCentre }
+                    .then(said),
                 role = role,
                 tone = tone,
                 maxLines = if (isTextLarge) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
+        } else if (state != null) {
+            // Screen readers find what is said by the place it takes up
+            Spacer(Modifier.size(1.dp).saysChapterState(name = null, state))
         }
         Row(
             modifier = Modifier

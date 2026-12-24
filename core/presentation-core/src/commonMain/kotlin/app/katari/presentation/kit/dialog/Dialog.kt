@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
@@ -21,6 +23,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -147,7 +150,7 @@ internal fun Dialog(
             onDismissRequest = onDismissRequest,
             // The width is set here rather than as padding inside a full-width window, so a tap in the margin is
             // outside the dialog and dismisses it.
-            modifier = modifier.width(dialogWidth(window.size.width, maxWidth)),
+            modifier = modifier.width(dialogWidth(window.size.width - sideBars(), maxWidth)),
             properties = kitDialogProperties(base = properties),
             content = panel,
         )
@@ -251,6 +254,14 @@ private fun DialogPanel(
  */
 @Composable
 internal fun typingLeavesLittleRoom(): Boolean = isSoftKeyboardVisible() && currentWindowLayout().isShort
+
+/** How much of the window's width the system bars and a camera cutout take, which a dialog's own window leaves out. */
+@Composable
+private fun sideBars(): Dp {
+    val direction = LocalLayoutDirection.current
+    val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout).asPaddingValues()
+    return bars.calculateLeftPadding(direction) + bars.calculateRightPadding(direction)
+}
 
 /** The space less a margin on each side, up to [maxWidth]. */
 private fun dialogWidth(available: Dp, maxWidth: Dp): Dp = minOf(available - DialogMargin * 2, maxWidth)

@@ -84,10 +84,10 @@ fun LibraryGroupingEditor(
                     state = reorderableState,
                     key = dimension.name,
                     position = RowGroupPosition.of(index, orderedDimensions.size),
+                    reorder = ReorderPosition(index, orderedDimensions.size) { to -> move(index, to) },
                 ) {
                     LibraryGroupingDimensionItem(
                         dimension = dimension,
-                        position = ReorderPosition(index, orderedDimensions.size) { to -> move(index, to) },
                         checked = dimension in enabledDimensions,
                         roleLabel = groupingRoleLabel(
                             dimension = dimension,
@@ -127,7 +127,6 @@ private fun groupingRoleLabel(
 @Composable
 private fun ReorderableCollectionItemScope.LibraryGroupingDimensionItem(
     dimension: LibraryGroupingDimension,
-    position: ReorderPosition,
     checked: Boolean,
     roleLabel: String?,
     onCheckedChange: (Boolean) -> Unit,
@@ -139,7 +138,7 @@ private fun ReorderableCollectionItemScope.LibraryGroupingDimensionItem(
         modifier = Modifier.dragsWithMouse(this),
         subtitle = roleLabel,
         trailing = {
-            ReorderHandle(Modifier.draggableHandle(), position = position)
+            ReorderHandle(Modifier.draggableHandle())
         },
     )
 }

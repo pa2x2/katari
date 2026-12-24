@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.viewer.missingsource.MissingSourceFix
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ViewList
@@ -9,6 +10,7 @@ import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSourceChoice
@@ -80,5 +82,10 @@ internal fun VideoProblemActionButton(action: VideoProblemAction, onClick: () ->
 
 @Composable
 internal fun MissingSourceFixButton(action: ProblemAction) {
-    Button(label = action.label, onClick = action.onClick, icon = action.icon)
+    Button(
+        label = action.label,
+        onClick = action.onClick,
+        modifier = Modifier.firstKeyTakesOffer(),
+        icon = action.icon,
+    )
 }

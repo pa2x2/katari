@@ -29,6 +29,9 @@ import app.katari.entry.interactions.player.tools.PlayerTool
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.tools.rememberViewerToolsState
+import app.katari.presentation.kit.focus.ViewerBarsTabStop
+import app.katari.presentation.kit.focus.rememberViewerBarsFocus
+import app.katari.presentation.kit.focus.viewerBars
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.theme.KatariTheme
@@ -125,7 +128,10 @@ internal fun VideoPlayerWatchScreen(
         if (controlsPinned) ui.controlsVisible = true
     }
     val shouldHideChromeForSeekFeedback = ui.seekFeedbackState?.hidePlayerChrome == true
-    val hidePlayerChrome = (shouldHideChromeForSeekFeedback && !controlsPinned) || isInPictureInPictureMode
+    // The problem screen covers the controls, which the keyboard would still go to
+    val problemShown = engine.problem != null
+    val hidePlayerChrome =
+        (shouldHideChromeForSeekFeedback && !controlsPinned) || isInPictureInPictureMode || problemShown
     val nextEpisodeAvailable = current.nextChapterId != null
     val episodeOpening = current.episodeChange is VideoPlayerViewModel.EpisodeChange.Loading
     val singleTitle by viewModel.singleTitle.title.collectAsState()
@@ -423,10 +429,21 @@ internal fun VideoPlayerWatchScreen(
     )
     val scrub = rememberVideoPlayerScrub(ui, seekPreview, pictureInPicture, currentPlayer)
 
+    // Ahead of what opens over the picture, such as the settings, so Escape closes that first
+    val bars = rememberViewerBarsFocus(
+        visible = ui.controlsVisible && !problemShown,
+        tabLabel = stringResource(MR.strings.anime_shortcut_go_through_controls),
+        onShow = { registerControllerInteraction(true) },
+        onHide = { if (!controlsPinned) ui.controlsVisible = false },
+    )
     val tools = rememberViewerToolsState(PlayerTool.catalogue, host.preferences.toolLayout)
     VideoPlayerControlsAutoHide(
         ui = ui,
-        controlsPinned = controlsPinned || tools.arranging || tools.menuOpen || host.input.usesScreenReader(),
+        controlsPinned = controlsPinned ||
+            bars.held ||
+            tools.arranging ||
+            tools.menuOpen ||
+            host.input.usesScreenReader(),
     )
 
     val displayedPositionMs = if (ui.isScrubbing) {
@@ -542,7 +559,8 @@ internal fun VideoPlayerWatchScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(SurfaceContainer.Media)
-            .videoPlayerPointerKind(ui),
+            .videoPlayerPointerKind(ui, bars)
+            .viewerBars(bars),
     ) {
         // Half-open on a table the picture, and the gestures on it, keep to the upper half
         val pictureArea = when (posture) {
@@ -646,6 +664,7 @@ internal fun VideoPlayerWatchScreen(
             skipCountdown = skipCountdown,
             onSkip = skip,
             tools = tools,
+            bars = bars,
         )
 
         VideoPlayerStatusOverlays(
@@ -684,6 +703,15 @@ internal fun VideoPlayerWatchScreen(
                     .padding(KatariTheme.spacing.l),
             )
         }
+
+        // After the messages, so Tab goes to theirs first
+        ViewerBarsTabStop(
+            bars,
+            enabled = !isInPictureInPictureMode &&
+                !ui.subtitleEditorVisible &&
+                !ui.startupOverlayVisible &&
+                !problemShown,
+        )
 
         VideoPlayerSettingsLayer(
             current = current,

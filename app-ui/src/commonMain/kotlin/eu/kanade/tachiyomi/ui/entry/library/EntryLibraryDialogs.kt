@@ -32,6 +32,7 @@ fun EntryLibraryDialogs(
         is EntryLibraryDialog.ChangeCategory -> {
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,
+                added = dialog.added,
                 onDismissRequest = onDismissRequest,
                 onEditCategories = { picked ->
                     model.leaveToEditCategories(dialog.entry, picked)

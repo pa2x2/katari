@@ -81,6 +81,9 @@ fun ScreenTransition(
         transitionSpec = transition,
         modifier = modifier,
         label = "transition",
+        // The state a page saves is found again by this. The screens the system restores after ending the app in the
+        // background are new objects, so a page told apart by its object would come back without its state.
+        contentKey = { it.key },
     ) { screen ->
         navigator.saveableState("transition", screen) {
             ScreenMessagesHost { content(screen) }

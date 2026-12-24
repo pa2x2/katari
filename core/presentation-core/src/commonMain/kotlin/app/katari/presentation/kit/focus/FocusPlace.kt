@@ -28,9 +28,19 @@ internal enum class FocusPlaceKind {
     /** What its page is for, such as a series page's Resume. */
     Main,
 
+    /**
+     * What an offer over the page is for, such as Start over in the player's note that an episode went on, or the way
+     * past a problem in it.
+     */
+    Offer,
+
     /** A text field, which takes the keys that move through its text itself. */
     Field,
 }
+
+/** Whether it only marks the control after it, which is a place of its own. */
+internal val FocusPlaceKind.marksControl: Boolean
+    get() = this == FocusPlaceKind.Main || this == FocusPlaceKind.Offer
 
 /** [focusPlace] for a control of Material's own, which can't be focused while it isn't [enabled]. */
 internal fun Modifier.controlPlace(enabled: Boolean): Modifier =
@@ -52,6 +62,13 @@ internal fun Modifier.focusPlace(kind: FocusPlaceKind): Modifier = this then Foc
  * the keyboard on it. Without one, that is the first title or row in view.
  */
 fun Modifier.firstKeyLandsHere(): Modifier = focusPlace(FocusPlaceKind.Main)
+
+/**
+ * The control after it is what an offer over the page is for, such as Start over in the player's note that an episode
+ * went on from its place, or it holds the way past a problem in the page, such as Retry on a chapter that failed to
+ * load. The first key lands on it ahead of what the page is for ([firstKeyLandsHere]).
+ */
+fun Modifier.firstKeyTakesOffer(): Modifier = focusPlace(FocusPlaceKind.Offer)
 
 private data class FocusPlaceElement(val kind: FocusPlaceKind) : ModifierNodeElement<FocusPlaceNode>() {
     override fun create() = FocusPlaceNode(kind)
@@ -86,8 +103,7 @@ internal class FocusPlaceNode(var kind: FocusPlaceKind) :
     fun row(): FocusPlaceNode? {
         var row: FocusPlaceNode? = null
         traverseAncestors(FocusPlaceKey) {
-            // Main only marks the control itself
-            row = (it as? FocusPlaceNode)?.takeIf { place -> place.kind != FocusPlaceKind.Main }
+            row = (it as? FocusPlaceNode)?.takeUnless { place -> place.kind.marksControl }
             row == null
         }
         return row

@@ -1,6 +1,7 @@
 package app.katari.presentation.kit.feedback
 
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -40,6 +41,7 @@ import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import app.katari.presentation.kit.shortcut.ShortcutKeyCaps
+import app.katari.presentation.kit.shortcut.ShortcutKeys
 import app.katari.presentation.kit.surface.OnContainerFill
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.colors
@@ -71,13 +73,7 @@ fun Tooltip(
                 if (keys.isNullOrEmpty()) {
                     Text(text)
                 } else {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(text)
-                        ShortcutKeyCaps(keys)
-                    }
+                    TextWithKeys(text, keys)
                 }
             }
         },
@@ -90,6 +86,28 @@ fun Tooltip(
     ) {
         CompositionLocalProvider(LocalInTooltip provides true, content = content)
     }
+}
+
+/**
+ * Names [keys], which do [text] to what [content] is, above it while [shown], such as those that move the focused row
+ * of a list to put in order. Unlike a [Tooltip] it shows for as long as it is told to, and never for a pointer.
+ */
+@Composable
+internal fun KeysTip(text: String, keys: List<ShortcutKeys>, shown: Boolean, content: @Composable () -> Unit) {
+    // Of its own, or the tooltip of the button the keyboard came from would take its place as it shows late
+    val turns = remember { MutatorMutex() }
+    val state = rememberTooltipState(isPersistent = true, mutatorMutex = turns)
+    LaunchedEffect(state, shown) {
+        if (shown) state.show()
+    }
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { TooltipFill { TextWithKeys(text, keys) } },
+        state = state,
+        focusable = false,
+        enableUserInput = false,
+        content = content,
+    )
 }
 
 /**
@@ -160,6 +178,17 @@ private fun TooltipScope.TooltipFill(content: @Composable () -> Unit) {
     val (fill, contentColor) = SurfaceContainer.Inverse.colors(KatariTheme.colors)
     PlainTooltip(containerColor = fill, contentColor = contentColor) {
         OnContainerFill(SurfaceContainer.Inverse, content)
+    }
+}
+
+@Composable
+private fun TextWithKeys(text: String, keys: List<ShortcutKeys>) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(text)
+        ShortcutKeyCaps(keys)
     }
 }
 

@@ -65,8 +65,6 @@ fun ProfilePickerScene(
     val framed = focusedInside && LocalInputModeManager.current.inputMode == InputMode.Keyboard
     LaunchedEffect(Unit) { if (profiles.any { it.id == activeProfileId }) activeTile.requestFocus() }
 
-    LightSystemBarIconsEffect()
-
     Surface(modifier = modifier.fillMaxSize(), container = SurfaceContainer.Surface) {
         Column(
             modifier = Modifier

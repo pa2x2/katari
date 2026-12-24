@@ -115,10 +115,14 @@ internal fun ManageFeedsSheet(
                 contentPadding = PaddingValues(vertical = KatariTheme.spacing.s),
             ) {
                 itemsIndexed(items = shownFeeds, key = { _, shown -> shown.feed.id }) { index, shown ->
+                    val reorder = ReorderPosition(index, shownFeeds.size) { to ->
+                        onReorder(shown.feed.id, shownFeeds[to].feed.id)
+                    }
                     ReorderableRowGroupItem(
                         state = reorderableState,
                         key = shown.feed.id,
                         position = RowGroupPosition.of(index, shownFeeds.size),
+                        reorder = reorder,
                     ) {
                         ManageFeedRow(
                             feed = shown.feed,
@@ -130,9 +134,7 @@ internal fun ManageFeedsSheet(
                             onToggle = { onToggle(shown.feed.id, it) },
                             onRename = { onRename(shown.feed) },
                             onRemove = { removeFeed(shown.feed.id) },
-                            position = ReorderPosition(index, shownFeeds.size) { to ->
-                                onReorder(shown.feed.id, shownFeeds[to].feed.id)
-                            },
+                            position = reorder,
                         )
                     }
                 }
@@ -201,7 +203,7 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
                     horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ReorderHandle(Modifier.draggableHandle(), position = position)
+                    ReorderHandle(Modifier.draggableHandle())
                     LocalAppUiGraph.current.sourceRows.Icon(
                         source = source,
                         size = LogoSize.Compact,

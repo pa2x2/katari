@@ -105,11 +105,13 @@ data class CatalogScreen(
             return
         }
 
+        // What was last listed, so a search typed here is back when the system restores the page after ending the app
+        var listed by rememberSaveable { mutableStateOf<String?>(null) }
         val viewModel = assistedMetroViewModel<CatalogViewModel, CatalogViewModel.Factory> {
             create(
                 sourceId = sourceId,
-                listingQuery = listingQuery,
-                initialGenre = genre,
+                listingQuery = listed ?: listingQuery,
+                initialGenre = genre.takeIf { listed == null },
                 migrationEntryType = null,
                 initialFilterSnapshot = preset?.filters.orEmpty(),
                 initialPresetId = preset?.id,
@@ -118,6 +120,7 @@ data class CatalogScreen(
             )
         }
         val state by viewModel.state.collectAsState()
+        LaunchedEffect(state.listing) { listed = state.listing.query }
         val feedsEnabled = viewModel.feedsEnabled
 
         val navigator = LocalNavigator.currentOrThrow
@@ -515,6 +518,7 @@ data class CatalogScreen(
             is CatalogViewModel.Dialog.ChangeEntryCategory -> {
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
+                    added = dialog.added,
                     onDismissRequest = onDismissRequest,
                     onEditCategories = { picked ->
                         viewModel.leaveToEditCategories(dialog.entry, picked)

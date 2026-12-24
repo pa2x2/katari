@@ -142,23 +142,24 @@ fun MergeEditorSheet(
                     val mainListed = edit.titles.any { it.id == edit.mainId }
                     edit.titles.forEachIndexed { index, mergeTitle ->
                         item(key = mergeTitle.id) {
-                            val range = edit.movableRange(mergeTitle.id)
+                            val reorder = edit.movableRange(mergeTitle.id)?.let {
+                                ReorderPosition(index - it.first, it.last - it.first + 1) { to ->
+                                    onEditChange(edit.moved(index, to + it.first))
+                                }
+                            }
                             ReorderableRowGroupItem(
                                 state = reorderableState,
                                 key = mergeTitle.id,
                                 position = RowGroupPosition.of(index, edit.titles.size),
-                                enabled = range != null,
+                                reorder = reorder,
+                                enabled = reorder != null,
                                 selected = mergeTitle.id == edit.mainId,
                                 inSelectedCard = mainListed,
                             ) {
                                 MergeEditorRow(
                                     edit = edit,
                                     mergeTitle = mergeTitle,
-                                    position = range?.let {
-                                        ReorderPosition(index - it.first, it.last - it.first + 1) { to ->
-                                            onEditChange(edit.moved(index, to + it.first))
-                                        }
-                                    },
+                                    position = reorder,
                                     onEditChange = onEditChange,
                                     onOpenTitle = onOpenTitle,
                                 )
@@ -351,7 +352,7 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
                             tone = ContentTone.Secondary,
                         )
                     } else {
-                        ReorderHandle(Modifier.draggableHandle(enabled = position != null), position = position)
+                        ReorderHandle(Modifier.draggableHandle(enabled = position != null))
                     }
                 },
                 trailing = if (mergeTitle.locked) {

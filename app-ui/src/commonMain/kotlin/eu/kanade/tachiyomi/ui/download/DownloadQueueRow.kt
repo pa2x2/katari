@@ -23,7 +23,6 @@ import app.katari.icons.materialsymbols.rounded.VerticalAlignBottom
 import app.katari.icons.materialsymbols.rounded.VerticalAlignTop
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.list.ReorderHandle
-import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
@@ -37,8 +36,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * One queued download: the series, then its chapter and state, with a bar while it transfers. One not started yet says
- * [held], what it waits for besides its turn. [handleModifier] makes
- * the leading handle drag the row within its source group, which [position] moves it in without dragging.
+ * [held], what it waits for besides its turn. [handleModifier] makes the leading handle drag the row within its source
+ * group.
  */
 @Composable
 internal fun DownloadQueueRow(
@@ -47,7 +46,6 @@ internal fun DownloadQueueRow(
     isFirstInGroup: Boolean,
     isLastInGroup: Boolean,
     handleModifier: Modifier,
-    position: ReorderPosition,
     failureMessages: DownloadFailureMessages,
     onRetry: () -> Unit,
     onMove: (moveToTop: Boolean) -> Unit,
@@ -66,7 +64,7 @@ internal fun DownloadQueueRow(
     SettingsRow(
         title = item.title,
         leading = {
-            ReorderHandle(handleModifier, position = position)
+            ReorderHandle(handleModifier)
         },
         trailing = {
             RowMenu(

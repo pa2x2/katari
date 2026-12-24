@@ -33,6 +33,8 @@ import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.ChapterMarks
 import app.katari.presentation.kit.list.ChapterPreview
 import app.katari.presentation.kit.list.ChapterRow
+import app.katari.presentation.kit.list.ChapterState
+import app.katari.presentation.kit.list.ChapterStateLabels
 import app.katari.presentation.kit.list.ChapterWorkFailureMenu
 import app.katari.presentation.kit.list.ChapterWorkMark
 import app.katari.presentation.kit.list.ChapterWorkMarkState
@@ -270,9 +272,10 @@ private fun SampleCoverRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        DetailLine("Vol. 9 · Chapter 71 – Honey, and what the blue roses hid", tone = tone, leading = {
+        val state = ChapterState(read = tone == ContentTone.Done, bookmark = false, ChapterStateLabels.reading)
+        DetailLine("Vol. 9 · Chapter 71 – Honey, and what the blue roses hid", tone = tone, state = state, leading = {
             Icon(MaterialSymbols.AutoMirroredRounded.MenuBook, null, Modifier.size(KatariTheme.sizes.iconSmall))
-            ChapterMarks(unread = tone != ContentTone.Done, bookmark = false)
+            ChapterMarks(state)
         }, trailing = { Text("• 40%", role = TextRole.Supporting) })
     }
 }

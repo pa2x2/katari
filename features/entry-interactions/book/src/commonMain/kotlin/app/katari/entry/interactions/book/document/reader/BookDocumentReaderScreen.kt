@@ -39,6 +39,7 @@ import app.katari.entry.interactions.book.document.reader.input.BookDocumentMove
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentReaderKeys
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentTextSizePill
 import app.katari.entry.interactions.book.document.reader.input.BookDocumentTextSizeZoom
+import app.katari.entry.interactions.book.document.reader.input.bookDocumentKeyCommands
 import app.katari.entry.interactions.book.document.reader.input.textSizeWheel
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentJumpHistory
 import app.katari.entry.interactions.book.document.reader.navigation.BookDocumentNavigationTarget
@@ -108,6 +109,9 @@ import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.focus.ViewerBarsTabStop
+import app.katari.presentation.kit.focus.rememberViewerBarsFocus
+import app.katari.presentation.kit.focus.tabLeadsToBars
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.ReadingPaletteTheme
@@ -143,7 +147,7 @@ internal fun BookDocumentReaderScreen(
     onRevealSearchMatch: (BookDocumentSearchMatch) -> Unit,
     onBookSearchResultSelected: (BookDocumentNavigationTarget) -> Unit,
     onChromeToggle: () -> Unit,
-    onChromeHide: () -> Unit,
+    onChromeVisibleChange: (Boolean) -> Unit,
     onUserScrollStarted: () -> Unit,
     onReadOn: () -> Unit,
     onNavigationVisibilityChange: (Boolean) -> Unit,
@@ -209,6 +213,18 @@ internal fun BookDocumentReaderScreen(
         bookSearchVisible = false
         search.close()?.takeUnless(seekState::sharesPage)?.let(jumpHistory::offerReturn)
     }
+    val bars = rememberViewerBarsFocus(
+        visible = state.chromeVisible || searching,
+        tabLabel = stringResource(MR.strings.reader_shortcut_go_through_menu),
+        onShow = { onChromeVisibleChange(true) },
+        onHide = { onChromeVisibleChange(false) },
+    )
+    // On the bars the keyboard stays where it is, to go on from there
+    val leaveText = { if (!bars.held) focusManager.clearFocus(force = true) }
+    val currentOnNavigationSelected by rememberUpdatedState { target: BookDocumentNavigationTarget ->
+        leaveText()
+        onNavigationSelected(target)
+    }
     val scope = rememberCoroutineScope()
     val textSizeZoom = remember(settingBindings.textSize, scope) {
         BookDocumentTextSizeZoom(settingBindings.textSize, scope)
@@ -223,9 +239,9 @@ internal fun BookDocumentReaderScreen(
         when (command) {
             // Section by section, as the position bar's buttons step
             BookDocumentKeyCommand.NextChapter ->
-                seekState.section?.let { state.sectionStep(it, forward = true) }?.let(onNavigationSelected)
+                seekState.section?.let { state.sectionStep(it, forward = true) }?.let(currentOnNavigationSelected)
             BookDocumentKeyCommand.PreviousChapter ->
-                seekState.section?.let { state.sectionStep(it, forward = false) }?.let(onNavigationSelected)
+                seekState.section?.let { state.sectionStep(it, forward = false) }?.let(currentOnNavigationSelected)
             BookDocumentKeyCommand.ToggleMenu -> onChromeToggle()
             BookDocumentKeyCommand.TextSizeUp -> textSizeZoom.step(1)
             BookDocumentKeyCommand.TextSizeDown -> textSizeZoom.step(-1)
@@ -277,7 +293,6 @@ internal fun BookDocumentReaderScreen(
         }
     }
     val currentOnChromeToggle by rememberUpdatedState(onChromeToggle)
-    val currentOnNavigationSelected by rememberUpdatedState(onNavigationSelected)
     val currentOnHideText by rememberUpdatedState(onHideText)
     val observeSelections = selectionCoordinator?.observeSelections?.collectAsState()?.value == true
     val automaticTranslationEnabled =
@@ -434,7 +449,10 @@ internal fun BookDocumentReaderScreen(
                         onAnchorMissing = onAnchorMissing,
                         onInternalLinkClick = onInternalLinkClick,
                         onExternalLinkClick = onExternalLinkClick,
-                        onScrollStarted = onChromeHide,
+                        onScrollStarted = {
+                            // With the keyboard on the bars they stay as pages turn under them
+                            if (searching || !bars.held) onChromeVisibleChange(false)
+                        },
                         onUserScrollStarted = {
                             seekState.cancelSeek()
                             onUserScrollStarted()
@@ -447,6 +465,7 @@ internal fun BookDocumentReaderScreen(
                         },
                         modifier = Modifier
                             .fillMaxSize()
+                            .tabLeadsToBars(bars)
                             .textSizeWheel(textSizeZoom)
                             .windowInsetsPadding(bookReaderPageInsets),
                     )
@@ -464,8 +483,11 @@ internal fun BookDocumentReaderScreen(
                         visible = state.chromeVisible || searching,
                         tools = tools,
                         toolItems = toolItems,
+                        bars = bars,
                         retainBars = true,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .bookDocumentKeyCommands(keys, enabled = bars.held && !searching),
                         persistentBottomContent = {
                             Box(Modifier.hiddenUnderChrome(state.chromeVisible)) {
                                 progressIndicator()
@@ -538,6 +560,8 @@ internal fun BookDocumentReaderScreen(
                     ScreenMessagesOverlay(
                         modifier = Modifier.padding(bottom = KatariTheme.sizes.touchTarget + KatariTheme.spacing.s),
                     )
+                    // After the messages, so Tab goes to theirs first, as it does to what is on the pages
+                    ViewerBarsTabStop(bars)
                     ReaderSettingsPanel(
                         visible = state.settingsVisible,
                         scope = state.entryTitle,
@@ -633,7 +657,7 @@ internal fun BookDocumentReaderScreen(
                 val target = pendingNavigation ?: return@LaunchedEffect
                 if (state.navigationVisible) return@LaunchedEffect
                 withFrameNanos { }
-                focusManager.clearFocus(force = true)
+                leaveText()
                 withFrameNanos { }
                 pendingNavigation = null
                 currentOnNavigationSelected(target)

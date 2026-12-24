@@ -17,6 +17,7 @@ import app.katari.core.common.sanitizeBrowseLongPressActionPriority
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupGap
@@ -75,13 +76,17 @@ internal fun LongPressActionsOverview(
         }
         item { LongPressActionsExplanation() }
         itemsIndexed(priority, key = { _, action -> actionKey(action) }) { index, action ->
-            ReorderableRowGroupItem(reorderableState, actionKey(action), RowGroupPosition.of(index, priority.size)) {
+            ReorderableRowGroupItem(
+                state = reorderableState,
+                key = actionKey(action),
+                position = RowGroupPosition.of(index, priority.size),
+                reorder = ReorderPosition(index, priority.size) { to -> move(index, to) },
+            ) {
                 LongPressActionRow(
                     action = action,
                     supportingText = defaultActionSupportingText(action),
                     modifier = Modifier.dragsWithMouse(this),
-                    handleModifier = Modifier.draggableHandle(),
-                    position = ReorderPosition(index, priority.size) { to -> move(index, to) },
+                    handle = { ReorderHandle(Modifier.draggableHandle()) },
                 )
             }
         }
