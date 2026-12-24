@@ -154,13 +154,14 @@ internal fun LazyListScope.entryChapterRows(
                 } else {
                     onChapterClicked
                 }
+                val readProgress = childProgressLabels[item.chapter.id]?.resolve(currentPlatformContext())
                 EntryChapterListItem(
                     title = entryChapterTitle(entry, item.chapter),
                     date = entryChapterDate(item.chapter),
-                    readProgress = childProgressLabels[item.chapter.id]
-                        ?.resolve(currentPlatformContext()),
+                    readProgress = readProgress,
+                    // Beside a place, such as an episode's time while it is watched again, it reads as part of it
                     duration = readChapterDurations[item.chapter.id]
-                        ?.takeIf { item.chapter.read }
+                        ?.takeIf { item.chapter.read && readProgress == null }
                         ?.let(formatDuration),
                     scanlator = item.chapter.scanlator.takeIf { !it.isNullOrBlank() },
                     language = item.chapter.language.takeIf { showLanguages },
