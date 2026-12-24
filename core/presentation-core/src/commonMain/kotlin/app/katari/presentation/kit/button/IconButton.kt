@@ -171,8 +171,9 @@ fun IconButton(
 }
 
 /**
- * An icon button that stays on while [checked]; [checkedIcon] replaces [icon] when it does. It shows a tooltip on
- * hover as [IconButton] does.
+ * An icon button that stays on while [checked]; [checkedIcon] replaces [icon] when it does. A [filled] one also turns
+ * from a circle into a rounded square, such as the notes editor's bold and italic. It shows a tooltip on hover as
+ * [IconButton] does.
  */
 @Composable
 fun IconToggleButton(
@@ -191,7 +192,14 @@ fun IconToggleButton(
     val pointerModifier = modifier.clickCursor(enabled)
     HoverTooltip(contentDescription) {
         if (filled) {
-            FilledIconToggleButton(checked, onCheckedChange, pointerModifier, enabled, content = content)
+            FilledIconToggleButton(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                shapes = IconButtonDefaults.toggleableShapes(),
+                modifier = pointerModifier,
+                enabled = enabled,
+                content = content,
+            )
         } else {
             androidx.compose.material3.IconToggleButton(
                 checked = checked,
