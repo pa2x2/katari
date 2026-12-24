@@ -13,7 +13,7 @@ import tachiyomi.data.Database
 import tachiyomi.data.createDatabase
 import tachiyomi.data.entry.EntryMapper
 
-class MergedEntryOwnDataTest {
+class EntryMergeOwnDataHostTest {
 
     @Test
     fun `splitting a merge whose main title changed gives each title its own back`() = runTest {
