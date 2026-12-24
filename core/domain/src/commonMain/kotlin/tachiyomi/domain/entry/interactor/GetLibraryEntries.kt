@@ -84,8 +84,8 @@ class GetLibraryEntries(
     /** The library titles made of [entryIds], such as the one a merged title's entries are shown as. */
     fun subscribe(entryIds: Collection<Long>): Flow<List<LibraryItem>> {
         return observeEntries(
-            entryRepository.getLibraryEntriesAsFlow()
-                .map { entries -> entries.filter { it.id in entryIds } }
+            entryRepository.getEntriesByIdsAsFlow(entryIds.toList())
+                .map { entries -> entries.filter(Entry::favorite) }
                 .distinctUntilChanged(),
         )
     }
