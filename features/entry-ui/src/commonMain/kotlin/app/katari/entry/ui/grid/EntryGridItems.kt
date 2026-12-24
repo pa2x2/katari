@@ -301,5 +301,6 @@ private fun GridItemTitle(
         minLines = minLines,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
+        wholeWords = true,
     )
 }
