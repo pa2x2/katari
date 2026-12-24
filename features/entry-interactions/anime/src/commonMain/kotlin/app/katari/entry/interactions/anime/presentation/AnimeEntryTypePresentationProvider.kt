@@ -30,6 +30,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
             titlesPlural = MR.plurals.marked_titles_unwatched,
         ),
         unconsumedIndicatorLabel = MR.strings.action_filter_unwatched,
+        unconsumedCountPlural = MR.plurals.unwatched_count,
         bookmarkChildLabel = MR.strings.action_bookmark_episode,
         removeBookmarkChildLabel = MR.strings.action_remove_bookmark_episode,
         filterUnconsumedLabel = MR.strings.action_filter_unwatched,

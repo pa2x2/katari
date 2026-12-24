@@ -35,7 +35,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.layout.ApartFromScreen
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
 import app.katari.presentation.kit.surface.OnContainerFill
 import app.katari.presentation.kit.surface.OnSelectionFill
@@ -90,7 +90,9 @@ fun DropdownMenu(
                 // A menu opened over selectable text, such as a reader's, would otherwise give the text's selection
                 // its items, which it can't place: they are in the popup's own window, and a press on one crashes
                 DisableSelection {
-                    KeyboardShortcutLayer { OnContainerFill(SurfaceContainer.High) { content() } }
+                    KeyboardShortcutLayer(focusable = focusable) {
+                        OnContainerFill(SurfaceContainer.High) { Column { content() } }
+                    }
                 }
             }
         }
@@ -164,7 +166,7 @@ private fun MenuItem(
         modifier = modifier
             .padding(horizontal = KatariTheme.spacing.xs)
             .clip(KatariTheme.shapes.small)
-            .clickCursor(enabled)
+            .clickTarget(enabled)
             .then(if (selected) Modifier.background(KatariTheme.colors.selected) else Modifier),
         leadingIcon = (leading ?: icon?.let { { Icon(imageVector = it, contentDescription = null) } })
             ?.let { { OnSelectionFill(selected, it) } },

@@ -1,7 +1,6 @@
 package eu.kanade.presentation.entry.components.preview
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -55,7 +54,7 @@ fun SharedEntryPreviewSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = KatariTheme.sizes.touchTarget)
-                .pressable(onClick = { onExpandedChange(!state.isExpanded) }),
+                .pressable(onClick = { onExpandedChange(!state.isExpanded) }, edgeToEdge = true),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {

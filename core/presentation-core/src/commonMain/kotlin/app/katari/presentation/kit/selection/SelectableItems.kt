@@ -47,15 +47,20 @@ fun SelectableItems(
             onTrigger = selection.onClear,
         )
     }
+    val selecting = selection?.active == true
     if (!LocalWindowHasMouse.current) {
-        content()
+        CompositionLocalProvider(LocalSelectingItems provides selecting, content = content)
         return
     }
 
     val state = remember { SelectableItemsState() }
     SideEffect { state.selection = selection }
     Box(modifier = Modifier.onPlaced { state.coordinates = it }, propagateMinConstraints = true) {
-        CompositionLocalProvider(LocalSelectableItems provides state, content = content)
+        CompositionLocalProvider(
+            LocalSelectableItems provides state,
+            LocalSelectingItems provides selecting,
+            content = content,
+        )
         val menu = state.menu
         if (menu != null) {
             ContextMenu(position = menu.position, onDismissRequest = { state.closeMenu(menu) }) {

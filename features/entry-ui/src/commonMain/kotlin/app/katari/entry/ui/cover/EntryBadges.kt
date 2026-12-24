@@ -8,12 +8,15 @@ import app.katari.icons.materialsymbols.rounded.Stacks
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import tachiyomi.domain.entry.model.Entry
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun InLibraryBadge(enabled: Boolean) {
     if (enabled) {
         Badge(
             icon = MaterialSymbols.Rounded.CollectionsBookmark,
+            contentDescription = stringResource(MR.strings.in_library),
         )
     }
 }
@@ -27,7 +30,11 @@ fun SingleOrSeriesBadge(entry: Entry, marksSeries: Boolean, showsLength: Boolean
     if (entry.singleChapter) {
         if (showsLength) LengthBadge(entry)
     } else if (marksSeries) {
-        Badge(icon = MaterialSymbols.Rounded.Stacks, tone = BadgeTone.Neutral)
+        Badge(
+            icon = MaterialSymbols.Rounded.Stacks,
+            contentDescription = stringResource(MR.strings.kind_series),
+            tone = BadgeTone.Neutral,
+        )
     }
 }
 

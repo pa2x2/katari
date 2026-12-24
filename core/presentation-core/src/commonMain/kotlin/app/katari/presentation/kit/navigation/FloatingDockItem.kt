@@ -34,9 +34,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.focus.selectedPlace
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.KatariSizes
 import app.katari.presentation.kit.theme.KatariSpacing
 import app.katari.presentation.kit.theme.KatariTheme
@@ -51,7 +54,8 @@ internal class SideDockScope(val column: ColumnScope) : DockScope
 /**
  * One destination of a [FloatingDock]. Only the selected one shows its [label] on a tonal pill: beside the icon at the
  * bottom, where it gives up label width first when the dock runs out of room, and under the icon at the side. [icon] is
- * a slot so a destination can animate its icon or carry a badge, and [menu] holds a dropdown anchored to the item.
+ * a slot so a destination can animate its icon or carry a badge, and [menu] holds a dropdown anchored to the item. A
+ * screen reader says [label] whether it shows or not, so the icon itself needs no description.
  */
 @Composable
 fun DockScope.FloatingDockItem(
@@ -75,7 +79,7 @@ fun DockScope.FloatingDockItem(
         label = "dockItemContent",
     )
     val interactionSource = remember { MutableInteractionSource() }
-    val selectable = Modifier.clickCursor().selectable(
+    val selectable = Modifier.clickTarget(place = selectedPlace(selected)).selectable(
         selected = selected,
         onClick = onClick,
         role = Role.Tab,
@@ -93,8 +97,14 @@ fun DockScope.FloatingDockItem(
                 .matchParentSize()
                 .clip(KatariTheme.shapes.full)
                 .background(container)
-                .indication(interactionSource, ripple()),
+                .indication(interactionSource, ripple(focusRingShape = KatariTheme.shapes.full)),
         )
+        val namedIcon = @Composable {
+            Box {
+                Box(Modifier.matchParentSize().semantics { contentDescription = label })
+                icon()
+            }
+        }
         CompositionLocalProvider(LocalContentColor provides content) {
             when (this@FloatingDockItem) {
                 is BottomDockScope -> Row(
@@ -103,7 +113,7 @@ fun DockScope.FloatingDockItem(
                         .padding(horizontal = DockItemPadding),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    icon()
+                    namedIcon()
                     AnimatedVisibility(
                         visible = selected,
                         enter = fadeIn(motion.fade()) + expandHorizontally(motion.moveSmall()),
@@ -119,7 +129,7 @@ fun DockScope.FloatingDockItem(
                         .padding(vertical = KatariTheme.spacing.m),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    icon()
+                    namedIcon()
                     AnimatedVisibility(
                         visible = selected,
                         enter = fadeIn(motion.fade()) + expandVertically(motion.moveSmall()),

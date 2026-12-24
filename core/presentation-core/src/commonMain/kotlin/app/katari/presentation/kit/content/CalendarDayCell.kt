@@ -39,14 +39,14 @@ fun CalendarDayCell(
                 },
             )
             .clip(shape)
-            .pressable(onClick = onClick)
+            .pressable(shape = shape, onClick = onClick)
             .circleLayout(),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = day,
             role = TextRole.SectionTitle,
-            tone = if (past) ContentTone.Disabled else ContentTone.Inherit,
+            tone = if (past) ContentTone.Secondary else ContentTone.Inherit,
             textAlign = TextAlign.Center,
         )
         // Clear of the digits, which grow with the text size from the middle of the cell

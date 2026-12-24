@@ -23,7 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -83,7 +83,7 @@ private fun PositionPlace(label: String, selected: Boolean, onClick: () -> Unit)
     Box(
         modifier = Modifier
             .touchMargin(PlaceTouchMargin, PlaceTouchMargin)
-            .clickCursor()
+            .clickTarget()
             .selectable(
                 selected = selected,
                 interactionSource = interactionSource,
@@ -101,7 +101,7 @@ private fun PositionPlace(label: String, selected: Boolean, onClick: () -> Unit)
                 color = if (selected) colors.primary else colors.outlineVariant,
                 shape = shape,
             )
-            .indication(interactionSource, ripple()),
+            .indication(interactionSource, ripple(focusRingShape = shape)),
         contentAlignment = Alignment.Center,
     ) {
         // A short bar standing for a line of text at that place

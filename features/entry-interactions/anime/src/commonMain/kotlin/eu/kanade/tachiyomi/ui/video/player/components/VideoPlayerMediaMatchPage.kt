@@ -80,7 +80,7 @@ private fun CandidateRow(candidate: MediaCandidate, onClick: () -> Unit) {
     ) {
         Text(candidate.title, role = TextRole.ItemTitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
         val kind = stringResource(
-            if (candidate.film) MR.strings.anime_intro_times_kind_film else MR.strings.anime_intro_times_kind_series,
+            if (candidate.film) MR.strings.anime_intro_times_kind_film else MR.strings.kind_series,
         )
         Text(
             listOfNotNull(kind, candidate.year?.toString()).joinToString(" · "),

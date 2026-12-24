@@ -143,7 +143,7 @@ private fun LibrarySelectionToolbar(
     onClickInvertSelection: () -> Unit,
 ) {
     AppBar(
-        titleContent = { Text(text = stringResource(MR.strings.library_selected_count, selectedCount)) },
+        titleContent = { Text(text = stringResource(MR.strings.selected_count, selectedCount)) },
         actions = {
             AppBarActions(
                 listOf(

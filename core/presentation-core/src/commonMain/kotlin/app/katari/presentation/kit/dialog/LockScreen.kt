@@ -29,7 +29,7 @@ fun LockScreen(content: @Composable () -> Unit) {
         Box(modifier = Modifier.fillMaxSize()) {
             ApartFromScreen {
                 CompositionLocalProvider(LocalDockOnScreen provides DockClearance.None) {
-                    KeyboardShortcutLayer(content)
+                    KeyboardShortcutLayer(content = content)
                 }
             }
         }

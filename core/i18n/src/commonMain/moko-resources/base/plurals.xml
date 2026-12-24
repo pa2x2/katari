@@ -390,6 +390,23 @@
 
 
 
+    <!-- Said by a screen reader for the counts on a cover, such as "6 unread" -->
+    <plurals name="unread_count">
+        <item quantity="one">%d unread</item>
+        <item quantity="other">%d unread</item>
+    </plurals>
+
+    <plurals name="unwatched_count">
+        <item quantity="one">%d unwatched</item>
+        <item quantity="other">%d unwatched</item>
+    </plurals>
+
+
+    <plurals name="downloaded_count">
+        <item quantity="one">%d downloaded</item>
+        <item quantity="other">%d downloaded</item>
+    </plurals>
+
     <plurals name="manga_num_chapters">
         <item quantity="one">%1$s chapter</item>
         <item quantity="other">%1$s chapters</item>

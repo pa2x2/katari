@@ -100,8 +100,10 @@ private val DRAWS_NOTHING = setOf(
     "KatariTheme",
     "KatariPreviewTheme",
     "EInkScreen",
+    "KeyboardFocusHost",
     "KeyboardShortcutHandler",
     "KeyboardShortcutScope",
+    "OneTabStop",
     "moveCursor",
     "dragsWithMouse",
     "pressable",
@@ -121,6 +123,7 @@ private val DRAWS_NOTHING = setOf(
     "rememberDocumentPicker",
     "rememberMotionScope",
     "rememberPageTurnState",
+    "shape",
 )
 
 private val STORY_CALLS = setOf("specimens", "window")

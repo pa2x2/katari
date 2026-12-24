@@ -12,6 +12,7 @@ import app.katari.presentation.kit.content.CoverBacking
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.coverFrame
 import app.katari.presentation.kit.content.rememberArtworkPlaceholder
+import app.katari.presentation.kit.content.shape
 import app.katari.presentation.kit.pointer.pressable
 import coil3.compose.AsyncImage
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
@@ -32,7 +33,7 @@ enum class EntryCover(val ratio: Float) {
     operator fun invoke(
         data: Any?,
         modifier: Modifier = Modifier,
-        contentDescription: String = "",
+        contentDescription: String? = null,
         frame: CoverFrame = CoverFrame.Cover,
         contentScale: ContentScale = ContentScale.Crop,
         raised: Boolean = false,
@@ -50,7 +51,7 @@ enum class EntryCover(val ratio: Float) {
                     backing = if (contentScale == ContentScale.Fit) CoverBacking.Letterbox else CoverBacking.None,
                     raised = raised,
                 )
-                .pressable(onClick = onClick, role = Role.Button),
+                .pressable(onClick = onClick, role = Role.Button, shape = frame.shape()),
             contentScale = contentScale,
         )
     }

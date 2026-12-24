@@ -6,6 +6,7 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import app.katari.presentation.kit.surface.currentFill
 
 /** Colour of text and icons relative to where they sit. [Inherit] takes the colour of the enclosing container. */
@@ -24,6 +25,9 @@ enum class ContentTone {
     OnMedia,
     OnMediaVariant,
     Disabled,
+
+    /** What is done with but still there to read, such as a read chapter: as quiet as text can be and stay readable. */
+    Done,
 
     /** The image's own colours, for logos and artwork. Text treats it as [Inherit]. */
     Original,
@@ -48,6 +52,10 @@ internal fun ContentTone.color(fallback: Color = Color.Unspecified): Color {
         ContentTone.OnMedia -> return colors.onMedia
         ContentTone.OnMediaVariant -> return colors.onMediaVariant
         ContentTone.Disabled -> return colors.disabledContent
+        ContentTone.Done -> currentFill().let { fill ->
+            // Over a see-through fill nothing is known of what the text must read on
+            if (fill.alpha < 1f) colors.onSurfaceVariant else colors.disabledContent.compositeOver(fill)
+        }
         ContentTone.Original -> return Color.Unspecified
     }
     return if (LocalContentDimmed.current) colors.disabledContent else role.readableOn(currentFill())

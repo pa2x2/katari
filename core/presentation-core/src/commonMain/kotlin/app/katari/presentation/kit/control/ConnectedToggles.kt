@@ -20,12 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
 import app.katari.presentation.kit.layout.animateScrollToItemInMiddle
 import app.katari.presentation.kit.list.LocalInRowGroup
 import app.katari.presentation.kit.list.LocalRowGroupContainer
 import app.katari.presentation.kit.navigation.fadeScrolledEdges
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -48,24 +50,26 @@ fun <T> ConnectedToggleRow(
     LaunchedEffect(selectedIndex) {
         if (selectedIndex >= 0) listState.animateScrollToItemInMiddle(selectedIndex)
     }
-    HorizontalScrollbarFrame(listState, modifier, ownMargin = KatariTheme.spacing.xs) { rowModifier ->
-        LazyRow(
-            modifier = rowModifier.fadeScrolledEdges(listState, Orientation.Horizontal),
-            state = listState,
-            contentPadding = PaddingValues(horizontal = KatariTheme.spacing.l),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        ) {
-            itemsIndexed(options, key = { _, option -> key(option) }) { index, option ->
-                val checked = selected(option)
-                ConnectedToggle(
-                    checked = checked,
-                    onCheckedChange = { onClick(option) },
-                    index = index,
-                    count = options.size,
-                    label = label(option),
-                    icon = null,
-                    marksChecked = true,
-                )
+    OneTabStop(modifier) {
+        HorizontalScrollbarFrame(listState, Modifier, ownMargin = KatariTheme.spacing.xs) { rowModifier ->
+            LazyRow(
+                modifier = rowModifier.fadeScrolledEdges(listState, Orientation.Horizontal),
+                state = listState,
+                contentPadding = PaddingValues(horizontal = KatariTheme.spacing.l),
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            ) {
+                itemsIndexed(options, key = { _, option -> key(option) }) { index, option ->
+                    val checked = selected(option)
+                    ConnectedToggle(
+                        checked = checked,
+                        onCheckedChange = { onClick(option) },
+                        index = index,
+                        count = options.size,
+                        label = label(option),
+                        icon = null,
+                        marksChecked = true,
+                    )
+                }
             }
         }
     }
@@ -123,7 +127,7 @@ internal fun ConnectedToggle(
     ToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = modifier.clickCursor(enabled),
+        modifier = modifier.clickTarget(enabled, selectedPlace(checked)),
         enabled = enabled,
         shapes = if (stacked) stackedShapes(index, count) else connectedShapes(index, count),
         colors = connectedToggleColors(),

@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,8 +31,10 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.CheckCircle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -83,38 +86,40 @@ private fun ThemePreviews(
 ) {
     val listState = rememberLazyListState()
     val verticalPadding = LocalRowDensity.current.verticalPadding
-    HorizontalScrollbarFrame(
-        state = listState,
-        modifier = modifier,
-        ownMargin = verticalPadding,
-    ) { rowModifier ->
-        LazyRow(
-            modifier = rowModifier,
+    OneTabStop(modifier) {
+        HorizontalScrollbarFrame(
             state = listState,
-            contentPadding = PaddingValues(
-                start = LocalRowInset.current,
-                end = LocalRowInset.current,
-                bottom = verticalPadding,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        ) {
-            items(items = themes, key = { it.name }) { theme ->
-                Column(
-                    modifier = Modifier.width(ThemePreviewWidth),
-                    verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-                ) {
-                    KatariTheme(appTheme = theme, amoled = amoled) {
-                        ThemePreview(selected = theme == selected, onClick = { onSelect(theme) })
+            modifier = Modifier,
+            ownMargin = verticalPadding,
+        ) { rowModifier ->
+            LazyRow(
+                modifier = rowModifier,
+                state = listState,
+                contentPadding = PaddingValues(
+                    start = LocalRowInset.current,
+                    end = LocalRowInset.current,
+                    bottom = verticalPadding,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+            ) {
+                items(items = themes, key = { it.name }) { theme ->
+                    Column(
+                        modifier = Modifier.width(ThemePreviewWidth),
+                        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+                    ) {
+                        KatariTheme(appTheme = theme, amoled = amoled) {
+                            ThemePreview(selected = theme == selected, onClick = { onSelect(theme) })
+                        }
+                        Text(
+                            text = theme.titleRes?.let { stringResource(it) }.orEmpty(),
+                            modifier = Modifier.fillMaxWidth(),
+                            role = TextRole.Body,
+                            tone = ContentTone.Secondary,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            minLines = 2,
+                        )
                     }
-                    Text(
-                        text = theme.titleRes?.let { stringResource(it) }.orEmpty(),
-                        modifier = Modifier.fillMaxWidth(),
-                        role = TextRole.Body,
-                        tone = ContentTone.Secondary,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        minLines = 2,
-                    )
                 }
             }
         }
@@ -141,8 +146,14 @@ private fun ThemePreview(
             .padding(PreviewFrameWidth)
             .clip(RoundedCornerShape(PreviewInnerCorner))
             .background(colors.background)
-            .clickCursor()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+            .clickTarget(place = selectedPlace(selected))
+            .selectable(
+                selected = selected,
+                interactionSource = null,
+                indication = ripple(focusRingShape = RoundedCornerShape(PreviewInnerCorner)),
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
     ) {
         Row(
             modifier = Modifier

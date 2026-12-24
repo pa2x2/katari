@@ -17,8 +17,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.entryCoverScale
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.focus.FocusPlaceKind
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.selection.secondaryClickAsLongClick
+import app.katari.presentation.kit.selection.selectionWords
 import app.katari.presentation.kit.surface.SelectionFill
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -65,9 +67,10 @@ fun CoverRow(
                 .then(
                     if (onClick != null || onLongClick != null) {
                         Modifier
-                            .clickCursor()
-                            .combinedClickable(onLongClick = onLongClick, onClick = { onClick?.invoke() })
                             .secondaryClickAsLongClick(onLongClick)
+                            .clickTarget(place = FocusPlaceKind.ListItem)
+                            .selectionWords(selected)
+                            .combinedClickable(onLongClick = onLongClick, onClick = { onClick?.invoke() })
                     } else {
                         Modifier
                     },

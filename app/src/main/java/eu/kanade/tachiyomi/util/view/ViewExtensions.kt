@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -14,13 +15,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import app.katari.android.di.appGraph
 import app.katari.ui.host.AppUiRoot
+import cafe.adriel.voyager.core.lifecycle.LocalNavigatorScreenLifecycleProvider
+import eu.kanade.tachiyomi.ui.base.lifecycle.ScreenHostLifecycleOwner
 
 inline fun ComponentActivity.setComposeContent(
     parent: CompositionContext? = null,
     crossinline content: @Composable () -> Unit,
 ) {
     setContent(parent) {
-        AppUiRoot(appGraph) { TestTagsAsResourceIds { content() } }
+        CompositionLocalProvider(LocalNavigatorScreenLifecycleProvider provides ScreenHostLifecycleOwner) {
+            AppUiRoot(appGraph) { TestTagsAsResourceIds { content() } }
+        }
     }
 }
 

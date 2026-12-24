@@ -36,7 +36,7 @@ import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.content.TonedText
 import app.katari.presentation.kit.content.progressReading
 import app.katari.presentation.kit.content.tonedString
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.surface.OnSelectionFill
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
@@ -263,7 +263,7 @@ internal fun RowFrame(
             .then(modifier)
             .then(
                 if (clickable) {
-                    Modifier.clickCursor(enabled).combinedClickable(
+                    Modifier.clickTarget(enabled).combinedClickable(
                         enabled = enabled,
                         role = role,
                         onLongClick = onLongClick,

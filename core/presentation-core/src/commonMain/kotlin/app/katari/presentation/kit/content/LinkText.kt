@@ -25,7 +25,7 @@ fun LinkText(
                 if (onClick != null) {
                     Modifier
                         .clip(KatariTheme.shapes.small)
-                        .pressable(role = Role.Button, onClick = onClick)
+                        .pressable(shape = KatariTheme.shapes.small, role = Role.Button, onClick = onClick)
                 } else {
                     Modifier
                 },

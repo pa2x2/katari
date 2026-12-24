@@ -15,6 +15,7 @@ import app.katari.icons.materialsymbols.rounded.Lightbulb
 import app.katari.presentation.kit.chip.AssistChip
 import app.katari.presentation.kit.content.InlineIcon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -56,9 +57,10 @@ internal fun LibrarySearchTips(
                 )
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
-                SearchTokens.forEach { token ->
+                SearchTokens.forEachIndexed { index, token ->
                     AssistChip(
                         onClick = { onInsertToken(token) },
+                        modifier = if (index == 0) Modifier.firstKeyLandsHere() else Modifier,
                         label = { Text(token, role = TextRole.Code) },
                     )
                 }

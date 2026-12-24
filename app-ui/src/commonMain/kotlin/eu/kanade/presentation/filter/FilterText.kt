@@ -35,7 +35,7 @@ fun HiddenByFiltersLine(
             resetLabel,
         ).joinToString(" · "),
         modifier = modifier
-            .pressable(onClick = onReset)
+            .pressable(onClick = onReset, edgeToEdge = true)
             .padding(vertical = KatariTheme.spacing.xs),
         role = TextRole.Supporting,
         tone = ContentTone.Primary,

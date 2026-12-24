@@ -555,7 +555,7 @@ fun EntryScreen(
                 TwoPanes(
                     start = {
                         // The backdrop bleeds into the pane's side room, so it can still reach the window's edge
-                        FramedScrollColumn(contentPadding = bottomPadding) {
+                        FramedScrollColumn(Modifier.fillMaxHeight(), contentPadding = bottomPadding) {
                             header()
                             about()
                         }
@@ -569,6 +569,7 @@ fun EntryScreen(
                     selecting = isAnySelected,
                     onEndSelection = { onAllChapterSelected(false) },
                     topPadding = contentPadding.calculateTopPadding(),
+                    bottomPadding = contentPadding.calculateBottomPadding(),
                     header = header,
                     chapters = { chapterList(bottomPadding) },
                     about = {

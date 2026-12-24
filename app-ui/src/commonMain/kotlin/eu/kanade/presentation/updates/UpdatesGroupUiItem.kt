@@ -3,15 +3,14 @@ package eu.kanade.presentation.updates
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowDown
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.presentation.kit.button.DownloadedShare
 import app.katari.presentation.kit.content.InlineIcon
-import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterMarks
+import app.katari.presentation.kit.list.DetailLine
 import app.katari.presentation.kit.selection.selectableItem
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -62,35 +61,36 @@ internal fun UpdatesGroupUiItem(
         ),
         onClickCover = { onClickCover(first) }.takeIf { !selectionMode },
         subtitle = { tone ->
-            entryType.InlineEntryTypeIndicator()
-            ChapterMarks(
-                unread = items.any { !it.update.consumed },
-                bookmark = false,
-                unreadLabel = stringResource(entryType.entryTypePresentation().unconsumedIndicatorLabel),
-                role = TextRole.Supporting,
-            )
-            Text(
+            DetailLine(
                 text = pluralStringResource(
                     entryType.entryTypePresentation().childCountPlural,
                     items.size,
                     items.size.toString(),
                 ),
-                role = TextRole.Supporting,
                 tone = tone,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            InlineIcon(
-                imageVector = if (group.expanded) {
-                    MaterialSymbols.Rounded.KeyboardArrowUp
-                } else {
-                    MaterialSymbols.Rounded.KeyboardArrowDown
+                leading = {
+                    entryType.InlineEntryTypeIndicator()
+                    ChapterMarks(
+                        unread = items.any { !it.update.consumed },
+                        bookmark = false,
+                        unreadLabel = stringResource(entryType.entryTypePresentation().unconsumedIndicatorLabel),
+                        role = TextRole.Supporting,
+                    )
                 },
-                contentDescription = stringResource(
-                    if (group.expanded) MR.strings.action_collapse else MR.strings.action_expand,
-                ),
-                role = TextRole.Supporting,
-                tone = tone,
+                trailing = {
+                    InlineIcon(
+                        imageVector = if (group.expanded) {
+                            MaterialSymbols.Rounded.KeyboardArrowUp
+                        } else {
+                            MaterialSymbols.Rounded.KeyboardArrowDown
+                        },
+                        contentDescription = stringResource(
+                            if (group.expanded) MR.strings.action_collapse else MR.strings.action_expand,
+                        ),
+                        role = TextRole.Supporting,
+                        tone = tone,
+                    )
+                },
             )
         },
         trailing = if (!selectionMode && items.all { it.downloadAvailable }) {

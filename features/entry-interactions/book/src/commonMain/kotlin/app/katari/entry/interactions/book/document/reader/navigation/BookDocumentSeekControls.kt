@@ -98,6 +98,18 @@ internal fun BookDocumentSeekControls(
             steps = if (snapshot.paged) (snapshot.pagePositions.size - 2).coerceAtLeast(0) else 0,
             formatValue = { if (snapshot.paged) it.roundToInt().toString() else "${it.roundToInt()}%" },
             endLabel = if (snapshot.paged) snapshot.pagePositions.size.toString() else "100%",
+            contentDescription = if (snapshot.paged) {
+                stringResource(MR.strings.page)
+            } else {
+                stringResource(MR.strings.percentage)
+            },
+            describeValue = {
+                if (snapshot.paged) {
+                    stringResource(MR.strings.position_of_count, it.roundToInt(), snapshot.pagePositions.size)
+                } else {
+                    stringResource(MR.strings.percent, it.roundToInt())
+                }
+            },
             onValueChange = { draft = it },
             onValueChangeFinished = commit,
             onValueChangeCancelled = { draft = null },

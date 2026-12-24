@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.DialogScrollEdges
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.list.rowGroupTextInset
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -46,10 +48,12 @@ internal fun TabColumns(
                     )
                     // A page cut off by the panel's height has a line where it continues, as its rows may end on a gap
                     DialogScrollEdges(state = scroll, modifier = Modifier.weight(1f, fill = false)) {
-                        Column(modifier = Modifier.verticalScroll(scroll)) {
-                            // A column is narrower than a row column, so its rows never wrap
-                            CompositionLocalProvider(LocalSheetColumns provides 1) {
-                                content(page)
+                        FocusArea(scroller = rememberFocusScroller(scroll)) {
+                            Column(modifier = Modifier.verticalScroll(scroll)) {
+                                // A column is narrower than a row column, so its rows never wrap
+                                CompositionLocalProvider(LocalSheetColumns provides 1) {
+                                    content(page)
+                                }
                             }
                         }
                     }

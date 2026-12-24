@@ -20,8 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.util.fastForEach
 import app.katari.core.common.HomeScreenTabs
 import app.katari.icons.materialsymbols.MaterialSymbols
@@ -164,6 +162,7 @@ fun HomeNavigationOverflowItems(
     }
 }
 
+/** [tab]'s picture, for beside its name, which a screen reader says instead. */
 @Composable
 fun HomeNavigationIcon(
     tab: HomeScreenTabs,
@@ -215,13 +214,12 @@ private fun DockScope.HomeNavigationBarItem(
             Box {
                 HomeNavigationIcon(tab, selected = selected)
                 if (isStartup) {
-                    val startupDescription = stringResource(MR.strings.startup)
                     Badge(
                         icon = MaterialSymbols.RoundedFilled.Home,
+                        contentDescription = stringResource(MR.strings.startup),
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .offset(x = -KatariTheme.spacing.s, y = -KatariTheme.spacing.xs)
-                            .semantics { contentDescription = startupDescription },
+                            .offset(x = -KatariTheme.spacing.s, y = -KatariTheme.spacing.xs),
                         tone = BadgeTone.Tertiary,
                     )
                 }
@@ -251,10 +249,7 @@ private fun HomeNavigationMenuIcon(selectedOverflowTab: HomeScreenTabs?) {
         label = "homeNavigationMenuIcon",
     ) { activeTab ->
         if (activeTab == null) {
-            Icon(
-                imageVector = MaterialSymbols.Rounded.Menu,
-                contentDescription = stringResource(MR.strings.action_menu),
-            )
+            Icon(imageVector = MaterialSymbols.Rounded.Menu, contentDescription = null)
         } else {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
@@ -293,31 +288,31 @@ private fun HomeNavigationBaseIcon(
         } else if (tab == HomeScreenTabs.Profiles) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.AccountCircle,
-                contentDescription = stringResource(MR.strings.profiles_switch_summary),
+                contentDescription = null,
                 modifier = modifier,
             )
         } else if (tab == HomeScreenTabs.Feeds) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.Newsmode,
-                contentDescription = homeNavigationTitle(tab),
+                contentDescription = null,
                 modifier = modifier,
             )
         } else if (tab == HomeScreenTabs.Translator) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.Translate,
-                contentDescription = homeNavigationTitle(tab),
+                contentDescription = null,
                 modifier = modifier,
             )
         } else if (tab == HomeScreenTabs.Statistics) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.QueryStats,
-                contentDescription = homeNavigationTitle(tab),
+                contentDescription = null,
                 modifier = modifier,
             )
         } else {
             Icon(
                 painter = homeTabPainter(tab, selected),
-                contentDescription = homeNavigationTitle(tab),
+                contentDescription = null,
                 modifier = modifier,
             )
         }

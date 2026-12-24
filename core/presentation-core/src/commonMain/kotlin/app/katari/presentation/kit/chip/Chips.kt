@@ -39,7 +39,8 @@ import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.focus.controlPlace
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.selection.secondaryClickAsLongClick
 import app.katari.presentation.kit.surface.OnContainerFill
@@ -82,7 +83,7 @@ fun FilterChip(
                 }
             }
         },
-        modifier = modifier,
+        modifier = modifier.controlPlace(enabled),
         enabled = enabled,
         leadingIcon = icon?.let { { Icon(it, null, Modifier.size(FilterChipDefaults.IconSize)) } },
     )
@@ -163,7 +164,7 @@ fun AssistChip(
             }
         } else {
             modifier
-        },
+        }.controlPlace(enabled),
         enabled = enabled,
         leadingIcon = icon?.let { { Icon(it, null, Modifier.size(KatariTheme.sizes.iconSmall)) } },
         trailingIcon = trailingIcon?.let { { Icon(it, null, Modifier.size(KatariTheme.sizes.iconSmall)) } },
@@ -190,7 +191,7 @@ fun InputChip(
         selected = selected,
         onClick = onClick,
         label = { ChipLabel(label, struckThrough = excluded) },
-        modifier = modifier,
+        modifier = modifier.controlPlace(enabled),
         enabled = enabled,
         leadingIcon = icon?.let { { Icon(it, null, Modifier.size(KatariTheme.sizes.iconSmall)) } },
         trailingIcon = onRemove?.let {
@@ -200,7 +201,7 @@ fun InputChip(
                     contentDescription = stringResource(MR.strings.action_remove),
                     modifier = Modifier
                         .touchMargin(RemoveSideMargin, RemoveEndMargin)
-                        .clickCursor(enabled)
+                        .clickTarget(enabled)
                         .clickable(
                             interactionSource = null,
                             indication = ripple(bounded = false, radius = InputChipDefaults.Height / 2),
@@ -265,14 +266,14 @@ fun TriStateChip(
     ) {
         Row(
             modifier = Modifier
-                .clickCursor()
+                .secondaryClickAsLongClick(onLongClick)
+                .clickTarget()
                 .combinedClickable(
                     role = Role.Checkbox,
                     onLongClickLabel = onLongClickLabel,
                     onLongClick = onLongClick,
                     onClick = onClick,
                 )
-                .secondaryClickAsLongClick(onLongClick)
                 .semantics {
                     stateDescription = stateText
                     toggleableState = when (state) {
@@ -311,7 +312,7 @@ fun SuggestionChip(
     SuggestionChip(
         onClick = onClick,
         label = { ChipLabel(label) },
-        modifier = modifier,
+        modifier = modifier.controlPlace(enabled),
         enabled = enabled,
         icon = icon?.let { { Icon(it, null, Modifier.size(KatariTheme.sizes.iconSmall)) } },
     )

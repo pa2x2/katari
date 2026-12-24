@@ -78,7 +78,7 @@ fun AvatarTile(
                 color = if (selected) colors.primary else colors.outlineVariant,
                 shape = shape,
             )
-            .pressable(role = Role.Button, onClick = onClick),
+            .pressable(shape = shape, role = Role.Button, onClick = onClick),
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.onPrimary.copy(alpha = CONTENT_ALPHA)) {
             content()

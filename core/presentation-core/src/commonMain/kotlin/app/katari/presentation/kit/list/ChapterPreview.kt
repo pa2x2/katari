@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.background
 import app.katari.presentation.kit.surface.currentSurfaceContainer
@@ -28,6 +30,7 @@ import app.katari.presentation.kit.theme.KatariTheme
  * bottom-start corner, ringed in the colour of the container around it, so the row names the series as well as the
  * episode.
  *
+ * @param contentDescription what a screen reader says for a still with an [onClick].
  * @param preview draws the still with the modifier it is given, which sizes and clips it.
  * @param cover draws the entry's cover with the modifier it is given, which sizes and places it.
  */
@@ -36,13 +39,16 @@ fun ChapterPreview(
     preview: @Composable (Modifier) -> Unit,
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    contentDescription: String? = null,
     aspectRatio: Float? = null,
     frameAspectRatio: Float? = null,
     cover: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val shape = KatariTheme.shapes.coverThumbnail
     val clickModifier = if (onClick != null) {
-        Modifier.pressable(role = Role.Button, onClick = onClick)
+        Modifier
+            .semantics { contentDescription?.let { this.contentDescription = it } }
+            .pressable(shape = shape, role = Role.Button, onClick = onClick)
     } else {
         Modifier
     }

@@ -2,6 +2,7 @@ package app.katari.presentation.kit.layout
 
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableState
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -28,6 +30,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.focus.rememberClearOfBars
 import app.katari.presentation.kit.pager.HorizontalPager
 import app.katari.presentation.kit.shortcut.KeyboardShortcutScope
 
@@ -85,7 +89,8 @@ fun rememberCollapsingHeaderState(): CollapsingHeaderState =
  * under its cover and buttons. The [tabs] naming the pages follow the header up and stay [topPadding] below the top,
  * under the app bar the header runs behind. Each page is a list or column that scrolls on its own and keeps its place
  * while another is open; [pageScroll] is that scroll, so a drag that starts on the header scrolls the page once the
- * header is out. With [userScrollEnabled] a swipe turns the page.
+ * header is out. With [userScrollEnabled] a swipe turns the page. What the keyboard moves to scrolls clear of
+ * [bottomPadding], the room a dock or a floating button takes over the pages.
  */
 @Composable
 fun CollapsingHeaderPages(
@@ -93,6 +98,7 @@ fun CollapsingHeaderPages(
     pagerState: PagerState,
     pageScroll: (page: Int) -> ScrollableState,
     topPadding: Dp,
+    bottomPadding: Dp,
     header: @Composable FramedColumnScope.() -> Unit,
     tabs: @Composable () -> Unit,
     modifier: Modifier = Modifier,
@@ -105,50 +111,53 @@ fun CollapsingHeaderPages(
     }
     val collapseFirst = remember(state) { CollapseHeaderFirst(state) }
     val sides = LocalContentSides.current
-    Layout(
-        contents = listOf(
-            {
-                SidesApplied {
-                    Column(Modifier.sidesPadding(sides)) {
-                        FramedColumnScopeImpl(this, sides.padding).header()
+    CompositionLocalProvider(LocalBringIntoViewSpec provides rememberClearOfBars(0.dp, bottomPadding)) {
+        Layout(
+            contents = listOf(
+                {
+                    SidesApplied {
+                        Column(Modifier.sidesPadding(sides)) {
+                            FramedColumnScopeImpl(this, sides.padding).header()
+                        }
                     }
-                }
-            },
-            { FramedContent { tabs() } },
-            {
-                HorizontalPager(
-                    state = pagerState,
-                    userScrollEnabled = userScrollEnabled,
-                    verticalAlignment = Alignment.Top,
-                ) { index ->
-                    // The pager composes neighbouring pages ahead of showing them
-                    KeyboardShortcutScope(active = index == pagerState.currentPage) {
-                        Box(propagateMinConstraints = true) { page(index) }
+                },
+                { FramedContent { tabs() } },
+                {
+                    HorizontalPager(
+                        state = pagerState,
+                        userScrollEnabled = userScrollEnabled,
+                        verticalAlignment = Alignment.Top,
+                    ) { index ->
+                        // The pager composes neighbouring pages ahead of showing them
+                        KeyboardShortcutScope(active = index == pagerState.currentPage) {
+                            Box(propagateMinConstraints = true) { page(index) }
+                        }
                     }
-                }
-            },
-        ),
-        modifier = modifier
-            .clipToBounds()
-            .nestedScroll(collapseFirst)
-            // Takes drags that start on the header, and wheel turns a page with nothing left to scroll passes up
-            .scrollable(state = scroll, orientation = Orientation.Vertical, reverseDirection = true),
-    ) { (headerParts, tabParts, pagerParts), constraints ->
-        val loose = Constraints(minWidth = constraints.maxWidth, maxWidth = constraints.maxWidth)
-        val headerPlaceable = headerParts.single().measure(loose)
-        val tabsPlaceable = tabParts.single().measure(loose)
-        val pinnedAt = topPadding.roundToPx()
-        // As tall as with the header out, whatever shows of it: a page measured again on every step of a scroll would
-        // compose its rows again each time
-        val pagerHeight = (constraints.maxHeight - pinnedAt - tabsPlaceable.height).coerceAtLeast(0)
-        val pagerPlaceable = pagerParts.single().measure(Constraints.fixed(constraints.maxWidth, pagerHeight))
-        state.resize((headerPlaceable.height - pinnedAt).coerceAtLeast(0).toFloat())
-        layout(constraints.maxWidth, constraints.maxHeight) {
-            val collapsed = state.collapsedPx.toInt()
-            val tabsTop = headerPlaceable.height - collapsed
-            pagerPlaceable.placeRelativeWithLayer(0, tabsTop + tabsPlaceable.height)
-            headerPlaceable.placeRelativeWithLayer(0, -collapsed)
-            tabsPlaceable.placeRelativeWithLayer(0, tabsTop)
+                },
+            ),
+            modifier = modifier
+                .clipToBounds()
+                .nestedScroll(collapseFirst)
+                // Takes drags that start on the header, and wheel turns a page with nothing left to scroll passes up
+                .scrollable(state = scroll, orientation = Orientation.Vertical, reverseDirection = true),
+        ) { (headerParts, tabParts, pagerParts), constraints ->
+            val loose = Constraints(minWidth = constraints.maxWidth, maxWidth = constraints.maxWidth)
+            val headerPlaceable = headerParts.single().measure(loose)
+            val tabsPlaceable = tabParts.single().measure(loose)
+            val pinnedAt = topPadding.roundToPx()
+            // As tall as with the header out, whatever shows of it: a page measured again on every step of a scroll would
+            // compose its rows again each time
+            val pagerHeight = (constraints.maxHeight - pinnedAt - tabsPlaceable.height).coerceAtLeast(0)
+            val pagerPlaceable = pagerParts.single().measure(Constraints.fixed(constraints.maxWidth, pagerHeight))
+            state.resize((headerPlaceable.height - pinnedAt).coerceAtLeast(0).toFloat())
+            layout(constraints.maxWidth, constraints.maxHeight) {
+                val collapsed = state.collapsedPx.toInt()
+                val tabsTop = headerPlaceable.height - collapsed
+                // Placed from top to bottom, the order Tab goes in, with the header still drawn over the pages
+                headerPlaceable.placeRelativeWithLayer(0, -collapsed, zIndex = 1f)
+                tabsPlaceable.placeRelativeWithLayer(0, tabsTop, zIndex = 1f)
+                pagerPlaceable.placeRelativeWithLayer(0, tabsTop + tabsPlaceable.height)
+            }
         }
     }
 }

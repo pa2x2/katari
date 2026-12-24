@@ -5,19 +5,18 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterMarks
 import app.katari.presentation.kit.list.ChapterWorkMarks
+import app.katari.presentation.kit.list.DetailLine
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.selection.selectableItem
-import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.relativeDateText
@@ -166,14 +165,6 @@ internal fun UnifiedUpdatesUiItem(
         preview = chapterPreview(sourceId = update.sourceId, url = item.chapterPreviewUrl),
         previewAspectRatio = item.chapterPreviewAspectRatio,
         subtitle = { tone ->
-            if (!nested) update.entryType.InlineEntryTypeIndicator()
-            ChapterMarks(
-                unread = !update.consumed,
-                bookmark = update is UpdateItem.EntryUpdate && update.update.bookmark,
-                unreadLabel = stringResource(update.entryType.entryTypePresentation().unconsumedIndicatorLabel),
-                role = chapterRole,
-            )
-            item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
             val chapterText = when (update) {
                 is UpdateItem.EntryUpdate ->
                     listOfNotNull(
@@ -185,30 +176,32 @@ internal fun UnifiedUpdatesUiItem(
                         .joinToString(" · ")
                         .takeUnless { update.update.isSingleTitle }
             }
-            if (chapterText != null) {
-                Text(
-                    text = chapterText,
-                    modifier = Modifier.weight(weight = 1f, fill = false),
-                    role = chapterRole,
-                    tone = tone,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            ChapterWorkMarks(chapterWorkMarks(work, enabled = !selectionMode), role = chapterRole)
-
             val readProgress = update.update.progressPosition
                 .takeIf { !update.update.read }
                 ?.let { update.entryType.partialProgressLabel(it) }
-            if (readProgress != null) {
-                Text(
-                    text = "• $readProgress",
-                    role = TextRole.Supporting,
-                    tone = ContentTone.Disabled,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            DetailLine(
+                text = chapterText,
+                role = chapterRole,
+                tone = tone,
+                leading = {
+                    if (!nested) update.entryType.InlineEntryTypeIndicator()
+                    ChapterMarks(
+                        unread = !update.consumed,
+                        bookmark = update.update.bookmark,
+                        unreadLabel = stringResource(
+                            update.entryType.entryTypePresentation().unconsumedIndicatorLabel,
+                        ),
+                        role = chapterRole,
+                    )
+                    item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
+                },
+                trailing = {
+                    ChapterWorkMarks(chapterWorkMarks(work, enabled = !selectionMode), role = chapterRole)
+                    if (readProgress != null) {
+                        Text(text = "• $readProgress", role = TextRole.Supporting, maxLines = 1)
+                    }
+                },
+            )
         },
         trailing = if (update is UpdateItem.EntryUpdate && !selectionMode && item.downloadAvailable) {
             {

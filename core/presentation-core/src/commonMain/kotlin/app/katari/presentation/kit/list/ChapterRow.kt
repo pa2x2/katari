@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,23 +45,24 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.lineHeight
 import app.katari.presentation.kit.feedback.HoverTooltip
 import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.focus.FocusPlaceKind
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.menu.DropdownMenuProblem
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.selection.selectionWords
 import app.katari.presentation.kit.surface.SelectionFill
 import app.katari.presentation.kit.theme.ContentTone
+import app.katari.presentation.kit.theme.DimmedContent
 import app.katari.presentation.kit.theme.KatariTheme
-import app.katari.presentation.kit.theme.LocalContentColor
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.color
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import androidx.compose.ui.semantics.selected as selectedState
 
 /**
  * A chapter, episode or table-of-contents entry: its title, marked when unread or bookmarked, over one line of details
@@ -104,7 +104,7 @@ import androidx.compose.ui.semantics.selected as selectedState
  * end, such as "Part I" and "Part II".
  *
  * @param read null when the entry has no read state of its own, which shows neither the unread mark nor dimming.
- * @param progress where reading stopped, dimmed further than the other details since it is only a hint.
+ * @param progress where reading stopped.
  * @param progressFraction how much of it was watched or read (0..1), as a bar under the details, such as an episode
  * stopped part way; null shows no bar.
  * @param preview draws the still with the modifier it is given, which sizes and clips it.
@@ -146,12 +146,11 @@ fun ChapterRow(
     val inset = if (LocalRowDensity.current == RowDensity.Compact) LocalRowInset.current else spacing.contentInset
     val onInfoClick = onPreviewClick?.takeIf { summary != null && preview == null }
     SelectionFill(selected = selected, modifier = modifier) {
-        val contentColor = if (enabled) LocalContentColor.current else KatariTheme.colors.disabledContent
-        CompositionLocalProvider(LocalContentColor provides contentColor) {
+        DimmedContent(!enabled) {
             TrailingControlsLayout(
                 modifier = Modifier
-                    .semantics { selectedState = selected }
-                    .clickCursor(enabled)
+                    .selectionWords(selected)
+                    .clickTarget(enabled, FocusPlaceKind.ListItem)
                     .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
                     .padding(start = inset + spacing.l * depth, top = spacing.m, end = inset, bottom = spacing.m),
                 leading = {
@@ -159,6 +158,7 @@ fun ChapterRow(
                         ChapterPreview(
                             preview = preview,
                             onClick = onPreviewClick,
+                            contentDescription = stringResource(MR.strings.action_details),
                             modifier = Modifier
                                 .padding(end = spacing.xs)
                                 .height(LibraryMetrics.rowStill.height),
@@ -186,7 +186,7 @@ fun ChapterRow(
                             text = title,
                             modifier = Modifier.weight(1f, fill = false),
                             role = TextRole.Body,
-                            tone = if (read == true) ContentTone.Disabled else ContentTone.Inherit,
+                            tone = if (read == true) ContentTone.Done else ContentTone.Inherit,
                             maxLines = if (wholeTitle) WHOLE_TITLE_MAX_LINES else 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -196,7 +196,7 @@ fun ChapterRow(
                                     imageVector = MaterialSymbols.Rounded.MusicNote,
                                     contentDescription = stringResource(MR.strings.pref_chapter_music),
                                     modifier = Modifier.size(TextRole.Body.lineHeight - spacing.xxs),
-                                    tone = if (read == true) ContentTone.Disabled else ContentTone.Secondary,
+                                    tone = if (read == true) ContentTone.Done else ContentTone.Secondary,
                                 )
                             }
                         }
@@ -217,7 +217,7 @@ fun ChapterRow(
                         Text(
                             text = note,
                             role = TextRole.Supporting,
-                            tone = if (read == true) ContentTone.Disabled else ContentTone.Secondary,
+                            tone = if (read == true) ContentTone.Done else ContentTone.Secondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -235,7 +235,7 @@ fun ChapterRow(
                         Text(
                             text = summary,
                             role = TextRole.Supporting,
-                            tone = if (read == true) ContentTone.Disabled else ContentTone.Secondary,
+                            tone = if (read == true) ContentTone.Done else ContentTone.Secondary,
                             maxLines = SUMMARY_MAX_LINES,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -326,19 +326,17 @@ internal fun ChapterDetails(
         languageName?.let { it to DetailEmphasis.None },
         date?.let { it to DetailEmphasis.None },
         duration?.let { it to DetailEmphasis.None },
-        progress?.let { it to DetailEmphasis.Hint },
+        progress?.let { it to DetailEmphasis.None },
         scanlator?.let { it to DetailEmphasis.None },
         origin?.let { it to DetailEmphasis.None },
     )
     if (parts.isEmpty() && languageCode == null && kind == null && workMarks.isEmpty()) return
-    val dimmed = ContentTone.Disabled.color()
     val warning = ContentTone.Warning.color()
     val text = buildAnnotatedString {
         parts.forEachIndexed { index, (part, emphasis) ->
             if (index > 0) append(DETAIL_SEPARATOR)
             when (emphasis) {
                 DetailEmphasis.None -> append(part)
-                DetailEmphasis.Hint -> withStyle(SpanStyle(color = dimmed)) { append(part) }
                 DetailEmphasis.Lock -> withStyle(SpanStyle(color = warning)) { append(part) }
             }
         }
@@ -363,7 +361,7 @@ internal fun ChapterDetails(
                 // The marks after the details stay in view however long the details run.
                 modifier = Modifier.weight(1f, fill = false),
                 role = TextRole.Supporting,
-                tone = if (read) ContentTone.Disabled else ContentTone.Inherit,
+                tone = if (read) ContentTone.Done else ContentTone.Inherit,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -372,10 +370,9 @@ internal fun ChapterDetails(
     }
 }
 
-/** How a details line part stands out: not at all, dimmed as a [Hint], or toned as a chapter's [Lock]. */
+/** How a details line part stands out: not at all, or toned as a chapter's [Lock]. */
 private enum class DetailEmphasis {
     None,
-    Hint,
     Lock,
 }
 
@@ -506,8 +503,8 @@ data class ChapterCopies(
 /** Counts every copy of the chapter, the row's own included, and unfolds the others. */
 @Composable
 private fun ChapterCopiesChip(copies: ChapterCopies) {
+    val versions = pluralStringResource(MR.plurals.merge_versions_count, copies.count + 1, copies.count + 1)
     AssistChip(
-        label = (copies.count + 1).toString(),
         onClick = copies.onToggle,
         trailingIcon = if (copies.expanded) {
             MaterialSymbols.Rounded.KeyboardArrowUp
@@ -515,7 +512,12 @@ private fun ChapterCopiesChip(copies: ChapterCopies) {
             MaterialSymbols.Rounded.KeyboardArrowDown
         },
         onClickLabel = pluralStringResource(MR.plurals.merge_other_versions, copies.count, copies.count),
-    )
+    ) {
+        Text(
+            text = (copies.count + 1).toString(),
+            modifier = Modifier.clearAndSetSemantics { contentDescription = versions },
+        )
+    }
 }
 
 private val UnreadMarkSize = 8.dp

@@ -79,6 +79,7 @@ internal fun EntryTabs(
     selecting: Boolean,
     onEndSelection: () -> Unit,
     topPadding: Dp,
+    bottomPadding: Dp,
     header: @Composable FramedColumnScope.() -> Unit,
     chapters: @Composable () -> Unit,
     about: @Composable () -> Unit,
@@ -90,6 +91,7 @@ internal fun EntryTabs(
         pagerState = state.pager,
         pageScroll = state::scrollOf,
         topPadding = topPadding,
+        bottomPadding = bottomPadding,
         header = header,
         tabs = {
             if (state.tabs.size > 1) {

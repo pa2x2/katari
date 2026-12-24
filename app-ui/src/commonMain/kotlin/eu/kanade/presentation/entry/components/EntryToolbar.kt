@@ -69,7 +69,7 @@ fun EntryToolbar(
     AppBar(
         titleContent = {
             if (isActionMode) {
-                AppBarTitle(actionModeCounter.toString())
+                AppBarTitle(stringResource(MR.strings.selected_count, actionModeCounter))
             } else {
                 AppBarTitle(title, modifier = Modifier.alpha(titleAlphaProvider()))
             }

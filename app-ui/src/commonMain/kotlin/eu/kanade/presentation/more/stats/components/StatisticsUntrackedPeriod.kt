@@ -65,7 +65,7 @@ internal fun StatisticsTrackingStartRow(trackingStartDate: LocalDate, onShowLife
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .pressable(onClick = onShowLifetime)
+            .pressable(onClick = onShowLifetime, edgeToEdge = true)
             .padding(top = KatariTheme.spacing.m, bottom = KatariTheme.spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {

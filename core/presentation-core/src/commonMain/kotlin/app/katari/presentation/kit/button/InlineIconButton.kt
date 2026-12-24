@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import app.katari.presentation.kit.content.InlineIcon
 import app.katari.presentation.kit.feedback.HoverTooltip
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -33,7 +33,7 @@ fun InlineIconButton(
     HoverTooltip(contentDescription) {
         Box(
             modifier = modifier
-                .clickCursor()
+                .clickTarget()
                 .clickable(
                     interactionSource = null,
                     indication = ripple(bounded = false, radius = KatariTheme.sizes.touchTarget / 2),

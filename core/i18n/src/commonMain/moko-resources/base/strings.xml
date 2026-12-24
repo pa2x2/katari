@@ -6,7 +6,7 @@
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="selected">Selected</string>
-    <string name="library_selected_count">%1$d selected</string>
+    <string name="selected_count">%1$d selected</string>
     <string name="action_back">Back</string>
     <string name="action_next">Next</string>
     <string name="action_continue">Continue</string>
@@ -771,6 +771,11 @@
     <string name="keyboard_shortcuts_current_screen">Current screen</string>
     <string name="keyboard_shortcuts_window">Window</string>
     <string name="keyboard_shortcut_search">Search on this screen</string>
+    <string name="keyboard_shortcut_move">Move to the item beside, above or below</string>
+    <string name="keyboard_shortcut_move_part">Go to the next part of the screen</string>
+    <string name="keyboard_shortcut_move_screen">Move one screen up or down</string>
+    <string name="keyboard_shortcut_move_end">Go to the first or last item</string>
+    <string name="keyboard_shortcut_open_menu">Open the focused item\'s menu</string>
     <string name="keyboard_shortcut_open_focused">Open the focused item</string>
     <string name="keyboard_shortcut_list">Show keyboard shortcuts</string>
     <string name="keyboard_shortcut_close_window">Close window</string>
@@ -783,6 +788,7 @@
     <string name="key_shift">Shift</string>
     <string name="key_escape">Esc</string>
     <string name="key_enter">Enter</string>
+    <string name="key_tab">Tab</string>
     <string name="key_space">Space</string>
     <string name="key_page_up">Page Up</string>
     <string name="key_page_down">Page Down</string>
@@ -2535,7 +2541,7 @@
     <string name="anime_intro_times_media_search_placeholder">Search series and films</string>
     <string name="anime_intro_times_media_search_failed">Couldn\'t reach Wikidata or TVmaze</string>
     <string name="anime_intro_times_series_none_summary">Don\'t look up times for this title</string>
-    <string name="anime_intro_times_kind_series">Series</string>
+    <string name="kind_series">Series</string>
     <string name="anime_intro_times_kind_film">Film</string>
     <string name="season">Season</string>
     <string name="anime_intro_times_episode">Episode</string>

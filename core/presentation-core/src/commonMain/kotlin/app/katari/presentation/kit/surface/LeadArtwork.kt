@@ -44,14 +44,15 @@ fun LeadArtwork(
     progress: Float? = null,
     image: @Composable (Modifier) -> Unit,
 ) {
+    val shape = if (place == LeadArtworkPlace.Card) KatariTheme.shapes.large else KatariTheme.shapes.none
     val placed = when (place) {
-        LeadArtworkPlace.Card -> modifier.fillMaxWidth().clip(KatariTheme.shapes.large)
+        LeadArtworkPlace.Card -> modifier.fillMaxWidth().clip(shape)
         is LeadArtworkPlace.UnderAppBar -> modifier.bleedSideways(place.bleed).fillMaxWidth()
     }
     Box(
         modifier = placed
             .aspectRatio(LEAD_ARTWORK_RATIO)
-            .pressable(role = Role.Button, onClick = onClick),
+            .pressable(shape = shape, role = Role.Button, onClick = onClick),
     ) {
         image(Modifier.fillMaxSize())
         if (place is LeadArtworkPlace.UnderAppBar) {

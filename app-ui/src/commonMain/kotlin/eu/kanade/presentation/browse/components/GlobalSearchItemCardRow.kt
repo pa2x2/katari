@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import app.katari.entry.ui.cover.toGridCoverType
 import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.entry.ui.grid.EntryComfortableGridItem
+import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.layout.coverShelfWidth
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.theme.KatariTheme
@@ -43,20 +44,22 @@ fun GlobalSearchItemCardRow(
     val marks = remember(titles, showsTypeBadge) {
         CatalogCoverMarks.of(titles.map(GlobalSearchItem::entry), showsTypeBadge)
     }
-    LazyRow(
-        contentPadding = PaddingValues(KatariTheme.spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-    ) {
-        items(titles) { initialItem ->
-            val item by getItem(initialItem)
-            GlobalSearchItemCard(
-                item = item,
-                sourceItemOrientation = sourceItemOrientation,
-                coverSize = coverSize,
-                marks = marks,
-                onClick = { onClick(item) },
-                onLongClick = { onLongClick(item) },
-            )
+    OneTabStop {
+        LazyRow(
+            contentPadding = PaddingValues(KatariTheme.spacing.s),
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+        ) {
+            items(titles) { initialItem ->
+                val item by getItem(initialItem)
+                GlobalSearchItemCard(
+                    item = item,
+                    sourceItemOrientation = sourceItemOrientation,
+                    coverSize = coverSize,
+                    marks = marks,
+                    onClick = { onClick(item) },
+                    onLongClick = { onLongClick(item) },
+                )
+            }
         }
     }
 }

@@ -30,6 +30,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
             titlesPlural = MR.plurals.marked_titles_unread,
         ),
         unconsumedIndicatorLabel = MR.strings.unread,
+        unconsumedCountPlural = MR.plurals.unread_count,
         bookmarkChildLabel = MR.strings.action_bookmark,
         removeBookmarkChildLabel = MR.strings.action_remove_bookmark,
         filterUnconsumedLabel = MR.strings.action_filter_unread,

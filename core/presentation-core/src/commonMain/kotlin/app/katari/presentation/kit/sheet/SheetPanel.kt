@@ -41,30 +41,31 @@ import app.katari.presentation.kit.window.FoldHalf
 import kotlinx.coroutines.launch
 
 /**
- * The widest a sheet opened as a panel gets for what its [ScreenFrame] holds: a column of rows keeps a row column's width,
- * so a summary or a list read straight down doesn't stretch; anything that lays itself out in columns, cards, covers or
- * panes takes up to [widest].
+ * How wide a sheet opened as a panel is in [room] for what its [ScreenFrame] holds: a column of rows keeps a row
+ * column's width, so a summary or a list read straight down doesn't stretch, and a wide sheet does too where the rows
+ * it wraps get only one column, rather than leaving a strip beside them. Covers and panes take the room.
  */
-internal fun ScreenFrame.panelWidth(widest: Dp): Dp = when (this) {
-    ScreenFrame.Rows -> RowListMaxWidth
-    ScreenFrame.ListDetail, ScreenFrame.Wide, ScreenFrame.Covers, ScreenFrame.Window -> widest
+private fun ScreenFrame.panelWidth(room: Dp): Dp = when (this) {
+    ScreenFrame.Rows -> minOf(room, RowListMaxWidth)
+    ScreenFrame.Wide -> if (panelColumns(this, room) == 1) minOf(room, RowListMaxWidth) else room
+    ScreenFrame.ListDetail, ScreenFrame.Covers, ScreenFrame.Window -> room
 }
 
 /** How many columns of rows a panel [width] wide holds for [frame]: a column of rows never wraps. */
-internal fun panelColumns(frame: ScreenFrame, width: Dp): Int =
+private fun panelColumns(frame: ScreenFrame, width: Dp): Int =
     if (frame == ScreenFrame.Rows) 1 else ((width - PanelContentSides) / WrappedRowMinWidth).toInt().coerceAtLeast(1)
 
 /**
  * A sheet opened as a panel in the middle of the room beside the dock ([dockStart] wide at the start edge), or of the
- * fold's [half]: at most [width] wide and as tall as its content, up to the window less a margin. It fades in, and a
- * close request ([enableImplicitDismiss], or [onBlockedDismiss] while that is off) fades it out before
+ * fold's [half]: as wide as [frame] asks, up to [widest], and as tall as its content, up to the window less a margin. It
+ * fades in, and a close request ([enableImplicitDismiss], or [onBlockedDismiss] while that is off) fades it out before
  * [onDismissRequest]. The content learns how many columns of rows it holds through `LocalSheetColumns`.
  */
 @Composable
 internal fun SheetPanelLayout(
     half: FoldHalf?,
     dockStart: Dp,
-    width: Dp,
+    widest: Dp,
     frame: ScreenFrame,
     snackbarHostState: SnackbarHostState?,
     messagesHost: SnackbarHostState?,
@@ -100,7 +101,7 @@ internal fun SheetPanelLayout(
                 .padding(horizontal = PanelSideMargin, vertical = PanelEndMargin),
             contentAlignment = Alignment.Center,
         ) {
-            val panelWidth = minOf(width, maxWidth)
+            val panelWidth = frame.panelWidth(room = minOf(widest, maxWidth))
             Surface(
                 modifier = modifier
                     .widthIn(max = panelWidth)

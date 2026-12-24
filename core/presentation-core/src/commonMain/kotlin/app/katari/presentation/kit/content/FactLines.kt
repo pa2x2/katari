@@ -1,6 +1,5 @@
 package app.katari.presentation.kit.content
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +23,7 @@ import app.katari.presentation.kit.list.bleed
 import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.MenuWidth
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -56,12 +55,13 @@ fun FactLines(
 @Composable
 private fun PressableFactLine(fact: Figure, menu: @Composable ColumnScope.(fact: Figure) -> Unit) {
     val spacing = KatariTheme.spacing
+    val shape = KatariTheme.shapes.small
     var showsMenu by remember { mutableStateOf(false) }
-    Box(Modifier.bleed(spacing.s).clip(KatariTheme.shapes.small)) {
+    Box(Modifier.bleed(spacing.s).clip(shape)) {
         ContextMenuBox(menu = { menu(fact) }) {
             FactLine(
                 fact,
-                Modifier.clickCursor().clickable { showsMenu = true }.padding(spacing.s),
+                Modifier.pressable(shape = shape, onClick = { showsMenu = true }).padding(spacing.s),
             )
         }
         // As wide as the menu, which starts where its anchor does, so that it ends under the value

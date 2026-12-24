@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.navigation.DockClearance
 import app.katari.presentation.kit.navigation.LocalDockOnScreen
@@ -32,7 +31,7 @@ fun FullScreenDialog(
             // The window covers the floating dock and the screen, so a Scaffold or sheet in it has nothing to clear
             ApartFromScreen {
                 CompositionLocalProvider(LocalDockOnScreen provides DockClearance.None) {
-                    KeyboardShortcutLayer(content)
+                    KeyboardShortcutLayer(content = content)
                 }
             }
         }

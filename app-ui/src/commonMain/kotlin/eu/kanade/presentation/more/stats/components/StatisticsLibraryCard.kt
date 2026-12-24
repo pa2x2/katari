@@ -125,7 +125,7 @@ private fun LibraryTypeLine(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .pressable(onClick = onClick)
+            .pressable(onClick = onClick, edgeToEdge = true)
             .semantics(mergeDescendants = true) { contentDescription = "$label, $count" }
             .padding(vertical = KatariTheme.spacing.s),
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),

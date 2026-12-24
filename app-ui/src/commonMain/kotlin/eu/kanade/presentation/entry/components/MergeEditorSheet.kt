@@ -379,7 +379,7 @@ private fun ReorderableCollectionItemScope.MergeEditorRow(
                         text = mergeTitle.entry.entry.title,
                         modifier = Modifier.weight(1f, fill = false),
                         role = TextRole.ItemTitle,
-                        tone = if (leaving != null) ContentTone.Disabled else ContentTone.Inherit,
+                        tone = if (leaving != null) ContentTone.Secondary else ContentTone.Inherit,
                         // Beside a badge a title keeps to one line, so the row's buttons stay at its end
                         maxLines = if (badge != null) 1 else 2,
                         overflow = TextOverflow.Ellipsis,
@@ -456,7 +456,7 @@ private fun TakenEntryRow(
     onOpenHolder: ((Long) -> Unit)?,
 ) {
     val entry = taken.entry
-    val tone = if (movingHere) ContentTone.Inherit else ContentTone.Disabled
+    val tone = if (movingHere) ContentTone.Inherit else ContentTone.Secondary
     CoverRow(
         cover = {
             EntryCover.Book(modifier = Modifier.fillMaxSize(), data = entry.coverData, frame = CoverFrame.Thumbnail)
@@ -501,7 +501,7 @@ private fun TakenEntryRow(
                 else -> stringResource(MR.strings.merge_editor_moving_here, taken.holderTitle)
             },
             role = TextRole.Supporting,
-            tone = if (movingHere) ContentTone.Primary else ContentTone.Disabled,
+            tone = if (movingHere) ContentTone.Primary else ContentTone.Secondary,
         )
     }
 }

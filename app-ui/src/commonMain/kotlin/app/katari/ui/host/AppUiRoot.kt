@@ -10,6 +10,7 @@ import app.katari.core.platform.currentPlatformContext
 import app.katari.core.platform.link.LinkOpener
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.feedback.LocalAppMessages
+import app.katari.presentation.kit.focus.KeyboardFocusHost
 import app.katari.presentation.kit.surface.ContentOn
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -36,8 +37,9 @@ fun AppUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
 /**
  * What the crash screen is given, on every platform: [graph] and its ViewModels, the theme read from it, links opened
  * through [LinkOpener], whose failures show as a message instead of throwing as Compose's own handler does, the app's
- * messages, today's date, and the theme with the base surface and text role. The crash screen has a process of its own
- * beside the app's, so nothing here may build what loads extensions or resumes work, as sync's status does.
+ * messages, today's date, the theme with the base surface and text role, and moving through it all from the keyboard.
+ * The crash screen has a process of its own beside the app's, so nothing here may build what loads extensions or
+ * resumes work, as sync's status does.
  */
 @HostEntryPoint
 @Composable
@@ -54,7 +56,7 @@ fun CrashUiRoot(graph: AppUiGraph, content: @Composable () -> Unit) {
     ) {
         KatariTheme {
             ContentOn(SurfaceContainer.Background) {
-                ProvideTextRole(TextRole.Supporting, content)
+                ProvideTextRole(TextRole.Supporting) { KeyboardFocusHost(content) }
             }
         }
     }

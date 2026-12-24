@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -82,7 +82,7 @@ private fun ColorSwatch(
         modifier = Modifier
             // Up to halfway to the swatches around it
             .touchMargin(KatariTheme.spacing.xs, KatariTheme.spacing.s)
-            .clickCursor()
+            .clickTarget()
             .selectable(
                 selected = selected,
                 interactionSource = interactionSource,
@@ -99,6 +99,6 @@ private fun ColorSwatch(
                 color = if (selected) KatariTheme.colors.primary else KatariTheme.colors.outlineVariant,
                 shape = shape,
             )
-            .indication(interactionSource, ripple()),
+            .indication(interactionSource, ripple(focusRingShape = shape)),
     )
 }

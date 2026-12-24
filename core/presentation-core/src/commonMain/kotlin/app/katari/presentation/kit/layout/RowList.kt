@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.dialog.DialogScrollEdges
 import app.katari.presentation.kit.field.SearchField
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.layout.scroll.STICKY_HEADER_KEY_PREFIX
 import app.katari.presentation.kit.layout.scroll.VerticalFastScroller
 import app.katari.presentation.kit.layout.scroll.drawVerticalScrollbar
@@ -87,13 +89,15 @@ fun RowList(
         )
         val list = @Composable { listModifier: Modifier ->
             SidesApplied {
-                LazyColumn(
-                    modifier = listModifier,
-                    state = state,
-                    contentPadding = padding,
-                    verticalArrangement = verticalArrangement,
-                ) {
-                    RowListScopeImpl(this, state, columnInset, groupColumns, rowsWidth).content()
+                FocusArea(scroller = rememberFocusScroller(state), covered = padding) {
+                    LazyColumn(
+                        modifier = listModifier,
+                        state = state,
+                        contentPadding = padding,
+                        verticalArrangement = verticalArrangement,
+                    ) {
+                        RowListScopeImpl(this, state, columnInset, groupColumns, rowsWidth).content()
+                    }
                 }
             }
         }

@@ -9,8 +9,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.icons.materialsymbols.rounded.CheckBoxOutlineBlank
@@ -81,7 +85,15 @@ fun ToggleRow(
                             .padding(end = KatariTheme.spacing.l)
                             .height(KatariTheme.sizes.icon + KatariTheme.spacing.s),
                     )
-                    Switch(checked, onCheckedChange = onCheckedChange, enabled = enabled)
+                    Switch(
+                        checked,
+                        onCheckedChange = onCheckedChange,
+                        modifier = Modifier.semantics {
+                            contentDescription =
+                                title
+                        },
+                        enabled = enabled,
+                    )
                 }
             },
             titleSuffix = titleSuffix,
@@ -92,7 +104,7 @@ fun ToggleRow(
     }
     SettingsRow(
         title = title,
-        modifier = modifier,
+        modifier = modifier.semantics { toggleableState = ToggleableState(checked) },
         subtitle = subtitle,
         subtitleTone = subtitleTone,
         icon = icon,
@@ -152,7 +164,7 @@ fun ChoiceRow(
 ) {
     SettingsRow(
         title = title,
-        modifier = modifier,
+        modifier = modifier.semantics { this.selected = selected },
         chosen = selected,
         subtitle = subtitle,
         leading = {
@@ -186,7 +198,7 @@ fun CheckRow(
 ) {
     SettingsRow(
         title = title,
-        modifier = modifier,
+        modifier = modifier.semantics { toggleableState = ToggleableState(checked) },
         chosen = checked,
         subtitle = subtitle,
         subtitleTone = subtitleTone,

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDownward
 import app.katari.icons.materialsymbols.rounded.ArrowUpward
@@ -60,11 +61,15 @@ fun SliderRow(
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                DimmedContent(!enabled) { RowTitle(title, mark.titleSuffix) }
+                DimmedContent(!enabled) { RowTitle(title, mark.titleSuffix, Modifier.saidBySlider()) }
                 if (subtitle != null) Text(subtitle, role = TextRole.Supporting)
             }
             mark.reset?.invoke()
-            Pill(valueText, container = if (enabled) SurfaceContainer.High else SurfaceContainer.Disabled)
+            Pill(
+                text = valueText,
+                modifier = Modifier.saidBySlider(),
+                container = if (enabled) SurfaceContainer.High else SurfaceContainer.Disabled,
+            )
         }
         Slider(
             value = value,
@@ -74,12 +79,16 @@ fun SliderRow(
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 }
             },
+            contentDescription = title,
+            valueDescription = valueText,
             enabled = enabled,
             valueRange = valueRange,
             steps = steps,
         )
     }
 }
+
+private fun Modifier.saidBySlider() = clearAndSetSemantics {}
 
 /** A sort option; [descending] null means the list is not sorted by it. */
 @Composable

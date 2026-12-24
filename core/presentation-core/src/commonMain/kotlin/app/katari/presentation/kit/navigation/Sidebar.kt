@@ -26,6 +26,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -42,8 +43,10 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.HorizontalDivider
 import app.katari.presentation.kit.surface.OnSelectionFill
@@ -121,17 +124,18 @@ fun Sidebar(
                     Text(text = title, role = TextRole.SectionTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 val scroll = rememberScrollState()
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .fadeScrolledEdges(scroll, Orientation.Vertical, SidebarEdgeFade)
-                        .verticalScroll(scroll)
-                        .padding(horizontal = KatariTheme.spacing.s)
-                        .selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
-                ) {
-                    scope.content()
+                OneTabStop(Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fadeScrolledEdges(scroll, Orientation.Vertical, SidebarEdgeFade)
+                            .verticalScroll(scroll)
+                            .padding(horizontal = KatariTheme.spacing.s)
+                            .selectableGroup(),
+                        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
+                    ) {
+                        scope.content()
+                    }
                 }
                 HorizontalDivider()
                 Box(modifier = Modifier.padding(KatariTheme.spacing.s)) {
@@ -210,15 +214,18 @@ private fun SidebarScope.SidebarRow(
     trailing: (@Composable () -> Unit)?,
 ) {
     val colors = KatariTheme.colors
+    val shape = KatariTheme.shapes.medium
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = height)
-            .clip(KatariTheme.shapes.medium)
+            .clip(shape)
             .background(if (selected) colors.secondaryContainer else Color.Transparent)
-            .clickCursor()
+            .clickTarget(place = selectedPlace(selected))
             .selectable(
                 selected = selected,
+                interactionSource = null,
+                indication = ripple(focusRingShape = shape),
                 onClick = {
                     endSelection()
                     onClick()
@@ -289,7 +296,12 @@ fun SidebarScope.SidebarFootButton(
                 .fillMaxWidth()
                 .heightIn(min = KatariTheme.sizes.touchTarget)
                 .clip(KatariTheme.shapes.medium)
-                .pressable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick)
+                .pressable(
+                    shape = KatariTheme.shapes.medium,
+                    role = Role.Button,
+                    onClickLabel = onClickLabel,
+                    onClick = onClick,
+                )
                 .padding(horizontal = KatariTheme.spacing.s, vertical = KatariTheme.spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,

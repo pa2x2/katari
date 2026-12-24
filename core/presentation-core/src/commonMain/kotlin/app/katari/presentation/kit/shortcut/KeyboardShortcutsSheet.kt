@@ -7,6 +7,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.SettingsRow
@@ -22,26 +24,24 @@ internal fun KeyboardShortcutsSheet(shortcuts: List<KeyboardShortcut>, onDismiss
     Sheet(onDismissRequest = onDismissRequest) {
         Column(modifier = Modifier.fillMaxWidth()) {
             SheetHeader(title = stringResource(MR.strings.keyboard_shortcuts))
-            Column(
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
-                    .padding(bottom = KatariTheme.spacing.l),
-            ) {
-                ShortcutGroup.entries.forEach { group ->
-                    val grouped = shortcuts.filter { it.group == group }
-                    if (grouped.isNotEmpty()) {
-                        RowGroupHeader(group.title())
-                        RowGroup(
-                            rows = grouped.map { shortcut ->
-                                {
-                                    SettingsRow(
-                                        title = shortcut.label,
-                                        trailing = { ShortcutKeyCaps(shortcut.keys) },
-                                    )
-                                }
-                            },
-                        )
+            val scroll = rememberScrollState()
+            FocusArea(Modifier.weight(1f, fill = false), rememberFocusScroller(scroll)) {
+                Column(modifier = Modifier.verticalScroll(scroll).padding(bottom = KatariTheme.spacing.l)) {
+                    ShortcutGroup.entries.forEach { group ->
+                        val grouped = shortcuts.filter { it.group == group }
+                        if (grouped.isNotEmpty()) {
+                            RowGroupHeader(group.title())
+                            RowGroup(
+                                rows = grouped.map { shortcut ->
+                                    {
+                                        SettingsRow(
+                                            title = shortcut.label,
+                                            trailing = { ShortcutKeyCaps(shortcut.keys) },
+                                        )
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }

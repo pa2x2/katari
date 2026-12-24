@@ -27,7 +27,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.SkipNext
@@ -39,11 +42,14 @@ import app.katari.presentation.kit.control.VerticalSlider
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.theme.KatariTheme
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * Shared reader seek control; callers define the position units and commit policy. A horizontal one sits in a reader's
  * bottom panel, which frames it; a vertical one stands at the window's edge as a tall panel of its own.
  * One without sections, as a title that is always one chapter, passes no [onNextSection] or [onPreviousSection].
+ * A screen reader says [contentDescription], what the position counts, and [describeValue] of the current one.
  * [sliderModifier] reaches the slider, such as to follow where its thumb is.
  */
 @Composable
@@ -58,6 +64,8 @@ fun ReaderPositionNavigator(
     steps: Int,
     formatValue: (Float) -> String,
     endLabel: String,
+    contentDescription: String,
+    describeValue: @Composable (Float) -> String,
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: (Float) -> Unit,
     previousSectionDescription: String,
@@ -90,6 +98,8 @@ fun ReaderPositionNavigator(
     }
     val track = PositionTrack(
         value = sliderValue,
+        contentDescription = contentDescription,
+        valueDescription = describeValue(sliderValue),
         valueRange = valueRange,
         steps = steps,
         onValueChange = onSliderValueChange,
@@ -132,6 +142,8 @@ fun ReaderPositionNavigator(
 
 private class PositionTrack(
     val value: Float,
+    val contentDescription: String,
+    val valueDescription: String,
     val valueRange: ClosedFloatingPointRange<Float>,
     val steps: Int,
     val onValueChange: (Float) -> Unit,
@@ -158,6 +170,7 @@ private fun HorizontalReaderPageNavigator(
     modifier: Modifier,
     sliderModifier: Modifier,
 ) {
+    val positionButtonDescription = stringResource(MR.strings.book_navigation_go_to)
     val layoutDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
@@ -181,20 +194,23 @@ private fun HorizontalReaderPageNavigator(
                                         minWidth = KatariTheme.sizes.touchTarget,
                                         minHeight = KatariTheme.sizes.touchTarget,
                                     )
-                                    .pressable(onClick = onPositionClick)
+                                    .pressable(onClick = onPositionClick, role = Role.Button)
+                                    .semantics { this.contentDescription = positionButtonDescription }
                             } else {
                                 Modifier
                             },
                             // Centred in its touch target, so it doesn't leave a gap beside the section button
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(currentLabel)
+                            Text(currentLabel, modifier = Modifier.saidBySlider())
                             // Reserves the widest label's width so the track does not shift as the value changes.
-                            Text(totalLabel, modifier = Modifier.alpha(0f).clearAndSetSemantics { })
+                            Text(totalLabel, modifier = Modifier.alpha(0f).saidBySlider())
                         }
                         Slider(
                             value = track.value,
                             onValueChange = track.onValueChange,
+                            contentDescription = track.contentDescription,
+                            valueDescription = track.valueDescription,
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(horizontal = KatariTheme.spacing.s)
@@ -204,21 +220,23 @@ private fun HorizontalReaderPageNavigator(
                             onValueChangeFinished = track.onValueChangeFinished,
                             interactionSource = track.interactionSource,
                         )
-                        Text(totalLabel)
+                        Text(totalLabel, modifier = Modifier.saidBySlider())
                     }
                 }
             } else if (showSinglePageLabel) {
                 Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Text(currentLabel)
+                    Text(currentLabel, modifier = Modifier.saidBySlider())
                     Slider(
                         value = 1f,
                         onValueChange = {},
+                        contentDescription = track.contentDescription,
+                        valueDescription = track.valueDescription,
                         enabled = false,
                         modifier = Modifier
                             .weight(1f)
                             .padding(horizontal = KatariTheme.spacing.s),
                     )
-                    Text(totalLabel)
+                    Text(totalLabel, modifier = Modifier.saidBySlider())
                 }
             } else {
                 Spacer(Modifier.weight(1f))
@@ -262,10 +280,12 @@ private fun VerticalReaderPageNavigator(
             )
 
             if (track.seekable) {
-                Text(currentLabel)
+                Text(currentLabel, modifier = Modifier.saidBySlider())
                 VerticalSlider(
                     value = track.value,
                     onValueChange = track.onValueChange,
+                    contentDescription = track.contentDescription,
+                    valueDescription = track.valueDescription,
                     modifier = Modifier
                         .weight(1f)
                         .padding(vertical = KatariTheme.spacing.s),
@@ -274,7 +294,7 @@ private fun VerticalReaderPageNavigator(
                     onValueChangeFinished = track.onValueChangeFinished,
                     interactionSource = track.interactionSource,
                 )
-                Text(totalLabel)
+                Text(totalLabel, modifier = Modifier.saidBySlider())
             } else if (showSinglePageLabel) {
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     Text("$currentLabel / $totalLabel")
@@ -293,6 +313,8 @@ private fun VerticalReaderPageNavigator(
         }
     }
 }
+
+private fun Modifier.saidBySlider() = clearAndSetSemantics {}
 
 @Composable
 private fun SectionButton(

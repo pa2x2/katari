@@ -14,6 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import kotlin.math.ceil
 import kotlin.math.min
 
@@ -52,12 +54,14 @@ fun CardFlow(
         val fitted = min((width / CardMinWidth).toInt(), ceil(width / CardMaxWidth).toInt())
         val columns = min(fitted, maxColumns ?: fitted).coerceAtLeast(1)
         SidesApplied {
-            LazyVerticalStaggeredGrid(
-                columns = StaggeredGridCells.Fixed(columns),
-                state = state,
-                contentPadding = padding,
-                content = content,
-            )
+            FocusArea(scroller = rememberFocusScroller(state), covered = padding) {
+                LazyVerticalStaggeredGrid(
+                    columns = StaggeredGridCells.Fixed(columns),
+                    state = state,
+                    contentPadding = padding,
+                    content = content,
+                )
+            }
         }
     }
 }

@@ -410,7 +410,8 @@ private fun CatalogCompactGrid(
             Box {
                 EntryCompactGridItem(
                     coverData = item.cover,
-                    title = item.title.takeIf { showTitles },
+                    title = item.title,
+                    showsTitle = showTitles,
                     onClick = { onItemClick(item) },
                     onLongClick = { onItemLongClick(item) },
                     coverType = sourceItemOrientation.toGridCoverType(),

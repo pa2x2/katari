@@ -1,10 +1,7 @@
 package eu.kanade.presentation.history.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -18,12 +15,12 @@ import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.CoverRow
+import app.katari.presentation.kit.list.DetailLine
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.selectableItem
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariPreviewTheme
-import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.InlineEntryTypeIndicator
 import eu.kanade.presentation.entry.historySubtitle
@@ -56,6 +53,7 @@ fun HistoryListItem(
             EntryCover.Book(
                 modifier = Modifier.fillMaxSize(),
                 data = item.visibleCoverData,
+                contentDescription = item.visibleTitle,
                 frame = CoverFrame.Thumbnail,
                 onClick = onClickCover,
             )
@@ -93,30 +91,16 @@ fun HistoryListItem(
             )
         }
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            historyItem.entryType.InlineEntryTypeIndicator()
-            item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
-
-            Text(
-                text = historyItem.history.historySubtitle(timeFormatter),
-                modifier = Modifier.weight(weight = 1f, fill = false),
-                role = TextRole.Supporting,
-                tone = ContentTone.Disabled,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            readOn?.let { device ->
-                Text(
-                    text = "• $device",
-                    role = TextRole.Supporting,
-                    tone = ContentTone.Disabled,
-                    maxLines = 1,
-                )
-            }
-        }
+        DetailLine(
+            text = historyItem.history.historySubtitle(timeFormatter),
+            leading = {
+                historyItem.entryType.InlineEntryTypeIndicator()
+                item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
+            },
+            trailing = {
+                readOn?.let { device -> Text(text = "• $device", role = TextRole.Supporting, maxLines = 1) }
+            },
+        )
     }
 }
 

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -18,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.layout.scroll.FastScrollLazyVerticalGrid
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -28,7 +29,7 @@ import app.katari.presentation.kit.theme.KatariTheme
  * mouse shows a scrollbar at its end edge; [fastScroll] gives a touch window a draggable thumb for long grids.
  * [content] is given how many columns the grid lays out, for items that size themselves by it, such as a preview that
  * fills whole lines. With [sizing], whose size its [coverGridCells] follow, the person resizes the covers on the grid
- * itself and the grid reports its column count.
+ * itself and the grid reports its column count. The title at its top stays there when the columns change.
  */
 @Composable
 fun CoverGrid(
@@ -49,9 +50,12 @@ fun CoverGrid(
         val width = maxWidth - padding.calculateStartPadding(direction) - padding.calculateEndPadding(direction)
         val columnCount = columns.columnCount(width, horizontalArrangement.spacing)
         if (sizing != null) SideEffect { sizing.columns = columnCount }
+        KeepPlace(state, columnCount, width)
         val gridContent: LazyGridScope.() -> Unit = { content(columnCount) }
         SidesApplied {
-            Grid(columns, state, padding, fastScroll, verticalArrangement, horizontalArrangement, gridContent)
+            FocusArea(scroller = rememberFocusScroller(state), covered = padding) {
+                Grid(columns, state, padding, fastScroll, verticalArrangement, horizontalArrangement, gridContent)
+            }
         }
         if (sizing != null) {
             // Over the grid as tall as it is, so a grid of a few covers still takes only their height

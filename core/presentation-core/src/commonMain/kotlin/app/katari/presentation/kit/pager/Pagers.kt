@@ -1,6 +1,7 @@
 package app.katari.presentation.kit.pager
 
 import androidx.compose.foundation.OverscrollEffect
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
@@ -17,6 +18,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -65,6 +67,7 @@ fun HorizontalPager(
     ) { page ->
         WheelTurnedPage(
             state = state,
+            page = page,
             turns = turns,
             turnScope = turnScope,
             orientation = Orientation.Horizontal,
@@ -101,6 +104,7 @@ fun VerticalPager(
     ) { page ->
         WheelTurnedPage(
             state = state,
+            page = page,
             turns = turns,
             turnScope = turnScope,
             orientation = Orientation.Vertical,
@@ -116,6 +120,7 @@ fun VerticalPager(
 @Composable
 private fun PagerScope.WheelTurnedPage(
     state: PagerState,
+    page: Int,
     turns: WheelTurns,
     turnScope: CoroutineScope,
     orientation: Orientation,
@@ -125,11 +130,17 @@ private fun PagerScope.WheelTurnedPage(
     content: @Composable PagerScope.() -> Unit,
 ) {
     Box(
-        modifier = if (enabled) {
-            Modifier.pageWheel(state, turns, turnScope, orientation, reverse, onTurned)
-        } else {
-            Modifier
-        },
+        modifier = Modifier
+            // The arrow keys and Tab pass the pages beside the one shown, which are laid out ahead of being turned to
+            .focusProperties { onEnter = { if (page != state.currentPage) cancelFocusChange() } }
+            .focusGroup()
+            .then(
+                if (enabled) {
+                    Modifier.pageWheel(state, turns, turnScope, orientation, reverse, onTurned)
+                } else {
+                    Modifier
+                },
+            ),
         propagateMinConstraints = true,
     ) {
         content()

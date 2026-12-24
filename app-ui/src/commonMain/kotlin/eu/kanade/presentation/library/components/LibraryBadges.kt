@@ -19,6 +19,8 @@ import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryRating
 import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.library.model.LibraryItem
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -28,16 +30,22 @@ internal fun DownloadsBadge(count: Int) {
             text = "$count",
             icon = MaterialSymbols.Rounded.Download,
             tone = BadgeTone.Neutral,
+            contentDescription = pluralStringResource(MR.plurals.downloaded_count, count, count),
         )
     }
 }
 
 @Composable
-internal fun UnreadBadge(count: Long) {
+internal fun UnreadBadge(count: Long, entryType: EntryType) {
     if (count > 0) {
         Badge(
             text = "$count",
             tone = BadgeTone.Primary,
+            contentDescription = pluralStringResource(
+                entryType.entryTypePresentation().unconsumedCountPlural,
+                count.toInt(),
+                count.toInt(),
+            ),
         )
     }
 }
@@ -47,6 +55,7 @@ internal fun LocalBadge(isLocal: Boolean) {
     if (isLocal) {
         Badge(
             icon = MaterialSymbols.Rounded.Folder,
+            contentDescription = stringResource(MR.strings.local_source),
             tone = BadgeTone.Tertiary,
         )
     }
@@ -77,6 +86,7 @@ internal fun MergedBadge(memberCount: Int) {
         text = "$memberCount",
         tone = BadgeTone.Neutral,
         icon = EntryActionIcons.merge,
+        contentDescription = pluralStringResource(MR.plurals.merge_versions_count, memberCount, memberCount),
     )
 }
 
@@ -91,6 +101,11 @@ internal fun RatingBadge(rating: EntryRating) {
         text = rating.outOfTen(),
         icon = MaterialSymbols.RoundedFilled.Star,
         tone = BadgeTone.Neutral,
+        contentDescription = stringResource(
+            MR.strings.name_value,
+            stringResource(MR.strings.rating),
+            rating.outOfTen(),
+        ),
     )
 }
 
@@ -108,7 +123,7 @@ internal fun LibraryItemProgressBadges(item: LibraryItem, settings: LibraryDispl
                 tone = BadgeTone.Primary,
             )
         } else {
-            UnreadBadge(count = unread)
+            UnreadBadge(count = unread, entryType = item.entry.type)
         }
     }
     if (settings.downloadBadge) {
@@ -145,7 +160,7 @@ private fun BadgePreview() {
     KatariPreviewTheme {
         Column {
             DownloadsBadge(count = 10)
-            UnreadBadge(count = 10)
+            UnreadBadge(count = 10, entryType = EntryType.MANGA)
             LocalBadge(isLocal = true)
             LanguageBadge(languages = listOf("en"))
             RatingBadge(EntryRating(score = 92))

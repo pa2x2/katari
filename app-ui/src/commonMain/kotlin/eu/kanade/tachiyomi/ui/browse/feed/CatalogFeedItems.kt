@@ -105,7 +105,8 @@ internal fun CatalogFeedCompactGridItem(
 
     Box {
         EntryCompactGridItem(
-            title = item.title.takeIf { showTitle },
+            title = item.title,
+            showsTitle = showTitle,
             subtitle = feedItem.releaseName(),
             coverData = item.cover,
             coverType = sourceItemOrientation.toGridCoverType(),
