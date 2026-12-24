@@ -14,6 +14,9 @@ import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.unit.center
+import androidx.compose.ui.unit.toOffset
+import app.katari.presentation.kit.menu.menuKey
 
 /**
  * Makes this item of the enclosing [SelectableItems] answer the mouse. Ctrl+click runs [onToggle], which adds the item
@@ -37,6 +40,9 @@ fun Modifier.selectableItem(
     val pointer by rememberUpdatedState(ItemPointer(selected, onToggle, onSelectRange, onOpen, actions))
     val placement = remember { ItemPlacement() }
     return onPlaced { placement.coordinates = it }
+        .menuKey {
+            placement.coordinates?.let { items.openMenu(pointer, it, it.size.center.toOffset()) }
+        }
         .pointerInput(items) {
             awaitPointerEventScope {
                 while (true) {

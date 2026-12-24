@@ -13,10 +13,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onPlaced
+import app.katari.presentation.kit.menu.menuKey
 
 /**
- * Opens a control's own menu on a right-click, such as a chapter's download button opening its download menu. A
- * [selectableItem] around the control leaves the press to it rather than opening the item's menu.
+ * Opens a control's own menu on a right-click or the menu key, such as a chapter's download button opening its download menu. A
+ * [selectableItem] around the control leaves the press to it rather than opening the item's menu. It goes before the
+ * control's own click, which has the focus the key follows.
  */
 @Composable
 internal fun Modifier.secondaryClick(enabled: Boolean, onClick: () -> Unit): Modifier {
@@ -31,6 +33,7 @@ internal fun Modifier.secondaryClick(enabled: Boolean, onClick: () -> Unit): Mod
     val currentOnClick by rememberUpdatedState(onClick)
     if (!enabled) return this
     return onPlaced { claim.coordinates = it }
+        .menuKey { currentOnClick() }
         .pointerInput(Unit) {
             awaitPointerEventScope {
                 while (true) {

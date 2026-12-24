@@ -12,11 +12,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.center
+import androidx.compose.ui.unit.toOffset
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 
 /**
  * [content], such as a row, whose menu also opens on a right-click anywhere on it, at the pointer, in a window worked
- * with a mouse: the items of the row's ⋮ menu, such as a title's moves in a merge's order. [menu] receives a callback
+ * with a mouse, and from the keyboard on the menu key with focus in it: the items of the row's ⋮ menu, such as a title's moves in a merge's order. [menu] receives a callback
  * that closes it; without [enabled], such as while the row's menu would be empty, a right-click opens nothing.
  */
 @Composable
@@ -28,20 +32,24 @@ fun ContextMenuBox(
 ) {
     var openAt by remember { mutableStateOf<Offset?>(null) }
     val opens = enabled && LocalWindowHasMouse.current
+    var size by remember { mutableStateOf(IntSize.Zero) }
     Box(
-        modifier = modifier.pointerInput(opens) {
-            if (!opens) return@pointerInput
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent()
-                    if (event.type != PointerEventType.Press || !event.buttons.isSecondaryPressed) continue
-                    val change = event.changes.firstOrNull { it.pressed && !it.previousPressed && !it.isConsumed }
-                        ?: continue
-                    change.consume()
-                    openAt = change.position
+        modifier = modifier
+            .onSizeChanged { size = it }
+            .menuKey(enabled) { openAt = size.center.toOffset() }
+            .pointerInput(opens) {
+                if (!opens) return@pointerInput
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        if (event.type != PointerEventType.Press || !event.buttons.isSecondaryPressed) continue
+                        val change = event.changes.firstOrNull { it.pressed && !it.previousPressed && !it.isConsumed }
+                            ?: continue
+                        change.consume()
+                        openAt = change.position
+                    }
                 }
-            }
-        },
+            },
     ) {
         content()
         openAt?.let { position ->
