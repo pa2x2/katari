@@ -757,7 +757,12 @@
         <item quantity="one">%1$d title matching “%2$s” is hidden, its source is off</item>
         <item quantity="other">%1$d titles matching “%2$s” are hidden, their sources are off</item>
     </plurals>
-    <!-- After the name of a source just turned off: "Pepper turned off · 2 titles hidden" -->
+    <!-- Ends the library's search results, before "Show sources" -->
+    <plurals name="library_search_more_hidden_by_sources">
+        <item quantity="one">%1$d more title matches “%2$s”, its source is off</item>
+        <item quantity="other">%1$d more titles match “%2$s”, their sources are off</item>
+    </plurals>
+    <!-- After the name of a source just turned off: "Pepper turned off · 2 titles hidden", and under it while it is off -->
     <plurals name="titles_hidden">
         <item quantity="one">%d title hidden</item>
         <item quantity="other">%d titles hidden</item>
@@ -772,7 +777,7 @@
         <item quantity="one">%d title is hidden</item>
         <item quantity="other">%d titles are hidden</item>
     </plurals>
-    <!-- Under titles_are_hidden, with the same count -->
+    <!-- Under titles_are_hidden and are_hidden, with the same count -->
     <plurals name="titles_sources_turned_off">
         <item quantity="one">Its source is turned off.</item>
         <item quantity="other">Their sources are turned off.</item>
@@ -781,9 +786,15 @@
         <item quantity="one">%d hidden by filters</item>
         <item quantity="other">%d hidden by filters</item>
     </plurals>
-    <plurals name="from_hidden_sources">
-        <item quantity="one">%d from hidden sources</item>
-        <item quantity="other">%d from hidden sources</item>
+    <!-- Ends History and Updates, before "Show sources" -->
+    <plurals name="more_hidden_by_sources">
+        <item quantity="one">%d more hidden, its source is off</item>
+        <item quantity="other">%d more hidden, their sources are off</item>
+    </plurals>
+    <!-- A History or Updates page whose items are all from sources that are turned off -->
+    <plurals name="are_hidden">
+        <item quantity="one">%d is hidden</item>
+        <item quantity="other">%d are hidden</item>
     </plurals>
 
     <plurals name="anime_episode_minutes_left">

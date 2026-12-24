@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
+import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
@@ -17,12 +18,14 @@ import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.ToggleRow
 import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.sheet.SheetSplitList
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.choice.MenuSyncMark
 import eu.kanade.domain.source.interactor.nameMatches
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.BrowseFilterSheet
 import eu.kanade.presentation.browse.components.ContentTypeFilterSection
+import eu.kanade.presentation.browse.components.hiddenTitlesText
 import eu.kanade.presentation.browse.components.rememberChosenAtOpen
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.source.SourcesFilterState
@@ -127,9 +130,11 @@ fun SourcesFilterSheet(
                                 position = RowGroupPosition.of(index + 1, rowCount),
                                 modifier = itemMotion(),
                             ) {
+                                val enabled = "${source.id}" !in state.disabledSources
                                 SourcesFilterItem(
                                     source = source,
-                                    enabled = "${source.id}" !in state.disabledSources,
+                                    enabled = enabled,
+                                    hiddenTitles = if (enabled) 0 else state.hiddenTitles[source.id] ?: 0,
                                     onClickItem = onClickSource,
                                 )
                             }
@@ -161,6 +166,7 @@ private fun SourcesFilterHeader(
 private fun SourcesFilterItem(
     source: Source,
     enabled: Boolean,
+    hiddenTitles: Int,
     onClickItem: (Source) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -168,6 +174,7 @@ private fun SourcesFilterItem(
         modifier = modifier,
         source = source,
         showLanguageInContent = false,
+        state = hiddenTitlesText(hiddenTitles)?.let { TonedSpan(it, ContentTone.Secondary, keepWhole = true) },
         onClickItem = { onClickItem(source) },
         action = {
             Checkbox(checked = enabled, onCheckedChange = null)

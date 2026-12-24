@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import logcat.LogPriority
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -47,6 +48,7 @@ import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
 import kotlin.time.Duration.Companion.seconds
+import tachiyomi.domain.entry.interactor.GetLibraryEntries
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @AssistedInject
@@ -56,6 +58,7 @@ class ExtensionDetailsViewModel(
     private val network: NetworkHelper,
     private val extensions: ExtensionManagement,
     private val getExtensionSources: GetExtensionSources,
+    private val getLibraryEntries: GetLibraryEntries,
     private val toggleSource: ToggleSource,
     private val toggleIncognito: ToggleIncognito,
     private val preferences: SourcePreferences,
@@ -102,39 +105,42 @@ class ExtensionDetailsViewModel(
     private fun subscribeToSources(
         extension: Extension.Loaded,
     ): Flow<ImmutableList<ExtensionDetailsSourceUiModel>> {
-        return getExtensionSources.subscribe(extension)
-            .map { sources ->
-                val listedLast = offAtOpen
-                    ?: sources.filterNot { it.enabled }.mapTo(mutableSetOf()) { it.source.id }.also { offAtOpen = it }
-                sources
-                    .sortedWith(
-                        compareBy(
-                            { it.source.id in listedLast },
-                            { item ->
-                                item.source.name.takeIf { item.labelAsName }
-                                    ?: LocaleHelper.getSourceDisplayName(
-                                        catalogueSource(item.source.id)?.language.orEmpty(),
-                                        context,
-                                    ).lowercase()
-                            },
-                        ),
+        return combine(
+            getExtensionSources.subscribe(extension),
+            getLibraryEntries.subscribeHiddenBySource().onStart { emit(emptyMap()) },
+        ) { sources, hiddenTitles ->
+            val listedLast = offAtOpen
+                ?: sources.filterNot { it.enabled }.mapTo(mutableSetOf()) { it.source.id }.also { offAtOpen = it }
+            sources
+                .sortedWith(
+                    compareBy(
+                        { it.source.id in listedLast },
+                        { item ->
+                            item.source.name.takeIf { item.labelAsName }
+                                ?: LocaleHelper.getSourceDisplayName(
+                                    catalogueSource(item.source.id)?.language.orEmpty(),
+                                    context,
+                                ).lowercase()
+                        },
+                    ),
+                )
+                .map { source ->
+                    val catalogueSource = catalogueSource(source.source.id)
+                    ExtensionDetailsSourceUiModel(
+                        id = source.source.id,
+                        name = source.source.name,
+                        lang = catalogueSource?.language.orEmpty(),
+                        labelAsName = source.labelAsName,
+                        sharesName = sources.count { it.source.name == source.source.name } > 1,
+                        enabled = source.enabled,
+                        hiddenTitles = if (source.enabled) 0 else hiddenTitles[source.source.id] ?: 0,
+                        hasCatalogue = catalogueSource != null,
+                        hasSettings = sourcePreferencesDestination.isAvailable(source.source.id),
+                        supportedEntryTypes = catalogueSource?.supportedEntryTypes,
                     )
-                    .map { source ->
-                        val catalogueSource = catalogueSource(source.source.id)
-                        ExtensionDetailsSourceUiModel(
-                            id = source.source.id,
-                            name = source.source.name,
-                            lang = catalogueSource?.language.orEmpty(),
-                            labelAsName = source.labelAsName,
-                            sharesName = sources.count { it.source.name == source.source.name } > 1,
-                            enabled = source.enabled,
-                            hasCatalogue = catalogueSource != null,
-                            hasSettings = sourcePreferencesDestination.isAvailable(source.source.id),
-                            supportedEntryTypes = catalogueSource?.supportedEntryTypes,
-                        )
-                    }
-                    .toImmutableList()
-            }
+                }
+                .toImmutableList()
+        }
             .resubscribeOnFailure(this@ExtensionDetailsViewModel) {
                 emit(persistentListOf())
             }

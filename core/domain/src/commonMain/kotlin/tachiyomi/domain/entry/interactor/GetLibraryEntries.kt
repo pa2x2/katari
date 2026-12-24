@@ -63,13 +63,24 @@ class GetLibraryEntries(
     /** How many library titles turning [sourceId] off hides, which are those no other source that is on has. */
     suspend fun countHiddenBy(sourceId: Long): Int {
         val favorites = entryRepository.getLibraryEntries()
-        if (favorites.none { it.source == sourceId }) return 0
-        val profileId = favorites.first().profileId
-        val turnedOff = hiddenSourceIds.get(profileId) + sourceId
-        return libraryGrouping.resolveLibraryGrouping(profileId, favorites).groups.count { group ->
-            val sources = group.orderedEntries.map(Entry::source)
-            sourceId in sources && turnedOff.containsAll(sources)
-        }
+        val profileId = favorites.firstOrNull()?.profileId ?: return 0
+        return hiddenTitlesBySource(favorites, hiddenSourceIds.get(profileId) + sourceId)[sourceId] ?: 0
+    }
+
+    /** How many library titles each source that is off hides, as [countHiddenBy] counts them. */
+    fun subscribeHiddenBySource(): Flow<Map<Long, Int>> = combine(
+        entryRepository.getLibraryEntriesAsFlow().distinctUntilChanged(),
+        hiddenSourceIds.subscribe(),
+    ) { favorites, turnedOff -> hiddenTitlesBySource(favorites, turnedOff) }
+
+    private suspend fun hiddenTitlesBySource(favorites: List<Entry>, turnedOff: Set<Long>): Map<Long, Int> {
+        if (favorites.none { it.source in turnedOff }) return emptyMap()
+        return libraryGrouping.resolveLibraryGrouping(favorites.first().profileId, favorites).groups
+            .map { group -> group.orderedEntries.mapTo(mutableSetOf(), Entry::source) }
+            .filter(turnedOff::containsAll)
+            .flatten()
+            .groupingBy { it }
+            .eachCount()
     }
 
     private suspend fun build(favorites: List<Entry>): List<LibraryItem> {
