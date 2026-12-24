@@ -367,8 +367,13 @@ internal class MpvPlayer(
     }
 
     // mpv's zoom is a power of two, and its pan is in the scaled picture's size, as asked; both outlast a reload.
+    // A picture larger than the screen would take the edges of its styled and picture subtitles off it, so those are
+    // laid over the whole screen instead, at the size they have while the picture fits.
     override fun placePicture(scale: Double, offsetX: Double, offsetY: Double) {
+        val overScreen = if (scale > 1.0) "yes" else "no"
         session.post { client ->
+            client.setString("sub-ass-force-margins", overScreen)
+            client.setString("stretch-image-subs-to-screen", overScreen)
             client.setDouble("video-zoom", log2(scale))
             client.setDouble("video-pan-x", offsetX)
             client.setDouble("video-pan-y", offsetY)
