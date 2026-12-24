@@ -30,7 +30,10 @@ internal fun ExtensionSourceRow(
         checked = source.enabled,
         onCheckedChange = { onToggleSource(source.id) },
         modifier = modifier,
-        subtitle = language.takeIf { source.labelAsName && source.sharesName },
+        subtitle = listOfNotNull(
+            language.takeIf { source.labelAsName && source.sharesName },
+            hiddenTitlesText(source.hiddenTitles),
+        ).joinToString(" · ").ifEmpty { null },
         onOpen = { onOpenSource(source.id) }.takeIf { source.hasCatalogue },
         preview = {
             SourceEntryTypeIndicators(source.supportedEntryTypes)

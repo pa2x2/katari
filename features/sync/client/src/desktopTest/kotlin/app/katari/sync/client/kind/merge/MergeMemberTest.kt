@@ -120,6 +120,35 @@ class MergeMemberTest {
         }
     }
 
+    @Test
+    fun `the other device knows which title to give its name back when it splits the merge`(): Unit = runBlocking {
+        withDevices { a, b, exchange ->
+            a.merge("/b", "/a", "/b")
+            a.swapMainTitleWith("/a")
+            exchange.settle(listOf(a, b))
+            b.swapped() shouldBe listOf("/b: /a")
+
+            b.merge("/b", "/a", "/b", "/c")
+            b.swapMainTitleWith("/a")
+            exchange.settle(listOf(a, b))
+            a.swapped() shouldBe listOf("/b: /a")
+        }
+    }
+
+    private suspend fun SyncTestDevice.swapMainTitleWith(url: String) = sql(
+        """
+        UPDATE merged_entries SET swapped_entry_id = (SELECT _id FROM entries WHERE url = '$url')
+        WHERE entry_id = target_entry_id
+        """,
+    )
+
+    private suspend fun SyncTestDevice.swapped(): List<String> = rows(
+        """
+        SELECT T.url || ': ' || S.url
+        FROM merged_entries M JOIN entries T ON T._id = M.entry_id JOIN entries S ON S._id = M.swapped_entry_id
+        """,
+    )
+
     /** Devices A and B with the titles /a, /b and /c in the Library on both. */
     private suspend fun withDevices(test: suspend (SyncTestDevice, SyncTestDevice, RecordExchange) -> Unit) {
         val exchange = RecordExchange()

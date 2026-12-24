@@ -260,7 +260,7 @@ ORDER BY position;
 -- it: the merged entry's own, or that of a title its source lists. Every device derives those from its own refreshes,
 -- so they never sync; a title the person added to such a merge does, as every place in a merge the person made does.
 mergeMemberRows:
-SELECT M.profile_id, M.entry_id, M.target_entry_id, M.position,
+SELECT M.profile_id, M.entry_id, M.target_entry_id, M.position, M.swapped_entry_id,
     EXISTS (
         SELECT 1
         FROM entries T

@@ -1,4 +1,4 @@
-package app.katari.missingextensions.ui
+package app.katari.entry.ui.extension
 
 import androidx.compose.runtime.Composable
 import eu.kanade.tachiyomi.extension.model.InstallStep
@@ -7,7 +7,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /** What an install row says while its extension installs, or once it has; null while neither, for its details. */
 @Composable
-internal fun installStepText(installed: Boolean, step: InstallStep?): String? = when {
+fun installStepText(installed: Boolean, step: InstallStep?): String? = when {
     installed -> stringResource(MR.strings.ext_installed)
     step == InstallStep.Pending -> stringResource(MR.strings.ext_pending)
     step == InstallStep.Downloading -> stringResource(MR.strings.ext_downloading)

@@ -81,7 +81,6 @@
     <string name="ext_installing">Усталёўваецца</string>
     <string name="ext_downloading">Пампуецца</string>
     <string name="ext_pending">Чакаецца</string>
-    <string name="ext_obsolete">Састарэлае</string>
     <string name="action_update">Абнавіць</string>
     <string name="ext_updates_pending">Даступны абнаўлення</string>
     <string name="exclude">Выключаць: %s</string>
@@ -150,8 +149,6 @@
     <string name="pref_dual_page_invert">Інвертаваць размяшчэнне палоў падзеленай старонкі</string>
     <string name="pref_dual_page_split">Падзяляць шырокія старонкі напалову</string>
     <string name="pref_show_navigation_mode_summary">Кароткачасова паказваць пры адкрыцці чытанкі</string>
-    <string name="untrusted_extension_message">Шкодныя пашырэнні могуць счытваць любыя захаваныя ўліковыя даныя або выконваць адвольны код.\n\nДавяраючы гэтаму пашырэнню, вы прымаеце гэтыя рызыкі.</string>
-    <string name="untrusted_extension">Ненадзейнае пашырэнне</string>
     <string name="pager_viewer">Пастаронкава</string>
     <string name="vertical_plus_viewer">Рулон з прамежкамі</string>
     <string name="webtoon_viewer">Рулон</string>
@@ -327,7 +324,6 @@
     <string name="ext_confirm_remove">Прыбраць пашырэнне?</string>
     <string name="remove_private_extension_message">Вы сапраўды хочаце прыбраць пашырэнне «%s»?</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Усталюйце і запусціце Shizuku, каб выкарыстоўваць яго як усталёўнік пашырэнняў.</string>
-    <string name="ext_revoke_trust">Адклікаць давер да ненадзейных пашырэнняў</string>
     <string name="pref_page_rotate">Паварочваць шырокія старонкі пад памер экрана</string>
     <string name="pref_page_rotate_invert">Адлюстроўваць арыентацыю павернутых шырокіх старонак</string>
     <string name="pref_flash_duration">Час мігацення</string>

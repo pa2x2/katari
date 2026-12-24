@@ -134,8 +134,6 @@
     <string name="ext_installing">A instalar</string>
     <string name="ext_installed">Instalado</string>
     <string name="action_uninstall">Desinstalar</string>
-    <string name="untrusted_extension">Extensão não confiável</string>
-    <string name="untrusted_extension_message">Esta extensão maliciosa pode ler qualquer credenciais de sessão guardadas ou executar código arbitrário. \n \nAo confiar neste extensão, você aceita estes riscos.</string>
     <string name="pref_crop_borders">Cortar bordas</string>
     <string name="pref_custom_color_filter">Filtro de cor personalizado</string>
     <string name="pref_read_with_volume_keys_inverted">Inverter teclas de volume</string>
@@ -197,7 +195,6 @@
     <string name="action_back">Voltar</string>
     <string name="action_webview_forward">Avançar</string>
     <string name="action_refresh">Recarregar</string>
-    <string name="ext_obsolete">Obsoleto</string>
     <string name="pref_date_format">Formato da data</string>
     <string name="paused">Pausado</string>
     <string name="label_more">Mais</string>
@@ -514,7 +511,6 @@
     <string name="no_scanlators_found">Nenhum scanlator encontrado</string>
     <string name="action_move_to_bottom_all_for_series">Mover série para o fim</string>
     <string name="pref_onboarding_guide">Guia de introdução</string>
-    <string name="ext_revoke_trust">Revogar a confiabilidade de extensões desconhecidas</string>
     <string name="no_location_set">Local de armazenamento não definido</string>
     <string name="library_sync_complete">Sincronização da biblioteca finalizada</string>
     <string name="pref_webtoon_disable_zoom_out">Desativar redução de zoom</string>

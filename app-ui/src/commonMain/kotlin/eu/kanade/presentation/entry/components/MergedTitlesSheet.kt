@@ -84,18 +84,21 @@ private fun MergedTitleRow(
         ) {
             // Whole, as titles of one merge often differ only at the end, such as a season's number
             Text(
-                text = entry.displayTitle,
+                text = title.member.title,
                 modifier = Modifier.weight(1f, fill = false),
                 role = TextRole.ItemTitle,
             )
             if (isTarget) Badge(text = stringResource(MR.strings.label_target), tone = BadgeTone.Primary)
         }
-        Text(
-            text = title.member.subtitle,
-            role = TextRole.Supporting,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (title.member.isSourceMissing) MissingSourceSign()
+            Text(
+                text = title.member.subtitle,
+                role = TextRole.Supporting,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Text(
             text = chapterCountSummary(
                 sourceName = null,

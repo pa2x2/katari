@@ -166,8 +166,6 @@
     <string name="ext_trust">الثقة</string>
     <string name="ext_untrusted">غير موثوق فيه</string>
     <string name="action_uninstall">إلغاء التثبيت</string>
-    <string name="untrusted_extension">إضافة غير موثوقة</string>
-    <string name="untrusted_extension_message">يمكن للإضافات الخبيثة قراءة أي بيانات اعتماد تسجيل دخول مخزنة أو تنفيذ تعليمات برمجية عشوائية. \n \nمن خلال الوثوق بهذه الإضافة، فإنك تقبل هذه المخاطر.</string>
     <string name="pager_viewer">عارض الصفحات</string>
     <string name="double_tap_anim_speed_0">لا مؤثرات</string>
     <string name="double_tap_anim_speed_normal">طبيعي</string>
@@ -219,7 +217,6 @@
     <string name="pref_category_reading">اعدادات القرآءة</string>
     <string name="pref_skip_filtered_chapters">تخطي الفصول المُرشحة</string>
     <string name="pref_cutout_short">إظهار المحتوى في المناطق المقطوعة</string>
-    <string name="ext_obsolete">قديم جدًا</string>
     <string name="ext_updates_pending">التحديثات معلقة</string>
     <string name="pref_category_display">العرض</string>
     <string name="hide_notification_content">أخفِ محتوى الإشعارات</string>
@@ -507,7 +504,6 @@
     <string name="onboarding_permission_notifications_description">احصل على تنبيهات لتحديثات المكتبة والمزيد.</string>
     <string name="onboarding_permission_ignore_battery_opts">استخدام البطارية في الخلفية</string>
     <string name="onboarding_permission_action_grant">منح</string>
-    <string name="ext_revoke_trust">إبطال الإضافات غير الموثوق بها</string>
     <string name="manga_interval_expected_update_soon">قريباً</string>
     <string name="manga_interval_custom_amount">تكرار تحديث مخصص:</string>
     <string name="onboarding_storage_help_info">هل تقوم بالتحديث من إصدار أقدم ولست متأكداً مما تختاره؟ إرجع إلى دليل التخزين للمزيد من المعلومات.</string>

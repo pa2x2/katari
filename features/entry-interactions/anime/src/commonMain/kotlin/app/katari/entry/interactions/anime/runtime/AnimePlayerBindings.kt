@@ -22,6 +22,7 @@ import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.media.session.EntryMediaSessionEventSink
+import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.player.AddedSubtitleFiles
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
@@ -30,6 +31,7 @@ import app.katari.entry.interactions.settings.DefaultSubtitleLookPage
 import app.katari.entry.interactions.source.EntryChildUnlocking
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.entry.interactions.source.EntryWebViewFeature
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.subtitlesearch.api.SubtitleSearch
 import dev.zacsweers.metro.AppScope
@@ -127,6 +129,7 @@ object AnimePlayerBindings {
         playbackPreferencesRepository: PlaybackPreferencesRepository,
         entryChapterRepository: EntryChapterRepository,
         getEntryWithChapters: GetEntryWithChapters,
+        entryMergeNavigationFeature: EntryMergeNavigationFeature,
         entryRepository: EntryRepository,
         sourceNames: SourceInfoNames,
         mergedMemberExpansionRepository: MergedMemberExpansionRepository,
@@ -136,6 +139,7 @@ object AnimePlayerBindings {
         entryProgressRepository: EntryProgressRepository,
         mediaSession: AnimeMediaSessionProcessor,
         webViewFeature: EntryWebViewFeature,
+        missingSources: ViewedMissingSources,
         childUnlocking: EntryChildUnlocking,
         sourceSettingsFeature: EntrySourceSettingsFeature,
         downloadRuntime: EntryDownloadRuntimeFeature,
@@ -163,6 +167,7 @@ object AnimePlayerBindings {
             playbackPreferencesRepository = playbackPreferencesRepository,
             entryChapterRepository = entryChapterRepository,
             getEntryWithChapters = getEntryWithChapters,
+            entryMergeNavigationFeature = entryMergeNavigationFeature,
             entryRepository = entryRepository,
             sourceNames = sourceNames,
             mergedMemberExpansionRepository = mergedMemberExpansionRepository,
@@ -172,6 +177,7 @@ object AnimePlayerBindings {
             entryProgressRepository = entryProgressRepository,
             mediaSession = mediaSession,
             webViewFeature = webViewFeature,
+            missingSources = missingSources,
             childUnlocking = childUnlocking,
             sourceSettingsFeature = sourceSettingsFeature,
             downloadRuntime = downloadRuntime,

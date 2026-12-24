@@ -57,6 +57,11 @@ class DeviceDirectory(private val handler: DatabaseHandler) {
         connected.value = devices.filter { it.connected }.mapTo(mutableSetOf()) { it.id }
     }
 
+    /** Forgets which devices are connected, which nothing tells while the server can't be reached. */
+    fun forgetConnected() {
+        connected.value = emptySet()
+    }
+
     /** The account's devices as the account last listed them, in its order, and each change to them. */
     fun devices(): Flow<List<LinkedDevice>> = combine(
         handler.subscribeToList { sync_devicesQueries.all() },
@@ -119,7 +124,7 @@ class DeviceDirectory(private val handler: DatabaseHandler) {
         handler.await { sync_devicesQueries.clear() }
         known = emptyMap()
         unlisted = emptySet()
-        connected.value = emptySet()
+        forgetConnected()
     }
 
     private suspend fun names(): Map<DeviceId, String> = known

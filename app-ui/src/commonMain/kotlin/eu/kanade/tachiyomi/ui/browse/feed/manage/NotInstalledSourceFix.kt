@@ -6,15 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.katari.missingextensions.ui.installStepText
+import app.katari.entry.ui.extension.ExtensionTrustDialog
+import app.katari.entry.ui.extension.installStepText
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.feedback.MessageAction
 import app.katari.presentation.kit.theme.ContentTone
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
-import eu.kanade.presentation.browse.components.ExtensionTrustDialog
+import eu.kanade.tachiyomi.extension.missing.MissingSourceCause
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
-import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceCause
 import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceViewModel
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -54,8 +54,8 @@ internal fun notInstalledSourceFix(sourceId: Long): NotInstalledSourceFix {
     var trusting by rememberSaveable { mutableStateOf(false) }
     if (trusting && untrusted != null) {
         ExtensionTrustDialog(
-            onClickConfirm = { model.trust(untrusted) },
-            onClickDismiss = { model.uninstall(untrusted) },
+            extension = untrusted,
+            onTrust = { model.trust(untrusted) },
             onDismissRequest = { trusting = false },
         )
     }

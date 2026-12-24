@@ -29,6 +29,7 @@ import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivity
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
 import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
+import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReport
 import app.katari.entry.interactions.runtime.usage.interceptor
@@ -41,6 +42,7 @@ import app.katari.entry.interactions.source.EntrySourceSettingsResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.subtitlesearch.api.SubtitleSearch
 import app.katari.video.engine.spi.loading.resolvedRequest
@@ -143,6 +145,7 @@ internal class VideoPlayerViewModel(
     private val playbackPreferencesRepository: PlaybackPreferencesRepository,
     private val entryChapterRepository: EntryChapterRepository,
     private val getEntryWithChapters: GetEntryWithChapters,
+    private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val entryRepository: EntryRepository,
     private val sourceNames: SourceInfoNames,
     mergedMemberExpansionRepository: MergedMemberExpansionRepository,
@@ -152,6 +155,7 @@ internal class VideoPlayerViewModel(
     private val entryProgressRepository: EntryProgressRepository,
     private val mediaSession: AnimeMediaSessionProcessor,
     private val webViewFeature: EntryWebViewFeature,
+    private val missingSources: ViewedMissingSources,
     internal val childUnlocking: EntryChildUnlocking,
     private val sourceSettingsFeature: EntrySourceSettingsFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
@@ -1311,7 +1315,9 @@ internal class VideoPlayerViewModel(
         val memberEntries = memberIds.associateWith { memberId ->
             runCatching { entryRepository.getEntryById(memberId) }.getOrNull() ?: fallbackEntries[memberId]
         }
-        val memberTitleById = memberEntries.mapValues { (_, member) -> member?.displayTitle.orEmpty() }
+        val memberTitleById = memberEntries.mapValues { (_, member) ->
+            member?.let { entryMergeNavigationFeature.ownTitle(it) }.orEmpty()
+        }
         val memberSourceNameById = memberEntries.values.filterNotNull()
             .takeIf { members -> members.distinctBy(Entry::source).size > 1 }
             .orEmpty()
@@ -1467,9 +1473,13 @@ internal class VideoPlayerViewModel(
     /** [reason]'s problem, with the sign-in page the source asked for when it answers only once the person signs in. */
     private suspend fun problemOf(reason: ResolveVideoStream.Reason, episodeId: Long): VideoPlayerProblem {
         val problem = reason.toProblem()
-        val cause = (reason as? ResolveVideoStream.Reason.StreamFetchFailed)?.cause ?: return problem
         val (_, owner) = episodeWithOwner(episodeId) ?: return problem
-        return problem.copy(signIn = webViewFeature.resolveSignIn(owner.source, cause))
+        return when (reason) {
+            ResolveVideoStream.Reason.SourceNotFound -> problem.copy(missingSource = missingSources.of(owner))
+            is ResolveVideoStream.Reason.StreamFetchFailed ->
+                problem.copy(signIn = webViewFeature.resolveSignIn(owner.source, reason.cause))
+            else -> problem
+        }
     }
 
     private suspend fun episodeWithOwner(episodeId: Long): Pair<EntryChapter, Entry>? {
@@ -1618,9 +1628,10 @@ internal class VideoPlayerViewModel(
      * What the heading names: the entry the library shows, so a merged entry's series rather than its member, and the
      * member when its title differs. Played on its own, outside the merge, the member is the title.
      */
-    private fun headingTitles(visible: Entry?, member: Entry?): HeadingTitles {
+    private suspend fun headingTitles(visible: Entry?, member: Entry?): HeadingTitles {
         val title = (if (bypassMerge) member else visible ?: member)?.displayTitle
-        return HeadingTitles(title = title, memberTitle = member?.displayTitle?.takeIf { it != title })
+        val memberTitle = member?.let { if (bypassMerge) it.displayTitle else entryMergeNavigationFeature.ownTitle(it) }
+        return HeadingTitles(title = title, memberTitle = memberTitle?.takeIf { it != title })
     }
 
     private data class HeadingTitles(val title: String?, val memberTitle: String?)

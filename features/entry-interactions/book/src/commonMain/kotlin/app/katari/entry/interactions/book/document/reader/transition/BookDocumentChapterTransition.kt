@@ -11,6 +11,7 @@ import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransition
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionDestinationSlot
@@ -137,6 +138,9 @@ internal fun BookDocumentChapterTransition(
     val showsLanguages = LocalBookDocumentShowsLanguages.current
     val current = transition.from.toTransitionItem(showsLanguages)
     val destination = transition.to?.toTransitionItem(showsLanguages)
+    val fix = (loadState as? BookDocumentChapterLoadState.Failed)?.missingSource?.let {
+        missingSourceFix(it, onFixed = { onRetry?.invoke() })
+    }
     val sharedLoadState = when (loadState) {
         null -> ReaderEntryChildTransitionLoadState.Idle
         BookDocumentChapterLoadState.Loading -> ReaderEntryChildTransitionLoadState.Loading(
@@ -146,8 +150,11 @@ internal fun BookDocumentChapterTransition(
             val signIn = loadState.signIn
             val openSignIn = LocalBookDocumentSignIn.current
             ReaderEntryChildTransitionLoadState.Failed(
-                message = signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) } ?: loadState.message,
+                message = signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) }
+                    ?: fix?.message
+                    ?: loadState.message,
                 onSignIn = signIn?.let { page -> openSignIn?.let { open -> { open(page) } } },
+                fix = fix?.action,
             )
         }
     }
@@ -184,7 +191,7 @@ internal fun BookDocumentChapterTransition(
     }
     ReaderEntryChildTransition(
         model = model,
-        onRetry = onRetry,
+        onRetry = onRetry.takeIf { fix == null },
         modifier = modifier,
     )
 }

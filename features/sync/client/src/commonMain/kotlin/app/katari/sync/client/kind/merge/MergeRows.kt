@@ -23,11 +23,14 @@ internal suspend fun LocalWrites.arrangeMerges() {
     val records = database.sync_recordsQueries.kindPageAfter(MergeMemberKind.name, 0, Long.MAX_VALUE).awaitAsList()
         .filterNot { it.deleted }
         .map { it.record_key to MergeMemberKind.decode(it.payload) }
-    val titles = database.titles(records.flatMapTo(HashSet()) { (_, it) -> listOf(it.memberKey, it.target.value) })
+    val titles = database.titles(
+        records.flatMapTo(HashSet()) { (_, it) -> listOfNotNull(it.memberKey, it.target.value, it.swappedWith.value) },
+    )
 
     val left = HashMap<Long, HybridTimestamp>()
     val links = HashMap<Long, MergeLink>()
     val recordKeys = HashMap<Long, String>()
+    val swapped = HashMap<Long, Long?>()
     records.forEach { (recordKey, payload) ->
         val title = titles[payload.memberKey] ?: return@forEach
         if (payload.removed.value) {
@@ -49,6 +52,7 @@ internal suspend fun LocalWrites.arrangeMerges() {
         if (other == null || compareValuesBy(link, other, { it.at }, { it.key }) > 0) {
             links[link.entryId] = link
             recordKeys[link.entryId] = recordKey
+            swapped[link.entryId] = payload.swappedWith.value?.let { titles[it]?.entryId }
         }
     }
     left.forEach { (entryId, at) -> if (links[entryId]?.let { it.at < at } == true) links -= entryId }
@@ -66,7 +70,15 @@ internal suspend fun LocalWrites.arrangeMerges() {
         titles.values.associate { it.entryId to it.profileId }
     val current = rows.groupBy({ it.target_entry_id }) { MergePlace(it.entry_id, it.position) }
     val arranged = mergesOf(links.values, left)
-    val changed = (current.keys + arranged.keys).filter { current[it] != arranged[it] }
+    val currentlySwapped = rows.mapNotNull { row -> row.swapped_entry_id?.let { row.target_entry_id to it } }.toMap()
+    // Records can't name a title that never syncs, so a main title swapped with one stays so
+    val arrangedSwapped = arranged.mapNotNull { (targetId, places) ->
+        val swappedId = swapped[targetId]
+            ?: currentlySwapped[targetId]?.takeIf { targetId !in recordKeys || it !in recordKeys }
+        if (swappedId == null || places.none { it.entryId == swappedId }) null else targetId to swappedId
+    }.toMap()
+    val changed = (current.keys + arranged.keys)
+        .filter { current[it] != arranged[it] || currentlySwapped[it] != arrangedSwapped[it] }
     // All changed merges go before any is written, so no title and no position is taken twice on the way
     changed.forEach { database.merged_entriesQueries.deleteByTargetId(profiles.getValue(it), it) }
     changed.forEach { targetId ->
@@ -75,6 +87,9 @@ internal suspend fun LocalWrites.arrangeMerges() {
             database.merged_entriesQueries.insert(profileId, targetId, entryId, position)
             // Deleting the old row let its record go, without which an edit made here later would not sync
             recordKeys[entryId]?.let { database.attach(it, LocalRef.of(profileId, entryId)) }
+        }
+        arrangedSwapped[targetId]?.let {
+            database.merged_entriesQueries.setSwapped(it, profiles.getValue(targetId), targetId)
         }
     }
 }

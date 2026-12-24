@@ -14,4 +14,10 @@ data class MergeMemberPayload(
     @ProtoNumber(2) val target: Stamped<String>,
     @ProtoNumber(3) val position: Stamped<Long>,
     @ProtoNumber(4) val removed: Stamped<Boolean>,
+    /**
+     * On the target's own record: the title it has swapped its own name, notes and settings with, which splitting the
+     * merge swaps back; null while it holds its own. An app that doesn't know this keeps it without swapping anything
+     * back.
+     */
+    @ProtoNumber(5) val swappedWith: Stamped<String?> = Stamped(null, Stamped.UNKNOWN_EDIT),
 )

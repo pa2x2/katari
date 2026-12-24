@@ -166,8 +166,6 @@
     <string name="ext_trust">বিশ্বাস</string>
     <string name="ext_untrusted">অনির্ভরযোগ্য</string>
     <string name="action_uninstall">আন ইন্সটল</string>
-    <string name="untrusted_extension">অনির্ভর‍যোগ্য এক্সটেনশন</string>
-    <string name="untrusted_extension_message">ক্ষতিকর এক্সটেনশন সংরক্ষিত লগইন তথ্য পড়তে পারে বা ইচ্ছেমতো কোড চালাতে পারে।\n\nএই এক্সটেনশনটিকে বিশ্বাস করলে আপনি এসব ঝুঁকি মেনে নিচ্ছেন।</string>
     <string name="double_tap_anim_speed_0">এনিমেশন নেই</string>
     <string name="double_tap_anim_speed_normal">সাধারণ</string>
     <string name="double_tap_anim_speed_fast">দ্রুত</string>
@@ -197,7 +195,6 @@
     <string name="action_back">পেছনে</string>
     <string name="action_webview_forward">অগ্রবর্তী</string>
     <string name="action_refresh">রিফ্রেশ</string>
-    <string name="ext_obsolete">অচল</string>
     <string name="in_library">লাইব্রেরিতে আছে</string>
     <string name="add_to_library">লাইব্রেরিতে যুক্ত করুন</string>
     <string name="manga_info_expand">আরও</string>
@@ -490,7 +487,6 @@
     <string name="pref_disallow_non_ascii_filenames">নন‑ASCII ফাইলনেম নিষিদ্ধ</string>
     <string name="ext_confirm_remove">এক্সটেনশন সরাতে চান?</string>
     <string name="remove_private_extension_message">আপনি কি নিশ্চিত \"%s\" এক্সটেনশন সরাতে চান?</string>
-    <string name="ext_revoke_trust">অজানা এক্সটেনশনের ট্রাস্ট বাতিল</string>
     <string name="pref_page_rotate">চওড়া পেজ রোটেট করে ফিট হবে</string>
     <string name="pref_page_rotate_invert">রোটেট করা চওড়া পেজের অরিয়েন্টেশন উল্টানো হবে</string>
     <string name="pref_flash_duration">ফ্ল্যাশ সময়কাল</string>

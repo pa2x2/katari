@@ -54,13 +54,3 @@ fun HiddenItemsLine(
         tone = ContentTone.Primary,
     )
 }
-
-/** "2 from hidden sources": what a list of titles leaves out because its source is turned off. */
-@Composable
-fun FromHiddenSourcesText(count: Int, modifier: Modifier = Modifier) {
-    Text(
-        text = pluralStringResource(MR.plurals.from_hidden_sources, count, count),
-        modifier = modifier.padding(vertical = KatariTheme.spacing.xs),
-        role = TextRole.Supporting,
-    )
-}

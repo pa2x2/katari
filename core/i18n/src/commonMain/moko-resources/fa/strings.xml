@@ -136,8 +136,6 @@
     <string name="pref_show_reading_mode_summary">هنگام باز شدن کتابخوان ، حالت فعلی را به طور خلاصه نشان داده شود</string>
     <string name="pref_show_reading_mode">نمایش حالت خواندن</string>
     <string name="pref_show_page_number">نمایش شماره صفحه</string>
-    <string name="untrusted_extension_message">یک افزونه مخرب می تواند هر گونه طلاعات ورود به سیستم زخیره شده را بخواند یا اختیاری یک کد را اجرا کند. \n \nبا اعتماد به این گواهی شما این خطرات را می‌پذیرید.</string>
-    <string name="untrusted_extension">افزونه نامطمئن</string>
     <string name="action_uninstall">حذف نصب</string>
     <string name="ext_untrusted">نامطمئن</string>
     <string name="ext_trust">مورد اعتماد</string>
@@ -145,7 +143,6 @@
     <string name="ext_installing">در حال نصب</string>
     <string name="ext_downloading">در حال بارگیری</string>
     <string name="ext_pending">در انتظار</string>
-    <string name="ext_obsolete">بدون منبع</string>
     <string name="action_update">آپدیت</string>
     <string name="ext_updates_pending">آپدیت‌های در انتظار</string>
     <string name="all">همه</string>
@@ -433,7 +430,6 @@
     <string name="onboarding_permission_ignore_battery_opts">استفاده از باطری</string>
     <string name="onboarding_permission_action_grant">اعطا کردن</string>
     <string name="pref_relative_format">زمان بندی های نسبی</string>
-    <string name="ext_revoke_trust">لغو اعتماد افزونه های ناشناخته</string>
     <string name="pref_page_rotate_invert">جهت چرخش صفحات گسترده را برعکس کن</string>
     <string name="no_location_set">مکان ذخیره سازی تنظیم نشده است</string>
     <string name="pref_hide_in_library_items">اجرای داخل کتاب خانه را مخفی کن</string>

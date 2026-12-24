@@ -1,4 +1,4 @@
-package app.katari.missingextensions.model
+package eu.kanade.tachiyomi.extension.missing
 
 import eu.kanade.tachiyomi.extension.kind.ExtensionCompatibility
 import eu.kanade.tachiyomi.extension.model.Extension

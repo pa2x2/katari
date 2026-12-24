@@ -16,6 +16,7 @@ import app.katari.enhancement.ui.preset.displayName
 import app.katari.enhancement.ui.preset.nameFrom
 import app.katari.entry.interactions.player.PlaybackSpeed
 import app.katari.entry.interactions.source.EntryChildWebViewAction
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.viewer.settings.ui.binding.viewerSettingsResetMessage
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
@@ -138,9 +139,12 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
         val choices = episodeChange.choices
         val sourceChoice = choices?.sourceChoice()?.let { SourceChoiceAction(it) { episodePickerVisible = true } }
         val signIn = episodeChange.problem.signInAction()
+        val fix = episodeChange.problem.missingSource?.let {
+            missingSourceFix(it, onFixed = viewModel::retryEpisodeChange)
+        }
         VideoPlayerEpisodeChangeError(
             episodeName = episodeChange.episodeName,
-            title = problemTitle(episodeChange.problem),
+            title = problemTitle(episodeChange.problem, fix),
             explanation = problemExplanation(
                 cause = episodeChange.problem.cause,
                 choice = sourceChoice?.choice,
@@ -148,8 +152,10 @@ internal fun BoxScope.VideoPlayerStatusOverlays(
                     .filter { it.key in episodeChange.failedServerKeys }
                     .map { it.label },
                 signsIn = signIn != null,
+                fix = fix,
             ),
             onSignIn = signIn,
+            fix = fix,
             sourceChoice = sourceChoice,
             onDismiss = viewModel::dismissEpisodeChange,
             onOpenWebView = episodeChange.webView?.let { webView ->

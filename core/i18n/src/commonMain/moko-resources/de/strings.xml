@@ -164,7 +164,6 @@
     <string name="ext_installing">Wird installiert</string>
     <string name="ext_installed">Installiert</string>
     <string name="action_uninstall">Deinstallieren</string>
-    <string name="untrusted_extension_message">Bösartige Erweiterungen können gespeicherte Anmeldedaten auslesen oder beliebigen Code ausführen. \n \nDurch das Vertrauen in die Erweiterung akzeptierst du diese Risiken.</string>
     <string name="double_tap_anim_speed_0">Keine Animation</string>
     <string name="double_tap_anim_speed_normal">Normal</string>
     <string name="double_tap_anim_speed_fast">Schnell</string>
@@ -192,7 +191,6 @@
     <string name="ext_content_warning_nsfw_description">Quellen dieser Erweiterung bieten überwiegend Ü18-Inhalte an.</string>
     <string name="ext_malformed_message">Dieser Erweiterung fehlen Daten, welche die App benötigt, um sie zu laden.</string>
     <string name="ext_load_failed_message">Diese Erweiterung konnte wegen eines Fehlers nicht geladen werden, weswegen keine ihrer Quellen zur Verfügung stehen.</string>
-    <string name="untrusted_extension">Nicht vertrauenswürdige Erweiterung</string>
     <string name="migration_dialog_what_to_include">Wähle zu beinhaltende Daten</string>
     <string name="pager_viewer">Seiten</string>
     <string name="source_not_installed">Quelle nicht installiert: %1$s</string>
@@ -217,7 +215,6 @@
     <string name="action_back">Zurück</string>
     <string name="action_webview_forward">Vorwärts</string>
     <string name="action_refresh">Aktualisieren</string>
-    <string name="ext_obsolete">Verwaist</string>
     <string name="pref_date_format">Datumsformat</string>
     <string name="paused">Pausiert</string>
     <string name="label_more">Mehr</string>
@@ -533,7 +530,6 @@
     <string name="onboarding_storage_help_action">Speicherleitfaden</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Bald</string>
-    <string name="ext_revoke_trust">Zertifikatsbestätigungen zurücknehmen</string>
     <string name="pref_webtoon_disable_zoom_out">Rauszoomen deaktivieren</string>
     <string name="pref_display_profile">Benutzerdefiniertes Anzeigeprofil</string>
     <string name="action_add_anyway">Trotzdem hinzufügen</string>

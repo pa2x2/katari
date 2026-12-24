@@ -152,8 +152,6 @@
     <string name="ext_trust">Tin cậy</string>
     <string name="ext_untrusted">Không tin cậy</string>
     <string name="action_uninstall">Gỡ cài đặt</string>
-    <string name="untrusted_extension">Tiện ích mở rộng không tin cậy</string>
-    <string name="untrusted_extension_message">Các tiện ích mở rộng độc hại có thể đọc các thông tin đăng nhập được lưu trữ hoặc thực thi phần mềm tùy ý. \n \nBằng việc tin tưởng tiện ích mở rộng này, bạn chấp nhận những rủi ro trên.</string>
     <string name="pref_crop_borders">Cắt viền</string>
     <string name="pref_read_with_volume_keys_inverted">Đảo ngược phím âm lượng</string>
     <string name="pager_viewer">Trang</string>
@@ -510,7 +508,6 @@
     <string name="theme_nord">Phương bắc</string>
     <string name="label_upcoming">Sắp tới</string>
     <string name="onboarding_storage_help_info">Cập nhật từ phiên bản cũ hơn và không biết nên chọn gì? Tham khảo hướng dẫn lưu trữ để biết thêm thông tin.</string>
-    <string name="ext_revoke_trust">Thu hồi quyền truy cập của tiện ích không xác định</string>
     <string name="onboarding_storage_help_action">Hướng dẫn lưu trữ</string>
     <string name="manga_interval_expected_update_soon">Sớm</string>
     <string name="manga_interval_custom_amount">Tần suất cập nhật tùy chỉnh:</string>
@@ -593,7 +590,6 @@
     <string name="extensionStoresScreen.addStore.processing">Đang xử lý…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Lưu URL chỉ mục</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Bạn có muốn thêm cửa hàng tiên ích mở rộng bên dưới không ?</string>
-    <string name="ext_obsolete">Bỏ hoang</string>
     <string name="extensionStores">Cửa hàng tiện ích mở rộng</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Đặt thanh điều hướng dọc ở phía bên trái</string>
     <string name="pref_vertical_navigator">Sử dụng thanh điều hướng dọc trong</string>

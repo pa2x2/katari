@@ -26,6 +26,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.interactions.source.rememberEntrySignIn
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -160,6 +161,7 @@ private fun BookDocumentReaderFailure(
     val webView = remember(sourceChapter) { sourceChapter?.let(controller::resolveFailureWebView) }
     val signIn = remember(sourceChapter) { sourceChapter?.let(controller::resolveFailureSignIn) }
     val heading by produceState<BookReaderChapterHeading?>(null) { value = controller.loadFailureHeading() }
+    val fix = surface.missingSource?.let { missingSourceFix(it, onFixed = controller::retryOpen) }
     BookReaderFailureScreen(
         reason = surface.reason,
         message = surface.message,
@@ -172,6 +174,7 @@ private fun BookDocumentReaderFailure(
         },
         signIn = signIn,
         onSignIn = LocalBookDocumentSignIn.current,
+        fix = fix,
     )
 }
 

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.viewer.missingsource.MissingSourceFix
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.presentation.kit.button.Button
@@ -40,6 +41,8 @@ internal fun VideoPlayerEpisodeChangeError(
     sourceChoice: SourceChoiceAction? = null,
     /** Opens the sign-in page of a source that answers only once the person signs in, in the web view's place. */
     onSignIn: (() -> Unit)? = null,
+    /** Brings back a missing source, after which the episode opens by itself. */
+    fix: MissingSourceFix? = null,
 ) {
     val spacing = KatariTheme.spacing
     Card(modifier = modifier.widthIn(max = KatariTheme.sizes.readableWidth)) {
@@ -78,12 +81,16 @@ internal fun VideoPlayerEpisodeChangeError(
                     style = ButtonStyle.Text,
                 )
             }
-            Button(
-                label = stringResource(MR.strings.action_retry),
-                onClick = onRetry,
-                modifier = if (onSignIn != null) Modifier else Modifier.firstKeyTakesOffer(),
-                style = if (onSignIn != null) ButtonStyle.Text else ButtonStyle.Filled,
-            )
+            if (fix != null) {
+                fix.action?.let { MissingSourceFixButton(it) }
+            } else {
+                Button(
+                    label = stringResource(MR.strings.action_retry),
+                    onClick = onRetry,
+                    modifier = if (onSignIn != null) Modifier else Modifier.firstKeyTakesOffer(),
+                    style = if (onSignIn != null) ButtonStyle.Text else ButtonStyle.Filled,
+                )
+            }
         }
     }
 }

@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
 import app.katari.icons.materialsymbols.rounded.VerifiedUser
@@ -20,9 +21,9 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.browse.components.description
+import eu.kanade.tachiyomi.extension.missing.MissingSourceCause
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
-import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceCause
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.connectionProblemMessage
 import tachiyomi.presentation.core.i18n.stringResource
@@ -40,6 +41,7 @@ internal fun MissingSourceSheet(
     installStep: InstallStep,
     onInstall: (Extension.Available) -> Unit,
     onTrust: () -> Unit,
+    onAddStore: () -> Unit,
     onMigrate: (() -> Unit)?,
     onDismissRequest: () -> Unit,
 ) {
@@ -87,6 +89,21 @@ internal fun MissingSourceSheet(
                                 onClick = { onInstall(it) },
                             )
                         }
+                    },
+                    if (cause is MissingSourceCause.NotInstalled && listing == null) {
+                        {
+                            SettingsRow(
+                                title = stringResource(MR.strings.missing_source_add_store),
+                                icon = MaterialSymbols.Rounded.Add,
+                                opensPage = true,
+                                onClick = {
+                                    onDismissRequest()
+                                    onAddStore()
+                                },
+                            )
+                        }
+                    } else {
+                        null
                     },
                     onMigrate?.let {
                         {

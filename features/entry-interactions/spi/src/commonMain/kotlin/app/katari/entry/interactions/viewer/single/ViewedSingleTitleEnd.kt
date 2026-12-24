@@ -46,9 +46,12 @@ import tachiyomi.domain.library.model.CoverSize
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** What a reader shows after the last page of [single]: that it is finished, then [ViewedSingleTitleEnd]. */
+/**
+ * What a reader shows after the last page of [single]: that it is finished, then [ViewedSingleTitleEnd]. It isn't
+ * [read] when its last page failed to load.
+ */
 @Composable
-fun FinishedSingleTitle(single: ViewedSingleTitle, onAgain: () -> Unit, modifier: Modifier = Modifier) {
+fun FinishedSingleTitle(single: ViewedSingleTitle, read: Boolean, onAgain: () -> Unit, modifier: Modifier = Modifier) {
     val title by single.title.collectAsState()
     ContentOn(SurfaceContainer.Surface) {
         Column(
@@ -59,7 +62,7 @@ fun FinishedSingleTitle(single: ViewedSingleTitle, onAgain: () -> Unit, modifier
             if (!currentWindowLayout().isShort) Pon(PonFace.Delighted)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    stringResource(MR.strings.transition_finished),
+                    stringResource(if (read) MR.strings.transition_finished else MR.strings.transition_current),
                     role = TextRole.Label,
                     tone = ContentTone.Secondary,
                 )

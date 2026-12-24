@@ -48,9 +48,9 @@ import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
+import eu.kanade.presentation.filter.HiddenBySourcesScreen
 import eu.kanade.presentation.library.DeleteLibraryDownloadsDialog
 import eu.kanade.presentation.library.EmptyLibraryScreen
-import eu.kanade.presentation.library.HiddenLibraryScreen
 import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.presentation.library.MoveEntriesCategoryDialog
 import eu.kanade.presentation.library.MoveEntriesConflictDialog
@@ -80,10 +80,10 @@ import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
-import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
+import eu.kanade.tachiyomi.ui.main.destination.openBrowse
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -91,6 +91,7 @@ import kotlinx.coroutines.launch
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.runtime.collectAsState as collectFlowAsState
 
@@ -257,10 +258,7 @@ data object LibraryTab : Tab {
             },
             snackbarHostState = snackbarHostState,
         ) { contentPadding ->
-            val onShowSources = {
-                navigator.popUntilRoot()
-                HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.SourceFilters))
-            }
+            val onShowSources = { navigator.openBrowse(BrowseTab.Page.SourceFilters) }
             when {
                 state.isLoading -> {
                     LoadingScreen(Modifier.padding(contentPadding))
@@ -277,17 +275,19 @@ data object LibraryTab : Tab {
                             )
                             val hiddenBySources = state.libraryData.filtering.hiddenBySources
                             if (hiddenBySources > 0) {
-                                HiddenLibraryScreen(
+                                HiddenBySourcesScreen(
                                     count = hiddenBySources,
                                     onShowSources = onShowSources,
                                     modifier = Modifier.weight(1f),
+                                    message = pluralStringResource(
+                                        MR.plurals.titles_are_hidden,
+                                        hiddenBySources,
+                                        hiddenBySources,
+                                    ),
                                 )
                             } else {
                                 EmptyLibraryScreen(
-                                    onBrowseSources = {
-                                        navigator.popUntilRoot()
-                                        HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources))
-                                    },
+                                    onBrowseSources = { navigator.openBrowse(BrowseTab.Page.Sources) },
                                     onRestoreBackup = restoreBackup,
                                     onOpenGuide = { handler.openUri(GETTING_STARTED_URL) },
                                     modifier = Modifier.weight(1f),

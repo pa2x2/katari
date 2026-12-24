@@ -4,6 +4,10 @@ CREATE TABLE merged_entries(
     target_entry_id INTEGER NOT NULL,
     entry_id INTEGER NOT NULL,
     position INTEGER NOT NULL,
+    -- On the main title's row: the title that was the main one first, while the two have swapped what the merged entry
+    -- keeps on its main title (its name, notes, chapter list settings, pin and automatic work), so splitting the merge
+    -- swaps it back. Null while the main title holds its own.
+    swapped_entry_id INTEGER REFERENCES entries(_id) ON DELETE SET NULL,
     UNIQUE(profile_id, entry_id),
     UNIQUE(profile_id, target_entry_id, position),
     FOREIGN KEY(target_entry_id) REFERENCES entries(_id) ON DELETE CASCADE,
@@ -13,6 +17,7 @@ CREATE TABLE merged_entries(
 
 CREATE INDEX idx_merged_entries_target ON merged_entries(profile_id, target_entry_id);
 CREATE INDEX idx_merged_entries_entry ON merged_entries(profile_id, entry_id);
+CREATE INDEX idx_merged_entries_swapped ON merged_entries(swapped_entry_id) WHERE swapped_entry_id IS NOT NULL;
 
 CREATE TRIGGER dissolve_single_member_merge_group
 AFTER DELETE ON merged_entries
@@ -30,7 +35,7 @@ BEGIN
 END;
 
 getAll:
-SELECT target_entry_id, entry_id, position
+SELECT target_entry_id, entry_id, swapped_entry_id
 FROM merged_entries
 WHERE profile_id = :profileId
 ORDER BY target_entry_id, position;
@@ -54,7 +59,7 @@ AND target_entry_id = :targetEntryId
 ORDER BY position;
 
 getEntriesByEntryId:
-SELECT ME.target_entry_id, ME.entry_id, ME.position
+SELECT ME.target_entry_id, ME.entry_id, ME.swapped_entry_id
 FROM merged_entries ME
 WHERE ME.profile_id = :profileId
 AND ME.target_entry_id = (
@@ -69,6 +74,13 @@ ORDER BY ME.position;
 insert:
 INSERT INTO merged_entries(profile_id, target_entry_id, entry_id, position)
 VALUES (:profileId, :targetEntryId, :entryId, :position);
+
+setSwapped:
+UPDATE merged_entries
+SET swapped_entry_id = :swappedEntryId
+WHERE profile_id = :profileId
+AND entry_id = :targetEntryId
+AND target_entry_id = :targetEntryId;
 
 deleteByTargetId:
 DELETE FROM merged_entries

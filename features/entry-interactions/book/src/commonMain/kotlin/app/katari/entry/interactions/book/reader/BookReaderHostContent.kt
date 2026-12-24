@@ -10,6 +10,7 @@ import app.katari.entry.interactions.runtime.usage.ProvideReadingSessionReport
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.rememberEntrySignIn
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 
 /** What [controller] shows while a book opens: loading, the choice of reader, or why it couldn't open. */
 @Composable
@@ -28,6 +29,7 @@ internal fun BookReaderHostContent(
             val webView = remember(sourceChapter) { sourceChapter?.let(controller::resolveWebView) }
             val signIn = remember(sourceChapter) { sourceChapter?.let(controller::resolveSignIn) }
             val heading by produceState<BookReaderChapterHeading?>(null) { value = controller.loadHeading() }
+            val fix = state.missingSource?.let { missingSourceFix(it, onFixed = controller::retry) }
             BookReaderFailureScreen(
                 reason = state.failure.reason,
                 message = state.failure.message,
@@ -42,6 +44,7 @@ internal fun BookReaderHostContent(
                 },
                 signIn = signIn,
                 onSignIn = openSignIn,
+                fix = fix,
             )
         }
         is BookReaderHostState.ChoiceRequired -> BookProcessorChooserDialog(

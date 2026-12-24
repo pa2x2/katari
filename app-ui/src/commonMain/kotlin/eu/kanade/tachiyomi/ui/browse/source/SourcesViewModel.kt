@@ -90,12 +90,14 @@ class SourcesViewModel(
         preferences.enabledLanguages.changes(),
         preferences.disabledSources.changes(),
         contentTypeFilterController.changes(),
-    ) { items, enabledLanguages, disabledSources, contentTypeFilter ->
+        getLibraryEntries.subscribeHiddenBySource().onStart { emit(emptyMap()) },
+    ) { items, enabledLanguages, disabledSources, contentTypeFilter, hiddenTitles ->
         SourcesFilterState(
             items = items,
             enabledLanguages = SourceLanguages(enabledLanguages).keys,
             disabledSources = disabledSources,
             contentTypeFilter = contentTypeFilter,
+            hiddenTitles = hiddenTitles,
         )
     }
         .resubscribeOnFailure(this@SourcesViewModel) {
@@ -176,4 +178,6 @@ data class SourcesFilterState(
     val enabledLanguages: Set<String> = emptySet(),
     val disabledSources: Set<String> = emptySet(),
     val contentTypeFilter: ContentTypeFilter = ContentTypeFilter(),
+    /** How many library titles each source that is off hides, by its id. */
+    val hiddenTitles: Map<Long, Int> = emptyMap(),
 )

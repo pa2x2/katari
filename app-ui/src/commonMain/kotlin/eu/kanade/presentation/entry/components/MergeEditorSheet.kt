@@ -256,7 +256,7 @@ private fun RowListScope.mergedEntryCard(edit: MergeEdit, onEditChange: (MergeEd
             )
         }
     }
-    if (edit.mainChanged) {
+    if (edit.keepsUnderNewMain) {
         item(key = "main-keeps") {
             InfoRow(text = stringResource(edit.main.entry.entry.type.entryTypePresentation().merge.mainKeepsLabel))
         }

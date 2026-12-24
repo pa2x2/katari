@@ -14,6 +14,8 @@ sealed interface EntryMergeHostTransition {
         val expected: EntryMergeHostExpectation,
         val preparations: List<EntryMergeHostPreparation>,
         val target: EntryMergeHostMemberKey,
+        /** The title a merge made anew takes its name, notes and settings from; an existing merge keeps its own. */
+        val owner: EntryMergeHostMemberKey,
         val orderedEntries: List<EntryMergeHostMemberKey>,
         val removedEntries: Set<EntryMergeHostMemberKey>,
         val libraryRemovalEntries: Set<EntryMergeHostMemberKey>,
@@ -71,6 +73,8 @@ sealed interface EntryMergeHostTransition {
         val expectedGroups: List<EntryMergeMembershipSnapshot>,
         val targetEntryId: Long,
         val orderedEntryIds: List<Long>,
+        /** [EntryMergeMembershipSnapshot.swappedEntryId], as it was when the backup was made. */
+        val swappedEntryId: Long?,
     ) : EntryMergeHostTransition
 }
 

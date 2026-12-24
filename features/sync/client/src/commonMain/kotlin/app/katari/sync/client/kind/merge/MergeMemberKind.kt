@@ -36,7 +36,7 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
             "merged_entries",
             Event.UPDATE,
             listOf("NEW.profile_id", "NEW.entry_id"),
-            fields = listOf(Field(2, "target_entry_id"), Field(3, "position")),
+            fields = listOf(Field(2, "target_entry_id"), Field(3, "position"), Field(5, "swapped_entry_id")),
         ),
         CaptureTrigger(
             "merged_entries",
@@ -53,6 +53,7 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
             ?: return LocalRead.Missing
         val memberKey = reads.entryKey(row.entry_id) ?: return LocalRead.NotSynced
         val targetKey = reads.entryKey(row.target_entry_id) ?: return LocalRead.NotSynced
+        val swappedKey = row.swapped_entry_id?.let { reads.entryKey(it) }
         return LocalRead.Found(
             key = RecordKeys.derive(name, memberKey),
             parents = listOf(
@@ -65,6 +66,7 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
                 target = stamps.field(2, targetKey, previous?.target),
                 position = stamps.field(3, row.position, previous?.position),
                 removed = stamps.field(4, false, previous?.removed),
+                swappedWith = stamps.field(5, swappedKey, previous?.swappedWith),
             )
         }
     }
@@ -75,6 +77,7 @@ object MergeMemberKind : SyncedKind<MergeMemberPayload>(
         target = latest(local.target, incoming.target),
         position = latest(local.position, incoming.position),
         removed = latest(local.removed, incoming.removed),
+        swappedWith = latest(local.swappedWith, incoming.swappedWith),
     )
 
     /**
