@@ -21,12 +21,14 @@ import eu.kanade.presentation.history.HistoryScreen
 import eu.kanade.presentation.history.components.HistoryClearDialog
 import eu.kanade.presentation.history.components.HistoryRemoveDialog
 import eu.kanade.presentation.util.Tab
+import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.chapters.rememberChapterSourcePage
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
+import eu.kanade.tachiyomi.ui.main.destination.openBrowse
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -87,6 +89,7 @@ data object HistoryTab : Tab {
             },
             onClickDelete = { item -> viewModel.setDialog(HistoryViewModel.Dialog.Delete(item)) },
             onDialogChange = viewModel::setDialog,
+            onShowSources = { navigator.openBrowse(BrowseTab.Page.SourceFilters) },
             syncAction = rememberBarSyncAction(HomeScreenTabs.History, navigator),
             otherReadingDevice = viewModel::otherReadingDevice,
         )

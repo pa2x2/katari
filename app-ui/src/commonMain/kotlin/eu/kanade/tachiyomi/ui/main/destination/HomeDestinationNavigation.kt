@@ -41,9 +41,8 @@ fun Navigator.openHomeDestination(destination: HomeDestination) {
         is HomeDestination.SourceMigrationReview -> fromRoot {
             push(SourceMigrationReviewScreen(destination.sessionId))
         }
-        HomeDestination.Extensions ->
-            fromRoot { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Extensions)) }
-        HomeDestination.Sources -> fromRoot { HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources)) }
+        HomeDestination.Extensions -> openBrowse(BrowseTab.Page.Extensions)
+        HomeDestination.Sources -> openBrowse(BrowseTab.Page.Sources)
         is HomeDestination.Link -> openAppLink(destination.link)
         HomeDestination.SyncPage -> fromRoot { push(SettingsScreen(SettingsScreen.Destination.Sync)) }
         is HomeDestination.BackupDestination ->
@@ -62,6 +61,8 @@ fun Navigator.openHomeDestination(destination: HomeDestination) {
             fromRoot { push(searchScreen(destination.query, destination.extensionFilter)) }
     }
 }
+
+fun Navigator.openBrowse(page: BrowseTab.Page) = fromRoot { HomeScreen.openTab(HomeScreen.Tab.Browse(page)) }
 
 /** Shows the details page of the title a viewer over this navigator's screens left, unless it opened from that page. */
 fun Navigator.showViewedEntry(entryId: Long) {

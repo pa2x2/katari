@@ -26,6 +26,7 @@ import cafe.adriel.voyager.navigator.tab.TabOptions
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
+import eu.kanade.presentation.filter.HiddenBySourcesScreen
 import eu.kanade.presentation.library.update.rememberLibraryUpdateStarter
 import eu.kanade.presentation.updates.UpdatesBottomBarConfig
 import eu.kanade.presentation.updates.UpdatesFilterDialog
@@ -40,12 +41,14 @@ import eu.kanade.presentation.updates.updatesFeedFilterSummary
 import eu.kanade.presentation.updates.updatesFeedFooterItem
 import eu.kanade.presentation.updates.updatesLibraryUpdateItem
 import eu.kanade.presentation.util.Tab
+import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.entry.entrySelectionActionLabels
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpenMessages
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.navigation.rememberBarSyncAction
 import eu.kanade.tachiyomi.ui.library.update.report.LibraryUpdateReportScreen
+import eu.kanade.tachiyomi.ui.main.destination.openBrowse
 import eu.kanade.tachiyomi.ui.queues.QueuesScreen
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -96,6 +99,7 @@ data object UpdatesTab : Tab {
             onViewRunning = { navigator.push(LibraryUpdateReportScreen()) },
         )
 
+        val onShowSources = { navigator.openBrowse(BrowseTab.Page.SourceFilters) }
         val openUpdateReport = { navigator.push(LibraryUpdateReportScreen()) }
             .takeIf { libraryUpdateStatus.hasReport }
         val selected = state.selected
@@ -190,6 +194,12 @@ data object UpdatesTab : Tab {
                                 onClearFilters = settingsViewModel::clearFilters,
                                 modifier = Modifier.weight(1f),
                             )
+                        } else if (feed.fromHiddenSources > 0) {
+                            HiddenBySourcesScreen(
+                                count = feed.fromHiddenSources,
+                                onShowSources = onShowSources,
+                                modifier = Modifier.weight(1f),
+                            )
                         } else {
                             EmptyScreen(
                                 stringRes = MR.strings.information_no_recent,
@@ -237,6 +247,7 @@ data object UpdatesTab : Tab {
                 hiddenByFilters = feed.hiddenByFilters,
                 fromHiddenSources = feed.fromHiddenSources,
                 onClearFilters = settingsViewModel::clearFilters,
+                onShowSources = onShowSources,
             )
         }
 

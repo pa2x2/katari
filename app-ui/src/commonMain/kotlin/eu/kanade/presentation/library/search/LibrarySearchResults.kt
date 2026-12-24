@@ -49,7 +49,8 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.presentation.filter.HiddenByFiltersLine
-import eu.kanade.presentation.library.ShowSourcesButton
+import eu.kanade.presentation.filter.HiddenBySourcesLine
+import eu.kanade.presentation.filter.ShowSourcesButton
 import eu.kanade.presentation.library.components.BindScrollToTop
 import eu.kanade.presentation.library.components.GlobalSearchItem
 import eu.kanade.presentation.library.components.LibraryComfortableGridEntry
@@ -272,6 +273,21 @@ private fun LibrarySearchResultsGrid(
                             displaySettings = displaySettings,
                         )
                 }
+            }
+        }
+        val hiddenBySources = filtering.hiddenBySources
+        if (hiddenBySources > 0) {
+            item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_search_hidden_by_sources") {
+                HiddenBySourcesLine(
+                    text = pluralStringResource(
+                        MR.plurals.library_search_more_hidden_by_sources,
+                        hiddenBySources,
+                        hiddenBySources,
+                        searchQuery,
+                    ),
+                    onShowSources = hiddenTitleActions.onShowSources,
+                    modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
+                )
             }
         }
     }
