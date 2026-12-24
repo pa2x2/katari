@@ -101,8 +101,8 @@ Keep released sections as they are, and numbered releases in descending order. I
 `https://github.com/pa2x2/katari/releases/tag/<tag>`.
 
 The apps' update sheet reads the release bodies from GitHub and relies on this shape: it merges the notes of every
-release since the installed one into one list per heading, groups lines by their area label, folds the `Fixed` list, and
-shows the quoted lines above the first heading as warnings. The website reads only headings, quoted lines above the first
+release since the installed one into one list per heading, groups lines by their area label, and shows the quoted lines
+above the first heading as warnings. The website reads only headings, quoted lines above the first
 one, and `- ` lines.
 
 A warning in an app's changelog is plain text, without links or formatting, starting with "Before updating:", and only for

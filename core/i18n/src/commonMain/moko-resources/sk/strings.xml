@@ -321,7 +321,6 @@
     <string name="ext_installer_legacy">Pôvodný</string>
     <string name="automatic_background">Automatický</string>
     <string name="tapping_inverted_none">Žiadne</string>
-    <string name="delete_category">Odstrániť kategóriu</string>
     <string name="none">Žiadne</string>
     <string name="include">Zahrnúť: %s</string>
     <string name="pref_create_folder_per_manga_summary">Vytvára priečinky podľa názvu mangy</string>
@@ -369,7 +368,6 @@
     <string name="pref_dump_crash_logs_summary">Uložiť logy o chybách do súboru na zdieľanie s vývojármi</string>
     <string name="manga_cover">Obal</string>
     <string name="cover_saved">Obal uložený</string>
-    <string name="delete_category_confirmation">Prajete si vymazať kategóriu %s?</string>
     <string name="tapping_inverted_vertical">Vertikálne</string>
     <string name="pref_dns_over_https">DNS cez HTTPS (DoH)</string>
     <string name="restore_duration">%1$02d min., %2$02d s</string>
@@ -492,7 +490,6 @@
     <string name="theme_monochrome">Monochromatická</string>
     <string name="pref_relative_format">Relatívne časové značky</string>
     <string name="pref_relative_format_summary">\"%1$s\" namiesto \"%2$s\"</string>
-    <string name="pref_display_images_description">Zobraziť obrázky v popisoch mangy</string>
     <string name="pref_telemetry">Analytické dáta a záznamy v prípade zlyhania</string>
     <string name="telemetry_summary">Posielaním záznamov v prípade zlyhania aplikácie a analytických údajov nám umožníte identifikovať a opraviť chyby, zlepšiť rýchlost aplikácie a urobiť aplikáciu viac relevantnejšiu pre vaše potreby</string>
     <string name="pref_behavior">Správanie</string>

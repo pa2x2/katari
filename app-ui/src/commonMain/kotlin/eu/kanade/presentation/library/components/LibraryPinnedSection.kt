@@ -45,6 +45,7 @@ import app.katari.presentation.kit.layout.columnCount
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariSpacing
@@ -110,7 +111,7 @@ internal fun LazyGridScope.libraryPinnedGridItems(
         itemContent(
             libraryItem,
             Modifier
-                .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                .then(itemMotion(fades = false))
                 .semantics { stateDescription = pinnedStateDescription },
         )
     }
@@ -145,7 +146,7 @@ internal fun LazyListScope.libraryPinnedListItems(
             key = LIBRARY_PINNED_HEADER_KEY,
             contentType = "library_pinned_header",
         ) {
-            RowGroupItem(position = RowGroupPosition.First, modifier = Modifier.animateItem()) {
+            RowGroupItem(position = RowGroupPosition.First, modifier = itemMotion()) {
                 LibraryPinnedHeading(items.size, Modifier.padding(horizontal = KatariTheme.spacing.xs))
             }
         }
@@ -157,7 +158,7 @@ internal fun LazyListScope.libraryPinnedListItems(
             val pinnedStateDescription = stringResource(MR.strings.label_pinned)
             RowGroupItem(
                 position = if (index == items.lastIndex) RowGroupPosition.Last else RowGroupPosition.Middle,
-                modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
+                modifier = itemMotion(fades = false),
                 continuesAbove = index == 0,
             ) {
                 itemContent(libraryItem, Modifier.semantics { stateDescription = pinnedStateDescription })
@@ -202,7 +203,7 @@ internal fun LibraryPinnedGridShelf(
                                         itemWidth * span +
                                             CommonEntryItemDefaults.GridHorizontalSpacer * (span - 1),
                                     )
-                                    .animateItem(placementSpec = null)
+                                    .then(itemMotion(moves = false))
                                     .semantics { stateDescription = pinnedStateDescription },
                             )
                         }
@@ -238,7 +239,7 @@ internal fun LibraryPinnedListShelf(
                                 item,
                                 Modifier
                                     .width(itemWidth)
-                                    .animateItem(placementSpec = null)
+                                    .then(itemMotion(moves = false))
                                     .semantics { stateDescription = pinnedStateDescription },
                             )
                         }

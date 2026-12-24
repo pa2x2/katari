@@ -56,12 +56,13 @@ internal fun OverlayDrawer(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val spacing = KatariTheme.spacing
+    val motion = KatariTheme.motion
     Box(modifier = modifier.fillMaxSize()) {
         AnimatedVisibility(
             visible = visible,
             modifier = Modifier.matchParentSize(),
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(motion.fade()),
+            exit = fadeOut(motion.fade()),
         ) {
             Box(
                 modifier = Modifier
@@ -94,8 +95,8 @@ internal fun OverlayDrawer(
         ) {
             AnimatedVisibility(
                 visible = visible,
-                enter = fadeIn() + expandHorizontally(expandFrom = Alignment.End),
-                exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.End),
+                enter = fadeIn(motion.fade()) + expandHorizontally(motion.move(), expandFrom = Alignment.End),
+                exit = fadeOut(motion.fade()) + shrinkHorizontally(motion.move(), shrinkTowards = Alignment.End),
             ) {
                 SidePanel(modifier = Modifier.fillMaxHeight(), fitting = panelFitting) {
                     FocusRootScope(overlay = true, closed = true) { root ->

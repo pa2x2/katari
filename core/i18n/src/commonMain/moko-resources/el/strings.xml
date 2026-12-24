@@ -420,8 +420,6 @@
     <string name="pref_app_language">Γλώσσα εφαρμογής</string>
     <string name="theme_lavender">Λεβάντα</string>
     <string name="description_placeholder">Χωρίς περιγραφή</string>
-    <string name="delete_category">Διαγραφή κατηγορίας</string>
-    <string name="delete_category_confirmation">Θέλετε να διαγράψετε την κατηγορία \"%s\";</string>
     <string name="internal_error">InternalError: Ελέγξτε τα αρχεία καταγραφής σφαλμάτων για περισσότερες πληροφορίες</string>
     <string name="pref_user_agent_string">Προεπιλεγμένη συμβολοσειρά πράκτορα χρήστη</string>
     <string name="pref_reset_user_agent_string">Επαναφορά προεπιλεγμένης συμβολοσειράς πράκτορα χρήστη</string>
@@ -585,7 +583,6 @@
     <string name="clear_database_text">Πρόκειται να αφαιρέσετε καταχωρήσεις από τη βάση δεδομένων</string>
     <string name="storage_failed_to_create_download_directory">Αποτυχία δημιουργίας καταλόγου λήψης</string>
     <string name="storage_failed_to_create_directory">Αποτυχία δημιουργίας καταλόγου: %s</string>
-    <string name="pref_display_images_description">Αναπαράσταση εικόνων σε περιγραφές manga</string>
     <string name="pref_disallow_non_ascii_filenames">Απαγόρευση μη ASCII ονομάτων αρχείων</string>
     <string name="action_webview_close_tab">Κλείσιμο καρτέλας</string>
     <string name="pref_download_concurrent_sources">Ταυτόχρονες λήψεις πηγών</string>

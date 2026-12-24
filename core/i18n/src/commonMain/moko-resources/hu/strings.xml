@@ -315,7 +315,6 @@
     <string name="local_source">Helyi forrás</string>
     <string name="latest">Legújabb</string>
     <string name="date">Dátum</string>
-    <string name="delete_category">Kategória törlése</string>
     <string name="pref_app_language">Alkalmazás nyelve</string>
     <string name="unread">Olvasatlan</string>
     <string name="action_set_as_default">Beállítás alapértelmezettként</string>
@@ -323,7 +322,6 @@
     <string name="action_global_search_query">Globális keresés erre: \"%1$s\"</string>
     <string name="no_results_found">Nincs találat</string>
     <string name="action_global_search_hint">Globális keresés…</string>
-    <string name="delete_category_confirmation">Törölni akarja a %s kategóriát ?</string>
     <string name="internal_error">InternalError: Nézze meg a hibaüzenetet további információért</string>
     <string name="network_not_metered">Csak korlátlan hálózatokon</string>
     <string name="restore_miui_warning">Biztonsági mentés/helyreállítás nem biztos,hogy működik ha a MIUI Optimalizáció ki van kapcsolva.</string>

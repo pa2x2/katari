@@ -10,6 +10,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.content.TonedText
 import app.katari.presentation.kit.feedback.StatusLine
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
@@ -52,7 +53,7 @@ internal fun LazyListScope.updatesLibraryUpdateItem(
             status = status,
             onClick = onClick,
             onCancel = onCancel,
-            modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
+            modifier = itemMotion(fades = false),
         )
     }
 }

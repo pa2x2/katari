@@ -65,8 +65,9 @@ tasks.processResources {
     from(generateDesktopIcon)
 }
 
-// Libraries resolved without a POM, in licences/: tools/libarchive and tools/libmpv write the entries of libarchive,
-// libmpv and what they build in; the rest, such as the fonts the UI kit bundles, are written by hand
+// Libraries resolved without a POM, in licences/: tools/libmpv writes the entries of libmpv and what it builds in, and
+// .github/renovate/pin-checksums.sh brings those of libarchive and what it builds in up to date; the rest, such as the
+// fonts the UI kit bundles, are written by hand
 aboutLibraries {
     collect {
         configPath.set(layout.projectDirectory.dir("licences"))
@@ -141,10 +142,7 @@ dependencies {
     implementation(libs.icu4j)
     implementation(libs.xmlutil.core)
     implementation(libs.xmlutil.serialization)
-    // The native libraries the app's modules call, built for the system the app is packaged for, x86_64 Linux:
-    // libarchive with its compression libraries built in, so archives open whatever the system has, as Android does
-    // with its own build, and libmpv, built from the same sources as the Android add-on's
-    runtimeOnly(libs.libarchive.linux.x64)
+    // libmpv for the system the app is packaged for, x86_64 Linux, built from the same sources as the Android add-on's
     runtimeOnly(libs.libmpv.linux.x64)
 
     testImplementation(libs.bundles.test)

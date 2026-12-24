@@ -18,6 +18,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -33,7 +34,7 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * "Unseen · Manga · not Dropped": every filter in use, named the way the filter sheet names it.
+ * "Unread · Manga · not Dropped": every filter in use, named the way the filter sheet names it.
  *
  * @param sources source names by id.
  */
@@ -47,7 +48,7 @@ fun updatesFeedFilterSummary(
     val parts = buildList {
         listOf(
             filter.downloaded to stringResource(MR.strings.label_downloaded),
-            filter.unseen to stringResource(MR.strings.action_filter_unseen),
+            filter.unseen to stringResource(MR.strings.action_filter_unread),
             filter.started to stringResource(MR.strings.label_started),
             filter.bookmarked to stringResource(MR.strings.action_filter_bookmarked),
         ).forEach { (state, label) -> filterStateLabel(state, label)?.let(::add) }
@@ -121,7 +122,7 @@ internal fun LazyListScope.updatesFeedFooterItem(
     item(key = "updates-footer") {
         Column(
             modifier = Modifier
-                .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                .then(itemMotion(fades = false))
                 .fillMaxWidth()
                 .padding(horizontal = KatariTheme.spacing.contentInset, vertical = KatariTheme.spacing.s),
         ) {

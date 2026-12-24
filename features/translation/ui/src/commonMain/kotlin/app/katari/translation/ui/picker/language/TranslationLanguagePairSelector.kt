@@ -1,6 +1,7 @@
 package app.katari.translation.ui.picker.language
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -24,10 +25,14 @@ import app.katari.presentation.kit.theme.TextRole
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** A rounded bar naming the source and target languages, each opening its picker, with a swap button between. */
+/**
+ * A rounded bar naming the source and target languages, each opening its picker, with a swap button between.
+ * [sourceDetected] says under the source that the engine found it.
+ */
 @Composable
 fun TranslationLanguagePairSelector(
     source: String,
+    sourceDetected: Boolean,
     target: String,
     canSwap: Boolean,
     onChooseSource: () -> Unit,
@@ -40,7 +45,12 @@ fun TranslationLanguagePairSelector(
             modifier = Modifier.padding(horizontal = KatariTheme.spacing.s),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LanguageButton(value = source, onClick = onChooseSource, modifier = Modifier.weight(1f))
+            LanguageButton(
+                value = source,
+                onClick = onChooseSource,
+                modifier = Modifier.weight(1f),
+                note = if (sourceDetected) stringResource(MR.strings.translator_language_detected) else null,
+            )
             IconButton(
                 icon = MaterialSymbols.Rounded.SwapHoriz,
                 contentDescription = stringResource(MR.strings.translation_settings_swap_languages),
@@ -58,6 +68,7 @@ private fun LanguageButton(
     value: String,
     onClick: () -> Unit,
     modifier: Modifier,
+    note: String? = null,
 ) {
     ContentButton(onClick = onClick, modifier = modifier) {
         Row(
@@ -67,14 +78,27 @@ private fun LanguageButton(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = value,
+            Column(
                 modifier = Modifier.weight(1f, fill = false),
-                role = TextRole.Label,
-                tone = ContentTone.Primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = value,
+                    role = TextRole.Label,
+                    tone = ContentTone.Primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (note != null) {
+                    Text(
+                        text = note,
+                        role = TextRole.Supporting,
+                        tone = ContentTone.Secondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             Icon(MaterialSymbols.Rounded.ArrowDropDown, contentDescription = null, tone = ContentTone.Primary)
         }
     }

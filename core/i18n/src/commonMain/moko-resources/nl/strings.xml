@@ -407,8 +407,6 @@
     <string name="pref_clear_webview_data">WebView-gegevens wissen</string>
     <string name="internal_error">InternalError: Bekijk de crash logs voor meer informatie</string>
     <string name="theme_lavender">Lavendel</string>
-    <string name="delete_category_confirmation">Wenst u categorie \"%s\" te verwijderen?</string>
-    <string name="delete_category">Categorie verwijderen</string>
     <string name="action_close">Sluiten</string>
     <string name="theme_tidalwave">Vloedgolf</string>
     <string name="disabled_nav">Uitgeschakeld</string>
@@ -539,7 +537,6 @@
     <string name="action_notes">Notities</string>
     <string name="action_edit_notes">Notities bewerken</string>
     <string name="theme_monochrome">Monochroom</string>
-    <string name="pref_display_images_description">Geef afbeeldingen weer in mangabeschrijvingen</string>
     <string name="pref_disallow_non_ascii_filenames">Verbied niet-ASCII-bestandsnamen</string>
     <string name="storage_failed_to_create_download_directory">Downloadmap kon niet worden aangemaakt</string>
     <string name="storage_failed_to_create_directory">Map kon niet worden aangemaakt: %s</string>

@@ -29,6 +29,7 @@ import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.menu.DropdownMenu
@@ -138,7 +139,7 @@ private fun SourceList(
                 state.groups.forEach { group ->
                     item(key = "source-header-${group.language}", contentType = "header") {
                         SourceHeader(
-                            modifier = Modifier.animateItem(),
+                            modifier = itemMotion(),
                             language = group.language,
                         )
                     }
@@ -161,7 +162,7 @@ private fun SourceList(
                     item(key = "turned-off-header", contentType = "header") {
                         RowGroupHeader(
                             text = stringResource(MR.strings.sources_turned_off),
-                            modifier = Modifier.animateItem(),
+                            modifier = itemMotion(),
                         )
                     }
                     rowGroupItems(

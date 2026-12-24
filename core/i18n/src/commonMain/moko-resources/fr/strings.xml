@@ -420,8 +420,6 @@
     <string name="pref_app_language">Langue de l\'application</string>
     <string name="description_placeholder">Aucune description</string>
     <string name="theme_lavender">Lavande</string>
-    <string name="delete_category">Effacer catégorie</string>
-    <string name="delete_category_confirmation">Souhaitez-vous supprimer la catégorie « %s » ?</string>
     <string name="internal_error">ErreurInterne : Consultez vos rapports de plantage pour plus d\'informations</string>
     <string name="pref_reset_user_agent_string">Réinitialiser la liste d\'agents utilisateurs</string>
     <string name="pref_user_agent_string">Liste d\'agents utilisateurs par défaut</string>
@@ -585,7 +583,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Copier maintenant</string>
     <string name="migrationListScreen.exitDialogTitle">Arrêter de migrer ?</string>
     <string name="action_stop">Arrêter</string>
-    <string name="pref_display_images_description">Rendre les images dans les descriptions de mangas</string>
     <string name="action_webview_close_tab">Fermer l\'onglet</string>
     <string name="pref_disallow_non_ascii_filenames">Interdire les noms de fichiers non ASCII</string>
     <string name="pref_download_concurrent_sources">Téléchargements simultanés de sources</string>

@@ -25,6 +25,7 @@ import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.RenameCategory
 import tachiyomi.domain.category.interactor.ReorderCategory
 import tachiyomi.domain.category.model.Category
+import tachiyomi.domain.entry.interactor.GetLibraryEntries
 import tachiyomi.domain.library.service.LibraryUpdateSchedule
 import tachiyomi.domain.library.update.model.CategoryUpdateRules
 import tachiyomi.domain.library.update.repository.LibraryUpdateRulesRepository
@@ -41,6 +42,7 @@ class CategoryViewModel(
     private val reorderCategory: ReorderCategory,
     private val renameCategory: RenameCategory,
     private val rulesRepository: LibraryUpdateRulesRepository,
+    private val getLibraryEntries: GetLibraryEntries,
     private val libraryUpdateSchedule: LibraryUpdateSchedule,
 ) : ViewModel() {
 
@@ -94,6 +96,19 @@ class CategoryViewModel(
         }
     }
 
+    fun showDeleteDialog(category: Category) {
+        viewModelScope.launch {
+            val titles = getLibraryEntries.await().filter { category.id in it.categories }
+            showDialog(
+                CategoryDialog.Delete(
+                    category = category,
+                    titles = titles.size,
+                    movingToDefault = titles.count { it.categories.size == 1 },
+                ),
+            )
+        }
+    }
+
     fun editCategory(category: Category, rules: CategoryUpdateRules, name: String, autoUpdate: Boolean) {
         viewModelScope.launch {
             if (name != category.name) {
@@ -122,7 +137,9 @@ class CategoryViewModel(
 sealed interface CategoryDialog {
     data object Create : CategoryDialog
     data class Edit(val category: Category, val rules: CategoryUpdateRules) : CategoryDialog
-    data class Delete(val category: Category) : CategoryDialog
+
+    /** Of the [titles] titles in [category], the [movingToDefault] that are in no other go to Default without it. */
+    data class Delete(val category: Category, val titles: Int, val movingToDefault: Int) : CategoryDialog
 }
 
 sealed interface CategoryEvent {

@@ -125,6 +125,7 @@ internal fun TranslatorScreenContent(
             ) {
                 TranslationLanguagePairSelector(
                     source = sourceLanguageLabel(state),
+                    sourceDetected = state.detectedSourceLanguage != null,
                     target = targetLanguageLabel(state),
                     // The swap control stays enabled; TranslatorViewModel answers every click either
                     // by exchanging the languages or with a SwapUnavailable event.
@@ -267,11 +268,7 @@ private fun sourceLanguageLabel(state: TranslatorState): String {
     return when (val source = state.sourceLanguage) {
         is TranslationSourceLanguageSelection.Explicit -> source.language.displayName()
         TranslationSourceLanguageSelection.Automatic ->
-            state.session
-                .displayedSessionResult()
-                ?.result
-                ?.sourceLanguage
-                ?.let { stringResource(MR.strings.translator_detected_language, it.displayName()) }
+            state.detectedSourceLanguage?.displayName()
                 ?: stringResource(MR.strings.translator_detect_language)
     }
 }
@@ -281,6 +278,10 @@ private fun targetLanguageLabel(state: TranslatorState): String {
     return effectiveTargetLanguage(state)?.displayName()
         ?: stringResource(MR.strings.translation_choose_target_language)
 }
+
+/** The language the engine found the shown text to be in, where it was left to find out. */
+private val TranslatorState.detectedSourceLanguage: LanguageTag?
+    get() = session.displayedSessionResult()?.result?.sourceLanguage.takeIf { explicitSourceLanguage == null }
 
 private fun effectiveSourceLanguage(state: TranslatorState): LanguageTag? =
     state.explicitSourceLanguage ?: state.session.displayedSessionResult()?.result?.sourceLanguage

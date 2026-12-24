@@ -20,6 +20,7 @@ import app.katari.presentation.kit.feedback.Tooltip
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.handoff.HandOffNote
 import app.katari.sync.ui.handoff.ResumeHandOffNote
+import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
@@ -85,7 +86,7 @@ fun EntryContinueActions(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
         continueTargetListIndex?.let { targetIndex ->
-            val label = stringResource(MR.strings.action_go_to_current_chapter)
+            val label = stringResource(entryType.entryTypePresentation().goToCurrentChildLabel)
             Tooltip(text = label) {
                 SmallFloatingActionButton(
                     icon = when (targetPosition) {

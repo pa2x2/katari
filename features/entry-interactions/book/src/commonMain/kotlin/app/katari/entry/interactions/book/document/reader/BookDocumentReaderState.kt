@@ -40,7 +40,10 @@ internal data class BookDocumentReaderState(
     val childWebView: EntryChildWebViewResolution.Available? = null,
     val navigationRequest: BookDocumentNavigationRequest? = null,
     val auxiliarySection: BookDocumentSection<EntryChapter>? = null,
-)
+) {
+    val hasOneChapter: Boolean
+        get() = readingOrder.chapters.size == 1
+}
 
 internal sealed interface BookDocumentChapterLoadState {
     data object Loading : BookDocumentChapterLoadState

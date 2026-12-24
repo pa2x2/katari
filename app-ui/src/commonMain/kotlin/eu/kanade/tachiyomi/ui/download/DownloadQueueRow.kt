@@ -28,7 +28,7 @@ import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.ui.queues.QueueRowStatus
@@ -84,11 +84,11 @@ internal fun DownloadQueueRow(
         below = {
             QueueRowStatus(listOfNotNull(item.subtitle, status).joinToString(" · "), failed = failed)
             when (presentation.phase) {
-                EntryDownloadPhase.TRANSFERRING -> LinearProgressIndicator(
+                EntryDownloadPhase.TRANSFERRING -> WavyProgressIndicator(
                     modifier = Modifier.padding(top = KatariTheme.spacing.s),
                     progress = { item.progress.toFloat() / item.progressMax },
                 )
-                EntryDownloadPhase.RESOLVING, EntryDownloadPhase.FINALIZING -> LinearProgressIndicator(
+                EntryDownloadPhase.RESOLVING, EntryDownloadPhase.FINALIZING -> WavyProgressIndicator(
                     modifier = Modifier.padding(top = KatariTheme.spacing.s),
                 )
                 else -> Unit

@@ -63,6 +63,7 @@ fun chapterWorkMarks(work: List<ChapterRowWork>, enabled: Boolean): List<Chapter
             is EntryChapterWorkStatus.Failed -> ChapterWorkMarkState.Failed
         },
         description = kind.presentation.statusText(status),
+        progress = (status as? EntryChapterWorkStatus.Working)?.progress?.let { "${it.done}/${it.total}" },
         failure = (status as? EntryChapterWorkStatus.Failed)?.takeIf { enabled }?.let { kind.failureMenu(it) },
     )
 }

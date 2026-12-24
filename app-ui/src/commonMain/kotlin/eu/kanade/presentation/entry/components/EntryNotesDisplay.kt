@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import app.katari.presentation.kit.content.RichText
+import app.katari.presentation.kit.theme.KatariTheme
 import com.mohamedrejeb.richeditor.annotation.ExperimentalRichTextApi
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 
@@ -48,7 +49,7 @@ fun EntryNotesDisplay(
         RichText(
             modifier = modifier
                 // Only animate size if the notes changes
-                .then(if (contentUpdatedOnce) Modifier.animateContentSize() else Modifier)
+                .then(if (contentUpdatedOnce) Modifier.animateContentSize(KatariTheme.motion.move()) else Modifier)
                 .alpha(alpha.value),
             state = richTextState,
         )

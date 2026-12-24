@@ -15,6 +15,7 @@ import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.ToggleRow
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.sheet.SheetSplitList
 import app.katari.sync.client.setting.scope.MenuSettings
 import app.katari.sync.ui.choice.MenuSyncMark
@@ -98,7 +99,7 @@ fun SourcesFilterSheet(
                     ) {
                         RowGroupItem(
                             position = RowGroupPosition.of(0, rowCount),
-                            modifier = Modifier.animateItem(),
+                            modifier = itemMotion(),
                         ) {
                             SourcesFilterHeader(
                                 language = language,
@@ -115,7 +116,7 @@ fun SourcesFilterSheet(
                         ) { index, source ->
                             RowGroupItem(
                                 position = RowGroupPosition.of(index + 1, rowCount),
-                                modifier = Modifier.animateItem(),
+                                modifier = itemMotion(),
                             ) {
                                 SourcesFilterItem(
                                     source = source,

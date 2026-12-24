@@ -37,6 +37,7 @@ For window sizes, panes, lists, grids and folding, also follow the `adaptive-lay
 - **Emphasis** by colour role or `enabled`, never alpha.
 - **Pressing** is part of the kit's rows, cards and buttons. Something a feature arranges itself takes `Modifier.pressable`, which brings the hand cursor.
 - **Spacing and sizes** from `KatariTheme.spacing` and `KatariTheme.sizes`, or a kit component's parameters.
+- **Motion** from `KatariTheme.motion`: `move()` for what moves or changes size, `moveSmall()` for a small part such as a label or an arrow, `fade()` for fades and colours. Items of a lazy list or grid take `itemMotion()`. Only what follows a finger, a clock or a page has a timing of its own.
 - **Rows** come from the kit `list` package and pick their control from `LocalRowDensity` (a switch on screens, a checkbox in sheets).
 - **Sheets, dialogs, menus, app bars and empty states** have one kit component each.
 - **A rounded or raised container** is the kit component named for its job (`Card`, `GroupCard`, `NoticeCard`, `OverlayPill`, `OverlayPanel`, `ArtworkTile`, …), not a `Surface` with a chosen shape. A plain `Surface` is for a fill without a shape, such as a full-screen background.
@@ -59,6 +60,8 @@ The compiler keeps Compose Material and the kit's own colours and shapes out of 
 
 - names only the kit may use: raw `Dialog` and `Popup`, Compose's pagers, `BasicText`, `clickable` and its siblings, and the window reads, lists and grids listed in the `adaptive-layout` skill;
 - sizes and colours typed into a screen: `12.dp`, `Dp(12f)`, `Color(0xFF…)`, `Color.Red`. A feature's `…Metrics.kt` file may hold sizes.
+
+Inside and outside the kit it rejects an animation that names no motion, such as a bare `fadeIn()`, and Compose's own `animateItem`: both would quietly move with Compose's springs instead of the app's.
 
 The directories of the rendering engines, listed in `UiKitBoundaryCheck.kt`, may type sizes and colours, page and handle presses themselves.
 

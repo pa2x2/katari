@@ -164,8 +164,6 @@
     <string name="action_add_category">Shto kategori</string>
     <string name="action_edit_categories">Redakto kategoritë</string>
     <string name="action_move_category">Vendosni kategori</string>
-    <string name="delete_category_confirmation">Dëshironi të fshini kategorinë \"%s\"?</string>
-    <string name="delete_category">Fshi kategorinë</string>
     <string name="action_edit_cover">Redakto kopertinën</string>
     <string name="action_view_chapters">Shiko kapitujt</string>
     <string name="action_pause">Ndalo</string>

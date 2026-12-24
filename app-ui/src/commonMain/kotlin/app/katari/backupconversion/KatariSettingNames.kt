@@ -68,7 +68,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "display_download_badge" to MR.strings.action_display_download_badge,
         "display_language_badge" to MR.strings.language,
         "display_local_badge" to MR.strings.local_source,
-        "display_unread_badge" to MR.strings.action_display_unseen_badge,
+        "display_unread_badge" to MR.strings.action_display_unread_badge,
     )
     put(
         listOf(library, MR.strings.library_cover_actions_header),
@@ -129,7 +129,7 @@ internal val katariSettingNames: Map<String, KatariSettingName> = buildMap {
         "pref_filter_updates_bookmarked" to MR.strings.action_filter_bookmarked,
         "pref_filter_updates_downloaded" to MR.strings.label_downloaded,
         "pref_filter_updates_started" to MR.strings.label_started,
-        "pref_filter_updates_unread" to MR.strings.action_filter_unseen,
+        "pref_filter_updates_unread" to MR.strings.action_filter_unread,
         // Included and excluded categories are one list of three-way choices
         "pref_filter_updates_excluded_categories" to MR.strings.categories,
         "pref_filter_updates_included_categories" to MR.strings.categories,

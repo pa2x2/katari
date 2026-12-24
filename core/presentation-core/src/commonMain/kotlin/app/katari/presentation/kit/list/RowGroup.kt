@@ -511,7 +511,7 @@ fun <T> LazyListScope.rowGroupItems(
                 first = index == 0,
                 last = index == lines.lastIndex,
                 shortLineBelow = lines.last().size.takeIf { index == lines.lastIndex - 1 && it < columns } ?: 0,
-                modifier = Modifier.animateItem(),
+                modifier = itemMotion(),
                 key = key,
                 selected = selected,
                 inSelectedCard = inSelectedCard,
@@ -527,7 +527,7 @@ fun <T> LazyListScope.rowGroupItems(
     ) { index, item ->
         RowGroupItem(
             position = RowGroupPosition.of(index, items.size),
-            modifier = Modifier.animateItem(),
+            modifier = itemMotion(),
             selected = selected(item),
             inSelectedCard = inSelectedCard,
         ) {

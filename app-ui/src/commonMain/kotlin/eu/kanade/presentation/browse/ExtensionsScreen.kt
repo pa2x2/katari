@@ -26,6 +26,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.RowListHeader
 import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupHeader
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.menu.ContextMenuBox
 import app.katari.presentation.kit.refresh.PullRefresh
@@ -268,7 +269,7 @@ private fun ExtensionContent(
                 when (header) {
                     is ExtensionUiModel.Header.Resource -> RowGroupHeader(
                         text = stringResource(header.textRes),
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                         actions = if (header.textRes == MR.strings.ext_updates_pending) {
                             {
                                 Button(
@@ -282,7 +283,7 @@ private fun ExtensionContent(
                     )
                     is ExtensionUiModel.Header.Text -> RowGroupHeader(
                         text = header.text,
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                     )
                 }
             }

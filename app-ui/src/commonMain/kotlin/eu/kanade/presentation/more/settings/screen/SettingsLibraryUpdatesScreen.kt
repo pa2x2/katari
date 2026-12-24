@@ -303,7 +303,7 @@ class SettingsLibraryUpdatesScreen : SearchableSettings() {
     @Composable
     private fun showAllToggle(expanded: Boolean, onToggle: () -> Unit) = Preference.PreferenceItem.TextPreference(
         title = stringResource(
-            if (expanded) MR.strings.library_updates_show_fewer else MR.strings.library_updates_show_all,
+            if (expanded) MR.strings.action_show_fewer else MR.strings.library_updates_show_all,
         ),
         isProfileSpecific = true,
         onClick = onToggle,

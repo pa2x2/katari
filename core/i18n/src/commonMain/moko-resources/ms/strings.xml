@@ -420,9 +420,7 @@
     <string name="pref_app_language">Bahasa aplikasi</string>
     <string name="theme_lavender">Lavender</string>
     <string name="description_placeholder">Tiada deskripsi</string>
-    <string name="delete_category_confirmation">Adakah anda ingin padam kategori \"%s\"?</string>
     <string name="internal_error">RalatDalam: semak log kerosakan untuk maklumat lanjut</string>
-    <string name="delete_category">Padam kategori</string>
     <string name="pref_user_agent_string">Untaian agen pengguna lalai</string>
     <string name="pref_reset_user_agent_string">Set semula untaian agen pengguna lalai</string>
     <string name="appwidget_unavailable_locked">Widget tidak tersedia apabila kekunci aplikasi digunakan</string>
@@ -534,7 +532,6 @@
     <string name="action_add_anyway">Tambah sahaja</string>
     <string name="pref_display_profile">Paparan profil tersuai</string>
     <string name="theme_monochrome">Monokrom</string>
-    <string name="pref_display_images_description">Memaparkan imej dalam huraian manga</string>
     <string name="pref_security">Keselamatan</string>
     <string name="pref_telemetry">Analitik dan Log Ranap</string>
     <string name="telemetry_summary">Menghantar log ranap dan analisa akan membolehkan kami untuk mengenal pasti dan membetulkan isu, meningkatkan prestasi dan menjadikan kemas kini masa hadapan lebih berkait dengan keperluan anda</string>

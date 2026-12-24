@@ -398,11 +398,9 @@
     <string name="pref_library_update_restriction">Eguneraketa automatikoentzako gailuaren murrizketak</string>
     <string name="action_show_manga">Manga erakutsi</string>
     <string name="multi_lang">Multi</string>
-    <string name="delete_category">Ezabatu kategoria</string>
     <string name="action_close">Itxi</string>
     <string name="pref_app_language">App hizkuntza</string>
     <string name="action_search_hint">Bilatu…</string>
-    <string name="delete_category_confirmation">\"%s\" kategoria ezabatu nahi duzu?</string>
     <string name="label_stats">Estatistikak</string>
     <string name="label_started">Hasia</string>
     <string name="label_downloaded">Deskargatuak</string>

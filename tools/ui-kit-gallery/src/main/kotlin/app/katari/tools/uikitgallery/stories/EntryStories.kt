@@ -80,6 +80,7 @@ internal val EntryStories = listOf(
                                 MaterialSymbols.Rounded.Translate,
                                 it,
                                 it.name,
+                                progress = "7/24".takeIf { _ -> it == ChapterWorkMarkState.Working },
                                 failure = ChapterWorkFailureMenu(
                                     "Failed after page 6 of 18 · Couldn't reach translate.example.org",
                                     listOf(

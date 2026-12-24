@@ -1,6 +1,6 @@
 {
-  "uniqueId": "app.katari.libarchive:libarchive-linux-x86-64",
-  "artifactVersion": "3.8.11",
+  "uniqueId": "app.katari.libarchive:libarchive",
+  "artifactVersion": "3.8.12",
   "name": "libarchive",
   "description": "Reads the archives of local series in the desktop app.",
   "website": "https://www.libarchive.org",

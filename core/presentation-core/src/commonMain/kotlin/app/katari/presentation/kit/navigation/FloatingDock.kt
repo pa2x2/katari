@@ -105,20 +105,21 @@ fun FloatingDockHost(
             content = content,
         )
         CompositionLocalProvider(LocalEndDockSelections provides endSelections) {
+            val motion = KatariTheme.motion
             when (placement) {
                 DockPlacement.Bottom -> AnimatedVisibility(
                     visible = shown,
                     modifier = Modifier.align(Alignment.BottomCenter),
-                    enter = slideInVertically { it } + fadeIn(),
-                    exit = slideOutVertically { it } + fadeOut(),
+                    enter = slideInVertically(motion.move()) { it } + fadeIn(motion.fade()),
+                    exit = slideOutVertically(motion.move()) { it } + fadeOut(motion.fade()),
                 ) { dock() }
                 DockPlacement.Side, DockPlacement.Sidebar -> AnimatedVisibility(
                     visible = shown,
                     modifier = Modifier.align(
                         if (placement == DockPlacement.Side) Alignment.CenterStart else Alignment.TopStart,
                     ),
-                    enter = slideInHorizontally { -it } + fadeIn(),
-                    exit = slideOutHorizontally { -it } + fadeOut(),
+                    enter = slideInHorizontally(motion.move()) { -it } + fadeIn(motion.fade()),
+                    exit = slideOutHorizontally(motion.move()) { -it } + fadeOut(motion.fade()),
                 ) { FocusArea(besidePage = true) { dock() } }
             }
         }

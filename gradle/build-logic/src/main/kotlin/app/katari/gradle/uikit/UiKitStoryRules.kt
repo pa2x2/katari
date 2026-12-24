@@ -112,6 +112,7 @@ private val DRAWS_NOTHING = setOf(
     "touchpadPinch",
     "viewerSidesPadding",
     "fillArgb",
+    "itemMotion",
     "isLight",
     "columnCount",
     "coverShelfWidth",

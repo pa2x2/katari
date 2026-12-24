@@ -17,6 +17,7 @@ import app.katari.presentation.kit.feedback.EmptyScreenAction
 import app.katari.presentation.kit.layout.CardFlow
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.plus
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.GlobalSearchErrorResultItem
@@ -201,7 +202,7 @@ internal fun GlobalSearchContent(
                     ),
                     sourceId = source.id,
                     onClick = { onClickSource(source) },
-                    modifier = Modifier.animateItem(),
+                    modifier = itemMotion(),
                 ) {
                     when (result) {
                         GlobalSearchItemResult.Loading -> {

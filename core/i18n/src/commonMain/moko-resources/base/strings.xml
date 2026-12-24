@@ -58,7 +58,6 @@
     <string name="action_filter_bookmarked">Bookmarked</string>
     <string name="action_filter_unread">Unread</string>
     <string name="action_filter_unwatched">Unwatched</string>
-    <string name="action_filter_unseen">Unseen</string>
     <string name="action_filter_locked">Locked</string>
     <string name="action_filter_interval_custom">Customized update frequency</string>
     <string name="action_filter_own_new_chapter_choice">Own download or translate choice</string>
@@ -94,11 +93,8 @@
     <string name="action_mark_as_unread">Mark as unread</string>
     <string name="action_mark_as_watched">Mark as watched</string>
     <string name="action_mark_as_unwatched">Mark as unwatched</string>
-    <string name="action_mark_as_seen">Mark as seen</string>
-    <string name="action_mark_as_unseen">Mark as unseen</string>
     <string name="action_mark_previous_as_read">Mark previous as read</string>
     <string name="action_mark_previous_as_watched">Mark previous as watched</string>
-    <string name="action_mark_previous_as_seen">Mark previous as seen</string>
     <string name="action_download">Download</string>
     <string name="action_cancel_download">Cancel download</string>
     <string name="action_bookmark">Bookmark chapter</string>
@@ -125,8 +121,6 @@
     <string name="action_edit_categories">Edit categories</string>
     <string name="action_edit_category">Edit category</string>
     <string name="action_move_category">Set categories</string>
-    <string name="delete_category_confirmation">Do you wish to delete the category \"%s\"?</string>
-    <string name="delete_category">Delete category</string>
     <string name="action_edit_cover">Edit cover</string>
     <string name="action_view_chapters">View chapters</string>
     <string name="action_view_episodes">View episodes</string>
@@ -141,6 +135,8 @@
     <string name="action_previous_chapter">Previous chapter</string>
     <string name="action_next_chapter">Next chapter</string>
     <string name="action_go_to_current_chapter">Go to current chapter</string>
+    <string name="action_go_to_current_episode">Go to current episode</string>
+    <string name="action_go_to_current_item">Go to current item</string>
     <string name="action_retry">Retry</string>
     <string name="action_translate">Translate</string>
     <string name="action_expand">Expand</string>
@@ -184,7 +180,7 @@
     <string name="action_display_show_extension_tabs">Show extension tabs</string>
     <string name="action_display_show_group_tabs">Show group tabs</string>
     <string name="action_display_show_number_of_items">Show number of items</string>
-    <string name="action_display_unseen_badge">Unread count</string>
+    <string name="action_display_unread_badge">Unread count</string>
     <string name="action_display_show_continue_button">Continue button</string>
     <string name="action_disable">Disable</string>
     <string name="action_pin">Pin</string>
@@ -265,6 +261,8 @@
     <string name="merge_kind_title">Titles in this merge</string>
     <string name="merge_kind_versions">Versions of one story</string>
     <string name="merge_kind_versions_summary">One list, each chapter once, read in any version</string>
+    <string name="merge_kind_versions_summary_episodes">One list, each episode once, watched in any version</string>
+    <string name="merge_kind_versions_summary_items">One list, each item once, read in any version</string>
     <string name="merge_kind_parts">Parts, one after another</string>
     <string name="merge_kind_parts_summary">Each title in turn, like seasons</string>
     <string name="merge_version_reaches">Up to %1$s</string>
@@ -290,15 +288,24 @@
     <string name="merge_editor_locked_note">Locked members come from %1$s and follow its list.</string>
     <string name="merge_locked_member_removal">%1$s comes with %2$s from its source. Remove %2$s to take it out of the library.</string>
     <string name="merge_editor_summary">The chapter list shows these titles in this order.</string>
+    <string name="merge_editor_summary_episodes">The episode list shows these titles in this order.</string>
+    <string name="merge_editor_summary_items">The list shows these titles in this order.</string>
     <string name="merge_editor_summary_versions">Each chapter shows the copy from the version you read last, else from the first title here that has it.</string>
+    <string name="merge_editor_summary_versions_episodes">Each episode shows the copy from the version you watched last, else from the first title here that has it.</string>
+    <string name="merge_editor_summary_versions_items">Each item shows the copy from the version you read last, else from the first title here that has it.</string>
     <string name="merge_editor_main_title">Main title</string>
     <string name="merge_editor_main_source">Cover and details from %1$s</string>
     <string name="merge_editor_main_keeps">The merged entry keeps its notes, chapter sort and filters, and update setting.</string>
+    <string name="merge_editor_main_keeps_episodes">The merged entry keeps its notes, episode sort and filters, and update setting.</string>
+    <string name="merge_editor_main_keeps_items">The merged entry keeps its notes, sort and filters, and update setting.</string>
     <string name="merge_editor_read_first">Read first</string>
+    <string name="merge_editor_watched_first">Watched first</string>
     <string name="merge_editor_remove">Remove from merge</string>
     <string name="merge_editor_keep">Keep in merge</string>
     <string name="merge_editor_remove_from_library">Also remove from library</string>
     <string name="merge_editor_preview">Chapter list</string>
+    <string name="merge_editor_preview_episodes">Episode list</string>
+    <string name="merge_editor_preview_items">Item list</string>
     <string name="merge_editor_too_few">Keep at least two titles to merge.</string>
     <string name="merge_editor_changed_check">These titles changed while this was open. Check the merge, then press %1$s again.</string>
     <string name="merge_editor_changed_start_over">These titles changed while this was open. Make your changes again, then press %1$s.</string>
@@ -330,7 +337,7 @@
     <string name="translation_title">Translation</string>
     <string name="translator_title">Translator</string>
     <string name="translator_detect_language">Detect language</string>
-    <string name="translator_detected_language">%1$s (detected)</string>
+    <string name="translator_language_detected">Detected</string>
     <string name="translator_detect_language_summary">Let the translation engine detect the source language</string>
     <string name="translator_profile_default">Profile default</string>
     <string name="translator_input_label">Text to translate</string>
@@ -811,8 +818,8 @@
     <string name="onboarding_start_backup_summary">In a file, Google Drive or on your sync server</string>
     <string name="onboarding_start_other_device">I use %1$s on another device</string>
     <string name="onboarding_start_other_device_summary">Link this one to your sync server</string>
-    <string name="onboarding_restore_subtitle">Choose a %1$s backup file. It is restored in the background while you finish setting up.</string>
-    <string name="onboarding_restore_choose">Choose a backup file</string>
+    <string name="onboarding_restore_subtitle">Choose a %1$s backup. It is restored in the background while you finish setting up.</string>
+    <string name="onboarding_restore_choose">Choose a backup</string>
     <string name="onboarding_sync_heading">Use %1$s on more devices?</string>
     <string name="onboarding_sync_subtitle">Keep your library, progress and settings the same everywhere, through a sync server you run yourself.</string>
     <string name="onboarding_sync_code_summary">From a linked device\'s Sync → Link a device or your account\'s web page, or an invite from your server\'s admin</string>
@@ -954,11 +961,14 @@
     <string name="action_previous_match">Previous match</string>
     <string name="action_next_match">Next match</string>
     <string name="book_reader_search_all_chapters">Search all chapters</string>
+    <string name="book_reader_search_show_all">Show all matches</string>
+    <string name="book_reader_search_all_matches">All matches</string>
     <string name="book_reader_search_all_downloaded">Downloaded chapters only</string>
     <string name="book_reader_search_all_starting">Searching…</string>
     <string name="book_reader_search_all_searching">Searching chapter %1$d of %2$d…</string>
     <string name="book_reader_search_all_found">%1$s in %2$s</string>
     <string name="book_reader_search_all_none">No matches in downloaded chapters</string>
+    <string name="book_reader_search_none">No matches</string>
     <string name="book_reader_automatic_translation">Translate selected text automatically</string>
     <string name="book_reader_automatic_translation_summary">Translation starts after text selection settles and uses this profile’s Translation engine and target language.</string>
     <string name="book_reader_configure_translation">Configure translation</string>
@@ -1109,7 +1119,7 @@
     <string name="follow_language">Follow language</string>
     <string name="time_24_hours">24-hour</string>
     <string name="time_12_hours">12-hour</string>
-    <string name="pref_display_images_description">Render images in manga descriptions</string>
+    <string name="pref_display_images_description">Show images in descriptions</string>
 
     <string name="pref_manage_notifications">Manage notifications</string>
     <string name="pref_category_notifications">Notifications</string>
@@ -1171,9 +1181,9 @@
     <string name="library_updates_not_checked">Not checked</string>
     <string name="library_updates_own_skip_rules">Own skip rules</string>
     <string name="library_updates_show_all">Show all</string>
-    <string name="library_updates_show_fewer">Show fewer</string>
+    <string name="action_show_fewer">Show fewer</string>
     <string name="library_updates_skip_completed">It\'s completed</string>
-    <string name="library_updates_skip_unseen">It has unseen items</string>
+    <string name="library_updates_skip_unread">It has unread items</string>
     <string name="library_updates_skip_not_started">You haven\'t started it</string>
     <string name="library_updates_skip_outside_release">Only check near its expected release</string>
     <string name="library_updates_check_automatically">Check automatically</string>
@@ -1262,8 +1272,8 @@
     <string name="library_update_pause_until_title">Pause until</string>
     <string name="action_retry_all">Retry all</string>
     <string name="library_update_report_unknown_source">Unknown source</string>
-    <string name="library_update_report_rechecked">Rechecked</string>
-    <string name="library_update_report_with_rechecked">%s · rechecked</string>
+    <string name="library_update_report_checked_separately">Checked separately</string>
+    <string name="library_update_report_last_update">Last library update</string>
     <string name="library_update_report_took">took %s</string>
     <string name="library_update_report_checked_of">%1$d of %2$d checked</string>
     <string name="library_update_report_checking">Checking %1$d of %2$d</string>
@@ -1283,7 +1293,7 @@
     <string name="library_update_reason_type_off">Type switched off</string>
     <string name="library_update_reason_not_due">Not due yet</string>
     <string name="library_update_reason_fetch_once">Source checks it only once</string>
-    <string name="library_update_reason_has_unseen">Has unseen items</string>
+    <string name="library_update_reason_has_unread">Has unread items</string>
     <string name="library_update_reason_not_started">Not started</string>
     <string name="library_update_reason_outside_release">No release expected yet</string>
     <string name="pref_library_update_interval">Automatic updates</string>
@@ -1302,7 +1312,7 @@
     <string name="charging">When charging</string>
     <string name="restrictions">Restrictions: %s</string>
 
-    <string name="pref_library_update_show_tab_badge">Show unseen count on Updates icon</string>
+    <string name="pref_library_update_show_tab_badge">Show unread count on Updates icon</string>
 
     <string name="pref_library_update_refresh_metadata">Automatically refresh metadata</string>
     <string name="pref_library_update_refresh_metadata_summary">Check for new cover and details when updating library</string>
@@ -1320,9 +1330,9 @@
     <string name="pref_chapter_lists">Chapters and episodes</string>
     <!-- This should be to the left for RTL locales -->
     <!-- This should be to the right for RTL locales -->
-    <string name="pref_mark_duplicate_read_chapter_read">Mark duplicates as seen</string>
+    <string name="pref_mark_duplicate_read_chapter_read">Mark duplicates as read</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">After you finish one</string>
-    <string name="pref_mark_duplicate_read_chapter_read_new">When a seen one is fetched again</string>
+    <string name="pref_mark_duplicate_read_chapter_read_new">When one you\'ve read is fetched again</string>
 
     <string name="pref_hide_missing_chapter_indicators">Hide gaps in numbering</string>
     <string name="pref_disallow_non_ascii_filenames">Disallow non-ASCII filenames</string>
@@ -1496,7 +1506,7 @@
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
     <string name="ext_revoke_trust">Revoke trusted unknown extensions</string>
     <string name="ext_revoke_trust_confirm_title">Revoke trusted extensions?</string>
-    <string name="ext_revoke_trust_confirm_text">Extensions you trusted by hand stop working until you trust them again.</string>
+    <string name="ext_revoke_trust_confirm_text">Extensions you trusted by hand, and those whose store you deleted, stop working until you trust them again.</string>
     <string name="ext_revoke_trust_confirm">Revoke</string>
     <string name="ext_revoke_trust_done">Trust revoked</string>
     <string name="downloading_with_progress">Downloading… (%d%%)</string>
@@ -1780,8 +1790,8 @@
 
       <!-- Downloads section -->
     <string name="pref_category_delete_chapters">Delete items</string>
-    <string name="pref_remove_after_marked_as_read">After manually marked as seen</string>
-    <string name="pref_remove_after_read">After seeing automatically delete</string>
+    <string name="pref_remove_after_marked_as_read">After manually marked as read</string>
+    <string name="pref_remove_after_read">After reading automatically delete</string>
     <string name="pref_remove_bookmarked_chapters">Allow deleting bookmarked items</string>
     <string name="pref_remove_exclude_categories">Excluded categories</string>
     <string name="downloads_counting">Counting… %1$s so far</string>
@@ -1794,16 +1804,16 @@
     <string name="storage_failed_to_create_download_directory">Failed to create download directory</string>
     <string name="storage_failed_to_create_directory">Failed to create directory: %s</string>
     <string name="disabled">Disabled</string>
-    <string name="last_read_chapter">Last seen item</string>
-    <string name="second_to_last">Second to last seen item</string>
-    <string name="third_to_last">Third to last seen item</string>
-    <string name="fourth_to_last">Fourth to last seen item</string>
-    <string name="fifth_to_last">Fifth to last seen item</string>
+    <string name="last_read_chapter">Last read item</string>
+    <string name="second_to_last">Second to last read item</string>
+    <string name="third_to_last">Third to last read item</string>
+    <string name="fourth_to_last">Fourth to last read item</string>
+    <string name="fifth_to_last">Fifth to last read item</string>
     <string name="pref_category_auto_download">Auto-download</string>
     <string name="pref_download_new">Download new items</string>
     <string name="pref_new_chapters_default_summary">For series that follow library rules</string>
     <string name="pref_own_new_chapter_choices">Series with their own choice</string>
-    <string name="pref_download_new_unread_chapters_only">Skip downloading duplicate seen items</string>
+    <string name="pref_download_new_unread_chapters_only">Skip downloading duplicate read items</string>
     <string name="pref_download_new_categories_details">Entries in excluded categories will not be downloaded even if they are also in included categories.</string>
     <string name="download_ahead">Download ahead</string>
     <string name="auto_download_while_reading">Auto download while viewing</string>
@@ -1811,7 +1821,7 @@
     <string name="pref_category_auto_translate">Auto-translate</string>
     <string name="pref_translate_new">Translate new items</string>
     <string name="pref_translate_ahead">Translate ahead while viewing</string>
-    <!-- %s is how far ahead, such as "Next 3 unseen items" -->
+    <!-- %s is how far ahead, such as "Next 3 unread items" -->
     <string name="pref_translate_ahead_summary">%s, in series that translate</string>
     <string name="pref_chapter_work_only_while_charging">Only while charging</string>
     <string name="pref_translate_only_over_wifi_summary">For engines that send text over the network</string>
@@ -1820,7 +1830,7 @@
     <string name="pref_category_auto_enhance">Auto-enhance</string>
     <string name="pref_enhance_new">Enhance new items</string>
     <string name="pref_enhance_ahead">Enhance ahead while viewing</string>
-    <!-- %s is how far ahead, such as "Next 3 unseen items" -->
+    <!-- %s is how far ahead, such as "Next 3 unread items" -->
     <string name="pref_enhance_ahead_summary">%s, in series that enhance</string>
     <string name="pref_enhance_info">Items are enhanced with their series\' upscaling, and series with upscaling off are skipped. Only downloaded items or items being downloaded are enhanced.</string>
     <string name="save_chapter_as_cbz">Save items as CBZ archive</string>
@@ -2183,6 +2193,7 @@
     <string name="action_edit_interface_size">Edit interface size</string>
     <string name="restart_app_title">Restart now?</string>
     <string name="restart_app_language">The new language applies when the app starts again.</string>
+    <string name="app_language_translated_share">At most %1$d%% of Katari is translated so far. The rest stays in English.</string>
     <string name="action_restart">Restart</string>
     <string name="action_later">Later</string>
     <string name="pref_verbose_logging">Verbose logging</string>
@@ -2219,7 +2230,7 @@
     <string name="profiles_name_exists">A profile with this name already exists</string>
     <string name="profiles_archive_profile_confirmation">Archive %1$s?</string>
     <string name="profiles_add_sources_off">Its sources start turned off. Turn on the ones you want in Browse.</string>
-    <string name="delete_named_title">Delete %1$s?</string>
+    <string name="delete_named_title">Delete “%1$s”?</string>
     <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads another profile also has stay.</string>
     <!-- The same while this device syncs -->
     <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads another profile also has stay.</string>
@@ -2917,13 +2928,13 @@
     <string name="pref_duplicate_detection_title_exclusions_summary">Text in brackets, and patterns you add</string>
     <string name="pref_duplicate_detection_title_exclusions_screen_summary">Left out of both titles before they are compared</string>
     <string name="pref_duplicate_detection_title_exclusions_empty">No patterns yet</string>
-    <string name="pref_duplicate_detection_title_exclusions_help">Use one pattern per rule. `*` matches any text. Examples: `[*]`, `(*)`, `(Official*)`. Rules are applied in order on both titles.</string>
+    <string name="pref_duplicate_detection_title_exclusions_help">Use one pattern per rule. * matches any text. Examples: [*] (*) (Official*). Rules are applied in order on both titles.</string>
     <string name="pref_duplicate_detection_title_exclusions_add">Add pattern</string>
     <string name="pref_duplicate_detection_title_exclusions_edit">Edit pattern</string>
     <string name="pref_duplicate_detection_title_exclusions_delete">Delete pattern</string>
     <string name="pref_duplicate_detection_title_exclusions_delete_confirmation">Remove the pattern "%1$s"?</string>
     <string name="pref_duplicate_detection_title_exclusions_pattern">Pattern</string>
-    <string name="pref_duplicate_detection_title_exclusions_pattern_help">`*` matches any text. Matching is case-insensitive.</string>
+    <string name="pref_duplicate_detection_title_exclusions_pattern_help">* matches any text. Matching is case-insensitive.</string>
     <string name="pref_duplicate_detection_title_exclusions_error_blank">Pattern is required</string>
     <string name="pref_duplicate_detection_title_exclusions_error_exists">This pattern already exists</string>
     <string name="pref_duplicate_detection_title_exclusions_error_catch_all">This pattern would erase the whole title. Use a narrower pattern.</string>
@@ -2972,7 +2983,6 @@
     <string name="sort_by_source">By source</string>
     <string name="download_unread">Unread</string>
     <string name="download_unwatched">Unwatched</string>
-    <string name="download_unseen">Unseen</string>
     <string name="download_bookmarked">Bookmarked</string>
     <string name="custom_cover">Custom cover</string>
     <string name="manga_cover">Cover</string>
@@ -3024,6 +3034,8 @@
     <string name="no_scanlators_found">No scanlators found</string>
     <!-- Under an excluded scanlator, translator or release group that no chapter of the title is credited to -->
     <string name="scanlator_not_credited">No chapter is credited this way now</string>
+    <string name="scanlator_not_credited_episodes">No episode is credited this way now</string>
+    <string name="scanlator_not_credited_items">No item is credited this way now</string>
 
     <string name="unread">Unread</string>
     <string name="completed">Completed</string>
@@ -3214,7 +3226,6 @@
     <string name="app_update_version">Version %1$s</string>
     <string name="app_update_now">Update now</string>
     <string name="app_update_skip_version">Skip this version</string>
-    <string name="app_update_fewer_fixes">Show fewer fixes</string>
     <string name="app_update_allow_installs">Allow installs</string>
     <string name="app_update_permission_note">Android needs your permission for Katari to install updates. Allow Katari to install apps, then come back. You only need to do this once.</string>
     <string name="app_update_installing">Installing…</string>

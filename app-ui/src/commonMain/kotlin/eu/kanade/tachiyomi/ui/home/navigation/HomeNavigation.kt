@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.home.navigation
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -238,9 +239,12 @@ private const val OVERFLOW_TEST_TAG = "home_tab_overflow"
 
 @Composable
 private fun HomeNavigationMenuIcon(selectedOverflowTab: HomeScreenTabs?) {
+    val motion = KatariTheme.motion
     AnimatedContent(
         targetState = selectedOverflowTab,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = {
+            fadeIn(motion.fade()) togetherWith fadeOut(motion.fade()) using SizeTransform { _, _ -> motion.moveSmall() }
+        },
         contentAlignment = Alignment.Center,
         label = "homeNavigationMenuIcon",
     ) { activeTab ->

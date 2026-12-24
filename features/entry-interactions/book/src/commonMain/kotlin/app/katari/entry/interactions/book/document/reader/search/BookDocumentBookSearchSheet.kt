@@ -27,10 +27,14 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** Searches the book's downloaded chapters for [query] and lists what it finds, chapter by chapter, as it goes. */
+/**
+ * Searches the book's downloaded chapters for [query] and lists what it finds, chapter by chapter, as it goes. The
+ * matches of a book of [oneChapter] are one list.
+ */
 @Composable
 internal fun BookDocumentBookSearchSheet(
     query: String,
+    oneChapter: Boolean,
     bookSearch: BookDocumentBookSearch,
     onResultClick: (BookDocumentBookSearchResult) -> Unit,
     onDismissRequest: () -> Unit,
@@ -41,7 +45,15 @@ internal fun BookDocumentBookSearchSheet(
     }
     Sheet(onDismissRequest = onDismissRequest, capHeight = true) {
         Column {
-            SheetHeader(title = stringResource(MR.strings.book_reader_search_all_chapters))
+            SheetHeader(
+                title = stringResource(
+                    if (oneChapter) {
+                        MR.strings.book_reader_search_all_matches
+                    } else {
+                        MR.strings.book_reader_search_all_chapters
+                    },
+                ),
+            )
             RowList(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -50,26 +62,32 @@ internal fun BookDocumentBookSearchSheet(
             ) {
                 item(key = STATUS_ROW) {
                     SettingsRow(
-                        title = progress.statusText(),
-                        subtitle = stringResource(MR.strings.book_reader_search_all_downloaded),
+                        title = if (oneChapter) progress.oneChapterStatusText() else progress.statusText(),
+                        subtitle = if (oneChapter) {
+                            null
+                        } else {
+                            stringResource(MR.strings.book_reader_search_all_downloaded)
+                        },
                     )
                 }
                 progress?.chapters.orEmpty().forEach { chapter ->
-                    item(key = "chapter:${chapter.chapter.id}") {
-                        RowGroupHeader(
-                            text = chapter.chapter.name,
-                            trailing = {
-                                Text(
-                                    pluralStringResource(
-                                        MR.plurals.book_reader_search_matches,
-                                        chapter.matchCount,
-                                        chapter.matchCount,
-                                    ),
-                                    role = TextRole.Supporting,
-                                    tone = ContentTone.Secondary,
-                                )
-                            },
-                        )
+                    if (!oneChapter) {
+                        item(key = "chapter:${chapter.chapter.id}") {
+                            RowGroupHeader(
+                                text = chapter.chapter.name,
+                                trailing = {
+                                    Text(
+                                        pluralStringResource(
+                                            MR.plurals.book_reader_search_matches,
+                                            chapter.matchCount,
+                                            chapter.matchCount,
+                                        ),
+                                        role = TextRole.Supporting,
+                                        tone = ContentTone.Secondary,
+                                    )
+                                },
+                            )
+                        }
                     }
                     itemsIndexed(
                         chapter.results,
@@ -102,6 +120,13 @@ private fun BookDocumentBookSearchProgress?.statusText(): String = when {
         pluralStringResource(MR.plurals.book_reader_search_matches, matchCount, matchCount),
         pluralStringResource(MR.plurals.book_reader_search_chapters, chapters.size, chapters.size),
     )
+}
+
+@Composable
+private fun BookDocumentBookSearchProgress?.oneChapterStatusText(): String = when {
+    this == null || !done -> stringResource(MR.strings.book_reader_search_all_starting)
+    chapters.isEmpty() -> stringResource(MR.strings.book_reader_search_none)
+    else -> pluralStringResource(MR.plurals.book_reader_search_matches, matchCount, matchCount)
 }
 
 private const val STATUS_ROW = "status"

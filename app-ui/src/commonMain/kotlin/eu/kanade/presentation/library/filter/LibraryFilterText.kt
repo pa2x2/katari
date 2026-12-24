@@ -3,9 +3,8 @@ package eu.kanade.presentation.library.filter
 import androidx.compose.runtime.Composable
 import app.katari.entry.interactions.library.EntryLibraryFilterAvailability
 import app.katari.entry.interactions.library.EntryLibraryFilterKind
-import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.entry.selectionEntryTypePresentation
 import eu.kanade.presentation.filter.filterStateLabel
-import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.library.LibraryFiltering
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -14,14 +13,10 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 internal fun EntryLibraryFilterKind.label(availability: EntryLibraryFilterAvailability): String = when (this) {
     EntryLibraryFilterKind.DOWNLOADED -> stringResource(MR.strings.label_downloaded)
-    // Each type names its own unconsumed state; a mixed library lists every distinct name.
-    EntryLibraryFilterKind.UNCONSUMED ->
-        availability.progressSummary.applicableTypes
-            .sortedBy(EntryType::ordinal)
-            .map { it.entryTypePresentation().filterUnconsumedLabel }
-            .distinct()
-            .map { stringResource(it) }
-            .joinToString(separator = " / ")
+    EntryLibraryFilterKind.UNCONSUMED -> {
+        val types = availability.progressSummary.applicableTypes
+        stringResource(types.selectionEntryTypePresentation().filterUnconsumedLabel)
+    }
     EntryLibraryFilterKind.NOT_STARTED -> stringResource(MR.strings.label_not_started)
     EntryLibraryFilterKind.BOOKMARKED -> stringResource(MR.strings.action_filter_bookmarked)
     EntryLibraryFilterKind.COMPLETED -> stringResource(MR.strings.completed)

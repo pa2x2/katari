@@ -23,6 +23,7 @@ import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -64,7 +65,7 @@ fun TextRecognitionLanguagesList(
         }
         itemsIndexed(choices, key = { _, choice -> "choice-${choice.language.value}" }) { index, choice ->
             val pipeline = choice.pipeline
-            RowGroupItem(position = RowGroupPosition.of(index, choiceRowCount), modifier = Modifier.animateItem()) {
+            RowGroupItem(position = RowGroupPosition.of(index, choiceRowCount), modifier = itemMotion()) {
                 LanguageRow(
                     title = choice.language.displayName(),
                     pipelineLabel = selectionLabel(choice.selection),
@@ -93,7 +94,7 @@ fun TextRecognitionLanguagesList(
         item(key = "add-choice") {
             RowGroupItem(
                 position = RowGroupPosition.of(choiceRowCount - 1, choiceRowCount),
-                modifier = Modifier.animateItem(),
+                modifier = itemMotion(),
             ) {
                 SettingsRow(
                     title = stringResource(MR.strings.text_recognition_languages_add),

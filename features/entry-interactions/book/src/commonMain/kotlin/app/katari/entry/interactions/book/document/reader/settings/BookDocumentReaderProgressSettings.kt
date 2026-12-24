@@ -1,11 +1,16 @@
 package app.katari.entry.interactions.book.document.reader.settings
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import app.katari.entry.viewer.settings.ViewerSettingBinding
 import app.katari.entry.viewer.settings.ui.binding.ViewerSettingChipsRow
+import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -17,7 +22,12 @@ internal fun BookDocumentReaderProgressStyleSettings(
     available: Boolean,
 ) {
     val showProgressSetting by showProgressBinding.state.collectAsState()
-    AnimatedVisibility(visible = showProgressSetting.effectiveValue && available) {
+    val motion = KatariTheme.motion
+    AnimatedVisibility(
+        visible = showProgressSetting.effectiveValue && available,
+        enter = fadeIn(motion.fade()) + expandVertically(motion.move()),
+        exit = shrinkVertically(motion.move()) + fadeOut(motion.fade()),
+    ) {
         ViewerSettingChipsRow(
             title = stringResource(MR.strings.pref_book_document_reader_reading_progress_style),
             binding = styleBinding,

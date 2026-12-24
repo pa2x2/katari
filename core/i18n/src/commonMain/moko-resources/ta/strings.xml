@@ -98,8 +98,6 @@
     <string name="action_bookmark">புக்மார்க்கு அத்தியாயம்</string>
     <string name="action_remove_bookmark">Unbookmark அத்தியாயம்</string>
     <string name="action_move_category">வகைகளை அமைக்கவும்</string>
-    <string name="delete_category_confirmation">\"%s\" என்ற வகையை நீக்க விரும்புகிறீர்களா?</string>
-    <string name="delete_category">வகையை நீக்கு</string>
     <string name="action_delete">நீக்கு</string>
     <string name="action_update_library">நூலகத்தைப் புதுப்பிக்கவும்</string>
     <string name="action_enable_all">அனைத்தையும் இயக்கு</string>
@@ -586,7 +584,6 @@
     <string name="storage_failed_to_create_directory">கோப்பகத்தை உருவாக்குவதில் தோல்வி: %s</string>
     <string name="storage_failed_to_create_download_directory">பதிவிறக்க கோப்பகத்தை உருவாக்குவதில் தோல்வி</string>
     <string name="action_webview_close_tab">தாவலை மூடு</string>
-    <string name="pref_display_images_description">மங்கா விளக்கங்களில் படங்களை வழங்கவும்</string>
     <string name="pref_disallow_non_ascii_filenames">ASCII அல்லாத கோப்பு பெயர்களை அனுமதிக்க வேண்டாம்</string>
     <string name="pref_download_concurrent_sources">ஒரே நேரத்தில் மூல பதிவிறக்கங்கள்</string>
     <string name="pref_download_concurrent_pages">ஒரே நேரத்தில் பக்க பதிவிறக்கங்கள்</string>

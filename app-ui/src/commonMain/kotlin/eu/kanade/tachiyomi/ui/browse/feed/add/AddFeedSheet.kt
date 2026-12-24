@@ -281,7 +281,11 @@ private fun AddFeedSourceRow(
     expanded: Boolean?,
     onClick: () -> Unit,
 ) {
-    val arrowRotation by animateFloatAsState(targetValue = if (expanded == true) 180f else 0f, label = "expand")
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (expanded == true) 180f else 0f,
+        animationSpec = KatariTheme.motion.moveSmall(),
+        label = "expand",
+    )
     BaseSourceItem(
         source = source,
         onClickItem = onClick,

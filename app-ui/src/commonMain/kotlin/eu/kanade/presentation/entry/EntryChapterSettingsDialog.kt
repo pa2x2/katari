@@ -310,7 +310,7 @@ private fun ColumnScope.DisplayPage(
         RowGroupHeader(stringResource(MR.strings.merge_kind_title))
         RowGroup {
             listOf(
-                Triple(MergeKind.VERSIONS, MR.strings.merge_kind_versions, MR.strings.merge_kind_versions_summary),
+                Triple(MergeKind.VERSIONS, MR.strings.merge_kind_versions, presentation.merge.versionsSummary),
                 Triple(MergeKind.PARTS, MR.strings.merge_kind_parts, MR.strings.merge_kind_parts_summary),
             ).forEach { (kind, title, summary) ->
                 row(key = kind) {

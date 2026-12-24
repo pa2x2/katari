@@ -15,7 +15,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import app.katari.core.platform.network.NetworkConnectivity
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.video.engine.mpv.addon.MpvAddon
 import app.katari.video.engine.mpv.install.MpvAddonInstallStatus
 import app.katari.video.engine.mpv.install.MpvAddonInstallation
@@ -85,7 +85,7 @@ internal fun VideoPlayerAddonProblemOverlay(
                 modifier = modifier,
                 heading = heading,
                 progress = {
-                    LinearProgressIndicator(
+                    WavyProgressIndicator(
                         modifier = Modifier.fillMaxWidth(),
                         progress = progress?.let { value -> { value } },
                     )
@@ -118,7 +118,7 @@ internal fun VideoPlayerAddonProblemOverlay(
             onBack = onBack,
             modifier = modifier,
             heading = heading,
-            progress = { LinearProgressIndicator(modifier = Modifier.fillMaxWidth()) },
+            progress = { WavyProgressIndicator(modifier = Modifier.fillMaxWidth()) },
         ) {}
         is MpvAddonInstallStatus.Failed -> VideoPlayerProblemFrame(
             title = title,

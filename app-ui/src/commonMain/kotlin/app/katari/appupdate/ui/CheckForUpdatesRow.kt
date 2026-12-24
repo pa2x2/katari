@@ -1,6 +1,10 @@
 package app.katari.appupdate.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -22,7 +26,12 @@ fun CheckForUpdatesRow(subtitle: String?, checking: Boolean, onClick: () -> Unit
         title = stringResource(MR.strings.check_for_updates),
         subtitle = subtitle,
         widget = {
-            AnimatedVisibility(visible = checking) {
+            val motion = KatariTheme.motion
+            AnimatedVisibility(
+                visible = checking,
+                enter = fadeIn(motion.fade()) + expandHorizontally(motion.move()),
+                exit = shrinkHorizontally(motion.move()) + fadeOut(motion.fade()),
+            ) {
                 LoadingIndicator(modifier = Modifier.size(KatariTheme.sizes.icon))
             }
         },

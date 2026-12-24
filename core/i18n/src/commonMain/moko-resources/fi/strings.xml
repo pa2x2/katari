@@ -382,7 +382,6 @@
     <string name="ext_install_service_notif">Asennetaan laajennusta…</string>
     <string name="ext_installer_pref">Asentaja</string>
     <string name="action_sort_unread_count">Lukemattomien määrä</string>
-    <string name="delete_category">Poista kategoria</string>
     <string name="pref_low">Alhainen</string>
     <string name="pref_remove_exclude_categories">Poissuljetut kategoriat</string>
     <string name="pref_lowest">Alhaisin</string>
@@ -398,7 +397,6 @@
     <string name="theme_tidalwave">Vuorovesiaalto</string>
     <string name="pref_high">Korkea</string>
     <string name="download_ahead">Etukäteen lataus</string>
-    <string name="delete_category_confirmation">Haluatko poistaa kategorian \"%s\"?</string>
     <string name="restore_miui_warning">Varmuuskopiointi/palautus ei välttämättä toimi oikein, jos MIUI-optimointi on poistettu käytöstä.</string>
     <string name="popular">Suositut</string>
     <string name="publishing_finished">Julkaiseminen päättynyt</string>

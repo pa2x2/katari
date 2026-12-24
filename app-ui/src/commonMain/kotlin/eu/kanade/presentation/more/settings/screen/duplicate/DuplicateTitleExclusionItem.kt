@@ -29,13 +29,13 @@ internal fun DuplicateTitleExclusionItem(
             Row {
                 IconButton(
                     icon = MaterialSymbols.Rounded.KeyboardArrowUp,
-                    contentDescription = stringResource(MR.strings.action_move_to_top),
+                    contentDescription = stringResource(MR.strings.action_move_up),
                     onClick = onMoveUp,
                     enabled = canMoveUp,
                 )
                 IconButton(
                     icon = MaterialSymbols.Rounded.KeyboardArrowDown,
-                    contentDescription = stringResource(MR.strings.action_move_to_bottom),
+                    contentDescription = stringResource(MR.strings.action_move_down),
                     onClick = onMoveDown,
                     enabled = canMoveDown,
                 )

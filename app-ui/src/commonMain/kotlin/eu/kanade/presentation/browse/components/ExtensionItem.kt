@@ -84,7 +84,12 @@ internal fun ExtensionItemIcon(
     installStep: InstallStep,
 ) {
     val idle = installStep.isCompleted()
-    val iconShown by animateFloatAsState(targetValue = if (idle) 1f else 0f, label = "iconShown")
+    val motion = KatariTheme.motion
+    val iconShown by animateFloatAsState(
+        targetValue = if (idle) 1f else 0f,
+        animationSpec = motion.fade(),
+        label = "iconShown",
+    )
     Box(contentAlignment = Alignment.Center) {
         // Stays laid out while hidden, so the row keeps its height and the indicator its size
         LocalAppUiGraph.current.sourceRows.ExtensionIcon(
@@ -95,8 +100,8 @@ internal fun ExtensionItemIcon(
         AnimatedVisibility(
             visible = !idle,
             modifier = Modifier.matchParentSize(),
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(motion.fade()),
+            exit = fadeOut(motion.fade()),
         ) {
             LoadingIndicator(modifier = Modifier.fillMaxSize())
         }

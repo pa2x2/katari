@@ -294,9 +294,7 @@
     <string name="show_chapter_number">Skyriaus numeris</string>
     <string name="show_title">Šaltinio pavadinimas</string>
     <string name="source_unsupported">Šaltinis nepalaikomas</string>
-    <string name="delete_category">Ištrinti kategoriją</string>
     <string name="action_sort_unread_count">Neskaitytų skaičius</string>
-    <string name="delete_category_confirmation">Ar tikrai norite ištrinti kategoriją \"%s\"?</string>
     <string name="theme_lavender">Levandos</string>
     <string name="action_close">Uždaryti</string>
     <string name="pref_app_language">Programos kalba</string>

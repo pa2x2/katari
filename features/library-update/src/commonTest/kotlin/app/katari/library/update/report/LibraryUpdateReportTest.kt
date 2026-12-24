@@ -23,11 +23,11 @@ class LibraryUpdateReportTest {
 
         paused.pausedSources.map { source -> source.sourceId to source.items.map { it.entry.id } } shouldBe
             listOf(PAUSED to listOf(1L, 2L))
-        paused.noChanges.map { it.entry.id } shouldBe listOf(3L)
+        paused.checkedSeparately!!.items.map { it.entry.id } shouldBe listOf(3L)
         paused.notChecked shouldBe emptyMap()
         resumed.pausedSources.map { source -> source.sourceId to source.items.map { it.entry.id } } shouldBe
             listOf(PAUSED to listOf(1L))
-        resumed.noChanges.map { it.entry.id } shouldBe listOf(2L, 3L)
+        resumed.checkedSeparately!!.items.map { it.entry.id } shouldBe listOf(2L, 3L)
     }
 
     private val run = LibraryUpdateRun(

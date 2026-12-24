@@ -21,6 +21,7 @@ import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.TwoPanes
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.refresh.PullRefresh
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.sync.ui.entry.EntrySync
 import app.katari.sync.ui.question.EntryQuestionBanner
@@ -94,8 +95,16 @@ internal fun SingleTitleScreen(
         topBar = {
             val titleScrolledAway by remember { derivedStateOf { scrollState.value > headerHeight } }
             val scrolled by remember { derivedStateOf { scrollState.value > 0 } }
-            val titleAlpha by animateFloatAsState(if (titleScrolledAway) 1f else 0f, label = "Top Bar Title")
-            val backgroundAlpha by animateFloatAsState(if (scrolled) 1f else 0f, label = "Top Bar Background")
+            val titleAlpha by animateFloatAsState(
+                if (titleScrolledAway) 1f else 0f,
+                KatariTheme.motion.fade(),
+                label = "Top Bar Title",
+            )
+            val backgroundAlpha by animateFloatAsState(
+                if (scrolled) 1f else 0f,
+                KatariTheme.motion.fade(),
+                label = "Top Bar Background",
+            )
             EntryToolbar(
                 title = entry.displayTitle,
                 navigateUp = navigateUp,

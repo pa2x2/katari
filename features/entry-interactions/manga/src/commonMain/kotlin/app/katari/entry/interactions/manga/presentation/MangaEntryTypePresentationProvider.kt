@@ -2,6 +2,7 @@ package app.katari.entry.interactions.manga.presentation
 
 import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentation
 import app.katari.entry.interactions.presentation.EntryMarkedVocabulary
+import app.katari.entry.interactions.presentation.EntryMergeVocabulary
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
 import app.katari.entry.interactions.presentation.EntryReleaseEstimateVocabulary
@@ -48,6 +49,15 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         childNumberDisplayLabel = MR.strings.display_mode_chapter,
         childNumberShortLabel = MR.strings.display_mode_chapter_short,
         currentVersionLabel = MR.strings.merge_version_reading,
+        merge = EntryMergeVocabulary(
+            versionsSummary = MR.strings.merge_kind_versions_summary,
+            partsExplanation = MR.strings.merge_editor_summary,
+            versionsExplanation = MR.strings.merge_editor_summary_versions,
+            mainKeepsLabel = MR.strings.merge_editor_main_keeps,
+            firstTitleLabel = MR.strings.merge_editor_read_first,
+            listTitle = MR.strings.merge_editor_preview,
+        ),
+        goToCurrentChildLabel = MR.strings.action_go_to_current_chapter,
         childNameSettingTitle = MR.strings.name_chapters_by,
         childNumberSettingLabel = MR.strings.show_chapter_number,
         deleteChildrenConfirmationLabel = MR.strings.confirm_delete_chapters,
@@ -59,6 +69,7 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
         scanlatorLabel = MR.strings.scanlator,
         excludeScanlatorsLabel = MR.strings.exclude_scanlators,
         noScanlatorsFoundLabel = MR.strings.no_scanlators_found,
+        scanlatorNotCreditedLabel = MR.strings.scanlator_not_credited,
         noNextChildLabel = MR.strings.no_next_chapter,
         viewerUnavailableLabel = MR.strings.viewer_unavailable_reading,
         settingsTitle = MR.strings.chapter_settings,

@@ -21,7 +21,6 @@ import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.source.entry.EntryType
-import eu.kanade.tachiyomi.util.system.LocaleHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -61,7 +60,7 @@ internal class MigrationConfigViewModel(
         compareBy<MigrationSource>(
             { !it.isSelected },
             { includedSources.indexOf(it.id) },
-            { with(it) { "$name ($shortLanguage)" } },
+            { it.source.visualName },
         )
     }
 
@@ -232,9 +231,4 @@ data class MigrationSource(
 ) {
     val id: Long
         inline get() = source.id
-
-    val name: String
-        inline get() = source.name
-
-    val shortLanguage: String = LocaleHelper.getShortDisplayName(source.lang)
 }

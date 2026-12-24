@@ -33,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -67,13 +66,16 @@ fun DockScope.FloatingDockItem(
     modifier: Modifier = Modifier,
     menu: (@Composable () -> Unit)? = null,
 ) {
+    val motion = KatariTheme.motion
     val colors = KatariTheme.colors
     val container by animateColorAsState(
-        targetValue = if (selected) colors.secondaryContainer else Color.Transparent,
+        targetValue = colors.secondaryContainer.copy(alpha = if (selected) 1f else 0f),
+        animationSpec = motion.fade(),
         label = "dockItemContainer",
     )
     val content by animateColorAsState(
         targetValue = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        animationSpec = motion.fade(),
         label = "dockItemContent",
     )
     val interactionSource = remember { MutableInteractionSource() }
@@ -114,8 +116,8 @@ fun DockScope.FloatingDockItem(
                     namedIcon()
                     AnimatedVisibility(
                         visible = selected,
-                        enter = fadeIn() + expandHorizontally(),
-                        exit = fadeOut() + shrinkHorizontally(),
+                        enter = fadeIn(motion.fade()) + expandHorizontally(motion.moveSmall()),
+                        exit = fadeOut(motion.fade()) + shrinkHorizontally(motion.moveSmall()),
                     ) {
                         FittingDockLabel(label, startGap = KatariTheme.spacing.s)
                     }
@@ -130,8 +132,8 @@ fun DockScope.FloatingDockItem(
                     namedIcon()
                     AnimatedVisibility(
                         visible = selected,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically(),
+                        enter = fadeIn(motion.fade()) + expandVertically(motion.moveSmall()),
+                        exit = fadeOut(motion.fade()) + shrinkVertically(motion.moveSmall()),
                     ) {
                         FittingDockLabel(
                             label = label,

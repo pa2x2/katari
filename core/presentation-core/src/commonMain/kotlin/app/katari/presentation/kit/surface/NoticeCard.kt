@@ -18,7 +18,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.TrailingControlsLayout
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 
@@ -76,7 +76,7 @@ fun NoticeCard(
                 keepsReadableLine = true,
                 below = {
                     if (progress != null) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth(), progress = progress, onContainer = true)
+                        WavyProgressIndicator(Modifier.fillMaxWidth(), progress = progress, onContainer = true)
                     }
                 },
                 modifier = Modifier
@@ -92,7 +92,7 @@ fun NoticeCard(
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.s)) {
                     NoticeText(text, detail)
                     if (progress != null) {
-                        LinearProgressIndicator(Modifier.fillMaxWidth(), progress = progress, onContainer = true)
+                        WavyProgressIndicator(Modifier.fillMaxWidth(), progress = progress, onContainer = true)
                     }
                 }
             }

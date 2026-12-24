@@ -14,6 +14,7 @@ import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMaxBy
 import app.katari.presentation.kit.feedback.StatusStrip
 import app.katari.presentation.kit.feedback.StatusStripTone
+import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -30,14 +31,15 @@ fun AppStateBanners(
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
+    val motion = KatariTheme.motion
     val mainInsets = WindowInsets.statusBars
     val mainInsetsTop = mainInsets.getTop(density)
     SubcomposeLayout(modifier = modifier) { constraints ->
         val indexingPlaceable = subcompose(0) {
             AnimatedVisibility(
                 visible = indexing,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
+                enter = expandVertically(motion.move()),
+                exit = shrinkVertically(motion.move()),
             ) {
                 StatusStrip(
                     text = stringResource(MR.strings.download_notifier_cache_renewal),
@@ -52,8 +54,8 @@ fun AppStateBanners(
         val downloadedOnlyPlaceable = subcompose(1) {
             AnimatedVisibility(
                 visible = downloadedOnlyMode,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
+                enter = expandVertically(motion.move()),
+                exit = shrinkVertically(motion.move()),
             ) {
                 val top = (mainInsetsTop - indexingHeight).coerceAtLeast(0)
                 StatusStrip(
@@ -68,8 +70,8 @@ fun AppStateBanners(
         val incognitoPlaceable = subcompose(2) {
             AnimatedVisibility(
                 visible = incognitoMode,
-                enter = expandVertically(),
-                exit = shrinkVertically(),
+                enter = expandVertically(motion.move()),
+                exit = shrinkVertically(motion.move()),
             ) {
                 val top = (mainInsetsTop - indexingHeight - downloadedOnlyHeight).coerceAtLeast(0)
                 StatusStrip(

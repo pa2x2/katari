@@ -15,6 +15,7 @@ import app.katari.presentation.kit.list.DetailLine
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.selection.selectableItem
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -74,10 +75,10 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
             is UpdatesUiModel.Header -> {
                 RowGroupHeader(
                     text = relativeDateText(model.date),
-                    modifier = Modifier.animateItem(),
+                    modifier = itemMotion(),
                 )
             }
-            is UpdatesUiModel.Item -> RowGroupItem(position = position, modifier = Modifier.animateItem()) {
+            is UpdatesUiModel.Item -> RowGroupItem(position = position, modifier = itemMotion()) {
                 UnifiedUpdatesUiItem(
                     item = model.item,
                     selectionMode = selectionMode,
@@ -91,7 +92,7 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
             }
             is UpdatesUiModel.GroupMember -> RowGroupItem(
                 position = position,
-                modifier = Modifier.animateItem(),
+                modifier = itemMotion(),
                 continuesAbove = true,
             ) {
                 UnifiedUpdatesUiItem(
@@ -107,7 +108,7 @@ internal fun LazyListScope.unifiedUpdatesUiItems(
                     showMemberTitle = model.group in groupsSpanningMembers,
                 )
             }
-            is UpdatesUiModel.Group -> RowGroupItem(position = position, modifier = Modifier.animateItem()) {
+            is UpdatesUiModel.Group -> RowGroupItem(position = position, modifier = itemMotion()) {
                 UpdatesGroupUiItem(
                     group = model,
                     selectionMode = selectionMode,
