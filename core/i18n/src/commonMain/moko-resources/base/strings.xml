@@ -207,6 +207,7 @@
     <string name="action_oldest">Oldest</string>
     <string name="action_asc">Ascending</string>
     <string name="action_desc">Descending</string>
+    <string name="action_move">Move</string>
     <string name="action_move_up">Move up</string>
     <string name="action_move_down">Move down</string>
     <string name="action_move_to_top">Move to top</string>
@@ -780,6 +781,8 @@
     <string name="keyboard_shortcut_move_end">Go to the first or last item</string>
     <string name="keyboard_shortcut_open_menu">Open the focused item\'s menu</string>
     <string name="keyboard_shortcut_open_focused">Open the focused item</string>
+    <string name="keyboard_shortcut_reorder">Move the focused item up or down</string>
+    <string name="keyboard_shortcut_reorder_end">Move it to the top or bottom</string>
     <string name="keyboard_shortcut_list">Show keyboard shortcuts</string>
     <string name="keyboard_shortcut_close_window">Close window</string>
     <string name="keyboard_shortcut_clear_selection">Clear selection</string>
@@ -2243,7 +2246,6 @@
     <string name="move_entries_action">Move to profile</string>
     <string name="move_entries_select_profile">Select destination profile</string>
     <string name="move_entries_select_category">Select destination category</string>
-    <string name="move_entries_confirm">Move</string>
     <!-- %1$s is a profile's name, here and in the choices under this title -->
     <string name="move_entries_conflict_title">%1$s already has this title</string>
     <string name="move_entries_keep_copy">Keep %1$s’s copy</string>

@@ -98,14 +98,15 @@ class DownloadQueueViewModel(
         downloadRuntime.cancelQueued(state.value.failed)
     }
 
-    /** Moves the row or source with key [from] to where [to] is while a drag is in progress. */
+    /** Moves the row or source with key [from] to where [to] is, which [submitArrangement] makes the queue's order. */
     fun arrange(from: String, to: String) {
         arranged.update { order -> (order ?: DownloadQueueOrder.of(state.value.groups)).moved(from, to) ?: order }
     }
 
-    /** Submits the order the drag arranged once it is released. */
+    /** Submits the arranged order once a drag is released, or at once after a move by the keyboard or a menu. */
     fun submitArrangement() {
-        if (arranged.value != null) reorder(state.value.groups.flatMap { it.items })
+        // The state takes on a new order only later
+        arranged.value?.let { order -> reorder(order.applyTo(state.value.groups).flatMap { it.items }) }
     }
 
     fun <R : Comparable<R>> sort(selector: (EntryDownloadQueueItem) -> R, reverse: Boolean) {

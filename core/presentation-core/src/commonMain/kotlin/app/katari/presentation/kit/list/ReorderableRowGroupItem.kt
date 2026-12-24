@@ -27,14 +27,16 @@ import sh.calvin.reorderable.ReorderableLazyListState
  * Categories. While it is dragged the row is lifted out of its card as a raised card of its own, and the place it would
  * drop into keeps the card's fill and frame with a dashed outline inside, so the card stays whole around the gap.
  * [modifier] goes on the slice, which moves with the drag; [content] reaches the drag handling through its
- * ReorderableCollectionItemScope, whose drag modifier the row's [ReorderHandle] takes. The other parameters are
- * [RowGroupItem]'s. Use it instead of a `ReorderableItem` around a [RowGroupItem].
+ * ReorderableCollectionItemScope, whose drag modifier the row's [ReorderHandle] takes. [reorder] is where the row
+ * stands among those it can move between, null for one that stays: the keyboard and screen readers move it from there.
+ * The other parameters are [RowGroupItem]'s. Use it instead of a `ReorderableItem` around a [RowGroupItem].
  */
 @Composable
 fun LazyItemScope.ReorderableRowGroupItem(
     state: ReorderableLazyListState,
     key: Any,
     position: RowGroupPosition,
+    reorder: ReorderPosition?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     selected: Boolean = false,
@@ -57,7 +59,7 @@ fun LazyItemScope.ReorderableRowGroupItem(
             inSelectedCard = inSelectedCard,
             lifted = isDragging,
         ) {
-            content()
+            ReorderKeys(key, reorder?.takeIf { it.count > 1 }) { content() }
         }
     }
 }

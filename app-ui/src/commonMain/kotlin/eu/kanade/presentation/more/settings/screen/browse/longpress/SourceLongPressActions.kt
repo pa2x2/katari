@@ -16,6 +16,7 @@ import app.katari.entry.interactions.media.EntryImmersiveSourceAvailability
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.layout.RowList
+import app.katari.presentation.kit.list.ReorderHandle
 import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupHeader
@@ -80,13 +81,17 @@ internal fun SourceLongPressActions(
         itemsIndexed(priority, key = { _, action -> actionKey(action) }) { index, action ->
             val position = RowGroupPosition.of(index, priority.size)
             if (overridePriority != null) {
-                ReorderableRowGroupItem(reorderableState, actionKey(action), position) {
+                ReorderableRowGroupItem(
+                    state = reorderableState,
+                    key = actionKey(action),
+                    position = position,
+                    reorder = ReorderPosition(index, priority.size) { to -> move(index, to) },
+                ) {
                     LongPressActionRow(
                         action = action,
                         supportingText = sourceActionSupportingText(action, immersiveAvailable),
                         modifier = Modifier.dragsWithMouse(this),
-                        handleModifier = Modifier.draggableHandle(),
-                        position = ReorderPosition(index, priority.size) { to -> move(index, to) },
+                        handle = { ReorderHandle(Modifier.draggableHandle()) },
                     )
                 }
             } else {

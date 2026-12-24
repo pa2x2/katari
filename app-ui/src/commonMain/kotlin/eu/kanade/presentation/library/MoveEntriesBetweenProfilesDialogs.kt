@@ -77,7 +77,7 @@ fun MoveEntriesCategoryDialog(
         optionLabel = { it?.name ?: defaultCategory },
         onDismissRequest = onDismissRequest,
         confirm = DialogAction(
-            label = stringResource(MR.strings.move_entries_confirm),
+            label = stringResource(MR.strings.action_move),
             onClick = { onCategorySelected(selectedCategoryId.takeUnless { it == Category.UNCATEGORIZED_ID }) },
         ),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),

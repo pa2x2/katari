@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.layout.scroll.STICKY_HEADER_KEY_PREFIX
 import app.katari.presentation.kit.layout.scroll.VerticalFastScroller
 import app.katari.presentation.kit.layout.scroll.drawVerticalScrollbar
+import app.katari.presentation.kit.list.LocalRowListState
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.sheet.LocalSheetColumns
 import app.katari.presentation.kit.sheet.LocalSheetForm
@@ -90,13 +92,15 @@ fun RowList(
         val list = @Composable { listModifier: Modifier ->
             SidesApplied {
                 FocusArea(scroller = rememberFocusScroller(state), covered = padding) {
-                    LazyColumn(
-                        modifier = listModifier,
-                        state = state,
-                        contentPadding = padding,
-                        verticalArrangement = verticalArrangement,
-                    ) {
-                        RowListScopeImpl(this, state, columnInset, groupColumns, rowsWidth).content()
+                    CompositionLocalProvider(LocalRowListState provides state) {
+                        LazyColumn(
+                            modifier = listModifier,
+                            state = state,
+                            contentPadding = padding,
+                            verticalArrangement = verticalArrangement,
+                        ) {
+                            RowListScopeImpl(this, state, columnInset, groupColumns, rowsWidth).content()
+                        }
                     }
                 }
             }

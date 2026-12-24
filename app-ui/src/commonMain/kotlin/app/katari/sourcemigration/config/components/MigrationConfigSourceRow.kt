@@ -37,7 +37,13 @@ internal fun LazyItemScope.MigrationConfigSourceRow(
     onClick: () -> Unit,
 ) {
     val sourceRows = LocalAppUiGraph.current.sourceRows
-    ReorderableRowGroupItem(state = state, key = key, position = position, enabled = reorder != null) {
+    ReorderableRowGroupItem(
+        state = state,
+        key = key,
+        position = position,
+        reorder = reorder,
+        enabled = reorder != null,
+    ) {
         SettingsRow(
             title = source.source.name,
             modifier = Modifier.dragsWithMouse(this, enabled = reorder != null),
@@ -52,7 +58,7 @@ internal fun LazyItemScope.MigrationConfigSourceRow(
                             Pill(text = LocaleHelper.getShortDisplayName(source.source.lang, currentPlatformContext()))
                         }
                         if (reorder != null) {
-                            ReorderHandle(Modifier.draggableHandle(), position = reorder)
+                            ReorderHandle(Modifier.draggableHandle())
                         }
                     }
                 }

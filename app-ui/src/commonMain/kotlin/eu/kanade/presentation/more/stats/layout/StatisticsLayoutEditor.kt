@@ -116,6 +116,9 @@ internal fun StatisticsLayoutEditor(
                             state = reorderState,
                             key = card.id,
                             position = RowGroupPosition.of(index, section.size),
+                            reorder = ReorderPosition(index, section.size) { to ->
+                                moveWithinSection(card, section[to])
+                            },
                         ) {
                             SettingsRow(
                                 title = label,
@@ -126,9 +129,6 @@ internal fun StatisticsLayoutEditor(
                                         ReorderHandle(
                                             modifier = Modifier.draggableHandle(),
                                             contentDescription = stringResource(MR.strings.statistics_reorder),
-                                            position = ReorderPosition(index, section.size) { to ->
-                                                moveWithinSection(card, section[to])
-                                            },
                                         )
                                     } else {
                                         // Keeps the title in line with the cards that have a handle

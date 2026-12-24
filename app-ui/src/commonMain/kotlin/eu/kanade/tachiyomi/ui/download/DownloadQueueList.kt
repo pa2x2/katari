@@ -132,6 +132,10 @@ internal fun DownloadQueueList(
                         state = reorderableState,
                         key = download.key,
                         position = RowGroupPosition.of(index, group.items.size),
+                        reorder = ReorderPosition(index, group.items.size) { to ->
+                            viewModel.arrange(download.key, group.items[to].key)
+                            viewModel.submitArrangement()
+                        },
                         enabled = dragScope == null || dragScope == group.key,
                         modifier = if (download.key == lastDraggedKey) {
                             Modifier.keepInGroup(
@@ -156,10 +160,6 @@ internal fun DownloadQueueList(
                                 },
                                 onDragStopped = onDragStopped,
                             ),
-                            position = ReorderPosition(index, group.items.size) { to ->
-                                viewModel.arrange(download.key, group.items[to].key)
-                                viewModel.submitArrangement()
-                            },
                             onMove = { toTop -> viewModel.moveItem(download, toTop) },
                             onMoveSeries = { toTop -> viewModel.moveSeries(download, toTop) },
                             failureMessages = viewModel.failureMessages,

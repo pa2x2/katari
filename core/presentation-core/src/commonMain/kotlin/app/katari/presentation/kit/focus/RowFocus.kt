@@ -80,4 +80,4 @@ private class RowIndicationNode(
     }
 }
 
-private val LocalRowFocus = staticCompositionLocalOf<RowFocus?> { null }
+internal val LocalRowFocus = staticCompositionLocalOf<RowFocus?> { null }

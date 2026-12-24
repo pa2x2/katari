@@ -33,8 +33,8 @@ sealed interface ShortcutKeys {
              * its own, such as the readers'.
              */
             @Composable
-            fun of(key: Key, ctrl: Boolean = false, shift: Boolean = false): Chord =
-                Chord(key, keyName(key, shift), ctrl = ctrl, shift = shift)
+            fun of(key: Key, ctrl: Boolean = false, alt: Boolean = false, shift: Boolean = false): Chord =
+                Chord(key, keyName(key, shift), ctrl = ctrl, alt = alt, shift = shift)
         }
     }
 
