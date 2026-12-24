@@ -1,6 +1,7 @@
 package tachiyomi.domain.source.model
 
 import eu.kanade.tachiyomi.source.entry.EntryType
+import eu.kanade.tachiyomi.source.sourceVisualName
 
 data class Source(
     val id: Long,
@@ -14,10 +15,7 @@ data class Source(
 ) {
 
     val visualName: String
-        get() = when {
-            lang.isEmpty() -> name
-            else -> "$name (${lang.uppercase()})"
-        }
+        get() = sourceVisualName(name, lang)
 
     val key: () -> String = {
         when {

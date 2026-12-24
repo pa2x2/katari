@@ -8,16 +8,12 @@ import tachiyomi.domain.source.model.SourceDisplayInfo
 
 fun SourceDisplayInfo.visualName(): String = sourceVisualName(name, lang)
 
-/** A source's [name] with its [lang] where it has one, as Katari names sources: "MangaDex (ES-419)". */
-fun sourceVisualName(name: String, lang: String): String = when {
-    lang.isBlank() -> name
-    // Sources name no language in several ways ("mul", "multi"), which mean the same to a reader
-    statedLanguage(lang) == null -> "$name (${sourceLanguageKey(lang).uppercase()})"
-    else -> "$name (${lang.uppercase()})"
-}
-
-fun SourceDisplayInfo.sourceNotInstalledName(): String =
-    if (lang.isNotBlank()) visualName() else name
+/**
+ * A source's [name] with its [lang] where it is in one, as Katari names sources: "MangaDex (ES-419)". A source in
+ * several languages goes by its name alone.
+ */
+fun sourceVisualName(name: String, lang: String): String =
+    if (statedLanguage(lang) == null) name else "$name (${lang.uppercase()})"
 
 /** Names the source of a series; [seriesLanguage], where the source says it, stands in for the source's own. */
 fun SourceDisplayInfo.getDisplayNameForEntryInfo(

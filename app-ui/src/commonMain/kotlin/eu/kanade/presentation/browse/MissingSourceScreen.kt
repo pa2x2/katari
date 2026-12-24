@@ -7,7 +7,7 @@ import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.ProblemContent
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.Scaffold
-import eu.kanade.tachiyomi.source.sourceNotInstalledName
+import eu.kanade.tachiyomi.source.visualName
 import tachiyomi.domain.source.model.SourceDisplayInfo
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -26,7 +26,7 @@ internal fun MissingSourceScreen(
         },
     ) { paddingValues ->
         ProblemContent(
-            message = stringResource(MR.strings.source_not_installed, source.sourceNotInstalledName()),
+            message = stringResource(MR.strings.source_not_installed, source.visualName()),
             actions = emptyList(),
             modifier = Modifier.padding(paddingValues),
         )

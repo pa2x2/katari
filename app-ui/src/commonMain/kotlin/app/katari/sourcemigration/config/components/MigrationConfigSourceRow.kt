@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LogoSize
 import app.katari.presentation.kit.list.ReorderHandle
@@ -38,7 +39,7 @@ internal fun LazyItemScope.MigrationConfigSourceRow(
     val sourceRows = LocalAppUiGraph.current.sourceRows
     ReorderableRowGroupItem(state = state, key = key, position = position, enabled = reorder != null) {
         SettingsRow(
-            title = source.name,
+            title = source.source.name,
             modifier = Modifier.dragsWithMouse(this, enabled = reorder != null),
             leading = { sourceRows.Icon(source = source.source, size = LogoSize.Row, modifier = Modifier) },
             trailing = if (showLanguage || reorder != null) {
@@ -48,7 +49,7 @@ internal fun LazyItemScope.MigrationConfigSourceRow(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (showLanguage) {
-                            Pill(text = LocaleHelper.getShortDisplayName(source.shortLanguage, uppercase = true))
+                            Pill(text = LocaleHelper.getShortDisplayName(source.source.lang, currentPlatformContext()))
                         }
                         if (reorder != null) {
                             ReorderHandle(Modifier.draggableHandle(), position = reorder)
