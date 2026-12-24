@@ -21,12 +21,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Slider
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 internal fun MangaImmersivePageScrubber(
@@ -72,7 +75,7 @@ internal fun MangaImmersivePageScrubber(
             modifier = Modifier.padding(horizontal = KatariTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(contentAlignment = Alignment.CenterEnd) {
+            Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.clearAndSetSemantics {}) {
                 Text(text = (targetPageIndex + 1).toString(), role = TextRole.Badge)
                 // Not drawn: reserves the widest page number so the slider does not shift while scrubbing.
                 Text(
@@ -87,6 +90,8 @@ internal fun MangaImmersivePageScrubber(
                     targetPageIndex = it
                     hasPendingSelection = true
                 },
+                contentDescription = stringResource(MR.strings.page),
+                valueDescription = stringResource(MR.strings.position_of_count, targetPageIndex + 1, pageCount),
                 valueRange = 0 until pageCount,
                 onValueChangeFinished = {
                     if (hasPendingSelection) latestOnPageSelected(targetPageIndex)
@@ -98,7 +103,7 @@ internal fun MangaImmersivePageScrubber(
                     .weight(1f)
                     .padding(horizontal = KatariTheme.spacing.s),
             )
-            Text(text = pageCount.toString(), role = TextRole.Badge)
+            Text(text = pageCount.toString(), modifier = Modifier.clearAndSetSemantics {}, role = TextRole.Badge)
         }
     }
 }

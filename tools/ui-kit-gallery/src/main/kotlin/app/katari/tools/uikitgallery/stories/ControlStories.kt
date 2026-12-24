@@ -149,17 +149,17 @@ internal val ControlStories = listOf(
     },
     specimens("sliders", "Sliders and steppers", "Slider", "VerticalSlider", "Stepper") {
         Specimen("Slider: start, middle, end, stepped, disabled") {
-            Slider(0f, {})
-            Slider(0.5f, {})
-            Slider(1f, {})
-            Slider(3, {}, valueRange = 1..6)
-            Slider(0.5f, {}, enabled = false)
+            Slider(0f, {}, "Position", "0%")
+            Slider(0.5f, {}, "Position", "50%")
+            Slider(1f, {}, "Position", "100%")
+            Slider(3, {}, "Columns", "3", valueRange = 1..6)
+            Slider(0.5f, {}, "Position", "50%", enabled = false)
         }
         Specimen("Slider over media") {
-            Surface(container = SurfaceContainer.Media) { Slider(0.4f, {}, onMedia = true) }
+            Surface(container = SurfaceContainer.Media) { Slider(0.4f, {}, "Position", "40%", onMedia = true) }
         }
         Specimen("VerticalSlider") {
-            Box(Modifier.height(KatariTheme.sizes.artworkLarge * 2)) { VerticalSlider(0.4f, {}) }
+            Box(Modifier.height(KatariTheme.sizes.artworkLarge * 2)) { VerticalSlider(0.4f, {}, "Position", "40%") }
         }
         Specimen("Stepper: an amount, a text size, at its limit") {
             SideBySide {
