@@ -1,5 +1,6 @@
 package app.katari.entry.interactions.library.membership
 
+import app.katari.entry.interactions.download.EntryLeavingDownloads
 import app.katari.entry.interactions.lifecycle.EntryLifecycleConsequenceFailure
 import app.katari.entry.interactions.merge.EntryMergeLockedMember
 import tachiyomi.domain.category.model.Category
@@ -22,13 +23,11 @@ interface EntryLibraryMembershipFeature {
 
 /**
  * @property entries every title that leaves, those of a merged entry included.
- * @property downloadedChapters how many downloaded chapters could be deleted with them; one a title in another
- * profile's library also has isn't among them, as it stays.
- * @property removeDownloads whether deleting those is picked to begin with.
+ * @property removeDownloads whether deleting what can be deleted of [downloads] is picked to begin with.
  */
 data class EntryLibraryRemovalQuestion(
     val entries: List<Entry>,
-    val downloadedChapters: Int,
+    val downloads: EntryLeavingDownloads,
     val removeDownloads: Boolean,
 )
 

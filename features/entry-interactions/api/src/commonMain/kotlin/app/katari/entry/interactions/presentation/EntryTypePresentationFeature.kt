@@ -81,6 +81,8 @@ data class EntryTypePresentation(
     val alsoDeleteDownloadsPlural: PluralsResource,
     /** Says how many downloaded children are about to be deleted. */
     val deletedDownloadsPlural: PluralsResource,
+    /** Says how many downloaded children stay for another profile, which it names. */
+    val downloadsStayForProfilePlural: PluralsResource,
     val downloadUnconsumedLabel: StringResource,
     /** Heads an entry's choices about what happens when it gets new children, such as whether they download. */
     val newChildrenHeaderLabel: StringResource,
@@ -249,6 +251,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
     downloadAmountPlural = MR.plurals.download_amount_items,
     alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_items,
     deletedDownloadsPlural = MR.plurals.downloaded_items_are_deleted,
+    downloadsStayForProfilePlural = MR.plurals.downloaded_items_stay_for_profile,
     downloadUnconsumedLabel = MR.strings.download_unread,
     newChildrenHeaderLabel = MR.strings.entry_new_items_header,
     downloadNewChildrenLabel = MR.strings.pref_download_new,

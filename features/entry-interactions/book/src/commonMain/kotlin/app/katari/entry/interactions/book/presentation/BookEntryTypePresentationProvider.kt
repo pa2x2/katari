@@ -79,6 +79,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         downloadAmountPlural = MR.plurals.download_amount,
         alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_chapters,
         deletedDownloadsPlural = MR.plurals.downloaded_chapters_are_deleted,
+        downloadsStayForProfilePlural = MR.plurals.downloaded_chapters_stay_for_profile,
         downloadUnconsumedLabel = MR.strings.download_unread,
         newChildrenHeaderLabel = MR.strings.entry_new_chapters_header,
         downloadNewChildrenLabel = MR.strings.download_new_chapters,

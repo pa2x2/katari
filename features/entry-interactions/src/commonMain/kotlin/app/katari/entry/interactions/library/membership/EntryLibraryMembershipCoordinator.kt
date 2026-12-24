@@ -77,7 +77,7 @@ internal class EntryLibraryMembershipCoordinator(
         val leaving = entries.distinctBy { it.profileId to it.id }
         return EntryLibraryRemovalQuestion(
             entries = leaving,
-            downloadedChapters = downloads().downloadsLeavingWith(leaving),
+            downloads = downloads().downloadsLeavingWith(leaving),
             removeDownloads = preferences.removeDownloadsWithTitles.get(),
         )
     }
@@ -87,7 +87,7 @@ internal class EntryLibraryMembershipCoordinator(
         removeDownloads: Boolean,
     ): EntryLibraryRemovalResult {
         val requested = question.entries
-        val hadDownloads = question.downloadedChapters > 0
+        val hadDownloads = question.downloads.deletable > 0
         if (hadDownloads) preferences.removeDownloadsWithTitles.set(removeDownloads)
         if (requested.isEmpty()) return EntryLibraryRemovalResult.NoChange
         return try {

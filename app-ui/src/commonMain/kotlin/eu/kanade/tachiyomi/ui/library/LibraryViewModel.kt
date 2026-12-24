@@ -841,10 +841,12 @@ class LibraryViewModel(
     fun openDeleteDownloadsDialog() {
         val downloaded = mutableState.value.selectedLibraryItems.filter { it.downloadCount > 0 }
         viewModelScope.launchIO {
+            val entries = getActionEntries(selectedActionEntryIds(downloaded))
             val deletion = LibraryDownloadsDeletion(
-                entries = getActionEntries(selectedActionEntryIds(downloaded)),
+                entries = entries,
                 names = downloaded.map(LibraryItem::title),
                 count = downloaded.sumOf(LibraryItem::downloadCount),
+                sharing = downloadMaintenance.sharing(entries),
             )
             mutableState.update { it.copy(dialog = Dialog.DeleteDownloads(deletion)) }
         }

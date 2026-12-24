@@ -28,9 +28,9 @@ internal class SharedEntryDownloads(
         }
     }
 
-    /** Whether the downloads of [entry] will [stay] for a title in another library once all of [leaving] left theirs. */
-    suspend fun willStay(entry: Entry, leaving: Set<Long>): Boolean =
-        entryRepository.getEntriesSharingDownloads(entry).any { other -> other.favorite && other.id !in leaving }
+    /** The other titles in a library that use the downloads of [entry], which [stay] for them once it left its own. */
+    suspend fun inLibraries(entry: Entry): List<Entry> =
+        entryRepository.getEntriesSharingDownloads(entry).filter(Entry::favorite)
 
     /** Those of [chapters] of [entry] that a title in another library has [stillWanted], and so stay downloaded. */
     suspend fun wantedElsewhere(
@@ -38,8 +38,7 @@ internal class SharedEntryDownloads(
         chapters: List<EntryChapter>,
         stillWanted: (EntryChapter) -> Boolean,
     ): List<EntryChapter> {
-        val wantedUrls = entryRepository.getEntriesSharingDownloads(entry)
-            .filter(Entry::favorite)
+        val wantedUrls = inLibraries(entry)
             .flatMap { other -> chapterRepository.getChaptersByEntryIdAwait(other.id) }
             .filter(stillWanted)
             .mapTo(mutableSetOf(), EntryChapter::url)

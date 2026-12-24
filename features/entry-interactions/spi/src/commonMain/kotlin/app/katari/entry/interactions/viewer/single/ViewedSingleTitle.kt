@@ -12,6 +12,7 @@ import app.katari.entry.interactions.library.membership.EntryLibraryMembershipFe
 import app.katari.entry.interactions.library.membership.EntryLibraryRemovalQuestion
 import app.katari.entry.interactions.library.membership.EntryLibraryRemovalResult
 import app.katari.entry.interactions.presentation.EntryTypePresentationFeature
+import app.katari.entry.ui.downloads.stayingDownloadsText
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import kotlinx.coroutines.CancellationException
@@ -140,11 +141,20 @@ class ViewedSingleTitle internal constructor(
     /** Offers to delete the downloads with the title; null where there are none. */
     @Composable
     internal fun alsoDeleteLabel(asked: LibraryQuestion.Remove): String? {
-        val count = asked.removal.downloadedChapters
+        val count = asked.removal.downloads.deletable
         if (count == 0) return null
         val presentation = typePresentation.presentation(asked.entry.type).presentation
         return pluralStringResource(presentation.alsoDeleteDownloadsPlural, count, count)
     }
+
+    /** Says which downloads stay when the title goes; null where none do. */
+    @Composable
+    internal fun stayingDownloads(asked: LibraryQuestion.Remove): String? = stayingDownloadsText(
+        sharing = asked.removal.downloads.sharing,
+        staying = asked.removal.downloads.staying,
+        titles = 1,
+        stayForProfile = typePresentation.presentation(asked.entry.type).presentation.downloadsStayForProfilePlural,
+    )
 
     internal fun openDetails() {
         leavingChannel.trySend(Leaving.ForDetails)

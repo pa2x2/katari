@@ -1,11 +1,14 @@
 package app.katari.entry.interactions.download
 
+import app.katari.entry.interactions.download.host.EntryOtherProfile
+import app.katari.entry.interactions.download.host.EntryOtherProfiles
 import app.katari.entry.interactions.download.maintenance.SharedEntryDownloads
 import app.katari.entry.interactions.merge.EntryMergeDownloadOwnershipProjection
 import app.katari.entry.interactions.merge.EntryMergeSubject
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.coroutines.flow.first
+import tachiyomi.domain.download.model.DownloadSharing
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
@@ -16,6 +19,7 @@ internal class DefaultEntryDownloadMaintenanceFeature(
     private val runtime: EntryDownloadRuntimeFeature,
     private val ownership: EntryMergeDownloadOwnershipProjection,
     private val shared: SharedEntryDownloads,
+    private val otherProfiles: EntryOtherProfiles,
 ) : EntryDownloadMaintenanceFeature {
     override fun invalidateCaches(): EntryDownloadMaintenanceResult {
         if (types.isEmpty()) return EntryDownloadMaintenanceResult.NoParticipants
@@ -50,13 +54,43 @@ internal class DefaultEntryDownloadMaintenanceFeature(
         }
     }
 
-    override suspend fun downloadsLeavingWith(entries: List<Entry>): Int {
-        val counts = runtime.downloadCounts(entries.filter { it.source != LOCAL_SOURCE_ID })
+    override suspend fun sharing(entries: List<Entry>): DownloadSharing {
+        val downloaded = downloadCounts(entries).keys
+        if (downloaded.isEmpty()) return DownloadSharing.None
+        val others = otherProfiles.get()
+        return others.sharing(downloaded.flatMap { shared.inLibraries(it) })
+    }
+
+    override suspend fun downloadsLeavingWith(entries: List<Entry>): EntryLeavingDownloads {
+        val counts = downloadCounts(entries)
+        if (counts.isEmpty()) return EntryLeavingDownloads(deletable = 0, staying = 0, sharing = DownloadSharing.None)
+        val others = otherProfiles.get()
+        val lockedIds = others.filter(EntryOtherProfile::isLocked).map(EntryOtherProfile::id)
         val leaving = entries.mapTo(HashSet(), Entry::id)
-        return entries.sumOf { entry ->
-            val count = counts[entry.id] ?: 0
-            if (count > 0 && shared.willStay(entry, leaving)) 0 else count
+        val keepers = counts.mapValues { (entry, _) ->
+            shared.inLibraries(entry).filter { it.id !in leaving && it.profileId !in lockedIds }
         }
+        return EntryLeavingDownloads(
+            deletable = counts.filterKeys { keepers.getValue(it).isEmpty() }.values.sum(),
+            staying = counts.filterKeys { entry ->
+                keepers.getValue(entry).any { it.profileId != entry.profileId }
+            }.values.sum(),
+            sharing = others.sharing(keepers.values.flatten()),
+        )
+    }
+
+    /** Those of [entries] with downloads and how many each has, without local titles, whose files are the titles. */
+    private suspend fun downloadCounts(entries: List<Entry>): Map<Entry, Int> {
+        val counts = runtime.downloadCounts(entries.filter { it.source != LOCAL_SOURCE_ID })
+        return entries.associateWith { counts[it.id] ?: 0 }.filterValues { it > 0 }
+    }
+
+    private fun List<EntryOtherProfile>.sharing(titles: List<Entry>): DownloadSharing {
+        val withTitles = titles.mapTo(HashSet(), Entry::profileId)
+        return DownloadSharing(
+            profiles = filter { !it.isLocked && it.id in withTitles }.map(EntryOtherProfile::name),
+            anyLocked = any(EntryOtherProfile::isLocked),
+        )
     }
 
     override suspend fun removeEntryDownloads(entry: Entry): EntryDownloadMaintenanceResult {

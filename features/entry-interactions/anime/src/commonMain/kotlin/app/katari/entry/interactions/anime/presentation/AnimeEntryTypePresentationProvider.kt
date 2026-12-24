@@ -79,6 +79,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         downloadAmountPlural = MR.plurals.download_amount_episodes,
         alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_episodes,
         deletedDownloadsPlural = MR.plurals.downloaded_episodes_are_deleted,
+        downloadsStayForProfilePlural = MR.plurals.downloaded_episodes_stay_for_profile,
         downloadUnconsumedLabel = MR.strings.download_unwatched,
         newChildrenHeaderLabel = MR.strings.entry_new_episodes_header,
         downloadNewChildrenLabel = MR.strings.download_new_episodes,

@@ -2896,6 +2896,8 @@
     <!-- missing confirm menu after Compose rewrite #7901 -->
     <string name="remove_title_from_library">Remove “%1$s” from your library?</string>
     <string name="delete_downloads">Delete downloads</string>
+    <string name="shared_downloads_stay">Downloads another profile also has stay.</string>
+    <string name="deletion_reaches_any_profile">Any other profile with these titles loses them too.</string>
     <string name="delete_downloads_of_title">Delete the downloads of “%1$s”?</string>
     <string name="remove_from_library">Remove from library</string>
     <string name="unknown_title">Unknown title</string>

@@ -3,6 +3,7 @@ package app.katari.entry.interactions.download
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import kotlinx.serialization.Serializable
+import tachiyomi.domain.download.model.DownloadSharing
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -23,11 +24,14 @@ interface EntryDownloadMaintenanceFeature {
     /** Whether [removeEntryDownloads] would delete anything now. */
     suspend fun inspectEntry(entry: Entry): EntryDownloadMaintenanceInspection
 
+    /** Which other profiles lose the downloads of [entries] when they are deleted. */
+    suspend fun sharing(entries: List<Entry>): DownloadSharing
+
     /**
-     * How many downloaded chapters could be deleted once [entries] left their library: those a title in another
-     * library also has stay, and so do local titles' files, which are the titles themselves.
+     * What happens to the downloads of [entries] once these left their library: those a title in another library also
+     * has stay. Local titles' files aren't among them, as they are the titles themselves.
      */
-    suspend fun downloadsLeavingWith(entries: List<Entry>): Int
+    suspend fun downloadsLeavingWith(entries: List<Entry>): EntryLeavingDownloads
 
     /** Deletes what is downloaded and queued of [entry], except files a title in another library also has. */
     suspend fun removeEntryDownloads(entry: Entry): EntryDownloadMaintenanceResult
@@ -51,6 +55,13 @@ interface EntryDownloadMaintenanceFeature {
      */
     suspend fun applyRemoval(plan: EntryDownloadRemovalPlan): EntryDownloadMaintenanceResult
 }
+
+/**
+ * @property deletable how many downloaded chapters could be deleted. Those that only stay for a locked profile count
+ * too, as leaving them out would tell that it has the title.
+ * @property staying how many stay for the profiles named in [sharing].
+ */
+data class EntryLeavingDownloads(val deletable: Int, val staying: Int, val sharing: DownloadSharing)
 
 @Serializable
 data class EntryDownloadRemovalPlan(val owners: List<Entry>)
