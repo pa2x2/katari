@@ -1,0 +1,21 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/menu/DropdownMenu.kt
+  s_b33b87b6e24074::t_112daac7199b14 55-56,77
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/menu/MenuGroups.kt
+  s_b33b87b6e24074::t_47bbc7ca39b72c 1-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0b2eb9771045087f3a75fd20cb228811835a1d53",
+  "prompts": {},
+  "sessions": {
+    "s_b33b87b6e24074": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "566a161f-f20e-47cc-b6c8-c5c8fd2d7f93",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
