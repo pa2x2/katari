@@ -197,7 +197,7 @@ internal class StripViewer(
     /** Called by Content as the reader scrolls the strip by [distance] screen pixels at once. */
     internal fun onScrolledBy(distance: Float) {
         if (abs(distance) > settings.menuHideDistance && viewModel.state.value.menuVisible) {
-            controller.setMenuVisibility(false)
+            controller.onReadOnUnderMenu()
         }
     }
 

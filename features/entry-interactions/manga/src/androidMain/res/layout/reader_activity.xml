@@ -10,8 +10,7 @@
         <FrameLayout
             android:id="@+id/viewer_container"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:descendantFocusability="blocksDescendants" />
+            android:layout_height="match_parent" />
 
     </FrameLayout>
 

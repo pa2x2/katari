@@ -22,6 +22,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -155,7 +156,10 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
     ) {
         val slot: @Composable (Int) -> Unit = { index ->
             items.getOrNull(index)?.let { item ->
-                Slot(item, onPagePlaced = { page, coordinates -> placements.pages[page] = coordinates })
+                // The pages beside this one wait out of view, where Tab mustn't go to their buttons
+                Box(modifier = Modifier.focusProperties { canFocus = index == pagerState.currentPage }) {
+                    Slot(item, onPagePlaced = { page, coordinates -> placements.pages[page] = coordinates })
+                }
             }
         }
         if (vertical) {

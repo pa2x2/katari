@@ -206,7 +206,7 @@ internal class PagedViewer(
         val move = controlsMove?.takeIf { item is ReaderViewerItem.Page && item.shows(it.page) }
         // The slot still shown is reported again when chapters come in around it, before the move has begun
         if (turned || move != null) controlsMove = null
-        if (turned && move?.keepsMenu != true) controller.setMenuVisibility(false)
+        if (turned && move?.keepsMenu != true) controller.onReadOnUnderMenu()
         onPageChange(position, jumped = move != null)
         // Two facing pages are one slot, so a spread counts once
         if (turned) eInkRefresh.onPageTurned()
@@ -375,7 +375,7 @@ internal class PagedViewer(
     /** The slot shown now. */
     internal val currentSlot: ReaderViewerItem? get() = items.getOrNull(currentIndex)
 
-    internal fun onPageZoomed() = controller.setMenuVisibility(false)
+    internal fun onPageZoomed() = controller.onReadOnUnderMenu()
 
     /** A right click on [page] at [windowPosition], which opens its actions there whatever the long press setting. */
     internal fun onPageSecondaryClick(page: ReaderPage, windowPosition: Offset) =

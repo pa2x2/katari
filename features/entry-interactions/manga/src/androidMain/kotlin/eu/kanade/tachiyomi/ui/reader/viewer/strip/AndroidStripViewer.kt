@@ -6,6 +6,7 @@ import android.view.View
 import androidx.compose.ui.platform.ComposeView
 import app.katari.entry.interactions.reader.eink.ReaderEInkScreen
 import app.katari.entry.interactions.runtime.EntryInteractionTheme
+import app.katari.presentation.kit.focus.KeyboardFocusHost
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPages
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderViewer
@@ -27,7 +28,10 @@ internal class AndroidStripViewer(
         setContent {
             EntryInteractionTheme {
                 ReaderEInkScreen(activity.controller.eInkRefresh) {
-                    ReaderPages(shared, activity.viewModel.readerSettings, activity.viewModel.sessionReport)
+                    // The pages are a view of their own, apart from the one with the reader's bars
+                    KeyboardFocusHost {
+                        ReaderPages(shared, activity.viewModel.readerSettings, activity.viewModel.sessionReport)
+                    }
                 }
             }
         }

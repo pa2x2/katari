@@ -1733,6 +1733,7 @@
     <string name="reader_shortcut_first_page">First page</string>
     <string name="reader_shortcut_last_page">Last page</string>
     <string name="reader_shortcut_menu">Show or hide the menu</string>
+    <string name="reader_shortcut_go_through_menu">Show the menu and go through it</string>
     <string name="action_zoom_in">Zoom in</string>
     <string name="action_zoom_out">Zoom out</string>
     <string name="reader_shortcut_zoom_fit">Fit the page</string>

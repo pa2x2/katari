@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -50,6 +51,9 @@ import app.katari.presentation.kit.dialog.ProgressDialog
 import app.katari.presentation.kit.feedback.MessageAction
 import app.katari.presentation.kit.feedback.ScreenMessagesOverlay
 import app.katari.presentation.kit.feedback.rememberScreenMessages
+import app.katari.presentation.kit.focus.ViewerBarsFocus
+import app.katari.presentation.kit.focus.ViewerBarsTabStop
+import app.katari.presentation.kit.focus.rememberViewerBarsFocus
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
 import eu.kanade.presentation.reader.ReaderChapterNavigationSheet
@@ -148,13 +152,23 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
         )
     }
 
+    val bars = rememberViewerBarsFocus(
+        visible = state.menuVisible,
+        tabLabel = stringResource(MR.strings.reader_shortcut_go_through_menu),
+        onShow = { controller.setMenuVisibility(true) },
+        onHide = { controller.setMenuVisibility(false) },
+    )
+    DisposableEffect(controller, bars) {
+        controller.keyboardOnMenu = bars::held
+        onDispose { controller.keyboardOnMenu = { false } }
+    }
     val tools = rememberViewerToolsState(MangaReaderTool.catalogue, viewModel.toolLayout)
 
     Box(modifier = Modifier.fillMaxSize()) {
         PageNumber(controller, settings, state)
         ContentOverlay(settings, state)
         EInkRefreshHost(controller.eInkRefresh)
-        AppBars(controller, host, settings, state, effectiveReadingMode, tools, menuBounds)
+        AppBars(controller, host, settings, state, effectiveReadingMode, tools, bars, menuBounds)
         host.textLayer?.invoke(state.menuVisible, menuBounds)
         // Under the controls while they show, which cover where it sits
         val offer = state.progressOffer
@@ -174,6 +188,8 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
                     .padding(KatariTheme.spacing.l),
             )
         }
+        // After the messages, so Tab goes to theirs first, as it does to what is on the pages
+        ViewerBarsTabStop(bars)
         MangaReaderSettingsPanel(
             visible = state.dialog is ReaderViewModel.Dialog.Settings,
             initialSection = (state.dialog as? ReaderViewModel.Dialog.Settings)?.section,
@@ -299,6 +315,7 @@ private fun AppBars(
     state: ReaderViewModel.State,
     effectiveReadingMode: ReadingMode,
     tools: ViewerToolsState<MangaReaderTool>,
+    bars: ViewerBarsFocus,
     menuBounds: ReaderMenuBounds,
 ) {
     val viewModel = controller.viewModel
@@ -371,6 +388,7 @@ private fun AppBars(
         onClickTopAppBar = host.onOpenEntry,
         tools = tools,
         toolItems = toolItems,
+        bars = bars,
 
         chapterNavigatorType = when {
             !verticalNavigator && effectiveReadingMode == ReadingMode.RIGHT_TO_LEFT ->

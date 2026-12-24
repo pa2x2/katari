@@ -39,6 +39,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Slider
 import app.katari.presentation.kit.control.VerticalSlider
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.surface.OverlayPanel
 import app.katari.presentation.kit.theme.KatariTheme
@@ -182,6 +183,7 @@ private fun HorizontalReaderPageNavigator(
                 onClick = if (isRtl) onNextSection else onPreviousSection,
                 icon = MaterialSymbols.Rounded.SkipPrevious,
                 description = if (isRtl) nextSectionDescription else previousSectionDescription,
+                standsForTrack = !track.seekable,
             )
 
             if (track.seekable) {
@@ -214,6 +216,7 @@ private fun HorizontalReaderPageNavigator(
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(horizontal = KatariTheme.spacing.s)
+                                .firstKeyLandsHere()
                                 .then(sliderModifier),
                             valueRange = track.valueRange,
                             steps = track.steps,
@@ -247,6 +250,7 @@ private fun HorizontalReaderPageNavigator(
                 onClick = if (isRtl) onPreviousSection else onNextSection,
                 icon = MaterialSymbols.Rounded.SkipNext,
                 description = if (isRtl) previousSectionDescription else nextSectionDescription,
+                standsForTrack = !track.seekable,
             )
         }
     }
@@ -277,6 +281,7 @@ private fun VerticalReaderPageNavigator(
                 icon = MaterialSymbols.Rounded.SkipPrevious,
                 description = previousSectionDescription,
                 modifier = Modifier.rotate(90f),
+                standsForTrack = !track.seekable,
             )
 
             if (track.seekable) {
@@ -288,7 +293,8 @@ private fun VerticalReaderPageNavigator(
                     valueDescription = track.valueDescription,
                     modifier = Modifier
                         .weight(1f)
-                        .padding(vertical = KatariTheme.spacing.s),
+                        .padding(vertical = KatariTheme.spacing.s)
+                        .firstKeyLandsHere(),
                     valueRange = track.valueRange,
                     steps = track.steps,
                     onValueChangeFinished = track.onValueChangeFinished,
@@ -309,6 +315,7 @@ private fun VerticalReaderPageNavigator(
                 icon = MaterialSymbols.Rounded.SkipNext,
                 description = nextSectionDescription,
                 modifier = Modifier.rotate(90f),
+                standsForTrack = !track.seekable,
             )
         }
     }
@@ -322,6 +329,8 @@ private fun SectionButton(
     onClick: (() -> Unit)?,
     icon: ImageVector,
     description: String,
+    // A section of a single page has no track to move along, so the keyboard lands here instead
+    standsForTrack: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (onClick == null) {
@@ -333,7 +342,7 @@ private fun SectionButton(
         icon = icon,
         contentDescription = description,
         onClick = onClick,
-        modifier = modifier,
+        modifier = if (standsForTrack && enabled) modifier.firstKeyLandsHere() else modifier,
         enabled = enabled,
     )
 }

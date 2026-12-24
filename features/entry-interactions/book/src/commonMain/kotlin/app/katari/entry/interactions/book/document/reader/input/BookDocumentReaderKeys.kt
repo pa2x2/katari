@@ -16,7 +16,7 @@ import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 
 /**
  * Where the reader's key commands run: the viewer shown moves through the chapter ([BookDocumentKeyCommand.moves]),
- * and the screen around it does the rest. Android hands it the keys its focused viewer gets
+ * and the screen around it does the rest. Android hands it the keys its focused viewer or bars get
  * ([bookDocumentKeyCommands]); the desktop declares the commands as the window's shortcuts.
  */
 @Stable
@@ -68,8 +68,8 @@ internal enum class BookDocumentMovement {
 }
 
 /**
- * Hands the keys a focused viewer gets to [keys] while [enabled], with [extraCommand] for keys only it has, such as the
- * volume keys turning pages. A command runs as its key is let go, and the key is kept from the controls around it.
+ * Hands the keys a focused viewer, or the bars over it, gets to [keys] while [enabled], with [extraCommand] for keys
+ * only it has, such as the volume keys turning pages. A command runs as its key is let go, and the key is kept from the controls around it.
  * Where the window has keyboard shortcuts, as on the desktop, the reader's keys are declared there instead.
  */
 @Composable
