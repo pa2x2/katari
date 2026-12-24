@@ -3,6 +3,7 @@ package eu.kanade.presentation.library.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -41,7 +42,7 @@ internal fun LazyLibraryGrid(
         content()
         if (end != null) {
             item(key = LIBRARY_END_KEY, span = { GridItemSpan(maxLineSpan) }, contentType = LIBRARY_END_KEY) {
-                Box(itemMotion()) { end() }
+                Box(itemMotion().padding(horizontal = KatariTheme.spacing.xs)) { end() }
             }
         }
     }
