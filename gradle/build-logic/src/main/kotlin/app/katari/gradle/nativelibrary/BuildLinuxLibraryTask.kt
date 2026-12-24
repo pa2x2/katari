@@ -1,4 +1,4 @@
-package app.katari.gradle.ncnn
+package app.katari.gradle.nativelibrary
 
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
@@ -12,7 +12,7 @@ import org.gradle.api.tasks.PathSensitivity
 import java.io.File
 
 @CacheableTask
-abstract class BuildLinuxNcnnLibraryTask : BuildNcnnLibraryTask() {
+abstract class BuildLinuxLibraryTask : BuildNativeLibraryTask() {
 
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
@@ -21,7 +21,10 @@ abstract class BuildLinuxNcnnLibraryTask : BuildNcnnLibraryTask() {
     @get:Input
     abstract val glibcFloor: Property<String>
 
-    /** The include folder of the JDK running Gradle; left out of the cache key, as JNI's headers don't change. */
+    /**
+     * The include folder of the JDK running Gradle, for a library that uses JNI; left out of the cache key, as JNI's
+     * headers don't change.
+     */
     @get:Internal
     abstract val jniHeaders: DirectoryProperty
 
@@ -34,17 +37,7 @@ abstract class BuildLinuxNcnnLibraryTask : BuildNcnnLibraryTask() {
     )
 
     override fun toolchainArguments(work: File): List<String> {
-        val zig = work.resolve("zig").apply { mkdirs() }
-        execOperations.exec {
-            commandLine(
-                "tar",
-                "-xf",
-                zigArchive.get().asFile.absolutePath,
-                "-C",
-                zig.absolutePath,
-                "--strip-components=1",
-            )
-        }
+        val zig = unpack(zigArchive.get().asFile, work.resolve("zig"))
         val target = "x86_64-linux-gnu.${glibcFloor.get()}"
         val toolchain = work.resolve("toolchain").apply { mkdirs() }
         // zig emits debug info unless told not to, and with it clang 22 needs over 10 GB for glslang's
@@ -69,13 +62,17 @@ abstract class BuildLinuxNcnnLibraryTask : BuildNcnnLibraryTask() {
                 set(CMAKE_CXX_COMPILER ${wrappers.getValue("c++").absolutePath})
                 set(CMAKE_AR ${wrappers.getValue("ar").absolutePath})
                 set(CMAKE_RANLIB ${wrappers.getValue("ranlib").absolutePath})
+                # CMake finds headers and libraries in zig's glibc and where the project adds, never this machine's.
+                list(APPEND CMAKE_FIND_ROOT_PATH ${zig.resolve("lib/libc").absolutePath})
+                set(CMAKE_SYSTEM_INCLUDE_PATH /include/generic-glibc)
+                set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+                set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+                set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+                set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
                 """.trimIndent(),
             )
         }
-        return listOf(
-            "--toolchain",
-            toolchainFile.absolutePath,
-            "-DJNI_INCLUDE_DIR=${jniHeaders.get().asFile.absolutePath}",
-        )
+        val jniArguments = jniHeaders.orNull?.let { listOf("-DJNI_INCLUDE_DIR=${it.asFile.absolutePath}") }.orEmpty()
+        return listOf("--toolchain", toolchainFile.absolutePath) + jniArguments
     }
 }

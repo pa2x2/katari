@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Records the checksums gradle/katari.versions.toml pins beside a download, after Renovate has moved the download's
 # version: the sums JetBrains and Adoptium publish beside their archives, and for the other downloads the SHA-256 of the
-# files themselves.
+# files themselves. libarchive and the libraries built into it are first checked against what their projects publish,
+# and their entries in the desktop app's licences screen brought up to date.
 #
 #     pin-checksums.sh jbr | sync-server-runtime | appimagetool | appimage-runtime | ncnn | zig
+#     pin-checksums.sh libarchive | zlib | bzip2 | xz | zstd | lz4
 set -euo pipefail
 
 versions=gradle/katari.versions.toml
@@ -26,6 +28,37 @@ published() {
 
 hashed() {
     curl --fail --silent --show-error --location "$1" | sha256sum | cut -d ' ' -f 1
+}
+
+# Records source archive $1, released at URL $3, if its project vouches for it: with an OpenPGP signature at its URL plus
+# .asc or .sig by the key in signing-keys/$1.asc or, without a key there, a SHA-256 at its URL plus .sha256. $2 is the
+# licence file in the archive, whose text the licences screen shows.
+source_archive() {
+    local name=$1 licence=$2 url=$3 key work sha256 entry
+    key=$(dirname "$0")/signing-keys/$name.asc
+    work=$(mktemp -d)
+    curl --fail --silent --show-error --location --output "$work/archive" "$url"
+    sha256=$(sha256sum < "$work/archive" | cut -d ' ' -f 1)
+    if [[ -f $key ]]; then
+        gpg --homedir "$work" --quiet --dearmor --output "$work/key.gpg" "$key"
+        curl --fail --silent --location --output "$work/signature" "$url.asc" ||
+            curl --fail --silent --show-error --location --output "$work/signature" "$url.sig"
+        gpgv --homedir "$work" --keyring "$work/key.gpg" "$work/signature" "$work/archive"
+    elif [[ $(published "$url.sha256") != "$sha256" ]]; then
+        echo "$url does not have the SHA-256 its project publishes" >&2
+        exit 1
+    fi
+    record "$name-sha256" "$sha256"
+
+    mkdir "$work/source"
+    tar --extract --file "$work/archive" --directory "$work/source" --strip-components 1
+    entry=desktop/licences/libraries/libarchive-desktop-$name.json
+    jq --arg version "$(value "$name")" '.artifactVersion = $version' "$entry" > "$work/entry"
+    cp "$work/entry" "$entry"
+    entry=desktop/licences/licenses/libarchive-desktop-$name.json
+    jq --rawfile text "$work/source/$licence" '.content = $text' "$entry" > "$work/entry"
+    cp "$work/entry" "$entry"
+    rm -rf "$work"
 }
 
 case ${1:-} in
@@ -62,6 +95,31 @@ ncnn)
 zig)
     version=$(value zig)
     record zig-linux-x64-sha256 "$(hashed "https://ziglang.org/download/$version/zig-x86_64-linux-$version.tar.xz")"
+    ;;
+libarchive)
+    version=$(value libarchive)
+    source_archive libarchive COPYING \
+        "https://github.com/libarchive/libarchive/releases/download/v$version/libarchive-$version.tar.xz"
+    ;;
+zlib)
+    version=$(value zlib)
+    source_archive zlib LICENSE "https://github.com/madler/zlib/releases/download/v$version/zlib-$version.tar.xz"
+    ;;
+bzip2)
+    source_archive bzip2 LICENSE "https://sourceware.org/pub/bzip2/bzip2-$(value bzip2).tar.gz"
+    ;;
+xz)
+    version=$(value xz)
+    source_archive xz COPYING.0BSD \
+        "https://github.com/tukaani-project/xz/releases/download/v$version/xz-$version.tar.xz"
+    ;;
+zstd)
+    version=$(value zstd)
+    source_archive zstd LICENSE "https://github.com/facebook/zstd/releases/download/v$version/zstd-$version.tar.gz"
+    ;;
+lz4)
+    version=$(value lz4)
+    source_archive lz4 lib/LICENSE "https://github.com/lz4/lz4/releases/download/v$version/lz4-$version.tar.gz"
     ;;
 *)
     sed -n 's/^#     //p' "$0" >&2
