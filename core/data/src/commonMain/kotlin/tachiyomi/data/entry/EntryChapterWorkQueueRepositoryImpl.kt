@@ -41,6 +41,10 @@ class EntryChapterWorkQueueRepositoryImpl(
         return handler.subscribeToList { entry_chapter_work_queueQueries.getWaitingForDownload(::mapItem) }
     }
 
+    override fun subscribeFailed(): Flow<List<QueuedChapterWork>> {
+        return handler.subscribeToList { entry_chapter_work_queueQueries.getFailed(::mapItem) }
+    }
+
     override suspend fun enqueue(
         kind: String,
         entryId: Long,

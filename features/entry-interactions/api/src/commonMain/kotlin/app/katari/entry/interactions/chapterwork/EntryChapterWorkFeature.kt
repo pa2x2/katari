@@ -48,6 +48,9 @@ interface EntryChapterWorkFeature {
     /** Queues failed chapters again, with what the settings resolve to now where their setup stopped working. */
     suspend fun retry(chapterIds: List<Long>)
 
+    /** Retries, as [retry], every chapter of every profile whose own work failed rather than its download. */
+    suspend fun retryFailed()
+
     /** Removes chapters from the queue; a chapter being worked on stops, and no partial result shows anywhere. */
     suspend fun cancel(chapterIds: List<Long>)
 

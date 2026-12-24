@@ -60,6 +60,8 @@ class EnhanceChapterWorkPresentation(
 
     override val failedReason = MR.strings.chapter_enhancement_failed
 
+    override val failedCount = MR.plurals.enhancements_failed
+
     override val resultWording = DownloadResultWording.EnhancedPages
 
     override fun actionLabel(action: ChapterWorkAction): StringResource = when (action) {

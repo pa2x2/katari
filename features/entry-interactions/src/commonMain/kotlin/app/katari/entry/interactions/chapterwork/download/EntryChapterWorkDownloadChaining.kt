@@ -3,6 +3,7 @@ package app.katari.entry.interactions.chapterwork.download
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.queue.EntryChapterWorkFailureCodec
 import app.katari.entry.interactions.chapterwork.queue.fail
+import app.katari.entry.interactions.chapterwork.queue.isLackOfDownload
 import app.katari.entry.interactions.chapterwork.queue.workKind
 import app.katari.entry.interactions.download.EntryDownloadInteraction
 import app.katari.entry.interactions.download.EntryDownloadState
@@ -114,8 +115,5 @@ internal class EntryChapterWorkDownloadChaining(
     }
 
     private fun QueuedChapterWork.failedForDownload(): Boolean =
-        state == QueuedChapterWork.State.Failed &&
-            EntryChapterWorkFailureCodec.decode(failure).let {
-                it == EntryChapterWorkFailure.DownloadFailed || it == EntryChapterWorkFailure.DownloadMissing
-            }
+        state == QueuedChapterWork.State.Failed && EntryChapterWorkFailureCodec.decode(failure).isLackOfDownload
 }

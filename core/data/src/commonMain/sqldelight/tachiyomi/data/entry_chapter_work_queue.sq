@@ -35,6 +35,13 @@ FROM entry_chapter_work_queue ECW
 JOIN entries ENT ON ENT._id = ECW.entry_id
 WHERE ECW.state = 'waiting_for_download';
 
+getFailed:
+SELECT ECW.*, ENT.profile_id
+FROM entry_chapter_work_queue ECW
+JOIN entries ENT ON ENT._id = ECW.entry_id
+WHERE ECW.state = 'failed'
+ORDER BY ECW.position, ECW.kind, ECW.chapter_id;
+
 getPositionRange:
 SELECT min(ECW.position) AS first, max(ECW.position) AS last
 FROM entry_chapter_work_queue ECW

@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.download.notification
 
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailureNotificationChapter
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationChapter
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkNotificationPresenter
@@ -19,18 +20,26 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkFailureHelp
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.chapterwork.failureText
+import eu.kanade.tachiyomi.ui.entry.chapterwork.help
 import eu.kanade.tachiyomi.ui.main.destination.HomeDestination
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.action_cancel_all
 import tachiyomi.i18n.action_pause
 import tachiyomi.i18n.action_resume
+import tachiyomi.i18n.action_retry
+import tachiyomi.i18n.action_retry_all
+import tachiyomi.i18n.action_show_manga
+import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
 
 /**
  * Background chapter work's notifications, which open the download queue: the progress, with Pause and Cancel all for
- * the kind it shows, naming the chapter being worked on or what the queue waits for; and one for each paused kind,
- * with Resume and Cancel all. The chapter stays out where its profile hides notification content.
+ * the kind it shows, naming the chapter being worked on or what the queue waits for; one for each paused kind, with
+ * Resume and Cancel all; and each kind's failed chapters together. Chapters stay out where their profile hides
+ * notification content, and failures that belong to one of several profiles name it.
  */
 @Inject
 @SingleIn(AppScope::class)
@@ -76,6 +85,55 @@ class PostedChapterWorkNotifications(
 
     override fun withdrawPaused(kind: EntryChapterWorkKind) {
         notifications.withdraw(paused(kind))
+    }
+
+    override suspend fun showFailures(
+        kind: EntryChapterWorkKind,
+        failures: List<EntryChapterWorkFailureNotificationChapter>,
+    ) {
+        val presentation = presentation(kind)
+        val single = failures.singleOrNull()
+        val named = failures.filterNot { profileManager.hidesNotificationContent(it.profileId) }
+        val profile = failures.map { it.profileId }.distinct().singleOrNull()
+            ?.let { profileManager.notificationLabel(it) }
+        // Those that need settling with the user first would fail again
+        val retry = NotificationResponse.Apply(NotificationCommand.RetryChapterWork(kind.id))
+            .takeIf { failures.any { it.failure.help == ChapterWorkFailureHelp.Retry } }
+        notifications.post(
+            failed(kind),
+            AppNotification(
+                kind = AppNotificationKind.DOWNLOAD_ERRORS,
+                title = if (single != null) {
+                    context.stringResource(presentation.failedReason)
+                } else {
+                    context.pluralStringResource(presentation.failedCount, failures.size, failures.size)
+                },
+                body = context.failureLines(
+                    named.map {
+                        FailureLine(it.entryTitle, it.chapterName, presentation.failureText(context, it.failure))
+                    },
+                    count = failures.size,
+                ),
+                subtitle = profile,
+                onClick = NotificationResponse.Open(HomeDestination.Queues),
+                actions = listOfNotNull(
+                    retry?.let {
+                        val label = if (single != null) MR.strings.action_retry else MR.strings.action_retry_all
+                        NotificationAction(context.stringResource(label), it)
+                    },
+                    single?.let {
+                        NotificationAction(
+                            context.stringResource(MR.strings.action_show_manga),
+                            NotificationResponse.Open(HomeDestination.Entry(it.profileId, it.entryId)),
+                        )
+                    },
+                ),
+            ),
+        )
+    }
+
+    override fun withdrawFailures(kind: EntryChapterWorkKind) {
+        notifications.withdraw(failed(kind))
     }
 
     /**
@@ -124,5 +182,7 @@ class PostedChapterWorkNotifications(
         val PROGRESS = NotificationKey("chapter-work-progress")
 
         private fun paused(kind: EntryChapterWorkKind) = NotificationKey("${kind.id}-paused")
+
+        private fun failed(kind: EntryChapterWorkKind) = NotificationKey("${kind.id}-failures")
     }
 }

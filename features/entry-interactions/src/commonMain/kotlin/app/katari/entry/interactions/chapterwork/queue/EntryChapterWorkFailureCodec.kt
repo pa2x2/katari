@@ -78,5 +78,9 @@ internal suspend fun EntryChapterWorkQueueRepository.fail(
     failure: EntryChapterWorkFailure,
 ) = setState(kind.id, chapterId, QueuedChapterWork.State.Failed, EntryChapterWorkFailureCodec.encode(failure))
 
+/** Whether the chapter's download failed or went away, so its work never got to start. */
+internal val EntryChapterWorkFailure.isLackOfDownload: Boolean
+    get() = this == EntryChapterWorkFailure.DownloadFailed || this == EntryChapterWorkFailure.DownloadMissing
+
 internal val QueuedChapterWork.workKind: EntryChapterWorkKind
     get() = EntryChapterWorkKind(kind)

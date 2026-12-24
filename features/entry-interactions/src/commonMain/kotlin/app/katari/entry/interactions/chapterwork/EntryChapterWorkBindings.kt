@@ -7,6 +7,7 @@ import app.katari.core.platform.power.PowerSource
 import app.katari.entry.interactions.chapterwork.ahead.EntryChapterWorkAhead
 import app.katari.entry.interactions.chapterwork.download.EntryChapterWorkDownloadChaining
 import app.katari.entry.interactions.chapterwork.download.EntryChapterWorkDownloadRules
+import app.katari.entry.interactions.chapterwork.notification.EntryChapterWorkFailureNotification
 import app.katari.entry.interactions.chapterwork.notification.EntryChapterWorkPausedNotification
 import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkConditions
 import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkController
@@ -14,6 +15,7 @@ import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkRun
 import app.katari.entry.interactions.chapterwork.work.EntryChapterWorkRunner
 import app.katari.entry.interactions.download.EntryAutomaticDownloadFeature
 import app.katari.entry.interactions.download.EntryDownloadProcessor
+import app.katari.entry.interactions.merge.EntryMergeDownloadOwnershipProjection
 import app.katari.entry.interactions.runtime.EntryInteractions
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.BindingContainer
@@ -69,6 +71,24 @@ object EntryChapterWorkBindings {
         kinds = handlers.mapTo(HashSet()) { it.kind },
         conditions = conditions,
         runner = runner,
+        notifications = notifications,
+    )
+
+    @Provides
+    @SingleIn(AppScope::class)
+    internal fun failureNotification(
+        handlers: Set<EntryChapterWorkHandler>,
+        repository: EntryChapterWorkQueueRepository,
+        entries: EntryRepository,
+        chapters: EntryChapterRepository,
+        ownership: EntryMergeDownloadOwnershipProjection,
+        notifications: EntryChapterWorkNotificationPresenter,
+    ): EntryChapterWorkFailureNotification = EntryChapterWorkFailureNotification(
+        kinds = handlers.mapTo(HashSet()) { it.kind },
+        repository = repository,
+        entries = entries,
+        chapters = chapters,
+        ownership = ownership,
         notifications = notifications,
     )
 
@@ -157,10 +177,12 @@ object EntryChapterWorkBindings {
         downloadChaining: () -> EntryChapterWorkDownloadChaining,
         downloadRules: () -> EntryChapterWorkDownloadRules,
         pausedNotification: () -> EntryChapterWorkPausedNotification,
+        failureNotification: () -> EntryChapterWorkFailureNotification,
     ): StartupWarmup = StartupWarmup {
         val appScope = scope()
         appScope.launch { downloadChaining().run() }
         appScope.launch { downloadRules().run() }
         appScope.launch { pausedNotification().run() }
+        appScope.launch { failureNotification().run() }
     }
 }

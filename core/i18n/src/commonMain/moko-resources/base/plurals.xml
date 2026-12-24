@@ -643,6 +643,14 @@
         <item quantity="one">%d download failed</item>
         <item quantity="other">%d downloads failed</item>
     </plurals>
+    <plurals name="translations_failed">
+        <item quantity="one">%d translation failed</item>
+        <item quantity="other">%d translations failed</item>
+    </plurals>
+    <plurals name="enhancements_failed">
+        <item quantity="one">%d enhancement failed</item>
+        <item quantity="other">%d enhancements failed</item>
+    </plurals>
     <!-- The last line of a list that names only some -->
     <plurals name="and_more">
         <item quantity="one">and %d more</item>
