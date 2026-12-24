@@ -80,7 +80,7 @@ fun AppUpdateSheet(
 
 /**
  * What every release since the installed version changed, one list per kind with its count, then what the update
- * brings along. A long list of fixes shows its first [FIXES_SHOWN] until opened.
+ * brings along. A long list shows its first [CHANGES_SHOWN] until opened.
  */
 @Composable
 private fun ReleaseNotes(notes: UpdateNotes, broughtAlong: (@Composable () -> Unit)?) {
@@ -95,9 +95,9 @@ private fun ReleaseNotes(notes: UpdateNotes, broughtAlong: (@Composable () -> Un
 
 @Composable
 private fun ChangeKindNotes(kind: ChangeKind, flavour: MarkdownFlavourDescriptor) {
-    val folds = kind.isFixes && kind.changes.size > FIXES_SHOWN
+    val folds = kind.changes.size > CHANGES_SHOWN
     var open by rememberSaveable(kind.heading) { mutableStateOf(false) }
-    val shown = if (folds && !open) kind.changes.take(FIXES_SHOWN) else kind.changes
+    val shown = if (folds && !open) kind.changes.take(CHANGES_SHOWN) else kind.changes
     Text(
         text = "${kind.heading} · ${kind.changes.size}",
         role = TextRole.GroupLabel,
@@ -107,10 +107,10 @@ private fun ChangeKindNotes(kind: ChangeKind, flavour: MarkdownFlavourDescriptor
     if (folds) {
         Button(
             label = if (open) {
-                stringResource(MR.strings.app_update_fewer_fixes)
+                stringResource(MR.strings.action_show_fewer)
             } else {
-                val hidden = kind.changes.size - FIXES_SHOWN
-                pluralStringResource(MR.plurals.app_update_more_fixes, hidden, hidden)
+                val hidden = kind.changes.size - CHANGES_SHOWN
+                pluralStringResource(MR.plurals.action_show_more, hidden, hidden)
             },
             onClick = { open = !open },
             style = ButtonStyle.Text,
@@ -130,7 +130,7 @@ private fun NotesMarkdown(content: String, flavour: MarkdownFlavourDescriptor) {
     )
 }
 
-private const val FIXES_SHOWN = 3
+private const val CHANGES_SHOWN = 3
 
 @Composable
 private fun AppUpdateStatus.detail(): UpdateSheetDetail? = when (this) {

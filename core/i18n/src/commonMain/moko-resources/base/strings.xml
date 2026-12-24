@@ -1165,7 +1165,7 @@
     <string name="library_updates_not_checked">Not checked</string>
     <string name="library_updates_own_skip_rules">Own skip rules</string>
     <string name="library_updates_show_all">Show all</string>
-    <string name="library_updates_show_fewer">Show fewer</string>
+    <string name="action_show_fewer">Show fewer</string>
     <string name="library_updates_skip_completed">It\'s completed</string>
     <string name="library_updates_skip_unseen">It has unseen items</string>
     <string name="library_updates_skip_not_started">You haven\'t started it</string>
@@ -3208,7 +3208,6 @@
     <string name="app_update_version">Version %1$s</string>
     <string name="app_update_now">Update now</string>
     <string name="app_update_skip_version">Skip this version</string>
-    <string name="app_update_fewer_fixes">Show fewer fixes</string>
     <string name="app_update_allow_installs">Allow installs</string>
     <string name="app_update_permission_note">Android needs your permission for Katari to install updates. Allow Katari to install apps, then come back. You only need to do this once.</string>
     <string name="app_update_installing">Installing…</string>
