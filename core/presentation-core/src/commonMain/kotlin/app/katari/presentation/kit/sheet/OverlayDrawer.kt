@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,10 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.dialog.LIGHT_DIM_FRACTION
+import app.katari.presentation.kit.dialog.onOutsideTap
 import app.katari.presentation.kit.surface.SidePanel
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
@@ -62,8 +61,6 @@ internal fun OverlayDrawer(
             enter = fadeIn(),
             exit = fadeOut(),
         ) {
-            // The backdrop is the viewer, not a control: a hover or press shade across all of it would mark the
-            // whole viewer as a button
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -77,9 +74,7 @@ internal fun OverlayDrawer(
                             SheetBackdrop.Clear -> Modifier
                         },
                     )
-                    // Only a pointer lands beside the drawer; Tab moves between the drawer's controls
-                    .focusProperties { canFocus = false }
-                    .clickable(interactionSource = null, indication = null, onClick = onDismissRequest),
+                    .onOutsideTap(onDismissRequest),
             )
         }
 
