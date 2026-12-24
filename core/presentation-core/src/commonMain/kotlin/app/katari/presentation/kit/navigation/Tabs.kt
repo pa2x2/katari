@@ -31,7 +31,11 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -146,12 +150,15 @@ fun PillTabRow(
             ownMargin = TabRowPadding.calculateBottomPadding(),
         ) { rowModifier ->
             LazyRow(
-                modifier = rowModifier.selectableGroup().fadeScrolledEdges(listState, Orientation.Horizontal),
+                modifier = rowModifier
+                    .selectableGroup()
+                    .semantics { collectionInfo = CollectionInfo(rowCount = 1, columnCount = count) }
+                    .fadeScrolledEdges(listState, Orientation.Horizontal),
                 state = listState,
                 contentPadding = TabRowPadding,
                 horizontalArrangement = Arrangement.spacedBy(TabGap),
             ) {
-                items(count) { index -> tab(index) }
+                items(count) { index -> CompositionLocalProvider(LocalTabIndex provides index) { tab(index) } }
             }
         }
     }
@@ -183,6 +190,7 @@ private fun TabPill(
     content: @Composable () -> Unit,
 ) {
     val bringsIntoView = LocalTabBringsItselfIntoView.current
+    val index = LocalTabIndex.current
     val requester = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     if (bringsIntoView) {
@@ -209,6 +217,7 @@ private fun TabPill(
             .semantics {
                 role = Role.Tab
                 this.selected = selected
+                if (index != null) collectionItemInfo = CollectionItemInfo(0, 1, index, 1)
             },
         container = if (selected) SurfaceContainer.Selected else LocalTabContainer.current,
         shape = KatariTheme.shapes.full,
@@ -225,6 +234,9 @@ private fun TabPill(
         }
     }
 }
+
+/** Where a tab is in a row that only has the ones near its edges; a screen reader would count from the first of those. */
+private val LocalTabIndex = staticCompositionLocalOf<Int?> { null }
 
 /** An unselected tab's fill: one step above the surface the row sits on. */
 private fun SurfaceContainer.raised(): SurfaceContainer = when (this) {

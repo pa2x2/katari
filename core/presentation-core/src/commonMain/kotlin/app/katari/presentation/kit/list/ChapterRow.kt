@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
@@ -502,8 +503,8 @@ data class ChapterCopies(
 /** Counts every copy of the chapter, the row's own included, and unfolds the others. */
 @Composable
 private fun ChapterCopiesChip(copies: ChapterCopies) {
+    val versions = pluralStringResource(MR.plurals.merge_versions_count, copies.count + 1, copies.count + 1)
     AssistChip(
-        label = (copies.count + 1).toString(),
         onClick = copies.onToggle,
         trailingIcon = if (copies.expanded) {
             MaterialSymbols.Rounded.KeyboardArrowUp
@@ -511,7 +512,12 @@ private fun ChapterCopiesChip(copies: ChapterCopies) {
             MaterialSymbols.Rounded.KeyboardArrowDown
         },
         onClickLabel = pluralStringResource(MR.plurals.merge_other_versions, copies.count, copies.count),
-    )
+    ) {
+        Text(
+            text = (copies.count + 1).toString(),
+            modifier = Modifier.clearAndSetSemantics { contentDescription = versions },
+        )
+    }
 }
 
 private val UnreadMarkSize = 8.dp
