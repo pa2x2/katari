@@ -344,6 +344,8 @@ internal class FocusRoot(
 
     /** Takes focus off everything, for what the keys do without it. */
     fun leave() {
+        // Nothing opened from here on was opened from it, to give focus back to
+        current = null
         leaving = true
         focusManager.clearFocus()
         scope.launch {
@@ -352,9 +354,12 @@ internal class FocusRoot(
         }
     }
 
-    /** Whether the control focus was on went, with nothing else focused since. */
+    // The control focus was on went, with nothing else focused since
+    private var lostControl = false
+
+    /** Whether the keyboard has nothing to go on from, as the control focus was on went. */
     val hasLostControl: Boolean
-        get() = current == null && !hasFocus && !isCovered && inputModes.inputMode == InputMode.Keyboard
+        get() = lostControl && !hasFocus && !isCovered && inputModes.inputMode == InputMode.Keyboard
 
     /** Moves the keyboard into an overlay that opened while it was in use, unless a field there took focus already. */
     suspend fun takeKeyboard() {
@@ -390,6 +395,7 @@ internal class FocusRoot(
         // The control it marks tells itself
         if (place.kind.marksControl) return
         current = place
+        lostControl = false
         returnedTo = null
         val area = place.outerArea()?.takeIf { it.isPageContent } ?: return
         areas.forEach { if (it !== area) it.forgetLast() }
@@ -403,7 +409,10 @@ internal class FocusRoot(
     fun placeDetached(place: FocusPlaceNode) {
         places -= place
         if (clicked === place) clicked = null
-        if (current === place) current = null
+        if (current === place) {
+            current = null
+            lostControl = true
+        }
     }
 
     fun add(area: FocusAreaState) {

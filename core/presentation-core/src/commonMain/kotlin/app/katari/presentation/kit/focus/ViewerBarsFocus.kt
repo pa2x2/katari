@@ -36,8 +36,6 @@ import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
 import app.katari.presentation.kit.shortcut.ShortcutGroup
 import app.katari.presentation.kit.shortcut.ShortcutKeys
 import app.katari.presentation.kit.shortcut.toKeyPress
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filterNot
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -102,11 +100,18 @@ fun rememberViewerBarsFocus(
         if (!visible && bars.held) root?.leave()
     }
     LaunchedEffect(bars) {
-        snapshotFlow { bars.hasFocus || root?.isCovered == true }.drop(1).filterNot { it }.collect {
-            // An overlay gives focus back a frame after it closed
-            repeat(2) { withFrameNanos {} }
-            // The framed control went, such as a slider as a chapter of a single page comes up
-            if (bars.visible && !bars.released && root?.hasLostControl == true) bars.arriving = true
+        var framed = false
+        snapshotFlow { bars.hasFocus to (root?.isCovered == true) }.collect { (hasFocus, covered) ->
+            when {
+                hasFocus -> framed = true
+                framed && !covered -> {
+                    framed = false
+                    // An overlay gives focus back a frame after it closed
+                    repeat(2) { withFrameNanos {} }
+                    // The framed control went, such as a slider as a chapter of a single page comes up
+                    if (bars.visible && !bars.released && root?.hasLostControl == true) bars.arriving = true
+                }
+            }
         }
     }
     LaunchedEffect(bars.arriving) {
@@ -174,18 +179,18 @@ fun Modifier.viewerBars(bars: ViewerBarsFocus): Modifier = this
 private fun ViewerBarsShortcuts(tabLabel: String) {
     KeyboardShortcutHandler(
         KeyboardShortcut(
-            id = "viewerBars.press",
-            label = stringResource(MR.strings.keyboard_shortcut_press_framed),
-            keys = listOf(ShortcutKeys.Chord(Key.Enter, stringResource(MR.strings.key_enter))),
+            id = "viewerBars.show",
+            label = tabLabel,
+            keys = listOf(ShortcutKeys.Chord(Key.Tab, stringResource(MR.strings.key_tab))),
             group = ShortcutGroup.CurrentScreen,
             whileTyping = false,
         ),
     ) {}
     KeyboardShortcutHandler(
         KeyboardShortcut(
-            id = "viewerBars.show",
-            label = tabLabel,
-            keys = listOf(ShortcutKeys.Chord(Key.Tab, stringResource(MR.strings.key_tab))),
+            id = "viewerBars.press",
+            label = stringResource(MR.strings.keyboard_shortcut_press_framed),
+            keys = listOf(ShortcutKeys.Chord(Key.Enter, stringResource(MR.strings.key_enter))),
             group = ShortcutGroup.CurrentScreen,
             whileTyping = false,
         ),
