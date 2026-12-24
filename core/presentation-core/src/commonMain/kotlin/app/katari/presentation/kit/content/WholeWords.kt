@@ -17,11 +17,8 @@ internal data object WholeWords : TextAutoSize {
     override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit =
         STEPS.firstOrNull { !performLayout(constraints, text, it).breaksWord() } ?: STEPS.last()
 
-    private val STEPS = listOf(1.em, 0.92.em, 0.84.em, 0.76.em, SMALLEST_WHOLE_WORDS.em)
+    private val STEPS = listOf(1.em, 0.92.em, 0.84.em, 0.76.em, 0.7.em)
 }
-
-/** How far, of its own size, text shrinks to keep its words whole. */
-internal const val SMALLEST_WHOLE_WORDS = 0.7f
 
 private fun TextLayoutResult.breaksWord(): Boolean {
     val text = layoutInput.text
