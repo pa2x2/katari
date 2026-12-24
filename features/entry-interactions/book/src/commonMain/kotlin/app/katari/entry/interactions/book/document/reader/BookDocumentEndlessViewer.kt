@@ -240,7 +240,9 @@ internal fun BookDocumentEndlessViewer(
         // Publish the settled viewport before acknowledging the request, so seek controls can
         // replace their optimistic value with measured progress without exposing the old position.
         val settledViewport = viewportGeometry.firstLocation(
-            listState.layoutInfo.visibleItemsInfo.mapNotNull { currentItems.resolve(it.index, it.key) },
+            currentItems,
+            listState.layoutInfo.visibleBookDocumentLayouts(),
+            listState.layoutInfo.viewportStartOffset,
             includeViewportEnd = currentObserveViewportExtent,
         )
             ?: BookDocumentViewerLocation(
@@ -278,7 +280,9 @@ internal fun BookDocumentEndlessViewer(
             listState.firstVisibleItemScrollOffset
             if (initialPositionRestored) {
                 viewportGeometry.firstLocation(
-                    listState.layoutInfo.visibleItemsInfo.mapNotNull { currentItems.resolve(it.index, it.key) },
+                    currentItems,
+                    listState.layoutInfo.visibleBookDocumentLayouts(),
+                    listState.layoutInfo.viewportStartOffset,
                     includeViewportEnd = currentObserveViewportExtent,
                 ) ?: bookDocumentViewerLocation(
                     currentItems,
