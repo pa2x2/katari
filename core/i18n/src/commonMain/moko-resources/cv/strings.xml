@@ -136,7 +136,6 @@
     <string name="information_cloudflare_bypass_failure">Cloudflare-ран иртеймерӗ</string>
     <string name="label_migration">Куҫару</string>
     <string name="label_backup">Йантӑлав тата тавӑру</string>
-    <string name="ext_obsolete">Кивелнӗ</string>
     <string name="ext_updates_pending">Ҫӗнетӳ пур</string>
     <string name="default_category">Йаланхилле пухмӑш</string>
     <string name="pref_library_update_refresh_metadata_summary">Вулавӑша ҫӗнетнӗ чухне ҫӗнӗ хуплашка тата вак-тӗвек пуррине тӗрӗслени</string>

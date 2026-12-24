@@ -157,7 +157,6 @@
     <string name="ext_installing">Diegiasi</string>
     <string name="ext_downloading">Siunčiasi</string>
     <string name="ext_pending">Laukiama</string>
-    <string name="ext_obsolete">Pasenusi</string>
     <string name="action_update">Atnaujinimas</string>
     <string name="exclude">Neįtraukti: %s</string>
     <string name="include">Įtraukti: %s</string>

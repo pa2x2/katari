@@ -590,7 +590,6 @@
     <string name="extensionStoresScreen.addStore.processing">Đang xử lý…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Lưu URL chỉ mục</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Bạn có muốn thêm cửa hàng tiên ích mở rộng bên dưới không ?</string>
-    <string name="ext_obsolete">Bỏ hoang</string>
     <string name="extensionStores">Cửa hàng tiện ích mở rộng</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Đặt thanh điều hướng dọc ở phía bên trái</string>
     <string name="pref_vertical_navigator">Sử dụng thanh điều hướng dọc trong</string>

@@ -195,7 +195,6 @@
     <string name="action_back">Terugkeren</string>
     <string name="action_webview_forward">Vooruit</string>
     <string name="action_refresh">Vernieuwen</string>
-    <string name="ext_obsolete">Verweesd</string>
     <string name="pref_date_format">Datumformaat</string>
     <string name="paused">Gepauzeerd</string>
     <string name="label_more">Meer</string>

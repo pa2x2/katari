@@ -195,7 +195,6 @@
     <string name="action_back">Zpět</string>
     <string name="action_webview_forward">Vpřed</string>
     <string name="action_refresh">Obnovit</string>
-    <string name="ext_obsolete">Opuštěný</string>
     <string name="pref_date_format">Formát data</string>
     <string name="paused">Pozastaveno</string>
     <string name="label_more">Více</string>

@@ -195,7 +195,6 @@
     <string name="action_back">Πίσω</string>
     <string name="action_webview_forward">Μπροστά</string>
     <string name="action_refresh">Ανανέωση</string>
-    <string name="ext_obsolete">Ορφανό</string>
     <string name="label_more">Περισσότερα</string>
     <string name="last_used_source">Χρησιμοποιήθηκε τελευταία</string>
     <string name="pinned_sources">Καρφιτσωμένα</string>

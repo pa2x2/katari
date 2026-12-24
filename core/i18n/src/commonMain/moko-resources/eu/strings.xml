@@ -125,7 +125,6 @@
     <string name="transition_no_next">Ez dago hurrengo kapitulurik</string>
     <string name="transition_no_previous">Ez dago aurreko kapitulurik</string>
     <string name="action_copy">Kopiatu</string>
-    <string name="ext_obsolete">Zaharkitua</string>
     <string name="action_uninstall">Desinstalatu</string>
     <string name="pref_show_page_number">Erakutsi orrialdearen zenbakia</string>
     <string name="in_library">Liburutegian</string>

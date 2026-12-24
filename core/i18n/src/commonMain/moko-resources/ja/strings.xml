@@ -190,7 +190,6 @@
     <string name="action_back">前へ</string>
     <string name="action_webview_forward">次へ</string>
     <string name="action_refresh">更新</string>
-    <string name="ext_obsolete">孤立した</string>
     <string name="pref_date_format">日付形式</string>
     <string name="paused">一時停止</string>
     <string name="other_source">その他</string>

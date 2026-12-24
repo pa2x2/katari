@@ -195,7 +195,6 @@
     <string name="action_back">Takaisin</string>
     <string name="action_webview_forward">Eteenpäin</string>
     <string name="action_refresh">Päivitä</string>
-    <string name="ext_obsolete">Vanhentunut</string>
     <string name="pref_date_format">Päivämäärän muoto</string>
     <string name="paused">Pysäytetty</string>
     <string name="label_more">Lisää</string>

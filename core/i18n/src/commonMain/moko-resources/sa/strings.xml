@@ -145,7 +145,6 @@
     <string name="exclude">वर्जयतु - %s</string>
     <string name="include">संयोजयतु - %s</string>
     <string name="ext_updates_pending">करणीयनवीकरणानि सन्ति</string>
-    <string name="ext_obsolete">लुप्तम्</string>
     <string name="ext_downloading">अवतारयति</string>
     <string name="ext_installing">प्रतिष्ठापयति</string>
     <string name="ext_installed">प्रतिष्ठापितम्</string>

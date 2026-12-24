@@ -195,7 +195,6 @@
     <string name="action_back">Geri</string>
     <string name="action_webview_forward">İleri</string>
     <string name="action_refresh">Yenile</string>
-    <string name="ext_obsolete">Kullanılamıyor</string>
     <string name="pref_date_format">Tarih biçimi</string>
     <string name="paused">Duraklatıldı</string>
     <string name="label_more">Daha Çok</string>

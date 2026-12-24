@@ -195,7 +195,6 @@
     <string name="action_back">Indietro</string>
     <string name="action_webview_forward">Avanti</string>
     <string name="action_refresh">Aggiorna</string>
-    <string name="ext_obsolete">Orfana</string>
     <string name="pref_date_format">Formato data</string>
     <string name="paused">In pausa</string>
     <string name="label_more">Altro</string>

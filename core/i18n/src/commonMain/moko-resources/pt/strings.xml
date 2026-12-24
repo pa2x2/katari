@@ -195,7 +195,6 @@
     <string name="action_back">Voltar</string>
     <string name="action_webview_forward">Avançar</string>
     <string name="action_refresh">Recarregar</string>
-    <string name="ext_obsolete">Obsoleto</string>
     <string name="pref_date_format">Formato da data</string>
     <string name="paused">Pausado</string>
     <string name="label_more">Mais</string>

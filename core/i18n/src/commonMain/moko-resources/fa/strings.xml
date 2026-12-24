@@ -143,7 +143,6 @@
     <string name="ext_installing">در حال نصب</string>
     <string name="ext_downloading">در حال بارگیری</string>
     <string name="ext_pending">در انتظار</string>
-    <string name="ext_obsolete">بدون منبع</string>
     <string name="action_update">آپدیت</string>
     <string name="ext_updates_pending">آپدیت‌های در انتظار</string>
     <string name="all">همه</string>

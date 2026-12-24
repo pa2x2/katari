@@ -244,7 +244,6 @@
     <string name="ext_updates_pending">புதுப்பிப்புகள் நிலுவையில் உள்ளன</string>
     <string name="action_update">புதுப்பிப்பு</string>
     <string name="ext_update_all">அனைத்தையும் புதுப்பிக்கவும்</string>
-    <string name="ext_obsolete">வழக்கற்றுப்போன</string>
     <string name="ext_pending">நிலுவையில் உள்ளது</string>
     <string name="ext_downloading">பதிவிறக்குகிறது</string>
     <string name="ext_installing">நிறுவுகிறது</string>

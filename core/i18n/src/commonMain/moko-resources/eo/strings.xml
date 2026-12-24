@@ -85,7 +85,6 @@
     <string name="ext_installed">Instalita</string>
     <string name="ext_installing">Instalata</string>
     <string name="ext_downloading">Elŝutata</string>
-    <string name="ext_obsolete">Orfa</string>
     <string name="action_update">Ĝisdatigi</string>
     <string name="exclude">Ekskluzivi: %s</string>
     <string name="include">Inkluzivi: %s</string>

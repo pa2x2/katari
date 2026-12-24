@@ -195,7 +195,6 @@
     <string name="action_back">पिछली तरफ</string>
     <string name="action_webview_forward">आगे की ओर</string>
     <string name="action_refresh">रीफ़्रेश करें</string>
-    <string name="ext_obsolete">अनाथ</string>
     <string name="pref_date_format">दिनांक स्वरूप</string>
     <string name="paused">रोका हुआ</string>
     <string name="label_more">अन्य</string>

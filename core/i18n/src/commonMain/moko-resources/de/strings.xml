@@ -215,7 +215,6 @@
     <string name="action_back">Zurück</string>
     <string name="action_webview_forward">Vorwärts</string>
     <string name="action_refresh">Aktualisieren</string>
-    <string name="ext_obsolete">Verwaist</string>
     <string name="pref_date_format">Datumsformat</string>
     <string name="paused">Pausiert</string>
     <string name="label_more">Mehr</string>

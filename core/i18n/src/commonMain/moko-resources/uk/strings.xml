@@ -195,7 +195,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Вперед</string>
     <string name="action_refresh">Оновити</string>
-    <string name="ext_obsolete">Застарілий</string>
     <string name="pref_date_format">Формат дати</string>
     <string name="paused">Призупинено</string>
     <string name="label_more">Ще</string>

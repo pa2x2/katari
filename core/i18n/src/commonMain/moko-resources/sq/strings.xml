@@ -53,7 +53,6 @@
     <string name="exclude">Përjashtoni: %s</string>
     <string name="multi_lang">Shumë</string>
     <string name="action_update">Përditëso</string>
-    <string name="ext_obsolete">I vjetëruar</string>
     <string name="channel_progress">Përparim</string>
     <string name="information_empty_library">Biblioteka juaj është bosh</string>
     <string name="getting_started_guide">Udhëzues për fillimin</string>

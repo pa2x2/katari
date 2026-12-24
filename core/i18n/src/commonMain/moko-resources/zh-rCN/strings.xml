@@ -203,7 +203,6 @@
     <string name="action_back">后退</string>
     <string name="action_webview_forward">前进</string>
     <string name="action_refresh">刷新</string>
-    <string name="ext_obsolete">无归属</string>
     <string name="pref_date_format">日期格式</string>
     <string name="paused">已暂停</string>
     <string name="label_more">更多</string>

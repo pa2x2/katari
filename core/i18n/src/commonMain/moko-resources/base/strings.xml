@@ -1362,7 +1362,7 @@
     <string name="multi_lang">Multi</string>
     <string name="ext_updates_pending">Updates pending</string>
     <string name="ext_update_all">Update all</string>
-    <string name="ext_obsolete">Orphaned</string>
+    <string name="ext_obsolete">No updates</string>
     <string name="ext_pending">Pending</string>
     <string name="ext_downloading">Downloading</string>
     <string name="ext_installing">Installing</string>
@@ -1473,7 +1473,7 @@
     <string name="ext_app_info">App info</string>
     <string name="ext_trust_named_title">Trust “%1$s”?</string>
     <string name="untrusted_extension_message">An extension can read your saved site logins and run its own code. Trust it only if you know where it comes from.</string>
-    <string name="obsolete_extension_message">No store lists this extension, so it won\'t get updates and may break or cause problems. Uninstalling it is recommended.</string>
+    <string name="obsolete_extension_message">No store lists this extension, so it won\'t get updates. It may stop working when its site changes.</string>
     <string name="action_clear_data">Clear data</string>
     <string name="extension_clear_data_title">Clear %1$s’s data?</string>
     <string name="extension_clear_data_text">Its settings, stored logins and saved data in the profile %1$s are deleted. Other profiles keep theirs.</string>
