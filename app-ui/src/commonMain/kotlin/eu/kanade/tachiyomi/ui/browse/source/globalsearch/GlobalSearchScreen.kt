@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import app.katari.presentation.kit.feedback.LoadingScreen
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -45,15 +46,21 @@ class GlobalSearchScreen(
         val opener = rememberEntryOpener()
         val scope = rememberCoroutineScope()
 
+        // What was last typed and where it was searched, to search again when the system restores the page after ending
+        // the app
+        var typed by rememberSaveable { mutableStateOf(searchQuery) }
+        var everySource by rememberSaveable { mutableStateOf(asksEverySource) }
         val viewModel = assistedMetroViewModel<GlobalSearchViewModel, GlobalSearchViewModel.Factory> {
             create(
-                initialQuery = searchQuery,
+                initialQuery = typed,
                 initialExtensionFilter = extensionFilter,
                 entryType = entryType,
-                asksEverySource = asksEverySource,
+                asksEverySource = everySource,
             )
         }
         val state by viewModel.state.collectAsState()
+        LaunchedEffect(state.searchQuery) { typed = state.searchQuery.orEmpty() }
+        LaunchedEffect(state.sourceFilter) { everySource = state.sourceFilter == SourceFilter.All }
         var showSingleLoadingScreen by remember {
             mutableStateOf(searchQuery.isNotEmpty() && !extensionFilter.isNullOrEmpty() && state.total == 1)
         }

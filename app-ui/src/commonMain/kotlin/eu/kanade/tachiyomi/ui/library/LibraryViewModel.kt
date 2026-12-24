@@ -3,8 +3,10 @@ package eu.kanade.tachiyomi.ui.library
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.util.fastMap
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.CreationExtras
 import app.katari.core.common.utils.mutate
 import app.katari.core.platform.PlatformContext
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
@@ -56,10 +58,12 @@ import app.katari.profiles.core.observeProfileScopedState
 import app.katari.ui.di.AppUiScope
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
 import dev.zacsweers.metro.ContributesIntoMap
-import dev.zacsweers.metro.Inject
-import dev.zacsweers.metro.binding
-import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.core.preference.asState
 import eu.kanade.presentation.entry.DownloadAction
@@ -147,10 +151,9 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
-@Inject
-@ViewModelKey
-@ContributesIntoMap(AppUiScope::class, binding = binding<ViewModel>())
+@AssistedInject
 class LibraryViewModel(
+    @Assisted private val savedState: SavedStateHandle,
     private val context: PlatformContext,
     private val getLibraryEntries: GetLibraryEntries,
     private val getCategories: GetCategories,
@@ -188,7 +191,16 @@ class LibraryViewModel(
     private val libraryUpdateQueue: LibraryUpdateQueue,
     private val releasePeriodFilter: ReleasePeriodFilterAvailability,
     private val libraryShuffles: LibraryShuffles,
-) : GatedStateViewModel<LibraryViewModel.State>(State()) {
+) : GatedStateViewModel<LibraryViewModel.State>(State(searchQuery = savedState[SEARCH_QUERY_KEY])) {
+
+    @AssistedFactory
+    @ViewModelAssistedFactoryKey(LibraryViewModel::class)
+    @ContributesIntoMap(AppUiScope::class)
+    interface Factory : ViewModelAssistedFactory {
+        override fun create(extras: CreationExtras): LibraryViewModel = create(extras.createSavedStateHandle())
+
+        fun create(savedState: SavedStateHandle): LibraryViewModel
+    }
 
     private val libraryShownAt = MutableStateFlow<Long?>(null)
 
@@ -760,6 +772,7 @@ class LibraryViewModel(
     }
 
     fun search(query: String?) {
+        savedState[SEARCH_QUERY_KEY] = query
         mutableState.update { it.copy(searchQuery = query) }
     }
 
@@ -1398,3 +1411,5 @@ private fun DownloadAction.toEntryBulkDownloadAction(): EntryBulkDownloadAction 
         DownloadAction.BOOKMARKED_CHAPTERS -> EntryBulkDownloadAction.bookmarked
     }
 }
+
+private const val SEARCH_QUERY_KEY = "searchQuery"

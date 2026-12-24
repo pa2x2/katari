@@ -1,6 +1,7 @@
 package eu.kanade.presentation.more.settings.widget.draft
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
@@ -38,7 +39,10 @@ fun rememberSettingsDraftLeaveGuard(
         onBackCompleted = { confirming = true },
     )
 
-    if (confirming) {
+    // The question is saved with the page but the edits aren't, so once the system has ended the app and restored the
+    // page there is nothing left to ask about
+    LaunchedEffect(hasUnsavedChanges) { if (!hasUnsavedChanges) confirming = false }
+    if (confirming && hasUnsavedChanges) {
         Dialog(
             onDismissRequest = { confirming = false },
             title = stringResource(MR.strings.settings_draft_leave_title),

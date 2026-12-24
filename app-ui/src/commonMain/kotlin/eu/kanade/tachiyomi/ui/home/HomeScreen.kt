@@ -111,6 +111,7 @@ object HomeScreen : Screen() {
                                 .togetherWith(materialFadeThroughOut(durationMillis = TabFadeDuration))
                         },
                         label = "tabContent",
+                        contentKey = { it.key },
                     ) {
                         tabNavigator.saveableState(key = "currentTab", it) {
                             it.Content()
