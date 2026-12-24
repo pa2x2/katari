@@ -111,7 +111,7 @@ fun DashboardTile(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .pressable(onClick = onClick)
+                .pressable(shape = KatariTheme.shapes.large, onClick = onClick)
                 .padding(KatariTheme.spacing.contentInset),
             content = content,
         )

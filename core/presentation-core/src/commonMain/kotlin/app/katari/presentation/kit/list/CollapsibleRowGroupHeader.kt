@@ -25,7 +25,7 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.content.TonedText
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -182,7 +182,7 @@ private fun CollapsibleHeaderContent(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickCursor()
+            .clickTarget()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = LocalRowInset.current, vertical = spacing.s)
             // Actions may come and go with what the group holds, which must not move the rows under it

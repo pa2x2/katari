@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalWindowInfo
+import app.katari.presentation.kit.focus.LocalFocusRoot
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -25,6 +27,8 @@ fun KeyboardShortcutsHost(registry: KeyboardShortcutRegistry, content: @Composab
         LocalShortcutLayer provides null,
         LocalShortcutsActive provides true,
     ) {
+        val focus = LocalFocusRoot.current
+        SideEffect { registry.rootLayer.focus = focus }
         KeyboardShortcutHandler(showListShortcut(), onTrigger = registry::toggleList)
         // A key held as the window loses focus comes up elsewhere, so its hold would never end
         val focused = LocalWindowInfo.current.isWindowFocused
@@ -34,7 +38,7 @@ fun KeyboardShortcutsHost(registry: KeyboardShortcutRegistry, content: @Composab
         Box(modifier = Modifier.fillMaxSize().onPreviewKeyEvent(registry::onPreviewKeyEvent)) { content() }
         val listed = registry.listed
         if (listed != null) {
-            KeyboardShortcutsSheet(shortcuts = listed + openFocusedShortcut(), onDismissRequest = registry::hideList)
+            KeyboardShortcutsSheet(shortcuts = listed + focusShortcuts(listed), onDismissRequest = registry::hideList)
         }
     }
 }
@@ -47,16 +51,4 @@ private fun showListShortcut() = KeyboardShortcut(
     group = ShortcutGroup.Window,
     reach = ShortcutReach.Window,
     whileTyping = false,
-)
-
-/**
- * Listed only: a focused button, row or cover already opens on Enter by itself. Ctrl+Enter opens it the same way,
- * since clicks from the keyboard ignore modifiers, and is left out until something opens in a window of its own.
- */
-@Composable
-private fun openFocusedShortcut() = KeyboardShortcut(
-    id = "navigation.open",
-    label = stringResource(MR.strings.keyboard_shortcut_open_focused),
-    keys = listOf(ShortcutKeys.Chord(Key.Enter, stringResource(MR.strings.key_enter))),
-    group = ShortcutGroup.Navigation,
 )

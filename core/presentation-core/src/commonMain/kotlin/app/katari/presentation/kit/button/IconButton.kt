@@ -19,7 +19,7 @@ import app.katari.presentation.kit.content.SpinningIcon
 import app.katari.presentation.kit.content.TwinklingIcon
 import app.katari.presentation.kit.content.progressReading
 import app.katari.presentation.kit.feedback.HoverTooltip
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.theme.ContentTone
@@ -84,7 +84,7 @@ fun IconButton(
     val sizedModifier = when (size) {
         IconButtonSize.Standard -> modifier
         IconButtonSize.Large -> modifier.size(KatariTheme.sizes.touchTargetLarge)
-    }.clickCursor(enabled)
+    }.clickTarget(enabled)
         .then(if (badge != null) Modifier.badgeSemantics(badge) else Modifier)
         .then(if (repeatWhileHeld) Modifier.repeatWhileHeld(enabled, pressSource, onClick) else Modifier)
         .then(if (onLongClick != null) Modifier.secondaryClick(enabled, onLongClick) else Modifier)
@@ -188,7 +188,7 @@ fun IconToggleButton(
     val content: @Composable () -> Unit = {
         Icon(if (checked) checkedIcon else icon, contentDescription)
     }
-    val pointerModifier = modifier.clickCursor(enabled)
+    val pointerModifier = modifier.clickTarget(enabled)
     HoverTooltip(contentDescription) {
         if (filled) {
             FilledIconToggleButton(checked, onCheckedChange, pointerModifier, enabled, content = content)

@@ -146,9 +146,10 @@ fun CollapsingHeaderPages(
         layout(constraints.maxWidth, constraints.maxHeight) {
             val collapsed = state.collapsedPx.toInt()
             val tabsTop = headerPlaceable.height - collapsed
+            // Placed from top to bottom, the order Tab goes in, with the header still drawn over the pages
+            headerPlaceable.placeRelativeWithLayer(0, -collapsed, zIndex = 1f)
+            tabsPlaceable.placeRelativeWithLayer(0, tabsTop, zIndex = 1f)
             pagerPlaceable.placeRelativeWithLayer(0, tabsTop + tabsPlaceable.height)
-            headerPlaceable.placeRelativeWithLayer(0, -collapsed)
-            tabsPlaceable.placeRelativeWithLayer(0, tabsTop)
         }
     }
 }

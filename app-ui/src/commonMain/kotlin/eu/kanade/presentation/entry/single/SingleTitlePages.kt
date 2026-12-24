@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.entry.components.preview.EntryPreviewTile
@@ -50,18 +51,20 @@ internal fun SingleTitlePagesStrip(pages: SingleTitlePages) {
         if (pages.state.pages.isEmpty()) {
             PagesGrid(pages)
         } else {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = KatariTheme.spacing.contentInset),
-                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-            ) {
-                items(pages.state.pages, key = { it.page.index }) { page ->
-                    EntryPreviewTile(
-                        previewPage = page,
-                        chapterId = pages.state.chapterId,
-                        onPageLoad = pages.onPageLoad,
-                        onPageClick = pages.onPageClick,
-                        modifier = Modifier.width(pages.size.tileWidth),
-                    )
+            OneTabStop {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = KatariTheme.spacing.contentInset),
+                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
+                ) {
+                    items(pages.state.pages, key = { it.page.index }) { page ->
+                        EntryPreviewTile(
+                            previewPage = page,
+                            chapterId = pages.state.chapterId,
+                            onPageLoad = pages.onPageLoad,
+                            onPageClick = pages.onPageClick,
+                            modifier = Modifier.width(pages.size.tileWidth),
+                        )
+                    }
                 }
             }
         }

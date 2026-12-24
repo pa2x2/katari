@@ -24,12 +24,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.util.fastForEachIndexed
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.menu.OverflowMenu
@@ -153,7 +154,6 @@ internal fun ColumnScope.TabPages(
                     title = title,
                     selected = pagerState.currentPage == index,
                     onClick = { scope.launch { pagerState.scrollToPage(index) } },
-                    modifier = Modifier.focusProperties { canFocus = pagerState.currentPage == index },
                 )
             }
         }
@@ -191,14 +191,17 @@ internal fun ColumnScope.TabPages(
         ) { page ->
             // Keep normal focus relocation inside the page's vertical scroller.
             CompositionLocalProvider(LocalBringIntoViewSpec provides contentBringIntoViewSpec) {
-                Column(
-                    modifier = Modifier
-                        // Covers the pager below short content, so a wheel or touchpad swipe there turns pages
-                        .then(if (fill) Modifier.fillMaxHeight() else Modifier.heightIn(min = pageHeight))
-                        .verticalScroll(rememberScrollState())
-                        .padding(top = KatariTheme.spacing.s, bottom = KatariTheme.spacing.m),
-                ) {
-                    content(page)
+                val scroll = rememberScrollState()
+                FocusArea(scroller = rememberFocusScroller(scroll)) {
+                    Column(
+                        modifier = Modifier
+                            // Covers the pager below short content, so a wheel or touchpad swipe there turns pages
+                            .then(if (fill) Modifier.fillMaxHeight() else Modifier.heightIn(min = pageHeight))
+                            .verticalScroll(scroll)
+                            .padding(top = KatariTheme.spacing.s, bottom = KatariTheme.spacing.m),
+                    ) {
+                        content(page)
+                    }
                 }
             }
         }

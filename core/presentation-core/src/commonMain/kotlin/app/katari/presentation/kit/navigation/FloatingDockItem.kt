@@ -39,7 +39,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.focus.selectedPlace
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.KatariSizes
 import app.katari.presentation.kit.theme.KatariSpacing
 import app.katari.presentation.kit.theme.KatariTheme
@@ -76,7 +77,7 @@ fun DockScope.FloatingDockItem(
         label = "dockItemContent",
     )
     val interactionSource = remember { MutableInteractionSource() }
-    val selectable = Modifier.clickCursor().selectable(
+    val selectable = Modifier.clickTarget(place = selectedPlace(selected)).selectable(
         selected = selected,
         onClick = onClick,
         role = Role.Tab,
@@ -94,7 +95,7 @@ fun DockScope.FloatingDockItem(
                 .matchParentSize()
                 .clip(KatariTheme.shapes.full)
                 .background(container)
-                .indication(interactionSource, ripple()),
+                .indication(interactionSource, ripple(focusRingShape = KatariTheme.shapes.full)),
         )
         val namedIcon = @Composable {
             Box {

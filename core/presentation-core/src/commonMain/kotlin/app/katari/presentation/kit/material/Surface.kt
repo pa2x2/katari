@@ -28,7 +28,8 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.focus.FocusPlaceKind
+import app.katari.presentation.kit.pointer.clickTarget
 import kotlin.math.ln
 
 /**
@@ -51,6 +52,7 @@ internal fun Surface(
     border: BorderStroke? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     onClickLabel: String? = null,
+    focusPlace: FocusPlaceKind = FocusPlaceKind.Control,
     content: @Composable () -> Unit,
 ) {
     val absoluteElevation = LocalAbsoluteTonalElevation.current + tonalElevation
@@ -70,10 +72,10 @@ internal fun Surface(
                     border = border,
                     shadowElevation = shadowElevation,
                 )
-                .clickCursor(enabled)
+                .clickTarget(enabled, focusPlace)
                 .combinedClickable(
                     interactionSource = interactionSource,
-                    indication = ripple(),
+                    indication = ripple(focusRingShape = shape),
                     enabled = enabled,
                     role = Role.Button,
                     onClickLabel = onClickLabel,

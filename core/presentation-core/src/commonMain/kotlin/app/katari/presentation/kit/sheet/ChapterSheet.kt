@@ -15,6 +15,8 @@ import androidx.compose.ui.unit.min
 import app.katari.presentation.kit.content.MouseSelectableText
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.dialog.DialogAction
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.list.ChapterDetails
 import app.katari.presentation.kit.list.ChapterLock
@@ -65,24 +67,26 @@ fun ChapterSheet(
             ChapterText(title, language, kind, date, duration, scanlator, summary, lock, note, counts, textModifier)
         }
         Column(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = spacing.rowInset, end = spacing.rowInset, top = spacing.xl),
-                verticalArrangement = Arrangement.spacedBy(spacing.m),
-            ) {
-                when {
-                    preview == null -> text(Modifier)
-                    LocalSheetColumns.current > 1 || currentWindowLayout().isShort -> Row(
-                        horizontalArrangement = Arrangement.spacedBy(spacing.l),
-                    ) {
-                        SheetStill(preview, previewAspectRatio, Modifier.weight(1f))
-                        text(Modifier.weight(1f))
-                    }
-                    else -> {
-                        SheetStill(preview, previewAspectRatio, Modifier.fillMaxWidth())
-                        text(Modifier)
+            val scroll = rememberScrollState()
+            FocusArea(Modifier.weight(1f, fill = false), rememberFocusScroller(scroll)) {
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(scroll)
+                        .padding(start = spacing.rowInset, end = spacing.rowInset, top = spacing.xl),
+                    verticalArrangement = Arrangement.spacedBy(spacing.m),
+                ) {
+                    when {
+                        preview == null -> text(Modifier)
+                        LocalSheetColumns.current > 1 || currentWindowLayout().isShort -> Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.l),
+                        ) {
+                            SheetStill(preview, previewAspectRatio, Modifier.weight(1f))
+                            text(Modifier.weight(1f))
+                        }
+                        else -> {
+                            SheetStill(preview, previewAspectRatio, Modifier.fillMaxWidth())
+                            text(Modifier)
+                        }
                     }
                 }
             }

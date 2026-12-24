@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import app.katari.presentation.kit.focus.FocusPlaceKind
 import app.katari.presentation.kit.theme.KatariColors
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.LocalContentColor
@@ -117,6 +118,7 @@ internal fun Surface(
     enabled: Boolean = true,
     onLongClick: (() -> Unit)? = null,
     onClickLabel: String? = null,
+    focusPlace: FocusPlaceKind = FocusPlaceKind.Control,
     content: @Composable () -> Unit,
 ) {
     val resolved = container.on(LocalSurfaceContainer.current)
@@ -133,6 +135,7 @@ internal fun Surface(
         shadowElevation = if (shadow) KatariTheme.sizes.shadow else KatariTheme.sizes.none,
         border = if (outlined) BorderStroke(KatariTheme.sizes.border, KatariTheme.colors.outlineVariant) else null,
         onClickLabel = onClickLabel,
+        focusPlace = focusPlace,
     ) {
         ProvideSurfaceContainer(resolved, colors, content)
     }

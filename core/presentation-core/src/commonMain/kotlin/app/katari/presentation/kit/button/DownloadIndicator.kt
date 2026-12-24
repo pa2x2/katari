@@ -44,7 +44,7 @@ import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.menu.DropdownMenuProblem
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.progress.SegmentedRing
 import app.katari.presentation.kit.progress.drawSegmentedRingInside
 import app.katari.presentation.kit.selection.secondaryClick
@@ -244,6 +244,7 @@ private fun NotDownloadedIndicator(
     Box(
         modifier = modifier
             .size(IconButtonTokens.StateLayerSize)
+            .secondaryClick(enabled) { isMenuExpanded = true }
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
@@ -256,8 +257,7 @@ private fun NotDownloadedIndicator(
                     }
                 },
                 onClick = { onClick(DownloadIndicatorAction.START) },
-            )
-            .secondaryClick(enabled) { isMenuExpanded = true },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (downloadedShare == null) {
@@ -336,13 +336,13 @@ private fun DownloadingIndicator(
     Box(
         modifier = modifier
             .size(IconButtonTokens.StateLayerSize)
+            .secondaryClick(enabled) { isMenuExpanded = true }
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
                 onLongClick = { onClick(DownloadIndicatorAction.CANCEL) },
                 onClick = { isMenuExpanded = true },
-            )
-            .secondaryClick(enabled) { isMenuExpanded = true },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (downloadedShare == null) {
@@ -453,13 +453,13 @@ private fun DownloadedIndicator(
     Box(
         modifier = modifier
             .size(IconButtonTokens.StateLayerSize)
+            .secondaryClick(enabled) { isMenuExpanded = true }
             .commonClickable(
                 enabled = enabled,
                 hapticFeedback = LocalHapticFeedback.current,
                 onLongClick = { isMenuExpanded = true },
                 onClick = { isMenuExpanded = true },
-            )
-            .secondaryClick(enabled) { isMenuExpanded = true },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         val fill = ContentTone.Secondary.color().copy(alpha = DOWNLOADED_FILL_ALPHA)
@@ -504,13 +504,13 @@ private fun ErrorIndicator(
             Box(
                 modifier = Modifier
                     .size(IconButtonTokens.StateLayerSize)
+                    .secondaryClick(enabled) { isMenuExpanded = true }
                     .commonClickable(
                         enabled = enabled,
                         hapticFeedback = LocalHapticFeedback.current,
                         onLongClick = { isMenuExpanded = true },
                         onClick = { isMenuExpanded = true },
-                    )
-                    .secondaryClick(enabled) { isMenuExpanded = true },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 ErrorMark(downloadedShare, errorContentDescription)
@@ -583,7 +583,7 @@ private fun Modifier.commonClickable(
     hapticFeedback: HapticFeedback,
     onLongClick: () -> Unit,
     onClick: () -> Unit,
-) = clickCursor(enabled).combinedClickable(
+) = clickTarget(enabled).combinedClickable(
     enabled = enabled,
     onLongClick = {
         onLongClick()

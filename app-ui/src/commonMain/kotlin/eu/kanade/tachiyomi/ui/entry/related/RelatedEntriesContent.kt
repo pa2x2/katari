@@ -29,6 +29,7 @@ import app.katari.entry.ui.length.entryByline
 import app.katari.presentation.kit.content.BadgeGroup
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowList
@@ -158,23 +159,25 @@ internal fun RelatedEntryShelf(
     Column {
         RowGroupHeader(text = group.title ?: stringResource(MR.strings.related_entries))
         RowGroupItem(position = RowGroupPosition.Alone) {
-            LazyRow(
-                modifier = Modifier.fillMaxWidth(),
-                contentPadding = PaddingValues(KatariTheme.spacing.s),
-                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-            ) {
-                items(
-                    items = group.entries,
-                    key = { "${it.type}:${it.id}" },
-                ) { initialEntry ->
-                    val entry by entryState(initialEntry)
-                    Box(modifier = Modifier.width(coverWidth)) {
-                        RelatedEntryItem(
-                            entry,
-                            sourceItemOrientation,
-                            marks,
-                            onClick = { onEntryClick(entry) },
-                        )
+            OneTabStop {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(KatariTheme.spacing.s),
+                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+                ) {
+                    items(
+                        items = group.entries,
+                        key = { "${it.type}:${it.id}" },
+                    ) { initialEntry ->
+                        val entry by entryState(initialEntry)
+                        Box(modifier = Modifier.width(coverWidth)) {
+                            RelatedEntryItem(
+                                entry,
+                                sourceItemOrientation,
+                                marks,
+                                onClick = { onEntryClick(entry) },
+                            )
+                        }
                     }
                 }
             }

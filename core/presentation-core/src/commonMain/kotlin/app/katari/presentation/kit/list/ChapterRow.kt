@@ -43,11 +43,12 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.lineHeight
 import app.katari.presentation.kit.feedback.HoverTooltip
 import app.katari.presentation.kit.feedback.ProblemAction
+import app.katari.presentation.kit.focus.FocusPlaceKind
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.menu.DropdownMenuProblem
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.selection.selectionWords
@@ -147,7 +148,7 @@ fun ChapterRow(
             TrailingControlsLayout(
                 modifier = Modifier
                     .selectionWords(selected)
-                    .clickCursor(enabled)
+                    .clickTarget(enabled, FocusPlaceKind.ListItem)
                     .combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
                     .padding(start = inset + spacing.l * depth, top = spacing.m, end = inset, bottom = spacing.m),
                 leading = {

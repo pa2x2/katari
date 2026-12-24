@@ -26,6 +26,8 @@ import app.katari.presentation.kit.dialog.DialogBackHandler
 import app.katari.presentation.kit.feedback.SnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.presentation.kit.field.isSoftKeyboardVisible
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.LocalSettingOverrides
 import app.katari.presentation.kit.list.ProvideRowDensity
@@ -183,13 +185,15 @@ internal fun <T : Enum<T>> ColumnScope.ViewerSettingsPages(
         )
     }
     if (tabs.size == 1) {
-        Column(
-            modifier = Modifier
-                .weight(1f, fill = fill)
-                .verticalScroll(rememberScrollState())
-                .padding(top = KatariTheme.spacing.s, bottom = KatariTheme.spacing.m),
-        ) {
-            content(tabs.single())
+        val scroll = rememberScrollState()
+        FocusArea(Modifier.weight(1f, fill = fill), rememberFocusScroller(scroll)) {
+            Column(
+                modifier = Modifier
+                    .verticalScroll(scroll)
+                    .padding(top = KatariTheme.spacing.s, bottom = KatariTheme.spacing.m),
+            ) {
+                content(tabs.single())
+            }
         }
         return
     }

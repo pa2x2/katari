@@ -250,6 +250,7 @@ private fun EngineLabel(
                 onClick = onChangeEngine,
                 onClickLabel = stringResource(MR.strings.translation_choose_engine),
                 role = Role.Button,
+                edgeToEdge = true,
             )
             .padding(vertical = KatariTheme.spacing.m),
         verticalAlignment = Alignment.CenterVertically,

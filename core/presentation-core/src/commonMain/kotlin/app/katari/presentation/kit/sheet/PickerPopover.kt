@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.rememberFocusScroller
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.theme.ContentTone
@@ -57,33 +59,31 @@ fun PickerPopover(
     Popover(anchor = anchor, onDismissRequest = onDismissRequest, modifier = modifier) {
         Column {
             SheetHeader(title = title, subtitle = subtitle, onBack = onBack)
-            Column(
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = KatariTheme.spacing.s),
-            ) {
-                RowGroup {
-                    choices.forEach { choice ->
-                        row(key = choice.key) {
-                            SettingsRow(
-                                title = choice.title,
-                                subtitle = choice.subtitle,
-                                icon = choice.icon,
-                                subtitleTone = choice.subtitleTone,
-                                enabled = choice.enabled,
-                                trailing = choice.firstStep?.let { step ->
-                                    {
-                                        Button(
-                                            label = step.label,
-                                            onClick = step.onClick,
-                                            style = ButtonStyle.Tonal,
-                                            size = ButtonSize.Small,
-                                        )
-                                    }
-                                },
-                                onClick = choice.firstStep?.onClick ?: choice.onClick,
-                            )
+            val scroll = rememberScrollState()
+            FocusArea(Modifier.weight(1f, fill = false), rememberFocusScroller(scroll)) {
+                Column(modifier = Modifier.verticalScroll(scroll).padding(vertical = KatariTheme.spacing.s)) {
+                    RowGroup {
+                        choices.forEach { choice ->
+                            row(key = choice.key) {
+                                SettingsRow(
+                                    title = choice.title,
+                                    subtitle = choice.subtitle,
+                                    icon = choice.icon,
+                                    subtitleTone = choice.subtitleTone,
+                                    enabled = choice.enabled,
+                                    trailing = choice.firstStep?.let { step ->
+                                        {
+                                            Button(
+                                                label = step.label,
+                                                onClick = step.onClick,
+                                                style = ButtonStyle.Tonal,
+                                                size = ButtonSize.Small,
+                                            )
+                                        }
+                                    },
+                                    onClick = choice.firstStep?.onClick ?: choice.onClick,
+                                )
+                            }
                         }
                     }
                 }

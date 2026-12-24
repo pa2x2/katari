@@ -35,6 +35,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.layout.CoverGrid
 import app.katari.presentation.kit.layout.CoverSizing
 import app.katari.presentation.kit.layout.RowGridColumn
@@ -305,7 +306,9 @@ private fun LibrarySearchNoResults(
             Button(
                 label = stringResource(MR.strings.library_search_sources_for, searchQuery),
                 onClick = onGlobalSearchClicked,
-                modifier = Modifier.padding(top = KatariTheme.spacing.xl),
+                modifier = Modifier
+                    .padding(top = KatariTheme.spacing.xl)
+                    .then(if (hidden.isEmpty()) Modifier.firstKeyLandsHere() else Modifier),
                 style = ButtonStyle.Tonal,
                 icon = MaterialSymbols.Rounded.TravelExplore,
             )

@@ -55,7 +55,7 @@ fun SharedEntryPreviewSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = KatariTheme.sizes.touchTarget)
-                .pressable(onClick = { onExpandedChange(!state.isExpanded) }),
+                .pressable(onClick = { onExpandedChange(!state.isExpanded) }, edgeToEdge = true),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {

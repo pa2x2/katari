@@ -20,6 +20,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.ImeAction
+import app.katari.presentation.kit.focus.upAndDownLeave
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.KeyboardShortcutHandler
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -94,7 +95,7 @@ private fun SearchFieldBox(
     val shortcutKeys = shortcut?.keys?.firstOrNull()?.takeIf { LocalKeyboardShortcuts.current != null && !focused }
     BasicTextField(
         state = state,
-        modifier = modifier.typingFocus(),
+        modifier = modifier.typingFocus().upAndDownLeave(),
         interactionSource = interactionSource,
         textStyle = searchFieldTextStyle(),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

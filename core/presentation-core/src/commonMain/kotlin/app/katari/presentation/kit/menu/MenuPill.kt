@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -13,7 +14,7 @@ import androidx.compose.ui.draw.clip
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDropDown
 import app.katari.presentation.kit.content.Icon
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -32,14 +33,21 @@ fun MenuPill(
     leading: (@Composable () -> Unit)? = null,
     label: @Composable RowScope.() -> Unit,
 ) {
+    val shape = KatariTheme.shapes.full
     Surface(
         modifier = modifier
             .heightIn(min = KatariTheme.sizes.touchTarget)
-            .clip(KatariTheme.shapes.full)
-            .clickCursor()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick, onLongClickLabel = onLongClickLabel),
+            .clip(shape)
+            .clickTarget()
+            .combinedClickable(
+                interactionSource = null,
+                indication = ripple(focusRingShape = shape),
+                onLongClickLabel = onLongClickLabel,
+                onLongClick = onLongClick,
+                onClick = onClick,
+            ),
         container = SurfaceContainer.SecondaryContainer,
-        shape = KatariTheme.shapes.full,
+        shape = shape,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.xs),

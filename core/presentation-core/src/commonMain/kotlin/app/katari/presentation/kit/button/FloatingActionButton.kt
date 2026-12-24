@@ -14,7 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -50,7 +50,7 @@ fun FloatingActionButton(
         onClick = onClick,
         // Material hides the text from accessibility services and leaves naming the button to its icon
         modifier = modifier
-            .clickCursor()
+            .clickTarget()
             .animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd)
             .semantics { contentDescription = label },
         expanded = expanded,
@@ -73,7 +73,7 @@ fun SmallFloatingActionButton(
 ) {
     MaterialSmallFloatingActionButton(
         onClick = onClick,
-        modifier = modifier.clickCursor().animateFloatingActionButton(
+        modifier = modifier.clickTarget().animateFloatingActionButton(
             visible = visible,
             alignment = Alignment.BottomEnd,
         ),

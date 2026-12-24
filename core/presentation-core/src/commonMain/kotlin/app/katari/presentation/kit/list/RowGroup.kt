@@ -19,13 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
@@ -37,6 +35,8 @@ import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.InlineIcon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.FocusFrameOnGroup
+import app.katari.presentation.kit.focus.RowFocus
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.RowListScope
 import app.katari.presentation.kit.pointer.pressable
@@ -152,10 +152,11 @@ fun RowGroupItem(
     val sliceAt = if (lifted) RowGroupPosition.Alone else position
     val shape = sliceAt.sliceShape(MaterialTheme.shapes.large)
     val container = LocalRowGroupContainer.current
+    val focus = remember { RowFocus() }
     Surface(
         modifier = modifier
             .padding(horizontal = KatariTheme.spacing.m)
-            .rowGroupFocusRing(shape)
+            .rowGroupFocusRing(focus, shape)
             .rowGroupFrame(
                 shape = shape,
                 continuesAbove = sliceAt.hasSliceAbove,
@@ -177,8 +178,9 @@ fun RowGroupItem(
             CompositionLocalProvider(
                 LocalRowInset provides KatariTheme.spacing.l,
                 LocalInRowGroup provides true,
-                content = content,
-            )
+            ) {
+                FocusFrameOnGroup(focus, content)
+            }
         }
     }
 }
@@ -561,20 +563,20 @@ private fun <T> RowGroupLine(
         bottomEnd = if (last || shortLineBelow > 0) large.bottomEnd else square,
     )
     val container = LocalRowGroupContainer.current
-    var focusedColumn by remember { mutableStateOf<Int?>(null) }
+    val focus = remember(line.size) { List(line.size) { RowFocus() } }
     // The focused cell's share of the card's corners
-    val ringColumn = focusedColumn ?: 0
+    val ringColumn = focus.indexOfFirst { it.focused }.coerceAtLeast(0)
     val ringShape = large.copy(
         topStart = if (first && ringColumn == 0) large.topStart else square,
         topEnd = if (first && ringColumn == line.lastIndex) large.topEnd else square,
         bottomStart = if (last && ringColumn == 0) large.bottomStart else square,
         bottomEnd = if ((last || shortLineBelow > 0) && ringColumn == line.lastIndex) large.bottomEnd else square,
     )
-    Row(modifier.raisedWhileKeyboardFocused().padding(horizontal = KatariTheme.spacing.m)) {
+    Row(modifier.padding(horizontal = KatariTheme.spacing.m)) {
         Surface(
             modifier = Modifier
                 .weight(line.size.toFloat())
-                .rowGroupFocusRing(ringShape) {
+                .rowGroupFocusRing(focus[ringColumn], ringShape) {
                     val cellStart = size.width * ringColumn / line.size
                     val cellEnd = size.width * (ringColumn + 1) / line.size
                     if (layoutDirection == LayoutDirection.Ltr) {
@@ -597,13 +599,6 @@ private fun <T> RowGroupLine(
                 if (!first) HorizontalDivider()
                 RowGroupLineCells(
                     count = line.size,
-                    onCellFocus = { column, focused ->
-                        if (focused) {
-                            focusedColumn = column
-                        } else if (focusedColumn == column) {
-                            focusedColumn = null
-                        }
-                    },
                     fill = { column ->
                         Surface(container = if (selected(line[column])) SurfaceContainer.Selected else container) {}
                     },
@@ -614,7 +609,9 @@ private fun <T> RowGroupLine(
                                 LocalRowInset provides KatariTheme.spacing.l,
                                 LocalInRowGroup provides true,
                             ) {
-                                OnSelectionFill(selected(item)) { itemContent(item) }
+                                FocusFrameOnGroup(focus[column]) {
+                                    OnSelectionFill(selected(item)) { itemContent(item) }
+                                }
                             }
                         }
                     },
@@ -629,12 +626,11 @@ private fun <T> RowGroupLine(
  * [count] cells side by side in equal columns, as tall as the tallest. Rows are measured as a list measures them, then
  * each cell's [fill] and the line between columns are stretched to the line's height, so a short row's slice still
  * reaches the next line. The column lines sit over the cells' edges rather than beside them, so the columns of a short
- * line stay under those of a full one. [onCellFocus] hears when a row in a cell gains or loses focus.
+ * line stay under those of a full one.
  */
 @Composable
 private fun RowGroupLineCells(
     count: Int,
-    onCellFocus: (column: Int, focused: Boolean) -> Unit,
     fill: @Composable (column: Int) -> Unit,
     cell: @Composable (column: Int) -> Unit,
 ) {
@@ -646,7 +642,7 @@ private fun RowGroupLineCells(
                 repeat(count) { column ->
                     val rowCell = remember { RowCell() }
                     rowCells[column] = rowCell
-                    Box(Modifier.onFocusChanged { onCellFocus(column, it.hasFocus) }) {
+                    Box {
                         CompositionLocalProvider(LocalRowCell provides rowCell) { cell(column) }
                     }
                 }

@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -28,13 +29,18 @@ import app.katari.profiles.core.Profile
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** A profile in the picker: its avatar with a face, a lock badge when it asks for authentication, and its name. */
+/**
+ * A profile in the picker: its avatar with a face, a lock badge when it asks for authentication, and its name. The
+ * [isActive] one is ringed while [ringsActive].
+ */
 @Composable
 internal fun ProfilePickerTile(
     profile: Profile,
     isActive: Boolean,
     isLocked: Boolean,
+    ringsActive: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val lockedLabel = stringResource(MR.strings.profiles_locked)
     val activeLabel = stringResource(MR.strings.profiles_active)
@@ -59,9 +65,9 @@ internal fun ProfilePickerTile(
     ) {
         AvatarTile(
             seed = profile.colorSeed,
-            selected = isActive,
+            selected = isActive && ringsActive,
             onClick = onClick,
-            modifier = Modifier.semantics(mergeDescendants = true) {
+            modifier = modifier.semantics(mergeDescendants = true) {
                 selected = isActive
                 contentDescription = semanticsLabel
             },
@@ -86,6 +92,8 @@ internal fun ProfilePickerTile(
 
         Text(
             text = profile.name,
+            // The avatar says it, with whether the profile is active or locked
+            modifier = Modifier.clearAndSetSemantics {},
             role = TextRole.Body,
             tone = if (isActive) ContentTone.Inherit else ContentTone.Secondary,
             maxLines = 1,

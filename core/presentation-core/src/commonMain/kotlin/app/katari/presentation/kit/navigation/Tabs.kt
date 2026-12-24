@@ -39,6 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
 import app.katari.presentation.kit.layout.animateScrollToItemInMiddle
 import app.katari.presentation.kit.surface.Surface
@@ -83,33 +85,39 @@ internal fun TabRow(
         LocalTabBringsItselfIntoView provides true,
     ) {
         val scrollState = rememberScrollState()
-        HorizontalScrollbarFrame(scrollState, modifier, ownMargin = padding.calculateBottomPadding()) { rowModifier ->
-            Row(
-                modifier = rowModifier
-                    .selectableGroup()
-                    .fadeScrolledEdges(scrollState, Orientation.Horizontal)
-                    .horizontalScroll(scrollState)
-                    .then(
-                        if (onTabsWidth == null) {
-                            Modifier
-                        } else {
-                            // Inside the scroll, past the mouse's scrollbar, which has no width of its own to tell
-                            Modifier.layout { measurable, constraints ->
-                                onTabsWidth(measurable.maxIntrinsicWidth(constraints.maxHeight))
-                                val placeable = measurable.measure(constraints)
-                                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-                            }
-                        },
-                    )
-                    .padding(
-                        start = padding.calculateStartPadding(layoutDirection),
-                        top = padding.calculateTopPadding(),
-                        end = if (buttonsFollow) 0.dp else padding.calculateEndPadding(layoutDirection),
-                        bottom = padding.calculateBottomPadding(),
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(TabGap),
-            ) {
-                tabs()
+        OneTabStop(modifier) {
+            HorizontalScrollbarFrame(
+                scrollState,
+                Modifier,
+                ownMargin = padding.calculateBottomPadding(),
+            ) { rowModifier ->
+                Row(
+                    modifier = rowModifier
+                        .selectableGroup()
+                        .fadeScrolledEdges(scrollState, Orientation.Horizontal)
+                        .horizontalScroll(scrollState)
+                        .then(
+                            if (onTabsWidth == null) {
+                                Modifier
+                            } else {
+                                // Inside the scroll, past the mouse's scrollbar, which has no width of its own to tell
+                                Modifier.layout { measurable, constraints ->
+                                    onTabsWidth(measurable.maxIntrinsicWidth(constraints.maxHeight))
+                                    val placeable = measurable.measure(constraints)
+                                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                                }
+                            },
+                        )
+                        .padding(
+                            start = padding.calculateStartPadding(layoutDirection),
+                            top = padding.calculateTopPadding(),
+                            end = if (buttonsFollow) 0.dp else padding.calculateEndPadding(layoutDirection),
+                            bottom = padding.calculateBottomPadding(),
+                        ),
+                    horizontalArrangement = Arrangement.spacedBy(TabGap),
+                ) {
+                    tabs()
+                }
             }
         }
     }
@@ -131,14 +139,20 @@ fun PillTabRow(
     LaunchedEffect(selectedIndex) {
         if (selectedIndex in 0..<count) listState.animateScrollToItemInMiddle(selectedIndex)
     }
-    HorizontalScrollbarFrame(listState, modifier, ownMargin = TabRowPadding.calculateBottomPadding()) { rowModifier ->
-        LazyRow(
-            modifier = rowModifier.selectableGroup().fadeScrolledEdges(listState, Orientation.Horizontal),
-            state = listState,
-            contentPadding = TabRowPadding,
-            horizontalArrangement = Arrangement.spacedBy(TabGap),
-        ) {
-            items(count) { index -> tab(index) }
+    OneTabStop(modifier) {
+        HorizontalScrollbarFrame(
+            listState,
+            Modifier,
+            ownMargin = TabRowPadding.calculateBottomPadding(),
+        ) { rowModifier ->
+            LazyRow(
+                modifier = rowModifier.selectableGroup().fadeScrolledEdges(listState, Orientation.Horizontal),
+                state = listState,
+                contentPadding = TabRowPadding,
+                horizontalArrangement = Arrangement.spacedBy(TabGap),
+            ) {
+                items(count) { index -> tab(index) }
+            }
         }
     }
 }
@@ -198,6 +212,7 @@ private fun TabPill(
             },
         container = if (selected) SurfaceContainer.Selected else LocalTabContainer.current,
         shape = KatariTheme.shapes.full,
+        focusPlace = selectedPlace(selected),
     ) {
         Row(
             modifier = Modifier

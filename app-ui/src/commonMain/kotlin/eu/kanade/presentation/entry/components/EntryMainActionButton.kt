@@ -2,6 +2,7 @@ package eu.kanade.presentation.entry.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AccountCircle
@@ -13,6 +14,7 @@ import app.katari.icons.materialsymbols.rounded.RestartAlt
 import app.katari.icons.materialsymbols.rounded.VerifiedUser
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.FloatingActionButton
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import eu.kanade.tachiyomi.ui.entry.mainaction.EntryMainAction
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -45,6 +47,7 @@ fun EntryMainActionButton(
         },
         icon = shown.icon,
         onClick = { onClick(shown) },
+        modifier = if (action != null) Modifier.firstKeyLandsHere() else Modifier,
         expanded = expanded,
         visible = action != null,
         loading = loading,

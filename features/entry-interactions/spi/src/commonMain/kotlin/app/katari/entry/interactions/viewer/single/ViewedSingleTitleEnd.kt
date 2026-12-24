@@ -30,6 +30,7 @@ import app.katari.icons.materialsymbols.roundedfilled.Favorite
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.layout.coverShelfWidth
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
@@ -131,23 +132,25 @@ private fun RelatedTitlesShelf(related: RelatedTitles, onOpen: (Entry) -> Unit) 
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
     ) {
         Text(stringResource(MR.strings.related_entries), role = TextRole.Label)
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = KatariTheme.spacing.s),
-            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-        ) {
-            items(related.entries, key = Entry::id) { entry ->
-                Box(Modifier.width(coverShelfWidth(CoverSize.default))) {
-                    EntryComfortableGridItem(
-                        title = entry.displayTitle,
-                        coverData = entry.asEntryCover(),
-                        coverType = coverType,
-                        coverBadgeEnd = {
-                            InLibraryBadge(enabled = entry.favorite)
-                            SingleOrSeriesBadge(entry, marksSeries = marksSeries)
-                        },
-                        onClick = { onOpen(entry) },
-                        onLongClick = null,
-                    )
+        OneTabStop {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = KatariTheme.spacing.s),
+                horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+            ) {
+                items(related.entries, key = Entry::id) { entry ->
+                    Box(Modifier.width(coverShelfWidth(CoverSize.default))) {
+                        EntryComfortableGridItem(
+                            title = entry.displayTitle,
+                            coverData = entry.asEntryCover(),
+                            coverType = coverType,
+                            coverBadgeEnd = {
+                                InLibraryBadge(enabled = entry.favorite)
+                                SingleOrSeriesBadge(entry, marksSeries = marksSeries)
+                            },
+                            onClick = { onOpen(entry) },
+                            onLongClick = null,
+                        )
+                    }
                 }
             }
         }

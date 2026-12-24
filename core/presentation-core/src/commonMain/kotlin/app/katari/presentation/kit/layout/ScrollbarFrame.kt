@@ -1,6 +1,8 @@
 package app.katari.presentation.kit.layout
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -120,31 +123,36 @@ private fun HorizontalScrollbarOverlay(
     scrollbar: @Composable (MutableInteractionSource, Modifier) -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
-    if (!LocalWindowHasMouse.current) {
-        content(modifier)
-        return
-    }
-    val reveal = rememberScrollbarReveal(state)
-    Box(
-        modifier = modifier.verticalWheelScrollsRow(state).revealsScrollbar(reveal),
-        propagateMinConstraints = true,
-    ) {
-        // A row too short to scroll has no scrollbar to keep clear of
-        val scrolls = state.canScrollForward || state.canScrollBackward
-        // A row may leave more room of its own than the scrollbar takes
-        val missingRoom = (RowScrollbarRoom - ownMargin).coerceAtLeast(0.dp)
-        content(if (scrolls) Modifier.padding(bottom = missingRoom) else Modifier)
-        Box(modifier = Modifier.matchParentSize()) {
-            scrollbar(
-                reveal.interactionSource,
-                Modifier
-                    .scrollbarReveal(reveal)
-                    .align(Alignment.BottomStart)
-                    .fillMaxWidth(),
-            )
+    // The bars a list around the row keeps clear of are over its top and bottom, not beside the row
+    CompositionLocalProvider(LocalBringIntoViewSpec provides RowBringIntoViewSpec) {
+        if (!LocalWindowHasMouse.current) {
+            content(modifier)
+            return@CompositionLocalProvider
+        }
+        val reveal = rememberScrollbarReveal(state)
+        Box(
+            modifier = modifier.verticalWheelScrollsRow(state).revealsScrollbar(reveal),
+            propagateMinConstraints = true,
+        ) {
+            // A row too short to scroll has no scrollbar to keep clear of
+            val scrolls = state.canScrollForward || state.canScrollBackward
+            // A row may leave more room of its own than the scrollbar takes
+            val missingRoom = (RowScrollbarRoom - ownMargin).coerceAtLeast(0.dp)
+            content(if (scrolls) Modifier.padding(bottom = missingRoom) else Modifier)
+            Box(modifier = Modifier.matchParentSize()) {
+                scrollbar(
+                    reveal.interactionSource,
+                    Modifier
+                        .scrollbarReveal(reveal)
+                        .align(Alignment.BottomStart)
+                        .fillMaxWidth(),
+                )
+            }
         }
     }
 }
+
+private object RowBringIntoViewSpec : BringIntoViewSpec
 
 // A row's scrollbar with the gap around it
 private val RowScrollbarRoom = 12.dp

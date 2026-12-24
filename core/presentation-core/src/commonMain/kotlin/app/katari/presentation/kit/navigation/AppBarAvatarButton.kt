@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.feedback.Tooltip
+import app.katari.presentation.kit.focus.controlPlace
 
 /** An app bar button showing an [avatar] instead of an icon, such as the active profile's; it ends the actions. */
 @Composable
@@ -17,7 +18,7 @@ fun AppBarAvatarButton(
     Tooltip(contentDescription) {
         androidx.compose.material3.IconButton(
             onClick = onClick,
-            modifier = modifier.semantics { this.contentDescription = contentDescription },
+            modifier = modifier.controlPlace(enabled = true).semantics { this.contentDescription = contentDescription },
         ) {
             avatar()
         }

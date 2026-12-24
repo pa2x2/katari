@@ -764,6 +764,11 @@
     <string name="keyboard_shortcuts_current_screen">Current screen</string>
     <string name="keyboard_shortcuts_window">Window</string>
     <string name="keyboard_shortcut_search">Search on this screen</string>
+    <string name="keyboard_shortcut_move">Move to the item beside, above or below</string>
+    <string name="keyboard_shortcut_move_part">Go to the next part of the screen</string>
+    <string name="keyboard_shortcut_move_screen">Move one screen up or down</string>
+    <string name="keyboard_shortcut_move_end">Go to the first or last item</string>
+    <string name="keyboard_shortcut_open_menu">Open the focused item\'s menu</string>
     <string name="keyboard_shortcut_open_focused">Open the focused item</string>
     <string name="keyboard_shortcut_list">Show keyboard shortcuts</string>
     <string name="keyboard_shortcut_close_window">Close window</string>
@@ -776,6 +781,7 @@
     <string name="key_shift">Shift</string>
     <string name="key_escape">Esc</string>
     <string name="key_enter">Enter</string>
+    <string name="key_tab">Tab</string>
     <string name="key_space">Space</string>
     <string name="key_page_up">Page Up</string>
     <string name="key_page_down">Page Down</string>

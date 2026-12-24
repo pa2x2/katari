@@ -38,7 +38,7 @@ fun StoryBanner(
                 .fillMaxWidth()
                 .clip(KatariTheme.shapes.large)
                 .background(Brush.horizontalGradient(listOf(palette.background, palette.backgroundEnd)))
-                .pressable(onClick = onClick)
+                .pressable(shape = KatariTheme.shapes.large, onClick = onClick)
                 .padding(KatariTheme.spacing.l),
             content = content,
         )

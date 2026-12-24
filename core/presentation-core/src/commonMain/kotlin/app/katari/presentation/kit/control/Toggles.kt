@@ -4,6 +4,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
+import app.katari.presentation.kit.focus.controlPlace
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
@@ -21,7 +22,7 @@ fun Switch(
     androidx.compose.material3.Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        modifier = modifier,
+        modifier = modifier.controlPlace(enabled && onCheckedChange != null),
         enabled = enabled,
         colors = SwitchDefaults.colors(
             disabledCheckedTrackColor = colors.disabledSelectedContainer,
@@ -38,7 +39,12 @@ fun Checkbox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    androidx.compose.material3.Checkbox(checked, onCheckedChange, modifier, enabled)
+    androidx.compose.material3.Checkbox(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier.controlPlace(enabled && onCheckedChange != null),
+        enabled = enabled,
+    )
 }
 
 /**
@@ -52,7 +58,12 @@ fun TriStateCheckbox(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    androidx.compose.material3.TriStateCheckbox(state, onClick, modifier, enabled)
+    androidx.compose.material3.TriStateCheckbox(
+        state,
+        onClick,
+        modifier.controlPlace(enabled && onClick != null),
+        enabled,
+    )
 }
 
 /**
@@ -65,5 +76,10 @@ fun RadioButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    androidx.compose.material3.RadioButton(selected, onClick, modifier, enabled)
+    androidx.compose.material3.RadioButton(
+        selected,
+        onClick,
+        modifier.controlPlace(enabled && onClick != null),
+        enabled,
+    )
 }

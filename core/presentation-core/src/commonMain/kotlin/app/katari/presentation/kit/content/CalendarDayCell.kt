@@ -39,7 +39,7 @@ fun CalendarDayCell(
                 },
             )
             .clip(shape)
-            .pressable(onClick = onClick)
+            .pressable(shape = shape, onClick = onClick)
             .circleLayout(),
         contentAlignment = Alignment.Center,
     ) {

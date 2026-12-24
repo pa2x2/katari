@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import app.katari.presentation.kit.focus.FocusPlaceKind
 import app.katari.presentation.kit.selection.secondaryClickAsLongClick
 import app.katari.presentation.kit.selection.selectionWords
 import app.katari.presentation.kit.theme.KatariTheme
@@ -31,6 +32,7 @@ fun CoverCell(
         modifier = modifier.secondaryClickAsLongClick(onLongClick).selectionWords(selected),
         container = if (selected) SurfaceContainer.Selected else SurfaceContainer.None,
         shape = KatariTheme.shapes.medium,
+        focusPlace = FocusPlaceKind.ListItem,
     ) {
         Box(modifier = Modifier.padding(KatariTheme.spacing.xs)) {
             Box(Modifier.matchParentSize().semantics { contentDescription = title })

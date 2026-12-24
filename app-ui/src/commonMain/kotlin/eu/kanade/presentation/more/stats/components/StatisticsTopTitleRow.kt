@@ -84,7 +84,7 @@ internal fun StatisticsTopTitleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .pressable(onClick = onClick)
+            .pressable(onClick = onClick, edgeToEdge = true)
             .padding(vertical = KatariTheme.spacing.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),

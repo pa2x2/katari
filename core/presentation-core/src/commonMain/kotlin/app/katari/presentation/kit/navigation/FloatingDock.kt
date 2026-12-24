@@ -40,6 +40,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.focus.FocusArea
+import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.surface.HorizontalDivider
 import app.katari.presentation.kit.surface.VerticalDivider
 import app.katari.presentation.kit.theme.KatariSizes
@@ -117,7 +119,7 @@ fun FloatingDockHost(
                     ),
                     enter = slideInHorizontally { -it } + fadeIn(),
                     exit = slideOutHorizontally { -it } + fadeOut(),
-                ) { dock() }
+                ) { FocusArea(besidePage = true) { dock() } }
             }
         }
     }
@@ -163,31 +165,33 @@ fun FloatingDock(
             contentColor = KatariTheme.colors.onSurface,
             shadowElevation = DockElevation,
         ) {
-            when (placement) {
-                DockPlacement.Bottom -> Row(
-                    modifier = Modifier
-                        .padding(DockPadding)
-                        .selectableGroup(),
-                    horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    BottomDockScope(this).content()
-                    if (actions.isNotEmpty()) {
-                        VerticalDivider(Modifier.height(DockActionsDividerLength))
-                        actions.forEach { ActionButton(it) }
+            OneTabStop {
+                when (placement) {
+                    DockPlacement.Bottom -> Row(
+                        modifier = Modifier
+                            .padding(DockPadding)
+                            .selectableGroup(),
+                        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        BottomDockScope(this).content()
+                        if (actions.isNotEmpty()) {
+                            VerticalDivider(Modifier.height(DockActionsDividerLength))
+                            actions.forEach { ActionButton(it) }
+                        }
                     }
-                }
-                DockPlacement.Side, DockPlacement.Sidebar -> Column(
-                    modifier = Modifier
-                        .padding(DockPadding)
-                        .selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    SideDockScope(this).content()
-                    if (actions.isNotEmpty()) {
-                        HorizontalDivider(Modifier.width(DockActionsDividerLength))
-                        actions.forEach { ActionButton(it) }
+                    DockPlacement.Side, DockPlacement.Sidebar -> Column(
+                        modifier = Modifier
+                            .padding(DockPadding)
+                            .selectableGroup(),
+                        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        SideDockScope(this).content()
+                        if (actions.isNotEmpty()) {
+                            HorizontalDivider(Modifier.width(DockActionsDividerLength))
+                            actions.forEach { ActionButton(it) }
+                        }
                     }
                 }
             }

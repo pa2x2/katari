@@ -82,13 +82,13 @@ internal fun VideoPlayerHeading(
             size = IconButtonSize.Large,
             tone = ContentTone.OnMedia,
         )
-        Box(modifier = Modifier.weight(1f).padding(start = spacing.xs, end = spacing.s)) {
+        Box(modifier = Modifier.weight(1f).padding(end = spacing.xs)) {
             ContentButton(
                 onClick = onOpenTitle ?: {},
                 modifier = if (onOpenTitle != null) Modifier.mediaControl() else Modifier,
                 enabled = onOpenTitle != null,
             ) {
-                Column(modifier = Modifier.padding(horizontal = spacing.s)) {
+                Column(modifier = Modifier.padding(horizontal = spacing.m, vertical = spacing.xs)) {
                     Text(
                         text = videoTitle,
                         role = TextRole.SectionTitle,

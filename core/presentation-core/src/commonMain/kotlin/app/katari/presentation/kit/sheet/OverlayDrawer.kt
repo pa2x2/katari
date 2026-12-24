@@ -20,6 +20,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import app.katari.presentation.kit.dialog.LIGHT_DIM_FRACTION
 import app.katari.presentation.kit.dialog.onOutsideTap
+import app.katari.presentation.kit.focus.FocusRootScope
+import app.katari.presentation.kit.shortcut.ShortcutLayerScope
 import app.katari.presentation.kit.surface.SidePanel
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.background
@@ -96,7 +98,13 @@ internal fun OverlayDrawer(
                 exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.End),
             ) {
                 SidePanel(modifier = Modifier.fillMaxHeight(), fitting = panelFitting) {
-                    Column(modifier = Modifier.fillMaxSize(), content = content)
+                    FocusRootScope(overlay = true, closed = true) { root ->
+                        // It leaves the viewer's keys alone until the keyboard is moved into it, as the viewer stays in
+                        // use beside it
+                        ShortcutLayerScope(root, open = root.hasFocus) {
+                            Column(modifier = Modifier.fillMaxSize(), content = content)
+                        }
+                    }
                 }
             }
         }

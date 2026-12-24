@@ -35,6 +35,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.LocalFocusRoot
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
@@ -57,6 +58,11 @@ fun Tooltip(
 ) {
     val state = rememberTooltipState()
     val escapable = remember(state) { EscapableTooltipState(state) }
+    val covered = LocalFocusRoot.current?.isCovered == true
+    LaunchedEffect(covered) {
+        // What the button opened may be over its tooltip, which stays for as long as the button has focus
+        if (covered) state.dismiss()
+    }
     val keys = shortcut?.keys?.take(1)?.takeIf { LocalKeyboardShortcuts.current != null }
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),

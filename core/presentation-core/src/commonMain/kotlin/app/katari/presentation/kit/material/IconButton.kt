@@ -49,7 +49,7 @@ internal fun IconButton(
             .then(bordered)
             .combinedClickable(
                 interactionSource = interactionSource,
-                indication = ripple(),
+                indication = ripple(focusRingShape = shape),
                 enabled = enabled,
                 role = Role.Button,
                 onLongClickLabel = onLongClickLabel,

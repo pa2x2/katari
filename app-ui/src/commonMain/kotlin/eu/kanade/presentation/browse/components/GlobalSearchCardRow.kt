@@ -14,11 +14,11 @@ import androidx.compose.ui.Modifier
 import app.katari.entry.ui.cover.toGridCoverType
 import app.katari.entry.ui.grid.CommonEntryItemDefaults
 import app.katari.entry.ui.grid.EntryComfortableGridItem
+import app.katari.presentation.kit.focus.OneTabStop
 import app.katari.presentation.kit.layout.coverShelfWidth
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
-import eu.kanade.tachiyomi.source.entry.EntryType
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.asEntryCover
 import tachiyomi.domain.library.model.CoverSize
@@ -41,20 +41,22 @@ fun GlobalSearchCardRow(
     }
 
     val marks = remember(titles, showsTypeBadge) { CatalogCoverMarks.of(titles, showsTypeBadge) }
-    LazyRow(
-        contentPadding = PaddingValues(KatariTheme.spacing.s),
-        horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
-    ) {
-        items(titles) {
-            val title by getEntryState(it)
-            EntryItem(
-                entry = title,
-                sourceItemOrientation = sourceItemOrientation,
-                coverSize = coverSize,
-                marks = marks,
-                onClick = { onClick(title) },
-                onLongClick = { onLongClick(title) },
-            )
+    OneTabStop {
+        LazyRow(
+            contentPadding = PaddingValues(KatariTheme.spacing.s),
+            horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
+        ) {
+            items(titles) {
+                val title by getEntryState(it)
+                EntryItem(
+                    entry = title,
+                    sourceItemOrientation = sourceItemOrientation,
+                    coverSize = coverSize,
+                    marks = marks,
+                    onClick = { onClick(title) },
+                    onLongClick = { onLongClick(title) },
+                )
+            }
         }
     }
 }

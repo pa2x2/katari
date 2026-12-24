@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -212,7 +213,11 @@ private fun SingleTitleColumn(
     bottomPadding: Dp,
     content: @Composable (bleed: PaddingValues) -> Unit,
 ) {
-    FramedScrollColumn(state = scrollState, contentPadding = PaddingValues(bottom = bottomPadding)) {
+    FramedScrollColumn(
+        modifier = Modifier.fillMaxHeight(),
+        state = scrollState,
+        contentPadding = PaddingValues(bottom = bottomPadding),
+    ) {
         val bleed = columnInset
         Column { content(bleed) }
     }

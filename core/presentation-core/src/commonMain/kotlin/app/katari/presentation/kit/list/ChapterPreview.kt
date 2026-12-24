@@ -48,7 +48,7 @@ fun ChapterPreview(
     val clickModifier = if (onClick != null) {
         Modifier
             .semantics { contentDescription?.let { this.contentDescription = it } }
-            .pressable(role = Role.Button, onClick = onClick)
+            .pressable(shape = shape, role = Role.Button, onClick = onClick)
     } else {
         Modifier
     }

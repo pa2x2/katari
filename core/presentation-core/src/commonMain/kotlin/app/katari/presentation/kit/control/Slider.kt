@@ -13,6 +13,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import app.katari.presentation.kit.focus.controlPlace
+import app.katari.presentation.kit.focus.framesRow
+import app.katari.presentation.kit.focus.onlySidewaysKeys
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlin.math.roundToInt
 
@@ -43,7 +46,11 @@ fun Slider(
     state.value = value.toFloat()
     androidx.compose.material3.Slider(
         state = state,
-        modifier = modifier.sliderDescription(contentDescription, valueDescription),
+        modifier = modifier
+            .sliderDescription(contentDescription, valueDescription)
+            .onlySidewaysKeys()
+            .framesRow()
+            .controlPlace(enabled),
         enabled = enabled,
         onValueChange = { onValueChange(it.roundToInt()) },
         onValueChangeFinished = onValueChangeFinished,
@@ -71,7 +78,11 @@ fun Slider(
     state.value = value
     androidx.compose.material3.Slider(
         state = state,
-        modifier = modifier.sliderDescription(contentDescription, valueDescription),
+        modifier = modifier
+            .sliderDescription(contentDescription, valueDescription)
+            .onlySidewaysKeys()
+            .framesRow()
+            .controlPlace(enabled),
         enabled = enabled,
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,
@@ -99,7 +110,7 @@ fun VerticalSlider(
     state.value = value
     androidx.compose.material3.VerticalSlider(
         state = state,
-        modifier = modifier.sliderDescription(contentDescription, valueDescription),
+        modifier = modifier.sliderDescription(contentDescription, valueDescription).controlPlace(enabled),
         enabled = enabled,
         onValueChange = onValueChange,
         onValueChangeFinished = onValueChangeFinished,

@@ -45,7 +45,7 @@ import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
-import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.selection.ItemActionMenuItem
 import app.katari.presentation.kit.selection.SelectionActions
 import app.katari.presentation.kit.surface.Surface
@@ -216,10 +216,10 @@ private fun SelectionButton(
     Box(
         modifier = modifier
             .heightIn(min = KatariTheme.sizes.touchTarget)
-            .clickCursor()
+            .clickTarget()
             .combinedClickable(
                 interactionSource = null,
-                indication = ripple(bounded = false),
+                indication = ripple(bounded = false, focusRingShape = KatariTheme.shapes.small),
                 role = Role.Button,
                 // Held down, a button does nothing rather than acting as a tap on release
                 onLongClick = {},

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -15,9 +16,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.fastForEachIndexed
 import app.katari.presentation.kit.button.StackedActionButton
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.layout.LocalContentSides
 import app.katari.presentation.kit.layout.sidesPadding
 import app.katari.presentation.kit.mascot.Pon
@@ -133,13 +136,19 @@ fun NoResults(
 private fun EmptyActions(actions: List<EmptyScreenAction>?, modifier: Modifier) {
     if (actions.isNullOrEmpty()) return
     Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
-        actions.fastForEach {
+        actions.fastForEachIndexed { index, action ->
             StackedActionButton(
-                modifier = Modifier.weight(1f),
-                label = stringResource(it.stringRes),
-                icon = it.icon,
-                onClick = it.onClick,
+                modifier = Modifier
+                    // The focus frame of one alone would run across the whole screen
+                    .weight(1f, fill = actions.size > 1)
+                    .widthIn(min = EmptyActionMinWidth)
+                    .then(if (index == 0) Modifier.firstKeyLandsHere() else Modifier),
+                label = stringResource(action.stringRes),
+                icon = action.icon,
+                onClick = action.onClick,
             )
         }
     }
 }
+
+private val EmptyActionMinWidth = 160.dp
