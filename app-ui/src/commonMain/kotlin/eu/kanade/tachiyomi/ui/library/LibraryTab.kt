@@ -404,6 +404,7 @@ data object LibraryTab : Tab {
             is LibraryViewModel.Dialog.ChangeCategory -> {
                 ChangeCategoryDialog(
                     initialSelection = dialog.initialSelection,
+                    added = dialog.added,
                     onDismissRequest = onDismissRequest,
                     onEditCategories = { picked ->
                         viewModel.leaveToEditCategories(dialog.items, picked)

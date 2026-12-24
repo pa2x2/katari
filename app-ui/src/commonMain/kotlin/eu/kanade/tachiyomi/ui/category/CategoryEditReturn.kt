@@ -25,19 +25,19 @@ class CategoryEditReturn(
     private class Left(
         val picked: List<CheckboxState<Category>>,
         val abandon: () -> Unit,
-        val reopen: (List<CheckboxState<Category>>) -> Unit,
+        val reopen: (List<CheckboxState<Category>>, added: Category?) -> Unit,
     )
 
     private var left: Left? = null
 
     /**
-     * The dialog makes way for the editor with [picked] in it. [reopen] shows it again; [abandon] runs instead when the
-     * person goes on to another page of the app from the editor.
+     * The dialog makes way for the editor with [picked] in it. [reopen] shows it again, given the first category
+     * made since, if any; [abandon] runs instead when the person goes on to another page of the app from the editor.
      */
     fun leave(
         picked: List<CheckboxState<Category>>,
         abandon: () -> Unit = {},
-        reopen: (List<CheckboxState<Category>>) -> Unit,
+        reopen: (List<CheckboxState<Category>>, added: Category?) -> Unit,
     ) {
         left = Left(picked, abandon, reopen)
     }
@@ -55,10 +55,10 @@ class CategoryEditReturn(
         }
         scope.launchIO {
             val pickedById = left.picked.associateBy { it.value.id }
+            val categories = getCategories.await().filterNot(Category::isSystemCategory)
             left.reopen(
-                getCategories.await()
-                    .filterNot(Category::isSystemCategory)
-                    .map { pickedById[it.id]?.of(it) ?: CheckboxState.State.None(it) },
+                categories.map { pickedById[it.id]?.of(it) ?: CheckboxState.State.None(it) },
+                categories.firstOrNull { it.id !in pickedById },
             )
         }
     }

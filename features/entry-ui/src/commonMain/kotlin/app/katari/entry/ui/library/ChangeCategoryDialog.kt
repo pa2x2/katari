@@ -22,7 +22,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 /**
  * Which categories entries are in, or go in as they join the library. [onEditCategories] opens the category editor and
  * gets what was picked so far, for a screen that brings the dialog back afterwards; null where the editor can't be
- * reached, such as from a viewer.
+ * reached, such as from a viewer. The list opens at [added], the category made there.
  */
 @Composable
 fun ChangeCategoryDialog(
@@ -30,6 +30,7 @@ fun ChangeCategoryDialog(
     onDismissRequest: () -> Unit,
     onEditCategories: ((List<CheckboxState<Category>>) -> Unit)?,
     onConfirm: (List<Long>, List<Long>) -> Unit,
+    added: Category? = null,
 ) {
     if (initialSelection.isEmpty()) {
         Dialog(
@@ -71,6 +72,7 @@ fun ChangeCategoryDialog(
             },
         ),
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
+        startAt = added?.let { category -> selection.indexOfFirst { it.value.id == category.id } },
         neutral = onEditCategories?.let { edit ->
             DialogAction(
                 label = stringResource(MR.strings.action_edit),

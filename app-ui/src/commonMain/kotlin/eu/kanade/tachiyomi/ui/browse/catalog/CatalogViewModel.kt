@@ -645,7 +645,9 @@ class CatalogViewModel(
     }
 
     fun leaveToEditCategories(entry: Entry, picked: List<CheckboxState<Category>>) {
-        categoryEditReturn.leave(picked) { selection -> setDialog(Dialog.ChangeEntryCategory(entry, selection)) }
+        categoryEditReturn.leave(picked) { selection, added ->
+            setDialog(Dialog.ChangeEntryCategory(entry, selection, added))
+        }
     }
 
     fun showMigrateEntryDialog(current: Entry, target: Entry) {
@@ -978,6 +980,7 @@ class CatalogViewModel(
         data class ChangeEntryCategory(
             val entry: Entry,
             val initialSelection: List<CheckboxState<Category>>,
+            val added: Category? = null,
         ) : Dialog
     }
 

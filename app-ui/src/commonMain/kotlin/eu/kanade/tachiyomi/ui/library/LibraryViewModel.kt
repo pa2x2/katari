@@ -830,8 +830,8 @@ class LibraryViewModel(
     }
 
     fun leaveToEditCategories(items: List<LibraryItem>, picked: List<CheckboxState<Category>>) {
-        categoryEditReturn.leave(picked, abandon = ::clearSelection) { selection ->
-            mutableState.update { it.copy(dialog = Dialog.ChangeCategory(items, selection)) }
+        categoryEditReturn.leave(picked, abandon = ::clearSelection) { selection, added ->
+            mutableState.update { it.copy(dialog = Dialog.ChangeCategory(items, selection, added)) }
         }
     }
 
@@ -1136,6 +1136,7 @@ class LibraryViewModel(
         data class ChangeCategory(
             val items: List<LibraryItem>,
             val initialSelection: List<CheckboxState<Category>>,
+            val added: Category? = null,
         ) : Dialog
 
         /** The merge [items], the selected titles, make. */

@@ -159,8 +159,8 @@ class EntryLibraryModel(
     }
 
     fun leaveToEditCategories(entry: Entry, picked: List<CheckboxState<Category>>) {
-        categoryEditReturn.leave(picked) { selection ->
-            dialogState.value = EntryLibraryDialog.ChangeCategory(entry, selection)
+        categoryEditReturn.leave(picked) { selection, added ->
+            dialogState.value = EntryLibraryDialog.ChangeCategory(entry, selection, added)
         }
     }
 

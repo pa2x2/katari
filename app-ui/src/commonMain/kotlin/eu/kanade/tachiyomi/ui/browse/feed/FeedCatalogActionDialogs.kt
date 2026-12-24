@@ -66,6 +66,7 @@ internal fun Screen.FeedCatalogActionDialogs(
         is CatalogViewModel.Dialog.ChangeEntryCategory -> {
             ChangeCategoryDialog(
                 initialSelection = dialog.initialSelection,
+                added = dialog.added,
                 onDismissRequest = onDismissRequest,
                 onEditCategories = { picked ->
                     viewModel.leaveToEditCategories(dialog.entry, picked)
