@@ -126,7 +126,7 @@ fun ChapterRow(
     previewAspectRatio: Float? = null,
     previewSlotAspectRatio: Float? = null,
     onPreviewClick: (() -> Unit)? = null,
-    unreadLabel: String = stringResource(MR.strings.action_filter_unseen),
+    unreadLabel: String = stringResource(MR.strings.action_filter_unread),
     selected: Boolean = false,
     depth: Int = 0,
     onLongClick: (() -> Unit)? = null,
@@ -284,7 +284,7 @@ fun ChapterRow(
 fun ChapterMarks(
     unread: Boolean,
     bookmark: Boolean,
-    unreadLabel: String = stringResource(MR.strings.action_filter_unseen),
+    unreadLabel: String = stringResource(MR.strings.action_filter_unread),
     role: TextRole = TextRole.Body,
 ) {
     if (unread) {

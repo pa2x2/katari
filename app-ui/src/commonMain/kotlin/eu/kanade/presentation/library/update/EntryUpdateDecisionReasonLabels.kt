@@ -12,7 +12,7 @@ val EntryUpdateDecisionReason.labelRes: StringResource
         EntryUpdateDecisionReason.TYPE_OFF -> MR.strings.library_update_reason_type_off
         EntryUpdateDecisionReason.FETCH_ONCE -> MR.strings.library_update_reason_fetch_once
         EntryUpdateDecisionReason.COMPLETED -> MR.strings.completed
-        EntryUpdateDecisionReason.HAS_UNSEEN -> MR.strings.library_update_reason_has_unseen
+        EntryUpdateDecisionReason.HAS_UNSEEN -> MR.strings.library_update_reason_has_unread
         EntryUpdateDecisionReason.NOT_STARTED -> MR.strings.library_update_reason_not_started
         EntryUpdateDecisionReason.OUTSIDE_RELEASE_PERIOD -> MR.strings.library_update_reason_outside_release
         EntryUpdateDecisionReason.NOT_DUE -> MR.strings.library_update_reason_not_due

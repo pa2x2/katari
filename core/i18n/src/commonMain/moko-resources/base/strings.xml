@@ -58,7 +58,6 @@
     <string name="action_filter_bookmarked">Bookmarked</string>
     <string name="action_filter_unread">Unread</string>
     <string name="action_filter_unwatched">Unwatched</string>
-    <string name="action_filter_unseen">Unseen</string>
     <string name="action_filter_locked">Locked</string>
     <string name="action_filter_interval_custom">Customized update frequency</string>
     <string name="action_filter_own_new_chapter_choice">Own download or translate choice</string>
@@ -94,11 +93,8 @@
     <string name="action_mark_as_unread">Mark as unread</string>
     <string name="action_mark_as_watched">Mark as watched</string>
     <string name="action_mark_as_unwatched">Mark as unwatched</string>
-    <string name="action_mark_as_seen">Mark as seen</string>
-    <string name="action_mark_as_unseen">Mark as unseen</string>
     <string name="action_mark_previous_as_read">Mark previous as read</string>
     <string name="action_mark_previous_as_watched">Mark previous as watched</string>
-    <string name="action_mark_previous_as_seen">Mark previous as seen</string>
     <string name="action_download">Download</string>
     <string name="action_cancel_download">Cancel download</string>
     <string name="action_bookmark">Bookmark chapter</string>
@@ -184,7 +180,7 @@
     <string name="action_display_show_extension_tabs">Show extension tabs</string>
     <string name="action_display_show_group_tabs">Show group tabs</string>
     <string name="action_display_show_number_of_items">Show number of items</string>
-    <string name="action_display_unseen_badge">Unread count</string>
+    <string name="action_display_unread_badge">Unread count</string>
     <string name="action_display_show_continue_button">Continue button</string>
     <string name="action_disable">Disable</string>
     <string name="action_pin">Pin</string>
@@ -1167,7 +1163,7 @@
     <string name="library_updates_show_all">Show all</string>
     <string name="library_updates_show_fewer">Show fewer</string>
     <string name="library_updates_skip_completed">It\'s completed</string>
-    <string name="library_updates_skip_unseen">It has unseen items</string>
+    <string name="library_updates_skip_unread">It has unread items</string>
     <string name="library_updates_skip_not_started">You haven\'t started it</string>
     <string name="library_updates_skip_outside_release">Only check near its expected release</string>
     <string name="library_updates_check_automatically">Check automatically</string>
@@ -1277,7 +1273,7 @@
     <string name="library_update_reason_type_off">Type switched off</string>
     <string name="library_update_reason_not_due">Not due yet</string>
     <string name="library_update_reason_fetch_once">Source checks it only once</string>
-    <string name="library_update_reason_has_unseen">Has unseen items</string>
+    <string name="library_update_reason_has_unread">Has unread items</string>
     <string name="library_update_reason_not_started">Not started</string>
     <string name="library_update_reason_outside_release">No release expected yet</string>
     <string name="pref_library_update_interval">Automatic updates</string>
@@ -1296,7 +1292,7 @@
     <string name="charging">When charging</string>
     <string name="restrictions">Restrictions: %s</string>
 
-    <string name="pref_library_update_show_tab_badge">Show unseen count on Updates icon</string>
+    <string name="pref_library_update_show_tab_badge">Show unread count on Updates icon</string>
 
     <string name="pref_library_update_refresh_metadata">Automatically refresh metadata</string>
     <string name="pref_library_update_refresh_metadata_summary">Check for new cover and details when updating library</string>
@@ -1314,9 +1310,9 @@
     <string name="pref_chapter_lists">Chapters and episodes</string>
     <!-- This should be to the left for RTL locales -->
     <!-- This should be to the right for RTL locales -->
-    <string name="pref_mark_duplicate_read_chapter_read">Mark duplicates as seen</string>
+    <string name="pref_mark_duplicate_read_chapter_read">Mark duplicates as read</string>
     <string name="pref_mark_duplicate_read_chapter_read_existing">After you finish one</string>
-    <string name="pref_mark_duplicate_read_chapter_read_new">When a seen one is fetched again</string>
+    <string name="pref_mark_duplicate_read_chapter_read_new">When one you\'ve read is fetched again</string>
 
     <string name="pref_hide_missing_chapter_indicators">Hide gaps in numbering</string>
     <string name="pref_disallow_non_ascii_filenames">Disallow non-ASCII filenames</string>
@@ -1774,8 +1770,8 @@
 
       <!-- Downloads section -->
     <string name="pref_category_delete_chapters">Delete items</string>
-    <string name="pref_remove_after_marked_as_read">After manually marked as seen</string>
-    <string name="pref_remove_after_read">After seeing automatically delete</string>
+    <string name="pref_remove_after_marked_as_read">After manually marked as read</string>
+    <string name="pref_remove_after_read">After reading automatically delete</string>
     <string name="pref_remove_bookmarked_chapters">Allow deleting bookmarked items</string>
     <string name="pref_remove_exclude_categories">Excluded categories</string>
     <string name="downloads_counting">Counting… %1$s so far</string>
@@ -1788,16 +1784,16 @@
     <string name="storage_failed_to_create_download_directory">Failed to create download directory</string>
     <string name="storage_failed_to_create_directory">Failed to create directory: %s</string>
     <string name="disabled">Disabled</string>
-    <string name="last_read_chapter">Last seen item</string>
-    <string name="second_to_last">Second to last seen item</string>
-    <string name="third_to_last">Third to last seen item</string>
-    <string name="fourth_to_last">Fourth to last seen item</string>
-    <string name="fifth_to_last">Fifth to last seen item</string>
+    <string name="last_read_chapter">Last read item</string>
+    <string name="second_to_last">Second to last read item</string>
+    <string name="third_to_last">Third to last read item</string>
+    <string name="fourth_to_last">Fourth to last read item</string>
+    <string name="fifth_to_last">Fifth to last read item</string>
     <string name="pref_category_auto_download">Auto-download</string>
     <string name="pref_download_new">Download new items</string>
     <string name="pref_new_chapters_default_summary">For series that follow library rules</string>
     <string name="pref_own_new_chapter_choices">Series with their own choice</string>
-    <string name="pref_download_new_unread_chapters_only">Skip downloading duplicate seen items</string>
+    <string name="pref_download_new_unread_chapters_only">Skip downloading duplicate read items</string>
     <string name="pref_download_new_categories_details">Entries in excluded categories will not be downloaded even if they are also in included categories.</string>
     <string name="download_ahead">Download ahead</string>
     <string name="auto_download_while_reading">Auto download while viewing</string>
@@ -1805,7 +1801,7 @@
     <string name="pref_category_auto_translate">Auto-translate</string>
     <string name="pref_translate_new">Translate new items</string>
     <string name="pref_translate_ahead">Translate ahead while viewing</string>
-    <!-- %s is how far ahead, such as "Next 3 unseen items" -->
+    <!-- %s is how far ahead, such as "Next 3 unread items" -->
     <string name="pref_translate_ahead_summary">%s, in series that translate</string>
     <string name="pref_chapter_work_only_while_charging">Only while charging</string>
     <string name="pref_translate_only_over_wifi_summary">For engines that send text over the network</string>
@@ -1814,7 +1810,7 @@
     <string name="pref_category_auto_enhance">Auto-enhance</string>
     <string name="pref_enhance_new">Enhance new items</string>
     <string name="pref_enhance_ahead">Enhance ahead while viewing</string>
-    <!-- %s is how far ahead, such as "Next 3 unseen items" -->
+    <!-- %s is how far ahead, such as "Next 3 unread items" -->
     <string name="pref_enhance_ahead_summary">%s, in series that enhance</string>
     <string name="pref_enhance_info">Items are enhanced with their series\' upscaling, and series with upscaling off are skipped. Only downloaded items or items being downloaded are enhanced.</string>
     <string name="save_chapter_as_cbz">Save items as CBZ archive</string>
@@ -2966,7 +2962,6 @@
     <string name="sort_by_source">By source</string>
     <string name="download_unread">Unread</string>
     <string name="download_unwatched">Unwatched</string>
-    <string name="download_unseen">Unseen</string>
     <string name="download_bookmarked">Bookmarked</string>
     <string name="custom_cover">Custom cover</string>
     <string name="manga_cover">Cover</string>
