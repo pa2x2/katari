@@ -21,6 +21,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.scrollToItemInMiddle
 import app.katari.presentation.kit.list.ChapterLock
 import app.katari.presentation.kit.list.ChapterRow
+import app.katari.presentation.kit.list.ChapterStateLabels
 import app.katari.presentation.kit.list.CollapsibleRowGroupHeader
 import app.katari.presentation.kit.list.CollapsibleRowGroupSubheader
 import app.katari.presentation.kit.list.RowGroupItem
@@ -260,6 +261,10 @@ private fun VideoPlayerEpisodeRow(
         title = episode.name.ifBlank { episode.url },
         read = episode.read || playbackState?.completed == true,
         bookmark = episode.bookmark,
+        stateLabels = ChapterStateLabels(
+            read = stringResource(MR.strings.state_watched),
+            unread = stringResource(MR.strings.action_filter_unwatched),
+        ),
         onClick = onClick,
         progress = progress?.let {
             pluralStringResource(MR.plurals.anime_episode_minutes_left, it.minutesLeft, it.minutesLeft)

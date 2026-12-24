@@ -10,6 +10,7 @@ import app.katari.presentation.kit.content.Badge
 import app.katari.presentation.kit.content.BadgeTone
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.list.ChapterMarks
+import app.katari.presentation.kit.list.ChapterState
 import app.katari.presentation.kit.list.ChapterWorkMarks
 import app.katari.presentation.kit.list.DetailLine
 import app.katari.presentation.kit.list.RowGroupHeader
@@ -21,6 +22,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.entry.InlineEntryTypeIndicator
+import eu.kanade.presentation.entry.chapterStateLabels
 import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.chapterwork.chapterWorkMarks
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
@@ -179,20 +181,19 @@ internal fun UnifiedUpdatesUiItem(
             val readProgress = update.update.progressPosition
                 .takeIf { !update.update.read }
                 ?.let { update.entryType.partialProgressLabel(it) }
+            val chapterState = ChapterState(
+                read = update.consumed,
+                bookmark = update.update.bookmark,
+                labels = update.entryType.entryTypePresentation().chapterStateLabels(),
+            )
             DetailLine(
                 text = chapterText,
                 role = chapterRole,
                 tone = tone,
+                state = chapterState,
                 leading = {
                     if (!nested) update.entryType.InlineEntryTypeIndicator()
-                    ChapterMarks(
-                        unread = !update.consumed,
-                        bookmark = update.update.bookmark,
-                        unreadLabel = stringResource(
-                            update.entryType.entryTypePresentation().unconsumedIndicatorLabel,
-                        ),
-                        role = chapterRole,
-                    )
+                    ChapterMarks(chapterState, role = chapterRole)
                     item.chapterLanguage?.let { Badge(it.uppercase(), tone = BadgeTone.Muted) }
                 },
                 trailing = {

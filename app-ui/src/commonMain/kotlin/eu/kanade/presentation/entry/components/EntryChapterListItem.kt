@@ -21,6 +21,7 @@ import app.katari.presentation.kit.selection.selectableItem
 import app.katari.presentation.kit.surface.pulsingHighlight
 import app.katari.sync.ui.download.DownloadElsewhereRequest
 import eu.kanade.presentation.entry.EntryTypePresentation
+import eu.kanade.presentation.entry.chapterStateLabels
 import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.chapterwork.chapterWorkMarks
 import eu.kanade.presentation.entry.entryTypePresentation
@@ -121,7 +122,7 @@ fun EntryChapterListItem(
             previewAspectRatio = previewAspectRatio,
             previewSlotAspectRatio = previewSlotAspectRatio,
             onPreviewClick = onPreviewClick,
-            unreadLabel = stringResource(presentation.unconsumedIndicatorLabel),
+            stateLabels = presentation.chapterStateLabels(),
             selected = selected,
             depth = depth,
             origin = origin,

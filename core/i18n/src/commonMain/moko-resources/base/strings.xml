@@ -3046,6 +3046,8 @@
     <string name="scanlator_not_credited_episodes">No episode is credited this way now</string>
     <string name="scanlator_not_credited_items">No item is credited this way now</string>
 
+    <string name="state_read">Read</string>
+    <string name="state_watched">Watched</string>
     <string name="unread">Unread</string>
     <string name="completed">Completed</string>
     <string name="paused">Paused</string>

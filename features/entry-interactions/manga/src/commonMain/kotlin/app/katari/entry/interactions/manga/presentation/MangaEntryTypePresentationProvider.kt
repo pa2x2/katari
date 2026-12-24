@@ -30,6 +30,7 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
             childrenPlural = MR.plurals.marked_chapters_unread,
             titlesPlural = MR.plurals.marked_titles_unread,
         ),
+        consumedIndicatorLabel = MR.strings.state_read,
         unconsumedIndicatorLabel = MR.strings.unread,
         unconsumedCountPlural = MR.plurals.unread_count,
         bookmarkChildLabel = MR.strings.action_bookmark,
