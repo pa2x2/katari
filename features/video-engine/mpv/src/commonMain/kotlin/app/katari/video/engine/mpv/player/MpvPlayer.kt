@@ -380,6 +380,11 @@ internal class MpvPlayer(
         }
     }
 
+    // mpv's position is where the bottom goes, in percent down from the top
+    override fun raiseSubtitles(share: Double) {
+        session.post { it.setDouble("sub-pos", (1.0 - share) * 100.0) }
+    }
+
     // mpv addresses a shader's parameters by its file name without the extension. It ignores an option set to the value it
     // already has, so new parameter values alone load no shader again.
     override fun setPictureShaders(shaders: List<PictureShader>) {

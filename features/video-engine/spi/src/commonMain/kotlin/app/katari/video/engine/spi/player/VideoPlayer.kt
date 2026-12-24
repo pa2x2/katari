@@ -115,6 +115,14 @@ interface VideoPlayer {
     fun placePicture(scale: Double, offsetX: Double, offsetY: Double)
 
     /**
+     * Where [VideoPlayerCapabilities.drawsSubtitles], shows the lines that rest at the bottom among the subtitles the
+     * player draws itself higher by [share] of the height they are laid over: the fitted picture's, or the output's
+     * once the picture is placed larger than it. Lines their file places elsewhere, such as signs, stay. It holds until
+     * changed, and 0 puts them back.
+     */
+    fun raiseSubtitles(share: Double)
+
+    /**
      * Where [VideoPlayerCapabilities.pictureShaders], runs the user [shaders] over the picture from now on, in order;
      * empty runs none.
      */
