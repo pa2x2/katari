@@ -1,0 +1,34 @@
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderScreen.kt
+  s_8ff56f97160559::t_039b564833b6c2 621
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderTopBar.kt
+  s_8ff56f97160559::t_590176eca338a4 30
+website/src/pages/docs/book-reader.astro
+  s_8ff56f97160559::t_0d8b92fc8f36f8 109
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/search/BookDocumentBookSearchSheet.kt
+  s_8ff56f97160559::t_3706e13796c6db 30-33,37,48-56,65-70,74-90,125-129
+  s_8ff56f97160559::t_04db87d69180db 130-131
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/search/BookDocumentReaderSearchBar.kt
+  s_8ff56f97160559::t_ef230eb19f4452 21-22,27,41-47
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/search/BookDocumentBookSearch.kt
+  s_8ff56f97160559::t_41f3d9554d3cdc 28,68,71,80,82,91-93,99,106
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/document/reader/BookDocumentReaderState.kt
+  s_8ff56f97160559::t_939ad61b008548 43-46
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8ff56f97160559::t_3f3c8a126c70d1 957-958,964
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4008cbf7f77d598d67df249238ef0e6f93e74b80",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
