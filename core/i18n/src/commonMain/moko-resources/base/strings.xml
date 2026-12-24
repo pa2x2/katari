@@ -299,6 +299,7 @@
     <string name="merge_editor_main_keeps_episodes">The merged entry keeps its notes, episode sort and filters, and update setting.</string>
     <string name="merge_editor_main_keeps_items">The merged entry keeps its notes, sort and filters, and update setting.</string>
     <string name="merge_editor_read_first">Read first</string>
+    <string name="merge_editor_watched_first">Watched first</string>
     <string name="merge_editor_remove">Remove from merge</string>
     <string name="merge_editor_keep">Keep in merge</string>
     <string name="merge_editor_remove_from_library">Also remove from library</string>

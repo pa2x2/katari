@@ -52,6 +52,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
             partsExplanation = MR.strings.merge_editor_summary_episodes,
             versionsExplanation = MR.strings.merge_editor_summary_versions_episodes,
             mainKeepsLabel = MR.strings.merge_editor_main_keeps_episodes,
+            firstTitleLabel = MR.strings.merge_editor_watched_first,
             listTitle = MR.strings.merge_editor_preview_episodes,
         ),
         goToCurrentChildLabel = MR.strings.action_go_to_current_episode,

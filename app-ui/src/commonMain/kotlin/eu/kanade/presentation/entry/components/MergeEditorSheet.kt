@@ -418,7 +418,7 @@ private fun TitleDetails(edit: MergeEdit, mergeTitle: MergeEditTitle) {
     Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs)) {
         if (mergeTitle.id == edit.readFirstId) {
             Text(
-                text = stringResource(MR.strings.merge_editor_read_first),
+                text = stringResource(presentation.merge.firstTitleLabel),
                 role = TextRole.Supporting,
                 tone = ContentTone.Primary,
                 maxLines = 1,

@@ -53,6 +53,7 @@ internal object MangaEntryTypePresentationProvider : EntryTypePresentationProvid
             partsExplanation = MR.strings.merge_editor_summary,
             versionsExplanation = MR.strings.merge_editor_summary_versions,
             mainKeepsLabel = MR.strings.merge_editor_main_keeps,
+            firstTitleLabel = MR.strings.merge_editor_read_first,
             listTitle = MR.strings.merge_editor_preview,
         ),
         goToCurrentChildLabel = MR.strings.action_go_to_current_chapter,

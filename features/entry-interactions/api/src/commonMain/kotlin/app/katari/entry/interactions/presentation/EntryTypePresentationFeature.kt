@@ -100,6 +100,8 @@ data class EntryMergeVocabulary(
     val versionsExplanation: StringResource,
     /** Says what the merged entry keeps when another title becomes its main one. */
     val mainKeepsLabel: StringResource,
+    /** Marks the title that reading or watching the merged entry starts with. */
+    val firstTitleLabel: StringResource,
     /** Heads the preview of the merged child list. */
     val listTitle: StringResource,
 )
@@ -219,6 +221,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
         partsExplanation = MR.strings.merge_editor_summary_items,
         versionsExplanation = MR.strings.merge_editor_summary_versions_items,
         mainKeepsLabel = MR.strings.merge_editor_main_keeps_items,
+        firstTitleLabel = MR.strings.merge_editor_read_first,
         listTitle = MR.strings.merge_editor_preview_items,
     ),
     goToCurrentChildLabel = MR.strings.action_go_to_current_item,
