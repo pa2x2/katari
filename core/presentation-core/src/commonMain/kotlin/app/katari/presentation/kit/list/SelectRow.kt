@@ -18,7 +18,8 @@ import app.katari.presentation.kit.field.fieldTextStyle
 import app.katari.presentation.kit.menu.DropdownMenuItem
 
 /**
- * A labelled field that opens a menu of [options]; [selectedIndex] outside them shows an empty field. [isError] marks
+ * A labelled field that opens a menu of [options]; [selectedIndex] outside them shows an empty field. A long choice wraps, as it does in the
+ * menu. [isError] marks
  * a choice that is not valid, such as a filter combination the source rejects.
  */
 @Composable
@@ -47,7 +48,6 @@ fun SelectRow(
             onValueChange = {},
             enabled = enabled,
             readOnly = true,
-            singleLine = true,
             isError = isError,
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             textStyle = fieldTextStyle(),

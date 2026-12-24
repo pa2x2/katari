@@ -84,6 +84,7 @@ import eu.kanade.domain.ui.model.AppTheme
 import tachiyomi.core.common.preference.TriState
 
 private const val LONG_TITLE = "Automatically download new chapters of the series in these categories"
+private const val LONG_CHOICE = "Gemma 3n E4B instruction-tuned, eight-bit, from the community on Hugging Face"
 private const val LONG_SUBTITLE =
     "Only over an unmetered connection, and only while the device is charging and has room for them"
 
@@ -223,6 +224,7 @@ internal val RowStories = listOf(
                         row { SortRow("Unread count", null, {}) }
                         row { SelectRow("Language", listOf("English", "Japanese"), 0, {}) }
                         row { SelectRow("Language", listOf("English", "Japanese"), 0, {}, enabled = false) }
+                        row { SelectRow("Model", listOf(LONG_CHOICE, "Small"), 0, {}) }
                     }
                 }
             }
