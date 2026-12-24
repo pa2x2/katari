@@ -254,10 +254,12 @@ class EntryScreen(
             viewModel.migrationSubject()?.let { navigator.push(MigrationConfigScreen(listOf(it))) }
             Unit
         }.takeIf { viewModel.migrationAvailable() }
+        val fixedMemberId = successState.mainActionMemberId
+        val fixedSourceId = successState.missingSourceByMemberId[fixedMemberId] ?: successState.entry.source
         val missingSource = assistedMetroViewModel<MissingSourceViewModel, MissingSourceViewModel.Factory>(
-            key = "missing-source-${successState.entry.source}",
+            key = "missing-source-$fixedSourceId",
         ) {
-            create(successState.entry.source)
+            create(fixedSourceId)
         }
         val missingSourceCause by missingSource.cause.collectAsStateWithLifecycle()
         val updatesLabel = entryUpdatesLabel(
@@ -673,7 +675,7 @@ class EntryScreen(
 
         EntryMissingSourceSheet(
             model = missingSource,
-            sourceName = successState.sourceName,
+            sourceName = successState.memberSourceNameById[fixedMemberId] ?: successState.sourceName,
             onAddStore = { navigator.push(ExtensionStoresScreen()) },
             onMigrate = onMigrate,
         )

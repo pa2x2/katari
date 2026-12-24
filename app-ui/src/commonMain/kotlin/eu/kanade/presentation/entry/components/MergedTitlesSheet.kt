@@ -90,12 +90,15 @@ private fun MergedTitleRow(
             )
             if (isTarget) Badge(text = stringResource(MR.strings.label_target), tone = BadgeTone.Primary)
         }
-        Text(
-            text = title.member.subtitle,
-            role = TextRole.Supporting,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (title.member.isSourceMissing) MissingSourceSign()
+            Text(
+                text = title.member.subtitle,
+                role = TextRole.Supporting,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         Text(
             text = chapterCountSummary(
                 sourceName = null,

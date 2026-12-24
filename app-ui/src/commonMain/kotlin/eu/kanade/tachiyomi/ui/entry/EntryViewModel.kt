@@ -321,7 +321,7 @@ class EntryViewModel(
                             sourceName = mergePresentation.sourceName,
                             sourceSearchQuery = mergePresentation.sourceSearchQuery,
                             isMultiSource = mergePresentation.isMultiSource,
-                            isSourceMissing = mergePresentation.isSourceMissing,
+                            missingSourceByMemberId = mergePresentation.missingSourceByMemberId,
                             contentRating = mergePresentation.contentRating,
                             memberIds = mergePresentation.memberIds,
                             memberTitleById = mergePresentation.memberTitleById,
@@ -381,7 +381,7 @@ class EntryViewModel(
                     sourceName = mergePresentation.sourceName,
                     sourceSearchQuery = mergePresentation.sourceSearchQuery,
                     isMultiSource = mergePresentation.isMultiSource,
-                    isSourceMissing = mergePresentation.isSourceMissing,
+                    missingSourceByMemberId = mergePresentation.missingSourceByMemberId,
                     contentRating = mergePresentation.contentRating,
                     memberIds = mergePresentation.memberIds,
                     memberTitleById = mergePresentation.memberTitleById,
@@ -931,7 +931,8 @@ class EntryViewModel(
             /** What tapping the source line searches the library for. */
             val sourceSearchQuery: String,
             val isMultiSource: Boolean,
-            val isSourceMissing: Boolean,
+            /** See [EntryMembersPresentation.missingSourceByMemberId]. */
+            val missingSourceByMemberId: Map<Long, Long>,
             /** The highest rating among the titles shown. */
             val contentRating: EntryContentRating?,
             val memberIds: ImmutableList<Long>,
@@ -1095,6 +1096,10 @@ class EntryViewModel(
 
             val chapterPreviewSlotAspectRatio: Float?
                 get() = chapterPresentation.previewSlotAspectRatio
+
+            /** Whether the source of any title shown is missing. */
+            val isSourceMissing: Boolean
+                get() = missingSourceByMemberId.isNotEmpty()
 
             /** The chapter the continue action opens, if there is one. */
             val continueTarget: EntryChapterList.Item?

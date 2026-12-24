@@ -206,20 +206,20 @@ class EntryMergeModel(
     ): Pair<Long, List<MergeMember>>? {
         val target = editor.entries.firstOrNull { it.reference == editor.target } ?: return null
         val mergeMembers = editor.entries.map { editorEntry ->
+            val source = sourceManager.getDisplayInfo(editorEntry.entry.source)
             MergeMember(
                 id = editorEntry.entry.id,
                 reference = editorEntry.reference,
                 entry = editorEntry.entry,
                 title = entryMergeNavigationFeature.ownTitle(editorEntry.entry),
-                subtitle = editorEntry.mergeMemberSubtitle(context, sourceName(editorEntry.entry.source)),
+                subtitle = editorEntry.mergeMemberSubtitle(context, source.name),
+                isSourceMissing = source.isMissing,
                 removable = editorEntry.removable,
                 locked = editorEntry.locked,
             )
         }.inMergeSheetOrder(entry, target.entry.id)
         return target.entry.id to mergeMembers
     }
-
-    private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name
 }
 
 /**

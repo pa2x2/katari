@@ -158,11 +158,12 @@ class EntryMembers(
         val sourceNameByMemberId = shown.associate { it.id to sourceNames.of(it) }
         val sourceName = sourceNames.of(entry)
         val mergeTargetId = mergeTargetId(editor, entry)
+        val missingSourceIds = sources.filter(SourceDisplayInfo::isMissing).map(SourceDisplayInfo::id)
         return EntryMembersPresentation(
             sourceName = sourceName,
             sourceSearchQuery = sources.singleOrNull()?.librarySearchQuery() ?: sourceName,
             isMultiSource = sources.size > 1,
-            isSourceMissing = sources.any(SourceDisplayInfo::isMissing),
+            missingSourceByMemberId = shown.filter { it.source in missingSourceIds }.associate { it.id to it.source },
             contentRating = shown.mapNotNull(Entry::contentRating).maxOrNull(),
             memberIds = memberIds,
             memberTitleById = members.associate { it.id to entryMergeNavigationFeature.ownTitle(it) },
@@ -233,8 +234,8 @@ data class EntryMembersPresentation(
     val sourceName: String,
     val sourceSearchQuery: String,
     val isMultiSource: Boolean,
-    /** Whether any member's source is missing, not just the visible entry's. */
-    val isSourceMissing: Boolean,
+    /** The source of each shown member whose source is missing. */
+    val missingSourceByMemberId: Map<Long, Long>,
     /** The highest rating the shown members' sources gave; null while none gave one. */
     val contentRating: EntryContentRating?,
     val memberIds: ImmutableList<Long>,

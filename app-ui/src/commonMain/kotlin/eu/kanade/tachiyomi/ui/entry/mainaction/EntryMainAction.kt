@@ -33,15 +33,15 @@ enum class EntryMainAction {
  * The main button's action, null while there is nothing for it to do or that isn't known yet. A problem with the
  * source takes the button only when the chapter it would open needs the source, so a downloaded one still opens.
  *
- * @param missingSourceAction what to do about the entry's source if it's missing; null where the app can do nothing, and
- * until the cause is known.
+ * @param missingSourceAction what to do about the source of [mainActionMemberId] if it's missing; null where the app can
+ * do nothing, and until the cause is known.
  * @param opensWebView whether this app has a web view to open a title's page at its source in.
  */
 fun EntryViewModel.State.Success.mainAction(
     missingSourceAction: EntryMainAction?,
     opensWebView: Boolean,
 ): EntryMainAction? {
-    val sourceIsMissing = isSourceMissing && !isMultiSource
+    val sourceIsMissing = mainActionMemberId in missingSourceByMemberId
     if (chapters.isEmpty()) {
         return when {
             sourceIsMissing -> missingSourceAction
@@ -75,7 +75,7 @@ val MissingSourceCause.mainAction: EntryMainAction
             if (isUntrusted) EntryMainAction.TrustExtension else EntryMainAction.ExplainNotLoaded
     }
 
-/** The member whose sign-in [EntryMainAction.SignIn] opens. */
+/** The title the main button's action is about: the one it would open a chapter of, or whose source keeps it from it. */
 val EntryViewModel.State.Success.mainActionMemberId: Long
     get() = mainActionTarget?.chapter?.entryId ?: entry.id
 

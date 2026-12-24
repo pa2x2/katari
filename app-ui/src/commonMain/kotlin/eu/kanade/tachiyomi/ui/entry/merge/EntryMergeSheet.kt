@@ -27,6 +27,7 @@ data class MergeMember(
     /** Its own name, rather than the merged entry's. */
     val title: String,
     val subtitle: String,
+    val isSourceMissing: Boolean,
     val removable: Boolean,
     val locked: Boolean,
 )
