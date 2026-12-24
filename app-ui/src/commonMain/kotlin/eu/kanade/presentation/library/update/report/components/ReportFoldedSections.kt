@@ -48,7 +48,6 @@ internal fun LazyListScope.foldedSection(
                 onToggle = { expanded = !expanded },
                 sourceNameOf = sourceNameOf,
                 onClickEntry = onClickEntry,
-                itemTrailing = null,
             )
         }
     }
@@ -103,15 +102,16 @@ internal fun LazyListScope.reasonGroups(
     }
 }
 
+/** A row group slice whose [items] show once it is [expanded]. */
 @Composable
-private fun CollapsibleGroup(
+internal fun CollapsibleGroup(
     title: String,
     items: List<LibraryUpdateReport.Item>,
     expanded: Boolean,
     onToggle: () -> Unit,
     sourceNameOf: (Entry) -> String?,
     onClickEntry: (Entry) -> Unit,
-    itemTrailing: (@Composable (LibraryUpdateReport.Item) -> Unit)?,
+    itemTrailing: (@Composable (LibraryUpdateReport.Item) -> Unit)? = null,
 ) {
     Column {
         CollapsibleRowGroupSubheader(
@@ -125,13 +125,7 @@ private fun CollapsibleGroup(
                 ReportRow(
                     entry = item.entry,
                     title = item.entry.title,
-                    subtitle = if (item.isRechecked) {
-                        stringResource(
-                            MR.strings.library_update_report_rechecked,
-                        )
-                    } else {
-                        null
-                    },
+                    subtitle = null,
                     sourceName = sourceNameOf(item.entry),
                     onClick = { onClickEntry(item.entry) },
                     trailing = itemTrailing?.let { { it(item) } },

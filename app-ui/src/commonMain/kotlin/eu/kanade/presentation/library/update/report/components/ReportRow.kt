@@ -10,7 +10,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.ui.cover.EntryCover
-import app.katari.library.update.report.LibraryUpdateReport
 import app.katari.presentation.kit.content.CoverFrame
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.TonedSpan
@@ -24,8 +23,6 @@ import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.InlineEntryTypeIndicator
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.asEntryCover
-import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * An entry of the report led by its cover, or with a null [entry] a source standing for several entries. [actions]
@@ -99,12 +96,6 @@ internal fun ReportCover(entry: Entry, onClick: (() -> Unit)?) {
         frame = CoverFrame.Thumbnail,
         onClick = onClick,
     )
-}
-
-/** [subtitle] marked as the result of a later recheck when a partial update decided about the entry again. */
-@Composable
-internal fun LibraryUpdateReport.Item.withRecheck(subtitle: String): String {
-    return if (isRechecked) stringResource(MR.strings.library_update_report_with_rechecked, subtitle) else subtitle
 }
 
 /** An entry's details led by the icon of its type on their first line, as Updates shows them. */
