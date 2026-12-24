@@ -1,0 +1,21 @@
+gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/NativeBuildProvisioning.kt
+  s_c50830a95da09f::t_d1f9d9d6bb9743 1-19
+gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/NativeBuildTools.kt
+  s_c50830a95da09f::t_dd55f4ab5a435e 45,48,60,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4ddb3b8686b3e15dc46628d3c3368be9687d5b0d",
+  "prompts": {},
+  "sessions": {
+    "s_c50830a95da09f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8e5153ae-968b-4fb8-a7f1-783303ed1dd4",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
