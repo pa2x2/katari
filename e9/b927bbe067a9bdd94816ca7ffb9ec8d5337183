@@ -1,0 +1,33 @@
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/MigrationConfigViewModel.kt
+  s_8ff56f97160559::t_1eaa50724a4917 63
+app-ui/src/commonMain/kotlin/app/katari/sourcemigration/config/components/MigrationConfigSourceRow.kt
+  s_8ff56f97160559::t_cf6902004a8a00 9,42,52
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/MissingSourceScreen.kt
+  s_8ff56f97160559::t_5999e3c7a8fcf4 10,29
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionSourceConflicts.kt
+  s_8ff56f97160559::t_2cd0093357b1a9 17,33,51-52
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/DuplicateEntrySheet.kt
+  s_8ff56f97160559::t_b22f47b492b78d 42,160
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/util/system/LocaleHelper.kt
+  s_8ff56f97160559::t_e108b63204037c 64-70
+core/domain/src/commonMain/kotlin/eu/kanade/tachiyomi/source/SourceDisplayNames.kt
+  s_8ff56f97160559::t_f3f8f5f6dbf5cb 11-16
+core/domain/src/commonMain/kotlin/tachiyomi/domain/source/model/Source.kt
+  s_8ff56f97160559::t_de8880b039cfeb 4,18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e9b927bbe067a9bdd94816ca7ffb9ec8d5337183",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
