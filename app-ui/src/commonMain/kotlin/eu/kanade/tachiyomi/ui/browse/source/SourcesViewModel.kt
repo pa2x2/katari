@@ -37,7 +37,9 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import logcat.LogPriority
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
+import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.entry.interactor.GetLibraryEntries
 import tachiyomi.domain.source.model.Source
 import java.util.SortedMap
 import kotlin.time.Duration.Companion.seconds
@@ -49,6 +51,7 @@ class SourcesViewModel(
     private val getEnabledCatalogSources: GetEnabledCatalogSources,
     private val getLanguagesWithCatalogSources: GetLanguagesWithCatalogSources,
     private val toggleSource: ToggleSource,
+    private val getLibraryEntries: GetLibraryEntries,
     private val toggleSourcePin: ToggleSourcePin,
     private val toggleLanguage: ToggleLanguage,
     private val preferences: SourcePreferences,
@@ -125,6 +128,8 @@ class SourcesViewModel(
     fun turnOff(source: Source) {
         toggleSource.await(source, enable = false)
     }
+
+    suspend fun countTitlesHiddenBy(source: Source): Int = withIOContext { getLibraryEntries.countHiddenBy(source.id) }
 
     fun turnOn(source: Source) {
         toggleSource.await(source, enable = true)

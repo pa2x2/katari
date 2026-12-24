@@ -23,6 +23,8 @@ data class LibraryItem(
     val progressSummary: EntryLibraryProgressResolution,
     val latestUpload: Long,
     val downloadCount: Int,
+    /** Every source its entries are from is turned off, so the library leaves the title out and only counts it. */
+    val isHidden: Boolean = false,
 ) {
     val key: LibraryItemKey
         get() = LibraryItemKey(entry.type, entry.id)

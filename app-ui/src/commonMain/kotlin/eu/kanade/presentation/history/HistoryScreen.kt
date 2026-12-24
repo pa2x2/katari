@@ -1,6 +1,7 @@
 package eu.kanade.presentation.history
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -41,6 +42,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.profiles.ui.switcher.ActiveProfileButton
 import eu.kanade.presentation.components.relativeDateText
+import eu.kanade.presentation.filter.FromHiddenSourcesText
 import eu.kanade.presentation.history.components.HistoryListItem
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.util.rememberTimeFormatter
@@ -97,18 +99,32 @@ fun HistoryScreen(
                 LoadingScreen(Modifier.padding(contentPadding))
             } else if (it.isEmpty()) {
                 if (!state.searchQuery.isNullOrEmpty()) {
-                    NoResults(modifier = Modifier.padding(contentPadding))
+                    Column(
+                        modifier = Modifier.padding(contentPadding).fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        NoResults()
+                        if (state.fromHiddenSources > 0) FromHiddenSourcesText(state.fromHiddenSources)
+                    }
                 } else {
                     EmptyScreen(
                         stringRes = MR.strings.information_no_recent_history,
                         reason = EmptyReason.NothingRecent,
                         modifier = Modifier.padding(contentPadding),
-                    )
+                    ) {
+                        if (state.fromHiddenSources > 0) {
+                            FromHiddenSourcesText(
+                                count = state.fromHiddenSources,
+                                modifier = Modifier.padding(top = KatariTheme.spacing.s),
+                            )
+                        }
+                    }
                 }
             } else {
                 HistoryScreenContent(
                     history = it,
                     showsAll = state.searchQuery.isNullOrEmpty(),
+                    fromHiddenSources = state.fromHiddenSources,
                     dayDurations = dayDurations,
                     contentPadding = contentPadding,
                     onClickDay = onClickDay,
@@ -128,6 +144,7 @@ private fun HistoryScreenContent(
     history: List<HistoryUiModel>,
     /** The list is all of history, not a search's matches, so its end is where reading here began. */
     showsAll: Boolean,
+    fromHiddenSources: Int,
     dayDurations: Map<LocalDate, Long>,
     contentPadding: PaddingValues,
     onClickDay: (LocalDate) -> Unit,
@@ -190,6 +207,15 @@ private fun HistoryScreenContent(
                             onClickDelete = { onClickDelete(item.item) },
                         )
                     }
+                }
+            }
+            if (fromHiddenSources > 0) {
+                item(key = "history-from-hidden-sources") {
+                    FromHiddenSourcesText(
+                        count = fromHiddenSources,
+                        modifier = itemMotion()
+                            .padding(horizontal = KatariTheme.spacing.contentInset, vertical = KatariTheme.spacing.s),
+                    )
                 }
             }
             if (showsAll) {

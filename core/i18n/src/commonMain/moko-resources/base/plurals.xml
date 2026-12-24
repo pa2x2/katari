@@ -753,11 +753,35 @@
         <item quantity="other">%1$d titles matching “%2$s” are hidden by filters</item>
     </plurals>
 
+    <plurals name="library_search_hidden_by_sources">
+        <item quantity="one">%1$d title matching “%2$s” is hidden, its source is off</item>
+        <item quantity="other">%1$d titles matching “%2$s” are hidden, their sources are off</item>
+    </plurals>
+    <!-- After the name of a source just turned off: "Pepper turned off · 2 titles hidden" -->
+    <plurals name="titles_hidden">
+        <item quantity="one">%d title hidden</item>
+        <item quantity="other">%d titles hidden</item>
+    </plurals>
+    <!-- After the last title of the library -->
+    <plurals name="titles_hidden_by_sources">
+        <item quantity="one">%d title hidden, its source is off</item>
+        <item quantity="other">%d titles hidden, their sources are off</item>
+    </plurals>
+    <!-- A library whose titles are all from sources that are turned off -->
+    <plurals name="titles_are_hidden">
+        <item quantity="one">%d title is hidden</item>
+        <item quantity="other">%d titles are hidden</item>
+    </plurals>
+    <!-- Under titles_are_hidden, with the same count -->
+    <plurals name="titles_sources_turned_off">
+        <item quantity="one">Its source is turned off.</item>
+        <item quantity="other">Their sources are turned off.</item>
+    </plurals>
     <plurals name="hidden_by_filters">
         <item quantity="one">%d hidden by filters</item>
         <item quantity="other">%d hidden by filters</item>
     </plurals>
-    <plurals name="updates_from_hidden_sources">
+    <plurals name="from_hidden_sources">
         <item quantity="one">%d from hidden sources</item>
         <item quantity="other">%d from hidden sources</item>
     </plurals>

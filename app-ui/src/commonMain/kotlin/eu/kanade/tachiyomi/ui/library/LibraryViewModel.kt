@@ -264,7 +264,8 @@ class LibraryViewModel(
                     getLibraryItemsFlow(profileId),
                     observeLibraryFilterPreferences(scopedLibraryPreferences),
                     newChapterModes.subscribeLibraryByProfile(profileId).map { it.keys }.distinctUntilChanged(),
-                ) { searchQuery, categories, favorites, itemPreferences, ownNewChapterChoices ->
+                ) { searchQuery, categories, library, itemPreferences, ownNewChapterChoices ->
+                    val (turnedOff, favorites) = library.partition(LibraryItem::isHidden)
                     val showSystemCategory = favorites.any { it.categories.contains(0L) }
                     val categoryNamesById = categories.associate { it.id to it.name }
                     val searchMatcher = searchQuery?.let { query ->
@@ -295,6 +296,7 @@ class LibraryViewModel(
                             } else {
                                 favorites.filter { it.key !in shown && matching(it) }
                             },
+                            hiddenBySources = turnedOff.count(matching),
                         ),
                     )
                 }.distinctUntilChanged()
@@ -515,7 +517,7 @@ class LibraryViewModel(
 
     private fun getLibraryItemsFlow(profileId: Long): Flow<List<LibraryItem>> {
         val enrichedItems = combine(
-            getLibraryEntries.subscribe(profileId),
+            getLibraryEntries.subscribeWithHidden(profileId),
             downloadRuntime.changes.pausedWhileUnsubscribed(),
         ) { items, _ -> items }
             .reuseEnrichmentForPinUpdates { items -> items.enrichEntryItems() }

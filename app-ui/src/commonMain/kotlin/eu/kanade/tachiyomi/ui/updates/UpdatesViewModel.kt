@@ -59,8 +59,6 @@ import eu.kanade.tachiyomi.ui.entry.marking.EntryMarker
 import eu.kanade.tachiyomi.ui.library.update.activeProfileState
 import eu.kanade.tachiyomi.ui.library.update.report.NewerOtherDeviceUpdate
 import eu.kanade.tachiyomi.util.lang.toLocalDate
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -119,6 +117,8 @@ import tachiyomi.domain.updates.model.UpdatesFeedRow
 import tachiyomi.domain.updates.model.UpdatesWithRelations
 import tachiyomi.domain.updates.model.toUpdateItem
 import tachiyomi.domain.updates.service.UpdatesPreferences
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Inject

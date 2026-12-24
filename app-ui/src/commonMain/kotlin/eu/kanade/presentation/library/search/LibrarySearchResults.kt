@@ -49,6 +49,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.core.preference.PreferenceMutableState
 import eu.kanade.presentation.filter.HiddenByFiltersLine
+import eu.kanade.presentation.library.ShowSourcesButton
 import eu.kanade.presentation.library.components.BindScrollToTop
 import eu.kanade.presentation.library.components.GlobalSearchItem
 import eu.kanade.presentation.library.components.LibraryComfortableGridEntry
@@ -57,7 +58,7 @@ import eu.kanade.presentation.library.components.LibraryDisplaySettings
 import eu.kanade.presentation.library.components.LibraryListEntry
 import eu.kanade.presentation.library.components.LibraryPageClicks
 import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
-import eu.kanade.presentation.library.filter.LibraryFilterResets
+import eu.kanade.presentation.library.filter.HiddenTitleActions
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.library.LibraryFiltering
 import eu.kanade.tachiyomi.ui.library.LibraryPage
@@ -87,7 +88,7 @@ internal fun LibrarySearchResults(
     onClickContinueReading: ((LibraryItem) -> Unit)?,
     isContinueReadingAvailable: (LibraryItem) -> Boolean,
     filtering: LibraryFiltering,
-    filterResets: LibraryFilterResets,
+    hiddenTitleActions: HiddenTitleActions,
     onGlobalSearchClicked: (() -> Unit)?,
     scrollToTopTarget: LibraryScrollToTopTarget,
     modifier: Modifier = Modifier,
@@ -99,7 +100,7 @@ internal fun LibrarySearchResults(
         LibrarySearchNoResults(
             searchQuery = searchQuery,
             filtering = filtering,
-            filterResets = filterResets,
+            hiddenTitleActions = hiddenTitleActions,
             contentPadding = contentPadding,
             onGlobalSearchClicked = onGlobalSearchClicked,
             modifier = modifier,
@@ -141,7 +142,7 @@ internal fun LibrarySearchResults(
                     openedPageIds = if (open) openedPageIds + page.id else openedPageIds - page.id
                 },
                 filtering = filtering,
-                filterResets = filterResets,
+                hiddenTitleActions = hiddenTitleActions,
                 onGlobalSearchClicked = onGlobalSearchClicked,
             )
         }
@@ -170,7 +171,7 @@ private fun LibrarySearchResultsGrid(
     openedPageIds: Set<String>,
     onOpenChange: (LibraryPage, open: Boolean) -> Unit,
     filtering: LibraryFiltering,
-    filterResets: LibraryFilterResets,
+    hiddenTitleActions: HiddenTitleActions,
     onGlobalSearchClicked: (() -> Unit)?,
 ) {
     val defaultCategoryTitle = stringResource(MR.strings.label_default)
@@ -201,7 +202,7 @@ private fun LibrarySearchResultsGrid(
         }
         if (filtering.hidden.isNotEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }, contentType = "library_search_hidden") {
-                val reset = filterResets.resetFor(filtering, filtering.hidden, MR.strings.action_clear)
+                val reset = hiddenTitleActions.resetFor(filtering, filtering.hidden, MR.strings.action_clear)
                 HiddenByFiltersLine(
                     count = filtering.hidden.size,
                     resetLabel = stringResource(reset.stringRes),
@@ -276,44 +277,54 @@ private fun LibrarySearchResultsGrid(
     }
 }
 
-/** Names the query that matched nothing, or nothing the filters show, and offers to look for it in sources instead. */
+/** Names the query that matched nothing, or only titles that are hidden, and offers to look for it in sources instead. */
 @Composable
 private fun LibrarySearchNoResults(
     searchQuery: String,
     filtering: LibraryFiltering,
-    filterResets: LibraryFilterResets,
+    hiddenTitleActions: HiddenTitleActions,
     contentPadding: PaddingValues,
     onGlobalSearchClicked: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val hidden = filtering.hidden
+    val hiddenBySources = filtering.hiddenBySources
+    val matchesNothing = hidden.isEmpty() && hiddenBySources == 0
     EmptyScreen(
-        message = if (hidden.isEmpty()) {
-            stringResource(MR.strings.library_search_no_match, searchQuery)
-        } else {
-            pluralStringResource(
+        message = when {
+            hidden.isNotEmpty() -> pluralStringResource(
                 MR.plurals.library_search_hidden_by_filters,
                 hidden.size,
                 hidden.size,
                 searchQuery,
             )
+            hiddenBySources > 0 -> pluralStringResource(
+                MR.plurals.library_search_hidden_by_sources,
+                hiddenBySources,
+                hiddenBySources,
+                searchQuery,
+            )
+            else -> stringResource(MR.strings.library_search_no_match, searchQuery)
         },
         reason = EmptyReason.NoMatch,
         modifier = modifier.padding(contentPadding),
-        actions = if (hidden.isEmpty()) null else listOf(filterResets.resetFor(filtering, hidden)),
+        actions = if (hidden.isEmpty()) null else listOf(hiddenTitleActions.resetFor(filtering, hidden)),
     ) {
+        if (hidden.isEmpty() && hiddenBySources > 0) {
+            ShowSourcesButton(hiddenTitleActions.onShowSources, Modifier.padding(top = KatariTheme.spacing.xl))
+        }
         if (onGlobalSearchClicked != null) {
             Button(
                 label = stringResource(MR.strings.library_search_sources_for, searchQuery),
                 onClick = onGlobalSearchClicked,
                 modifier = Modifier
                     .padding(top = KatariTheme.spacing.xl)
-                    .then(if (hidden.isEmpty()) Modifier.firstKeyLandsHere() else Modifier),
+                    .then(if (matchesNothing) Modifier.firstKeyLandsHere() else Modifier),
                 style = ButtonStyle.Tonal,
                 icon = MaterialSymbols.Rounded.TravelExplore,
             )
         }
-        if (hidden.isEmpty()) {
+        if (matchesNothing) {
             Text(
                 text = stringResource(MR.strings.library_search_no_match_tip),
                 modifier = Modifier.padding(top = KatariTheme.spacing.l),

@@ -84,8 +84,6 @@ import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
-import java.time.LocalDate
-import kotlin.time.Clock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import logcat.LogPriority
@@ -95,6 +93,8 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.isLockedAt
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.*
+import java.time.LocalDate
+import kotlin.time.Clock
 
 class EntryScreen(
     val entryId: Long,

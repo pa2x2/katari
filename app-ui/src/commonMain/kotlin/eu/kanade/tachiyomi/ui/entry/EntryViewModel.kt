@@ -65,8 +65,6 @@ import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewModel
 import eu.kanade.tachiyomi.ui.entry.refresh.EntryRefreshFailure
 import eu.kanade.tachiyomi.ui.entry.refresh.EntrySourceRefresh
 import eu.kanade.tachiyomi.util.lang.toStoredDisplayName
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
@@ -119,6 +117,8 @@ import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 @AssistedInject
 class EntryViewModel(

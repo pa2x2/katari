@@ -109,13 +109,6 @@ import eu.kanade.tachiyomi.ui.reader.startup.ReaderStartupStep
 import eu.kanade.tachiyomi.ui.reader.startup.toReaderStartupFailure
 import eu.kanade.tachiyomi.ui.reader.viewer.current
 import eu.kanade.tachiyomi.util.lang.byteSize
-import java.io.File
-import java.io.InputStream
-import java.time.Instant
-import kotlin.getValue
-import kotlin.time.Clock
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -187,6 +180,13 @@ import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.source.local.LocalSource
 import tachiyomi.source.local.image.LocalCoverManager
+import java.io.File
+import java.io.InputStream
+import java.time.Instant
+import kotlin.getValue
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Presenter used by the activity to perform background operations.

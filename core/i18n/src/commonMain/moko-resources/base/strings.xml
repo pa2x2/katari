@@ -2920,6 +2920,7 @@
     <string name="open_failed_named">Couldn\'t open %1$s</string>
     <string name="source_not_installed">Source not installed: %1$s</string>
     <string name="source_missing">Source not installed</string>
+    <string name="action_show_sources">Show sources</string>
     <string name="source_turned_off">Source turned off</string>
     <string name="source_language_turned_off">Language turned off</string>
     <string name="source_turned_off_named">%1$s turned off</string>

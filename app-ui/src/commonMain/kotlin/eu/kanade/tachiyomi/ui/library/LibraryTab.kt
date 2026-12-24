@@ -50,6 +50,7 @@ import eu.kanade.presentation.entry.components.MergeEditorSheet
 import eu.kanade.presentation.entry.selectionEntryTypePresentation
 import eu.kanade.presentation.library.DeleteLibraryDownloadsDialog
 import eu.kanade.presentation.library.EmptyLibraryScreen
+import eu.kanade.presentation.library.HiddenLibraryScreen
 import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.presentation.library.MoveEntriesCategoryDialog
 import eu.kanade.presentation.library.MoveEntriesConflictDialog
@@ -60,7 +61,7 @@ import eu.kanade.presentation.library.components.LibraryScrollToTopTarget
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.library.components.LibraryUpdatesSheet
 import eu.kanade.presentation.library.components.librarySelectionActions
-import eu.kanade.presentation.library.filter.LibraryFilterResets
+import eu.kanade.presentation.library.filter.HiddenTitleActions
 import eu.kanade.presentation.library.movedToProfileMessage
 import eu.kanade.presentation.library.settings.LibraryCoverLayoutSettings
 import eu.kanade.presentation.library.settings.LibrarySettingsDialog
@@ -256,6 +257,10 @@ data object LibraryTab : Tab {
             },
             snackbarHostState = snackbarHostState,
         ) { contentPadding ->
+            val onShowSources = {
+                navigator.popUntilRoot()
+                HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.SourceFilters))
+            }
             when {
                 state.isLoading -> {
                     LoadingScreen(Modifier.padding(contentPadding))
@@ -270,15 +275,24 @@ data object LibraryTab : Tab {
                                 dismissible = true,
                                 modifier = Modifier.padding(vertical = KatariTheme.spacing.s),
                             )
-                            EmptyLibraryScreen(
-                                onBrowseSources = {
-                                    navigator.popUntilRoot()
-                                    HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources))
-                                },
-                                onRestoreBackup = restoreBackup,
-                                onOpenGuide = { handler.openUri(GETTING_STARTED_URL) },
-                                modifier = Modifier.weight(1f),
-                            )
+                            val hiddenBySources = state.libraryData.filtering.hiddenBySources
+                            if (hiddenBySources > 0) {
+                                HiddenLibraryScreen(
+                                    count = hiddenBySources,
+                                    onShowSources = onShowSources,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            } else {
+                                EmptyLibraryScreen(
+                                    onBrowseSources = {
+                                        navigator.popUntilRoot()
+                                        HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Sources))
+                                    },
+                                    onRestoreBackup = restoreBackup,
+                                    onOpenGuide = { handler.openUri(GETTING_STARTED_URL) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
                         }
                     }
                 }
@@ -302,10 +316,11 @@ data object LibraryTab : Tab {
                         contentPadding = contentPadding,
                         currentPage = state.coercedActivePageIndex,
                         filtering = state.displayedFiltering,
-                        filterResets = remember(viewModel) {
-                            LibraryFilterResets(
+                        hiddenTitleActions = remember(viewModel) {
+                            HiddenTitleActions(
                                 onClearFilters = viewModel::clearFilters,
                                 onTurnOffDownloadedOnly = viewModel::turnOffDownloadedOnly,
+                                onShowSources = onShowSources,
                             )
                         },
                         showPageTabs = state.showCategoryTabs,

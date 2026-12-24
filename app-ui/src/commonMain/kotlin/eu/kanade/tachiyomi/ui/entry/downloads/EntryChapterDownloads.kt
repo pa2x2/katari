@@ -34,7 +34,6 @@ import eu.kanade.tachiyomi.ui.entry.deletion.ChapterDeletion
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryModel
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
-import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -56,6 +55,7 @@ import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The downloads of an entry screen's chapters: their states and progress on the list, queueing them, through the

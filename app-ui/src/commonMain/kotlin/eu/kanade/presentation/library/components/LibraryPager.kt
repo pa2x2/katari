@@ -15,7 +15,8 @@ import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
 import app.katari.presentation.kit.pager.HorizontalPager
 import eu.kanade.core.preference.PreferenceMutableState
-import eu.kanade.presentation.library.filter.LibraryFilterResets
+import eu.kanade.presentation.filter.HiddenItemsLine
+import eu.kanade.presentation.library.filter.HiddenTitleActions
 import eu.kanade.presentation.library.filter.libraryFilterSummary
 import eu.kanade.tachiyomi.ui.library.LibraryFiltering
 import eu.kanade.tachiyomi.ui.library.LibraryPage
@@ -23,6 +24,7 @@ import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.domain.library.model.LibraryItemKey
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -30,7 +32,7 @@ internal fun LibraryPager(
     state: PagerState,
     contentPadding: PaddingValues,
     filtering: LibraryFiltering,
-    filterResets: LibraryFilterResets,
+    hiddenTitleActions: HiddenTitleActions,
     selection: Set<LibraryItemKey>,
     getPageForIndex: (Int) -> LibraryPage,
     getDisplayMode: (Int) -> PreferenceMutableState<LibraryDisplayMode>,
@@ -58,12 +60,13 @@ internal fun LibraryPager(
             LibraryPageEmptyScreen(
                 page = libraryPage,
                 filtering = filtering,
-                filterResets = filterResets,
+                hiddenTitleActions = hiddenTitleActions,
                 contentPadding = contentPadding,
             )
             return@HorizontalPager
         }
 
+        val hiddenBySources = hiddenBySourcesLine(filtering, hiddenTitleActions)
         val displayMode by getDisplayMode(page)
         val displaySettings = displaySettingsForPage(libraryPage)
         val pageScrollToTopTarget = scrollToTopTarget.takeIf { page == state.currentPage }
@@ -81,6 +84,7 @@ internal fun LibraryPager(
                     displaySettings = displaySettings,
                     scrollToTopTarget = pageScrollToTopTarget,
                     order = libraryPage.order,
+                    end = hiddenBySources,
                 )
             }
             LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> {
@@ -97,6 +101,7 @@ internal fun LibraryPager(
                     displaySettings = displaySettings,
                     scrollToTopTarget = pageScrollToTopTarget,
                     order = libraryPage.order,
+                    end = hiddenBySources,
                 )
             }
             LibraryDisplayMode.ComfortableGrid -> {
@@ -112,6 +117,7 @@ internal fun LibraryPager(
                     displaySettings = displaySettings,
                     scrollToTopTarget = pageScrollToTopTarget,
                     order = libraryPage.order,
+                    end = hiddenBySources,
                 )
             }
             LibraryDisplayMode.ComfortableList -> LibraryComfortableGrid(
@@ -126,6 +132,7 @@ internal fun LibraryPager(
                 displaySettings = displaySettings,
                 scrollToTopTarget = pageScrollToTopTarget,
                 order = libraryPage.order,
+                end = hiddenBySources,
             )
         }
     }
@@ -136,13 +143,15 @@ internal fun LibraryPager(
 internal fun LibraryPageEmptyScreen(
     page: LibraryPage?,
     filtering: LibraryFiltering,
-    filterResets: LibraryFilterResets,
+    hiddenTitleActions: HiddenTitleActions,
     contentPadding: PaddingValues,
 ) {
     val modifier = Modifier.padding(contentPadding)
     val hidden = filtering.hiddenFrom(page)
     if (hidden.isEmpty()) {
-        EmptyScreen(stringRes = MR.strings.information_no_manga_group, modifier = modifier)
+        EmptyScreen(stringRes = MR.strings.information_no_manga_group, modifier = modifier) {
+            hiddenBySourcesLine(filtering, hiddenTitleActions)?.invoke()
+        }
         return
     }
     val hiding = if (filtering.isDownloadedOnlyHiding(hidden)) {
@@ -154,6 +163,22 @@ internal fun LibraryPageEmptyScreen(
         message = stringResource(MR.strings.library_no_match, hiding),
         modifier = modifier,
         reason = EmptyReason.NoMatch,
-        actions = listOf(filterResets.resetFor(filtering, hidden)),
+        actions = listOf(hiddenTitleActions.resetFor(filtering, hidden)),
     )
+}
+
+/** "6 titles hidden, their sources are off · Show sources"; null while no title is. */
+private fun hiddenBySourcesLine(
+    filtering: LibraryFiltering,
+    hiddenTitleActions: HiddenTitleActions,
+): (@Composable () -> Unit)? {
+    val count = filtering.hiddenBySources
+    if (count == 0) return null
+    return {
+        HiddenItemsLine(
+            text = pluralStringResource(MR.plurals.titles_hidden_by_sources, count, count),
+            actionLabel = stringResource(MR.strings.action_show_sources),
+            onAction = hiddenTitleActions.onShowSources,
+        )
+    }
 }
