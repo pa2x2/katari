@@ -1,0 +1,21 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/single/SingleTitleHeader.kt
+  s_e1284d41abab78::t_8379bc236e799c 183
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/StatusLine.kt
+  s_e1284d41abab78::t_467fee2198632a 21,32-33,41,76-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bdac4b7be730695de78cd728ecc38dd2c7c85fee",
+  "prompts": {},
+  "sessions": {
+    "s_e1284d41abab78": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5cee4649-1347-4929-ad1a-625afb40f4fb",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
