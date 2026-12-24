@@ -1,0 +1,44 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/EntryUpdateDecisionReasonLabels.kt
+  s_8ff56f97160559::t_74fc4236ec1ae2 15
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ChapterRow.kt
+  s_8ff56f97160559::t_673e977a2fc2cf 129,287
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/presentation/EntryTypePresentationFeature.kt
+  s_8ff56f97160559::t_cdfde08d2e87f5 172-174,176-177,180-181,183,186,222
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesFilterDialog.kt
+  s_8ff56f97160559::t_05fb8a0c85b10f 109
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_8ff56f97160559::t_e1917b2b41d9d4 248-249,349-351,354-356
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/libraryupdates/LibraryUpdateSkipRuleLabels.kt
+  s_8ff56f97160559::t_45010e27f11a28 9
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_8ff56f97160559::t_e0bbac749522ec 20-22,24-25,28-29,31,70
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesFeedFilterSummary.kt
+  s_8ff56f97160559::t_0e2c359476df9e 36,50
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/settings/LibraryDisplayPage.kt
+  s_8ff56f97160559::t_193ef3f7d448c1 49
+app-ui/src/commonMain/kotlin/app/katari/backupconversion/KatariSettingNames.kt
+  s_8ff56f97160559::t_997935e6326afc 71,132
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8ff56f97160559::t_6488faa4fd4e14 1787-1791,1796,1804
+  s_8ff56f97160559::t_2fe28409158870 183,1166,1276,1295,1313,1315,1773-1774,1813
+website/src/pages/docs/library-updates.astro
+  s_8ff56f97160559::t_c9cd467e4366de 60
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/SettingsLibraryScreen.kt
+  s_8ff56f97160559::t_c8995499300e06 136,150,216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "906b54c35d35c63936d4e6ddd0821ab25d472ad5",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
