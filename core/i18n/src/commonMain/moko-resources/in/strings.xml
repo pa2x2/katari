@@ -553,7 +553,6 @@
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="pref_behavior">Perilaku</string>
     <string name="storage_failed_to_create_download_directory">Gagal membuat direktori unduhan</string>
-    <string name="pref_display_images_description">Render gambar dalam deskripsi manga</string>
     <string name="storage_failed_to_create_directory">Gagal membuat direktori: %s</string>
     <string name="clear_database_text">Anda akan menghapus entri dari database</string>
     <string name="possible_duplicates_title">Duplikat yang mungkin</string>

@@ -553,7 +553,6 @@
     <string name="action_edit_notes">Redigera anteckningar</string>
     <string name="action_webview_close_tab">Stäng flik</string>
     <string name="theme_catppuccin">Catppuccin</string>
-    <string name="pref_display_images_description">Rendera bilder i mangabeskrivningar</string>
     <string name="pref_behavior">Beteende</string>
     <string name="pref_disallow_non_ascii_filenames">Förbjud icke-ASCII-filnamn</string>
     <string name="storage_failed_to_create_directory">Misslyckades med att skapa katalog: %s</string>

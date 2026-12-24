@@ -584,7 +584,6 @@
     <string name="storage_failed_to_create_directory">கோப்பகத்தை உருவாக்குவதில் தோல்வி: %s</string>
     <string name="storage_failed_to_create_download_directory">பதிவிறக்க கோப்பகத்தை உருவாக்குவதில் தோல்வி</string>
     <string name="action_webview_close_tab">தாவலை மூடு</string>
-    <string name="pref_display_images_description">மங்கா விளக்கங்களில் படங்களை வழங்கவும்</string>
     <string name="pref_disallow_non_ascii_filenames">ASCII அல்லாத கோப்பு பெயர்களை அனுமதிக்க வேண்டாம்</string>
     <string name="pref_download_concurrent_sources">ஒரே நேரத்தில் மூல பதிவிறக்கங்கள்</string>
     <string name="pref_download_concurrent_pages">ஒரே நேரத்தில் பக்க பதிவிறக்கங்கள்</string>

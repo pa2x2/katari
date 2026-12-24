@@ -583,7 +583,6 @@
     <string name="migrationListScreen.copyNowActionLabel">立即複製</string>
     <string name="migrationListScreen.exitDialogTitle">停止遷移？</string>
     <string name="action_stop">停止</string>
-    <string name="pref_display_images_description">在漫畫描述中顯示圖片</string>
     <string name="pref_disallow_non_ascii_filenames">禁止使用非 ASCII 檔名</string>
     <string name="pref_download_concurrent_sources">同時下載的來源數目</string>
     <string name="pref_download_concurrent_pages">同時下載的頁數</string>

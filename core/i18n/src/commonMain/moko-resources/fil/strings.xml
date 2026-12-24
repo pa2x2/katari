@@ -601,7 +601,6 @@
     <string name="migrationListScreen.unknownLatestChapter">Di-alam</string>
     <string name="migrationListScreenTitleWithProgress">Lumipat (%1$d/%2$d)</string>
     <string name="action_stop">Ihinto</string>
-    <string name="pref_display_images_description">I-render ang mga imahe sa mga paglalarawan ng manga</string>
     <string name="pref_disallow_non_ascii_filenames">Di-payagan ang mga non-ASCII na filename</string>
     <string name="pref_download_concurrent_sources">Kasabay na pag-download ng source</string>
     <string name="pref_download_concurrent_pages">Kasabay na pag-download ng pahina</string>

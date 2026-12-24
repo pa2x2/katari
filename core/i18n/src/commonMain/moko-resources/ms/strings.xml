@@ -532,7 +532,6 @@
     <string name="action_add_anyway">Tambah sahaja</string>
     <string name="pref_display_profile">Paparan profil tersuai</string>
     <string name="theme_monochrome">Monokrom</string>
-    <string name="pref_display_images_description">Memaparkan imej dalam huraian manga</string>
     <string name="pref_security">Keselamatan</string>
     <string name="pref_telemetry">Analitik dan Log Ranap</string>
     <string name="telemetry_summary">Menghantar log ranap dan analisa akan membolehkan kami untuk mengenal pasti dan membetulkan isu, meningkatkan prestasi dan menjadikan kemas kini masa hadapan lebih berkait dengan keperluan anda</string>

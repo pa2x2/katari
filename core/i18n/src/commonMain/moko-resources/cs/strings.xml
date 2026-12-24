@@ -589,7 +589,6 @@
     <string name="migrationConfigScreen.deepSearchModeTitle">Pokročilý režim vyhledávání</string>
     <string name="migrationConfigScreen.deepSearchModeSubtitle">Rozdělí název na klíčová slova pro rozsáhlejší vyhledávání</string>
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Je-li povoleno, vybere shodu, která je nejdále. V opačném případě vybere první shodu podle priority zdroje.</string>
-    <string name="pref_display_images_description">Zobrazovat obrázky v popisu mangy</string>
     <string name="extensionStores">Obchody s doplňky</string>
     <string name="action.addExtensionStore">Přidat obchod s doplňky</string>
     <string name="extensionStoresScreen.emptyLabel">Ještě jste nepřidali obchod s doplňky</string>

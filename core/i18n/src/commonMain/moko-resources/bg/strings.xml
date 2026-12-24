@@ -537,7 +537,6 @@
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="theme_tokyonight">Токийска нощ</string>
     <string name="pref_relative_format">Относителни времеви отпечатъци</string>
-    <string name="pref_display_images_description">Изобразяване на изображения в описанията на манга</string>
     <string name="pref_security">Сигурност</string>
     <string name="pref_telemetry">Анализи и записи от сривове</string>
     <string name="telemetry_summary">Изпращането на записи от сривове и данни за анализ ще ни позволи да откриваме и отстраняваме проблеми, да подобряваме производителността и да правим бъдещите актуализации по-съобразени с вашите нужди.</string>

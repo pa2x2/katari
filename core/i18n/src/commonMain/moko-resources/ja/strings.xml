@@ -555,7 +555,6 @@
     <string name="possible_duplicates_title">重複の可能性</string>
     <string name="theme_catppuccin">キャットプッチン</string>
     <string name="theme_monochrome">モノクロ</string>
-    <string name="pref_display_images_description">マンガの描写で画像をレンダリングする</string>
     <string name="library_list">ライブラリリスト</string>
     <string name="pref_disallow_non_ascii_filenames">非 ASCII ファイル名を許可しない</string>
     <string name="pref_download_concurrent_sources">同時ソースダウンロード</string>

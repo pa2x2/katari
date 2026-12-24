@@ -579,7 +579,6 @@
     <string name="storage_failed_to_create_directory">Creazione della cartella %s fallita</string>
     <string name="notes_placeholder">Mi è piaciuta la parte dove…</string>
     <string name="action_webview_close_tab">Chiudi scheda</string>
-    <string name="pref_display_images_description">Renderizza immagini nella descrizioni dei manga</string>
     <string name="pref_disallow_non_ascii_filenames">Non consentire nomi di file non ASCII</string>
     <string name="pref_download_concurrent_sources">Download da fonti simultanee</string>
     <string name="pref_download_concurrent_pages">Download da pagine simultanee</string>

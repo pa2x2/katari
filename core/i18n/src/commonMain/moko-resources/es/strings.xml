@@ -583,7 +583,6 @@
     <string name="migrationListScreen.noMatchFoundText">No se encontraron títulos alternativos</string>
     <string name="migrationListScreenTitleWithProgress">Migrando (%1$d/%2$d)</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migrar ahora</string>
-    <string name="pref_display_images_description">Ver imágenes en las descripciones de manga</string>
     <string name="pref_disallow_non_ascii_filenames">Prohibir los nombres de archivo que no sean ASCII</string>
     <string name="pref_download_concurrent_sources">Descarga simultánea desde fuentes</string>
     <string name="pref_download_concurrent_pages">Descarga simultánea de páginas</string>

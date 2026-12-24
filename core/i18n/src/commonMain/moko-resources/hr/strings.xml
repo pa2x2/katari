@@ -583,7 +583,6 @@
     <string name="migrationConfigScreen.prioritizeByChaptersSubtitle">Ako je aktivirano, bira se najudaljeniji rezultat. U suprotnom se bira prvi rezultat prema prioritetu izvora.</string>
     <string name="migrationListScreen.latestChapterLabel">Najnovije: %1$s</string>
     <string name="migrationListScreen.unknownLatestChapter">Nepoznato</string>
-    <string name="pref_display_images_description">Iscrtaj slike u opisima manga</string>
     <string name="pref_disallow_non_ascii_filenames">Zabrani imena datoteka koji nisu u ASCII formatu</string>
     <string name="pref_download_concurrent_sources">Istovremena preuzimanja izvora</string>
     <string name="pref_download_concurrent_pages">Istovremena preuzimanja stranica</string>

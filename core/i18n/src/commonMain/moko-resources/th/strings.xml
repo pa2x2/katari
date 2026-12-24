@@ -553,7 +553,6 @@
     <string name="library_list">รายการคลัง</string>
     <string name="library_exported">ส่งออกคลังแล้ว</string>
     <string name="clear_database_text">คุณกำลังจะลบรายการออกจากฐานข้อมูล</string>
-    <string name="pref_display_images_description">เรนเดอร์รูปภาพในคำอธิบายเรื่อง</string>
     <string name="pref_disallow_non_ascii_filenames">ไม่อนุญาตชื่อไฟล์ที่ไม่ใช่ ASCII</string>
     <string name="pref_hardware_bitmap_threshold">เกณฑ์บิตแมปฮาร์ดแวร์กำหนดเอง</string>
     <string name="pref_hardware_bitmap_threshold_default">ค่าเริ่มต้น (%d)</string>

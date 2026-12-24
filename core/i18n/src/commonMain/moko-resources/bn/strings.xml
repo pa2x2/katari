@@ -464,7 +464,6 @@
     <string name="theme_tidalwave">টাইডাল ওয়েভ</string>
     <string name="pref_relative_format">আপেক্ষিক সময়চিহ্ন</string>
     <string name="pref_relative_format_summary">\"%1$s\" এর পরিবর্তে \"%2$s\"</string>
-    <string name="pref_display_images_description">মাঙ্গা বিবরণে ছবি প্রদর্শন</string>
     <string name="pref_security">নিরাপত্তা</string>
     <string name="pref_telemetry">অ্যানালিটিক্স ও ক্র্যাশ লগস</string>
     <string name="telemetry_summary">ক্র্যাশ লগ ও অ্যানালিটিক্স পাঠালে আমরা সমস্যা খুঁজে বের করে ঠিক করতে পারব, কর্মক্ষমতা ভালো হবে, এবং ভবিষ্যৎ আপডেটগুলো আপনার কাজে লাগবে</string>

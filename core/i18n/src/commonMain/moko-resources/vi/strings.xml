@@ -582,7 +582,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Sao chép ngay</string>
     <string name="migrationListScreen.exitDialogTitle">Dừng chuyển nguồn?</string>
     <string name="action_stop">Dừng lại</string>
-    <string name="pref_display_images_description">Hiển thị hình ảnh trong mô tả manga</string>
     <string name="pref_disallow_non_ascii_filenames">Không cho phép tên tệp không phải định dạng ASCII</string>
     <string name="pref_download_concurrent_sources">Tải xuống nguồn đồng thời</string>
     <string name="pref_download_concurrent_pages">Tải xuống trang đồng thời</string>

@@ -549,7 +549,6 @@
     <string name="action_edit_notes">টোকা সম্পাদনা কৰক</string>
     <string name="action_webview_close_tab">টেব বন্ধ কৰক</string>
     <string name="theme_catppuccin">কেটপুকিন</string>
-    <string name="pref_display_images_description">মাংগা বিৱৰণীত ছবি ৰেণ্ডাৰ কৰক</string>
     <string name="pref_behavior">ব্যৱহাৰ</string>
     <string name="pref_disallow_non_ascii_filenames">অ-ASCII ফাইলনাম অনুমতি নিদিয়ক</string>
     <string name="storage_failed_to_create_download_directory">ডাউনলোড ডিৰেক্টৰী সৃষ্টি কৰিবলৈ বিফল</string>

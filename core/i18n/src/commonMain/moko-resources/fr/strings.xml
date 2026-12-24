@@ -583,7 +583,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Copier maintenant</string>
     <string name="migrationListScreen.exitDialogTitle">Arrêter de migrer ?</string>
     <string name="action_stop">Arrêter</string>
-    <string name="pref_display_images_description">Rendre les images dans les descriptions de mangas</string>
     <string name="action_webview_close_tab">Fermer l\'onglet</string>
     <string name="pref_disallow_non_ascii_filenames">Interdire les noms de fichiers non ASCII</string>
     <string name="pref_download_concurrent_sources">Téléchargements simultanés de sources</string>

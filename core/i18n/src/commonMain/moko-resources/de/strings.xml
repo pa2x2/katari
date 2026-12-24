@@ -607,7 +607,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Jetzt kopieren</string>
     <string name="migrationListScreen.exitDialogTitle">Migrieren stoppen?</string>
     <string name="action_stop">Stopp</string>
-    <string name="pref_display_images_description">Bilder in Mangabeschreibungen anzeigen</string>
     <string name="pref_disallow_non_ascii_filenames">Nicht-ASCII-Dateinamen nicht zulassen</string>
     <string name="pref_download_concurrent_sources">Gleichzeitige Quellendownloads</string>
     <string name="pref_download_concurrent_pages">Gleichzeitige Seitendownloads</string>

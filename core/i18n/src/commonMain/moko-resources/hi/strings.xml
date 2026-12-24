@@ -497,7 +497,6 @@
     <string name="theme_nord">नॉर्ड</string>
     <string name="pref_relative_format">सापेक्ष समय-चिह्न</string>
     <string name="pref_relative_format_summary">\"%2$s\" के बजाय \"%1$s\"</string>
-    <string name="pref_display_images_description">मंगा विवरण में चित्र दिखाएँ</string>
     <string name="pref_security">सुरक्षा</string>
     <string name="pref_telemetry">एनालिटिक्स और क्रैश लॉग्स</string>
     <string name="telemetry_summary">क्रैश लॉग्स और एनालिटिक्स भेजने से हम समस्याएँ पहचानकर ठीक कर पाएँगे, प्रदर्शन सुधार पाएँगे, और भविष्य के अपडेट आपकी ज़रूरतों के अनुसार बना पाएँगे</string>

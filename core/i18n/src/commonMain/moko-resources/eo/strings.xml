@@ -608,7 +608,6 @@
     <string name="migrationListScreen.exitDialogTitle">Ĉu haltigi migradon?</string>
     <string name="action_stop">Haltigi</string>
     <string name="theme_catppuccin">Katpuĉino</string>
-    <string name="pref_display_images_description">Montri bildojn en mangaaj priskriboj</string>
     <string name="pref_disallow_non_ascii_filenames">Malpermesi ne-ASCII-dosiernomojn</string>
     <string name="action_webview_close_tab">Fermi langeton</string>
     <string name="pref_download_concurrent_sources">Kunrulaj elŝutoj de fontoj</string>

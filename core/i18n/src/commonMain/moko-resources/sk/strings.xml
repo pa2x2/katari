@@ -490,7 +490,6 @@
     <string name="theme_monochrome">Monochromatická</string>
     <string name="pref_relative_format">Relatívne časové značky</string>
     <string name="pref_relative_format_summary">\"%1$s\" namiesto \"%2$s\"</string>
-    <string name="pref_display_images_description">Zobraziť obrázky v popisoch mangy</string>
     <string name="pref_telemetry">Analytické dáta a záznamy v prípade zlyhania</string>
     <string name="telemetry_summary">Posielaním záznamov v prípade zlyhania aplikácie a analytických údajov nám umožníte identifikovať a opraviť chyby, zlepšiť rýchlost aplikácie a urobiť aplikáciu viac relevantnejšiu pre vaše potreby</string>
     <string name="pref_behavior">Správanie</string>

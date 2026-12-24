@@ -546,7 +546,6 @@
     <string name="action_edit_notes">Editează notițe</string>
     <string name="theme_catppuccin">Catppuccino</string>
     <string name="theme_monochrome">Monocromatic</string>
-    <string name="pref_display_images_description">Afișați imagini în descrierile benzilor desenate</string>
     <string name="pref_behavior">Comportament</string>
     <string name="storage_failed_to_create_download_directory">Directorul pentru descărcări nu a putut fi creat</string>
     <string name="storage_failed_to_create_directory">Directorul: %s nu a putut fi creat</string>

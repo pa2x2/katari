@@ -557,7 +557,6 @@
     <string name="clear_database_text">तपाईं डाटाबेसबाट इन्ट्रीहरू हटाउन लाग्दै हुनुहुन्छ</string>
     <string name="storage_failed_to_create_download_directory">डाउनलोड directory सिर्जना गर्न असफल भयो</string>
     <string name="theme_catppuccin">क्याटपुचिन</string>
-    <string name="pref_display_images_description">mangaको विवरणहरूमा तस्वीर देखाउनुहोस</string>
     <string name="migrationConfigScreen.selectedHeader">चयन गरिएको</string>
     <string name="migrationConfigScreen.availableHeader">उपलब्ध</string>
     <string name="migrationConfigScreen.selectNoneLabel">कुनै पनि चयन नगर्नुहोस्</string>
