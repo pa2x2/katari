@@ -2,10 +2,10 @@ package app.katari.presentation.kit.focus
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusEnterExitScope
-import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.requestFocus
 import androidx.compose.ui.geometry.Offset
@@ -28,7 +28,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** What is in a [FocusArea] and where the keyboard goes in it. */
-internal class FocusAreaState(private val focusManager: FocusManager, last: Offset? = null) {
+internal class FocusAreaState(last: Offset? = null) {
     var scroller: FocusScroller? = null
     var topInset: Dp = 0.dp
     var bottomInset: Dp = 0.dp
@@ -80,6 +80,9 @@ internal class FocusAreaState(private val focusManager: FocusManager, last: Offs
             )
         }
 
+    /** Whether it is a list of titles or chapters itself, rather than something with a shelf of them. */
+    fun hasTitles(): Boolean = places().any { it.kind == FocusPlaceKind.ListItem && it.area === this }
+
     fun attach(node: FocusAreaNode) {
         attached = node
     }
@@ -123,21 +126,21 @@ internal class FocusAreaState(private val focusManager: FocusManager, last: Offs
         if (met.isPassed()) returnToPassed()
     }
 
-    /** Runs Tab, or Shift+Tab when [back], with focus on something in the area. */
-    fun tab(back: Boolean): Boolean {
+    /** Runs Tab, or Shift+Tab when [back], with focus on something in the area, which [move] takes on. */
+    fun tab(back: Boolean, move: (FocusDirection) -> Boolean): Boolean {
         val direction = if (back) FocusDirection.Previous else FocusDirection.Next
         val from = focusedPlace() ?: return false
         if (from.isPassed()) {
             left = from
-            return leave(from, direction)
+            return leave(from, direction, move)
         }
-        val moved = focusManager.moveFocus(direction)
+        val moved = move(direction)
         val to = focusedPlace()
         if (moved && to != null && to !== from && to.isPassed()) returnToPassed()
         return moved
     }
 
-    private fun leave(from: FocusPlaceNode, direction: FocusDirection): Boolean {
+    private fun leave(from: FocusPlaceNode, direction: FocusDirection, move: (FocusDirection) -> Boolean): Boolean {
         if (direction == FocusDirection.Previous) {
             // What stands over the titles in the same list, such as the button that sorts them
             val above = places().takeWhile { it !== from }.lastOrNull { !it.isPassed() }
@@ -146,7 +149,7 @@ internal class FocusAreaState(private val focusManager: FocusManager, last: Offs
         leaving = true
         val edge = if (direction == FocusDirection.Previous) before else after
         edge.requestFocus()
-        val moved = focusManager.moveFocus(direction)
+        val moved = move(direction)
         leaving = false
         return moved
     }
@@ -182,6 +185,9 @@ internal class FocusAreaState(private val focusManager: FocusManager, last: Offs
                 FocusMove.Page.Up -> scroller.by(-pageHeight())
                 FocusMove.Page.Down -> scroller.by(pageHeight())
             }
+            // What the scroll brought in has its place only with the next frame, and what it took away is still there,
+            // where it was, for one more
+            repeat(2) { withFrameNanos {} }
             val shown = inView()
             val target = when {
                 move == FocusMove.Page.First -> shown.firstOrNull()
@@ -257,9 +263,9 @@ internal class FocusAreaState(private val focusManager: FocusManager, last: Offs
 }
 
 /** Keeps [FocusAreaState.last] while another page is shown. */
-internal fun focusAreaSaver(focusManager: FocusManager): Saver<FocusAreaState, Any> = listSaver(
+internal val FocusAreaSaver: Saver<FocusAreaState, Any> = listSaver(
     save = { area -> area.last?.let { listOf(it.x, it.y) }.orEmpty() },
-    restore = { last -> FocusAreaState(focusManager, last.takeIf { it.size == 2 }?.let { (x, y) -> Offset(x, y) }) },
+    restore = { last -> FocusAreaState(last.takeIf { it.size == 2 }?.let { (x, y) -> Offset(x, y) }) },
 )
 
 private data class FocusAreaElement(val area: FocusAreaState) : ModifierNodeElement<FocusAreaNode>() {

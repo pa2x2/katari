@@ -10,8 +10,8 @@ import androidx.compose.ui.input.key.type
 import app.katari.presentation.kit.shortcut.toKeyPress
 
 /**
- * Up and Down leave the search field after this, which has a single line. Down goes to what it found: the first title or
- * row in view, or right under a field that is in the list itself.
+ * Up and Down leave the search field after this, which has a single line. Down goes to what it found, as the first key on
+ * a page does, or right under a field that is in the list itself.
  */
 @Composable
 internal fun Modifier.upAndDownLeave(): Modifier {
@@ -22,7 +22,7 @@ internal fun Modifier.upAndDownLeave(): Modifier {
         val press = event.toKeyPress()
         when (press.focusMove()) {
             FocusMove.Neighbour(FocusDirection.Up) -> root.onKey(press)
-            FocusMove.Neighbour(FocusDirection.Down) -> (!inList && root.focusList()) || root.onKey(press)
+            FocusMove.Neighbour(FocusDirection.Down) -> (!inList && root.focusFound()) || root.onKey(press)
             else -> false
         }
     }

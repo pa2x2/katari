@@ -186,6 +186,7 @@ private fun CoverOverTabs(header: CollapsingHeaderState) {
             pagerState = pager,
             pageScroll = lists::get,
             topPadding = padding.calculateTopPadding(),
+            bottomPadding = padding.calculateBottomPadding(),
             header = {
                 Column(
                     Modifier.padding(top = padding.calculateTopPadding()).padding(KatariTheme.spacing.contentInset),

@@ -83,7 +83,15 @@ internal class FocusPlaceNode(var kind: FocusPlaceKind) :
         get() = if (isAttached) (findNearestAncestor(FocusAreaKey) as? FocusAreaNode)?.area else null
 
     /** The row or tile this is a button of. */
-    fun row(): FocusPlaceNode? = findNearestAncestor(FocusPlaceKey) as? FocusPlaceNode
+    fun row(): FocusPlaceNode? {
+        var row: FocusPlaceNode? = null
+        traverseAncestors(FocusPlaceKey) {
+            // Main only marks the control itself
+            row = (it as? FocusPlaceNode)?.takeIf { place -> place.kind != FocusPlaceKind.Main }
+            row == null
+        }
+        return row
+    }
 
     /** The whole list it is in, which may have shelves and sets of its own. */
     fun outerArea(): FocusAreaState? {

@@ -240,19 +240,32 @@ internal class FocusRoot(
         }
         if (page != null) {
             page.held = true
-            val moved = focusManager.moveFocus(direction)
+            val moved = moveToControl(direction)
             page.held = false
             if (moved) return true
         }
         return beside.any { it.requestFocus() }
     }
 
+    /** Moves on past what only takes focus to have its text copied, such as a description, and would show no frame. */
+    fun moveToControl(direction: FocusDirection): Boolean {
+        var moved = focusManager.moveFocus(direction)
+        var passed = 0
+        while (moved && current?.hasFocus != true && passed++ < MOST_TEXTS_PASSED) {
+            moved = focusManager.moveFocus(direction)
+        }
+        return moved
+    }
+
     /** Scrolls on towards what has nothing to put focus on, such as a long description under the last button. */
-    private fun nudge(direction: FocusDirection): Boolean = when (direction) {
-        FocusDirection.Up -> pagedArea()?.nudge(forward = false)
-        FocusDirection.Down -> pagedArea()?.nudge(forward = true)
-        else -> null
-    } ?: false
+    private fun nudge(direction: FocusDirection): Boolean {
+        val page = pagedArea()?.takeIf { current?.outerArea()?.isBesidePage != true } ?: return false
+        return when (direction) {
+            FocusDirection.Up -> page.nudge(forward = false)
+            FocusDirection.Down -> page.nudge(forward = true)
+            else -> false
+        }
+    }
 
     private fun pagedArea(): FocusAreaState? = areas.lastOrNull { it.hasFocus && it.isPageContent } ?: startArea()
 
@@ -283,10 +296,11 @@ internal class FocusRoot(
         return startArea()?.focusStart() ?: false
     }
 
-    // The first of the lists side by side, such as a settings page's groups. A pager's other pages are out of view.
+    // Of what is side by side, a list of titles, such as the chapters beside what a series is about, and otherwise the
+    // first, such as a settings page's groups. A pager's other pages are out of view.
     private fun startArea(): FocusAreaState? = areas
         .filter { it.isPageContent && !it.bounds.isEmpty }
-        .minWithOrNull(compareBy({ it.bounds.left }, { it.bounds.top }))
+        .minWithOrNull(compareBy({ !it.hasTitles() }, { it.bounds.left }, { it.bounds.top }))
 
     /** Moves the keyboard into an overlay that opened while it was in use, unless a field there took focus already. */
     suspend fun takeKeyboard() {
@@ -317,6 +331,8 @@ internal class FocusRoot(
     }
 
     fun onFocused(place: FocusPlaceNode) {
+        // The control it marks tells itself
+        if (place.kind == FocusPlaceKind.Main) return
         current = place
         val area = place.outerArea()?.takeIf { it.isPageContent } ?: return
         areas.forEach { if (it !== area) it.forgetLast() }
@@ -363,6 +379,8 @@ internal fun KeyPress.focusMove(): FocusMove? {
         else -> null
     }
 }
+
+private const val MOST_TEXTS_PASSED = 4
 
 private val KeyDirections = setOf(
     FocusDirection.Next,

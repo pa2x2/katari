@@ -35,8 +35,11 @@ internal fun Collection<FocusPlaceNode>.neighbours(
             val reachable = if (vertical) {
                 (place.outerArea()?.isBesidePage == true) == besidePage
             } else {
-                // From a button in a bar, the page under it is reached with Down
-                page != null || place.outerArea()?.isBesidePage == true || bounds.gapAcross(start, vertical) == 0f
+                // Only another part of the page, or what is beside it, is reached past what isn't level with it. From a
+                // button in a bar, the page under it is reached with Down.
+                val to = place.outerArea()
+                to?.isBesidePage == true || (page != null && to?.isPageContent == true) ||
+                    bounds.gapAcross(start, vertical) == 0f
             }
             !bounds.isEmpty && bounds.isPast(start, direction) && reachable &&
                 (column == null || inBar || bounds.gapAcross(column, vertical) == 0f)

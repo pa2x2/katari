@@ -35,7 +35,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.shortcut.toKeyPress
 
@@ -57,16 +57,12 @@ internal fun FocusArea(
     content: @Composable () -> Unit,
 ) {
     val root = LocalFocusRoot.current
-    val focusManager = LocalFocusManager.current
     val nested = LocalInFocusArea.current
-    val area = rememberSaveable(focusManager, saver = focusAreaSaver(focusManager)) { FocusAreaState(focusManager) }
+    val area = rememberSaveable(saver = FocusAreaSaver) { FocusAreaState() }
     area.scroller = scroller
     area.topInset = covered.calculateTopPadding()
     area.bottomInset = covered.calculateBottomPadding()
-    val density = LocalDensity.current
-    val intoView = remember(density, area.topInset, area.bottomInset) {
-        with(density) { ClearOfBars(area.topInset.toPx(), area.bottomInset.toPx()) }
-    }
+    val intoView = rememberClearOfBars(area.topInset, area.bottomInset)
     area.oneStop = oneStop
     area.isBesidePage = besidePage
     area.isPageContent = scroller != null && !nested
@@ -90,8 +86,9 @@ internal fun FocusArea(
                 .onKeyEvent { event ->
                     val tab = event.key == Key.Tab && event.type == KeyEventType.KeyDown &&
                         !event.isCtrlPressed && !event.isAltPressed && !event.isMetaPressed
-                    if (tab) root?.onKeyboardUsed()
-                    tab && area.tab(back = event.isShiftPressed)
+                    if (!tab || root == null) return@onKeyEvent false
+                    root.onKeyboardUsed()
+                    area.tab(back = event.isShiftPressed, move = root::moveToControl)
                 }
                 .focusGroup(),
             propagateMinConstraints = true,
@@ -114,6 +111,13 @@ internal fun FocusArea(
 @Composable
 fun OneTabStop(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     FocusArea(modifier = modifier, oneStop = true, content = content)
+}
+
+/** Scrolls what is focused into view clear of the bars that cover [top] and [bottom] of the scrolled content. */
+@Composable
+internal fun rememberClearOfBars(top: Dp, bottom: Dp): BringIntoViewSpec {
+    val density = LocalDensity.current
+    return remember(density, top, bottom) { with(density) { ClearOfBars(top.toPx(), bottom.toPx()) } }
 }
 
 /** Scrolls what is focused into view as Compose does by itself, but clear of the bars over the scrolled content. */

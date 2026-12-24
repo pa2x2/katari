@@ -569,6 +569,7 @@ fun EntryScreen(
                     selecting = isAnySelected,
                     onEndSelection = { onAllChapterSelected(false) },
                     topPadding = contentPadding.calculateTopPadding(),
+                    bottomPadding = contentPadding.calculateBottomPadding(),
                     header = header,
                     chapters = { chapterList(bottomPadding) },
                     about = {
