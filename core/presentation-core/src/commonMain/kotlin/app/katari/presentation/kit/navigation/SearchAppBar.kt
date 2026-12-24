@@ -56,11 +56,11 @@ fun SearchAppBar(
     val open = searchQuery != null
     val currentOpen by rememberUpdatedState(open)
     val currentOnChangeSearchQuery by rememberUpdatedState(onChangeSearchQuery)
-    val openSearch = { if (!currentOpen) currentOnChangeSearchQuery("") }
-    KeyboardShortcutHandler(ScreenShortcuts.Search) {
-        openSearch()
+    val openSearch: () -> Unit = {
+        if (!currentOpen) currentOnChangeSearchQuery("")
         focusRequester.requestFocus()
     }
+    KeyboardShortcutHandler(ScreenShortcuts.Search, onTrigger = openSearch)
     LaunchedEffect(open) {
         if (!open && focused) focusManager.clearFocus()
     }
@@ -84,11 +84,12 @@ fun SearchAppBar(
                 shortcut = ScreenShortcuts.Search,
                 modifier = Modifier
                     .onFocusChanged { focused = it.isFocused }
-                    // Seen on its way to the field, which goes on to take it as a tap or a click
+                    // Seen on its way to the field. The back arrow an open search brings moves the field, from under a
+                    // press near its start too, which the field then wouldn't take as a click to put the cursor in it.
                     .pointerInput(Unit) {
                         awaitEachGesture {
                             awaitFirstDown(pass = PointerEventPass.Initial)
-                            openSearch()
+                            if (!currentOpen) openSearch()
                         }
                     }
                     // Taken before the window's Esc, which goes back
