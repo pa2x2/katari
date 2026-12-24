@@ -75,6 +75,7 @@ internal fun FocusRootScope(
         }
         LaunchedEffect(root) { root.takeKeyboard() }
     }
+    KeysWithoutFocus(root, isAppWindow = !overlay)
     Box(modifier = root.modifier, propagateMinConstraints = true) {
         CompositionLocalProvider(LocalFocusRoot provides root, LocalInFocusArea provides false) {
             FocusFrame { content(root) }
@@ -126,6 +127,9 @@ internal class FocusRoot(
     // On the desktop a click also puts focus on a button of the sidebar or of a bar. Null once a key moved on from there.
     private var clickedAt: Offset? = null
 
+    // The list or page come back to, which the keyboard goes on in where it was
+    private var returnedTo: FocusAreaState? = null
+
     // Tab past the last control clears focus and enters the window again at its first one, which isn't a first key
     private var justLeft = false
 
@@ -171,16 +175,30 @@ internal class FocusRoot(
             justLeft = true
             scope.launch {
                 withFrameNanos {}
+                val wentWithItsPage = lostWithItsPage
                 justLeft = false
+                if (wentWithItsPage) goOnWhereLeft()
             }
         }
         hasFocus = state.hasFocus
+    }
+
+    /** Puts focus back where it was on a page come back to, once nothing on the page left has it any more. */
+    private suspend fun goOnWhereLeft() {
+        // The page's titles may be there only some frames after the page
+        repeat(MOST_FRAMES_TO_TITLES) {
+            withFrameNanos {}
+            val area = returnedTo ?: return
+            if (hasFocus || isCovered || inputModes.inputMode != InputMode.Keyboard) return
+            if (area.focusLast()) return
+        }
     }
 
     /** The keyboard doesn't stay behind on a control the pointer has left for another. */
     private fun onPress(position: Offset) {
         val inWindow = coordinates?.takeIf { it.isAttached }?.localToWindow(position) ?: return
         areas.forEach { it.forgetLast() }
+        returnedTo = null
         clickedAt = inWindow
         clicked = places.lastOrNull { it.outerArea()?.isPageContent == true && inWindow in it.bounds() }
         val from = current?.takeIf { it.hasFocus && it.kind != FocusPlaceKind.Field } ?: return
@@ -334,6 +352,7 @@ internal class FocusRoot(
         // The control it marks tells itself
         if (place.kind == FocusPlaceKind.Main) return
         current = place
+        returnedTo = null
         val area = place.outerArea()?.takeIf { it.isPageContent } ?: return
         areas.forEach { if (it !== area) it.forgetLast() }
         area.onFocused(place)
@@ -351,10 +370,15 @@ internal class FocusRoot(
 
     fun add(area: FocusAreaState) {
         areas += area
+        if (area.isPageContent && area.last != null) {
+            returnedTo = area
+            scope.launch { goOnWhereLeft() }
+        }
     }
 
     fun remove(area: FocusAreaState) {
         areas -= area
+        if (returnedTo === area) returnedTo = null
     }
 }
 
@@ -381,6 +405,7 @@ internal fun KeyPress.focusMove(): FocusMove? {
 }
 
 private const val MOST_TEXTS_PASSED = 4
+private const val MOST_FRAMES_TO_TITLES = 30
 
 private val KeyDirections = setOf(
     FocusDirection.Next,
