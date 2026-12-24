@@ -49,9 +49,16 @@ sealed interface HomeDestination {
         val chapterId: Long,
     ) : HomeDestination
 
-    /** The queues, in whichever profile the home shows: they list every profile's work. */
+    /** The queues, on the downloads, in whichever profile the home shows: these cover every profile. */
     @Serializable
     data object Queues : HomeDestination
+
+    /**
+     * The queues, on the background work whose kind has the id [kindId]. Each profile has its own; a null [profileId]
+     * is whichever profile the home shows.
+     */
+    @Serializable
+    data class ChapterWorkQueue(val kindId: String, val profileId: Long?) : HomeDestination
 
     @Serializable
     data class StatisticsRecap(val profileId: Long, val period: StatisticsRecapPeriod) : HomeDestination

@@ -94,7 +94,7 @@ class PostedEntryDownloadNotificationsTest {
 
     private fun profileManager(hidingProfileId: Long?) = mockk<ProfileManager> {
         every { hidesNotificationContent(any()) } answers { firstArg<Long>() == hidingProfileId }
-        every { isLockedAway(any()) } returns false
+        every { activeProfileId } returns 7L
         coEvery { notificationLabel(any()) } returns null
     }
 

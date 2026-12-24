@@ -38,6 +38,7 @@ fun Navigator.openHomeDestination(destination: HomeDestination) {
         // The page the viewer leaves for, which the platform opens over it
         is HomeDestination.Chapter -> fromRoot { push(EntryScreen(destination.entryId)) }
         HomeDestination.Queues -> fromRoot { push(QueuesScreen()) }
+        is HomeDestination.ChapterWorkQueue -> fromRoot { push(QueuesScreen(destination.kindId)) }
         is HomeDestination.SourceMigrationReview -> fromRoot {
             push(SourceMigrationReviewScreen(destination.sessionId))
         }

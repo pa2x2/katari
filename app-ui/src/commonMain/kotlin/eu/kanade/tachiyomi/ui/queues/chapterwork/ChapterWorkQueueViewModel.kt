@@ -95,8 +95,8 @@ class ChapterWorkQueueViewModel(
             viewModelScope.launch { feature.cancelAll() }
         }
 
-        fun cancel(row: ChapterWorkQueueRow) {
-            viewModelScope.launch { feature.cancel(listOf(row.chapter.id)) }
+        fun cancel(rows: List<ChapterWorkQueueRow>) {
+            viewModelScope.launch { feature.cancel(rows.map { it.chapter.id }) }
         }
 
         fun startNow(row: ChapterWorkQueueRow) {

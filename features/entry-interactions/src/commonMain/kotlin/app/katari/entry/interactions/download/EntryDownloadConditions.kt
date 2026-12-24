@@ -56,7 +56,7 @@ internal class EntryDownloadConditions(
         anyNetwork,
         storage.locationStates(),
     ) { pending, networkState, requireWifi, anyNetwork, storageState ->
-        storageState.wait()?.let(EntryDownloadPermit::Held)
+        storageState.wait()?.let { EntryDownloadPermit.Held(EntryDownloadHold(it)) }
             ?: networkState.permit(requireWifi, allowed = anyNetwork intersect pending)
     }
         .distinctUntilChanged()
@@ -65,16 +65,18 @@ internal class EntryDownloadConditions(
     val requested: Flow<Boolean>
         get() = workController.requested
 
-    /** What the queue waits for; null while it may go, has nothing left to download or was stopped by the user. */
+    /**
+     * What keeps queued downloads waiting; null while all may go, nothing is left to download or the user stopped them.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val waitingFor: Flow<EntryDownloadWait?> = combine(
+    val hold: Flow<EntryDownloadHold?> = combine(
         requested,
         pending.map { it.isNotEmpty() },
     ) { requested, hasPending -> requested && hasPending }
         .distinctUntilChanged()
         // Only then are the conditions watched, as asking for the storage location again and again costs battery
         .flatMapLatest { waits ->
-            if (waits) permits.map { (it as? EntryDownloadPermit.Held)?.waitingFor } else flowOf(null)
+            if (waits) permits.map { it.hold } else flowOf(null)
         }
         .distinctUntilChanged()
 
@@ -95,10 +97,10 @@ internal class EntryDownloadConditions(
     }
 
     private fun NetworkState.permit(requireWifi: Boolean, allowed: Set<EntryDownloadIdentity>) = when {
-        !isOnline -> EntryDownloadPermit.Held(EntryDownloadWait.Network)
-        !requireWifi || countsAsWifi -> EntryDownloadPermit.Go(only = null)
-        allowed.isNotEmpty() -> EntryDownloadPermit.Go(only = allowed)
-        else -> EntryDownloadPermit.Held(EntryDownloadWait.Wifi)
+        !isOnline -> EntryDownloadPermit.Held(EntryDownloadHold(EntryDownloadWait.Network))
+        !requireWifi || countsAsWifi -> EntryDownloadPermit.Go(hold = null)
+        allowed.isNotEmpty() -> EntryDownloadPermit.Go(EntryDownloadHold(EntryDownloadWait.Wifi, exempt = allowed))
+        else -> EntryDownloadPermit.Held(EntryDownloadHold(EntryDownloadWait.Wifi))
     }
 
     // Without a picked location there is nothing to wait for to come back, so those downloads fail and say why
@@ -110,8 +112,13 @@ internal class EntryDownloadConditions(
 }
 
 internal sealed interface EntryDownloadPermit {
-    data class Held(val waitingFor: EntryDownloadWait) : EntryDownloadPermit
+    val hold: EntryDownloadHold?
 
-    /** @property only the downloads that may go; null for all of them. */
-    data class Go(val only: Set<EntryDownloadIdentity>?) : EntryDownloadPermit
+    data class Held(override val hold: EntryDownloadHold) : EntryDownloadPermit
+
+    data class Go(override val hold: EntryDownloadHold?) : EntryDownloadPermit {
+        /** The downloads that may go; null for all of them. */
+        val only: Set<EntryDownloadIdentity>?
+            get() = hold?.exempt
+    }
 }

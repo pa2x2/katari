@@ -7,9 +7,9 @@ import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.profiles.core.ProfileManager
 import kotlinx.coroutines.flow.first
 
-/** Cancels every queued download but those of other profiles that are locked, which the open one may not cancel. */
+/** Cancels the open profile's queued downloads; another profile's are its own to cancel. */
 suspend fun EntryDownloadRuntimeFeature.cancelAllFor(profiles: ProfileManager) {
-    val (kept, cancelled) = queued().partition { profiles.isLockedAway(it.profileId) }
+    val (cancelled, kept) = queued().partition { it.profileId == profiles.activeProfileId }
     if (kept.isEmpty()) clearQueue() else cancelQueued(cancelled)
 }
 

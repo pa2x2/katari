@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -50,6 +51,7 @@ import eu.kanade.presentation.more.stats.StatisticsMetrics
 import eu.kanade.presentation.more.stats.data.StatsTrendPoint
 import eu.kanade.presentation.more.stats.data.StatsType
 import eu.kanade.tachiyomi.source.entry.EntryType
+import kotlinx.coroutines.flow.filterNotNull
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.math.roundToInt
@@ -174,37 +176,28 @@ internal fun StatisticsTrendChart(
     }
     val maximum = durationAxis.maximumMillis
 
-    LaunchedEffect(scrollableState, pointSpacingPx, navigationPending) {
-        snapshotFlow { scrollableState.isScrollInProgress }
-            .collect { isScrolling ->
-                if (
-                    isScrolling ||
-                    navigationPending ||
-                    pendingNavigation != null ||
-                    pointSpacingPx <= 0f
-                ) {
-                    return@collect
-                }
-                val settled = settleTrendOffset(
-                    offsetPx = plotOffsetPx,
-                    pointSpacingPx = pointSpacingPx,
-                    olderBucketCount = if (canNavigateOlder) visibleStartIndex else 0,
-                    newerBucketCount = if (canNavigateNewer) {
-                        maximumVisibleStartIndex - visibleStartIndex
-                    } else {
-                        0
-                    },
-                )
-                if (settled.bucketShift != 0) {
-                    pendingNavigation = PendingTrendNavigation(
-                        sourceWindowStart = points.firstOrNull()?.bucketStartDate,
-                        requestedBucketShift = settled.bucketShift,
-                        restingOffsetBuckets = settled.bucketShift +
-                            settled.residualOffsetPx / pointSpacingPx,
-                    )
-                    onNavigateByBuckets(settled.bucketShift)
-                }
-            }
+    // Read through this, so that a scroll settles against the window shown when it ends: the effect outlives several
+    val settle by rememberUpdatedState { offsetPx: Float ->
+        val settled = settleTrendOffset(
+            offsetPx = offsetPx,
+            pointSpacingPx = pointSpacingPx,
+            olderBucketCount = if (canNavigateOlder) visibleStartIndex else 0,
+            newerBucketCount = if (canNavigateNewer) maximumVisibleStartIndex - visibleStartIndex else 0,
+        )
+        if (settled.bucketShift != 0) {
+            pendingNavigation = PendingTrendNavigation(
+                sourceWindowStart = currentWindowStart,
+                requestedBucketShift = settled.bucketShift,
+                restingOffsetBuckets = settled.bucketShift + settled.residualOffsetPx / pointSpacingPx,
+            )
+            onNavigateByBuckets(settled.bucketShift)
+        }
+    }
+    LaunchedEffect(scrollStateKey, navigationPending) {
+        if (navigationPending) return@LaunchedEffect
+        snapshotFlow { plotOffsetPx.takeUnless { scrollableState.isScrollInProgress || pendingNavigation != null } }
+            .filterNotNull()
+            .collect { settle(it) }
     }
     val activityLabel = stringResource(MR.strings.statistics_activity)
     val selectedPoint = points.getOrNull(selectedIndex)

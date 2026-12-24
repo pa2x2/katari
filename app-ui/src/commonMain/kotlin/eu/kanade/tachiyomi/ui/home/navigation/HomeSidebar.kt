@@ -109,13 +109,14 @@ internal fun HomeSidebar(state: HomeNavigationState, navigator: Navigator) {
 
 /**
  * The queues' mark at the end of the Queues row: how many are left while they run, or why they don't with how many;
- * failed downloads are counted apart.
+ * what failed is counted apart.
  */
 @Composable
 private fun rememberQueuesMark(): (@Composable () -> Unit)? {
     val graph = LocalAppUiGraph.current
     val queues by produceState(QueuesState(), graph) {
-        queuesState(graph.entryDownloadRuntimeFeature, graph.chapterWorkPresentations).collectLatest { value = it }
+        queuesState(graph.entryDownloadRuntimeFeature, graph.chapterWorkPresentations, graph.profileManager)
+            .collectLatest { value = it }
     }
     if (queues.isEmpty) return null
     if (queues.hold == null && queues.failed == 0) {

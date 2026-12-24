@@ -15,12 +15,6 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.Sort
 import app.katari.icons.materialsymbols.rounded.ArrowDownward
 import app.katari.icons.materialsymbols.rounded.ArrowUpward
-import app.katari.icons.materialsymbols.rounded.Cancel
-import app.katari.icons.materialsymbols.rounded.Close
-import app.katari.icons.materialsymbols.rounded.Refresh
-import app.katari.icons.materialsymbols.roundedfilled.Pause
-import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
-import app.katari.presentation.kit.button.FloatingActionButton
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.menu.DropdownMenu
@@ -29,10 +23,12 @@ import app.katari.presentation.kit.menu.NestedMenuItem
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.components.TabContent
+import eu.kanade.tachiyomi.ui.queues.QueueMainButton
+import eu.kanade.tachiyomi.ui.queues.queueMenu
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The download queue as a tab of the queue screen, with its sorting, Cancel all and Pause. */
+/** The open profile's downloads as a tab of the queue screen, with their sorting, Cancel all and Pause. */
 @Composable
 internal fun downloadQueueDownloadsTab(viewModel: DownloadQueueViewModel): TabContent {
     val queue by viewModel.state.collectAsStateWithLifecycle()
@@ -47,13 +43,22 @@ internal fun downloadQueueDownloadsTab(viewModel: DownloadQueueViewModel): TabCo
                 AppBar.Action(
                     title = stringResource(MR.strings.action_sort),
                     icon = MaterialSymbols.AutoMirroredRounded.Sort,
-                    onClick = { sortExpanded = true },
+                    onClick = { sortExpanded = !sortExpanded },
+                    menu = {
+                        SortMenu(viewModel, expanded = sortExpanded, onDismissRequest = { sortExpanded = false })
+                    },
                 ),
-            ) + queueActions(queue, viewModel)
+            ) + queueMenu(
+                hasFailed = queue.failed.isNotEmpty(),
+                mainAction = queue.mainAction,
+                onRetryFailed = viewModel::retryFailed,
+                onRemoveFailed = viewModel::removeFailed,
+                onCancelAll = viewModel::cancelAll,
+            )
         },
         content = { contentPadding, _ ->
             Box(modifier = Modifier.fillMaxSize()) {
-                if (queue.count == 0) {
+                if (queue.isEmpty) {
                     EmptyScreen(
                         stringRes = MR.strings.information_no_downloads,
                         reason = EmptyReason.NothingRecent,
@@ -62,11 +67,8 @@ internal fun downloadQueueDownloadsTab(viewModel: DownloadQueueViewModel): TabCo
                 } else {
                     DownloadQueueList(queue, viewModel, contentPadding)
                 }
-                Box(modifier = Modifier.align(Alignment.TopEnd)) {
-                    SortMenu(viewModel, expanded = sortExpanded, onDismissRequest = { sortExpanded = false })
-                }
                 queue.mainAction?.let { action ->
-                    MainButton(
+                    QueueMainButton(
                         action = action,
                         onClick = { viewModel.run(action) },
                         modifier = Modifier
@@ -77,28 +79,6 @@ internal fun downloadQueueDownloadsTab(viewModel: DownloadQueueViewModel): TabCo
                 }
             }
         },
-    )
-}
-
-@Composable
-private fun queueActions(queue: DownloadQueueState, viewModel: DownloadQueueViewModel): List<AppBar.OverflowAction> {
-    val hasFailed = queue.failed.isNotEmpty()
-    return listOfNotNull(
-        AppBar.OverflowAction(
-            title = stringResource(MR.strings.action_retry_failed),
-            onClick = viewModel::retryFailed,
-            icon = MaterialSymbols.Rounded.Refresh,
-        ).takeIf { hasFailed && queue.mainAction != DownloadQueueMainAction.RetryAll },
-        AppBar.OverflowAction(
-            title = stringResource(MR.strings.action_remove_failed),
-            onClick = viewModel::removeFailed,
-            icon = MaterialSymbols.Rounded.Close,
-        ).takeIf { hasFailed },
-        AppBar.OverflowAction(
-            title = stringResource(MR.strings.action_cancel_all),
-            onClick = viewModel::cancelAll,
-            icon = MaterialSymbols.Rounded.Cancel,
-        ),
     )
 }
 
@@ -152,24 +132,4 @@ private fun SortMenu(
             },
         )
     }
-}
-
-@Composable
-private fun MainButton(action: DownloadQueueMainAction, onClick: () -> Unit, modifier: Modifier) {
-    FloatingActionButton(
-        label = stringResource(
-            when (action) {
-                DownloadQueueMainAction.Pause -> MR.strings.action_pause
-                DownloadQueueMainAction.Resume -> MR.strings.action_resume
-                DownloadQueueMainAction.RetryAll -> MR.strings.action_retry_all
-            },
-        ),
-        icon = when (action) {
-            DownloadQueueMainAction.Pause -> MaterialSymbols.RoundedFilled.Pause
-            DownloadQueueMainAction.Resume -> MaterialSymbols.RoundedFilled.PlayArrow
-            DownloadQueueMainAction.RetryAll -> MaterialSymbols.Rounded.Refresh
-        },
-        onClick = onClick,
-        modifier = modifier,
-    )
 }

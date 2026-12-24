@@ -110,6 +110,7 @@ private val DRAWS_NOTHING = setOf(
     "dragsWithMouse",
     "pressable",
     "plus",
+    "rememberSyncedTextFieldState",
     "showSoftKeyboard",
     "touchpadPinch",
     "viewerSidesPadding",

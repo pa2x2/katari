@@ -27,7 +27,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.field.SearchFieldFrame
 import app.katari.presentation.kit.field.clearFocusOnSoftKeyboardHide
-import app.katari.presentation.kit.field.rememberQueryTextFieldState
+import app.katari.presentation.kit.field.rememberSyncedTextFieldState
 import app.katari.presentation.kit.field.searchFieldTextStyle
 import app.katari.presentation.kit.field.showSoftKeyboard
 import app.katari.presentation.kit.focus.LocalFocusRoot
@@ -79,7 +79,7 @@ internal fun AppBarSearchField(
         }
     }
 
-    val state = rememberQueryTextFieldState(query, onQueryChange)
+    val state = rememberSyncedTextFieldState(query, onQueryChange)
     val shortcutKeys = shortcut?.keys?.firstOrNull()?.takeIf { LocalKeyboardShortcuts.current != null && !focused }
 
     BasicTextField(
