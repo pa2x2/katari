@@ -268,6 +268,7 @@ fun RowScope.SelectionAction(
 ) {
     val weight by animateFloatAsState(
         targetValue = if (revealLabel) REVEALED_WEIGHT else 1f,
+        animationSpec = KatariTheme.motion.moveSmall(),
         label = "weight",
     )
     // A floating bar is only as wide as its actions, so each takes a fixed width rather than a share
@@ -315,10 +316,11 @@ fun RowScope.SelectionAction(
                     wholeWords = true,
                 )
             } else {
+                val motion = KatariTheme.motion
                 AnimatedVisibility(
                     visible = revealLabel,
-                    enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-                    exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
+                    enter = expandVertically(motion.moveSmall(), expandFrom = Alignment.Top) + fadeIn(motion.fade()),
+                    exit = shrinkVertically(motion.moveSmall(), shrinkTowards = Alignment.Top) + fadeOut(motion.fade()),
                 ) {
                     Text(text = title, role = TextRole.Badge, overflow = TextOverflow.Visible, maxLines = 1)
                 }

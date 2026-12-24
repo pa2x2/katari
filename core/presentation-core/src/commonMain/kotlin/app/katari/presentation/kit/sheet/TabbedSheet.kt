@@ -127,6 +127,7 @@ internal fun ColumnScope.TabPages(
     onLineWidth: ((Dp) -> Unit)? = null,
     content: @Composable ColumnScope.(page: Int) -> Unit,
 ) {
+    val motion = KatariTheme.motion
     val scope = rememberCoroutineScope()
     val pagerScrollLock = remember { TabbedSheetPagerScrollLock() }
     val contentBringIntoViewSpec = LocalBringIntoViewSpec.current
@@ -175,6 +176,8 @@ internal fun ColumnScope.TabPages(
                 Modifier.weight(1f)
             } else {
                 Modifier
+                    // Ahead of the height it keeps, which would otherwise be that of the bounce past the end
+                    .animateContentSize(motion.move())
                     .heightIn(min = pageHeight)
                     .onSizeChanged { size ->
                         val height = with(density) { size.height.toDp() }
@@ -182,7 +185,6 @@ internal fun ColumnScope.TabPages(
                             tallestPagerHeight = height
                         }
                     }
-                    .animateContentSize()
             },
             state = pagerState,
             beyondViewportPageCount = (tabTitles.size - 1).coerceAtLeast(0),

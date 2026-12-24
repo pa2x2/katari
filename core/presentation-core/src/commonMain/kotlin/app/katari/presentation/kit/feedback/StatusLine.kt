@@ -18,7 +18,7 @@ import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.pointer.pressable
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -70,7 +70,7 @@ fun StatusLine(
         trailingGap = spacing.s,
         below = {
             if (progress != null) {
-                LinearProgressIndicator(
+                WavyProgressIndicator(
                     modifier = Modifier.fillMaxWidth().padding(top = spacing.s),
                     progress = progress,
                 )

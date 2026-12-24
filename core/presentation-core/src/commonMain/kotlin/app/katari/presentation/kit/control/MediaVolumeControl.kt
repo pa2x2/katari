@@ -116,10 +116,11 @@ fun MediaVolumeControl(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (slider == MediaVolumeSlider.WhilePointed) {
+            val motion = KatariTheme.motion
             AnimatedVisibility(
                 visible = pointed,
-                enter = fadeIn() + expandHorizontally(),
-                exit = fadeOut() + shrinkHorizontally(),
+                enter = fadeIn(motion.fade()) + expandHorizontally(motion.move()),
+                exit = fadeOut(motion.fade()) + shrinkHorizontally(motion.move()),
             ) {
                 track()
             }

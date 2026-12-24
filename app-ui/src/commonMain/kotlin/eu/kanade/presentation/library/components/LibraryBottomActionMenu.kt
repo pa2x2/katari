@@ -1,10 +1,10 @@
 package eu.kanade.presentation.library.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.Label
@@ -24,6 +24,7 @@ import app.katari.presentation.kit.navigation.SelectionActionBar
 import app.katari.presentation.kit.navigation.SelectionActionLabels
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.SelectionActions
+import app.katari.presentation.kit.theme.KatariTheme
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.DownloadAction
 import eu.kanade.presentation.entry.EntryTypePresentation
@@ -39,10 +40,11 @@ fun LibraryBottomActionMenu(
     actions: SelectionActions,
     modifier: Modifier = Modifier,
 ) {
+    val motion = KatariTheme.motion
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(animationSpec = tween(delayMillis = 300)),
-        exit = shrinkVertically(animationSpec = tween()),
+        enter = expandVertically(motion.move(), expandFrom = Alignment.Bottom),
+        exit = shrinkVertically(motion.move(), shrinkTowards = Alignment.Bottom),
     ) {
         SelectionActionBar(actions = actions, modifier = modifier, labels = SelectionActionLabels.Shown)
     }

@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SliderRow
+import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.more.settings.widget.EditTextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.InfoWidget
 import eu.kanade.presentation.more.settings.widget.ListPreferenceWidget
@@ -48,10 +49,11 @@ fun StatusWrapper(
     content: @Composable () -> Unit,
 ) {
     val visible = item.visible
+    val motion = KatariTheme.motion
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut(),
+        enter = expandVertically(motion.move()) + fadeIn(motion.fade()),
+        exit = shrinkVertically(motion.move()) + fadeOut(motion.fade()),
         content = {
             CompositionLocalProvider(
                 LocalPreferenceHighlight provides highlight?.takeIf { it.title == item.title },

@@ -35,6 +35,7 @@ import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.selection.ItemSelection
 import app.katari.presentation.kit.selection.SelectableItems
 import app.katari.presentation.kit.sheet.PopoverAnchor
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.sync.ui.entry.EntrySync
 import app.katari.sync.ui.question.EntryQuestionBanner
@@ -310,10 +311,12 @@ fun EntryScreen(
             val headerScrolled by remember(tabs) { derivedStateOf { tabs.headerCollapsedPx > 0f } }
             val titleAlpha by animateFloatAsState(
                 if (twoPanes || headerTitleGone) 1f else 0f,
+                KatariTheme.motion.fade(),
                 label = "Top Bar Title",
             )
             val backgroundAlpha by animateFloatAsState(
                 if (twoPanes || headerScrolled) 1f else 0f,
+                KatariTheme.motion.fade(),
                 label = "Top Bar Background",
             )
             EntryToolbar(

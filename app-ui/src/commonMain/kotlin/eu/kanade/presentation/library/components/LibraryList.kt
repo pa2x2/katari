@@ -10,6 +10,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.ui.library.LibraryPageOrder
 import tachiyomi.domain.entry.model.asEntryCover
@@ -62,9 +63,9 @@ internal fun LibraryList(
             RowGroupItem(
                 position = RowGroupPosition.of(index, regularItems.size),
                 modifier = if (displaySettings.pinnedDisplayStyle == LibraryPinnedDisplayStyle.TonalGroup) {
-                    Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+                    itemMotion(fades = false)
                 } else {
-                    Modifier.animateItem(placementSpec = null)
+                    itemMotion(moves = false)
                 },
             ) {
                 LibraryListEntry(

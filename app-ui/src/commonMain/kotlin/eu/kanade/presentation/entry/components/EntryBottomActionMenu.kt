@@ -19,6 +19,7 @@ import app.katari.icons.materialsymbols.rounded.RemoveDone
 import app.katari.presentation.kit.navigation.SelectionActionBar
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.SelectionActions
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.sync.ui.download.DownloadElsewhereRequest
 import app.katari.sync.ui.download.LocalDownloadElsewhere
 import app.katari.sync.ui.download.label
@@ -37,10 +38,11 @@ fun EntryBottomActionMenu(
     modifier: Modifier = Modifier,
     overEndPane: Boolean = false,
 ) {
+    val motion = KatariTheme.motion
     AnimatedVisibility(
         visible = visible,
-        enter = expandVertically(expandFrom = Alignment.Bottom),
-        exit = shrinkVertically(shrinkTowards = Alignment.Bottom),
+        enter = expandVertically(motion.move(), expandFrom = Alignment.Bottom),
+        exit = shrinkVertically(motion.move(), shrinkTowards = Alignment.Bottom),
     ) {
         SelectionActionBar(actions = actions, modifier = modifier, overEndPane = overEndPane)
     }

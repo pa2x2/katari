@@ -311,14 +311,17 @@ internal fun RecapStoryPlayer(
 
 /** [palette] with each colour easing into the next page's, so pages change colour without a cut. */
 @Composable
-private fun animateRecapPalette(palette: StoryPalette): StoryPalette = StoryPalette(
-    background = animateColorAsState(palette.background, label = "recapBackground").value,
-    backgroundEnd = animateColorAsState(palette.backgroundEnd, label = "recapBackgroundEnd").value,
-    ink = animateColorAsState(palette.ink, label = "recapInk").value,
-    accent = animateColorAsState(palette.accent, label = "recapAccent").value,
-    muted = animateColorAsState(palette.muted, label = "recapMuted").value,
-    faint = animateColorAsState(palette.faint, label = "recapFaint").value,
-)
+private fun animateRecapPalette(palette: StoryPalette): StoryPalette {
+    val motion = KatariTheme.motion
+    return StoryPalette(
+        background = animateColorAsState(palette.background, motion.fade(), label = "recapBackground").value,
+        backgroundEnd = animateColorAsState(palette.backgroundEnd, motion.fade(), label = "recapBackgroundEnd").value,
+        ink = animateColorAsState(palette.ink, motion.fade(), label = "recapInk").value,
+        accent = animateColorAsState(palette.accent, motion.fade(), label = "recapAccent").value,
+        muted = animateColorAsState(palette.muted, motion.fade(), label = "recapMuted").value,
+        faint = animateColorAsState(palette.faint, motion.fade(), label = "recapFaint").value,
+    )
+}
 
 /** Takes right-clicks before the page's own taps, which would turn the page on them. */
 private suspend fun PointerInputScope.detectSecondaryClicks(onClick: (Offset) -> Unit) = awaitPointerEventScope {

@@ -81,7 +81,7 @@ fun <T> RowListScope.coverChoiceItems(
             perLine = perLine,
             gap = gap,
             modifier = Modifier
-                .animateItem()
+                .then(itemMotion())
                 .padding(horizontal = rowGroupEdgeInset())
                 .padding(bottom = if (index < cardLines.lastIndex) gap else 0.dp),
         ) { column, measuring ->

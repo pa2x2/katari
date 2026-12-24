@@ -78,10 +78,11 @@ internal fun PictureInPictureContent(
         )
         scene.subtitles(Modifier.fillMaxSize())
         VideoPlayerContentOverlay(dim = scene.pictureDim, color = null, colorBlendMode = null)
+        val motion = KatariTheme.motion
         AnimatedVisibility(
             visible = pointerInside && !scene.endScreenVisible,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(motion.fade()),
+            exit = fadeOut(motion.fade()),
             modifier = Modifier.fillMaxSize(),
         ) {
             Controls(scene, onReturn = onReturn, onClose = onClose)

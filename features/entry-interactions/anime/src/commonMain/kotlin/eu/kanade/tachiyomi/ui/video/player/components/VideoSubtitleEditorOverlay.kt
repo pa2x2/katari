@@ -94,11 +94,12 @@ internal fun VideoSubtitleEditorOverlay(
                 .padding(end = KatariTheme.spacing.m, top = KatariTheme.spacing.m, bottom = KatariTheme.spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            val motion = KatariTheme.motion
             AnimatedVisibility(
                 // Out of the way while subtitles are dragged, as they may be dragged under it
                 visible = drawerExpanded && !dragging,
-                enter = fadeIn() + expandHorizontally(expandFrom = Alignment.End),
-                exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.End),
+                enter = fadeIn(motion.fade()) + expandHorizontally(motion.move(), expandFrom = Alignment.End),
+                exit = fadeOut(motion.fade()) + shrinkHorizontally(motion.move(), shrinkTowards = Alignment.End),
             ) {
                 VideoSubtitleEditorPanel(
                     appearance = normalizedAppearance,

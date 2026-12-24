@@ -48,9 +48,10 @@ fun CombinedCircularProgressIndicator(
         }
         return
     }
+    val motion = KatariTheme.motion
     AnimatedContent(
         targetState = progress() == 0f,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        transitionSpec = { fadeIn(motion.fade()) togetherWith fadeOut(motion.fade()) },
         label = "progressState",
         modifier = modifier,
     ) { indeterminate ->

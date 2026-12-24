@@ -28,6 +28,7 @@ import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.Scaffold
@@ -99,14 +100,14 @@ fun MigrationListScreenContent(
                     is MigrationListRow.Gap -> RowGroupGap()
                     is MigrationListRow.MergeHeader -> RowGroupHeader(
                         text = row.context.rootTitle,
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                         trailing = {
                             Pill(text = stringResource(MR.strings.merge_members_count, row.context.memberCount))
                         },
                     )
                     is MigrationListRow.Entry -> RowGroupItem(
                         position = requireNotNull(positions[index]),
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                     ) {
                         MigrationListEntryRow(
                             item = row.item,
