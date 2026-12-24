@@ -22,6 +22,7 @@ import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
@@ -99,12 +100,14 @@ fun HistoryScreen(
                 LoadingScreen(Modifier.padding(contentPadding))
             } else if (it.isEmpty()) {
                 if (!state.searchQuery.isNullOrEmpty()) {
-                    Column(
-                        modifier = Modifier.padding(contentPadding).fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        NoResults()
-                        if (state.fromHiddenSources > 0) FromHiddenSourcesText(state.fromHiddenSources)
+                    FramedContent(Modifier.padding(contentPadding)) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            NoResults()
+                            if (state.fromHiddenSources > 0) FromHiddenSourcesText(state.fromHiddenSources)
+                        }
                     }
                 } else {
                     EmptyScreen(

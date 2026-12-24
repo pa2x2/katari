@@ -2903,7 +2903,7 @@
     <string name="delete_enhanced_pages_of">Delete the enhanced pages of “%1$s”?</string>
     <string name="enhanced_pages_of_one_are_deleted_too">Its enhanced pages are deleted too.</string>
     <string name="shared_downloads_stay">Downloads another profile also has stay.</string>
-    <string name="deletion_reaches_any_profile">Any other profile with these titles loses them too.</string>
+    <string name="deletion_reaches_any_profile">The same goes for any other profile with these titles.</string>
     <string name="delete_downloads_of_title">Delete the downloads of “%1$s”?</string>
     <string name="remove_from_library">Remove from library</string>
     <string name="unknown_title">Unknown title</string>
