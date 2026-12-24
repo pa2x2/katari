@@ -1,0 +1,33 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryHeaderText.kt
+  s_809f19bc011419::t_a2f513edbffe05 155,167-179
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergedTitlesSheet.kt
+  s_809f19bc011419::t_81139c55fd3f8d 93-101
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryScreen.kt
+  s_809f19bc011419::t_3525ad5990d88e 257-258,260,262,678
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/EntryViewModel.kt
+  s_809f19bc011419::t_5483270caabd39 324,384,934-935,1100-1103
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/mainaction/EntryMainAction.kt
+  s_809f19bc011419::t_fbd6a03db190fe 36-37,44,78
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/members/EntryMembers.kt
+  s_809f19bc011419::t_235f2b282ce2a8 161,166,237-238
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeModel.kt
+  s_809f19bc011419::t_fbdb4d933b8679 209,215-216
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeSheet.kt
+  s_809f19bc011419::t_74065790317c3c 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b9fd0f61b5e7d3b9736769acee493418b3260757",
+  "prompts": {},
+  "sessions": {
+    "s_809f19bc011419": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7734f44e-d07d-4008-ad74-9db6d6128fd2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
