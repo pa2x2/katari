@@ -214,9 +214,16 @@ class EntryViewModel(
         chapterItems = { entry -> downloads.chapterItems(members.displayedChapters(), entry) },
     )
 
-    val merge: EntryMergeModel = mergeFactory.create(viewModelScope, context, stateAccess, members, snackbarHostState)
-
     val mergeWith: MergeWithFlow = mergeWithFactory.create(viewModelScope, onMerged = {})
+
+    val merge: EntryMergeModel = mergeFactory.create(
+        viewModelScope,
+        context,
+        stateAccess,
+        members,
+        snackbarHostState,
+        mergeWith,
+    )
 
     val library: EntryLibraryModel = libraryFactory.create(
         viewModelScope,

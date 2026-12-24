@@ -107,15 +107,16 @@ class EntryMembers(
     }
 
     /**
-     * The id the merged entry shows under from now on, each time another title took over from this one as its main
-     * title, on this device or another. Never on a title opened on its own, or on one that wasn't the main title.
+     * The id the merged entry shows under from now on, each time this title stops being the one it shows under, on this
+     * device or another: another title took over as the main one, or this title, in no merge before, joined one under
+     * another main title. Never on a title opened on its own, or on one that wasn't the main title.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun mainTitleTakeovers(): Flow<Long> {
         if (bypassMerge) return emptyFlow()
         return getEntry.subscribe(entryId)
             .flatMapLatest(entryMergeFeature::observeExisting)
-            .map { editor -> editor?.entries?.firstOrNull { it.reference == editor.target }?.entry?.id }
+            .map { editor -> editor?.entries?.firstOrNull { it.reference == editor.target }?.entry?.id ?: entryId }
             .runningFold<Long?, Pair<Long?, Long?>>(null to null) { (_, previous), mainId -> previous to mainId }
             .mapNotNull { (previous, mainId) -> mainId.takeIf { previous == entryId && it != entryId } }
     }

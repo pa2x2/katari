@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -43,6 +44,7 @@ class EntryMergeModel(
     @Assisted private val state: EntryStateAccess,
     @Assisted private val members: EntryMembers,
     @Assisted private val snackbarHostState: SnackbarHostState,
+    @Assisted private val mergeWith: MergeWithFlow,
     private val entryMergeFeature: EntryMergeFeature,
     private val mergeEdits: MergeEdits,
     private val sourceManager: SourceManager,
@@ -56,6 +58,7 @@ class EntryMergeModel(
             state: EntryStateAccess,
             members: EntryMembers,
             snackbarHostState: SnackbarHostState,
+            mergeWith: MergeWithFlow,
         ): EntryMergeModel
     }
 
@@ -71,7 +74,7 @@ class EntryMergeModel(
         scope.launchIO {
             members.mainTitleTakeovers().collectLatest { mainId ->
                 // Leaving the page would close an open sheet with the changes made in it
-                sheetState.first { it == null }
+                combine(sheetState, mergeWith.sheet) { own, joining -> own == null && joining == null }.first { it }
                 mergedEntryMovedEvents.send(mainId)
             }
         }
