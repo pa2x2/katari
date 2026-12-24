@@ -420,8 +420,6 @@
     <string name="pref_app_language">Langue de l\'application</string>
     <string name="description_placeholder">Aucune description</string>
     <string name="theme_lavender">Lavande</string>
-    <string name="delete_category">Effacer catégorie</string>
-    <string name="delete_category_confirmation">Souhaitez-vous supprimer la catégorie « %s » ?</string>
     <string name="internal_error">ErreurInterne : Consultez vos rapports de plantage pour plus d\'informations</string>
     <string name="pref_reset_user_agent_string">Réinitialiser la liste d\'agents utilisateurs</string>
     <string name="pref_user_agent_string">Liste d\'agents utilisateurs par défaut</string>

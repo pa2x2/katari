@@ -44,7 +44,7 @@ class CategoryScreen : Screen() {
             onCreatedShown = { createdName = null },
             onClickCreate = { viewModel.showDialog(CategoryDialog.Create) },
             onClickEdit = viewModel::showEditDialog,
-            onClickDelete = { viewModel.showDialog(CategoryDialog.Delete(it)) },
+            onClickDelete = viewModel::showDeleteDialog,
             onChangeOrder = viewModel::changeOrder,
             navigateUp = navigator::pop,
         )
@@ -77,6 +77,8 @@ class CategoryScreen : Screen() {
                     onDismissRequest = viewModel::dismissDialog,
                     onDelete = { viewModel.deleteCategory(dialog.category.id) },
                     category = dialog.category.name,
+                    titles = dialog.titles,
+                    movingToDefault = dialog.movingToDefault,
                 )
             }
         }

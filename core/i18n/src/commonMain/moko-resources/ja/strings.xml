@@ -420,8 +420,6 @@
     <string name="pref_app_language">アプリ言語</string>
     <string name="theme_lavender">ラベンダー</string>
     <string name="description_placeholder">説明がありません</string>
-    <string name="delete_category_confirmation">カテゴリー「%s」を削除しますか？</string>
-    <string name="delete_category">カテゴリーを削除</string>
     <string name="internal_error">内部エラー: 詳細についてはクラッシュログを確認してください</string>
     <string name="pref_user_agent_string">デフォルトのユーザーエージェント文字列</string>
     <string name="pref_reset_user_agent_string">デフォルトのユーザーエージェント文字列をリセットする</string>

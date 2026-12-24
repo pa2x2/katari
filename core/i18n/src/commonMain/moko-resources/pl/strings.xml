@@ -422,8 +422,6 @@
     <string name="rotation_reverse_portrait">Do góry nogami</string>
     <string name="pref_user_agent_string">Domyślny user agent string</string>
     <string name="pref_reset_user_agent_string">Zresetuj domyślny user agent string</string>
-    <string name="delete_category_confirmation">Czy chcesz usunąć kategorię \"%s\"?</string>
-    <string name="delete_category">Usuń kategorię</string>
     <string name="internal_error">InternalError: sprawdź log błędów po więcej informacji</string>
     <string name="update_already_running">Aktualizacja już trwa</string>
     <string name="theme_tidalwave">Tsunami</string>

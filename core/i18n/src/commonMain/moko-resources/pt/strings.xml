@@ -415,8 +415,6 @@
     <string name="source_empty_screen">Nenhuma fonte encontrada</string>
     <string name="pref_reset_viewer_flags">Repor as definições do leitor por série</string>
     <string name="multi_lang">Multi</string>
-    <string name="delete_category_confirmation">Deseja eliminar a categoria \"%s\"?</string>
-    <string name="delete_category">Eliminar categoria</string>
     <string name="internal_error">InternalError: Verifique registos de falhas para mais informações</string>
     <string name="are_you_sure">Tem a certeza?</string>
     <string name="updates_last_update_info">Última atualização da biblioteca: %s</string>

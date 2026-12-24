@@ -433,8 +433,6 @@
     <string name="pref_app_language">应用语言</string>
     <string name="theme_lavender">薰衣草</string>
     <string name="description_placeholder">无简介</string>
-    <string name="delete_category_confirmation">确定要删除 \"%s\" 分类吗？</string>
-    <string name="delete_category">删除分类</string>
     <string name="internal_error">InternalError: 内部错误，详情请见崩溃日志</string>
     <string name="pref_user_agent_string">默认 User Agent 字符串</string>
     <string name="pref_reset_user_agent_string">恢复默认 User Agent 字符串</string>

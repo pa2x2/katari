@@ -20,6 +20,7 @@ import app.katari.presentation.kit.dialog.DialogAction
 import app.katari.presentation.kit.field.TextField
 import app.katari.presentation.kit.list.ToggleRow
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -123,15 +124,28 @@ fun CategoryEditDialog(
     }
 }
 
+/** Asks before a category is deleted, saying what happens to its [titles] titles, [movingToDefault] of them in no other. */
 @Composable
 fun CategoryDeleteDialog(
     onDismissRequest: () -> Unit,
     onDelete: () -> Unit,
     category: String,
+    titles: Int,
+    movingToDefault: Int,
 ) {
     ConfirmDialog(
-        title = stringResource(MR.strings.delete_category),
-        text = stringResource(MR.strings.delete_category_confirmation, category),
+        title = stringResource(MR.strings.delete_named_title, category),
+        text = when {
+            titles == 0 -> null
+            movingToDefault == titles ->
+                pluralStringResource(MR.plurals.delete_category_titles_move_to_default, titles, titles)
+            else -> listOfNotNull(
+                pluralStringResource(MR.plurals.delete_category_titles_stay, titles, titles),
+                movingToDefault.takeIf { it > 0 }?.let {
+                    pluralStringResource(MR.plurals.delete_category_some_move_to_default, it, it)
+                },
+            ).joinToString(" ")
+        },
         confirmLabel = stringResource(MR.strings.action_delete),
         onConfirm = {
             onDelete()

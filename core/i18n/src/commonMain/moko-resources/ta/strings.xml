@@ -98,8 +98,6 @@
     <string name="action_bookmark">புக்மார்க்கு அத்தியாயம்</string>
     <string name="action_remove_bookmark">Unbookmark அத்தியாயம்</string>
     <string name="action_move_category">வகைகளை அமைக்கவும்</string>
-    <string name="delete_category_confirmation">\"%s\" என்ற வகையை நீக்க விரும்புகிறீர்களா?</string>
-    <string name="delete_category">வகையை நீக்கு</string>
     <string name="action_delete">நீக்கு</string>
     <string name="action_update_library">நூலகத்தைப் புதுப்பிக்கவும்</string>
     <string name="action_enable_all">அனைத்தையும் இயக்கு</string>

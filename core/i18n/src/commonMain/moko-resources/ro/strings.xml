@@ -357,7 +357,6 @@
     <string name="local_invalid_format">Format de capitol invalid</string>
     <string name="getting_started_guide">Ghidul de inceput</string>
     <string name="empty_backup_error">Nu există intrări în bibliotecă pentru a face backupuri</string>
-    <string name="delete_category">Ștergeți categoria</string>
     <string name="pref_inverted_colors">Inversate</string>
     <string name="webview_data_deleted">Datele WebView au fost șterse</string>
     <string name="database_clean">Nimic de curățat</string>
@@ -367,7 +366,6 @@
     <string name="pref_hide_threshold">Sensibilitatea pentru ascunderea meniului la defilare</string>
     <string name="action_show_manga">Afișează intrarea</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instalați și porniți Shizuku pentru a utiliza Shizuku ca instalator de extensii.</string>
-    <string name="delete_category_confirmation">Doriți să ștergeți categoria \"%s\"?</string>
     <string name="internal_error">InternalError: Verificați jurnalele de accident pentru informații suplimentare</string>
     <string name="theme_lavender">Lavandă</string>
     <string name="pref_dark_theme_pure_black">Mod întunecat negru pur</string>

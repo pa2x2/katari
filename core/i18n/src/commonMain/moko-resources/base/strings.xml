@@ -121,8 +121,6 @@
     <string name="action_edit_categories">Edit categories</string>
     <string name="action_edit_category">Edit category</string>
     <string name="action_move_category">Set categories</string>
-    <string name="delete_category_confirmation">Do you wish to delete the category \"%s\"?</string>
-    <string name="delete_category">Delete category</string>
     <string name="action_edit_cover">Edit cover</string>
     <string name="action_view_chapters">View chapters</string>
     <string name="action_view_episodes">View episodes</string>
@@ -2210,7 +2208,7 @@
     <string name="profiles_name_exists">A profile with this name already exists</string>
     <string name="profiles_archive_profile_confirmation">Archive %1$s?</string>
     <string name="profiles_add_sources_off">Its sources start turned off. Turn on the ones you want in Browse.</string>
-    <string name="delete_named_title">Delete %1$s?</string>
+    <string name="delete_named_title">Delete “%1$s”?</string>
     <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads another profile also has stay.</string>
     <!-- The same while this device syncs -->
     <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads another profile also has stay.</string>

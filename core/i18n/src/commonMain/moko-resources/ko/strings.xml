@@ -432,8 +432,6 @@
     <string name="not_installed">설치되지 않음</string>
     <string name="theme_lavender">라벤더</string>
     <string name="network_not_metered">무제한 네트워크에서만</string>
-    <string name="delete_category_confirmation">\"%s\" 카테고리를 삭제하시겠습니까?</string>
-    <string name="delete_category">카테고리 삭제</string>
     <string name="internal_error">내부 오류: 더 자세한 정보를 보고 싶으면 충돌 로그를 확인하세요</string>
     <string name="description_placeholder">요약 없음</string>
     <string name="empty_screen">와...이거 좀 어색하네</string>

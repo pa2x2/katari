@@ -72,6 +72,18 @@
         <item quantity="one">Delete the downloads of %d title?</item>
         <item quantity="other">Delete the downloads of %d titles?</item>
     </plurals>
+    <plurals name="delete_category_titles_stay">
+        <item quantity="one">Its %d title stays in your library.</item>
+        <item quantity="other">Its %d titles stay in your library.</item>
+    </plurals>
+    <plurals name="delete_category_titles_move_to_default">
+        <item quantity="one">Its %d title stays in your library and moves to Default.</item>
+        <item quantity="other">Its %d titles stay in your library and move to Default.</item>
+    </plurals>
+    <plurals name="delete_category_some_move_to_default">
+        <item quantity="one">%d of them moves to Default.</item>
+        <item quantity="other">%d of them move to Default.</item>
+    </plurals>
     <plurals name="titles_stay_in_library">
         <item quantity="one">The title stays in your library.</item>
         <item quantity="other">The titles stay in your library.</item>

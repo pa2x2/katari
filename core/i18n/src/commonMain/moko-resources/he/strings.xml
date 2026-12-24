@@ -382,13 +382,11 @@
     <string name="migration_help_guide">מדריך נדידת מקורות</string>
     <string name="local_invalid_format">פורמט פרק לא תקין</string>
     <string name="on_hiatus">בהפסקה</string>
-    <string name="delete_category_confirmation">האם למחוק את הקטגוריה \"%s\"?</string>
     <string name="pref_dual_page_split">פצל עמודים רחבים</string>
     <string name="kindlish_nav">כמו ספר אלקטרוני</string>
     <string name="filter_mode_overlay">כיסוי</string>
     <string name="pref_color_filter_mode">פילטר צבע משתלב</string>
     <string name="filter_mode_multiply">להכפיל</string>
-    <string name="delete_category">מחיקת קטגוריה</string>
     <string name="disabled_nav">הגבלה</string>
     <string name="ext_installer_legacy">מורשת</string>
     <string name="pref_app_language">שפת אפליקציה</string>

@@ -420,9 +420,7 @@
     <string name="pref_app_language">應用程式語言</string>
     <string name="theme_lavender">薰衣草</string>
     <string name="description_placeholder">沒有簡介</string>
-    <string name="delete_category_confirmation">確定要刪除「%s」類別嗎？</string>
     <string name="internal_error">InternalError：請檢視當機記錄以瞭解詳情</string>
-    <string name="delete_category">刪除類別</string>
     <string name="pref_reset_user_agent_string">重設預設使用者代理字串</string>
     <string name="pref_user_agent_string">預設使用者代理字串</string>
     <string name="appwidget_unavailable_locked">當需要解鎖才能存取應用程式時，無法使用小工具</string>

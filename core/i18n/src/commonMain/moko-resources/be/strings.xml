@@ -244,8 +244,6 @@
     <string name="rotation_type">Арыентацыя</string>
     <string name="pref_rotation_type">Прадвызначаная арыентацыя</string>
     <string name="label_warning">Папярэджанне</string>
-    <string name="delete_category">Выдаліць катэгорыю</string>
-    <string name="delete_category_confirmation">Вы хочаце выдаліць катэгорыю «%s»?</string>
     <string name="internal_error">InternalError: Праверце журнал збояў для дадатковых зведак</string>
     <string name="ext_update_all">Абнавіць усё</string>
     <string name="action_show_manga">Паказаць твор</string>

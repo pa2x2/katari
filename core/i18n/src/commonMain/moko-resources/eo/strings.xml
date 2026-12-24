@@ -346,14 +346,12 @@
     <string name="label_downloaded">Elŝutitaj</string>
     <string name="action_filter_interval_custom">Tajlorita ĝisdatiga ofteco</string>
     <string name="action_copy_to_clipboard">Kopii al tondujo</string>
-    <string name="delete_category">Forigi kategorion</string>
     <string name="onboarding_storage_folder_info">Elektu dosierujon kie %1$s konservos ĉapitrajn elŝutojn, savkopiojn, kaj aliajn. \n\nDediĉita dosierujo estas rekomendata.</string>
     <string name="onboarding_storage_selected_folder">Elektita dosierujo: %s</string>
     <string name="action_not_now">Ne nun</string>
     <string name="language">Lingvo</string>
     <string name="onboarding_storage_action_select">Elekti dosierujon</string>
     <string name="action_search_hint">Serĉi…</string>
-    <string name="delete_category_confirmation">Ĉu vi volas forigi la kategorion \"%s\"?</string>
     <string name="action_apply">Apliki</string>
     <string name="action_close">Fermi</string>
     <string name="action_ok">Bone</string>

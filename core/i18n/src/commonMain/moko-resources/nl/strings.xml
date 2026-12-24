@@ -407,8 +407,6 @@
     <string name="pref_clear_webview_data">WebView-gegevens wissen</string>
     <string name="internal_error">InternalError: Bekijk de crash logs voor meer informatie</string>
     <string name="theme_lavender">Lavendel</string>
-    <string name="delete_category_confirmation">Wenst u categorie \"%s\" te verwijderen?</string>
-    <string name="delete_category">Categorie verwijderen</string>
     <string name="action_close">Sluiten</string>
     <string name="theme_tidalwave">Vloedgolf</string>
     <string name="disabled_nav">Uitgeschakeld</string>

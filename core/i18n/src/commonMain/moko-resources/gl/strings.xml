@@ -220,7 +220,6 @@
     <string name="check_for_updates">Procurar actualizacións</string>
     <string name="licenses">Licenzas de código aberto</string>
     <string name="notification_incognito_text">Desactivar o modo incógnito</string>
-    <string name="delete_category">Eliminar categoría</string>
     <string name="pinned_sources">Fixados</string>
     <string name="exclude">Excluír: %s</string>
     <string name="pref_skip_dupe_chapters">Saltar os capítulos duplicados</string>
@@ -239,7 +238,6 @@
     <string name="paused">Pausado</string>
     <string name="manga_cover">Portada</string>
     <string name="cover_saved">Portada gardada</string>
-    <string name="delete_category_confirmation">Queres eliminar a categoría \"%s\"?</string>
     <string name="action_desc">Descendente</string>
     <string name="action_asc">Ascendente</string>
     <string name="pref_dual_page_invert_summary">Se a separación das páxinas anchas non coincide coa dirección de lectura</string>

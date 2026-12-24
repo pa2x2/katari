@@ -444,8 +444,6 @@
     <string name="appwidget_updates_description">Погледај твоје недавно ажуриране наслове у колекцији</string>
     <string name="pref_invalidate_download_cache">Поништи индекс преузимања</string>
     <string name="action_sort_unread_count">Број непрочитаних</string>
-    <string name="delete_category">Обриши категорију</string>
-    <string name="delete_category_confirmation">Желиш ли обрисати категорију \"%s\"?</string>
     <string name="crash_screen_title">Упс!</string>
     <string name="crash_screen_restart_application">Поново покрени апликацију</string>
     <string name="action_search_hint">Претражи…</string>

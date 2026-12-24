@@ -337,8 +337,6 @@
     <string name="cancel_all_for_series">Ҫак серилӗх валли пурне те пӑрахӑҫла</string>
     <string name="action_sort_unread_count">Йулнӑ сыпӑксемпе</string>
     <string name="action_sort_count">Хайлав шучӗпе</string>
-    <string name="delete_category_confirmation">«%s» пухмӑша катертесшӗн-и?</string>
-    <string name="delete_category">Пухмӑша катерт</string>
     <string name="label_warning">Асӑрхаттару</string>
     <string name="action_display_cover_only_grid">Йатсӑр сетке</string>
     <string name="action_move_to_top_all_for_series">Хайлава пуҫа куҫар</string>

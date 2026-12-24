@@ -413,7 +413,6 @@
     <string name="action_sort_unread_count">Số lượng chưa đọc</string>
     <string name="pref_reset_viewer_flags_error">Không thể đặt lại cài đặt trình đọc</string>
     <string name="pref_user_agent_string">Chuỗi đại diện người dùng mặc định</string>
-    <string name="delete_category">Xóa danh mục</string>
     <string name="internal_error">Lỗi nội bộ: Kiểm tra ghi chép sự cố để biết thêm thông tin</string>
     <string name="theme_lavender">Oải Hương</string>
     <string name="pref_app_language">Ngôn ngữ ứng dụng</string>
@@ -422,7 +421,6 @@
     <string name="not_installed">Chưa được cài</string>
     <string name="pref_reset_user_agent_string">Đặt lại chuỗi đại diện người dùng mặc định</string>
     <string name="description_placeholder">Không có mô tả</string>
-    <string name="delete_category_confirmation">Bạn có muốn xóa danh mục \"%s\"?</string>
     <string name="custom_cover">Tùy chỉnh ảnh bìa</string>
     <string name="appwidget_unavailable_locked">Tiện ích không khả dụng khi khóa ứng dụng đang bật</string>
     <string name="appwidget_updates_description">Xem các bộ truyện được cập nhật gần đây</string>

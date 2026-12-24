@@ -422,7 +422,6 @@
     <string name="information_empty_category_dialog">Jums vēl nav nevienas kategorijas.</string>
     <string name="error_user_agent_string_invalid">Nederīga lietotāja agent virkne</string>
     <string name="pref_skip_dupe_chapters">Izlaist vienādas nodaļas</string>
-    <string name="delete_category">Dzēst kategoriju</string>
     <string name="pref_reader_summary">Lasīšanas režīmi, displejs, navigācija</string>
     <string name="pref_backup_summary">Manuālā un automātiskā dublēšana</string>
     <string name="theme_tidalwave">Paisuma vilnis</string>
@@ -451,7 +450,6 @@
     <string name="appwidget_unavailable_locked">Logrīks nav pieejams, ja ir iespējota lietotņu bloķēšana</string>
     <string name="hour_short">%dh</string>
     <string name="internal_error">InternalError: Par plašāku informāciju skatiet avārijas žurnālu</string>
-    <string name="delete_category_confirmation">Vai vēlaties dzēst kategoriju \"%s\"?</string>
     <string name="update_already_running">Atjauninājums jau darbojas</string>
     <string name="pref_page_rotate">Pagrieziet platas lapas, lai tās ietilptu</string>
     <string name="pref_page_rotate_invert">Apvērst orientācija pagrieztām platām lapām</string>

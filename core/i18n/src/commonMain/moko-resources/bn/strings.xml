@@ -396,12 +396,10 @@
     <string name="cancelled">বাতিল করা হয়েছে</string>
     <string name="on_hiatus">বিরতিতে রয়েছে</string>
     <string name="publishing_finished">সম্পূর্ণ প্রকাশিত</string>
-    <string name="delete_category_confirmation">আপনি কি “%s” ক্যাটাগরিটি মুছে ফেলতে চান?</string>
     <string name="appwidget_updates_description">সম্প্রতি আপনার হালনাগাদকৃত মাঙ্গা দেখুন</string>
     <string name="are_you_sure">আপনি কি নিশ্চিত?</string>
     <string name="action_sort_unread_count">অপঠিত সংখ্যা</string>
     <string name="action_show_manga">লেখা দেখান</string>
-    <string name="delete_category">ক্যাটাগরি ডিলিট</string>
     <string name="theme_lavender">ল্যাভেণ্ডার</string>
     <string name="action_search_hint">খুঁজুন…</string>
     <string name="action_display_cover_only_grid">শুধু প্রচ্ছদসহ গ্রিড</string>
