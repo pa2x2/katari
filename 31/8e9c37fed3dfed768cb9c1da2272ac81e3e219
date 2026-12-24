@@ -1,0 +1,19 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/LibraryBottomActionMenu.kt
+  s_b33b87b6e24074::t_ad0b7073e867ce 7,43-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "318e9c37fed3dfed768cb9c1da2272ac81e3e219",
+  "prompts": {},
+  "sessions": {
+    "s_b33b87b6e24074": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "566a161f-f20e-47cc-b6c8-c5c8fd2d7f93",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
