@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.browse.source
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.profiles.core.ProfileManager
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
@@ -15,6 +16,7 @@ import eu.kanade.domain.source.interactor.SourceListUiMapper
 import eu.kanade.domain.source.interactor.ToggleLanguage
 import eu.kanade.domain.source.interactor.ToggleSource
 import eu.kanade.domain.source.interactor.ToggleSourcePin
+import eu.kanade.domain.source.interactor.TurnedOffSource
 import eu.kanade.domain.source.language.SourceLanguages
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.source.entry.EntryType
@@ -29,6 +31,7 @@ import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -50,7 +53,12 @@ class SourcesViewModel(
     private val toggleLanguage: ToggleLanguage,
     private val preferences: SourcePreferences,
     private val contentTypeFilterController: BrowseContentTypeFilterController,
+    profileManager: ProfileManager,
 ) : ViewModel() {
+
+    val hasSeveralProfiles: StateFlow<Boolean> = profileManager.visibleProfiles
+        .map { it.size > 1 }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), false)
 
     private val _events = Channel<Event>(Int.MAX_VALUE)
     val events = _events.receiveAsFlow()
@@ -59,12 +67,14 @@ class SourcesViewModel(
 
     private val sources = combine(
         getEnabledCatalogSources.subscribe(),
+        getEnabledCatalogSources.subscribeTurnedOff(),
         contentTypeFilterController.changes(),
         searchQuery,
-    ) { sources, contentTypeFilter, searchQuery ->
+    ) { sources, turnedOff, contentTypeFilter, searchQuery ->
         val listState = SourceListUiMapper.map(
             sources.filter { contentTypeFilter.matches(it.supportedEntryTypes) },
             searchQuery,
+            turnedOff.filter { contentTypeFilter.matches(it.source.supportedEntryTypes) },
         )
         listState to contentTypeFilter
     }
@@ -110,6 +120,18 @@ class SourcesViewModel(
 
     fun toggleSource(source: Source) {
         toggleSource.await(source)
+    }
+
+    fun turnOff(source: Source) {
+        toggleSource.await(source, enable = false)
+    }
+
+    fun turnOn(source: Source) {
+        toggleSource.await(source, enable = true)
+    }
+
+    fun turnOn(turnedOff: TurnedOffSource) {
+        toggleSource.turnOn(turnedOff)
     }
 
     fun togglePin(source: Source) {

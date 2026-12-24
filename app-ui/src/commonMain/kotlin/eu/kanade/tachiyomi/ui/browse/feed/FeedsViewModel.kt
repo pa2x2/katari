@@ -14,7 +14,6 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.domain.source.interactor.GetEnabledCatalogSources
-import eu.kanade.domain.source.interactor.ToggleLanguage
 import eu.kanade.domain.source.interactor.ToggleSource
 import eu.kanade.domain.source.interactor.TurnedOffSource
 import eu.kanade.domain.source.model.BUILTIN_LATEST_PRESET_ID
@@ -63,7 +62,6 @@ class FeedsViewModel(
     private val sourceManager: SourceManager,
     private val activeProfileProvider: ActiveProfileProvider,
     private val toggleSource: ToggleSource,
-    private val toggleLanguage: ToggleLanguage,
     private val catalogueFeature: EntryCatalogueFeature,
 ) : ViewModel() {
 
@@ -352,10 +350,9 @@ class FeedsViewModel(
         }
     }
 
-    /** Turns on a feed's source, and its language where that's off too, which brings its feeds back. */
+    /** Turns on a feed's source, which brings its feeds back. */
     fun turnOn(turnedOff: TurnedOffSource) {
-        if (turnedOff.sourceOff) toggleSource.await(turnedOff.source.id, enable = true)
-        if (turnedOff.languageOff) toggleLanguage.await(turnedOff.source.lang)
+        toggleSource.turnOn(turnedOff)
     }
 
     // Named as recorded when entries of the source were last seen, as the library names a missing source

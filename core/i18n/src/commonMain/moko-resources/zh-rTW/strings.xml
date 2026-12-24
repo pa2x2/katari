@@ -314,7 +314,6 @@
     <string name="action_asc">遞增</string>
     <string name="action_order_by_chapter_number">依章節編號</string>
     <string name="action_display_show_number_of_items">顯示藏書數目</string>
-    <string name="manga_from_library">書櫃上的作品</string>
     <string name="pref_dual_page_split">分割寬頁</string>
     <string name="pref_dual_page_invert_summary">若分割後的排版方向與翻閱順序不符</string>
     <string name="pref_dual_page_invert">調換分割寬頁排版</string>
@@ -413,8 +412,6 @@
     <string name="source_empty_screen">找不到來源</string>
     <string name="action_sort_unread_count">未讀章數</string>
     <string name="pref_reset_viewer_flags">重設個別閱讀器設定</string>
-    <string name="pref_reset_viewer_flags_summary">將所有作品的閱讀模式和螢幕方向還原為預設值</string>
-    <string name="pref_reset_viewer_flags_success">已重設所有閱讀器設定</string>
     <string name="pref_reset_viewer_flags_error">無法重設閱讀器設定</string>
     <string name="empty_screen">呃…尷尬了</string>
     <string name="network_not_metered">僅透過吃到飽網路</string>
@@ -435,7 +432,6 @@
     <string name="download_ahead">預先下載</string>
     <string name="are_you_sure">你確定嗎？</string>
     <string name="multi_lang">多語</string>
-    <string name="remove_manga">即將從書櫃中移除《%s》</string>
     <string name="updates_last_update_info">書櫃更新於：%s</string>
     <string name="popular">熱門</string>
     <string name="action_search_hint">搜尋…</string>
@@ -514,7 +510,6 @@
     <string name="onboarding_permission_install_apps_description">用以安裝來源擴充套件</string>
     <string name="onboarding_permission_notifications_description">用以傳送書櫃更新等通知</string>
     <string name="onboarding_permission_action_grant">授予</string>
-    <string name="manga_interval_expected_update">預計 %1$s後更新，每 %2$s檢查一次</string>
     <string name="manga_interval_custom_amount">自訂更新頻率：</string>
     <string name="onboarding_storage_help_action">儲存空間指南</string>
     <string name="onboarding_storage_help_info">從舊版升級而不確定該如何選擇嗎？請參閱儲存空間指南以取得更多資訊</string>
@@ -604,8 +599,6 @@
     <string name="extensionStoresScreen.addStore.processing">正在處理…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">商店索引網址</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">你是否要新增下方的擴充套件商店？</string>
-    <string name="extensionStoresScreen.deleteStore.title">刪除擴充套件商店</string>
-    <string name="extensionStoresScreen.deleteStore.body">你是否要刪除擴充套件商店「%1$s」(%2$s)？</string>
     <string name="pref_webtoon_vertical_navigator_on_left">將垂直導航器設於左側</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="downloading_with_progress">正在下載… (%d%%)</string>

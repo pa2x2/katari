@@ -297,7 +297,6 @@
     <string name="confirm_set_chapter_settings">デフォルト設定として保存しますか？</string>
     <string name="chapter_settings">章の設定</string>
     <string name="action_search_settings">検索設定</string>
-    <string name="manga_from_library">ライブラリ内から</string>
     <string name="pref_incognito_mode">シークレット モード</string>
     <string name="pref_clear_history">履歴を消去</string>
     <string name="clear_history_completed">履歴が削除されました</string>
@@ -413,8 +412,6 @@
     <string name="source_empty_screen">ソースが見つかりません</string>
     <string name="action_sort_unread_count">未読の章数</string>
     <string name="pref_reset_viewer_flags">シリーズごとのリーダー設定をリセット</string>
-    <string name="pref_reset_viewer_flags_summary">すべてのシリーズの読書モードと画面の向きをリセットします</string>
-    <string name="pref_reset_viewer_flags_success">すべてのリーダー設定がリセットされました</string>
     <string name="pref_reset_viewer_flags_error">リーダー設定をリセットできませんでした</string>
     <string name="empty_screen">えっと、こりゃまずいですね</string>
     <string name="network_not_metered">非従量制課金接続でのみ</string>
@@ -436,7 +433,6 @@
     <string name="are_you_sure">本当に実行しますか？</string>
     <string name="multi_lang">多言語</string>
     <string name="updates_last_update_info">前回のライブラリ更新: %s</string>
-    <string name="remove_manga">ライブラリから「%s」を削除しようとしています</string>
     <string name="popular">人気</string>
     <string name="action_search_hint">検索…</string>
     <string name="invalid_location">無効な場所: %s</string>
@@ -514,7 +510,6 @@
     <string name="onboarding_permission_install_apps_description">ソース拡張機能をインストールするために必要です。</string>
     <string name="onboarding_permission_notifications_description">ライブラリ更新などの通知を送信します。</string>
     <string name="onboarding_permission_action_grant">許可</string>
-    <string name="manga_interval_expected_update">新しい章はおよそ %1$s 後に公開されると予測されており、およそ %2$s ごとにチェックされます。</string>
     <string name="manga_interval_custom_amount">カスタム更新頻度：</string>
     <string name="onboarding_storage_help_action">ストレージ ガイド</string>
     <string name="manga_interval_expected_update_soon">間もなく</string>
@@ -582,8 +577,6 @@
     <string name="extensionStoresScreen.addStore.alreadyExists">この拡張機能ストアは既に存在します</string>
     <string name="extensionStoresScreen.addStore.processing">処理中…</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">以下の拡張機能ストアを追加しますか？</string>
-    <string name="extensionStoresScreen.deleteStore.title">拡張機能ストアを削除</string>
-    <string name="extensionStoresScreen.deleteStore.body">拡張機能ストア「%1$s」（%2$s）を削除しますか？</string>
     <string name="notes_placeholder">あの場面が面白かった…</string>
     <string name="migrationConfigScreen.selectedHeader">選択済み</string>
     <string name="migrationConfigScreen.selectNoneLabel">すべて選択解除</string>

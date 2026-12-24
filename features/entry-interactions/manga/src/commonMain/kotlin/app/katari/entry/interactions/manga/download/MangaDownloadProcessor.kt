@@ -41,7 +41,7 @@ internal class MangaDownloadProcessor(
         statusUpdates = downloadManager.statusFlow(),
         progressUpdates = downloadManager.progressFlow(),
     ) { downloads -> downloads.toMangaEntryDownloadQueueGroups().map { it.requireManga() } }
-    override val events = downloadManager.events
+    override val warnings = downloadManager.warnings
 
     override fun updates(): Flow<EntryDownloadStatus> {
         return merge(
@@ -52,8 +52,8 @@ internal class MangaDownloadProcessor(
 
     override suspend fun hasPendingDownloads(): Boolean = downloadManager.hasPendingDownloads()
 
-    override suspend fun runDownloadsUntilIdle() {
-        downloadManager.runDownloadsUntilIdle()
+    override suspend fun runDownloadsUntilIdle(only: Set<Long>?) {
+        downloadManager.runDownloadsUntilIdle(only)
     }
 
     override fun startDownloads() {

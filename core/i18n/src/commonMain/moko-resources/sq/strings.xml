@@ -183,7 +183,6 @@
     <string name="action_display_mode">Modaliteti i ekranit</string>
     <string name="action_display_grid">Rrjetë kompakte</string>
     <string name="appwidget_updates_description">Shiko përditësimin e fundit të elementeve të bibliotekes tuaj</string>
-    <string name="remove_manga">Ju jeni gati të hiqni \"%s\" nga biblioteka juaj</string>
     <string name="appwidget_unavailable_locked">Miniaplikacioni nuk ofrohet kur kyçja e aplikacionit është aktivizuar</string>
     <string name="ext_pending">Në pritje</string>
     <string name="ext_installing">duke instaluar</string>
@@ -374,7 +373,6 @@
     <string name="pref_clear_webview_data">Pastro të dhënat e WebView</string>
     <string name="pref_refresh_library_covers">Rifresko kopertinat e bibliotekës</string>
     <string name="pref_reset_viewer_flags">Rivendos cilësimet e lexuesit për seri</string>
-    <string name="pref_reset_viewer_flags_summary">Rivendos modalitetin e leximit dhe orientimin e të gjitha serive</string>
     <string name="pref_reset_viewer_flags_error">Cilësimet e lexuesit nuk mund të rivendoseshin</string>
     <string name="label_background_activity">Aktiviteti në sfond</string>
     <string name="pref_dump_crash_logs_summary">Ruan regjistrat e gabimeve në një skedar për t\'i ndarë me zhvilluesit</string>
@@ -384,7 +382,6 @@
     <string name="downloaded_only_summary">Filtro të gjitha elementet në bibliotekën tuaj</string>
     <string name="unknown_error">Gabim i panjohur</string>
     <string name="updating_category">Kategoria po përditësohet</string>
-    <string name="manga_from_library">Nga biblioteka</string>
     <string name="tabs_header">Skedat</string>
     <string name="local_source">Burimi lokal</string>
     <string name="other_source">Tjetër</string>
@@ -438,7 +435,6 @@
     <string name="pref_user_agent_string">Varg i parazgjedhur i agjentit të përdoruesit</string>
     <string name="pref_clear_database_summary">Fshi historikun për elementet që nuk janë ruajtur në bibliotekën tënde</string>
     <string name="webview_data_deleted">Të dhënat e WebView u pastruan</string>
-    <string name="pref_reset_viewer_flags_success">Të gjitha cilësimet e lexuesit rivendosen</string>
     <string name="last_used_source">Përdorur për herë të fundit</string>
     <string name="remove_from_library">Hiqe nga biblioteka</string>
     <string name="error_saving_cover">Gabim gjatë ruajtjes së kopertinës</string>

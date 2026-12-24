@@ -15,7 +15,7 @@ fun enhancementPresetSummary(status: EnhancementPresetStatus): String = when (st
     EnhancementPresetStatus.Off -> stringResource(MR.strings.off)
     is EnhancementPresetStatus.Unavailable -> when (val missing = status.missing) {
         is EnhancementPresetStatus.Unavailable.Missing.Model ->
-            stringResource(MR.strings.image_enhancement_named_model_missing, missing.name)
+            stringResource(MR.strings.named_not_on_this_device, missing.name)
         is EnhancementPresetStatus.Unavailable.Missing.ServerUpscaler ->
             listOf(missing.name, stringResource(MR.strings.engine_status_setup_required)).joinToString(" · ")
         null -> stringResource(MR.strings.image_enhancement_model_missing)

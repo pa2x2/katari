@@ -295,7 +295,6 @@
     <string name="also_set_chapter_settings_for_library">S\'applique également à toutes les séries de ma bibliothèque</string>
     <string name="action_set_as_default">Appliquer par défaut</string>
     <string name="share_page_info">%1$s : %2$s, page %3$d</string>
-    <string name="manga_from_library">De la bibliothèque</string>
     <string name="action_search_settings">Rechercher les paramètres</string>
     <string name="pref_incognito_mode">Mode navigation privée</string>
     <string name="pref_clear_history">Effacer l\'historique</string>
@@ -413,8 +412,6 @@
     <string name="action_sort_unread_count">Nombre de non-lus</string>
     <string name="source_empty_screen">Aucune source trouvée</string>
     <string name="pref_reset_viewer_flags">Réinitialiser les paramètres du lecteur par série</string>
-    <string name="pref_reset_viewer_flags_summary">Réinitialise le mode de lecture et l\'orientation de toutes les séries</string>
-    <string name="pref_reset_viewer_flags_success">Paramètres du lecteur réinitialisés</string>
     <string name="pref_reset_viewer_flags_error">Impossible de réinitialiser les paramètres du lecteur</string>
     <string name="empty_screen">Eh bien, c\'est gênant</string>
     <string name="network_not_metered">Uniquement sur réseau illimité</string>
@@ -437,7 +434,6 @@
     <string name="popular">Populaire</string>
     <string name="multi_lang">Multiple</string>
     <string name="updates_last_update_info">Dernière mise à jour de la bibliothèque le : %s</string>
-    <string name="remove_manga">Vous êtes sur le point de retirer « %s » de votre bibliothèque</string>
     <string name="action_search_hint">Recherche…</string>
     <string name="crash_screen_title">Oups !</string>
     <string name="pref_backup_summary">Sauvegardes manuelles et automatiques</string>
@@ -507,7 +503,6 @@
     <string name="onboarding_storage_folder_info">Sélectionnez un dossier où %1$s stockera les chapitres téléchargés, les sauvegardes et plus encore. \n \nUn dossier dédié est recommandé.</string>
     <string name="onboarding_storage_selected_folder">Dossier sélectionné : %s</string>
     <string name="onboarding_storage_action_select">Sélectionnez un dossier</string>
-    <string name="manga_interval_expected_update">De nouveaux chapitres sont prédits dans environ %1$s, mise à jour prévu tous les %2$s.</string>
     <string name="exclude_scanlators">Exclure la team de scantrad</string>
     <string name="no_scanlators_found">Aucune team de scantrad trouvé</string>
     <string name="relative_time_span_never">Jamais</string>
@@ -603,8 +598,6 @@
     <string name="extensionStoresScreen.addStore.processing">Mise en place…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL de l\'index du magasin</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Souhaitez-vous ajouter le magasin d\'extension ci-dessous ?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Retirer le magasin d\'extension</string>
-    <string name="extensionStoresScreen.deleteStore.body">Souhaitez-vous retirer le magasin d\'extension \"%1$s\" (%2$s) ?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Placer le menu de navigation à gauche</string>
     <string name="download_bookmarked">Mis en favoris</string>
     <string name="pref_hardware_bitmap_threshold_default">Par défaut (%d)</string>

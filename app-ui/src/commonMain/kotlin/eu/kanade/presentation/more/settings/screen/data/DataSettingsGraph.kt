@@ -11,6 +11,7 @@ import tachiyomi.domain.backup.service.BackupCreateSchedule
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.backup.service.BackupRestoreRunner
 import tachiyomi.domain.entry.repository.EntryRepository
+import tachiyomi.domain.storage.service.StorageManager
 import tachiyomi.domain.storage.service.StoragePreferences
 
 /** Graph entry points of the data and storage settings and of creating, restoring and converting backups. */
@@ -25,6 +26,7 @@ interface DataSettingsGraph {
     val backupRestoreStatus: BackupRestoreStatus
     val backupSystemWarning: BackupSystemWarning
     val storagePreferences: StoragePreferences
+    val storageManager: StorageManager
     val storageLocationPaths: StorageLocationPaths
     val storageVolumes: StorageVolumes
     val entryMediaCacheFeature: EntryMediaCacheFeature

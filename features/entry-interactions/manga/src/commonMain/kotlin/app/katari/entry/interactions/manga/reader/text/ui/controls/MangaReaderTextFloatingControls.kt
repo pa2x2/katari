@@ -2,7 +2,6 @@ package app.katari.entry.interactions.manga.reader.text.ui.controls
 
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.manga.reader.text.session.MangaReaderTextProgress
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.reader.appbars.ReaderMenuBounds
 import tachiyomi.i18n.*

@@ -20,7 +20,7 @@ import eu.kanade.tachiyomi.ui.base.migration.rememberAppMigrating
 import eu.kanade.tachiyomi.ui.home.HomeContentReadiness
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.home.LocalHomeContentReadiness
-import eu.kanade.tachiyomi.ui.home.navigation.openSyncFromRoot
+import eu.kanade.tachiyomi.ui.home.navigation.openSync
 import eu.kanade.tachiyomi.ui.main.AppStateBannerState
 import eu.kanade.tachiyomi.ui.main.HomeNavigatorContent
 import eu.kanade.tachiyomi.ui.main.OnboardingOnFirstStart
@@ -88,7 +88,7 @@ fun HomeHost(
                     currentOnReady()
                 }
                 HomeNavigatorContent(navigator = navigator, banners = banners, overlay = overlay)
-                SyncStopMessages(onOpen = { openSyncFromRoot(navigator) })
+                SyncStopMessages(onOpen = { navigator.openSync() })
                 ModelGpuCrashMessage()
                 SettingArrivalNotices(onOpenAll = { navigator.push(SettingsScreen(ArrivedSettingsScreen())) })
                 navigatorContent(navigator)

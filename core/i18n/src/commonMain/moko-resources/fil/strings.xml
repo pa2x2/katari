@@ -304,7 +304,6 @@
     <string name="share_page_info">%1$s: %2$s, pahina %3$d</string>
     <string name="also_set_chapter_settings_for_library">Ilapat din sa lahat ng mga entry sa aking aklatan</string>
     <string name="chapter_settings">Pagsasaayos ng Kabanata</string>
-    <string name="manga_from_library">Mula sa Aklatan</string>
     <string name="action_search_settings">Maghanap ng setting</string>
     <string name="pref_incognito_mode">Incognito na mode</string>
     <string name="pref_clear_history">Linisin ang kasaysayan</string>
@@ -422,9 +421,7 @@
     <string name="action_sort_unread_count">Dami ng di pa nabasa</string>
     <string name="empty_screen">Paano ba \'to</string>
     <string name="pref_reset_viewer_flags_error">Di ma-reset ang pagsasaayos sa reader</string>
-    <string name="pref_reset_viewer_flags_success">Na-reset na ang lahat ng setting sa reader</string>
     <string name="pref_reset_viewer_flags">I-reset ang pagsasaayos sa reader kada serye</string>
-    <string name="pref_reset_viewer_flags_summary">Rine-reset ang paraan ng pagbasa at orientation para sa lahat ng mga serye</string>
     <string name="ext_content_warning_safe">Ligtas</string>
     <string name="ext_content_warning_mixed">Halo</string>
     <string name="ext_content_warning_nsfw">18+</string>
@@ -452,7 +449,6 @@
     <string name="download_ahead">I-download agad</string>
     <string name="are_you_sure">Sigurado ka ba?</string>
     <string name="multi_lang">Marami</string>
-    <string name="remove_manga">Tatanggalin mo na ang \"%s\" mula sa iyong aklatan</string>
     <string name="updates_last_update_info">Huling update sa aklatan: %s</string>
     <string name="popular">Sikat</string>
     <string name="action_search_hint">Maghanap…</string>
@@ -531,7 +527,6 @@
     <string name="onboarding_permission_install_apps_description">Para mag-install ng mga extension ng source.</string>
     <string name="onboarding_permission_notifications_description">Maabisuhan para sa mga update sa aklatan at higit pa.</string>
     <string name="onboarding_permission_action_grant">Payagan</string>
-    <string name="manga_interval_expected_update">Mga bagong kabanata na nahulaang ilalabas sa loob ng %1$s, na tumitingin bawat %2$s.</string>
     <string name="onboarding_storage_help_info">Nag-a-update mula sa isang mas lumang bersyon at hindi sigurado kung ano ang pipiliin? Sumangguni sa gabay sa storage para sa higit pang impormasyon.</string>
     <string name="onboarding_storage_help_action">Gabay sa storage</string>
     <string name="manga_interval_custom_amount">Custom na frequency sa pag-update:</string>
@@ -624,8 +619,6 @@
     <string name="extensionStoresScreen.addStore.processing">Nagpoproseso…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">URL ng Store index</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Gusto mo bang idagdag ang extension store na nasa ibaba?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Tanggalin ang extension store</string>
-    <string name="extensionStoresScreen.deleteStore.body">Gusto mo bang tanggalin ang extension store na \"%1$s\" (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Ilagay ang vertical na navigator sa kaliwa</string>
     <string name="pref_vertical_navigator">Gamitin ang vertical na navigator sa</string>
     <string name="pref_vertical_navigator_height">Taas ng vertical na navigator</string>

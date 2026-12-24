@@ -31,9 +31,9 @@ class InProcessLibraryUpdateWorkChainTest {
         coEvery { queue.runUpdate(any(), any(), any(), any()) } coAnswers { awaitCancellation() }
         val work = InProcessWork(backgroundScope, mockk(), PersistedWork(directories))
         val chain = InProcessLibraryUpdateWorkChain(work, lazyOf(queue), selectionFile)
-        chain.append(LibraryUpdateInput(profileId = 1L))
+        val _ = chain.append(LibraryUpdateInput(profileId = 1L))
         val selection = selectionFile.write(listOf(5L))
-        chain.append(LibraryUpdateInput(profileId = 2L, selectionName = selection))
+        val _ = chain.append(LibraryUpdateInput(profileId = 2L, selectionName = selection))
         testScheduler.runCurrent()
 
         chain.remove(chain.currentUpdates().single { it.profileId == 2L })

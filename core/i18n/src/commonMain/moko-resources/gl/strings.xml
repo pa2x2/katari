@@ -220,7 +220,6 @@
     <string name="check_for_updates">Procurar actualizacións</string>
     <string name="licenses">Licenzas de código aberto</string>
     <string name="notification_incognito_text">Desactivar o modo incógnito</string>
-    <string name="manga_from_library">Da biblioteca</string>
     <string name="delete_category">Eliminar categoría</string>
     <string name="pinned_sources">Fixados</string>
     <string name="exclude">Excluír: %s</string>
@@ -279,7 +278,6 @@
     <string name="nav_zone_left">Esquerda</string>
     <string name="pref_landscape_zoom">Ampliar a imaxe en horizontal</string>
     <string name="label_data">Datos</string>
-    <string name="pref_reset_viewer_flags_success">Restableceuse a configuración do lector</string>
     <string name="publishing_finished">Publicación rematada</string>
     <string name="cancelled">Cancelada</string>
     <string name="action_set_as_default">Establecer por defecto</string>
@@ -299,7 +297,6 @@
     <string name="edge_nav">Marxe</string>
     <string name="database_clean">Non hai nada que borrar</string>
     <string name="pref_clear_webview_data">Borrar os datos do WebView</string>
-    <string name="pref_reset_viewer_flags_summary">Restablecer o modo de lectura e a orientación de tódalas series</string>
     <string name="action_sort_unread_count">Número de non lidos</string>
     <string name="action_show_manga">Mostrar o elemento</string>
     <string name="label_warning">Advertencia</string>
@@ -420,7 +417,6 @@
     <string name="remove_from_library">Eliminar da biblioteca</string>
     <string name="chapter_settings_updated">Actualizáronse os axustes por defecto dos capítulos</string>
     <string name="appwidget_updates_description">Ver os elementos da biblioteca actualizados recentemente</string>
-    <string name="remove_manga">Vas eliminar \"%s\" da túa biblioteca</string>
     <string name="no_next_chapter">Non se atopou a o capítulo seguinte</string>
     <string name="transition_pages_loading">Cargando páxinas…</string>
     <string name="transition_finished">Rematado:</string>
@@ -518,7 +514,6 @@
     <string name="pref_display_profile">Perfil de visualización personalizado</string>
     <string name="action_bar_up_description">Navegar arriba</string>
     <string name="library_sync_complete">A biblioteca sincronizouse correctamente</string>
-    <string name="manga_interval_expected_update">Prevese que o seguinte capítulo saia en %1$s, compróbase cada %2$s.</string>
     <string name="manga_interval_custom_amount">Frecuencia de actualización personalizada:</string>
     <string name="notification_updating_progress">Actualizando a biblioteca… (%s)</string>
     <string name="file_null_uri_error">Non se elixiu ningún arquivo</string>

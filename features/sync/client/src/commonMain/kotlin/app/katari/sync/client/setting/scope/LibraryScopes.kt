@@ -93,15 +93,6 @@ internal val LibraryScopes = PreferenceScopeTable(SettingsArea.LIBRARY) {
     // DuplicatePreferences
     person(
         "extended_duplicate_detection_enabled",
-        "extended_duplicate_detection_minimum_match_score",
-        "extended_duplicate_detection_description_weight",
-        "extended_duplicate_detection_author_weight",
-        "extended_duplicate_detection_artist_weight",
-        "extended_duplicate_detection_cover_weight",
-        "extended_duplicate_detection_genre_weight",
-        "extended_duplicate_detection_status_weight",
-        "extended_duplicate_detection_chapter_count_weight",
-        "extended_duplicate_detection_title_weight",
         "extended_duplicate_detection_title_exclusion_patterns",
     )
 

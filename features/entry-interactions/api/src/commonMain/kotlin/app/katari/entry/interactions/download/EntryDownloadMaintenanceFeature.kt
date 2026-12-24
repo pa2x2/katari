@@ -23,6 +23,12 @@ interface EntryDownloadMaintenanceFeature {
     /** Whether [removeEntryDownloads] would delete anything now. */
     suspend fun inspectEntry(entry: Entry): EntryDownloadMaintenanceInspection
 
+    /**
+     * How many downloaded chapters could be deleted once [entries] left their library: those a title in another
+     * library also has stay, and so do local titles' files, which are the titles themselves.
+     */
+    suspend fun downloadsLeavingWith(entries: List<Entry>): Int
+
     /** Deletes what is downloaded and queued of [entry], except files a title in another library also has. */
     suspend fun removeEntryDownloads(entry: Entry): EntryDownloadMaintenanceResult
 

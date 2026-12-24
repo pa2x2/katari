@@ -48,6 +48,7 @@ import eu.kanade.domain.source.interactor.TurnedOffSource
 import eu.kanade.domain.source.model.SourceFeed
 import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.service.BrowseFeedService
+import eu.kanade.presentation.browse.components.reason
 import eu.kanade.tachiyomi.ui.browse.feed.UnavailableFeedSource
 import eu.kanade.tachiyomi.ui.browse.feed.rememberFeedLabel
 import kotlinx.coroutines.launch
@@ -192,7 +193,7 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
                     null
                 }
                 is UnavailableFeedSource.TurnedOff ->
-                    TonedSpan(turnedOffText(unavailable), tone = ContentTone.Warning, keepWhole = true)
+                    TonedSpan(unavailable.turnedOff.reason(), tone = ContentTone.Warning, keepWhole = true)
                 is UnavailableFeedSource.NotInstalled -> notInstalledFix?.state
             },
             leading = {
@@ -226,10 +227,10 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
                         style = ButtonStyle.Text,
                         size = ButtonSize.Small,
                     )
-                    is UnavailableFeedSource.NotInstalled -> notInstalledFix?.install?.let { install ->
+                    is UnavailableFeedSource.NotInstalled -> notInstalledFix?.action?.let { action ->
                         Button(
-                            label = stringResource(MR.strings.action_install),
-                            onClick = install,
+                            label = action.label,
+                            onClick = action.onClick,
                             style = ButtonStyle.Text,
                             size = ButtonSize.Small,
                         )
@@ -240,11 +241,6 @@ private fun ReorderableCollectionItemScope.ManageFeedRow(
         )
     }
 }
-
-@Composable
-private fun turnedOffText(unavailable: UnavailableFeedSource.TurnedOff): String = stringResource(
-    if (unavailable.turnedOff.sourceOff) MR.strings.source_turned_off else MR.strings.source_language_turned_off,
-)
 
 @Composable
 private fun ManageFeedMenuItems(

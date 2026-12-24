@@ -317,7 +317,6 @@
     <string name="chapter_settings">Kapiteleinstellungen</string>
     <string name="share_page_info">%1$s: %2$s, Seite %3$d</string>
     <string name="action_search_settings">Einstellungen durchsuchen</string>
-    <string name="manga_from_library">Aus der Bibliothek</string>
     <string name="pref_incognito_mode">Inkognito-Modus</string>
     <string name="pref_clear_history">Verlauf löschen</string>
     <string name="clear_history_completed">Verlauf gelöscht</string>
@@ -432,9 +431,7 @@
     <string name="action_close">Schließen</string>
     <string name="source_empty_screen">Keine Quelle gefunden</string>
     <string name="action_sort_unread_count">Anzahl an Ungelesenem</string>
-    <string name="pref_reset_viewer_flags_summary">Setzt den Lesemodus und die Ausrichtung aller Serien zurück</string>
     <string name="pref_reset_viewer_flags">Lesereinstellungen für jede Serie zurücksetzen</string>
-    <string name="pref_reset_viewer_flags_success">Alle Lesereinstellungen zurückgesetzt</string>
     <string name="pref_reset_viewer_flags_error">Lesereinstellungen konnten nicht zurückgesetzt werden</string>
     <string name="empty_screen">Tja, das ist jetzt etwas peinlich</string>
     <string name="ext_content_warning_mixed">Gemischt</string>
@@ -455,7 +452,6 @@
     <string name="theme_tidalwave">Flutwelle</string>
     <string name="download_ahead">Im Voraus herunterladen</string>
     <string name="are_you_sure">Bist du dir sicher?</string>
-    <string name="remove_manga">Du bist gerade dabei, „%s“ aus deiner Bibliothek zu entfernen</string>
     <string name="multi_lang">Mehrere Sprachen</string>
     <string name="updates_last_update_info">Bibliothek zuletzt aktualisiert: %s</string>
     <string name="popular">Beliebt</string>
@@ -538,7 +534,6 @@
     <string name="manga_interval_custom_amount">Benutzerdefinierte Aktualisierungshäufigkeit:</string>
     <string name="onboarding_storage_help_info">Du aktualisierst von einer älteren Version und bist dir nicht sicher, was du auswählen sollst? Schau dir den Speicherleitfaden für mehr Informationen an.</string>
     <string name="onboarding_storage_help_action">Speicherleitfaden</string>
-    <string name="manga_interval_expected_update">Ca. %1$s bis zur Veröffentlichung neuer Kapitel, wird ca. alle %2$s überprüft.</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">Bald</string>
     <string name="ext_revoke_trust">Zertifikatsbestätigungen zurücknehmen</string>
@@ -628,8 +623,6 @@
     <string name="extensionStoresScreen.addStore.processing">Verarbeite…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Depot-Index-URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Möchtest du dieses Erweiterungsdepot hinzufügen?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Erweiterungsdepot entfernen</string>
-    <string name="extensionStoresScreen.deleteStore.body">Möchtest du das Erweiterungsdepot \"%1$s\" (%2$s) entfernen?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Vertikalen Navigator auf der linken Seite platzieren</string>
     <string name="pref_vertical_navigator">Verwende vertikalen Kapitelnavigator in</string>
     <string name="pref_vertical_navigator_height">Höhe des vertikalen Navigators</string>

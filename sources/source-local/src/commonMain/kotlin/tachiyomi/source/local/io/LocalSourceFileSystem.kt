@@ -15,8 +15,14 @@ class LocalSourceFileSystem(private val storageManager: StorageManager) {
         return storageManager.getLocalSourceDirectory()
     }
 
-    fun getFilesInBaseDirectory(): List<StorageFile> {
-        return getBaseDirectory()?.listFiles().orEmpty()
+    fun getContents(): LocalFolderContents {
+        val (directories, files) = getBaseDirectory()?.listFiles().orEmpty()
+            .filterNot { it.name.orEmpty().startsWith('.') }
+            .partition { it.isDirectory }
+        return LocalFolderContents(
+            seriesDirectories = directories.distinctBy { it.name },
+            looseChapters = files.filter(Format::isSupported),
+        )
     }
 
     fun getMangaDirectory(name: String): StorageFile? {

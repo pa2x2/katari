@@ -6,6 +6,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapterCounts
 import tachiyomi.domain.entry.model.EntryChapterProgressSummary
 import tachiyomi.domain.entry.repository.EntryProgressRepository
+import tachiyomi.domain.entry.service.EntryChapterProgress
 import tachiyomi.domain.entry.service.EntryLibraryContinueTarget
 import tachiyomi.domain.entry.service.EntryLibraryProgressMember
 import tachiyomi.domain.entry.service.EntryLibraryProgressResolution
@@ -72,6 +73,7 @@ internal class DefaultEntryLibraryProgressFeature(
     override fun merge(
         entryType: EntryType,
         members: List<EntryLibraryProgressSummary>,
+        versions: EntryChapterProgress?,
     ): EntryLibraryProgressResolution {
         if (!isApplicable(entryType)) return EntryLibraryProgressResolution.Inapplicable(entryType)
         require(members.isNotEmpty()) { "Cannot merge an empty Library progress group" }
@@ -93,10 +95,13 @@ internal class DefaultEntryLibraryProgressFeature(
             null
         }
 
+        val consumedCount = versions?.readCount?.toLong()
+            ?: members.sumOf(EntryLibraryProgressSummary::consumedCount)
         return EntryLibraryProgressResolution.Available(
             EntryLibraryProgressSummary(
-                totalCount = members.sumOf(EntryLibraryProgressSummary::totalCount),
-                consumedCount = members.sumOf(EntryLibraryProgressSummary::consumedCount),
+                totalCount = versions?.let { consumedCount + it.unreadCount }
+                    ?: members.sumOf(EntryLibraryProgressSummary::totalCount),
+                consumedCount = consumedCount,
                 hasStarted = members.any(EntryLibraryProgressSummary::hasStarted),
                 bookmarkCount = bookmarkCount,
                 inProgressItemId = inProgress?.inProgressItemId,

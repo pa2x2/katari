@@ -159,7 +159,7 @@ fun LibraryUpdateReportContent(
                     trailing = if (cardSize > 1) {
                         {
                             Button(
-                                label = stringResource(MR.strings.library_update_report_retry_all),
+                                label = stringResource(MR.strings.action_retry_all),
                                 onClick = { actions.onRetry(failedEntries) },
                                 style = ButtonStyle.Text,
                                 size = ButtonSize.Small,

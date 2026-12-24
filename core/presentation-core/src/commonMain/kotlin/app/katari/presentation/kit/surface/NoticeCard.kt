@@ -32,7 +32,8 @@ enum class NoticeTone { Info, Warning }
  * permission; [actionLabel] instead puts one action at its end, such as Resume. [dismissLabel] puts a way to put the
  * notice off before that action, such as Not now on the Library's suggestion to install missing extensions. The actions
  * stay beside the text while it keeps a readable line, and go under it where they would squeeze it. [progress] (0..1)
- * adds a bar under the text for work the notice follows, such as a restore. Use it instead of a card with an icon of
+ * adds a bar under the text for work the notice follows, such as a restore. [detail] follows the text in smaller type,
+ * such as what gets waiting downloads going again under what they wait for. Use it instead of a card with an icon of
  * your own.
  */
 @Composable
@@ -47,13 +48,14 @@ fun NoticeCard(
     dismissLabel: String? = null,
     onDismiss: () -> Unit = {},
     progress: (() -> Float)? = null,
+    detail: String? = null,
 ) {
     val spacing = KatariTheme.spacing
     val content: @Composable () -> Unit = {
         if (actionLabel != null || dismissLabel != null) {
             TrailingControlsLayout(
                 leading = { Icon(icon ?: tone.icon, contentDescription = null) },
-                words = { Text(text = text, role = TextRole.Body) },
+                words = { NoticeText(text, detail) },
                 trailing = {
                     FlowRow(horizontalArrangement = Arrangement.End) {
                         dismissLabel?.let {
@@ -88,7 +90,7 @@ fun NoticeCard(
             ) {
                 Icon(icon ?: tone.icon, contentDescription = null)
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.s)) {
-                    Text(text = text, role = TextRole.Body)
+                    NoticeText(text, detail)
                     if (progress != null) {
                         WavyProgressIndicator(Modifier.fillMaxWidth(), progress = progress, onContainer = true)
                     }
@@ -118,6 +120,14 @@ fun NoticeCard(
             outlined = true,
             content = content,
         )
+    }
+}
+
+@Composable
+private fun NoticeText(text: String, detail: String?) {
+    Column {
+        Text(text = text, role = TextRole.Body)
+        if (detail != null) Text(text = detail, role = TextRole.Supporting)
     }
 }
 

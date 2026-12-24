@@ -40,9 +40,41 @@
         <item quantity="one">%2$s leaves the library with its %1$d title:</item>
         <item quantity="other">%2$s leaves the library with all %1$d of its titles:</item>
     </plurals>
-    <plurals name="remove_entries_leave_library">
-        <item quantity="one">%d entry leaves the library.</item>
-        <item quantity="other">%d entries leave the library.</item>
+    <plurals name="remove_titles_from_library">
+        <item quantity="one">Remove %d title from your library?</item>
+        <item quantity="other">Remove %d titles from your library?</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_chapters">
+        <item quantity="one">Also delete %d downloaded chapter</item>
+        <item quantity="other">Also delete %d downloaded chapters</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_episodes">
+        <item quantity="one">Also delete %d downloaded episode</item>
+        <item quantity="other">Also delete %d downloaded episodes</item>
+    </plurals>
+    <plurals name="also_delete_downloaded_items">
+        <item quantity="one">Also delete %d downloaded item</item>
+        <item quantity="other">Also delete %d downloaded items</item>
+    </plurals>
+    <plurals name="downloaded_chapters_are_deleted">
+        <item quantity="one">%d chapter is deleted from this device.</item>
+        <item quantity="other">%d chapters are deleted from this device.</item>
+    </plurals>
+    <plurals name="downloaded_episodes_are_deleted">
+        <item quantity="one">%d episode is deleted from this device.</item>
+        <item quantity="other">%d episodes are deleted from this device.</item>
+    </plurals>
+    <plurals name="downloaded_items_are_deleted">
+        <item quantity="one">%d item is deleted from this device.</item>
+        <item quantity="other">%d items are deleted from this device.</item>
+    </plurals>
+    <plurals name="delete_downloads_of_titles">
+        <item quantity="one">Delete the downloads of %d title?</item>
+        <item quantity="other">Delete the downloads of %d titles?</item>
+    </plurals>
+    <plurals name="titles_stay_in_library">
+        <item quantity="one">The title stays in your library.</item>
+        <item quantity="other">The titles stay in your library.</item>
     </plurals>
     <plurals name="remove_merged_entry_takes_titles">
         <item quantity="one">%2$s takes its %1$d title with it.</item>
@@ -277,6 +309,21 @@
         <item quantity="other">Missing %1$s items</item>
     </plurals>
 
+    <plurals name="hidden_chapters">
+        <item quantity="one">%1$d chapter hidden</item>
+        <item quantity="other">%1$d chapters hidden</item>
+    </plurals>
+
+    <plurals name="hidden_episodes">
+        <item quantity="one">%1$d episode hidden</item>
+        <item quantity="other">%1$d episodes hidden</item>
+    </plurals>
+
+    <plurals name="hidden_items">
+        <item quantity="one">%1$d item hidden</item>
+        <item quantity="other">%1$d items hidden</item>
+    </plurals>
+
     <plurals name="marked_chapters_read">
         <item quantity="one">%d chapter marked as read</item>
         <item quantity="other">%d chapters marked as read</item>
@@ -454,11 +501,6 @@
         <item quantity="other">%d stores</item>
     </plurals>
 
-    <plurals name="pref_duplicate_detection_title_exclusions_count">
-        <item quantity="one">%d exclusion rule</item>
-        <item quantity="other">%d exclusion rules</item>
-    </plurals>
-
     <!--Migration-->
     <plurals name="migrationListScreen.migrateDialog.migrateTitle">
         <item quantity="one">Migrate %1$d entry?</item>
@@ -504,7 +546,20 @@
         <item quantity="one">%1$d of %2$d source answered</item>
         <item quantity="other">%1$d of %2$d sources answered</item>
     </plurals>
-    <plurals name="library_updates_failed">
+    <plurals name="download_count">
+        <item quantity="one">%d download</item>
+        <item quantity="other">%d downloads</item>
+    </plurals>
+    <plurals name="downloads_failed">
+        <item quantity="one">%d download failed</item>
+        <item quantity="other">%d downloads failed</item>
+    </plurals>
+    <!-- The last line of a list that names only some -->
+    <plurals name="and_more">
+        <item quantity="one">and %d more</item>
+        <item quantity="other">and %d more</item>
+    </plurals>
+    <plurals name="failed_count">
         <item quantity="one">%d failed</item>
         <item quantity="other">%d failed</item>
     </plurals>
@@ -588,6 +643,17 @@
     <plurals name="chapter_languages_hidden">
         <item quantity="one">%d language hidden</item>
         <item quantity="other">%d languages hidden</item>
+    </plurals>
+    <!-- Under the title of the page that finds replacements for the series being moved, after their source's name -->
+    <plurals name="entries_selected_to_move">
+        <item quantity="one">%1$d selected entry</item>
+        <item quantity="other">%1$d selected entries</item>
+    </plurals>
+
+    <!-- Under "Scanlator" in a series' chapter filters: how many scanlators' chapters are hidden -->
+    <plurals name="scanlators_hidden">
+        <item quantity="one">%d hidden</item>
+        <item quantity="other">%d hidden</item>
     </plurals>
     <plurals name="updates_hidden">
         <item quantity="one">%d hidden</item>
@@ -679,7 +745,7 @@
         <item quantity="one">Sends it to your other devices</item>
         <item quantity="other">Sends them to your other devices</item>
     </plurals>
-    <plurals name="sync_arrived_list_more">
+    <plurals name="name_and_more">
         <item quantity="one">%1$s and %2$d more</item>
         <item quantity="other">%1$s and %2$d more</item>
     </plurals>
@@ -698,10 +764,6 @@
     <plurals name="sync_status_held_aside">
         <item quantity="one">%d synced change waits for a Katari update</item>
         <item quantity="other">%d synced changes wait for a Katari update</item>
-    </plurals>
-    <plurals name="sync_download_request_and_more">
-        <item quantity="one">%1$s and %2$d more</item>
-        <item quantity="other">%1$s and %2$d more</item>
     </plurals>
     <!-- %1$s is the device's name, %2$d how many days a request waits for it -->
     <plurals name="sync_download_requested_later">
@@ -725,6 +787,22 @@
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>
     </plurals>
+    <plurals name="extension_store_delete_kept">
+        <item quantity="one">The extension you installed from it gets no more updates. If you keep it, it goes on working.</item>
+        <item quantity="other">The %d extensions you installed from it get no more updates. If you keep them, they go on working.</item>
+    </plurals>
+    <plurals name="extension_store_delete_uninstall">
+        <item quantity="one">Uninstall it too</item>
+        <item quantity="other">Uninstall them too</item>
+    </plurals>
+    <plurals name="local_source_loose_files">
+        <item quantity="one">%d file doesn’t show: it needs a folder of its own</item>
+        <item quantity="other">%d files don’t show: each needs a folder of its own</item>
+    </plurals>
+    <plurals name="sources_turned_off_count">
+        <item quantity="one">%d source is turned off</item>
+        <item quantity="other">%d sources are turned off</item>
+    </plurals>
     <plurals name="missing_extensions_titles">
         <item quantity="one">%d title</item>
         <item quantity="other">%d titles</item>
@@ -736,6 +814,14 @@
     <plurals name="missing_extensions_notice_profiles">
         <item quantity="one">%d title in another profile needs an extension that isn\'t installed here</item>
         <item quantity="other">%d titles across your profiles need extensions that aren\'t installed here</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice">
+        <item quantity="one">%d title in your library needs an extension you haven\'t trusted here</item>
+        <item quantity="other">%d titles in your library need extensions you haven\'t trusted here</item>
+    </plurals>
+    <plurals name="untrusted_extensions_notice_profiles">
+        <item quantity="one">%d title in another profile needs an extension you haven\'t trusted here</item>
+        <item quantity="other">%d titles across your profiles need extensions you haven\'t trusted here</item>
     </plurals>
     <plurals name="onboarding_finish_arriving_missing">
         <item quantity="one">Your library is downloading. So far, %d title needs an extension you can install here.</item>

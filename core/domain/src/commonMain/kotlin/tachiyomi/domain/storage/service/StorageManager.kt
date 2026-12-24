@@ -1,10 +1,20 @@
 package tachiyomi.domain.storage.service
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -13,6 +23,7 @@ import tachiyomi.core.common.storage.MediaScanner
 import tachiyomi.core.common.storage.StorageFile
 import tachiyomi.core.common.storage.StorageFileResolver
 import kotlin.concurrent.Volatile
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The [StorageFolders] in the storage location the user picked. Each is made when the location lacks it; every one is
@@ -39,6 +50,7 @@ class StorageManager(
             .drop(1)
             .distinctUntilChanged()
             .onEach {
+                storagePreferences.downloadsSize.delete()
                 baseDir()?.let { parent ->
                     parent.createDirectory(StorageFolders.AUTOMATIC_BACKUPS)
                     parent.createDirectory(StorageFolders.LOCAL_SOURCE)
@@ -55,6 +67,56 @@ class StorageManager(
 
     fun getLocalSourceDirectory(): StorageFile? = baseDir()?.createDirectory(StorageFolders.LOCAL_SOURCE)
 
+    /**
+     * Asks the storage about the location the user picked, so it is current also after the folder was removed or made
+     * read-only while the app runs.
+     */
+    fun locationState(): StorageLocationState {
+        val uri = storagePreferences.pickedStorageDirectory() ?: return StorageLocationState.NotPicked
+        return stateOf(uri)
+    }
+
+    /** Whether the app could keep its files in the folder at [uri], which the user is about to pick. */
+    fun stateOf(uri: String): StorageLocationState {
+        val folder = files.fromUri(uri)?.takeIf { it.isDirectory } ?: return StorageLocationState.Gone
+        return if (folder.canWrite()) StorageLocationState.Ready else StorageLocationState.ReadOnly
+    }
+
+    /** The [locationState] now, again whenever a location is picked, and as it changes while collected. */
+    fun locationStates(): Flow<StorageLocationState> = storagePreferences.pickedStorageDirectoryChanges()
+        .distinctUntilChanged()
+        .flatMapLatest {
+            flow {
+                while (true) {
+                    emit(locationState())
+                    delay(LOCATION_CHECK_INTERVAL)
+                }
+            }.distinctUntilChanged()
+        }
+        .flowOn(Dispatchers.IO)
+
+    /**
+     * Counts what the downloads folder holds, which takes a while for a big one. The size from last time stands in until
+     * then; without one, the count so far does.
+     */
+    fun downloadsSize(): Flow<DownloadsSize> = flow {
+        val last = storagePreferences.downloadsSize.get()
+        if (last >= 0) emit(DownloadsSize(last, isCounting = false))
+        var counted = 0L
+        val folders = ArrayDeque(listOfNotNull(getDownloadsDirectory()))
+        while (folders.isNotEmpty()) {
+            currentCoroutineContext().ensureActive()
+            folders.removeLast().listWithDetails().forEach { listed ->
+                if (listed.isDirectory) folders += listed.file else counted += listed.length
+            }
+            if (last < 0) emit(DownloadsSize(counted, isCounting = true))
+        }
+        storagePreferences.downloadsSize.set(counted)
+        emit(DownloadsSize(counted, isCounting = false))
+    }
+        .conflate()
+        .flowOn(Dispatchers.IO)
+
     // Opening a picked document folder asks its provider, so the folder is kept while the location stays the same. A
     // location that is no folder isn't kept, so it is found once it is back, such as a removed SD card.
     private fun baseDir(): StorageFile? {
@@ -66,4 +128,9 @@ class StorageManager(
     }
 
     private class PickedLocation(val uri: String, val folder: StorageFile)
+
+    private companion object {
+        // Neither platform tells when the folder goes, so it is asked for at an interval
+        val LOCATION_CHECK_INTERVAL = 5.seconds
+    }
 }

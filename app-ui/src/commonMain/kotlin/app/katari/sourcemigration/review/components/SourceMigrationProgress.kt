@@ -24,6 +24,7 @@ internal fun SourceMigrationDiscoveryProgress(
     completed: Int,
     total: Int,
     paused: Boolean,
+    waitingForNetwork: Boolean,
     modifier: Modifier = Modifier,
 ) {
     GroupCard(
@@ -57,7 +58,13 @@ internal fun SourceMigrationDiscoveryProgress(
                     )
                 } else {
                     StatusPill(
-                        text = stringResource(MR.strings.sourceMigrationReview_running),
+                        text = stringResource(
+                            if (waitingForNetwork) {
+                                MR.strings.waiting_for_network
+                            } else {
+                                MR.strings.sourceMigrationReview_running
+                            },
+                        ),
                         tone = StatusTone.Checking,
                     )
                 }
@@ -66,6 +73,7 @@ internal fun SourceMigrationDiscoveryProgress(
                 progress = { fraction(completed, total) },
                 modifier = Modifier.fillMaxWidth(),
                 running = !paused,
+                onContainer = true,
             )
             Text(
                 text = stringResource(MR.strings.sourceMigrationReview_discoveryBackground),

@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.reader.viewer.strip
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,6 +37,7 @@ import androidx.compose.ui.unit.IntSize
 import app.katari.entry.interactions.viewer.single.FinishedSingleTitle
 import app.katari.entry.viewer.chrome.ui.tap.readerTapRole
 import app.katari.presentation.kit.gesture.TapZoneRole
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.layout.PageStrip
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.rememberMotionScope

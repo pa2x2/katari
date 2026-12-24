@@ -2,6 +2,7 @@ package eu.kanade.presentation.more.settings.screen.data
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -149,7 +150,7 @@ class CreateBackupScreen : Screen() {
 
 /**
  * Where the backup goes: a destination, or a file the person chooses (D018). It opens a picker of every destination,
- * which grows with them; [destination] is null for a file.
+ * which grows with them, and sets up one that isn't yet; [destination] is null for a file.
  */
 @Composable
 private fun SaveToRow(
@@ -159,6 +160,16 @@ private fun SaveToRow(
 ) {
     val anchor = rememberPopoverAnchor()
     var open by rememberSaveable { mutableStateOf(false) }
+    val pages = LocalAppUiGraph.current.backupDestinationPages
+    val setUps = pages.associate { it.destinationId to it.rememberOpenPlace() }
+    // The one the person is setting up from here, which the backup then goes to
+    var settingUp by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(destinations, settingUp) {
+        destinations.firstOrNull { it.destination.id == settingUp && it.isSetUp }?.let {
+            onPick(it)
+            settingUp = null
+        }
+    }
     SettingsRow(
         title = stringResource(MR.strings.backup_save_to),
         subtitle = destination?.let { placeText(it) } ?: stringResource(MR.strings.backup_to_file),
@@ -179,6 +190,8 @@ private fun SaveToRow(
             title = stringResource(MR.strings.backup_save_to),
             choices = destinations.map { state ->
                 val place = state.place
+                val needsSetup = place as? BackupDestinationPlace.NeedsSetup
+                val setUp = setUps[state.destination.id]
                 PickerChoice(
                     key = state.destination.id,
                     title = stringResource(state.destination.name),
@@ -189,7 +202,17 @@ private fun SaveToRow(
                         is BackupDestinationPlace.NeedsSetup -> stringResource(place.reason)
                         null -> null
                     },
-                    enabled = state.isSetUp,
+                    subtitleTone = if (needsSetup?.isProblem == true) ContentTone.Error else ContentTone.Inherit,
+                    enabled = place != null,
+                    firstStep = if (needsSetup != null && setUp != null) {
+                        PickerChoice.FirstStep(stringResource(needsSetup.action)) {
+                            open = false
+                            settingUp = state.destination.id
+                            setUp()
+                        }
+                    } else {
+                        null
+                    },
                 )
             } + PickerChoice(
                 key = FILE_KEY,

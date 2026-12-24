@@ -35,7 +35,7 @@ data class EntryTypePresentation(
     val childCountPlural: PluralsResource,
     val completedChildCountPlural: PluralsResource,
     val missingChildCountPlural: PluralsResource,
-    val childCountReasonLabel: StringResource,
+    val hiddenChildCountPlural: PluralsResource,
     /** Says the merge picker lists only this type, as a merged entry holds one type. */
     val mergeTargetsNoteLabel: StringResource,
     /** Heads the merge picker's list of every library entry of this type. */
@@ -56,6 +56,8 @@ data class EntryTypePresentation(
     val otherChildrenLabel: StringResource,
     /** Stands under the header of a group with no children yet. */
     val noChildrenYetLabel: StringResource,
+    /** Selects every child of a group, from the group's header. */
+    val selectGroupChildrenLabel: StringResource,
     /** Who made a child, such as a manga's scanlator, as the chapter filter names it. */
     val scanlatorLabel: StringResource,
     val excludeScanlatorsLabel: StringResource,
@@ -69,18 +71,32 @@ data class EntryTypePresentation(
     val alsoSetSettingsForLibraryLabel: StringResource,
     val settingsUpdatedLabel: StringResource,
     val downloadAmountPlural: PluralsResource,
+    /** Offers to delete what is downloaded along with something else, such as a title leaving the library. */
+    val alsoDeleteDownloadsPlural: PluralsResource,
+    /** Says how many downloaded children are about to be deleted. */
+    val deletedDownloadsPlural: PluralsResource,
     val downloadUnconsumedLabel: StringResource,
     /** Heads an entry's choices about what happens when it gets new children, such as whether they download. */
     val newChildrenHeaderLabel: StringResource,
     val downloadNewChildrenLabel: StringResource,
     val downloadNumberSortLabel: StringResource,
-    val intervalExpectedUpdateLabel: StringResource,
-    val intervalExpectedUpdateNullLabel: StringResource,
+    val releaseEstimate: EntryReleaseEstimateVocabulary,
     val immersiveOpenLabel: StringResource,
     val immersiveOpenIcon: ImageVector,
     val historySubtitle: EntryHistorySubtitlePresentation,
     val partialProgress: EntryPartialProgressPresentation,
     val updateNotification: EntryUpdateNotificationVocabulary,
+)
+
+/** Says when an entry's next child is expected. */
+data class EntryReleaseEstimateVocabulary(
+    /** Takes the days until then and the days between releases. */
+    val expected: StringResource,
+    /** Takes the days between releases. */
+    val expectedToday: StringResource,
+    /** Takes the day of the last release, for an entry that stopped releasing. */
+    val stopped: StringResource,
+    val none: StringResource,
 )
 
 /** Says how many children, or whole titles, were just marked. */
@@ -175,7 +191,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
     childCountPlural = MR.plurals.entry_num_items,
     completedChildCountPlural = MR.plurals.activity_completed_items,
     missingChildCountPlural = MR.plurals.missing_items,
-    childCountReasonLabel = MR.strings.items,
+    hiddenChildCountPlural = MR.plurals.hidden_items,
     mergeTargetsNoteLabel = MR.strings.merge_targets_note_generic,
     mergeTargetsAllLabel = MR.strings.merge_targets_all_generic,
     noPinnedSourcesLabel = MR.strings.no_pinned_sources_generic,
@@ -189,6 +205,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
     noChildrenMatchLabel = MR.strings.items_no_match,
     otherChildrenLabel = MR.strings.chapter_group_other_items,
     noChildrenYetLabel = MR.strings.chapter_group_no_items_yet,
+    selectGroupChildrenLabel = MR.strings.chapter_group_select_items,
     scanlatorLabel = MR.strings.scanlator,
     excludeScanlatorsLabel = MR.strings.exclude_scanlators,
     noScanlatorsFoundLabel = MR.strings.no_scanlators_found,
@@ -200,12 +217,18 @@ val genericEntryTypePresentation = EntryTypePresentation(
     alsoSetSettingsForLibraryLabel = MR.strings.also_set_item_settings_for_library,
     settingsUpdatedLabel = MR.strings.item_settings_updated,
     downloadAmountPlural = MR.plurals.download_amount_items,
+    alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_items,
+    deletedDownloadsPlural = MR.plurals.downloaded_items_are_deleted,
     downloadUnconsumedLabel = MR.strings.download_unseen,
     newChildrenHeaderLabel = MR.strings.entry_new_items_header,
     downloadNewChildrenLabel = MR.strings.pref_download_new,
     downloadNumberSortLabel = MR.strings.action_order_by_item_number,
-    intervalExpectedUpdateLabel = MR.strings.item_interval_expected_update,
-    intervalExpectedUpdateNullLabel = MR.strings.item_interval_expected_update_null,
+    releaseEstimate = EntryReleaseEstimateVocabulary(
+        expected = MR.strings.item_interval_expected_update,
+        expectedToday = MR.strings.item_interval_expected_update_today,
+        stopped = MR.strings.item_interval_no_release,
+        none = MR.strings.item_interval_expected_update_null,
+    ),
     immersiveOpenLabel = MR.strings.action_open,
     immersiveOpenIcon = MaterialSymbols.Rounded.OpenInFull,
     historySubtitle = EntryHistorySubtitlePresentation.NameAndTimestamp,

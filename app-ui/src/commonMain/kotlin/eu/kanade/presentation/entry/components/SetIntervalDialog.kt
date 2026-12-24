@@ -15,16 +15,16 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.entry.updates.entryReleaseEstimateText
 import eu.kanade.tachiyomi.source.entry.EntryType
+import tachiyomi.domain.entry.service.nextupdate.ExpectedRelease
 import tachiyomi.domain.entry.service.nextupdate.FetchInterval
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.time.Instant
 
 /** Explains when the entry is expected to update next; debug builds can also set a custom interval. */
 @Composable
 fun SetIntervalDialog(
     interval: Int,
-    nextUpdate: Instant?,
+    release: ExpectedRelease?,
     entryType: EntryType? = null,
     onDismissRequest: () -> Unit,
     onValueChanged: ((Int) -> Unit)? = null,
@@ -41,7 +41,7 @@ fun SetIntervalDialog(
         dismiss = DialogAction(stringResource(MR.strings.action_cancel), onDismissRequest),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
-            Text(entryReleaseEstimateText(interval, nextUpdate, entryType))
+            Text(entryReleaseEstimateText(release, entryType))
 
             if (onValueChanged != null && LocalAppUiGraph.current.entryUpdateIntervalAvailability.isOffered) {
                 val default = stringResource(MR.strings.label_default)

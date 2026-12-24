@@ -3,6 +3,7 @@ package app.katari.desktop.reader
 import app.katari.entry.interactions.reader.settings.BookDocumentReaderSettings
 import app.katari.entry.interactions.reader.window.BookReaderNavigation
 import cafe.adriel.voyager.navigator.Navigator
+import eu.kanade.presentation.more.settings.screen.textrules.BookTextRulesScreen
 import eu.kanade.tachiyomi.ui.main.destination.showRelatedEntry
 import eu.kanade.tachiyomi.ui.main.destination.showViewedEntry
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
@@ -32,6 +33,10 @@ internal class WindowBookReaderNavigation(
                 viewerSettingsHighlight = null,
             ),
         )
+    }
+
+    override fun openTextRules() {
+        navigator.push(SettingsScreen(BookTextRulesScreen()))
     }
 
     override fun openEntry(entryId: Long) {

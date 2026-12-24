@@ -23,7 +23,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * Asks for a profile's name, refusing an empty one or one another profile already has. The field opens empty with
  * [suggestion] greyed in it, the name kept when nothing is typed, such as a new profile's suggested name or the
  * current one when renaming (D121). [confirmLabel] says what confirming does: Add makes a new profile, Save keeps a
- * name.
+ * name. [note] says under the field what follows, such as how a new profile starts.
  */
 @Composable
 internal fun ProfileNameDialog(
@@ -33,6 +33,7 @@ internal fun ProfileNameDialog(
     onDismissRequest: () -> Unit,
     onConfirm: (String) -> Unit,
     originalProfileId: Long? = null,
+    note: String? = null,
     confirmLabel: String = stringResource(
         if (originalProfileId ==
             null
@@ -76,7 +77,7 @@ internal fun ProfileNameDialog(
                 .focusRequester(focusRequester),
             label = stringResource(MR.strings.name),
             placeholder = suggestion.ifEmpty { null },
-            supportingText = if (showDuplicate) stringResource(MR.strings.profiles_name_exists) else null,
+            supportingText = if (showDuplicate) stringResource(MR.strings.profiles_name_exists) else note,
             isError = showDuplicate,
         )
     }

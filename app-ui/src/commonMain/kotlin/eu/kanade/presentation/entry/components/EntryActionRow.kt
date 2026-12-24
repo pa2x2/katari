@@ -4,11 +4,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.Label
+import app.katari.icons.materialsymbols.rounded.ContentCopy
+import app.katari.icons.materialsymbols.rounded.Delete
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Update
 import app.katari.icons.materialsymbols.roundedfilled.Warning
 import app.katari.presentation.kit.button.ActionButton
 import app.katari.presentation.kit.button.ActionButtonRow
+import app.katari.presentation.kit.menu.ContextMenuBox
+import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.sheet.PopoverAnchor
 import app.katari.presentation.kit.sheet.popoverAnchor
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
@@ -47,17 +52,22 @@ fun EntryActionRow(
                 onClick = onAddToLibraryClicked,
             )
         } else {
-            ActionButton(
-                label = if (favorite) {
-                    stringResource(MR.strings.in_library)
-                } else {
-                    stringResource(MR.strings.add_to_library)
-                },
-                icon = EntryActionIcons.library(favorite),
-                tone = if (favorite) ContentTone.Primary else QuietTone,
-                onClick = onAddToLibraryClicked,
-                onLongClick = onEditCategory,
-            )
+            ContextMenuBox(
+                menu = { close -> InLibraryMenuItems(close, onEditCategory, onRemove = onAddToLibraryClicked) },
+                enabled = favorite,
+            ) {
+                ActionButton(
+                    label = if (favorite) {
+                        stringResource(MR.strings.in_library)
+                    } else {
+                        stringResource(MR.strings.add_to_library)
+                    },
+                    icon = EntryActionIcons.library(favorite),
+                    tone = if (favorite) ContentTone.Primary else QuietTone,
+                    onClick = onAddToLibraryClicked,
+                    onLongClick = onEditCategory,
+                )
+            }
         }
         if (updatesLabel != null) {
             ActionButton(
@@ -73,13 +83,17 @@ fun EntryActionRow(
             )
         }
         if (onWebViewClicked != null) {
-            ActionButton(
-                label = stringResource(MR.strings.action_web_view),
-                icon = MaterialSymbols.Rounded.OpenInBrowser,
-                tone = QuietTone,
-                onClick = onWebViewClicked,
-                onLongClick = onWebViewLongClicked,
-            )
+            ContextMenuBox(
+                menu = { close -> WebViewMenuItems(close, onWebViewClicked, onCopyLink = onWebViewLongClicked) },
+            ) {
+                ActionButton(
+                    label = stringResource(MR.strings.action_web_view),
+                    icon = MaterialSymbols.Rounded.OpenInBrowser,
+                    tone = QuietTone,
+                    onClick = onWebViewClicked,
+                    onLongClick = onWebViewLongClicked,
+                )
+            }
         }
         if (onMergeWithClicked != null) {
             ActionButton(
@@ -97,6 +111,50 @@ fun EntryActionRow(
                 onClick = onDuplicatesClicked,
             )
         }
+    }
+}
+
+@Composable
+private fun InLibraryMenuItems(close: () -> Unit, onEditCategory: (() -> Unit)?, onRemove: () -> Unit) {
+    if (onEditCategory != null) {
+        DropdownMenuItem(
+            label = stringResource(MR.strings.action_move_category),
+            onClick = {
+                close()
+                onEditCategory()
+            },
+            icon = MaterialSymbols.AutoMirroredRounded.Label,
+        )
+    }
+    DropdownMenuItem(
+        label = stringResource(MR.strings.remove_from_library),
+        onClick = {
+            close()
+            onRemove()
+        },
+        icon = MaterialSymbols.Rounded.Delete,
+    )
+}
+
+@Composable
+private fun WebViewMenuItems(close: () -> Unit, onOpen: () -> Unit, onCopyLink: (() -> Unit)?) {
+    DropdownMenuItem(
+        label = stringResource(MR.strings.action_open),
+        onClick = {
+            close()
+            onOpen()
+        },
+        icon = MaterialSymbols.Rounded.OpenInBrowser,
+    )
+    if (onCopyLink != null) {
+        DropdownMenuItem(
+            label = stringResource(MR.strings.action_copy_link),
+            onClick = {
+                close()
+                onCopyLink()
+            },
+            icon = MaterialSymbols.Rounded.ContentCopy,
+        )
     }
 }
 

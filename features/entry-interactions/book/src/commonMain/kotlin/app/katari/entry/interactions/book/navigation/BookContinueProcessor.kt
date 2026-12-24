@@ -7,7 +7,7 @@ import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.EntryProgressState
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
-import tachiyomi.domain.entry.service.firstToContinue
+import tachiyomi.domain.entry.service.chapterToContinue
 
 internal object BookContinueProcessor : EntryContinueProcessor {
     override fun findNext(
@@ -17,13 +17,13 @@ internal object BookContinueProcessor : EntryContinueProcessor {
         mergeKind: MergeKind,
     ): EntryChapter? {
         entry.requireBook()
-        val chapterById = chapters.associateBy(EntryChapter::id)
-        return progressStates
-            .asSequence()
-            .filter { !it.completed && !it.locator.isEmpty }
-            .sortedByDescending { it.locatorUpdatedAt }
-            .mapNotNull { it.chapterId?.let(chapterById::get) }
-            .firstOrNull()
-            ?: chapters.firstToContinue(entry, MergedReading.fromProgress(mergeKind, entry, chapters, progressStates))
+        return chapters.chapterToContinue(
+            entry = entry,
+            reading = MergedReading.fromProgress(mergeKind, entry, chapters, progressStates),
+            begun = progressStates
+                .filter { !it.completed && !it.locator.isEmpty }
+                .sortedByDescending { it.locatorUpdatedAt }
+                .mapNotNull(EntryProgressState::chapterId),
+        )
     }
 }

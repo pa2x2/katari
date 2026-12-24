@@ -3,7 +3,6 @@ package app.katari.presentation.kit.sheet
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,6 +30,7 @@ import app.katari.presentation.kit.dialog.DialogBackHandler
 import app.katari.presentation.kit.dialog.OutsideTapArea
 import app.katari.presentation.kit.feedback.ScreenSnackbarHost
 import app.katari.presentation.kit.feedback.SnackbarHostState
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.layout.RowListMaxWidth
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.WrappedRowMinWidth

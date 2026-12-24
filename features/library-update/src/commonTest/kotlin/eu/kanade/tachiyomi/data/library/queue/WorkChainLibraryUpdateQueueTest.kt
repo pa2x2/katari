@@ -46,9 +46,9 @@ class WorkChainLibraryUpdateQueueTest {
     @Test
     fun `another profile's update waits behind the running one`() = runTest {
         active.activeProfileId = MAIN
-        queue.startNow() shouldBe LibraryUpdateStart.Started
+        queue.startNow() shouldBe LibraryUpdateStart.Started("0")
         active.activeProfileId = KIDS
-        queue.startNow() shouldBe LibraryUpdateStart.Queued("Main")
+        queue.startNow() shouldBe LibraryUpdateStart.Queued("1", "Main")
 
         queue.stateFlow(KIDS).first() shouldBe LibraryUpdateState.Waiting("Main")
         chain.currentUpdates().map { it.profileId to it.isRunning } shouldBe listOf(MAIN to true, KIDS to false)
@@ -84,7 +84,7 @@ class WorkChainLibraryUpdateQueueTest {
 
         queue.stateFlow(KIDS).first() shouldBe null
         chain.currentUpdates().map { it.profileId to it.isRunning } shouldBe listOf(MAIN to true)
-        queue.startNow() shouldBe LibraryUpdateStart.Queued("Main")
+        queue.startNow() shouldBe LibraryUpdateStart.Queued("2", "Main")
     }
 
     /**
@@ -100,7 +100,7 @@ class WorkChainLibraryUpdateQueueTest {
 
         override suspend fun currentUpdates(): List<ChainedLibraryUpdate> = chained.value
 
-        override suspend fun append(input: LibraryUpdateInput) {
+        override suspend fun append(input: LibraryUpdateInput): String {
             val update = ChainedLibraryUpdate(
                 id = "${nextId++}",
                 profileId = input.profileId,
@@ -109,6 +109,7 @@ class WorkChainLibraryUpdateQueueTest {
                 progress = null,
             )
             chained.value = (chained.value + update).runningFirst()
+            return update.id
         }
 
         override suspend fun remove(update: ChainedLibraryUpdate) {

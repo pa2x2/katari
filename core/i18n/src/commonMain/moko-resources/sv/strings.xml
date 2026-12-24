@@ -296,7 +296,6 @@
     <string name="action_set_as_default">Ange som standard</string>
     <string name="also_set_chapter_settings_for_library">Gäller även alla artiklar i biblioteket</string>
     <string name="chapter_settings">Kapitelinställningar</string>
-    <string name="manga_from_library">Från biblioteket</string>
     <string name="pref_incognito_mode">Inkognitoläge</string>
     <string name="pref_clear_history">Rensa historik</string>
     <string name="clear_history_completed">Historiken har tagits bort</string>
@@ -414,8 +413,6 @@
     <string name="source_empty_screen">Ingen källa hittad</string>
     <string name="pref_reset_viewer_flags_error">Kunde inte återställa läsarinställningarna</string>
     <string name="pref_reset_viewer_flags">Återställ läsinställningarna per serie</string>
-    <string name="pref_reset_viewer_flags_summary">Återställer läsläge och orientering för alla serier</string>
-    <string name="pref_reset_viewer_flags_success">Återställning av läsarens inställningar</string>
     <string name="network_not_metered">Endast på nät utan mätning</string>
     <string name="empty_screen">Det här är pinsamt</string>
     <string name="not_installed">Inte installerad</string>
@@ -435,7 +432,6 @@
     <string name="are_you_sure">Är du säker?</string>
     <string name="updates_last_update_info">Biblioteket uppdaterades senast: %s</string>
     <string name="popular">Populära</string>
-    <string name="remove_manga">Du är på väg att ta bort \"%s\" från ditt bibliotek</string>
     <string name="download_ahead">Ladda ner i förväg</string>
     <string name="theme_tidalwave">Tidvattenvåg</string>
     <string name="pref_reader_summary">Läsläge, skärmvisning, navigering</string>
@@ -514,7 +510,6 @@
     <string name="onboarding_permission_install_apps_description">För att installera källtillägg.</string>
     <string name="onboarding_permission_notifications_description">Få aviseringar om biblioteksuppdateringar och mer.</string>
     <string name="onboarding_permission_action_grant">Bevilja</string>
-    <string name="manga_interval_expected_update">Nya kapitel förväntas att släppas varje \"%1$s\", kontrollerar varje \"%2$s\".</string>
     <string name="onboarding_storage_help_info">Osäker på vad du ska välja då du uppdaterar från en äldre version? Se lagerhanteringsguiden för mer information.</string>
     <string name="onboarding_storage_help_action">Lagerhanteringsguide</string>
     <string name="theme_nord">Nord</string>
@@ -604,8 +599,6 @@
     <string name="extensionStoresScreen.addStore.processing">Bearbetar…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Depåindex-URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Vill du lägga till nedan tilläggsdepå?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Ta bort tilläggsdepå</string>
-    <string name="extensionStoresScreen.deleteStore.body">Vill du ta bort följande tilläggsdepå: \"%1$s\" (%2$s)?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Placera navigatorn på vänster sida</string>
     <string name="pref_hardware_bitmap_threshold_summary">Om läsaren laddar en tom bild, minska stegvis tröskelvärdet.\nVal: %s</string>
     <string name="pref_hardware_bitmap_threshold_default">Standard (%d)</string>

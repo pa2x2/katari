@@ -25,6 +25,21 @@ internal fun List<EntryDownloadQueueGroup>.withItemMoved(
     if (moveToTop) listOf(item) + others else others + item
 }
 
+/**
+ * This whole queue with the downloads in [shown] in that order. Those it doesn't show, a locked profile's, keep their
+ * places, and [shown] fills the places around them.
+ */
+internal fun List<EntryDownloadQueueItem>.withReordered(
+    shown: List<EntryDownloadQueueItem>,
+): List<EntryDownloadQueueItem> {
+    val queued = mapTo(HashSet()) { it.identity }
+    // One may have finished since it was shown
+    val left = shown.filter { it.identity in queued }
+    val moved = left.mapTo(HashSet()) { it.identity }
+    val next = left.iterator()
+    return map { if (it.identity in moved) next.next() else it }
+}
+
 internal val EntryDownloadQueueGroup.key: String
     get() = "group:${entryType.name}:$sourceId"
 

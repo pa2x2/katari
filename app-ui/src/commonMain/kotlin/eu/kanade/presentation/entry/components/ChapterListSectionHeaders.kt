@@ -5,10 +5,13 @@ import androidx.compose.ui.Modifier
 import app.katari.entry.viewer.chrome.ui.group.chapterGroupTitle
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.OpenInNew
+import app.katari.icons.materialsymbols.rounded.SelectAll
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.TonedSpan
 import app.katari.presentation.kit.list.CollapsibleRowGroupHeader
 import app.katari.presentation.kit.list.CollapsibleRowGroupSubheader
+import app.katari.presentation.kit.menu.ContextMenuBox
+import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.theme.ContentTone
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.entry.EntryMergeListActions
@@ -53,23 +56,27 @@ internal fun MergedMemberHeader(
         TonedSpan(counts),
         lastNewAt?.let { TonedSpan(stringResource(MR.strings.merge_version_new, relativeDateText(it))) },
     )
-    CollapsibleRowGroupHeader(
-        title = title,
-        summary = summary,
-        expanded = expanded,
-        onClick = onClick,
-        onLongClick = { actions.onSelectTitle(memberId) },
-        error = failure != null,
+    ContextMenuBox(
+        menu = { close -> SelectChildrenMenuItem(close, entryType) { actions.onSelectTitle(memberId) } },
         modifier = modifier,
-        actions = {
-            if (failure != null) TitleFailureActions(memberId, title, actions)
-            IconButton(
-                icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
-                contentDescription = stringResource(MR.strings.action_open_named, title),
-                onClick = onOpen,
-            )
-        },
-    )
+    ) {
+        CollapsibleRowGroupHeader(
+            title = title,
+            summary = summary,
+            expanded = expanded,
+            onClick = onClick,
+            onLongClick = { actions.onSelectTitle(memberId) },
+            error = failure != null,
+            actions = {
+                if (failure != null) TitleFailureActions(memberId, title, actions)
+                IconButton(
+                    icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
+                    contentDescription = stringResource(MR.strings.action_open_named, title),
+                    onClick = onOpen,
+                )
+            },
+        )
+    }
 }
 
 /**
@@ -95,23 +102,35 @@ internal fun ChapterGroupHeader(
     } else {
         chapterCountSummary(sourceName = null, childCount, unreadCount, entryType)
     }
-    if (nested) {
-        CollapsibleRowGroupSubheader(
-            title = shownTitle,
-            summary = summary,
-            expanded = expanded,
-            onClick = onClick,
-            onLongClick = onLongClick,
-            modifier = modifier,
-        )
-    } else {
-        CollapsibleRowGroupHeader(
-            title = shownTitle,
-            summary = summary,
-            expanded = expanded,
-            onClick = onClick,
-            onLongClick = onLongClick,
-            modifier = modifier,
-        )
+    ContextMenuBox(menu = { close -> SelectChildrenMenuItem(close, entryType, onLongClick) }, modifier = modifier) {
+        if (nested) {
+            CollapsibleRowGroupSubheader(
+                title = shownTitle,
+                summary = summary,
+                expanded = expanded,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
+        } else {
+            CollapsibleRowGroupHeader(
+                title = shownTitle,
+                summary = summary,
+                expanded = expanded,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            )
+        }
     }
+}
+
+@Composable
+private fun SelectChildrenMenuItem(close: () -> Unit, entryType: EntryType, onSelect: () -> Unit) {
+    DropdownMenuItem(
+        label = stringResource(entryType.entryTypePresentation().selectGroupChildrenLabel),
+        onClick = {
+            close()
+            onSelect()
+        },
+        icon = MaterialSymbols.Rounded.SelectAll,
+    )
 }

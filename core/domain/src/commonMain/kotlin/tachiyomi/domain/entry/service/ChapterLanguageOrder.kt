@@ -76,7 +76,7 @@ internal fun List<EntryChapter>.lastReadLanguage(
 ): String? {
     val chapters = filter { it.language != null && (memberId == null || it.entryId == memberId) }
     if (chapters.isEmpty()) return null
-    val openedAt = progress.filter { it.locatorUpdatedAt > 0 }.associate { it.chapterId to it.locatorUpdatedAt }
+    val openedAt = progress.filter { it.openedAt > 0 }.associate { it.chapterId to it.openedAt }
     fun lastRead(among: List<EntryChapter>): EntryChapter? =
         among.filter { it.id in openedAt }.maxByOrNull { openedAt.getValue(it.id) }
             ?: among.filter(EntryChapter::read).maxByOrNull(EntryChapter::chapterNumber)

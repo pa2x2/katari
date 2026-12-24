@@ -43,7 +43,6 @@ import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterDisplaySettings
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterMarks
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterPresentation
-import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterProgress
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterSelection
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterVersionRow
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryMergeVersion
@@ -104,6 +103,7 @@ import tachiyomi.domain.entry.repository.EntryProgressRepository
 import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.entry.repository.MergedMemberExpansionRepository
 import tachiyomi.domain.entry.service.EntryChapterFilters
+import tachiyomi.domain.entry.service.EntryChapterProgress
 import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.SectionExpansion
@@ -112,6 +112,7 @@ import tachiyomi.domain.entry.service.expansionSession
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.update.model.EntryUpdateOutcome
 import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
 import kotlin.time.Clock
@@ -1013,6 +1014,10 @@ class EntryViewModel(
             val processedChapters: List<EntryChapterList.Item>
                 get() = chapterPresentation.processedChapters
 
+            /** Whether a Local source folder was read and holds nothing that can be a chapter. */
+            val lacksLocalChapters: Boolean
+                get() = entry.source == LOCAL_SOURCE_ID && chapters.isEmpty() && !isRefreshingData
+
             val chaptersEmptiedBy: ChapterListEmptiedBy?
                 get() = chapterPresentation.emptiedBy
 
@@ -1121,6 +1126,9 @@ class EntryViewModel(
             val missingChildCount: Int
                 get() = chapterPresentation.aggregateMissingCount
 
+            val hiddenByScanlatorCount: Int
+                get() = chapterPresentation.hiddenByScanlatorCount
+
             val downloadSourceIds: Set<Long>
                 get() = chapterPresentation.sourceIds
 
@@ -1176,14 +1184,14 @@ class EntryViewModel(
             val childListApplicable: Boolean
                 get() = childListFeature.isApplicable(entry.type)
 
-            val scanlatorFilterActive: Boolean
-                get() = (scanlatorFilterState as? EntryScanlatorFilterStateResult.Available)?.state?.active == true
+            val hiddenScanlatorCount: Int
+                get() = (scanlatorFilterState as? EntryScanlatorFilterStateResult.Available)?.state?.hiddenCount ?: 0
 
             val scanlatorFilterApplicable: Boolean
                 get() = scanlatorFilterState is EntryScanlatorFilterStateResult.Available
 
             val filterActive: Boolean
-                get() = scanlatorFilterActive || languages.hidden.isNotEmpty() ||
+                get() = hiddenScanlatorCount > 0 || languages.hidden.isNotEmpty() ||
                     EntryChapterFilters(entry, downloadedOnly).active
 
             val isPartOfMerge: Boolean

@@ -24,7 +24,6 @@ import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberCoverLayoutAction
 import app.katari.coverlayout.rememberSourceCoverSizing
 import app.katari.entry.ui.library.ChangeCategoryDialog
-import app.katari.entry.ui.library.RemoveFromLibraryDialog
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.feedback.SnackbarHostState
@@ -49,10 +48,14 @@ import eu.kanade.presentation.browse.components.BrowseFeedNameDialog
 import eu.kanade.presentation.browse.components.CatalogEntryActionsMenu
 import eu.kanade.presentation.browse.components.DeleteBrowsePresetDialog
 import eu.kanade.presentation.browse.components.DuplicateDetectionLoadingDialog
+import eu.kanade.presentation.browse.components.LooseLocalFilesNotice
 import eu.kanade.presentation.browse.components.entryOpenLabel
+import eu.kanade.presentation.browse.components.localSourceGuide
+import eu.kanade.presentation.browse.components.rememberLocalFolderContents
 import eu.kanade.presentation.browse.immersive.rememberEntryImmersivePositionState
 import eu.kanade.presentation.browse.listsSingleTitles
 import eu.kanade.presentation.entry.components.DuplicateEntrySheet
+import eu.kanade.presentation.library.LibraryRemovalDialog
 import eu.kanade.presentation.more.settings.screen.BrowseLongPressActionsScreen
 import eu.kanade.presentation.more.settings.screen.browse.singletitles.SourceSingleTitlesDialog
 import eu.kanade.presentation.util.AssistContentScreen
@@ -72,6 +75,7 @@ import eu.kanade.tachiyomi.ui.entry.merge.MergeWithSheets
 import eu.kanade.tachiyomi.ui.entry.open.rememberEntryOpener
 import kotlinx.coroutines.launch
 import tachiyomi.core.common.util.lang.withIOContext
+import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.model.CatalogListItem
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -142,6 +146,13 @@ data class CatalogScreen(
         val sourcePreferencesDestination = remember { graph.sourcePreferencesDestination }
 
         val catalogList = viewModel.catalogPagerFlowFlow.collectAsLazyPagingItems()
+        val isLocalSource = sourceId == LOCAL_SOURCE_ID
+        val localFolder = if (isLocalSource) {
+            rememberLocalFolderContents(loading = catalogList.loadState.refresh is LoadState.Loading)
+        } else {
+            null
+        }
+        val openLocalSourceGuide = localSourceGuide()
         CatalogScreenEventsEffect(
             viewModel = viewModel,
             snackbarHostState = snackbarHostState,
@@ -259,6 +270,7 @@ data class CatalogScreen(
                             navigateUp = navigateUp,
                             onWebViewClick = onWebViewClick,
                             onSettingsClick = onSettingsClick,
+                            onGuideClick = openLocalSourceGuide.takeIf { isLocalSource },
                             onLongPressActionsClick = {
                                 navigator.push(BrowseLongPressActionsScreen(sourceId))
                             },
@@ -285,6 +297,9 @@ data class CatalogScreen(
                                 onListingChange = viewModel::setListing,
                                 onSearchButtonClick = viewModel::onSearchButtonClick,
                             )
+                        }
+                        localFolder?.looseChapters?.size?.takeIf { it > 0 }?.let { count ->
+                            AppBarExtension { LooseLocalFilesNotice(count) }
                         }
                         if (state.listing is CatalogViewModel.Listing.Search && appliedFilterLabels.isNotEmpty()) {
                             AppBarExtension {
@@ -314,6 +329,7 @@ data class CatalogScreen(
                     CatalogContent(
                         catalogList = catalogList,
                         sourceId = sourceId,
+                        localFolder = localFolder,
                         sizing = sizing,
                         displayMode = layout.displayMode,
                         sourceItemOrientation = viewModel.sourceItemOrientation,
@@ -473,14 +489,10 @@ data class CatalogScreen(
             is CatalogViewModel.Dialog.LibraryActionChooser -> Unit
             CatalogViewModel.Dialog.CheckingDuplicates -> DuplicateDetectionLoadingDialog()
             is CatalogViewModel.Dialog.RemoveEntry -> {
-                RemoveFromLibraryDialog(
+                LibraryRemovalDialog(
+                    removal = dialog.removal,
                     onDismissRequest = onDismissRequest,
-                    onConfirm = {
-                        viewModel.changeFavorite(
-                            CatalogListItem.EntryItem(dialog.entry, viewModel.sourceItemOrientation),
-                        )
-                    },
-                    entry = dialog.entry,
+                    onConfirm = { removeDownloads -> viewModel.removeFromLibrary(dialog.removal, removeDownloads) },
                 )
             }
             is CatalogViewModel.Dialog.DuplicateEntry -> {

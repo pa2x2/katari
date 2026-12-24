@@ -18,6 +18,9 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.tachiyomi.extension.ExtensionManagement
+import eu.kanade.tachiyomi.extension.model.Extension
+import eu.kanade.tachiyomi.extension.store.isServedBy
 import eu.kanade.tachiyomi.network.HttpException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +50,7 @@ class ExtensionStoresViewModel(
     private val updateExtensionStores: UpdateExtensionStores,
     private val network: NetworkConnectivity,
     private val context: PlatformContext,
+    private val extensions: ExtensionManagement,
 ) : ViewModel() {
 
     private val dialog = MutableStateFlow<ExtensionStoreDialog?>(null)
@@ -126,12 +130,20 @@ class ExtensionStoresViewModel(
         }
     }
 
-    /**
-     * Deletes the given repo from the database
-     */
-    fun deleteRepo(baseUrl: String) {
+    /** Asks before deleting [store], saying what happens to the extensions only it vouches for. */
+    fun askToDelete(store: ExtensionStore) {
         viewModelScope.launchIO {
-            removeExtensionStore(baseUrl)
+            val otherStores = getExtensionStores.get().filter { it.indexUrl != store.indexUrl }
+            val served = extensions.installed()
+                .filter { extension -> extension.isServedBy(store) && otherStores.none(extension::isServedBy) }
+            showDialog(ExtensionStoreDialog.Delete(store, served))
+        }
+    }
+
+    fun delete(request: ExtensionStoreDialog.Delete, uninstallExtensions: Boolean) {
+        viewModelScope.launchIO {
+            removeExtensionStore(request.store.indexUrl)
+            if (uninstallExtensions) request.extensions.forEach(extensions::uninstall)
         }
     }
 
@@ -153,7 +165,9 @@ class ExtensionStoresViewModel(
 
 sealed class ExtensionStoreDialog {
     data class Create(val processing: Boolean = false, val errorMessage: String? = null) : ExtensionStoreDialog()
-    data class Delete(val store: ExtensionStore) : ExtensionStoreDialog()
+
+    /** [extensions] are the installed ones that lose their updates with [store]. */
+    data class Delete(val store: ExtensionStore, val extensions: List<Extension.Installed>) : ExtensionStoreDialog()
 
     /** The store was read and doesn't sign its extensions, so adding it is the user's agreement to run them. */
     data class ConfirmUnsigned(val store: ExtensionStore) : ExtensionStoreDialog()

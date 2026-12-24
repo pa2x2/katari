@@ -3,7 +3,6 @@ package app.katari.entry.interactions.book.document.reader.table
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,6 +18,7 @@ import app.katari.entry.interactions.book.document.model.BookDocumentLinkTarget
 import app.katari.entry.interactions.book.document.model.layoutBookDocumentTable
 import app.katari.entry.interactions.book.document.reader.BookDocumentRichTextRenderer
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentReaderPalette
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.theme.KatariTheme
 
 /** Selectable native-text projection of a bounded semantic table. */

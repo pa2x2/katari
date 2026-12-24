@@ -25,8 +25,8 @@ import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.i18n.stringResource as mokoStringResource
 
 /**
- * The presets, then the profile's saved colours, each a theme of its own drawn on a small page; a long press edits or
- * deletes saved colours.
+ * The presets, then the profile's saved colours, each a theme of its own drawn on a small page; holding saved
+ * colours or their right-click menu edits or deletes them.
  * Colours a book still uses after they were deleted from the list stay listed while the book shows them.
  */
 @Composable
@@ -44,7 +44,7 @@ internal fun BookDocumentReaderThemeSettings(
         binding = bindings.theme,
         values = BookDocumentReaderTheme.presets + saved + listOfNotNull(unsaved),
         label = { it.label(saved) },
-        onLongClick = { theme ->
+        onEdit = { theme ->
             (theme as? BookDocumentReaderTheme.Custom)?.takeIf { it in saved }?.let {
                 { colorsDialog = ColorsDialog(editing = it) }
             }

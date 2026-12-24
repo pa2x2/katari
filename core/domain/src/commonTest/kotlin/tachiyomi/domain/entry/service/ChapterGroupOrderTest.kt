@@ -55,6 +55,9 @@ class ChapterGroupOrderTest {
         val shown = chapters.filterNot { it.id in setOf(3L, 4L) }
         shown.sortedForMergedDisplay(entry, MergedReading.Parts, complete = chapters).map(EntryChapter::id) shouldBe
             listOf(1L, 2L, 6L, 5L, 7L, 8L)
+        shown.missingChaptersCountByGroup(complete = chapters) shouldBe 0
+        // Hidden from the start, too, it isn't missing before what is left
+        chapters.filter { it.id >= 7L }.missingChaptersCountByGroup(complete = chapters) shouldBe 0
     }
 
     private fun chapter(id: Long, number: Double, sourceOrder: Long, group: Pair<String, Int>?): EntryChapter {

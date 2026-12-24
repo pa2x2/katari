@@ -10,11 +10,12 @@ import okhttp3.Request
 internal interface LibreTranslateService {
     suspend fun languages(): List<LibreTranslateLanguage>
 
+    /** What [text] reads in [target], or null when the server answered without a translation of it. */
     suspend fun translate(
         text: String,
         source: String,
         target: String,
-    ): String
+    ): String?
 }
 
 internal class LibreTranslateHttpClient(
@@ -22,7 +23,7 @@ internal class LibreTranslateHttpClient(
     private val endpoint: HttpUrl,
     private val apiKey: String? = null,
 ) : LibreTranslateService {
-    private val calls = ServerJsonCalls(httpClient)
+    private val calls = ServerJsonCalls(httpClient, retries = BUSY_RETRIES)
 
     override suspend fun languages(): List<LibreTranslateLanguage> {
         val request = Request.Builder()
@@ -47,7 +48,7 @@ internal class LibreTranslateHttpClient(
         text: String,
         source: String,
         target: String,
-    ): String {
+    ): String? {
         val payload = LibreTranslateRequest(
             q = text,
             source = source,
@@ -61,6 +62,10 @@ internal class LibreTranslateHttpClient(
         return calls.answer<LibreTranslateResponse>(request)
             .translatedText
             .takeIf(String::isNotBlank)
-            ?: throw ServerCallException(ServerCallFailure.InvalidAnswer)
+    }
+
+    private companion object {
+        /** A server limits how often it is asked, and a chapter asks once for every speech bubble. */
+        const val BUSY_RETRIES = 3
     }
 }

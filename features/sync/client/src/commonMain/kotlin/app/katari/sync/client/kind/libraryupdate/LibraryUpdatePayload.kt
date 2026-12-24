@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoIntegerType
 import kotlinx.serialization.protobuf.ProtoNumber
 import kotlinx.serialization.protobuf.ProtoType
+import tachiyomi.domain.library.update.model.LibraryUpdateOutcomeCounts
 import tachiyomi.domain.library.update.model.LibraryUpdateRun
 import tachiyomi.domain.library.update.model.LibraryUpdateRunSummary
 import tachiyomi.domain.library.update.model.LibraryUpdateTrigger
@@ -45,12 +46,14 @@ data class SyncedLibraryUpdate(
                 trigger = trigger,
                 librarySize = librarySize,
             ),
-            checked = checked,
-            newChapters = newChapters,
-            failed = failed,
-            skipped = skipped,
-            neverChecked = neverChecked,
-            switchedOff = switchedOff,
+            counts = LibraryUpdateOutcomeCounts(
+                checked = checked,
+                newChapters = newChapters,
+                failed = failed,
+                skipped = skipped,
+                neverChecked = neverChecked,
+                switchedOff = switchedOff,
+            ),
         )
     }
 
@@ -61,12 +64,12 @@ data class SyncedLibraryUpdate(
             finishedAt = summary.run.finishedAt,
             trigger = summary.run.trigger.name.lowercase(),
             librarySize = summary.run.librarySize,
-            checked = summary.checked,
-            newChapters = summary.newChapters,
-            failed = summary.failed,
-            skipped = summary.skipped,
-            neverChecked = summary.neverChecked,
-            switchedOff = summary.switchedOff,
+            checked = summary.counts.checked,
+            newChapters = summary.counts.newChapters,
+            failed = summary.counts.failed,
+            skipped = summary.counts.skipped,
+            neverChecked = summary.counts.neverChecked,
+            switchedOff = summary.counts.switchedOff,
         )
     }
 }

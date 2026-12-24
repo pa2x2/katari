@@ -98,10 +98,10 @@ fun List<EntryChapter>.readingMemberId(entry: Entry, progress: List<EntryProgres
     progress.lastChosenMemberId(sharedCopyIds(entry))
 
 private fun List<EntryProgressState>.lastChosenMemberId(sharedCopyIds: Set<Long>): Long? {
-    val opened = filter { it.locatorUpdatedAt > 0 }
+    val opened = filter { it.openedAt > 0 }
     // When only fill-ins were read, or progress names no chapter, the title last opened is the one being read
     return opened.filter { it.chapterId in sharedCopyIds }.ifEmpty { opened }
-        .maxByOrNull(EntryProgressState::locatorUpdatedAt)
+        .maxByOrNull(EntryProgressState::openedAt)
         ?.entryId
 }
 
@@ -220,6 +220,35 @@ fun List<EntryChapter>.firstToContinue(
             sortedForReading(entry, reading, memberIds).firstOrNull { !isRead(it) && it.id !in readElsewhere }
         }
     }
+}
+
+/**
+ * The chapter Continue opens, given the ids of the [begun] chapters, which hold a place partway through, the one saved
+ * last first. Without one it is [firstToContinue]. In a versions merge a place left in another title was left behind
+ * when reading went on in [reading]'s, so it only counts for a chapter that title lacks. With nothing left to read
+ * after the last chapter read, Continue offers that title's own copy of the chapter left behind.
+ */
+fun List<EntryChapter>.chapterToContinue(
+    entry: Entry,
+    reading: MergedReading,
+    begun: List<Long>,
+): EntryChapter? {
+    val byId = associateBy(EntryChapter::id)
+    val places = begun.mapNotNull(byId::get)
+    if (places.isEmpty() || reading.kind != MergeKind.VERSIONS) {
+        return places.firstOrNull() ?: firstToContinue(entry, reading)
+    }
+    val versions = versionedForReading(entry, map(EntryChapter::entryId).distinct(), reading)
+        .flatMap { chapter -> chapter.versions.map { it.id to chapter } }
+        .toMap()
+    fun copiesInReadTitle(place: EntryChapter) =
+        versions.getValue(place.id).versions.filter { it.entryId == reading.readingMemberId }
+
+    return places.firstOrNull { it.entryId == reading.readingMemberId || copiesInReadTitle(it).isEmpty() }
+        ?: firstToContinue(entry, reading)
+        ?: places.firstNotNullOfOrNull { place ->
+            copiesInReadTitle(place).firstOrNull().takeUnless { versions.getValue(place.id).read }
+        }
 }
 
 /**

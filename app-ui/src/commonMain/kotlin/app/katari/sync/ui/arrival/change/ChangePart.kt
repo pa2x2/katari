@@ -26,7 +26,7 @@ internal fun listChange(
     if (items.isEmpty()) return null
     val shown = if (items.size > SHOWN_ITEMS + 1) {
         pluralStringResource(
-            MR.plurals.sync_arrived_list_more,
+            MR.plurals.name_and_more,
             items.size - SHOWN_ITEMS,
             items.take(SHOWN_ITEMS).joinToString(", "),
             items.size - SHOWN_ITEMS,

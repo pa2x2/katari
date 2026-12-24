@@ -176,9 +176,7 @@ class TranslationSessionHostCoordinator(
             is TranslationSessionExternalAction.DownloadModels -> performAction {
                 hostActions.downloadModels(action.engine, action.models)
             }
-            is TranslationSessionExternalAction.OpenSetup -> performAction {
-                hostActions.openSetup(action.engine)
-            }
+            is TranslationSessionExternalAction.OpenSetup -> openEngineSetup(action.engine)
             is TranslationSessionExternalAction.OpenDocumentation -> openDocumentation(action.url)
         }
     }

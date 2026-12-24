@@ -1,13 +1,11 @@
 package app.katari.entry.interactions.manga.reader.text.translation
 
 import app.katari.language.api.tag.LanguageTag
-import app.katari.translation.api.engine.TranslationEngineId
-import app.katari.translation.api.model.TranslationModelDescriptor
+import app.katari.translation.api.engine.TranslationEngineFailure
 import app.katari.translation.api.preparation.TranslationPreparation
 import app.katari.translation.api.preparation.TranslationSystemSetupReason
 import app.katari.translation.api.preparation.TranslationTargetChoiceReason
 import app.katari.translation.api.preparation.TranslationUnavailableReason
-import app.katari.translation.api.provider.TranslationProviderDisclosure
 
 /** Why translations cannot be drawn on pages, each with the fix the reader offers for it. */
 internal sealed interface MangaPageTranslationIssue {
@@ -24,26 +22,17 @@ internal sealed interface MangaPageTranslationIssue {
         val target: LanguageTag,
     ) : MangaPageTranslationIssue
 
-    /** The engine needs [models] downloaded. */
-    data class LanguageDataRequired(
-        val engine: TranslationEngineId,
-        val engineName: String,
-        val models: List<TranslationModelDescriptor>,
-    ) : MangaPageTranslationIssue
+    /** The engine needs language data downloaded. */
+    data class LanguageDataRequired(val engineName: String) : MangaPageTranslationIssue
 
     /** The engine needs setup it performs itself, such as Android's own language-data prompt. */
     data class SetupRequired(
-        val engine: TranslationEngineId,
         val engineName: String,
         val reason: TranslationSystemSetupReason,
     ) : MangaPageTranslationIssue
 
-    /** The engine needs the user to accept [disclosure] before it is used. */
-    data class DisclosureRequired(
-        val engine: TranslationEngineId,
-        val engineName: String,
-        val disclosure: TranslationProviderDisclosure,
-    ) : MangaPageTranslationIssue
+    /** The engine needs the user to accept how it handles text before it is used. */
+    data class DisclosureRequired(val engineName: String) : MangaPageTranslationIssue
 
     /** The engine is setting itself up; translations resume once it is done. */
     data object SetupInProgress : MangaPageTranslationIssue
@@ -54,12 +43,34 @@ internal sealed interface MangaPageTranslationIssue {
     /** The engine opens its own surface or needs an action per text, so nothing can be drawn; an engine is chosen. */
     data object EngineUnsupported : MangaPageTranslationIssue
 
-    /** The engine failed to translate a page, for the reason in [message] when it gave one; it is asked again. */
-    data class EngineFailed(val message: String?) : MangaPageTranslationIssue
+    /** The engine can't be used now, or failed to translate a page. */
+    data class EngineFailed(val failure: TranslationEngineFailure) : MangaPageTranslationIssue
 
-    /** Something Android or the engine controls, fixed from settings. */
+    /** Android doesn't translate for the engine; another engine is chosen. */
     data class Unavailable(val reason: TranslationUnavailableReason) : MangaPageTranslationIssue
 }
+
+/** Whether translating again as things are may work: the engine failed or was out of reach, and nothing is missing. */
+internal val MangaPageTranslationIssue.mayPass: Boolean
+    get() = (this as? MangaPageTranslationIssue.EngineFailed)?.failure?.problem?.mayPass == true
+
+/** Whether translation can't start until the person has settled something, which the setup sheet lists. */
+internal val MangaPageTranslationIssue.needsSetup: Boolean
+    get() = when (this) {
+        MangaPageTranslationIssue.TargetRequired,
+        MangaPageTranslationIssue.EngineChoiceRequired,
+        is MangaPageTranslationIssue.LanguageDataRequired,
+        is MangaPageTranslationIssue.SetupRequired,
+        is MangaPageTranslationIssue.DisclosureRequired,
+        -> true
+        is MangaPageTranslationIssue.SameLanguage,
+        is MangaPageTranslationIssue.UnsupportedPair,
+        MangaPageTranslationIssue.SetupInProgress,
+        MangaPageTranslationIssue.EngineUnsupported,
+        is MangaPageTranslationIssue.EngineFailed,
+        is MangaPageTranslationIssue.Unavailable,
+        -> false
+    }
 
 /**
  * The issue that keeps [preparation] from translating page text, or null when page text can still be translated or
@@ -80,16 +91,20 @@ internal fun TranslationPreparation.pageTranslationIssue(engineName: String?): M
                     ?: MangaPageTranslationIssue.TargetRequired
         }
         is TranslationPreparation.ModelDownloadRequired ->
-            MangaPageTranslationIssue.LanguageDataRequired(engine, presentation.engineName, models)
+            MangaPageTranslationIssue.LanguageDataRequired(presentation.engineName)
         is TranslationPreparation.SystemSetupRequired ->
-            MangaPageTranslationIssue.SetupRequired(engine, presentation.engineName, reason)
+            MangaPageTranslationIssue.SetupRequired(presentation.engineName, reason)
         is TranslationPreparation.ProviderDisclosureRequired ->
-            MangaPageTranslationIssue.DisclosureRequired(engine, presentation.engineName, disclosure)
+            MangaPageTranslationIssue.DisclosureRequired(presentation.engineName)
         is TranslationPreparation.SetupInProgress -> MangaPageTranslationIssue.SetupInProgress
         is TranslationPreparation.EngineChoiceRequired -> MangaPageTranslationIssue.EngineChoiceRequired
         is TranslationPreparation.Unavailable -> when (val reason = reason) {
             is TranslationUnavailableReason.UnsupportedLanguagePair ->
                 MangaPageTranslationIssue.UnsupportedPair(engineName, reason.source, reason.target)
-            else -> MangaPageTranslationIssue.Unavailable(reason)
+            is TranslationUnavailableReason.EngineUnavailable -> MangaPageTranslationIssue.EngineFailed(reason.failure)
+            TranslationUnavailableReason.ServiceMissing,
+            TranslationUnavailableReason.SystemSettingsUnavailable,
+            is TranslationUnavailableReason.UnsupportedLanguage,
+            -> MangaPageTranslationIssue.Unavailable(reason)
         }
     }

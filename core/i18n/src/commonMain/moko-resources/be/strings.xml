@@ -402,8 +402,6 @@
     <string name="webview_data_deleted">Даныя WebView ачышчаны</string>
     <string name="pref_refresh_library_covers">Абнавіць вокладкі бібліятэкі</string>
     <string name="pref_reset_viewer_flags">Скінуць налады чытанкі для кожнай серыі</string>
-    <string name="pref_reset_viewer_flags_summary">Скідае рэжым чытання і арыентацыю ўсіх серый</string>
-    <string name="pref_reset_viewer_flags_success">Усе налады чытанкі скінуты</string>
     <string name="pref_reset_viewer_flags_error">Не ўдалося скінуць параметры чытанкі</string>
     <string name="pref_dump_crash_logs_summary">Захоўвае журналы збояў у файл для адпраўкі распрацоўнікам</string>
     <string name="label_background_activity">Фонавая актыўнасць</string>
@@ -423,7 +421,6 @@
     <string name="password">Пароль</string>
     <string name="unknown_error">Невядомая памылка</string>
     <string name="updating_category">Абнаўленне катэгорыі</string>
-    <string name="manga_from_library">З бібліятэкі</string>
     <string name="tabs_header">Укладкі</string>
     <string name="no_results_found">Нічога не знойдзена</string>
     <string name="local_source">Лакальная крыніца</string>
@@ -464,7 +461,6 @@
     <string name="snack_add_to_library">Дадаць у бібліятэку?</string>
     <string name="description_placeholder">Няма апісання</string>
     <string name="display_mode_chapter">Раздзел %1$s</string>
-    <string name="manga_interval_expected_update">Выхад новых раздзелаў прагназуецца прыкладна праз %1$s, праверка кожныя %2$s.</string>
     <string name="manga_interval_expected_update_null">Гэты твор альбо завершаны, альбо дата яго выхаду невядомая.</string>
     <string name="manga_interval_expected_update_soon">Хутка</string>
     <string name="manga_interval_custom_amount">Наладжаная частата абнаўлення:</string>
@@ -566,7 +562,6 @@
     <string name="action_next_page">Наступная старонка</string>
     <string name="appwidget_updates_description">Праглядзець нядаўна абноўленыя ў бібліятэцы</string>
     <string name="appwidget_unavailable_locked">Віджэт недаступны, калі ўключана блакіроўка праграмы</string>
-    <string name="remove_manga">Вы збіраецеся прыбраць «%s» са сваёй бібліятэкі</string>
     <string name="exception_http">HTTP %d: праверце сайт у WebView</string>
     <string name="exception_offline">Няма інтэрнэт-злучэння</string>
     <string name="exception_unknown_host">Не ўдалося далучыцца да %s</string>
@@ -597,7 +592,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Скапіяваць зараз</string>
     <string name="migrationListScreen.exitDialogTitle">Спыніць міграванне?</string>
     <string name="action_stop">Спыніць</string>
-    <string name="extensionStoresScreen.deleteStore.body">Ці выдаліць краму пашырэнняў «%1$s» (%2$s)?</string>
     <string name="pref_vertical_navigator">Ужыць вертыкальную навігацыю па раздзелах у</string>
     <string name="downloading_with_progress">Пампуецца… (%d%%)</string>
     <string name="extensionStoresScreen.addStore.processing">Апрацоўка…</string>
@@ -607,7 +601,6 @@
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Ці дадаць краму пашырэнняў ніжэй?</string>
     <string name="action.addExtensionStore">Дадаць краму пашырэнняў</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Размясціць вертыкальную навігацыю злева</string>
-    <string name="extensionStoresScreen.deleteStore.title">Выдаліць краму пашырэнняў</string>
     <string name="theme_tokyonight">Tokyo Night</string>
     <string name="extensionStoresScreen.addStore.alreadyExists">Гэтая крама пашырэнняў ужо дададзена</string>
     <string name="pref_vertical_navigator_height">Вышыня вертыкальнай навігацыі</string>

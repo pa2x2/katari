@@ -362,7 +362,6 @@
     <string name="pref_category_auto_download">Автоматично изтегляне</string>
     <string name="pref_download_new_categories_details">Манга в изключени категории няма да бъде изтеглена, дори да се намира във включени категории.</string>
     <string name="pref_verbose_logging">Описателно записване</string>
-    <string name="manga_from_library">Манга от библиотеката</string>
     <string name="clipboard_copy_error">Не можа да се копира върху клипборда</string>
     <string name="cover_saved">Корицата запазена</string>
     <string name="confirm_set_chapter_settings">Сигурни ли сте, че искате да наложите тези настройки?</string>
@@ -405,7 +404,6 @@
     <string name="crash_screen_title">Опаа!</string>
     <string name="description_placeholder">Няма описание</string>
     <string name="empty_backup_error">Няма заглавия в библиотеката за резервно копие</string>
-    <string name="pref_reset_viewer_flags_summary">Нулирай режима на четене и ориентацията на всички поредици</string>
     <string name="are_you_sure">Сигурни ли сте?</string>
     <string name="popular">Популярни</string>
     <string name="updates_last_update_info">Последно обновяване на библиотеката: %s</string>
@@ -435,9 +433,7 @@
     <string name="custom_cover">Корица по избор</string>
     <string name="action_search_hint">Търсене…</string>
     <string name="disabled_nav">Деактивирано</string>
-    <string name="remove_manga">Искате да премахнете \"%s\" от библиотеката си</string>
     <string name="action_close">Затвори</string>
-    <string name="pref_reset_viewer_flags_success">Всички настройки на четеца нулирани</string>
     <string name="pref_reader_summary">Режим на четене, показване, навигация</string>
     <string name="pref_browse_summary">Източници, разширения, глобално търсене</string>
     <string name="pref_backup_summary">Ръчно и автоматично създаване на бекъп</string>
@@ -481,7 +477,6 @@
     <string name="action_next">Следващ</string>
     <string name="pref_hide_in_library_items">Скрий манги, които са вече в библиотеката</string>
     <string name="source_settings">Настройки на източници</string>
-    <string name="manga_interval_expected_update">Нови глави предвидени да бъдат качени след около %1$s, проверяване около всеки %2$s.</string>
     <string name="upcoming_calendar_prev">Предишен месец</string>
     <string name="ext_confirm_remove">Премахни разширение?</string>
     <string name="action_menu_overflow_description">Още настройки</string>

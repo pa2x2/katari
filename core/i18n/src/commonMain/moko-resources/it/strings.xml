@@ -297,7 +297,6 @@
     <string name="confirm_set_chapter_settings">Sei sicuro di voler salvare queste impostazioni come predefinite?</string>
     <string name="chapter_settings">Impostazioni del capitolo</string>
     <string name="action_search_settings">Ricerca impostazioni</string>
-    <string name="manga_from_library">Dalla libreria</string>
     <string name="pref_incognito_mode">Modalità incognito</string>
     <string name="pref_clear_history">Svuota cronologia</string>
     <string name="clear_history_completed">Cronologia cancellata</string>
@@ -412,9 +411,7 @@
     <string name="action_close">Chiudi</string>
     <string name="source_empty_screen">Nessuna fonte trovata</string>
     <string name="action_sort_unread_count">Conteggio non letti</string>
-    <string name="pref_reset_viewer_flags_summary">Reimposta la modalità di lettura e l\'orientamento per tutte le serie</string>
     <string name="pref_reset_viewer_flags">Reimposta le opzioni del lettore per ogni serie</string>
-    <string name="pref_reset_viewer_flags_success">Ripristinate tutte le opzioni del lettore</string>
     <string name="pref_reset_viewer_flags_error">Impossibile ripristinare le opzioni del lettore</string>
     <string name="empty_screen">Beh, questo è imbarazzante</string>
     <string name="ext_content_warning_safe">Sicuro</string>
@@ -441,7 +438,6 @@
     <string name="are_you_sure">Sei sicuro?</string>
     <string name="multi_lang">Multiple</string>
     <string name="updates_last_update_info">Ultimo aggiornamento libreria: %s</string>
-    <string name="remove_manga">Stai per rimuovere «%s» dalla tua libreria</string>
     <string name="popular">Popolare</string>
     <string name="action_search_hint">Ricerca…</string>
     <string name="pref_browse_summary">Fonti, estensioni, ricerca globale</string>
@@ -525,7 +521,6 @@
     <string name="onboarding_storage_help_info">Sti aggiornando da una vecchia versione e non sai cosa selezionare? Consulta la guida all\'archiviazione per info.</string>
     <string name="theme_nord">Nord</string>
     <string name="ext_revoke_trust">Revoca le estensioni sconosciute affidabili</string>
-    <string name="manga_interval_expected_update">Si prevede che i nuovi capitoli saranno rilasciati tra circa %1$s, con controlli ogni %2$s.</string>
     <string name="action_add_anyway">Aggiungere comunque</string>
     <string name="pref_display_profile">Profilo di visualizzazione personalizzato</string>
     <string name="pref_webtoon_disable_zoom_out">Disattiva zoom indietro</string>

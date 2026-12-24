@@ -2,7 +2,6 @@ package app.katari.entry.interactions.book.document.reader.figure
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -41,6 +40,7 @@ import app.katari.entry.interactions.book.document.resource.readProseImageHeader
 import app.katari.entry.interactions.book.preparation.BookPublicationResourceLoader
 import app.katari.platform.presentation.platformPresentation
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.pointer.pressable
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole

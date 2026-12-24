@@ -362,7 +362,6 @@
     <string name="action_start_downloading_now">지금 다운로드 시작</string>
     <string name="ext_installer_pref">인스톨러</string>
     <string name="ext_installer_shizuku_stopped">Shizuku가 실행 중이 아닙니다</string>
-    <string name="manga_from_library">서재에서</string>
     <string name="publishing_finished">출판 완료</string>
     <string name="unread">읽지 않음</string>
     <string name="cancelled">중단</string>
@@ -429,7 +428,6 @@
     <string name="action_close">닫기</string>
     <string name="pref_clear_webview_data">WebView 데이터 지우기</string>
     <string name="webview_data_deleted">WebView 데이터 삭제됨</string>
-    <string name="pref_reset_viewer_flags_summary">모든 시리즈의 읽기 모드와 화면 방향 초기화</string>
     <string name="pref_app_language">앱 언어</string>
     <string name="not_installed">설치되지 않음</string>
     <string name="theme_lavender">라벤더</string>
@@ -440,7 +438,6 @@
     <string name="description_placeholder">요약 없음</string>
     <string name="empty_screen">와...이거 좀 어색하네</string>
     <string name="custom_cover">맞춤 표지</string>
-    <string name="pref_reset_viewer_flags_success">모든 뷰어 설정을 초기화했습니다</string>
     <string name="pref_user_agent_string">기본 사용자 에이전트 문자열</string>
     <string name="pref_reset_user_agent_string">기본 사용자 에이전트 문자열 초기화</string>
     <string name="pref_reset_viewer_flags_error">뷰어 설정을 초기화 할 수 없습니다</string>
@@ -451,7 +448,6 @@
     <string name="update_already_running">업데이트가 이미 실행 중입니다</string>
     <string name="download_ahead">미리 다운로드</string>
     <string name="multi_lang">다언어</string>
-    <string name="remove_manga">서재에서 \"%s\"을(를) 제거하려고 합니다</string>
     <string name="updates_last_update_info">마지막 서재 업데이트: %s</string>
     <string name="popular">인기</string>
     <string name="are_you_sure">정말로 실행합니까?</string>
@@ -504,7 +500,6 @@
     <string name="app_settings">앱 설정</string>
     <string name="onboarding_permission_install_apps_description">확장 앱 설치를 위해 필요합니다.</string>
     <string name="onboarding_permission_notifications_description">서재 업데이트 등의 알림을 보냅니다.</string>
-    <string name="manga_interval_expected_update">새 회차는 약 %1$s 후에 출시될 것으로 예상되며, 매 %2$s마다 확인됩니다.</string>
     <string name="no_scanlators_found">스캔레이터가 발견되지 않았습니다</string>
     <string name="onboarding_permission_notifications">알림 권한</string>
     <string name="exclude_scanlators">스캔레이터 제외</string>
@@ -624,8 +619,6 @@
     <string name="extensionStoresScreen.addStore.processing">진행 중…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">스토어 인덱스 URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">아래 확장 앱 스토어를 추가하시겠습니까?</string>
-    <string name="extensionStoresScreen.deleteStore.title">확장 앱 스토어 제거</string>
-    <string name="extensionStoresScreen.deleteStore.body">확장 앱 스토어 \"%1$s\"(%2$s)을(를) 제거하시겠습니까?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">왼쪽에 세로 네비게이터 배치</string>
     <string name="pref_vertical_navigator">세로 챕터 탐색기 사용</string>
     <string name="pref_vertical_navigator_height">세로 탐색기 높이</string>

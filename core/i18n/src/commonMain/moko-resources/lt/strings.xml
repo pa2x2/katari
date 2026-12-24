@@ -293,7 +293,6 @@
     <string name="clipboard_copy_error">Nepavyko nukopijuoti į iškarpinę</string>
     <string name="show_chapter_number">Skyriaus numeris</string>
     <string name="show_title">Šaltinio pavadinimas</string>
-    <string name="manga_from_library">Iš bibliotekos</string>
     <string name="source_unsupported">Šaltinis nepalaikomas</string>
     <string name="delete_category">Ištrinti kategoriją</string>
     <string name="action_sort_unread_count">Neskaitytų skaičius</string>
@@ -356,8 +355,6 @@
     <string name="pref_reset_user_agent_string">Iš naujo nustatyti numatytąją vartotojo agento eilutę</string>
     <string name="pref_clear_webview_data">Išvalyti \"WebView\" duomenis</string>
     <string name="pref_refresh_library_covers">Atnaujinti bibliotekos viršelius</string>
-    <string name="pref_reset_viewer_flags_summary">Iš naujo nustatyti visų serijų skaitymo režimą ir orientaciją</string>
-    <string name="pref_reset_viewer_flags_success">Visų skaitytuvo nustatymų nustatymas iš naujo</string>
     <string name="pref_reset_viewer_flags_error">Nepavyko atstatyti skaitytuvo nustatymų</string>
     <string name="label_background_activity">Fono veikla</string>
     <string name="channel_errors">Klaidos</string>
@@ -434,7 +431,6 @@
     <string name="action_search_hint">Ieškoti…</string>
     <string name="update_already_running">Atnaujinimas jau vykdomas</string>
     <string name="updates_last_update_info">Biblioteka paskutinį kartą atnaujinta: %s</string>
-    <string name="remove_manga">Ketinate pašalinti „%s“ iš bibliotekos</string>
     <string name="download_ahead">Atsisiųsti į priekį</string>
     <string name="pref_backup_summary">Rankinės ir automatinės atsarginės kopijos</string>
     <string name="pref_reader_summary">Skaitymo režimas, rodymas, navigacija</string>

@@ -49,6 +49,7 @@ fun ProfileManagementDialogs(
                 title = stringResource(MR.strings.profiles_add_profile),
                 suggestion = "",
                 existingProfiles = profiles,
+                note = stringResource(MR.strings.profiles_add_sources_off),
                 onDismissRequest = onDismissRequest,
                 onConfirm = { name ->
                     scope.launch {
@@ -107,7 +108,7 @@ private fun DeleteProfileDialog(
     )
     Dialog(
         onDismissRequest = onDismissRequest,
-        title = stringResource(MR.strings.profiles_delete_title, profile.name),
+        title = stringResource(MR.strings.delete_named_title, profile.name),
         icon = MaterialSymbols.Rounded.PersonRemove,
         confirm = DialogAction(
             label = stringResource(MR.strings.action_delete),

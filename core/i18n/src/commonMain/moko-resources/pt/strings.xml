@@ -297,7 +297,6 @@
     <string name="action_set_as_default">Definir como padrão</string>
     <string name="also_set_chapter_settings_for_library">Também aplicar a todos os itens na minha biblioteca</string>
     <string name="action_search_settings">Definições de pesquisa</string>
-    <string name="manga_from_library">Da biblioteca</string>
     <string name="pref_incognito_mode">Modo incógnito</string>
     <string name="pref_clear_history">Eliminar histórico</string>
     <string name="clear_history_completed">Histórico eliminado</string>
@@ -413,10 +412,8 @@
     <string name="action_sort_unread_count">Contagem de não lidos</string>
     <string name="empty_screen">Bem, isto é estranho</string>
     <string name="pref_reset_viewer_flags_error">Não foi possível repor as definições do leitor</string>
-    <string name="pref_reset_viewer_flags_success">Todas as definições do leitor reiniciadas</string>
     <string name="source_empty_screen">Nenhuma fonte encontrada</string>
     <string name="pref_reset_viewer_flags">Repor as definições do leitor por série</string>
-    <string name="pref_reset_viewer_flags_summary">Repõe o modo de leitura e orientação de todas as séries</string>
     <string name="multi_lang">Multi</string>
     <string name="delete_category_confirmation">Deseja eliminar a categoria \"%s\"?</string>
     <string name="delete_category">Eliminar categoria</string>
@@ -424,7 +421,6 @@
     <string name="are_you_sure">Tem a certeza?</string>
     <string name="updates_last_update_info">Última atualização da biblioteca: %s</string>
     <string name="appwidget_updates_description">Veja os seus itens da biblioteca atualizados recentemente</string>
-    <string name="remove_manga">Está prestes a remover \"%s\" da sua biblioteca</string>
     <string name="theme_tidalwave">Maremoto</string>
     <string name="pref_app_language">Idioma da aplicação</string>
     <string name="description_placeholder">Sem descrição</string>
@@ -524,7 +520,6 @@
     <string name="ext_revoke_trust">Revogar a confiabilidade de extensões desconhecidas</string>
     <string name="no_location_set">Local de armazenamento não definido</string>
     <string name="library_sync_complete">Sincronização da biblioteca finalizada</string>
-    <string name="manga_interval_expected_update">Novos capítulos com previsão de serem lançados em torno de %1$s, verificando em torno de cada %2$s.</string>
     <string name="pref_webtoon_disable_zoom_out">Desativar redução de zoom</string>
     <string name="action_view_upcoming">Exibir as próximas atualizações</string>
     <string name="label_upcoming">A seguir</string>

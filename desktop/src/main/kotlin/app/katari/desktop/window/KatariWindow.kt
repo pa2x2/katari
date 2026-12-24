@@ -11,6 +11,7 @@ import androidx.compose.ui.window.ApplicationScope
 import app.katari.desktop.application.DesktopAppVariant
 import app.katari.desktop.application.instance.InstanceRequest
 import app.katari.desktop.di.DesktopGraph
+import app.katari.desktop.display.size.InterfaceSizePanelHost
 import app.katari.desktop.display.size.InterfaceSizeShortcuts
 import app.katari.desktop.extension.dialog.ExtensionDialogsHost
 import app.katari.desktop.presence.ReportsPresence
@@ -124,7 +125,7 @@ private fun AppWindowContent(
         LocalWindowTouchpadPinches provides touchpadPinches,
     ) {
         InterfaceSizeShortcuts(graph.interfaceSizePreferences)
-        content()
+        InterfaceSizePanelHost(graph.interfaceSizePanel) { content() }
         ExtensionDialogsHost(graph.windowExtensionDialogs)
         SignInPromptHost(graph.signInPrompts, graph.systemSignIn, graph.appPresence)
         WorkCloseGuardDialog(graph.workCloseGuard, quit = onConfirmedQuit)

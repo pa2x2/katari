@@ -43,12 +43,14 @@ object AndroidEntryHostBindings {
     fun downloadForeground(
         poster: AndroidNotificationPoster,
         notifications: PostedEntryDownloadNotifications,
-    ): EntryDownloadForeground = EntryDownloadForeground {
-        poster.foreground(
+    ): EntryDownloadForeground = object : EntryDownloadForeground {
+        override fun info() = poster.foreground(
             PostedEntryDownloadNotifications.PROGRESS,
             notifications.starting(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
         )
+
+        override fun repost() = notifications.repostWork()
     }
 
     @Provides

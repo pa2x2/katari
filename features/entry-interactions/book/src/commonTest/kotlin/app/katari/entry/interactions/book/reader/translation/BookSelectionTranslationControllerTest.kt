@@ -32,6 +32,7 @@ import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
@@ -181,6 +182,10 @@ class BookSelectionTranslationControllerTest {
 
         override suspend fun openSetup(engine: TranslationEngineId) =
             TranslationHostActionResult.SetupUnsupported
+
+        override fun setupCompletions(engine: TranslationEngineId): Flow<Unit> = emptyFlow()
+
+        override fun usesNetwork(engine: TranslationEngineId) = false
 
         override fun setSelectedEngine(engine: TranslationEngineId) {
             selectedEngine.set(engine)

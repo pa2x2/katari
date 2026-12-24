@@ -26,6 +26,7 @@ import app.katari.entry.interactions.navigation.EntryOpenOptions
 import app.katari.entry.interactions.navigation.EntryOpenResult
 import app.katari.entry.interactions.source.EntryWebViewResolution
 import app.katari.entry.interactions.source.rememberSourcePageReturn
+import app.katari.library.update.planning.NextAutomaticCheck
 import app.katari.presentation.kit.feedback.LoadingScreen
 import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.sourcemigration.config.MigrationConfigScreen
@@ -56,7 +57,6 @@ import eu.kanade.presentation.entry.components.ScanlatorFilterDialog
 import eu.kanade.presentation.entry.components.preview.PreviewSizeUi
 import eu.kanade.presentation.entry.toRequest
 import eu.kanade.presentation.entry.updates.EntryUpdatesPopover
-import eu.kanade.presentation.entry.updates.entryReleaseEstimateText
 import eu.kanade.presentation.entry.updates.entryUpdatesLabel
 import eu.kanade.presentation.entry.updates.rememberDaysUntilRelease
 import eu.kanade.presentation.util.AssistContentScreen
@@ -83,6 +83,7 @@ import eu.kanade.tachiyomi.ui.entry.related.relatedEntriesUi
 import eu.kanade.tachiyomi.ui.entry.search.EntrySearchNavigation
 import eu.kanade.tachiyomi.ui.entry.updates.EntryUpdatesViewModel
 import eu.kanade.tachiyomi.ui.history.activity.HistoryActivityScreen
+import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewDestination
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -226,7 +227,7 @@ class EntryScreen(
         val downloadOptions by viewModel.downloads.optionsSheet.collectAsStateWithLifecycle()
         val previewConfig by viewModel.preview.config.collectAsStateWithLifecycle()
         val previewState by viewModel.preview.previewState.collectAsStateWithLifecycle()
-        val webView = remember(successState.entry) {
+        val webView = remember(successState.entry, successState.source) {
             entryWebViewFeature.resolveEntry(successState.entry)
         }
         val availableWebView = webView as? EntryWebViewResolution.Available
@@ -259,11 +260,13 @@ class EntryScreen(
         ) {
             create(successState.entry.source)
         }
-        val nextUpdateDays = rememberDaysUntilRelease(successState.entry.expectedNextUpdate)
+        val missingSourceCause by missingSource.cause.collectAsStateWithLifecycle()
         val updatesLabel = entryUpdatesLabel(
             mode = updatesState.mode,
             status = updatesState.status,
-            nextUpdateDays = nextUpdateDays,
+            nextUpdateDays = rememberDaysUntilRelease(updatesState.expectedRelease).takeIf {
+                updatesState.nextCheck.let { it != null && it != NextAutomaticCheck.Off }
+            },
             isUserInterval = successState.entry.fetchInterval < 0,
         )
         if (showUpdatesSheet) {
@@ -274,17 +277,20 @@ class EntryScreen(
                 status = updatesState.status,
                 categories = updatesState.categories,
                 pausedSources = updatesState.pausedSources,
-                releaseEstimate = entryReleaseEstimateText(
-                    interval = successState.entry.fetchInterval,
-                    nextUpdate = successState.entry.expectedNextUpdate,
-                    entryType = successState.entry.type,
-                ),
+                nextCheck = updatesState.nextCheck,
+                expectedRelease = updatesState.expectedRelease,
                 newChapters = updatesState.newChapters,
                 downloadSetNote = updatesState.downloadSetNote,
                 chapterWork = updatesViewModel::chapterWork,
+                newChapterSetups = updatesViewModel.newChapterSetups,
+                onSetUpWork = updatesViewModel::setUpNewChapterWork,
                 onModeSelected = updatesViewModel::setMode,
                 onNewChapterModeSelected = updatesViewModel::setNewChapterMode,
                 onResumeSource = updatesViewModel::resumeSource,
+                onNextCheckClicked = {
+                    showUpdatesSheet = false
+                    navigator.push(SettingsScreen(SettingsScreen.Destination.LibraryUpdates))
+                },
                 onReleaseEstimateClicked = {
                     showUpdatesSheet = false
                     viewModel.library.showSetFetchIntervalDialog()
@@ -358,6 +364,7 @@ class EntryScreen(
             Unit
         }
         var showLanguagesDialog by rememberSaveable { mutableStateOf(false) }
+        var showScanlatorsDialog by rememberSaveable { mutableStateOf(false) }
         val libraryChoicesHere = successState.entry.favorite && successState.mergedEntry == null
 
         val openOnlyChapter = { startsOver: Boolean ->
@@ -433,9 +440,13 @@ class EntryScreen(
             },
             onFilterButtonClicked = viewModel::showSettingsDialog,
             onLanguagesClicked = { showLanguagesDialog = true },
+            onHiddenChaptersClicked = { showScanlatorsDialog = true },
             onRefresh = viewModel.sourceRefresh::fetchAll,
             mainAction = successState
-                .mainAction(installsExtensions = missingSource.isOffered, opensWebView = openChapterPage != null)
+                .mainAction(
+                    missingSourceAction = missingSourceCause?.mainAction?.takeIf { missingSource.isOffered },
+                    opensWebView = openChapterPage != null,
+                )
                 .takeIf { viewModel.isContinueApplicable(successState.entry) },
             onMainAction = { action ->
                 when (action) {
@@ -451,7 +462,10 @@ class EntryScreen(
                     }
                     EntryMainAction.SignIn -> viewModel.sourceRefresh.signIn(successState.mainActionMemberId)
                     EntryMainAction.Retry -> viewModel.sourceRefresh.fetchAll()
-                    EntryMainAction.InstallExtension -> missingSource.showSheet()
+                    EntryMainAction.InstallExtension,
+                    EntryMainAction.TrustExtension,
+                    EntryMainAction.ExplainNotLoaded,
+                    -> missingSource.showSheet()
                     EntryMainAction.OpenInWebView -> successState.onlyChapter?.let {
                         openChapterPage?.invoke(it.entry, it.chapter)
                     }
@@ -580,8 +594,6 @@ class EntryScreen(
             )
         }
 
-        var showScanlatorsDialog by remember { mutableStateOf(false) }
-
         val onDismissRequest = { viewModel.dismissDialog() }
         when (val dialog = successState.dialog) {
             null -> {}
@@ -630,7 +642,7 @@ class EntryScreen(
                     .takeIf { successState.hasChapterPreviews },
                 onSetAsDefault = viewModel.displaySettings::setCurrentSettingsAsDefault,
                 onResetToDefault = viewModel.displaySettings::resetToDefaultSettings,
-                scanlatorFilterActive = successState.scanlatorFilterActive,
+                hiddenScanlatorCount = successState.hiddenScanlatorCount,
                 onScanlatorFilterClicked = {
                     showScanlatorsDialog = true
                 }.takeIf { successState.scanlatorFilterApplicable },
@@ -658,6 +670,7 @@ class EntryScreen(
 
         EntryLibraryDialogs(
             model = viewModel.library,
+            expectedRelease = updatesState.expectedRelease,
             onOpenEntry = { navigator.push(EntryScreen(it)) },
             onEditCategories = { navigator.push(CategoryScreen()) },
             onMerge = viewModel.mergeWith::startWith,

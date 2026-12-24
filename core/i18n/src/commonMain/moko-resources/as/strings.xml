@@ -375,8 +375,6 @@
     <string name="webview_data_deleted">WebView তথ্য খালী কৰা হৈছে</string>
     <string name="pref_refresh_library_covers">পুথিভঁৰাল কভাৰ ৰিফ্ৰেচ কৰক</string>
     <string name="pref_reset_viewer_flags">প্ৰতি-শৃংখলা পাঠক ছেটিং ৰিছেট কৰক</string>
-    <string name="pref_reset_viewer_flags_summary">সকলো শৃংখলাৰ পঢ়াৰ মোড আৰু অভিমুখ ৰিছেট কৰে</string>
-    <string name="pref_reset_viewer_flags_success">সকলো পাঠক ছেটিং ৰিছেট কৰা হৈছে</string>
     <string name="pref_reset_viewer_flags_error">পাঠক ছেটিং ৰিছেট কৰিব পৰা নগ\'ল</string>
     <string name="pref_dump_crash_logs_summary">বিকাশকৰ্তাৰ সৈতে শ্বেয়াৰ কৰিবলৈ ত্ৰুটি লগ এটা ফাইলত সাঁচে</string>
     <string name="label_background_activity">পৃষ্ঠভূমি কাৰ্য্যকলাপ</string>
@@ -396,7 +394,6 @@
     <string name="password">পাছৱাৰ্ড</string>
     <string name="unknown_error">অজ্ঞাত ত্ৰুটি</string>
     <string name="updating_category">শ্ৰেণী আপডেট কৰি আছে</string>
-    <string name="manga_from_library">পুথিভঁৰালৰ পৰা</string>
     <string name="tabs_header">টেবসমূহ</string>
     <string name="no_results_found">কোনো ফলাফল পোৱা নগ\'ল</string>
     <string name="local_source">স্থানীয় উৎস</string>
@@ -433,7 +430,6 @@
     <string name="snack_add_to_library">পুথিভঁৰাললৈ যোগ কৰিব নেকি?</string>
     <string name="description_placeholder">কোনো বিৱৰণ নাই</string>
     <string name="display_mode_chapter">অধ্যায় %1$s</string>
-    <string name="manga_interval_expected_update">%1$sৰ ভিতৰত নতুন অধ্যায় মুক্তি পাব বুলি অনুমান কৰা হৈছে, প্ৰতি %2$s ত পৰীক্ষা কৰি আছে।</string>
     <string name="manga_interval_expected_update_soon">শীঘ্ৰে</string>
     <string name="manga_interval_custom_amount">কাষ্টম আপডেট কম্পনাংক:</string>
     <string name="manga_interval_expected_update_null">এই মাংগা সম্পূৰ্ণ হৈছে, বা কোনো অনুমানিত মুক্তি তাৰিখ নাই।</string>
@@ -533,7 +529,6 @@
     <string name="action_previous_page">পূৰ্বৰ পৃষ্ঠা</string>
     <string name="appwidget_updates_description">আপোনাৰ শেহতীয়াকৈ আপডেট কৰা পুথিভঁৰাল প্ৰৱিষ্টি চাওক</string>
     <string name="appwidget_unavailable_locked">এপ লক সক্ষম থাকোঁতে উইজেট উপলব্ধ নহয়</string>
-    <string name="remove_manga">আপুনি আপোনাৰ পুথিভঁৰালৰ পৰা \"%s\" আঁতৰাবলৈ ওলাইছে</string>
     <string name="action_next_page">পৰৱৰ্তী পৃষ্ঠা</string>
     <string name="exception_offline">ইণ্টাৰনেট সংযোগ নাই</string>
     <string name="exception_unknown_host">%s লৈ পৌঁছাব পৰা নগ\'ল</string>

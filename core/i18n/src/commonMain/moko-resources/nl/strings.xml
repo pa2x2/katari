@@ -297,7 +297,6 @@
     <string name="chapter_settings">Hoofdstukinstellingen</string>
     <string name="share_page_info">%1$s: %2$s, pagina %3$d</string>
     <string name="action_search_settings">Zoekinstellingen</string>
-    <string name="manga_from_library">Uit de bibliotheek</string>
     <string name="pref_incognito_mode">Incognitomodus</string>
     <string name="pref_clear_history">Geschiedenis wissen</string>
     <string name="clear_history_completed">Geschiedenis verwijderd</string>
@@ -428,14 +427,12 @@
     <string name="pref_reader_summary">Leesmodus, weergave, navigatie</string>
     <string name="pref_browse_summary">Bronnen, extensies, globaal zoeken</string>
     <string name="pref_backup_summary">Handmatige &amp; automatische back-ups, opslagruimte</string>
-    <string name="pref_reset_viewer_flags_success">Alle leesinstellingen teruggezet naar de standaardwaarden</string>
     <string name="pref_reset_viewer_flags_error">Kon leesinstellingen niet terugzetten naar standaardwaarden</string>
     <string name="popular">Populair</string>
     <string name="download_notifier_cache_renewal">Downloads worden gecontroleerd</string>
     <string name="pref_skip_dupe_chapters">Dubbele hoofdstukken overslaan</string>
     <string name="are_you_sure">Weet je het zeker?</string>
     <string name="description_placeholder">Geen beschrijving</string>
-    <string name="pref_reset_viewer_flags_summary">Zet de instellingen voor de leesmodus en het draaitype terug naar de standaardwaarden voor alle series</string>
     <string name="error_user_agent_string_invalid">Ongeldige user agent</string>
     <string name="unknown_title">Onbekende titel</string>
     <string name="appwidget_unavailable_locked">Widget niet beschikbaar wanneer app-vergrendeling aan staat</string>
@@ -472,7 +469,6 @@
     <string name="create_backup_file_error">Kon een backup-bestand niet creëren</string>
     <string name="library_sync_complete">Bibliotheeksynchronisatie beëindigd</string>
     <string name="hour_short">%du</string>
-    <string name="remove_manga">U staat op het punt om \"%s\" te verwijderen uit uw bibliotheek</string>
     <string name="seconds_short">%ds</string>
     <string name="update_check_open">Open op GitHub</string>
     <string name="exception_offline">Geen internet verbinding</string>
@@ -539,7 +535,6 @@
     <string name="no_scanlators_found">Geen scanlators gevonden</string>
     <string name="action_view_upcoming">Toekomstige Updates Bekijken</string>
     <string name="upcoming_calendar_prev">Vorige Maand</string>
-    <string name="manga_interval_expected_update">Nieuwe hoofdstukken zijn geschat om uit te komen in ongeveer %1$s. Word ongeveer elke %2$s gecontroleerd.</string>
     <string name="pref_behavior">Gedrag</string>
     <string name="action_notes">Notities</string>
     <string name="action_edit_notes">Notities bewerken</string>
@@ -604,8 +599,6 @@
     <string name="extensionStoresScreen.addStore.processing">Aan het verwerken…</string>
     <string name="extensionStoresScreen.addStoreInput.inputLabel">Winkelindex-URL</string>
     <string name="extensionStoresScreen.addStoreDeeplink.bodyText">Wil je onderstaande extensiewinkel toevoegen?</string>
-    <string name="extensionStoresScreen.deleteStore.title">Extensiewinkel verwijderen</string>
-    <string name="extensionStoresScreen.deleteStore.body">Wil je de extensiewinkel \"%1$s\" (%2$s) verwijderen?</string>
     <string name="pref_webtoon_vertical_navigator_on_left">Plaats verticale navigator aan de linkerkant</string>
     <string name="pref_hardware_bitmap_threshold">Aangepaste hardware bitmapdrempel</string>
     <string name="pref_hardware_bitmap_threshold_default">Standaard (%d)</string>

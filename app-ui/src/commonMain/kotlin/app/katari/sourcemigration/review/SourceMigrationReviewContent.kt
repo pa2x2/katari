@@ -75,6 +75,7 @@ internal fun SourceMigrationReviewContent(
                     completed = finished,
                     total = session.items.size,
                     paused = session.stage == SourceMigrationSessionStage.DISCOVERY_PAUSED,
+                    waitingForNetwork = state.isOffline,
                 )
             }
         }

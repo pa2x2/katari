@@ -4,6 +4,8 @@ import app.katari.sourcemigration.session.model.SourceMigrationItemState
 import app.katari.sourcemigration.session.model.SourceMigrationSession
 import app.katari.sourcemigration.session.model.SourceMigrationSessionGroupMember
 import app.katari.sourcemigration.session.model.SourceMigrationSessionItem
+import tachiyomi.domain.entry.model.EntryCover
+import java.io.Serializable
 
 internal enum class SourceMigrationReviewFilter {
     ALL,
@@ -15,6 +17,18 @@ internal enum class SourceMigrationReviewFilter {
     JOINED,
     NOT_MOVED,
 }
+
+/** The entry picked in the search by hand to replace [sourceEntryId]; Android saves it with the screen that holds it. */
+internal data class ReceivedMatch(val sourceEntryId: Long, val targetEntryId: Long) : Serializable
+
+/** The cover of an entry that isn't in the library, such as a replacement. */
+internal fun coverOutsideLibrary(sourceId: Long, thumbnailUrl: String?) = EntryCover(
+    entryId = -1L,
+    sourceId = sourceId,
+    isFavorite = false,
+    url = thumbnailUrl,
+    lastModified = 0L,
+)
 
 internal data class SourceMigrationReviewGroup(
     val id: Long,
@@ -33,9 +47,14 @@ internal data class SourceMigrationReviewGroup(
 
 internal data class SourceMigrationReviewMapping(
     val item: SourceMigrationSessionItem,
+    val sourceTitle: String,
+    val sourceCover: EntryCover,
     val sourceName: String,
     val targetSourceName: String?,
 ) {
+    val targetCover: EntryCover?
+        get() = item.targetSourceId?.let { coverOutsideLibrary(it, item.targetThumbnailUrl) }
+
     /** Whether an extension moved the entry onto a series already in the library. */
     val hasJoined: Boolean
         get() = item.joinsSeries && item.isMoved
@@ -43,6 +62,8 @@ internal data class SourceMigrationReviewMapping(
 
 internal data class SourceMigrationReviewMember(
     val member: SourceMigrationSessionGroupMember,
+    val title: String,
+    val cover: EntryCover,
     val sourceName: String,
 )
 
@@ -53,6 +74,8 @@ internal data class SourceMigrationReviewState(
     val groups: List<SourceMigrationReviewGroup> = emptyList(),
     val filter: SourceMigrationReviewFilter = SourceMigrationReviewFilter.ALL,
     val actionInProgress: Boolean = false,
+    /** Replacements can't be searched for until the device is online again. */
+    val isOffline: Boolean = false,
     val discardCompleted: Boolean = false,
 ) {
     val visibleGroups: List<SourceMigrationReviewGroup>

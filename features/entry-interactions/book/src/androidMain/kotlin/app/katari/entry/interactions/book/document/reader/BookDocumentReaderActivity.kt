@@ -28,6 +28,7 @@ import app.katari.entry.interactions.runtime.setEntryInteractionContent
 import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.interactions.source.openEntry
 import app.katari.entry.interactions.source.openRelatedEntry
+import app.katari.entry.viewer.settings.navigation.openBookTextRules
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.telemetry.NamedScreen
 import eu.kanade.tachiyomi.util.system.toast
@@ -74,6 +75,7 @@ internal class BookDocumentReaderActivity : EntryInteractionActivity(), NamedScr
                     .onFailure { error -> logcat(LogPriority.ERROR, error) { "Failed to launch BOOK source action" } }
             },
             onOpenDefaultSettings = { openViewerSettings(BookDocumentReaderSettingsProvider.PROVIDER_ID) },
+            onOpenTextRules = { openBookTextRules() },
             onReopen = ::recreate,
             onTranslationPopupBoundsChanged = selectionActionModeAvoidance::updateBounds,
         )

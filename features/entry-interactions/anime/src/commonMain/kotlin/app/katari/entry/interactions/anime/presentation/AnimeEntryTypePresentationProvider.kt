@@ -4,6 +4,7 @@ import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentati
 import app.katari.entry.interactions.presentation.EntryMarkedVocabulary
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
+import app.katari.entry.interactions.presentation.EntryReleaseEstimateVocabulary
 import app.katari.entry.interactions.presentation.EntryTypePresentation
 import app.katari.entry.interactions.presentation.EntryUpdateNotificationVocabulary
 import app.katari.entry.interactions.runtime.EntryTypePresentationProvider
@@ -38,7 +39,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         childCountPlural = MR.plurals.anime_num_episodes,
         completedChildCountPlural = MR.plurals.activity_completed_episodes,
         missingChildCountPlural = MR.plurals.missing_episodes,
-        childCountReasonLabel = MR.strings.episodes,
+        hiddenChildCountPlural = MR.plurals.hidden_episodes,
         mergeTargetsNoteLabel = MR.strings.merge_targets_note_anime,
         mergeTargetsAllLabel = MR.strings.merge_targets_all_anime,
         noPinnedSourcesLabel = MR.strings.no_pinned_sources_anime,
@@ -52,6 +53,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         noChildrenMatchLabel = MR.strings.episodes_no_match,
         otherChildrenLabel = MR.strings.chapter_group_other_episodes,
         noChildrenYetLabel = MR.strings.chapter_group_no_episodes_yet,
+        selectGroupChildrenLabel = MR.strings.chapter_group_select_episodes,
         scanlatorLabel = MR.strings.scanlator_release_group,
         excludeScanlatorsLabel = MR.strings.exclude_release_groups,
         noScanlatorsFoundLabel = MR.strings.no_release_groups_found,
@@ -63,12 +65,18 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         alsoSetSettingsForLibraryLabel = MR.strings.also_set_episode_settings_for_library,
         settingsUpdatedLabel = MR.strings.episode_settings_updated,
         downloadAmountPlural = MR.plurals.download_amount_episodes,
+        alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_episodes,
+        deletedDownloadsPlural = MR.plurals.downloaded_episodes_are_deleted,
         downloadUnconsumedLabel = MR.strings.download_unwatched,
         newChildrenHeaderLabel = MR.strings.entry_new_episodes_header,
         downloadNewChildrenLabel = MR.strings.download_new_episodes,
         downloadNumberSortLabel = MR.strings.action_order_by_episode_number,
-        intervalExpectedUpdateLabel = MR.strings.anime_interval_expected_update,
-        intervalExpectedUpdateNullLabel = MR.strings.anime_interval_expected_update_null,
+        releaseEstimate = EntryReleaseEstimateVocabulary(
+            expected = MR.strings.anime_interval_expected_update,
+            expectedToday = MR.strings.anime_interval_expected_update_today,
+            stopped = MR.strings.anime_interval_no_release,
+            none = MR.strings.anime_interval_expected_update_null,
+        ),
         immersiveOpenLabel = MR.strings.browse_anime_feed_open_in_player,
         immersiveOpenIcon = MaterialSymbols.RoundedFilled.PlayArrow,
         historySubtitle = EntryHistorySubtitlePresentation.NameTimestampAndDuration,

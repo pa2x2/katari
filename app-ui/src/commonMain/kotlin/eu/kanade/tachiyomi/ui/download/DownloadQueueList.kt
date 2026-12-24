@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.download
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,7 +12,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
-import app.katari.entry.interactions.download.EntryDownloadQueueGroup
+import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.plus
@@ -20,23 +22,31 @@ import app.katari.presentation.kit.list.ReorderPosition
 import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import sh.calvin.reorderable.rememberScroller
+import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The queue as one card per source. A download is dragged within its source's card; dragging a source's header folds
+ * The queue as one card per source, with what it waits for above them and how much other, locked profiles have queued
+ * below. A download is dragged within its source's card; dragging a source's header folds
  * the cards away so whole sources can be reordered, as the queue is fetched in this order.
  */
 @Composable
 internal fun DownloadQueueList(
-    queue: List<EntryDownloadQueueGroup>,
+    state: DownloadQueueState,
     viewModel: DownloadQueueViewModel,
     contentPadding: PaddingValues,
 ) {
+    val queue = state.groups
+    val held = state.waitingFor?.let { stringResource(it.label) }
     // What the current drag may swap with: the key of the dragged download's source, or SOURCES_DRAG.
     var dragScope by remember { mutableStateOf<String?>(null) }
     // The release animation starts from the finger, so the last dragged row stays held while it settles too
@@ -77,6 +87,15 @@ internal fun DownloadQueueList(
             bottom = KatariTheme.sizes.touchTarget + KatariTheme.spacing.xxl,
         ),
     ) {
+        state.waitingFor?.let { waitingFor ->
+            item(key = "notice", contentType = "notice") {
+                DownloadQueueNotice(
+                    waitingFor = waitingFor,
+                    onAllowAnyNetwork = viewModel::allowAnyNetwork,
+                    modifier = Modifier.animateItem(),
+                )
+            }
+        }
         queue.forEach { group ->
             item(key = group.key, contentType = "source") {
                 ReorderableItem(
@@ -126,6 +145,7 @@ internal fun DownloadQueueList(
                     ) {
                         DownloadQueueRow(
                             item = download,
+                            held = held,
                             isFirstInGroup = index == 0,
                             isLastInGroup = index == group.items.lastIndex,
                             handleModifier = Modifier.draggableHandle(
@@ -150,6 +170,23 @@ internal fun DownloadQueueList(
                 }
             }
         }
+        if (state.locked.isNotEmpty()) lockedProfiles(state.locked)
+    }
+}
+
+private fun LazyListScope.lockedProfiles(profiles: List<LockedProfileDownloads>) {
+    item(key = "locked", contentType = "header") {
+        RowGroupHeader(stringResource(MR.strings.queues_other_profiles), modifier = Modifier.animateItem())
+    }
+    rowGroupItems(profiles, key = { "locked:${it.profileId}" }, contentType = { "locked" }) { profile ->
+        SettingsRow(
+            title = profile.name,
+            subtitle = listOf(
+                stringResource(MR.strings.profiles_locked),
+                pluralStringResource(MR.plurals.download_count, profile.count, profile.count),
+            ).joinToString(" · "),
+            icon = MaterialSymbols.Rounded.Lock,
+        )
     }
 }
 

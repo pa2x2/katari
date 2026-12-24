@@ -113,8 +113,8 @@ internal fun SourceMigrationDiscoveryMapping(
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
     ) {
         SourceMigrationEntryListItem(
-            title = item.sourceTitle,
-            thumbnailUrl = item.sourceThumbnailUrl,
+            title = mapping.sourceTitle,
+            cover = mapping.sourceCover,
             supportingText = mapping.sourceName,
             trailingContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +132,7 @@ internal fun SourceMigrationDiscoveryMapping(
             item.targetTitle != null -> {
                 SourceMigrationEntryListItem(
                     title = item.targetTitle,
-                    thumbnailUrl = item.targetThumbnailUrl,
+                    cover = mapping.targetCover,
                     onClick = { onTargetClick(item.sourceEntryId) },
                     supportingText = listOfNotNull(
                         mapping.targetSourceName,
@@ -185,12 +185,12 @@ private fun SourceMigrationDiscoveryNotSelectedMember(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         EntryCover.Book(
-            data = member.member.thumbnailUrl,
+            data = member.cover,
             modifier = Modifier.width(KatariTheme.sizes.icon),
             frame = CoverFrame.Thumbnail,
         )
         Text(
-            text = member.member.title,
+            text = member.title,
             modifier = Modifier.weight(1f),
             role = TextRole.Body,
             tone = ContentTone.Secondary,

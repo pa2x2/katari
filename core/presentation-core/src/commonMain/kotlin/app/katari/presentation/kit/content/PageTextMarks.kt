@@ -73,10 +73,13 @@ fun PageTextMarks(
             drawRoundRect(markup.mark, region.topLeft, region.size, radius, style = outline)
         }
         fitted.keys.retainAll(covers.toSet())
+        // Backgrounds first: areas may overlap, and one's background must not hide another's letters
         covers.forEach { cover ->
             drawRoundRect(Color(cover.background), cover.area.topLeft, cover.area.size, radius)
+        }
+        covers.forEach { cover ->
             val layout = fitted.getOrPut(cover) { fit(cover, measurer, style) } ?: return@forEach
-            val padding = TEXT_PADDING.toPx()
+            val padding = textPadding(cover.area)
             drawText(
                 textLayoutResult = layout,
                 topLeft = Offset(
@@ -92,28 +95,29 @@ fun PageTextMarks(
     }
 }
 
-/** The largest size whose layout fits the cover, down to a legibility floor; null when the area holds no text. */
+/**
+ * The largest size whose layout fits the cover without breaking a word across lines; null when the area holds no text.
+ * There is no smallest legible size: a page wider than the screen is drawn small, and its text is read zoomed in.
+ */
 private fun DrawScope.fit(cover: PageTextCover, measurer: TextMeasurer, style: TextStyle): TextLayoutResult? {
-    val padding = TEXT_PADDING.toPx()
+    val padding = textPadding(cover.area)
     val width = (cover.area.width - 2 * padding).roundToInt()
     val height = (cover.area.height - 2 * padding).roundToInt()
     if (width <= 0 || height <= 0) return null
     val colored = style.copy(
         color = if (Color(cover.background).luminance() > DARK_BACKGROUND_LUMINANCE) Color.Black else Color.White,
     )
-    // Words are broken across lines only when even the smallest size can't fit them
-    val longestWord = cover.text.split(WHITESPACE).maxByOrNull(String::length).orEmpty()
     fun layout(size: Float) =
         measurer.measure(cover.text, colored.copy(fontSize = size.toSp()), constraints = Constraints.fixedWidth(width))
-    fun wordFits(size: Float) =
-        measurer.measure(longestWord, colored.copy(fontSize = size.toSp()), softWrap = false).size.width <= width
-    var low = MINIMUM_TEXT_SIZE.toPx()
+    var low = SMALLEST_TEXT_SIZE_PX
     var high = maxOf(low, height.toFloat())
     var best = layout(low)
     repeat(FIT_ITERATIONS) {
         val size = (low + high) / 2
         val candidate = layout(size)
-        if (candidate.size.height <= height && wordFits(size)) {
+        // The narrowest the text can be set without breaking a word; a script without spaces may break anywhere
+        val unbrokenWidth = candidate.multiParagraph.intrinsics.minIntrinsicWidth
+        if (candidate.size.height <= height && unbrokenWidth <= width) {
             best = candidate
             low = size
         } else {
@@ -123,15 +127,18 @@ private fun DrawScope.fit(cover: PageTextCover, measurer: TextMeasurer, style: T
     return best
 }
 
+/** Room around the text, which takes no more than its share of a small [area]. */
+private fun DrawScope.textPadding(area: Rect): Float =
+    minOf(TEXT_PADDING.toPx(), area.minDimension * TEXT_PADDING_MAXIMUM_SHARE)
+
 private val OUTLINE_WIDTH = 1.5.dp
 private val CORNER_RADIUS = 6.dp
 private val TEXT_PADDING = 2.dp
-private val MINIMUM_TEXT_SIZE = 7.dp
+private const val TEXT_PADDING_MAXIMUM_SHARE = 0.08f
+private const val SMALLEST_TEXT_SIZE_PX = 1f
 private const val LINE_HEIGHT_EM = 0.95f
-private const val FIT_ITERATIONS = 10
+private const val FIT_ITERATIONS = 12
 private const val DARK_BACKGROUND_LUMINANCE = 0.45f
 
 // Regions are marked more lightly than the highlighted one
 private const val REGION_FILL_SHARE = 0.4f
-
-private val WHITESPACE = Regex("""\s+""")

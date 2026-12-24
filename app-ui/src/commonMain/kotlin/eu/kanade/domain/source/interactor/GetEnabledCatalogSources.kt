@@ -28,7 +28,14 @@ class GetEnabledCatalogSources(
 
     /** The installed catalogue sources [subscribe] leaves out, with what turned each off. */
     fun subscribeTurnedOff(profileId: Long): Flow<List<TurnedOffSource>> {
-        val preferences = profilePreferences?.forProfile(profileId) ?: preferences
+        return subscribeTurnedOff(profilePreferences?.forProfile(profileId) ?: preferences)
+    }
+
+    fun subscribeTurnedOff(): Flow<List<TurnedOffSource>> {
+        return subscribeTurnedOff(preferences)
+    }
+
+    private fun subscribeTurnedOff(preferences: SourcePreferences): Flow<List<TurnedOffSource>> {
         return combine(
             preferences.enabledLanguages.changes(),
             preferences.disabledSources.changes(),
@@ -79,10 +86,3 @@ class GetEnabledCatalogSources(
         return if (sourceOff || languageOff) TurnedOffSource(source, sourceOff, languageOff) else null
     }
 }
-
-/** A catalogue source left out of the enabled ones: turned off itself ([sourceOff]), with its language, or both. */
-data class TurnedOffSource(
-    val source: Source,
-    val sourceOff: Boolean,
-    val languageOff: Boolean,
-)

@@ -318,7 +318,6 @@
     <string name="restoring_backup">Сақтық көшірмесін қалпына келтіру</string>
     <string name="backup_in_progress">Сақтық көшірмесі әлдеқашан орындалуда</string>
     <string name="pref_reset_viewer_flags_error">Оқыма баптауы қалпына келтірілмеді</string>
-    <string name="pref_reset_viewer_flags_success">Оқыманың барлық баптауы қалпына келді</string>
     <string name="whats_new">Не жаңалық</string>
     <string name="restoring_backup_error">Сақтық көшірмесін қалпына келтіру сәтсіз өтті</string>
     <string name="pref_dns_over_https">DNS арқылы HTTPS (DoH)</string>
@@ -333,12 +332,10 @@
     <string name="local_source_help_guide">Локал дереккөзді қолдану нұсқаулығы</string>
     <string name="other_source">Басқа</string>
     <string name="pref_reset_viewer_flags">Оқыма баптауын әрбір туынды үшін қалпына келтіру</string>
-    <string name="pref_reset_viewer_flags_summary">Барлық туындылар үшін оқу режимі мен бағдарын қалпына келтіреді</string>
     <string name="label_background_activity">Аялық белсенділік</string>
     <string name="label_downloaded_only">Жүктелгенді ғана</string>
     <string name="password">Құпиясөз</string>
     <string name="updating_category">Санатты жаңартып жатырмыз</string>
-    <string name="manga_from_library">Кітапханадан</string>
     <string name="no_results_found">Нәтиже жоқ</string>
     <string name="local_source">Локал дереккөз</string>
     <string name="last_used_source">Ақырғы қолданылған</string>
@@ -413,7 +410,6 @@
     <string name="action_previous_page">Алдыңғы бет</string>
     <string name="action_next_page">Келесі бет</string>
     <string name="appwidget_updates_description">Жақында кітапханада жаңартылған жазбаларды қарау</string>
-    <string name="remove_manga">\"%s\"ті кітапханадан жойғай тұрсыз</string>
     <string name="channel_errors">Қателіктер</string>
     <string name="title">Атауы</string>
     <string name="transition_pages_loading">Беттер жүктелуде…</string>

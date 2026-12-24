@@ -61,8 +61,9 @@ internal fun ExtensionNotLoadedDialog(
     }
 }
 
+/** Why [extensionName] isn't loaded, and what to do about it where something can be done. */
 @Composable
-private fun Extension.NotLoaded.Reason.description(extensionName: String, sdk: UnsupportedSdk?): String = when (this) {
+internal fun Extension.NotLoaded.Reason.description(extensionName: String, sdk: UnsupportedSdk?): String = when (this) {
     is Extension.NotLoaded.Reason.Untrusted -> stringResource(MR.strings.untrusted_extension_message)
     Extension.NotLoaded.Reason.Filtered -> stringResource(MR.strings.ext_filtered_message)
     Extension.NotLoaded.Reason.Unsigned -> stringResource(MR.strings.ext_unsigned_message)

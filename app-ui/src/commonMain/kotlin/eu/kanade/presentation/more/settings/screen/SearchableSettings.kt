@@ -2,6 +2,7 @@ package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,11 +19,12 @@ import app.katari.sync.ui.choice.syncMarkHint
 import app.katari.ui.di.AppUiGraph
 import app.katari.ui.di.LocalAppUiGraph
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.more.settings.LocalPageHighlights
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.PreferenceScaffold
 import eu.kanade.presentation.more.settings.belongsToProfile
-import eu.kanade.presentation.util.LocalBackPress
 import eu.kanade.presentation.util.Screen
+import eu.kanade.tachiyomi.ui.setting.settingsPageBack
 
 abstract class SearchableSettings : Screen() {
 
@@ -49,7 +51,7 @@ abstract class SearchableSettings : Screen() {
 
     @Composable
     override fun Content() {
-        val handleBack = LocalBackPress.current
+        val handleBack = settingsPageBack()
         val items = getPreferences()
         val profileStore = LocalAppUiGraph.current.profileStore
         var syncViewOpen by rememberSaveable { mutableStateOf(false) }
@@ -62,6 +64,11 @@ abstract class SearchableSettings : Screen() {
             isBackEnabled = showsSync,
             onBackCompleted = closeSyncView,
         )
+        val highlight = LocalPageHighlights.current?.waiting
+        LaunchedEffect(highlight) {
+            // The sync view leaves out what doesn't sync, so the row asked for may not be on it
+            if (highlight != null) syncViewOpen = false
+        }
         val markHint = syncMarkHint(items)
         PreferenceScaffold(
             titleRes = getTitleRes(),
@@ -76,13 +83,5 @@ abstract class SearchableSettings : Screen() {
             },
         )
         if (showsSync) SettingsSyncViewQuestion()
-    }
-
-    companion object {
-        // HACK: for the background blipping thingy.
-        // The title of the target PreferenceItem
-        // Set before showing the destination screen and reset after
-        // See preferenceHighlight
-        var highlightKey: String? = null
     }
 }

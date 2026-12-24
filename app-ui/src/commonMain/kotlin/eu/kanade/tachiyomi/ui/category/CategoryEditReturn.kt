@@ -1,6 +1,10 @@
 package eu.kanade.tachiyomi.ui.category
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleStartEffect
 import eu.kanade.tachiyomi.ui.home.navigation.LocalHomeNavigation
 import kotlinx.coroutines.CoroutineScope
@@ -73,9 +77,11 @@ class CategoryEditReturn(
 @Composable
 fun CategoryEditReturnEffect(editReturn: CategoryEditReturn) {
     val homeNavigation = LocalHomeNavigation.current
+    var openedWhenShown by rememberSaveable { mutableIntStateOf(homeNavigation.openedDestinations) }
     LifecycleStartEffect(editReturn) {
-        // A tab picked beside the editor returns here on its way
-        editReturn.onScreenShown(staying = homeNavigation.requestedTab == null)
+        // A destination picked beside the editor returns here on its way, or once it is left
+        editReturn.onScreenShown(staying = homeNavigation.openedDestinations <= openedWhenShown)
+        openedWhenShown = homeNavigation.openedDestinations
         onStopOrDispose {}
     }
 }

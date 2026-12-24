@@ -10,6 +10,7 @@ import app.katari.entry.interactions.newchapters.choiceDescription
 import app.katari.entry.interactions.newchapters.choiceLabel
 import app.katari.entry.interactions.newchapters.statusLabel
 import app.katari.entry.interactions.newchapters.statusWarns
+import app.katari.entry.translation.ui.newchapters.TranslationNotSetUpRow
 import app.katari.language.api.name.displayName
 import app.katari.presentation.kit.control.SegmentedButtons
 import app.katari.presentation.kit.layout.ScreenFrame
@@ -34,9 +35,11 @@ internal fun MangaReaderTextLanguagesSheet(
     pageLanguage: String,
     target: String?,
     translateNewChapters: EntryNewChapterWork?,
+    translationNotSetUp: Boolean,
     onChoosePageLanguage: () -> Unit,
     onChooseTarget: () -> Unit,
     onTranslateNewChaptersChange: (EntryRuleMode) -> Unit,
+    onSetUpTranslation: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     Sheet(onDismissRequest = onDismiss, frame = ScreenFrame.Wide) {
@@ -81,6 +84,7 @@ internal fun MangaReaderTextLanguagesSheet(
                             )
                         }
                     }
+                    if (translationNotSetUp) row { TranslationNotSetUpRow(onSetUpTranslation) }
                 }
             }
             RowGroupGap()

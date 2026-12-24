@@ -4,79 +4,44 @@ import app.katari.language.api.tag.LanguageTag
 import app.katari.translation.api.language.TranslationLanguagePair
 import app.katari.translation.api.language.TranslationLanguageSupport
 import app.katari.translation.api.language.TranslationLanguageSupportInspection
+import app.katari.translation.api.language.closestTo
 import app.katari.translation.api.request.ResolvedTranslationRoute
 import app.katari.translation.provider.server.engine.ServerLanguageCodes
 import app.katari.translation.provider.server.engine.ServerLanguages
-import java.util.Locale
 
+/** Names languages the way a server does, for the pairs it lists. */
 internal class LibreTranslateLanguageResolver(
-    private val languages: List<LibreTranslateLanguage>,
+    languages: List<LibreTranslateLanguage>,
 ) : ServerLanguages {
-    override val isEmpty: Boolean
-        get() = languages.isEmpty()
+    private val pairs: Map<TranslationLanguagePair, ServerLanguageCodes> = languages.pairs()
 
-    override fun codes(route: ResolvedTranslationRoute): ServerLanguageCodes? {
-        val source = resolve(route.sourceLanguage) ?: return null
-        val target = resolve(route.targetLanguage) ?: return null
-        return ServerLanguageCodes(source.code, target.code).takeIf { supportsTarget(source, target) }
+    override val isEmpty: Boolean = languages.isEmpty()
+
+    override fun codes(route: ResolvedTranslationRoute): ServerLanguageCodes? =
+        pairs.keys.closestTo(route.sourceLanguage, route.targetLanguage)?.let(pairs::getValue)
+
+    override fun languageSupport(): TranslationLanguageSupportInspection = if (pairs.isEmpty()) {
+        TranslationLanguageSupportInspection.Unavailable(
+            "Provider reported no supported translation language pairs",
+        )
+    } else {
+        TranslationLanguageSupportInspection.Available(TranslationLanguageSupport.ExactPairs(pairs.keys))
     }
 
-    fun resolve(language: LanguageTag): LibreTranslateLanguage? {
-        val exact = languages.filter { candidate ->
-            candidate.normalizedTag()?.equals(language.value, ignoreCase = true) == true
-        }
-        if (exact.size == 1) return exact.single()
-        if (exact.isNotEmpty()) return null
-
-        val requestedBase = Locale.forLanguageTag(language.value).language
-        return languages
-            .filter { candidate -> candidate.normalizedTag()?.languageCode() == requestedBase }
-            .singleOrNull()
-    }
-
-    fun supportsTarget(
-        source: LibreTranslateLanguage,
-        target: LibreTranslateLanguage,
-    ): Boolean {
-        val targetTag = target.normalizedTag()
-        return source.targets.any { candidate ->
-            candidate.equals(target.code, ignoreCase = true) ||
-                (
-                    targetTag != null &&
-                        LanguageTag.parse(candidate)?.value
-                            ?.equals(targetTag, ignoreCase = true) == true
-                    )
-        }
-    }
-
-    override fun languageSupport(): TranslationLanguageSupportInspection {
-        val resolvable = languages.mapNotNull { language ->
-            val tag = LanguageTag.parse(language.code) ?: return@mapNotNull null
-            (language to tag).takeIf { resolve(tag) == language }
-        }
-        val pairs = resolvable.flatMapTo(mutableSetOf()) { (source, sourceTag) ->
-            resolvable.mapNotNull { (target, targetTag) ->
-                if (sourceTag == targetTag || !supportsTarget(source, target)) {
-                    null
-                } else {
-                    TranslationLanguagePair(sourceTag, targetTag)
+    private fun List<LibreTranslateLanguage>.pairs(): Map<TranslationLanguagePair, ServerLanguageCodes> {
+        val listed = mapNotNull { language -> LanguageTag.parse(language.code)?.let { it to language } }.toMap()
+        return buildMap {
+            listed.forEach { (sourceTag, source) ->
+                source.targets.mapNotNull(LanguageTag::parse).forEach { targetTag ->
+                    val target = listed[targetTag]
+                    if (target != null && targetTag != sourceTag) {
+                        put(
+                            TranslationLanguagePair(sourceTag, targetTag),
+                            ServerLanguageCodes(source.code, target.code),
+                        )
+                    }
                 }
             }
         }
-        return if (pairs.isEmpty()) {
-            TranslationLanguageSupportInspection.Unavailable(
-                "Provider reported no supported translation language pairs",
-            )
-        } else {
-            TranslationLanguageSupportInspection.Available(
-                TranslationLanguageSupport.ExactPairs(pairs),
-            )
-        }
     }
-
-    private fun LibreTranslateLanguage.normalizedTag(): String? {
-        return LanguageTag.parse(code)?.value
-    }
-
-    private fun String.languageCode(): String = Locale.forLanguageTag(this).language
 }

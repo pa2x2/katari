@@ -40,7 +40,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import tachiyomi.core.common.Constants
-import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -48,7 +47,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun UpcomingScreenContent(
     state: UpcomingViewModel.State,
     setSelectedYearMonth: (YearMonth) -> Unit,
-    onClickUpcoming: (entry: Entry) -> Unit,
+    onClickUpcoming: (entryId: Long) -> Unit,
     onClickFilter: () -> Unit,
     hasActiveFilters: Boolean,
     modifier: Modifier = Modifier,
@@ -152,7 +151,7 @@ private fun UpcomingScreenSmallImpl(
     selectedYearMonth: YearMonth,
     setSelectedYearMonth: (YearMonth) -> Unit,
     onClickDay: (LocalDate) -> Unit,
-    onClickUpcoming: (entry: Entry) -> Unit,
+    onClickUpcoming: (entryId: Long) -> Unit,
     nothing: UpcomingNothing?,
 ) {
     val positions = remember(items) { upcomingDayPositions(items) }
@@ -183,7 +182,7 @@ private fun UpcomingScreenLargeImpl(
     selectedYearMonth: YearMonth,
     setSelectedYearMonth: (YearMonth) -> Unit,
     onClickDay: (LocalDate) -> Unit,
-    onClickUpcoming: (entry: Entry) -> Unit,
+    onClickUpcoming: (entryId: Long) -> Unit,
     nothing: UpcomingNothing?,
 ) {
     val positions = remember(items) { upcomingDayPositions(items) }
@@ -215,7 +214,7 @@ private fun UpcomingScreenLargeImpl(
 private fun LazyListScope.upcomingDays(
     items: List<UpcomingUIModel>,
     positions: List<RowGroupPosition?>,
-    onClickUpcoming: (entry: Entry) -> Unit,
+    onClickUpcoming: (entryId: Long) -> Unit,
 ) {
     itemsIndexed(
         items = items,
@@ -231,9 +230,9 @@ private fun LazyListScope.upcomingDays(
             is UpcomingUIModel.Item -> {
                 RowGroupItem(position = positions[index] ?: RowGroupPosition.Alone) {
                     UpcomingItem(
-                        upcoming = item.entry,
+                        upcoming = item.release.item,
                         notCheckedReason = item.notCheckedReason,
-                        onClick = { onClickUpcoming(item.entry) },
+                        onClick = { onClickUpcoming(item.release.item.entry.id) },
                     )
                 }
             }

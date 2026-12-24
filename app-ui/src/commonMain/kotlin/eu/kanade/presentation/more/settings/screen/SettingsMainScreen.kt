@@ -58,6 +58,8 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.presentation.more.settings.LocalSettingsHighlights
+import eu.kanade.presentation.more.settings.SettingsHighlight
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.more.settings.screen.about.versionText
 import eu.kanade.presentation.more.settings.screen.data.automatic.rememberAutomaticBackupsAttention
@@ -94,6 +96,7 @@ internal fun SettingsMainList(twoPane: Boolean) {
     val backPress = LocalBackPress.currentOrThrow
     val focusManager = LocalFocusManager.current
     val query = LocalSettingsSearchQuery.current
+    val highlights = LocalSettingsHighlights.current
     val graph = LocalAppUiGraph.current
     val groups = remember(graph) {
         itemGroups()
@@ -141,7 +144,7 @@ internal fun SettingsMainList(twoPane: Boolean) {
                         contentPadding = listPadding,
                         onItemClick = { result ->
                             focusManager.clearFocus()
-                            SearchableSettings.highlightKey = result.highlightKey
+                            result.row?.let { row -> highlights.request(SettingsHighlight(result.route, row)) }
                             navigator.navigate(result.route, twoPane)
                         },
                     )
@@ -214,6 +217,18 @@ private fun Navigator.navigate(screen: VoyagerScreen, twoPane: Boolean) {
 /** The page two panes open beside the list when no page was asked for: the list's first, so the list opens at its top. */
 internal fun firstSettingsPage(graph: AppUiGraph): VoyagerScreen =
     itemGroups().asSequence().flatMap { it.items }.first { it.isOffered(graph) }.screen
+
+/** The pages the settings list offers, with what it says about them. */
+internal fun listedSettingsPages(graph: AppUiGraph): List<ListedSettingsPage> =
+    itemGroups().flatMap { it.items }
+        .filter { it.isOffered(graph) }
+        .map { ListedSettingsPage(it.titleRes, it.subtitleRes, it.screen) }
+
+internal data class ListedSettingsPage(
+    val titleRes: StringResource,
+    val summaryRes: StringResource?,
+    val screen: VoyagerScreen,
+)
 
 private data class ItemGroup(val titleRes: StringResource, val items: List<Item>)
 
@@ -312,6 +327,7 @@ private fun itemGroups() = listOf(
         listOf(
             Item(
                 titleRes = MR.strings.label_data_storage,
+                subtitleRes = MR.strings.pref_backup_summary,
                 formatSubtitle = {
                     rememberAutomaticBackupsAttention() ?: TonedSpan(stringResource(MR.strings.pref_backup_summary))
                 },

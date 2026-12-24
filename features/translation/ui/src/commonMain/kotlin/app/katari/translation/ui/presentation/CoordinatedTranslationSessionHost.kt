@@ -101,6 +101,7 @@ fun CoordinatedTranslationSessionHost(
         TranslationSessionPickerSheet(
             coordinator = coordinator,
             picker = selectedPicker,
+            openLink = openLink,
         )
     }
 }

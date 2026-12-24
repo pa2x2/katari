@@ -23,9 +23,7 @@ internal class EntryDownloadMergeParticipant(
     override val id = ENTRY_DOWNLOAD_MERGE_PARTICIPANT_ID
 
     override suspend fun prepare(event: EntryMergeDurableEvent): EntryDurablePayload? {
-        val removalRequired = event.downloadRemovalRequested ||
-            EntryMergeDurableChange.REMOVED_FROM_LIBRARY in event.changes
-        if (!removalRequired) return null
+        if (EntryMergeDurableChange.REMOVED_FROM_LIBRARY !in event.changes) return null
         return when (val preparation = feature().prepareRemoval(event.entry)) {
             is EntryDownloadRemovalPreparation.Prepared -> EntryDurablePayload(
                 schemaVersion = 2,

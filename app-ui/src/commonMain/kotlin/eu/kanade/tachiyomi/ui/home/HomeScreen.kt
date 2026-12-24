@@ -9,7 +9,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -21,8 +20,6 @@ import app.katari.core.common.CustomPreferences
 import app.katari.core.common.HomeScreenTabs
 import app.katari.core.common.resolveHomeScreenTab
 import app.katari.core.common.toHomeScreenTabs
-import app.katari.presentation.kit.navigation.FloatingDockHost
-import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.profiles.ui.switcher.LocalProfileSwitcher
 import app.katari.ui.di.LocalAppUiGraph
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -32,14 +29,14 @@ import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.feed.FeedsTab
 import eu.kanade.tachiyomi.ui.history.HistoryTab
-import eu.kanade.tachiyomi.ui.home.navigation.HomeNavigationBar
+import eu.kanade.tachiyomi.ui.home.navigation.HomeTabDock
 import eu.kanade.tachiyomi.ui.home.navigation.LocalHomeNavigation
+import eu.kanade.tachiyomi.ui.home.navigation.content
 import eu.kanade.tachiyomi.ui.home.navigation.lastHomeTabByProfile
 import eu.kanade.tachiyomi.ui.home.navigation.resolveHomeLaunchTab
 import eu.kanade.tachiyomi.ui.home.navigation.unofferedHomeTabs
 import eu.kanade.tachiyomi.ui.library.LibraryTab
 import eu.kanade.tachiyomi.ui.more.MoreTab
-import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import eu.kanade.tachiyomi.ui.translator.TranslatorTab
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import kotlinx.coroutines.channels.Channel
@@ -79,57 +76,34 @@ object HomeScreen : Screen() {
         val enabledTabs = navigationConfiguration.enabledTabs
         val contentTabs = tabSettings.contentTabs
         val fallbackTab = remember(contentTabs, configuredTabOrder) {
-            resolveContentTab(resolveHomeScreenTab(HomeScreenTabs.Library, contentTabs, configuredTabOrder))
+            resolveHomeScreenTab(HomeScreenTabs.Library, contentTabs, configuredTabOrder).content()
         }
         val navigator = LocalNavigator.currentOrThrow
-        val scope = rememberCoroutineScope()
         val profileSwitcher by rememberUpdatedState(LocalProfileSwitcher.current)
         TabNavigator(
-            tab = resolveContentTab(tabSettings.openingTab()),
+            tab = tabSettings.openingTab().content(),
             key = "$TabNavigatorKey:$activeProfileId",
         ) { tabNavigator ->
             val selectedTab = tabNavigator.current.toHomeScreenTab()
-            val onNavigationClick: (HomeScreenTabs) -> Unit = { tab ->
-                when (tab) {
-                    HomeScreenTabs.Profiles -> profileSwitcher?.let { it.open(it.dockAnchor) }
-
-                    HomeScreenTabs.Statistics -> navigator.push(StatsScreen())
-                    else -> {
-                        val destination = resolveContentTab(tab)
-                        if (tabNavigator.current::class != destination::class) {
-                            tabNavigator.current = destination
-                        } else {
-                            scope.launch { destination.onReselect(navigator) }
-                        }
-                    }
-                }
-            }
             SideEffect {
                 homeNavigation.selectedTab = selectedTab
             }
-            val currentOnNavigationClick by rememberUpdatedState(onNavigationClick)
             LaunchedEffect(homeNavigation) {
                 snapshotFlow { homeNavigation.requestedTab }
                     .filterNotNull()
                     .collect {
                         homeNavigation.requestedTab = null
-                        currentOnNavigationClick(it)
+                        val destination = it.content()
+                        if (tabNavigator.current::class != destination::class) {
+                            tabNavigator.current = destination
+                        } else {
+                            launch { destination.onReselect(navigator) }
+                        }
                     }
             }
             // Provide usable navigator to content screen
             CompositionLocalProvider(LocalNavigator provides navigator) {
-                // A wide window shows these beside every screen instead, through HomeSideNavigationHost
-                FloatingDockHost(
-                    dockVisible = !currentWindowLayout().usesSideNavigation,
-                    dock = {
-                        HomeNavigationBar(
-                            primaryTabs = navigationConfiguration.primaryTabs,
-                            overflowTabs = navigationConfiguration.overflowTabs,
-                            selectedTab = selectedTab,
-                            onClick = onNavigationClick,
-                        )
-                    },
-                ) {
+                HomeTabDock(selectedTab = selectedTab) {
                     AnimatedContent(
                         targetState = tabNavigator.current,
                         transitionSpec = {
@@ -165,16 +139,14 @@ object HomeScreen : Screen() {
                 }
 
                 val profilePreferences = CustomPreferences(profileStore.profileStore(currentProfileId))
-                val profileLaunchTab = resolveContentTab(
-                    resolveHomeLaunchTab(
-                        configuredTab = lastHomeTabByProfile[currentProfileId]
-                            ?: profilePreferences.homeScreenStartupTab.get(),
-                        configuredTabs = profilePreferences.homeScreenTabs.get().toHomeScreenTabs() -
-                            graph.unofferedHomeTabs(),
-                        tabOrder = profilePreferences.homeScreenTabOrder.get(),
-                        showProfilesTab = tabSettings.showProfilesTab,
-                    ),
-                )
+                val profileLaunchTab = resolveHomeLaunchTab(
+                    configuredTab = lastHomeTabByProfile[currentProfileId]
+                        ?: profilePreferences.homeScreenStartupTab.get(),
+                    configuredTabs = profilePreferences.homeScreenTabs.get().toHomeScreenTabs() -
+                        graph.unofferedHomeTabs(),
+                    tabOrder = profilePreferences.homeScreenTabOrder.get(),
+                    showProfilesTab = tabSettings.showProfilesTab,
+                ).content()
 
                 if (tabNavigator.current::class != profileLaunchTab::class) {
                     tabNavigator.current = profileLaunchTab
@@ -206,7 +178,7 @@ object HomeScreen : Screen() {
                 launch {
                     librarySearchEvent.receiveAsFlow().collectLatest {
                         if (HomeScreenTabs.Library in contentTabs) {
-                            tabNavigator.current = resolveContentTab(HomeScreenTabs.Library)
+                            tabNavigator.current = HomeScreenTabs.Library.content()
                             LibraryTab.search(it)
                         } else {
                             goToFallbackTab()
@@ -233,8 +205,7 @@ object HomeScreen : Screen() {
                             Tab.Translator -> HomeScreenTabs.Translator
                             Tab.Profiles -> error("Handled above")
                         }
-                        val resolvedTab =
-                            resolveContentTab(resolveHomeScreenTab(homeTab, contentTabs, configuredTabOrder))
+                        val resolvedTab = resolveHomeScreenTab(homeTab, contentTabs, configuredTabOrder).content()
                         tabNavigator.current = resolvedTab
 
                         if (it is Tab.Browse && resolvedTab::class == BrowseTab::class && it.page != null) {
@@ -260,21 +231,7 @@ object HomeScreen : Screen() {
         contentTabs: Collection<HomeScreenTabs>,
         tabOrder: Collection<HomeScreenTabs>,
     ): eu.kanade.presentation.util.Tab {
-        return resolveContentTab(resolveHomeScreenTab(tab.toHomeScreenTab(), contentTabs, tabOrder))
-    }
-
-    private fun resolveContentTab(tab: HomeScreenTabs): eu.kanade.presentation.util.Tab {
-        return when (tab) {
-            HomeScreenTabs.Library -> LibraryTab
-            HomeScreenTabs.Updates -> UpdatesTab
-            HomeScreenTabs.History -> HistoryTab
-            HomeScreenTabs.Browse -> BrowseTab
-            HomeScreenTabs.Feeds -> FeedsTab
-            HomeScreenTabs.More -> MoreTab
-            HomeScreenTabs.Profiles -> error("Profiles is a navigation item, not a content tab")
-            HomeScreenTabs.Translator -> TranslatorTab
-            HomeScreenTabs.Statistics -> error("Statistics is a navigation shortcut, not a content tab")
-        }
+        return resolveHomeScreenTab(tab.toHomeScreenTab(), contentTabs, tabOrder).content()
     }
 
     private fun VoyagerTab.toHomeScreenTab(): HomeScreenTabs {

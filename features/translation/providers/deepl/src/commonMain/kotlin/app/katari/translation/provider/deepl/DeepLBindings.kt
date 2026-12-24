@@ -2,6 +2,7 @@ package app.katari.translation.provider.deepl
 
 import app.katari.translation.provider.deepl.setup.DeepLServerSetupScreen
 import app.katari.translation.provider.server.SecretStore
+import app.katari.translation.provider.server.call.ServerProblems
 import app.katari.translation.provider.server.engine.ServerEngineSetup
 import app.katari.translation.provider.server.setup.ServerSetupDestination
 import app.katari.translation.spi.contribution.TranslationEngineContribution
@@ -21,11 +22,13 @@ object DeepLBindings {
         connection: DeepLServerConnection,
         secrets: SecretStore,
         setupDestination: ServerSetupDestination,
+        problems: ServerProblems,
     ): Set<TranslationEngineContribution> {
         if (!secrets.isAvailable) return emptySet()
         val configuration = connection.configuration
         val engine = DeepLServerEngine(
             settings = configuration,
+            problems = problems,
             serviceFactory = {
                 configuration.endpoint?.let { endpoint -> connection.client(endpoint, configuration.apiKey) }
             },

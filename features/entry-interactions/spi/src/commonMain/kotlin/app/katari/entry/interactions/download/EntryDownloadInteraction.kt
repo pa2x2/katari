@@ -16,12 +16,15 @@ interface EntryDownloadInteraction {
     val queueState: Flow<List<EntryDownloadQueueGroup>>
 
     fun updates(): Flow<EntryDownloadStatus>
-    fun events(): Flow<EntryDownloadEvent>
+    fun warnings(): Flow<EntryDownloadWarning>
 
     suspend fun hasPendingDownloads(): Boolean
 
-    /** Runs every media-specific downloader until its current queue is idle. Runtime use only. */
-    suspend fun runDownloadsUntilIdle()
+    /**
+     * Runs every media-specific downloader until its current queue is idle, or until none of [only] is queued where
+     * that is set. Runtime use only.
+     */
+    suspend fun runDownloadsUntilIdle(only: Set<EntryDownloadIdentity>? = null)
 
     fun startDownloads()
     fun pauseDownloads()
