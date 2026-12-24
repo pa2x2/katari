@@ -1,0 +1,53 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/SourcesFilterSheet.kt
+  s_809f19bc011419::t_2ef5ec650fb5a1 12,21,28,133,136-137,169,177
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/ExtensionSourceRow.kt
+  s_809f19bc011419::t_c2b77690ada861 33-36
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/browse/components/HiddenTitlesText.kt
+  s_809f19bc011419::t_c94c49c9a8259b 1-10
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/filter/HiddenBySources.kt
+  s_809f19bc011419::t_d753b113c05547 1,19,21-38,42,45,60
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/history/HistoryScreen.kt
+  s_809f19bc011419::t_13f72b27cff796 45-46,68,103-111,115,122,143,210,212,262
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/components/LibraryPager.kt
+  s_809f19bc011419::t_9b985e0d4d96e3 18,178,180
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/search/LibrarySearchResults.kt
+  s_809f19bc011419::t_c11adaff614689 52-53,278-292
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/updates/UpdatesFeedFilterSummary.kt
+  s_809f19bc011419::t_0ea8d59646634a 28,122,139
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/extension/details/ExtensionDetailsSharedUiModels.kt
+  s_809f19bc011419::t_a00a088eb31ac6 17-18
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/extension/details/ExtensionDetailsViewModel.kt
+  s_809f19bc011419::t_eba9a5075d5406 42,51,61,108-139,141-143
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/source/SourcesViewModel.kt
+  s_809f19bc011419::t_613a6398d02188 93-94,100,181-182
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/history/HistoryTab.kt
+  s_809f19bc011419::t_2045585f3e28b1 24,31,92
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/LibraryTab.kt
+  s_809f19bc011419::t_4480e3778d2dca 51,86,94,261,278,282-286,290
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/main/destination/HomeDestinationNavigation.kt
+  s_809f19bc011419::t_559232ea6674ac 44-45,65-66
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/updates/UpdatesTab.kt
+  s_809f19bc011419::t_50f97b69a5e91d 29,44,51,102,197-202,250
+core/domain/src/commonMain/kotlin/tachiyomi/domain/entry/interactor/GetLibraryEntries.kt
+  s_809f19bc011419::t_6f56093a573c65 66-83
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_809f19bc011419::t_c446dddcf18b3d 760-765,780,789-797
+desktop/src/main/kotlin/app/katari/desktop/player/WindowPlayerNavigation.kt
+  s_809f19bc011419::t_2e6160ae3aaf4d 7,40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d58d64375cf3feb7dc37539d7c3aacd5c4aeed71",
+  "prompts": {},
+  "sessions": {
+    "s_809f19bc011419": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7734f44e-d07d-4008-ad74-9db6d6128fd2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
