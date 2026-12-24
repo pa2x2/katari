@@ -954,11 +954,14 @@
     <string name="action_previous_match">Previous match</string>
     <string name="action_next_match">Next match</string>
     <string name="book_reader_search_all_chapters">Search all chapters</string>
+    <string name="book_reader_search_show_all">Show all matches</string>
+    <string name="book_reader_search_all_matches">All matches</string>
     <string name="book_reader_search_all_downloaded">Downloaded chapters only</string>
     <string name="book_reader_search_all_starting">Searching…</string>
     <string name="book_reader_search_all_searching">Searching chapter %1$d of %2$d…</string>
     <string name="book_reader_search_all_found">%1$s in %2$s</string>
     <string name="book_reader_search_all_none">No matches in downloaded chapters</string>
+    <string name="book_reader_search_none">No matches</string>
     <string name="book_reader_automatic_translation">Translate selected text automatically</string>
     <string name="book_reader_automatic_translation_summary">Translation starts after text selection settles and uses this profile’s Translation engine and target language.</string>
     <string name="book_reader_configure_translation">Configure translation</string>

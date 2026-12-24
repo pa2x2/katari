@@ -27,6 +27,7 @@ internal fun BookDocumentReaderTopBar(
     if (search.query != null) {
         BookDocumentReaderSearchBar(
             search = search,
+            oneChapter = state.hasOneChapter,
             onStep = onStepSearch,
             onSearchAllChapters = onSearchAllChapters,
             onClose = onCloseSearch,
