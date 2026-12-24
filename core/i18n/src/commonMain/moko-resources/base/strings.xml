@@ -336,7 +336,7 @@
     <string name="translation_title">Translation</string>
     <string name="translator_title">Translator</string>
     <string name="translator_detect_language">Detect language</string>
-    <string name="translator_detected_language">%1$s (detected)</string>
+    <string name="translator_language_detected">Detected</string>
     <string name="translator_detect_language_summary">Let the translation engine detect the source language</string>
     <string name="translator_profile_default">Profile default</string>
     <string name="translator_input_label">Text to translate</string>
