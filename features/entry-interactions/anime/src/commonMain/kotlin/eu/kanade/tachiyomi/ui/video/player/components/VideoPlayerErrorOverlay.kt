@@ -8,6 +8,7 @@ import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Public
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import tachiyomi.i18n.*
@@ -55,6 +56,7 @@ internal fun VideoPlayerErrorOverlay(
             Button(
                 label = stringResource(MR.strings.action_sign_in),
                 onClick = it,
+                modifier = Modifier.firstKeyTakesOffer(),
                 icon = MaterialSymbols.Rounded.AccountCircle,
             )
         }
@@ -71,6 +73,7 @@ internal fun VideoPlayerErrorOverlay(
             Button(
                 label = stringResource(MR.strings.action_retry),
                 onClick = onRetry,
+                modifier = if (signIn != null) Modifier else Modifier.firstKeyTakesOffer(),
                 // Retrying can't help until the person signs in
                 style = if (signIn != null) ButtonStyle.Tonal else ButtonStyle.Filled,
             )

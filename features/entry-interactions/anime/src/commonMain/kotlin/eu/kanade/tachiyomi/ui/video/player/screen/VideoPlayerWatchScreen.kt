@@ -128,7 +128,10 @@ internal fun VideoPlayerWatchScreen(
         if (controlsPinned) ui.controlsVisible = true
     }
     val shouldHideChromeForSeekFeedback = ui.seekFeedbackState?.hidePlayerChrome == true
-    val hidePlayerChrome = (shouldHideChromeForSeekFeedback && !controlsPinned) || isInPictureInPictureMode
+    // The problem screen covers the controls, which the keyboard would still go to
+    val problemShown = engine.problem != null
+    val hidePlayerChrome =
+        (shouldHideChromeForSeekFeedback && !controlsPinned) || isInPictureInPictureMode || problemShown
     val nextEpisodeAvailable = current.nextChapterId != null
     val episodeOpening = current.episodeChange is VideoPlayerViewModel.EpisodeChange.Loading
     val singleTitle by viewModel.singleTitle.title.collectAsState()
@@ -428,7 +431,7 @@ internal fun VideoPlayerWatchScreen(
 
     // Ahead of what opens over the picture, such as the settings, so Escape closes that first
     val bars = rememberViewerBarsFocus(
-        visible = ui.controlsVisible,
+        visible = ui.controlsVisible && !problemShown,
         tabLabel = stringResource(MR.strings.anime_shortcut_go_through_controls),
         onShow = { registerControllerInteraction(true) },
         onHide = { if (!controlsPinned) ui.controlsVisible = false },
@@ -704,7 +707,10 @@ internal fun VideoPlayerWatchScreen(
         // After the messages, so Tab goes to theirs first
         ViewerBarsTabStop(
             bars,
-            enabled = !isInPictureInPictureMode && !ui.subtitleEditorVisible && !ui.startupOverlayVisible,
+            enabled = !isInPictureInPictureMode &&
+                !ui.subtitleEditorVisible &&
+                !ui.startupOverlayVisible &&
+                !problemShown,
         )
 
         VideoPlayerSettingsLayer(
