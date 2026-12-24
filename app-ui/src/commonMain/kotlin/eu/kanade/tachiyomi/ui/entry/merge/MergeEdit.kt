@@ -27,6 +27,8 @@ data class MergeEdit(
     val mainId: Long,
     /** The merged entry's source supplies the main title, so it stays the main one and on top. */
     val mainLocked: Boolean,
+    /** The title the merged entry's name, notes and settings came from, which gets them back when it's unmerged. */
+    val ownerId: Long,
     val lock: MergeEditorLock?,
     /** Titles another merge holds that move into this one on save. */
     val movingHereIds: ImmutableSet<Long> = persistentSetOf(),

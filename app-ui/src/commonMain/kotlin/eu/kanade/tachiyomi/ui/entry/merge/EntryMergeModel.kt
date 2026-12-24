@@ -176,13 +176,16 @@ class EntryMergeModel(
                     actionLabel = context.stringResource(MR.strings.action_undo),
                     duration = SnackbarDuration.Long,
                 )
-                if (picked) launchIO { remerge(titles, edit.main.entry.entry) }
+                if (picked) launchIO { remerge(titles, edit.main.entry.entry, edit.ownerId) }
             }
         }
     }
 
-    /** Merges [titles] again in their stored order, under [main], as they were before Unmerge. */
-    private suspend fun remerge(titles: List<Entry>, main: Entry) {
+    /**
+     * Merges [titles] again in their stored order, under [main] and with the name, notes and settings Unmerge gave back
+     * to [ownerId]'s title.
+     */
+    private suspend fun remerge(titles: List<Entry>, main: Entry, ownerId: Long) {
         val editor = when (val result = entryMergeFeature.prepare(EntryMergePrepareIntent(titles, root = main))) {
             is EntryMergePreparationResult.Ready -> result.editor
             is EntryMergePreparationResult.Rejected -> return
@@ -195,6 +198,7 @@ class EntryMergeModel(
                 editReference = editor.editReference,
                 target = referencesById[main.id] ?: return,
                 orderedEntries = ordered,
+                owner = referencesById[ownerId] ?: return,
             ),
         )
     }

@@ -193,6 +193,8 @@ internal class EntryMergeWorkflowCoordinator(
                 entries = editorEntries.values.toList(),
                 target = target,
                 targetLocked = sourceRootKey != null,
+                owner = editorEntries.values.firstOrNull { it.entry.id == existingGroup?.swappedEntryId }?.reference
+                    ?: target,
                 takenEntries = sourceGroup?.let { group ->
                     profile.entries(group.listing.filterNot(group.memberIds::contains)).mapNotNull { taken ->
                         val holding = profile.membership(taken.id) ?: return@mapNotNull null
@@ -231,6 +233,8 @@ internal class EntryMergeWorkflowCoordinator(
         val edit = intent.editReference as? FeatureEntryMergeEditReference
             ?: return rejectedExecution(EntryMergeRejection.UNRECOGNIZED_EDIT_REFERENCE)
         val target = intent.target.toKeyOrNull(edit)
+            ?: return rejectedExecution(EntryMergeRejection.UNRECOGNIZED_EDIT_REFERENCE)
+        val owner = intent.owner.toKeyOrNull(edit)
             ?: return rejectedExecution(EntryMergeRejection.UNRECOGNIZED_EDIT_REFERENCE)
         val ordered = intent.orderedEntries.toKeysOrNull(edit)
             ?: return rejectedExecution(EntryMergeRejection.UNRECOGNIZED_EDIT_REFERENCE)
@@ -303,6 +307,7 @@ internal class EntryMergeWorkflowCoordinator(
                 expected = edit.expectation,
                 preparations = edit.preparations,
                 target = target,
+                owner = owner,
                 orderedEntries = ordered,
                 removedEntries = removed,
                 libraryRemovalEntries = libraryRemoved,

@@ -48,6 +48,7 @@ class MergeEdits(
             titles = titles.toImmutableList(),
             mainId = main.entry.id,
             mainLocked = editor.targetLocked,
+            ownerId = editor.entries.first { it.reference == editor.owner }.entry.id,
             lock = editor.toMergeEditorLock(::sourceName),
             keptName = main.entry.displayName.takeIf { exists },
             keptChapterFlags = main.entry.chapterFlags.takeIf { exists },

@@ -258,8 +258,15 @@ internal class AppEntryMergeHost(
                 .distinctBy(EntryMergeMembershipSnapshot::targetEntryId)
             val group = finalIds.takeIf { it.size > 1 }
                 ?.let { EntryMergeMembershipSnapshot(profileId, resolvedIds.getValue(transition.target), it) }
+            // A merge made anew under another title than its owner is made under the owner first, then changed
+            val owned = group?.copy(targetEntryId = resolvedIds.getValue(transition.owner))
+                ?.takeIf { it.targetEntryId in finalIds }
             // The merge edited goes on as this one even under a title that only joins it now
-            replaceGroups(previousGroups, listOfNotNull(group), successor = { group })
+            replaceGroups(
+                previousGroups.ifEmpty { listOfNotNull(owned) },
+                listOfNotNull(group),
+                successor = { group },
+            )
             val visibleEntryId = group?.targetEntryId ?: finalIds.singleOrNull()
             transition.libraryRemovalEntries.forEach { key ->
                 entriesQueries.setFavoriteForProfile(false, profileId, resolvedIds.getValue(key))
