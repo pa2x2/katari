@@ -1,0 +1,24 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ChapterRow.kt
+  s_8ff56f97160559::t_e731f7ff87dda6 22,396-398,405,425,443-451
+  s_8ff56f97160559::t_ca5048fee2e9d7 452
+tools/ui-kit-gallery/src/main/kotlin/app/katari/tools/uikitgallery/stories/EntryStories.kt
+  s_8ff56f97160559::t_1fe91dca174baf 78
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/chapterwork/EntryChapterWorkUi.kt
+  s_8ff56f97160559::t_0c265b1dde221c 66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9d5e32de1842f92de9f6d9c97c0330ca53d37d50",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
