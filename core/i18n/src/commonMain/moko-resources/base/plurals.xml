@@ -903,9 +903,9 @@
         <item quantity="one">%d part</item>
         <item quantity="other">%d parts</item>
     </plurals>
-    <plurals name="app_update_more_fixes">
-        <item quantity="one">Show %d more fix</item>
-        <item quantity="other">Show %d more fixes</item>
+    <plurals name="action_show_more">
+        <item quantity="one">Show %d more</item>
+        <item quantity="other">Show %d more</item>
     </plurals>
     <plurals name="backup_kept">
         <item quantity="one">%d kept</item>

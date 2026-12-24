@@ -41,7 +41,7 @@ internal fun LazyListScope.foldedSection(
             var expanded by rememberSaveable { mutableStateOf(false) }
             CollapsibleGroup(
                 title = stringResource(
-                    if (expanded) MR.strings.library_updates_show_fewer else MR.strings.library_updates_show_all,
+                    if (expanded) MR.strings.action_show_fewer else MR.strings.library_updates_show_all,
                 ),
                 items = items,
                 expanded = expanded,
