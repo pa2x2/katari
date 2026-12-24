@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ScaffoldDefaults
@@ -61,7 +62,8 @@ import kotlin.math.max
 
 /**
  * A screen: its bars, floating action, snackbars and content. It keeps the content, the FAB and the snackbars clear of
- * the system bars, a camera cutout and the home dock laid over it, and leaves room for the FAB under the content.
+ * the system bars, a camera cutout and the home dock laid over it, and leaves room for the FAB under the content. The
+ * on-screen keyboard lifts the snackbars, whose action would otherwise be gone before the keyboard is.
  *
  * [frame] says how wide the content may grow for what the screen holds, such as a column of rows, covers or a list
  * beside its details. The content, the bars' contents and the FAB are centred in it.
@@ -107,12 +109,15 @@ fun Scaffold(
     val (fill, contentColor) = container.colors(KatariTheme.colors)
     // Tachiyomi: Handle consumed window insets
     val remainingWindowInsets = remember { MutableWindowInsets() }
+    val keyboardInsets = WindowInsets.ime
+    val remainingKeyboardInsets = remember { MutableWindowInsets() }
     androidx.compose.material3.Surface(
         modifier = Modifier
             .onConsumedWindowInsetsChanged {
                 remainingWindowInsets.insets = contentWindowInsets.exclude(
                     it,
                 )
+                remainingKeyboardInsets.insets = keyboardInsets.exclude(it)
             }
             .then(modifier),
         color = fill,
@@ -149,6 +154,7 @@ fun Scaffold(
             },
             snackbar = { ScreenSnackbarHost(snackbars) },
             contentWindowInsets = remainingWindowInsets,
+            keyboardInsets = remainingKeyboardInsets,
             fab = {
                 CompositionLocalProvider(LocalSnackbarShowing provides { snackbars.isShowing }) {
                     floatingActionButton()
@@ -186,6 +192,7 @@ private fun ScaffoldLayout(
     snackbar: @Composable () -> Unit,
     fab: @Composable () -> Unit,
     contentWindowInsets: WindowInsets,
+    keyboardInsets: WindowInsets,
     bottomBar: @Composable () -> Unit,
 ) {
     SubcomposeLayout { constraints ->
@@ -289,7 +296,10 @@ private fun ScaffoldLayout(
             }
 
             val snackbarOffsetFromBottom = if (snackbarHeight != 0) {
-                snackbarHeight + (fabOffsetFromBottom ?: max(bottomBarHeight ?: 0, bottomInset))
+                snackbarHeight + max(
+                    fabOffsetFromBottom ?: max(bottomBarHeight ?: 0, bottomInset),
+                    keyboardInsets.getBottom(this@SubcomposeLayout),
+                )
             } else {
                 0
             }
