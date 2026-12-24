@@ -271,7 +271,7 @@ internal fun BookDocumentReaderScreen(
     val currentOnReadAgain by rememberUpdatedState(onReadAgain)
     val singleTitleEnd: (@Composable (Modifier) -> Unit)? = remember(singleTitle, state.singleTitle) {
         if (state.singleTitle) {
-            { modifier -> FinishedSingleTitle(singleTitle, onAgain = { currentOnReadAgain() }, modifier) }
+            { modifier -> FinishedSingleTitle(singleTitle, read = true, onAgain = { currentOnReadAgain() }, modifier) }
         } else {
             null
         }

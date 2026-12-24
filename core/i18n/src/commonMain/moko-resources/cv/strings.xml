@@ -438,7 +438,6 @@
     <string name="pref_behavior">Тыткалу</string>
     <string name="ext_confirm_remove">Хушмана катертмелле</string>
     <string name="remove_private_extension_message">«%s» хушмана катертесшӗн-и?</string>
-    <string name="ext_revoke_trust">Шанчӑклӑ мар хушмасенчен шанчӑк туртса илмелле</string>
     <string name="pref_flash_duration_summary">%1$s мҫ</string>
     <string name="pref_flash_style_black">Хура</string>
     <string name="pref_flash_style_white">Шурӑ</string>

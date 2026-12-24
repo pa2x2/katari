@@ -106,8 +106,8 @@
     <string name="action_delete">Delete</string>
     <string name="action_update_library">Update library</string>
     <string name="action_update_entire_library">Update entire library</string>
-    <string name="action_enable_all">Enable all</string>
-    <string name="action_disable_all">Disable all</string>
+    <string name="action_enable_all">Turn all on</string>
+    <string name="action_disable_all">Turn all off</string>
     <string name="action_edit">Edit</string>
     <string name="action_rename">Rename</string>
     <string name="action_add">Add</string>
@@ -182,7 +182,7 @@
     <string name="action_display_show_number_of_items">Show number of items</string>
     <string name="action_display_unread_badge">Unread count</string>
     <string name="action_display_show_continue_button">Continue button</string>
-    <string name="action_disable">Disable</string>
+    <string name="action_disable">Turn off</string>
     <string name="action_pin">Pin</string>
     <string name="action_unpin">Unpin</string>
     <string name="label_pinned">Pinned</string>
@@ -1507,7 +1507,7 @@
     <string name="source_filter_title">Filter sources</string>
     <string name="ext_installer_shizuku_stopped">Shizuku is not running</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
-    <string name="ext_revoke_trust">Revoke trusted unknown extensions</string>
+    <string name="ext_revoke_trust">Revoke trusted extensions</string>
     <string name="ext_revoke_trust_confirm_title">Revoke trusted extensions?</string>
     <string name="ext_revoke_trust_confirm_text">Extensions you trusted by hand, and those whose store you deleted, stop working until you trust them again.</string>
     <string name="ext_revoke_trust_confirm">Revoke</string>
@@ -2234,9 +2234,9 @@
     <string name="profiles_archive_profile_confirmation">Archive %1$s?</string>
     <string name="profiles_add_sources_off">Its sources start turned off. Turn on the ones you want in Browse.</string>
     <string name="delete_named_title">Delete “%1$s”?</string>
-    <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads another profile also has stay.</string>
+    <string name="profiles_delete_text">Its library, history, statistics and settings are deleted for good. Downloads that another profile has too are kept.</string>
     <!-- The same while this device syncs -->
-    <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads another profile also has stay.</string>
+    <string name="profiles_delete_text_synced">Its library, history, statistics and settings are deleted for good, here and on every linked device. Downloads that another profile has too are kept.</string>
     <string name="profiles_archive_instead">Archive instead</string>
     <!-- Why the default profile's menu greys out Archive and Delete -->
     <string name="profiles_not_for_default">Not for the default profile</string>
@@ -2902,7 +2902,7 @@
     <string name="translation_is_deleted_too">Its translation is deleted too.</string>
     <string name="delete_enhanced_pages_of">Delete the enhanced pages of “%1$s”?</string>
     <string name="enhanced_pages_of_one_are_deleted_too">Its enhanced pages are deleted too.</string>
-    <string name="shared_downloads_stay">Downloads another profile also has stay.</string>
+    <string name="shared_downloads_stay">Downloads that another profile has too are kept.</string>
     <string name="deletion_reaches_any_profile">The same goes for any other profile with these titles.</string>
     <string name="delete_downloads_of_title">Delete the downloads of “%1$s”?</string>
     <string name="remove_from_library">Remove from library</string>

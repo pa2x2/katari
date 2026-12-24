@@ -188,6 +188,7 @@ internal fun StripViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
                         if (viewedTitle != null) {
                             FinishedSingleTitle(
                                 singleTitle,
+                                read = item.transition.from.read.collectAsState().value,
                                 onAgain = ::openFirstPage,
                                 modifier = Modifier.padding(KatariTheme.spacing.xxl),
                             )

@@ -433,7 +433,6 @@
     <string name="onboarding_permission_ignore_battery_opts">استفاده از باطری</string>
     <string name="onboarding_permission_action_grant">اعطا کردن</string>
     <string name="pref_relative_format">زمان بندی های نسبی</string>
-    <string name="ext_revoke_trust">لغو اعتماد افزونه های ناشناخته</string>
     <string name="pref_page_rotate_invert">جهت چرخش صفحات گسترده را برعکس کن</string>
     <string name="no_location_set">مکان ذخیره سازی تنظیم نشده است</string>
     <string name="pref_hide_in_library_items">اجرای داخل کتاب خانه را مخفی کن</string>

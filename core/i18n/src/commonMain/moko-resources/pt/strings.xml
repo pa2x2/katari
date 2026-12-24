@@ -514,7 +514,6 @@
     <string name="no_scanlators_found">Nenhum scanlator encontrado</string>
     <string name="action_move_to_bottom_all_for_series">Mover série para o fim</string>
     <string name="pref_onboarding_guide">Guia de introdução</string>
-    <string name="ext_revoke_trust">Revogar a confiabilidade de extensões desconhecidas</string>
     <string name="no_location_set">Local de armazenamento não definido</string>
     <string name="library_sync_complete">Sincronização da biblioteca finalizada</string>
     <string name="pref_webtoon_disable_zoom_out">Desativar redução de zoom</string>

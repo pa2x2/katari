@@ -38,7 +38,7 @@
     </plurals>
     <plurals name="remove_merged_entry_titles">
         <item quantity="one">%2$s leaves the library with its %1$d title:</item>
-        <item quantity="other">%2$s leaves the library with all %1$d of its titles:</item>
+        <item quantity="other">%2$s leaves the library with its %1$d titles:</item>
     </plurals>
     <plurals name="remove_titles_from_library">
         <item quantity="one">Remove %d title from your library?</item>

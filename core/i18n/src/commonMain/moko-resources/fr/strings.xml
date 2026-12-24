@@ -504,7 +504,6 @@
     <string name="no_scanlators_found">Aucune team de scantrad trouvé</string>
     <string name="relative_time_span_never">Jamais</string>
     <string name="manga_interval_custom_amount">Fréquence de mise à jour personnalisé :</string>
-    <string name="ext_revoke_trust">Révoquer les extensions provenant d\'un répertoire additionnel</string>
     <string name="manga_interval_expected_update_soon">Bientôt</string>
     <string name="theme_nord">Nord</string>
     <string name="action_create">Créer</string>

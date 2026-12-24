@@ -494,7 +494,6 @@
     <string name="onboarding_permission_ignore_battery_opts">Uso de batería en segundo plano</string>
     <string name="onboarding_permission_action_grant">Permitir</string>
     <string name="pref_relative_format_summary">«%1$s» en lugar de «%2$s»</string>
-    <string name="ext_revoke_trust">Revogar as extensións de confianza de orixe descoñecida</string>
     <string name="no_location_set">Aínda non seleccionaches ningunha localización de almacenamento</string>
     <string name="pref_webtoon_disable_zoom_out">Desactivar redución de zoom</string>
     <string name="exception_http">HTTP %d, comproba a páxina web no WebView</string>

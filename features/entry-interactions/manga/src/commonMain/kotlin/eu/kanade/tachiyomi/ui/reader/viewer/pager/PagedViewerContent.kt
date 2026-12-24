@@ -236,6 +236,7 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
             if (viewedTitle != null) {
                 FinishedSingleTitle(
                     singleTitle,
+                    read = item.transition.from.read.collectAsState().value,
                     onAgain = ::openFirstPage,
                     modifier = Modifier.verticalScroll(rememberScrollState()).padding(KatariTheme.spacing.xxl),
                 )

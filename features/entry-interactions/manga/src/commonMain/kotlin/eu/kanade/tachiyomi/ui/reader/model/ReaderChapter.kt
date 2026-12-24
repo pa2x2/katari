@@ -6,6 +6,8 @@ import eu.kanade.domain.chapter.model.toDbChapter
 import eu.kanade.tachiyomi.data.database.models.Chapter
 import eu.kanade.tachiyomi.ui.reader.loader.PageLoader
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
@@ -35,6 +37,14 @@ internal data class ReaderChapter(
         set(value) {
             stateFlow.value = value
         }
+
+    private val readState = MutableStateFlow(chapter.read)
+    val read: StateFlow<Boolean> = readState.asStateFlow()
+
+    fun markRead() {
+        chapter.read = true
+        readState.value = true
+    }
 
     val pages: List<ReaderPage>?
         get() = (state as? State.Loaded)?.pages

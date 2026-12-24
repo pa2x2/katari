@@ -500,7 +500,6 @@
     <string name="onboarding_permission_notifications_description">Értesüljön a könyvtári frissítésekről és egyéb információkról.</string>
     <string name="onboarding_permission_ignore_battery_opts">Háttérben lévő akkumulátor-használat</string>
     <string name="onboarding_permission_action_grant">Engedélyezés</string>
-    <string name="ext_revoke_trust">Megbízható ismeretlen kiterjesztések visszavonása</string>
     <string name="no_location_set">Nincs tárolási hely beállítva</string>
     <string name="action_create">Létrehoz</string>
     <string name="not_applicable">N/A</string>

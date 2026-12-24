@@ -490,7 +490,6 @@
     <string name="pref_disallow_non_ascii_filenames">নন‑ASCII ফাইলনেম নিষিদ্ধ</string>
     <string name="ext_confirm_remove">এক্সটেনশন সরাতে চান?</string>
     <string name="remove_private_extension_message">আপনি কি নিশ্চিত \"%s\" এক্সটেনশন সরাতে চান?</string>
-    <string name="ext_revoke_trust">অজানা এক্সটেনশনের ট্রাস্ট বাতিল</string>
     <string name="pref_page_rotate">চওড়া পেজ রোটেট করে ফিট হবে</string>
     <string name="pref_page_rotate_invert">রোটেট করা চওড়া পেজের অরিয়েন্টেশন উল্টানো হবে</string>
     <string name="pref_flash_duration">ফ্ল্যাশ সময়কাল</string>

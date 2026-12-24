@@ -509,7 +509,6 @@
     <string name="onboarding_storage_help_action">저장공간 가이드</string>
     <string name="pref_storage_location">저장공간 위치</string>
     <string name="onboarding_permission_install_apps">앱 다운로드 권한</string>
-    <string name="ext_revoke_trust">신뢰한 알수없는 확장 앱 신뢰 취소</string>
     <string name="manga_interval_custom_amount">사용자 지정 업데이트 빈도:</string>
     <string name="manga_interval_expected_update_soon">곧 출시</string>
     <string name="onboarding_action_finish">시작하기</string>
