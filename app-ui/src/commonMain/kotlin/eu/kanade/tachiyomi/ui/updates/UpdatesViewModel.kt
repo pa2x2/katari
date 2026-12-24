@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.visualName
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import eu.kanade.tachiyomi.ui.collapseByVisibleEntry
+import eu.kanade.tachiyomi.ui.countRowsLeftOut
 import eu.kanade.tachiyomi.ui.download.DownloadFailureMessages
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
@@ -313,6 +314,11 @@ class UpdatesViewModel(
                         val resolvedUpdates = feed.rows
                             .filter { row -> filterIgnoringDownloads.matches(row) { true } }
                             .resolveUpdates(inSeveralLanguages)
+                        val fromHiddenSources = entryMergeNavigationFeature.countRowsLeftOut(
+                            profileId = event.profileId,
+                            entryIds = feed.fromHiddenSources,
+                            shownEntryIds = resolvedUpdates.mapTo(mutableSetOf()) { it.visibleEntryId },
+                        )
                         mutableState.update {
                             // Download states are read here rather than while the rows resolve: a state that changed
                             // during those reads would overwrite the status update reporting it, and a download's last
@@ -336,7 +342,7 @@ class UpdatesViewModel(
                                 feed = FeedSummary(
                                     filter = filter,
                                     hiddenByFilters = feed.rows.size - shownUpdates.size,
-                                    fromHiddenSources = feed.fromHiddenSources,
+                                    fromHiddenSources = fromHiddenSources,
                                     entryTypes = (feed.rows.map { row -> row.update.entryType } + filter.types.all)
                                         .distinct()
                                         .sorted(),

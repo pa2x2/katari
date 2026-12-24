@@ -24,7 +24,7 @@ class GetHistory(
             hiddenSourceIds.subscribe(profileId),
         ) { history, hiddenSources ->
             val (fromHiddenSources, visible) = history.partition { it.coverData.sourceId in hiddenSources }
-            HistoryFeed(rows = visible, fromHiddenSources = fromHiddenSources.size)
+            HistoryFeed(rows = visible, fromHiddenSources = fromHiddenSources.map { it.entryId })
         }
     }
 }

@@ -25,6 +25,7 @@ import eu.kanade.presentation.history.HistoryUiModel
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import eu.kanade.tachiyomi.ui.collapseByVisibleEntry
+import eu.kanade.tachiyomi.ui.countRowsLeftOut
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -122,7 +123,13 @@ class HistoryViewModel(
                                 val stated = feed.rows.filter { it.chapterLanguage != null }
                                 languages.subscribeEntryIdsShowingSeveral(stated.map { it.entryId })
                                     .map { inSeveralLanguages ->
-                                        feed.rows.toHistoryUiModels(inSeveralLanguages) to feed.fromHiddenSources
+                                        val list = feed.rows.toHistoryUiModels(inSeveralLanguages)
+                                        list to entryMergeNavigationFeature.countRowsLeftOut(
+                                            profileId = profileId,
+                                            entryIds = feed.fromHiddenSources,
+                                            shownEntryIds = list.filterIsInstance<HistoryUiModel.Item>()
+                                                .mapTo(mutableSetOf()) { it.item.visibleEntryId },
+                                        )
                                     }
                             }
                             .flowOn(Dispatchers.IO)
