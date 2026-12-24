@@ -346,14 +346,8 @@ private fun ExtensionContent(
         val dismiss = { notLoadedState = null }
         if (extension.reason is Extension.NotLoaded.Reason.Untrusted) {
             ExtensionTrustDialog(
-                onClickConfirm = {
-                    onTrustExtension(extension)
-                    dismiss()
-                },
-                onClickDismiss = {
-                    onUninstallExtension(extension)
-                    dismiss()
-                },
+                extension = extension,
+                onTrust = { onTrustExtension(extension) },
                 onDismissRequest = dismiss,
             )
         } else {

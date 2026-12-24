@@ -234,9 +234,7 @@
     <string name="ext_untrusted">অবিশ্বাসিত</string>
     <string name="action_uninstall">আনইন্সটল কৰক</string>
     <string name="ext_app_info">এপ তথ্য</string>
-    <string name="untrusted_extension">অবিশ্বাসিত এক্সটেনশ্বন</string>
     <string name="extension_api_error">উপলব্ধ এক্সটেনশ্বন অনাত বিফল</string>
-    <string name="untrusted_extension_message">দুৰ্ভাৱপূৰ্ণ এক্সটেনশ্বনে সংৰক্ষিত যিকোনো লগইন প্ৰমাণপত্ৰ পঢ়িব পাৰে বা ইচ্ছামত কোড কাৰ্যকৰী কৰিব পাৰে।\n\nএই এক্সটেনশ্বন বিশ্বাস কৰি, আপুনি এই বিপদসমূহ গ্ৰহণ কৰে।</string>
     <string name="ext_install_service_notif">এক্সটেনশ্বন ইন্সটল কৰি আছে…</string>
     <string name="ext_installer_shizuku_stopped">Shizuku চলি থকা নাই</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Shizuku ব্যৱহাৰ কৰিবলৈ Shizuku ইন্সটল আৰু আৰম্ভ কৰক এক্সটেনশ্বন ইন্সটলাৰ হিচাপে।</string>

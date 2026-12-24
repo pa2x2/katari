@@ -178,16 +178,10 @@ fun MissingExtensionsSheet(onDismissRequest: () -> Unit, onOpenStores: () -> Uni
             )
         }
     }
-    state?.untrusted?.find { it.key == trustingKey }?.let { extension ->
+    state?.untrusted?.find { it.key == trustingKey }?.untrusted?.let { extension ->
         ExtensionTrustDialog(
-            onClickConfirm = {
-                model.trust(extension)
-                trustingKey = null
-            },
-            onClickDismiss = {
-                model.uninstall(extension)
-                trustingKey = null
-            },
+            extension = extension,
+            onTrust = { model.trust(extension) },
             onDismissRequest = { trustingKey = null },
         )
     }

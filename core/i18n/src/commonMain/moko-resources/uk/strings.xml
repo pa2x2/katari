@@ -78,8 +78,6 @@
     <string name="ext_trust">Довірений</string>
     <string name="ext_untrusted">Ненадійне</string>
     <string name="action_uninstall">Видалити</string>
-    <string name="untrusted_extension">Ненадійне розширення</string>
-    <string name="untrusted_extension_message">Шкідливе розширення може зчитувати будь-які збережені облікові дані для входу або виконати довільний код. \n \nДовіряючи цьому розширенню, ви приймаєте ці ризики.</string>
     <string name="pref_show_page_number">Показувати номер сторінки</string>
     <string name="pref_crop_borders">Обрізати поля</string>
     <string name="pref_custom_brightness">Користувацька яскравість</string>

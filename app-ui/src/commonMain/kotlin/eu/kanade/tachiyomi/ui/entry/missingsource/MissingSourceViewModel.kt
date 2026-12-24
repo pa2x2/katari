@@ -104,11 +104,6 @@ class MissingSourceViewModel(
         dismissSheet()
     }
 
-    fun uninstall(extension: Extension.NotLoaded) {
-        extensions.uninstall(extension)
-        dismissSheet()
-    }
-
     fun install(listing: Extension.Available) {
         viewModelScope.launchIO {
             extensions.install(listing)

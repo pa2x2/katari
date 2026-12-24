@@ -174,8 +174,6 @@
     <string name="ext_malformed_message">Faltam informações nesta extensão para que o aplicativo consiga carregá-la.</string>
     <string name="ext_load_failed_message">Essa extensão gerou um erro ao carregar, portanto nenhuma de suas fontes estão disponíveis.</string>
     <string name="action_uninstall">Desinstalar</string>
-    <string name="untrusted_extension">Extensão não confiável</string>
-    <string name="untrusted_extension_message">Extensões maliciosas podem ler quaisquer credenciais de login armazenadas ou executar códigos arbitrários. \n \nAo confiar nessa extensão, você estará aceitando estes riscos.</string>
     <string name="double_tap_anim_speed_0">Sem animação</string>
     <string name="double_tap_anim_speed_normal">Normal</string>
     <string name="double_tap_anim_speed_fast">Rápida</string>

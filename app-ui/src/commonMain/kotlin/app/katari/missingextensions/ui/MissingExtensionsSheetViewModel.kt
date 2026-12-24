@@ -113,12 +113,8 @@ class MissingExtensionsSheetViewModel(
         extensions.showInstallPrompt(listing)
     }
 
-    fun trust(extension: MissingExtension) {
-        extension.untrusted?.let(extensions::trust)
-    }
-
-    fun uninstall(extension: MissingExtension) {
-        extension.untrusted?.let(extensions::uninstall)
+    fun trust(extension: Extension.NotLoaded) {
+        extensions.trust(extension)
     }
 
     /** Uninstalls the ticked extensions the other devices uninstalled. */

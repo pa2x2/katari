@@ -53,8 +53,6 @@
     <string name="ext_trust">Důvěryhodné</string>
     <string name="ext_untrusted">Nedůvěryhodné</string>
     <string name="action_uninstall">Odinstalovat</string>
-    <string name="untrusted_extension">Nedůvěryhodné rozšíření</string>
-    <string name="untrusted_extension_message">Škodlivé rozšíření může přečíst jakékoliv uložené přihlašovací údaje nebo spustit libovolný kód. \n \nDůvěřováním tohoto rozšířeni přijímáte tato rizika.</string>
     <string name="pref_show_page_number">Zobrazit číslo stránky</string>
     <string name="pref_read_with_volume_keys">Tlačítka hlasitosti</string>
     <string name="pref_read_with_volume_keys_inverted">Prohodit tlačítka hlasitosti</string>

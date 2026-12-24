@@ -166,8 +166,6 @@
     <string name="ext_trust">Vertrouwen</string>
     <string name="ext_untrusted">Niet vertrouwd</string>
     <string name="action_uninstall">Verwijderen</string>
-    <string name="untrusted_extension">Niet vertrouwde extensie</string>
-    <string name="untrusted_extension_message">Kwaadaardige extensies kunnen alle opgeslagen inloggegevens uitlezen of arbitraire code uitvoeren. \n \nDoor deze extensie te vertrouwen accepteer je deze risico\'s.</string>
     <string name="pager_viewer">Gepagineerd</string>
     <string name="double_tap_anim_speed_0">Geen animatie</string>
     <string name="double_tap_anim_speed_normal">Normaal</string>

@@ -62,8 +62,6 @@
     <string name="pref_show_reading_mode">Amosar modo de lectura</string>
     <string name="pref_show_page_number">Amosar número de páxina</string>
     <string name="pref_cutout_short">Mostrar contido na área recortada</string>
-    <string name="untrusted_extension_message">Unha extensión maliciosa podería ler calquera credencial de inicio de sesión gardada en Katari ou executar calquera tipo de código. \n \nSe confías nesta extensión, aceptas estes riscos.</string>
-    <string name="untrusted_extension">Extensión non confiable</string>
     <string name="ext_untrusted">Non confiable</string>
     <string name="action_uninstall">Desinstalar</string>
     <string name="ext_trust">De confianza</string>

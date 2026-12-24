@@ -162,8 +162,6 @@
     <string name="ext_installing">En cours d\'installation</string>
     <string name="ext_installed">Installée</string>
     <string name="action_uninstall">Désinstaller</string>
-    <string name="untrusted_extension">Extension non reconnue</string>
-    <string name="untrusted_extension_message">Une extension malveillante pourrait lire n\'importe quel identifiant de connexion stocké ou exécuter un code arbitraire. \n \nEn faisant confiance à cette extension, vous acceptez ces risques.</string>
     <string name="double_tap_anim_speed_0">Sans animation</string>
     <string name="double_tap_anim_speed_normal">Normale</string>
     <string name="double_tap_anim_speed_fast">Rapide</string>

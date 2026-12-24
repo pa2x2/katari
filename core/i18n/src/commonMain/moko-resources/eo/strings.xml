@@ -292,7 +292,6 @@
     <string name="rotation_portrait">Vertikala</string>
     <string name="rotation_landscape">Horizontala</string>
     <string name="pref_grayscale">Grizoskalo</string>
-    <string name="untrusted_extension">Malfidinda etendaĵo</string>
     <string name="charging">Dum ŝargado</string>
     <string name="lock_when_idle">Ŝlosi kiam senokupa</string>
     <string name="pref_dark_theme_pure_black">Klara nigra reĝimo</string>
@@ -448,7 +447,6 @@
     <string name="ext_confirm_remove">Ĉu forigi etendaĵon?</string>
     <string name="remove_private_extension_message">Ĉu vi vere volas forigi etendaĵon \"%s\"?</string>
     <string name="ext_installer_shizuku_stopped">Shizuku ne ruliĝas</string>
-    <string name="untrusted_extension_message">Malicaj etendaĵoj povas legi ĉiujn el konservitaj ensalutiloj aŭ plenumi arbitran kodon.\n\nFidante ĉi tiun etendaĵon, vi akceptas tiujn riskojn.</string>
     <string name="multi_lang">Plur</string>
     <string name="ext_app_info">Pri apo</string>
     <string name="extension_api_error">Malsukcesis akiri etendaĵan liston</string>

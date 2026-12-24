@@ -36,8 +36,8 @@ fun EntryMissingSourceSheet(
     )
     if (trusting && shownCause is MissingSourceCause.NotLoaded) {
         ExtensionTrustDialog(
-            onClickConfirm = { model.trust(shownCause.extension) },
-            onClickDismiss = { model.uninstall(shownCause.extension) },
+            extension = shownCause.extension,
+            onTrust = { model.trust(shownCause.extension) },
             onDismissRequest = { trusting = false },
         )
     }

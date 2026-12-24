@@ -166,7 +166,6 @@
     <string name="ext_trust">Confiar</string>
     <string name="ext_untrusted">No es fiable</string>
     <string name="action_uninstall">Desinstalar</string>
-    <string name="untrusted_extension">La extensión no es fiable</string>
     <string name="double_tap_anim_speed_normal">Normal</string>
     <string name="double_tap_anim_speed_fast">Rápida</string>
     <string name="transition_next">Siguiente:</string>
@@ -174,7 +173,6 @@
     <string name="transition_no_next">No hay ningún capítulo más</string>
     <string name="transition_no_previous">No hay ningún capítulo anterior</string>
     <string name="action_copy">Copiar</string>
-    <string name="untrusted_extension_message">Una extensión maliciosa puede leer credenciales de inicio guardadas o ejecutar cualquier tipo de código en tu dispositivo. \n \nAl marcar al autor como de confianza aceptas estos riesgos.</string>
     <string name="double_tap_anim_speed_0">Sin animación</string>
     <string name="copied_to_clipboard">Copiado en portapapeles: \n«%1$s»</string>
     <string name="source_not_installed">Fuente no instalada: %1$s</string>

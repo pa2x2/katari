@@ -71,7 +71,6 @@
     <string name="ext_trust">信用する</string>
     <string name="ext_untrusted">信用できない</string>
     <string name="action_uninstall">アンインストール</string>
-    <string name="untrusted_extension">信頼できない拡張機能</string>
     <string name="pref_crop_borders">クロップボーダー</string>
     <string name="pref_custom_brightness">カスタムの明るさ</string>
     <string name="pref_custom_color_filter">カスタムカラーフィルター</string>
@@ -125,7 +124,6 @@
     <string name="action_mark_previous_as_read">前の章を既読にする</string>
     <string name="action_open_in_web_view">WebView で開く</string>
     <string name="pref_category_reader">ビューア</string>
-    <string name="untrusted_extension_message">悪意のある拡張機能は、保存されているログイン認証情報を読み取ったり、任意のコードを実行したりする可能性があります。\n\nこの拡張機能を信頼することで、あなたはこれらのリスクを受け入れることになります。</string>
     <string name="pref_show_page_number">ページ数を表示</string>
     <string name="pref_keep_screen_on">画面をオンにしたままにする</string>
     <string name="scale_type_fit_height">高さに合わせる</string>

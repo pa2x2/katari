@@ -152,8 +152,6 @@
     <string name="ext_trust">Tin cậy</string>
     <string name="ext_untrusted">Không tin cậy</string>
     <string name="action_uninstall">Gỡ cài đặt</string>
-    <string name="untrusted_extension">Tiện ích mở rộng không tin cậy</string>
-    <string name="untrusted_extension_message">Các tiện ích mở rộng độc hại có thể đọc các thông tin đăng nhập được lưu trữ hoặc thực thi phần mềm tùy ý. \n \nBằng việc tin tưởng tiện ích mở rộng này, bạn chấp nhận những rủi ro trên.</string>
     <string name="pref_crop_borders">Cắt viền</string>
     <string name="pref_read_with_volume_keys_inverted">Đảo ngược phím âm lượng</string>
     <string name="pager_viewer">Trang</string>

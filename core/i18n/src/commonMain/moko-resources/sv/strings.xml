@@ -78,8 +78,6 @@
     <string name="ext_trust">Förtroende</string>
     <string name="ext_untrusted">Opålitlig</string>
     <string name="action_uninstall">Avinstallera</string>
-    <string name="untrusted_extension">Opålitligt tillägg</string>
-    <string name="untrusted_extension_message">Ett skadligt tillägg kan läsa lagrade inloggningsuppgifter eller köra arbiträr kod. \n \nGenom att lita på detta tillägg accepterar du dessa risker.</string>
     <string name="pref_show_page_number">Visa sidnummer</string>
     <string name="pref_crop_borders">Beskär kanter</string>
     <string name="pref_custom_brightness">Anpassad ljusstyrka</string>

@@ -54,8 +54,8 @@ internal fun notInstalledSourceFix(sourceId: Long): NotInstalledSourceFix {
     var trusting by rememberSaveable { mutableStateOf(false) }
     if (trusting && untrusted != null) {
         ExtensionTrustDialog(
-            onClickConfirm = { model.trust(untrusted) },
-            onClickDismiss = { model.uninstall(untrusted) },
+            extension = untrusted,
+            onTrust = { model.trust(untrusted) },
             onDismissRequest = { trusting = false },
         )
     }

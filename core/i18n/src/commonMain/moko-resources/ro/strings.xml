@@ -78,8 +78,6 @@
     <string name="ext_trust">Ai încredere</string>
     <string name="ext_untrusted">Nesigură</string>
     <string name="action_uninstall">Dezinstalează</string>
-    <string name="untrusted_extension">Extensie nesigură</string>
-    <string name="untrusted_extension_message">Extensiile rău intenționate pot citi orice credențiale de autentificare stocate sau pot executa cod arbitrar. \n \nAcordând încredere acestei extensii, acceptați aceste riscuri.</string>
     <string name="pref_show_page_number">Arată numărul paginii</string>
     <string name="pref_crop_borders">Taie marginile</string>
     <string name="pref_custom_brightness">Luminozitate personalizată</string>

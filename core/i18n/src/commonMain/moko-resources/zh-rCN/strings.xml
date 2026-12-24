@@ -86,8 +86,6 @@
     <string name="ext_malformed_message">此插件缺少加载它所需的信息。</string>
     <string name="ext_load_failed_message">此插件在加载时引发错误，因此其来源均不可用。</string>
     <string name="action_uninstall">卸载</string>
-    <string name="untrusted_extension">插件未受信任</string>
-    <string name="untrusted_extension_message">恶意插件可能会读取所有登录的账号或执行任意代码。 \n \n信任此插件即代表你愿意承担上述风险。</string>
     <string name="pref_show_page_number">显示页码</string>
     <string name="pref_crop_borders">裁剪边缘</string>
     <string name="pref_custom_brightness">自定义亮度</string>

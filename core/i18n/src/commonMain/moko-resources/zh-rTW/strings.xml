@@ -186,8 +186,6 @@
     <string name="name">名稱</string>
     <string name="ext_trust">信任</string>
     <string name="ext_untrusted">未信任</string>
-    <string name="untrusted_extension">未受信任的擴充套件</string>
-    <string name="untrusted_extension_message">惡意的擴充套件可能會讀取任何已儲存的登入認證或執行任意的程式碼\n\n若選擇信任該擴充套件，即表示你願意承擔上述風險</string>
     <string name="latest">最新</string>
     <string name="transition_current">這一章：</string>
     <string name="transition_previous">上一章：</string>

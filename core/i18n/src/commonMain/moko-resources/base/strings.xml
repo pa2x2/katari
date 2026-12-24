@@ -1471,8 +1471,8 @@
     <string name="ext_use_this_extension">Use this one</string>
     <string name="ext_confirm_remove">Remove Extension?</string>
     <string name="ext_app_info">App info</string>
-    <string name="untrusted_extension">Untrusted extension</string>
-    <string name="untrusted_extension_message">Malicious extensions can read any stored login credentials or execute arbitrary code.\n\nBy trusting this extension, you accept these risks.</string>
+    <string name="ext_trust_named_title">Trust “%1$s”?</string>
+    <string name="untrusted_extension_message">An extension can read your saved site logins and run its own code. Trust it only if you know where it comes from.</string>
     <string name="obsolete_extension_message">No store lists this extension, so it won\'t get updates and may break or cause problems. Uninstalling it is recommended.</string>
     <string name="action_clear_data">Clear data</string>
     <string name="extension_clear_data_title">Clear %1$s’s data?</string>

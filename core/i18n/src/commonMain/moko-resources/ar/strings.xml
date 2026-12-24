@@ -166,8 +166,6 @@
     <string name="ext_trust">الثقة</string>
     <string name="ext_untrusted">غير موثوق فيه</string>
     <string name="action_uninstall">إلغاء التثبيت</string>
-    <string name="untrusted_extension">إضافة غير موثوقة</string>
-    <string name="untrusted_extension_message">يمكن للإضافات الخبيثة قراءة أي بيانات اعتماد تسجيل دخول مخزنة أو تنفيذ تعليمات برمجية عشوائية. \n \nمن خلال الوثوق بهذه الإضافة، فإنك تقبل هذه المخاطر.</string>
     <string name="pager_viewer">عارض الصفحات</string>
     <string name="double_tap_anim_speed_0">لا مؤثرات</string>
     <string name="double_tap_anim_speed_normal">طبيعي</string>
