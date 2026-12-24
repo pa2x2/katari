@@ -1,6 +1,7 @@
 package app.katari.presentation.kit.feedback
 
 import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -93,7 +94,9 @@ fun Tooltip(
  */
 @Composable
 internal fun KeysTip(text: String, keys: List<ShortcutKeys>, shown: Boolean, content: @Composable () -> Unit) {
-    val state = rememberTooltipState(isPersistent = true)
+    // Of its own, or the tooltip of the button the keyboard came from would take its place as it shows late
+    val turns = remember { MutatorMutex() }
+    val state = rememberTooltipState(isPersistent = true, mutatorMutex = turns)
     LaunchedEffect(state, shown) {
         if (shown) state.show()
     }
