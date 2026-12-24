@@ -19,6 +19,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.MessageRow
+import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.surface.OverlayStyle
@@ -136,7 +137,14 @@ internal fun VideoPlayerNoticePill(
             {
                 // One group, so a narrow pill moves the notice's controls under its text together rather than one by one
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    actionLabel?.let { Button(label = it, onClick = onAction, style = ButtonStyle.Text) }
+                    actionLabel?.let {
+                        Button(
+                            label = it,
+                            onClick = onAction,
+                            modifier = Modifier.firstKeyTakesOffer(),
+                            style = ButtonStyle.Text,
+                        )
+                    }
                     secondActionLabel?.let { Button(label = it, onClick = onSecondAction, style = ButtonStyle.Text) }
                     onDismiss?.let {
                         IconButton(

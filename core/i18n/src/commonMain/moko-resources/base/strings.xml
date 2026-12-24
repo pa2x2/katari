@@ -781,6 +781,7 @@
     <string name="keyboard_shortcut_move_end">Go to the first or last item</string>
     <string name="keyboard_shortcut_open_menu">Open the focused item\'s menu</string>
     <string name="keyboard_shortcut_open_focused">Open the focused item</string>
+    <string name="keyboard_shortcut_press_framed">Press the framed button</string>
     <string name="keyboard_shortcut_reorder">Move the focused item up or down</string>
     <string name="keyboard_shortcut_reorder_end">Move it to the top or bottom</string>
     <string name="keyboard_shortcut_list">Show keyboard shortcuts</string>
@@ -2465,6 +2466,7 @@
     <string name="full_screen">Full screen</string>
     <string name="action_exit_full_screen">Exit full screen</string>
     <!-- The player's keyboard shortcuts, as the shortcut list names them -->
+    <string name="anime_shortcut_go_through_controls">Show the controls and go through them</string>
     <string name="anime_shortcut_play_pause">Play or pause</string>
     <string name="anime_shortcut_volume_up">Volume up</string>
     <string name="anime_shortcut_volume_down">Volume down</string>

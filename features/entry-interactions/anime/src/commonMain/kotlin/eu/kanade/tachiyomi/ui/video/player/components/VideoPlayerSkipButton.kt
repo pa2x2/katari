@@ -16,6 +16,7 @@ import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.SkipNext
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.ViewerBarsFocus
 import app.katari.presentation.kit.shortcut.LocalKeyboardShortcuts
 import app.katari.presentation.kit.surface.OverlayCountdownPill
 import app.katari.presentation.kit.surface.OverlayPill
@@ -38,12 +39,19 @@ internal fun VideoPlayerSkipButton(
     offer: VideoPlayerSkipOffer,
     countdown: VideoPlayerSkipCountdown?,
     onClick: () -> Unit,
+    bars: ViewerBarsFocus,
     modifier: Modifier = Modifier,
 ) {
-    // Where keys work the player, the button takes focus when it shows, so Enter presses it until Tab moves on
+    // Where keys work the player, the button takes focus when it shows, so Enter presses it until Tab moves on. It
+    // doesn't take the frame from a control the person went to, or hold the controls up as that would.
     val focus = remember { FocusRequester() }
     val takesFocus = LocalKeyboardShortcuts.current != null
-    LaunchedEffect(takesFocus) { if (takesFocus) focus.requestFocus() }
+    LaunchedEffect(takesFocus) {
+        if (takesFocus && !bars.held) {
+            focus.requestFocus()
+            bars.release()
+        }
+    }
     val pill = (if (takesFocus) modifier.focusRequester(focus) else modifier).mediaControl()
     if (countdown == null) {
         OverlayPill(modifier = pill, style = OverlayStyle.Raised, onClick = onClick) {

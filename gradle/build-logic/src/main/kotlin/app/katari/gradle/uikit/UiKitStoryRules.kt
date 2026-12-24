@@ -101,6 +101,8 @@ private val DRAWS_NOTHING = setOf(
     "KatariPreviewTheme",
     "EInkScreen",
     "KeyboardFocusHost",
+    "rememberViewerBarsFocus",
+    "ViewerBarsTabStop",
     "KeyboardShortcutHandler",
     "KeyboardShortcutScope",
     "OneTabStop",

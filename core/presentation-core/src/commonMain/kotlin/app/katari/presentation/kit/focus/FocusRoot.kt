@@ -67,7 +67,7 @@ internal fun FocusRootScope(
         val under = LocalFocusRoot.current
         val opener = remember { under?.current?.takeIf { inputModes.inputMode == InputMode.Keyboard } }
         DisposableEffect(root) {
-            under?.onOverlayOpened(root)
+            under?.onOverlayOpened(root, opener)
             onDispose {
                 under?.onOverlayClosed(root)
                 if (opener != null) under?.giveBack(opener)
@@ -136,6 +136,13 @@ internal class FocusRoot(
     // Android puts focus back at once when what had it goes, on a page that is still to show what it is for
     private val lostWithItsPage: Boolean get() = justLeft && current == null
 
+    // Android would put focus on the window's first control as it is taken off
+    private var leaving = false
+
+    // What an overlay drawn in this window was opened from, which gets focus back as that goes. Android would put it on
+    // the window's first control before then.
+    private var awaitsReturn: FocusPlaceNode? = null
+
     /** The control focus is on, or was last on while it is elsewhere, such as in an overlay. */
     var current: FocusPlaceNode? = null
         private set
@@ -144,7 +151,13 @@ internal class FocusRoot(
         .focusRequester(requester)
         .onFocusChanged(::onFocusChanged)
         .focusProperties {
-            onEnter = { if (lostWithItsPage) cancelFocusChange() else onEnter(requestedFocusDirection) }
+            onEnter = {
+                if (leaving || lostWithItsPage || (justLeft && awaitsReturn != null)) {
+                    cancelFocusChange()
+                } else {
+                    onEnter(requestedFocusDirection)
+                }
+            }
             onExit = {
                 if (closed && requestedFocusDirection in KeyDirections) cancelFocusChange()
             }
@@ -297,13 +310,22 @@ internal class FocusRoot(
 
     /** Puts focus on what the page is for, or on the first title in view, such as after a search. */
     fun focusFound(): Boolean {
+        return focusOffer() || focusMain() || focusList()
+    }
+
+    /** Puts focus on an offer over the page; false where there is none. */
+    fun focusOffer(): Boolean = focusShown(FocusPlaceKind.Offer)
+
+    /** Puts focus on what the page is for; false where nothing says it is. */
+    fun focusMain(): Boolean = focusShown(FocusPlaceKind.Main)
+
+    private fun focusShown(kind: FocusPlaceKind): Boolean {
         onKeyboardUsed()
-        val main = places.lastOrNull { it.kind == FocusPlaceKind.Main && !it.bounds().isEmpty }
-        return main?.requestFocus() ?: false || focusList()
+        return places.lastOrNull { it.kind == kind && !it.bounds().isEmpty }?.requestFocus() ?: false
     }
 
     /** Puts focus on the topmost control of a page that has no list, rather than on the sidebar beside it. */
-    private fun focusFirstOnPage(): Boolean = places
+    fun focusFirstOnPage(): Boolean = places
         .filter { it.kind != FocusPlaceKind.Field && it.outerArea()?.isBesidePage != true && !it.bounds().isEmpty }
         .minWithOrNull(compareBy({ it.bounds().top }, { it.bounds().left }))
         ?.requestFocus() ?: false
@@ -320,6 +342,20 @@ internal class FocusRoot(
         .filter { it.isPageContent && !it.bounds.isEmpty }
         .minWithOrNull(compareBy({ !it.hasTitles() }, { it.bounds.left }, { it.bounds.top }))
 
+    /** Takes focus off everything, for what the keys do without it. */
+    fun leave() {
+        leaving = true
+        focusManager.clearFocus()
+        scope.launch {
+            withFrameNanos {}
+            leaving = false
+        }
+    }
+
+    /** Whether the control focus was on went, with nothing else focused since. */
+    val hasLostControl: Boolean
+        get() = current == null && !hasFocus && !isCovered && inputModes.inputMode == InputMode.Keyboard
+
     /** Moves the keyboard into an overlay that opened while it was in use, unless a field there took focus already. */
     suspend fun takeKeyboard() {
         if (inputModes.inputMode != InputMode.Keyboard) return
@@ -329,8 +365,9 @@ internal class FocusRoot(
         if (!hasFocus && !focusStart()) requester.requestFocus()
     }
 
-    fun onOverlayOpened(overlay: FocusRoot) {
+    fun onOverlayOpened(overlay: FocusRoot, opener: FocusPlaceNode?) {
         overlays += overlay
+        if (overlay.closed) awaitsReturn = opener
         // A panel opened with the pointer leaves a viewer its keys, but the next Tab goes into it, not on behind it
         if (overlay.closed && inputModes.inputMode != InputMode.Keyboard) focusManager.clearFocus()
     }
@@ -344,13 +381,14 @@ internal class FocusRoot(
         scope.launch {
             // The overlay's window still has the keyboard as its content goes
             withFrameNanos {}
+            awaitsReturn = null
             if (!hasFocus && place.isAttached) place.requestFocus()
         }
     }
 
     fun onFocused(place: FocusPlaceNode) {
         // The control it marks tells itself
-        if (place.kind == FocusPlaceKind.Main) return
+        if (place.kind.marksControl) return
         current = place
         returnedTo = null
         val area = place.outerArea()?.takeIf { it.isPageContent } ?: return

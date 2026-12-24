@@ -16,6 +16,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -65,7 +66,11 @@ internal fun VideoPlayerEpisodeChangeError(
             Button(label = stringResource(MR.strings.action_close), onClick = onDismiss, style = ButtonStyle.Text)
             sourceChoice?.let { SourceChoiceButton(it, style = ButtonStyle.Text) }
             onSignIn?.let {
-                Button(label = stringResource(MR.strings.action_sign_in), onClick = it)
+                Button(
+                    label = stringResource(MR.strings.action_sign_in),
+                    onClick = it,
+                    modifier = Modifier.firstKeyTakesOffer(),
+                )
             } ?: onOpenWebView?.let {
                 Button(
                     label = stringResource(MR.strings.action_open_in_web_view),
@@ -76,6 +81,7 @@ internal fun VideoPlayerEpisodeChangeError(
             Button(
                 label = stringResource(MR.strings.action_retry),
                 onClick = onRetry,
+                modifier = if (onSignIn != null) Modifier else Modifier.firstKeyTakesOffer(),
                 style = if (onSignIn != null) ButtonStyle.Text else ButtonStyle.Filled,
             )
         }
