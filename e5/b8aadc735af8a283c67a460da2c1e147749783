@@ -1,0 +1,36 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/EntryChapterSettingsDialog.kt
+  s_8ff56f97160559::t_c7e129d14142b2 313
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/presentation/AnimeEntryTypePresentationProvider.kt
+  s_8ff56f97160559::t_0fb01c532c042c 5,50-57,69
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/presentation/MangaEntryTypePresentationProvider.kt
+  s_8ff56f97160559::t_ccbff36bc18294 5,51-58,70
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/EntryContinueActions.kt
+  s_8ff56f97160559::t_e84cd133248e17 23,89
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_8ff56f97160559::t_b26658b54ebe89 5,50-57,69
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/ScanlatorFilterDialog.kt
+  s_8ff56f97160559::t_57b115d0feb42d 67-69
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/presentation/EntryTypePresentationFeature.kt
+  s_8ff56f97160559::t_52620c75824953 49-51,68-69,96-106,217-224,236
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8ff56f97160559::t_e1fd5d450a9778 138-139,264-265,291-292,294-295,299-300,306-307
+  s_8ff56f97160559::t_5a30ab01f99bf4 3027-3028
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeEditorSheet.kt
+  s_8ff56f97160559::t_b7d2a0e34ede77 107,131-132,259-261,273-275
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e5b8aadc735af8a283c67a460da2c1e147749783",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
