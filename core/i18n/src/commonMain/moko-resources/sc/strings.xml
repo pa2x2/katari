@@ -78,8 +78,6 @@
     <string name="ext_trust">Mi fido</string>
     <string name="ext_untrusted">Non mi fido</string>
     <string name="action_uninstall">Disinstalla</string>
-    <string name="untrusted_extension">Estensione non afidàbile</string>
-    <string name="untrusted_extension_message">Un\'estensione mala diat pòdere lèghere totu sas informatziones de atzessu sarvadas o fàghere esecutare còdighe arbitràriu. \n \nPonende fide in custa estensione atzetas custos arriscos.</string>
     <string name="pref_show_page_number">Ammustra su nùmeru de sa pàgina</string>
     <string name="pref_crop_borders">Sega sos oros</string>
     <string name="pref_custom_brightness">Luminosidade personalizada</string>
@@ -197,7 +195,6 @@
     <string name="action_back">In segus</string>
     <string name="action_webview_forward">In antis</string>
     <string name="action_refresh">Annoa</string>
-    <string name="ext_obsolete">Obsoleta</string>
     <string name="pref_date_format">Formadu de sa data</string>
     <string name="paused">In pàusa</string>
     <string name="label_more">Àteru</string>
@@ -525,7 +522,6 @@
     <string name="manga_interval_custom_amount">Frecuèntzia de agiornamentu personalizada:</string>
     <string name="upcoming_calendar_next">Su mese chi intrat</string>
     <string name="upcoming_calendar_prev">Su mese coladu</string>
-    <string name="ext_revoke_trust">Rèvoca sas estensiones disconnotas afidàbiles</string>
     <string name="pref_display_profile">Profilu de visualizatzione predefinidu</string>
     <string name="action_view_upcoming">Abbista·ti sos agiornamentos imbenientes</string>
     <string name="label_upcoming">Imbeniente</string>

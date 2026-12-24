@@ -78,8 +78,6 @@
     <string name="ext_trust">Güven</string>
     <string name="ext_untrusted">Güvenilmeyen</string>
     <string name="action_uninstall">Kaldır</string>
-    <string name="untrusted_extension">Güvenilmeyen uzantı</string>
-    <string name="untrusted_extension_message">Kötü niyetli uzantılar, oturum açma bilgilerini okuyabilir veya güvenilmeyen kodlar çalıştırabilir. \n \nBu uzantıya güvenerek bu riskleri kabul etmiş olursunuz.</string>
     <string name="pref_show_page_number">Sayfa numarası göster</string>
     <string name="pref_crop_borders">Kenarları kırp</string>
     <string name="pref_custom_brightness">Özel parlaklık</string>
@@ -197,7 +195,6 @@
     <string name="action_back">Geri</string>
     <string name="action_webview_forward">İleri</string>
     <string name="action_refresh">Yenile</string>
-    <string name="ext_obsolete">Kullanılamıyor</string>
     <string name="pref_date_format">Tarih biçimi</string>
     <string name="paused">Duraklatıldı</string>
     <string name="label_more">Daha Çok</string>
@@ -511,7 +508,6 @@
     <string name="manga_interval_custom_amount">Özel güncelleme sıklığı:</string>
     <string name="onboarding_storage_help_info">Eski bir sürümden güncelleme yapıyorsunuz ve neyi seçeceğinizden emin değil misiniz? Daha fazla bilgi için depolama kılavuzuna bakın.</string>
     <string name="theme_nord">Nord</string>
-    <string name="ext_revoke_trust">Güvenilmiş bilinmeyen uzantıları geri al</string>
     <string name="manga_interval_expected_update_soon">Yakında</string>
     <string name="action_copy_link">Bağlantıyı kopyala</string>
     <string name="pref_flash_with">Işık rengi</string>

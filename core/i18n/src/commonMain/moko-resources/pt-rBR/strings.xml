@@ -174,8 +174,6 @@
     <string name="ext_malformed_message">Faltam informações nesta extensão para que o aplicativo consiga carregá-la.</string>
     <string name="ext_load_failed_message">Essa extensão gerou um erro ao carregar, portanto nenhuma de suas fontes estão disponíveis.</string>
     <string name="action_uninstall">Desinstalar</string>
-    <string name="untrusted_extension">Extensão não confiável</string>
-    <string name="untrusted_extension_message">Extensões maliciosas podem ler quaisquer credenciais de login armazenadas ou executar códigos arbitrários. \n \nAo confiar nessa extensão, você estará aceitando estes riscos.</string>
     <string name="double_tap_anim_speed_0">Sem animação</string>
     <string name="double_tap_anim_speed_normal">Normal</string>
     <string name="double_tap_anim_speed_fast">Rápida</string>
@@ -203,7 +201,6 @@
     <string name="action_back">Voltar</string>
     <string name="action_webview_forward">Avançar</string>
     <string name="action_refresh">Recarregar</string>
-    <string name="ext_obsolete">Órfão</string>
     <string name="no_results_found">Nenhum resultado encontrado</string>
     <string name="migration_selection_prompt">Selecione uma fonte da qual migrar</string>
     <string name="pref_date_format">Formato de data</string>
@@ -534,7 +531,6 @@
     <string name="onboarding_storage_help_info">Atualizando de uma versão anterior e não tem certeza do que selecionar? Consulte o guia de armazenamento para mais informações.</string>
     <string name="manga_interval_expected_update_soon">Em breve</string>
     <string name="theme_nord">Nord</string>
-    <string name="ext_revoke_trust">Revogar a confiabilidade de extensões desconhecidas</string>
     <string name="pref_webtoon_disable_zoom_out">Desativar redução de zoom</string>
     <string name="action_add_anyway">Adicionar de qualquer maneira</string>
     <string name="label_upcoming">Próximo</string>

@@ -145,7 +145,6 @@
     <string name="exclude">वर्जयतु - %s</string>
     <string name="include">संयोजयतु - %s</string>
     <string name="ext_updates_pending">करणीयनवीकरणानि सन्ति</string>
-    <string name="ext_obsolete">लुप्तम्</string>
     <string name="ext_downloading">अवतारयति</string>
     <string name="ext_installing">प्रतिष्ठापयति</string>
     <string name="ext_installed">प्रतिष्ठापितम्</string>
@@ -154,7 +153,6 @@
     <string name="ext_install_service_notif">विस्तारं प्रतिष्ठापयति …</string>
     <string name="ext_installer_legacy">क्रमगतम्</string>
     <string name="pref_library_update_refresh_metadata">प्रदत्तांशं स्वयञ्चालितं नवीकरोतु</string>
-    <string name="untrusted_extension">अविश्वस्तविस्तारः</string>
     <string name="extension_api_error">विस्तारसूच्याः प्राप्तिः अनुत्तीर्णा</string>
     <string name="ext_trust">विश्वासः</string>
     <string name="ext_update_all">सर्वाणि नवीकरोतु</string>

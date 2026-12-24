@@ -78,8 +78,6 @@
     <string name="ext_trust">Довірений</string>
     <string name="ext_untrusted">Ненадійне</string>
     <string name="action_uninstall">Видалити</string>
-    <string name="untrusted_extension">Ненадійне розширення</string>
-    <string name="untrusted_extension_message">Шкідливе розширення може зчитувати будь-які збережені облікові дані для входу або виконати довільний код. \n \nДовіряючи цьому розширенню, ви приймаєте ці ризики.</string>
     <string name="pref_show_page_number">Показувати номер сторінки</string>
     <string name="pref_crop_borders">Обрізати поля</string>
     <string name="pref_custom_brightness">Користувацька яскравість</string>
@@ -197,7 +195,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Вперед</string>
     <string name="action_refresh">Оновити</string>
-    <string name="ext_obsolete">Застарілий</string>
     <string name="pref_date_format">Формат дати</string>
     <string name="paused">Призупинено</string>
     <string name="label_more">Ще</string>
@@ -501,7 +498,6 @@
     <string name="pref_storage_location">Місце сховища</string>
     <string name="onboarding_permission_action_grant">Отримати</string>
     <string name="manga_interval_expected_update_soon">Незабаром</string>
-    <string name="ext_revoke_trust">Скинути довірені невідомі розширення</string>
     <string name="selected">Обрано</string>
     <string name="not_selected">Не обрано</string>
     <string name="action_menu_overflow_description">Більше опцій</string>

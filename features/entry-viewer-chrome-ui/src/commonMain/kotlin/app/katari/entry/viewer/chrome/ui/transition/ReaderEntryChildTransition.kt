@@ -73,8 +73,15 @@ sealed interface ReaderEntryChildTransitionLoadState {
 
     data class Loading(val message: String) : ReaderEntryChildTransitionLoadState
 
-    /** [onSignIn] opens the sign-in page of a source that answers only once the person signs in. */
-    data class Failed(val message: String, val onSignIn: (() -> Unit)? = null) : ReaderEntryChildTransitionLoadState
+    /**
+     * [onSignIn] opens the sign-in page of a source that answers only once the person signs in; [fix] brings back a
+     * missing source.
+     */
+    data class Failed(
+        val message: String,
+        val onSignIn: (() -> Unit)? = null,
+        val fix: ProblemAction? = null,
+    ) : ReaderEntryChildTransitionLoadState
 }
 
 /** The next child when it, and every one after it, is locked at its source, so reading can't go on to it. */
@@ -203,6 +210,7 @@ private fun DestinationLoadStatus(
                 state.onSignIn?.let {
                     ProblemAction(stringResource(MR.strings.action_sign_in), it, MaterialSymbols.Rounded.AccountCircle)
                 },
+                state.fix,
                 onRetry?.let {
                     ProblemAction(stringResource(MR.strings.action_retry), it, MaterialSymbols.Rounded.Refresh)
                 },

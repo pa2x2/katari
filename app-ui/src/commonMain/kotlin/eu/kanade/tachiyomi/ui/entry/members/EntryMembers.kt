@@ -107,15 +107,16 @@ class EntryMembers(
     }
 
     /**
-     * The id the merged entry shows under from now on, each time another title took over from this one as its main
-     * title, on this device or another. Never on a title opened on its own, or on one that wasn't the main title.
+     * The id the merged entry shows under from now on, each time this title stops being the one it shows under, on this
+     * device or another: another title took over as the main one, or this title, in no merge before, joined one under
+     * another main title. Never on a title opened on its own, or on one that wasn't the main title.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun mainTitleTakeovers(): Flow<Long> {
         if (bypassMerge) return emptyFlow()
         return getEntry.subscribe(entryId)
             .flatMapLatest(entryMergeFeature::observeExisting)
-            .map { editor -> editor?.entries?.firstOrNull { it.reference == editor.target }?.entry?.id }
+            .map { editor -> editor?.entries?.firstOrNull { it.reference == editor.target }?.entry?.id ?: entryId }
             .runningFold<Long?, Pair<Long?, Long?>>(null to null) { (_, previous), mainId -> previous to mainId }
             .mapNotNull { (previous, mainId) -> mainId.takeIf { previous == entryId && it != entryId } }
     }
@@ -157,14 +158,15 @@ class EntryMembers(
         val sourceNameByMemberId = shown.associate { it.id to sourceNames.of(it) }
         val sourceName = sourceNames.of(entry)
         val mergeTargetId = mergeTargetId(editor, entry)
+        val missingSourceIds = sources.filter(SourceDisplayInfo::isMissing).map(SourceDisplayInfo::id)
         return EntryMembersPresentation(
             sourceName = sourceName,
             sourceSearchQuery = sources.singleOrNull()?.librarySearchQuery() ?: sourceName,
             isMultiSource = sources.size > 1,
-            isSourceMissing = sources.any(SourceDisplayInfo::isMissing),
+            missingSourceByMemberId = shown.filter { it.source in missingSourceIds }.associate { it.id to it.source },
             contentRating = shown.mapNotNull(Entry::contentRating).maxOrNull(),
             memberIds = memberIds,
-            memberTitleById = members.associate { it.id to it.displayTitle },
+            memberTitleById = members.associate { it.id to entryMergeNavigationFeature.ownTitle(it) },
             memberSourceNameById = if (sources.size > 1) sourceNameByMemberId else emptyMap(),
             mergeTargetId = mergeTargetId,
             mergeGroupMemberIds = mergeGroupMemberIds,
@@ -232,8 +234,8 @@ data class EntryMembersPresentation(
     val sourceName: String,
     val sourceSearchQuery: String,
     val isMultiSource: Boolean,
-    /** Whether any member's source is missing, not just the visible entry's. */
-    val isSourceMissing: Boolean,
+    /** The source of each shown member whose source is missing. */
+    val missingSourceByMemberId: Map<Long, Long>,
     /** The highest rating the shown members' sources gave; null while none gave one. */
     val contentRating: EntryContentRating?,
     val memberIds: ImmutableList<Long>,

@@ -11,6 +11,7 @@ import app.katari.entry.interactions.book.processor.BookReaderRequest
 import app.katari.entry.interactions.book.publication.BookFailure
 import app.katari.entry.interactions.book.publication.BookFailureReason
 import app.katari.entry.interactions.book.publication.BookPublicationModelDescriptor
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 
 internal class BookReaderHostResolver(
     private val sessionFactory: BookReaderSessionFactory,
@@ -29,6 +30,7 @@ internal class BookReaderHostResolver(
                     failure = result.failure,
                     canRetry = result.canRetry,
                     sourceChapter = result.sourceChapter,
+                    missingSource = result.missingSource,
                 )
             }
             is BookReaderPrepareResult.Success -> result.request
@@ -99,6 +101,7 @@ internal sealed interface BookReaderHostState {
         val descriptor: BookContentDescriptor? = null,
         val canRetry: Boolean = false,
         val sourceChapter: SourceChapter? = null,
+        val missingSource: ViewedMissingSource? = null,
     ) : BookReaderHostState
 
     data class ChoiceRequired(

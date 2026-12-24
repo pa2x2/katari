@@ -53,8 +53,6 @@
     <string name="ext_trust">Důvěryhodné</string>
     <string name="ext_untrusted">Nedůvěryhodné</string>
     <string name="action_uninstall">Odinstalovat</string>
-    <string name="untrusted_extension">Nedůvěryhodné rozšíření</string>
-    <string name="untrusted_extension_message">Škodlivé rozšíření může přečíst jakékoliv uložené přihlašovací údaje nebo spustit libovolný kód. \n \nDůvěřováním tohoto rozšířeni přijímáte tato rizika.</string>
     <string name="pref_show_page_number">Zobrazit číslo stránky</string>
     <string name="pref_read_with_volume_keys">Tlačítka hlasitosti</string>
     <string name="pref_read_with_volume_keys_inverted">Prohodit tlačítka hlasitosti</string>
@@ -197,7 +195,6 @@
     <string name="action_back">Zpět</string>
     <string name="action_webview_forward">Vpřed</string>
     <string name="action_refresh">Obnovit</string>
-    <string name="ext_obsolete">Opuštěný</string>
     <string name="pref_date_format">Formát data</string>
     <string name="paused">Pozastaveno</string>
     <string name="label_more">Více</string>
@@ -510,7 +507,6 @@
     <string name="manga_interval_custom_amount">Vlastní frekvence aktualizace:</string>
     <string name="onboarding_storage_help_action">Průvodce uložištěm</string>
     <string name="theme_nord">Nord</string>
-    <string name="ext_revoke_trust">Zrušit důvěryhodná neznámá rozšíření</string>
     <string name="manga_interval_expected_update_soon">Brzy</string>
     <string name="onboarding_storage_help_info">Aktualizujete ze starší verze a nevíte, co vybrat? Další informace naleznete v průvodci úložištěm.</string>
     <string name="action_add_anyway">Přesto přidat</string>

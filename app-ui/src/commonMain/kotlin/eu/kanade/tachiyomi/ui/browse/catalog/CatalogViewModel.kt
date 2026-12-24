@@ -287,8 +287,10 @@ class CatalogViewModel(
     val homeUrl: String?
         get() = (entrySourceHomeFeature.resolve(sourceId) as? EntrySourceHomeResolution.Available)?.url
 
-    fun resetFilters() {
+    /** With [leavesPreset] the draft also lets go of the preset it came from. A feed can't, as its filters are one. */
+    fun resetFilters(leavesPreset: Boolean = false) {
         if (catalogSource == null) return
+        draftCustomPreset()?.takeIf { leavesPreset }?.let { preset -> state.update { it.withoutPreset(preset) } }
         viewModelScope.launchIO {
             filterReset.reset()
         }
@@ -739,6 +741,8 @@ class CatalogViewModel(
             ?: presetHelper.builtInPreset(current.toSavedPresetState(current.defaultFilters).listingMode)
     }
 
+    fun isDraftPresetChanged(): Boolean = draftCustomPreset()?.let(state.value::isDraftChangedFrom) == true
+
     fun feedPresets(): List<SourceFeedPreset> = presetHelper.feedPresets()
 
     fun applyPreset(presetId: String) {
@@ -810,8 +814,16 @@ class CatalogViewModel(
                         ),
                     )
                 }
-                setDialog(null)
+                dismissPresetDialog()
             }
+        }
+    }
+
+    /** Leaves the open [Dialog.SavePreset] for the filter sheet it was opened from, or for the screen. */
+    fun dismissPresetDialog() {
+        state.update {
+            val dialog = it.dialog as? Dialog.SavePreset ?: return@update it
+            it.copy(dialog = if (dialog.mode == Dialog.SavePreset.Mode.CreateFromSearch) null else Dialog.Filter)
         }
     }
 

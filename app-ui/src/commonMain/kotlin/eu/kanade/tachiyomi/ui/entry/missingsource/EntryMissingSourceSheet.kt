@@ -6,14 +6,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import eu.kanade.presentation.browse.components.ExtensionTrustDialog
+import app.katari.entry.ui.extension.ExtensionTrustDialog
 import eu.kanade.presentation.entry.components.MissingSourceSheet
+import eu.kanade.tachiyomi.extension.missing.MissingSourceCause
 
-/** Shows [model]'s sheet for the source [sourceName]; [onMigrate] moves the entry to another source. */
+/** Shows [model]'s sheet for the source [sourceName]; [onAddStore] opens the extension stores, [onMigrate]
+ * moves the entry to another source. */
 @Composable
 fun EntryMissingSourceSheet(
     model: MissingSourceViewModel,
     sourceName: String,
+    onAddStore: () -> Unit,
     onMigrate: (() -> Unit)?,
 ) {
     val shown by model.sheetShown.collectAsStateWithLifecycle()
@@ -31,13 +34,14 @@ fun EntryMissingSourceSheet(
         installStep = installStep,
         onInstall = model::install,
         onTrust = { trusting = true },
+        onAddStore = onAddStore,
         onMigrate = onMigrate,
         onDismissRequest = model::dismissSheet,
     )
     if (trusting && shownCause is MissingSourceCause.NotLoaded) {
         ExtensionTrustDialog(
-            onClickConfirm = { model.trust(shownCause.extension) },
-            onClickDismiss = { model.uninstall(shownCause.extension) },
+            extension = shownCause.extension,
+            onTrust = { model.trust(shownCause.extension) },
             onDismissRequest = { trusting = false },
         )
     }

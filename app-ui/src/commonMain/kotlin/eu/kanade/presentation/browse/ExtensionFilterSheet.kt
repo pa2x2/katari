@@ -2,7 +2,6 @@ package eu.kanade.presentation.browse
 
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +23,7 @@ import eu.kanade.presentation.browse.components.BrowseFilterSheet
 import eu.kanade.presentation.browse.components.ContentTypeFilterSection
 import eu.kanade.presentation.browse.components.FilterChipSection
 import eu.kanade.presentation.browse.components.FilterSectionHeading
+import eu.kanade.presentation.browse.components.rememberChosenAtOpen
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionFilterState
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -51,13 +51,7 @@ fun ExtensionFilterSheet(
     val shownLanguages = remember(state.languages, languageQuery, context) {
         state.languages.filter { LocaleHelper.sourceLanguageMatches(it, languageQuery, context) }
     }
-    // Each language stays in the group it had when the sheet opened, so a ticked row stays under the finger; it moves
-    // to its new group the next time the sheet opens
-    var chosenAtOpen by rememberSaveable { mutableStateOf<List<String>?>(null) }
-    LaunchedEffect(state.languages.isEmpty()) {
-        if (chosenAtOpen == null && state.languages.isNotEmpty()) chosenAtOpen = state.enabledLanguages.toList()
-    }
-    val chosen = chosenAtOpen?.toSet() ?: state.enabledLanguages
+    val chosen = rememberChosenAtOpen(state.enabledLanguages, loaded = state.languages.isNotEmpty())
     val (yourLanguages, otherLanguages) = shownLanguages.partition { it in chosen }
     val languageRow: @Composable (String) -> Unit = { language ->
         val name = languageNames.getValue(language)

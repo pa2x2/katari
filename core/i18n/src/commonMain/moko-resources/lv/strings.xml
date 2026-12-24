@@ -164,11 +164,8 @@
     <string name="update_weekly">Katru nedēļu</string>
     <string name="pref_library_update_restriction">Automātiskās atjaunināšanas ierīču ierobežojumi</string>
     <string name="exclude">Izslēgt: %s</string>
-    <string name="ext_obsolete">Novecojis</string>
     <string name="ext_pending">Gaida</string>
     <string name="action_uninstall">Atinstalēt</string>
-    <string name="untrusted_extension">Neuzticams paplašinājums</string>
-    <string name="untrusted_extension_message">Šis paplašinājums tika parakstīts ar neuzticamu sertifikātu, un tas netika aktivizēts. \n \nĻaunprātīgs paplašinājums var nolasīt visus saglabātos pieteikšanās akreditācijas datus vai izpildīt patvaļīgu kodu. \n \nUzticoties šim sertifikātam, jūs piekrītat šiem riskiem.</string>
     <string name="ext_installer_legacy">Mantots</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instalējiet un startējiet Shizuku, lai izmantotu Shizuku kā paplašinājuma instalētāju.</string>
     <string name="pref_dual_page_invert_summary">Ja sadalīto plato lapu izvietojums neatbilst lasīšanas virzienam</string>

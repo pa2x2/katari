@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
@@ -69,6 +71,7 @@ internal fun ChapterTransition(
 ) {
     val current = transition.from.chapter.toDomainChapter()
     val destination = transition.to?.chapter?.toDomainChapter()
+    val currentRead by transition.from.read.collectAsState()
     val currentItem = current?.let {
         ReaderEntryChildTransitionItem(
             name = it.name,
@@ -130,7 +133,9 @@ internal fun ChapterTransition(
             entryCompleted = entryCompleted,
         )
         EntryChildDirection.NEXT -> ReaderEntryChildTransitionUiModel(
-            topLabel = stringResource(MR.strings.transition_finished),
+            topLabel = stringResource(
+                if (currentRead) MR.strings.transition_finished else MR.strings.transition_current,
+            ),
             topChild = currentItem,
             bottomLabel = stringResource(MR.strings.transition_next),
             bottomChild = destinationItem,

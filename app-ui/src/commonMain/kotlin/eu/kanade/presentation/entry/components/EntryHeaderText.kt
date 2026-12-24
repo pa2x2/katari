@@ -152,16 +152,7 @@ private fun SearchedName(name: String, onSearch: (String) -> Unit, text: @Compos
 @Composable
 private fun EntrySourceName(name: String, isMissing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        if (isMissing) {
-            Icon(
-                imageVector = MaterialSymbols.RoundedFilled.Warning,
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(end = KatariTheme.spacing.xs)
-                    .size(KatariTheme.sizes.iconSmall),
-                tone = ContentTone.Error,
-            )
-        }
+        if (isMissing) MissingSourceSign()
         Text(
             text = name,
             modifier = Modifier.pressable(onClick = onClick, ripple = false),
@@ -171,6 +162,19 @@ private fun EntrySourceName(name: String, isMissing: Boolean, onClick: () -> Uni
             maxLines = 1,
         )
     }
+}
+
+/** Stands before the name of a source that is missing. */
+@Composable
+internal fun MissingSourceSign() {
+    Icon(
+        imageVector = MaterialSymbols.RoundedFilled.Warning,
+        contentDescription = null,
+        modifier = Modifier
+            .padding(end = KatariTheme.spacing.xs)
+            .size(KatariTheme.sizes.iconSmall),
+        tone = ContentTone.Error,
+    )
 }
 
 /** What people at the source think of the entry, starred, and the age it is meant for. */

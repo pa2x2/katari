@@ -162,8 +162,6 @@
     <string name="ext_installing">En cours d\'installation</string>
     <string name="ext_installed">Installée</string>
     <string name="action_uninstall">Désinstaller</string>
-    <string name="untrusted_extension">Extension non reconnue</string>
-    <string name="untrusted_extension_message">Une extension malveillante pourrait lire n\'importe quel identifiant de connexion stocké ou exécuter un code arbitraire. \n \nEn faisant confiance à cette extension, vous acceptez ces risques.</string>
     <string name="double_tap_anim_speed_0">Sans animation</string>
     <string name="double_tap_anim_speed_normal">Normale</string>
     <string name="double_tap_anim_speed_fast">Rapide</string>
@@ -198,7 +196,6 @@
     <string name="action_back">Précédent</string>
     <string name="action_webview_forward">Suivant</string>
     <string name="action_refresh">Actualiser</string>
-    <string name="ext_obsolete">Obsolète</string>
     <string name="paused">En pause</string>
     <string name="label_more">Plus</string>
     <string name="action_view_chapters">Voir les chapitres</string>
@@ -504,7 +501,6 @@
     <string name="no_scanlators_found">Aucune team de scantrad trouvé</string>
     <string name="relative_time_span_never">Jamais</string>
     <string name="manga_interval_custom_amount">Fréquence de mise à jour personnalisé :</string>
-    <string name="ext_revoke_trust">Révoquer les extensions provenant d\'un répertoire additionnel</string>
     <string name="manga_interval_expected_update_soon">Bientôt</string>
     <string name="theme_nord">Nord</string>
     <string name="action_create">Créer</string>

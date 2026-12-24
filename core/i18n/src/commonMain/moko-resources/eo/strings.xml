@@ -85,7 +85,6 @@
     <string name="ext_installed">Instalita</string>
     <string name="ext_installing">Instalata</string>
     <string name="ext_downloading">Elŝutata</string>
-    <string name="ext_obsolete">Orfa</string>
     <string name="action_update">Ĝisdatigi</string>
     <string name="exclude">Ekskluzivi: %s</string>
     <string name="include">Inkluzivi: %s</string>
@@ -292,7 +291,6 @@
     <string name="rotation_portrait">Vertikala</string>
     <string name="rotation_landscape">Horizontala</string>
     <string name="pref_grayscale">Grizoskalo</string>
-    <string name="untrusted_extension">Malfidinda etendaĵo</string>
     <string name="charging">Dum ŝargado</string>
     <string name="lock_when_idle">Ŝlosi kiam senokupa</string>
     <string name="pref_dark_theme_pure_black">Klara nigra reĝimo</string>
@@ -448,7 +446,6 @@
     <string name="ext_confirm_remove">Ĉu forigi etendaĵon?</string>
     <string name="remove_private_extension_message">Ĉu vi vere volas forigi etendaĵon \"%s\"?</string>
     <string name="ext_installer_shizuku_stopped">Shizuku ne ruliĝas</string>
-    <string name="untrusted_extension_message">Malicaj etendaĵoj povas legi ĉiujn el konservitaj ensalutiloj aŭ plenumi arbitran kodon.\n\nFidante ĉi tiun etendaĵon, vi akceptas tiujn riskojn.</string>
     <string name="multi_lang">Plur</string>
     <string name="ext_app_info">Pri apo</string>
     <string name="extension_api_error">Malsukcesis akiri etendaĵan liston</string>
@@ -459,7 +456,6 @@
     <string name="pref_flash_style_black">Nigro</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instali kaj lanĉi Shizuku-n por uzi Shizuku-n kiel etendaĵa instalilo.</string>
     <string name="pref_page_rotate_invert">Inversigi orientiĝon de turnitaj larĝaj paĝoj</string>
-    <string name="ext_revoke_trust">Eksvalidigi fidindajn nekonatajn etendaĵojn</string>
     <string name="pref_show_reading_mode_summary">Koncize montri aktualan reĝimon kiam legilo estas malfermita</string>
     <string name="pref_dual_page_invert">Inversigi lokadon de dividitaj paĝoj</string>
     <string name="pref_dual_page_invert_summary">Se la lokado de la dividitaj larĝaj paĝoj ne kongruas kun lega direkto</string>

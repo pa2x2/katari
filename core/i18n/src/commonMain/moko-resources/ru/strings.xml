@@ -173,8 +173,6 @@
     <string name="ext_malformed_message">Это расширение не имеет необходимой информации, чтобы приложение его загрузило.</string>
     <string name="ext_load_failed_message">При загрузке этого расширения возникла ошибка, поэтому его содержимое недоступно.</string>
     <string name="action_uninstall">Удалить</string>
-    <string name="untrusted_extension">Ненадёжное расширение</string>
-    <string name="untrusted_extension_message">Вредоносные расширения могут считывать любые хранящиеся учётные данные для входа или выполнять произвольный код. \n \nДоверяя этому расширению, вы принимаете эти риски.</string>
     <string name="double_tap_anim_speed_0">Без анимации</string>
     <string name="double_tap_anim_speed_normal">Нормальная</string>
     <string name="double_tap_anim_speed_fast">Быстрая</string>
@@ -205,7 +203,6 @@
     <string name="action_back">Назад</string>
     <string name="action_webview_forward">Вперед</string>
     <string name="action_refresh">Обновить</string>
-    <string name="ext_obsolete">Неиспользумое</string>
     <string name="pref_date_format">Формат даты</string>
     <string name="paused">На паузе</string>
     <string name="label_more">Больше</string>
@@ -525,7 +522,6 @@
     <string name="onboarding_storage_help_info">Обновляетесь со старой версии и не знаете, что выбрать? Обратите внимание на руководство по хранению для большей информации.</string>
     <string name="manga_interval_expected_update_soon">Скоро</string>
     <string name="theme_nord">Север</string>
-    <string name="ext_revoke_trust">Убрать доверие к ненадёжным расширениям</string>
     <string name="pref_webtoon_disable_zoom_out">Отключить уменьшение масштаба</string>
     <string name="action_add_anyway">Добавить в любом случае</string>
     <string name="pref_display_profile">Пользовательский профиль отображения</string>

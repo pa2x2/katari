@@ -5,6 +5,7 @@ import app.katari.entry.interactions.merge.EntryMergeCommitIntent
 import app.katari.entry.interactions.merge.EntryMergeDissolveIntent
 import app.katari.entry.interactions.merge.EntryMergeEditorProjection
 import app.katari.entry.interactions.merge.EntryMergeFeature
+import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
 import app.katari.entry.interactions.merge.EntryMergePrepareIntent
 import app.katari.entry.interactions.merge.EntryMergeSubject
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -43,7 +45,9 @@ class EntryMergeModel(
     @Assisted private val state: EntryStateAccess,
     @Assisted private val members: EntryMembers,
     @Assisted private val snackbarHostState: SnackbarHostState,
+    @Assisted private val mergeWith: MergeWithFlow,
     private val entryMergeFeature: EntryMergeFeature,
+    private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val mergeEdits: MergeEdits,
     private val sourceManager: SourceManager,
 ) {
@@ -56,6 +60,7 @@ class EntryMergeModel(
             state: EntryStateAccess,
             members: EntryMembers,
             snackbarHostState: SnackbarHostState,
+            mergeWith: MergeWithFlow,
         ): EntryMergeModel
     }
 
@@ -71,7 +76,7 @@ class EntryMergeModel(
         scope.launchIO {
             members.mainTitleTakeovers().collectLatest { mainId ->
                 // Leaving the page would close an open sheet with the changes made in it
-                sheetState.first { it == null }
+                combine(sheetState, mergeWith.sheet) { own, joining -> own == null && joining == null }.first { it }
                 mergedEntryMovedEvents.send(mainId)
             }
         }
@@ -171,13 +176,16 @@ class EntryMergeModel(
                     actionLabel = context.stringResource(MR.strings.action_undo),
                     duration = SnackbarDuration.Long,
                 )
-                if (picked) launchIO { remerge(titles, edit.main.entry.entry) }
+                if (picked) launchIO { remerge(titles, edit.main.entry.entry, edit.ownerId) }
             }
         }
     }
 
-    /** Merges [titles] again in their stored order, under [main], as they were before Unmerge. */
-    private suspend fun remerge(titles: List<Entry>, main: Entry) {
+    /**
+     * Merges [titles] again in their stored order, under [main] and with the name, notes and settings Unmerge gave back
+     * to [ownerId]'s title.
+     */
+    private suspend fun remerge(titles: List<Entry>, main: Entry, ownerId: Long) {
         val editor = when (val result = entryMergeFeature.prepare(EntryMergePrepareIntent(titles, root = main))) {
             is EntryMergePreparationResult.Ready -> result.editor
             is EntryMergePreparationResult.Rejected -> return
@@ -190,27 +198,32 @@ class EntryMergeModel(
                 editReference = editor.editReference,
                 target = referencesById[main.id] ?: return,
                 orderedEntries = ordered,
+                owner = referencesById[ownerId] ?: return,
             ),
         )
     }
 
     /** The Root's id and [editor]'s titles in the order the merge sheets list them on [entry]'s screen. */
-    private fun sheetMembers(entry: Entry, editor: EntryMergeEditorProjection): Pair<Long, List<MergeMember>>? {
+    private suspend fun sheetMembers(
+        entry: Entry,
+        editor: EntryMergeEditorProjection,
+    ): Pair<Long, List<MergeMember>>? {
         val target = editor.entries.firstOrNull { it.reference == editor.target } ?: return null
         val mergeMembers = editor.entries.map { editorEntry ->
+            val source = sourceManager.getDisplayInfo(editorEntry.entry.source)
             MergeMember(
                 id = editorEntry.entry.id,
                 reference = editorEntry.reference,
                 entry = editorEntry.entry,
-                subtitle = editorEntry.mergeMemberSubtitle(context, sourceName(editorEntry.entry.source)),
+                title = entryMergeNavigationFeature.ownTitle(editorEntry.entry),
+                subtitle = editorEntry.mergeMemberSubtitle(context, source.name),
+                isSourceMissing = source.isMissing,
                 removable = editorEntry.removable,
                 locked = editorEntry.locked,
             )
         }.inMergeSheetOrder(entry, target.entry.id)
         return target.entry.id to mergeMembers
     }
-
-    private fun sourceName(sourceId: Long): String = sourceManager.getDisplayInfo(sourceId).name
 }
 
 /**

@@ -1,27 +1,35 @@
 package eu.kanade.tachiyomi.ui.video.player.components
 
 import androidx.compose.runtime.Composable
+import app.katari.entry.interactions.viewer.missingsource.MissingSourceFix
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.automirroredrounded.ViewList
 import app.katari.icons.materialsymbols.rounded.Extension
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.feedback.ProblemAction
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSourceChoice
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** The heading of [problem]'s screens: "Sign in to <source>" where the source asks for that, else its cause's title. */
+/**
+ * The heading of [problem]'s screens: "Sign in to <source>" where the source asks for that, what a missing source's
+ * [fix] says, else its cause's title.
+ */
 @Composable
-internal fun problemTitle(problem: VideoPlayerProblem): String =
-    problem.signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) } ?: stringResource(problem.cause.title)
+internal fun problemTitle(problem: VideoPlayerProblem, fix: MissingSourceFix? = null): String =
+    problem.signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) }
+        ?: fix?.title
+        ?: stringResource(problem.cause.title)
 
 /**
  * What [cause]'s screen says under its title, naming only buttons the screen has: how to use [choice] when another
  * stream may play, listing the [failedServers] when another server is the choice; else what [action] fixes; else the
- * cause's own explanation. A source that answers only once the person signs in ([signsIn]) says that instead.
+ * cause's own explanation. A source that answers only once the person signs in ([signsIn]) says that instead, and a
+ * missing one what its [fix] says.
  */
 @Composable
 internal fun problemExplanation(
@@ -30,7 +38,9 @@ internal fun problemExplanation(
     failedServers: List<String> = emptyList(),
     action: VideoProblemAction? = null,
     signsIn: Boolean = false,
+    fix: MissingSourceFix? = null,
 ): String = when {
+    fix != null -> fix.message
     signsIn -> stringResource(MR.strings.anime_problem_sign_in_explanation)
     choice != null && cause.switchHelps -> if (choice == VideoSourceChoice.Server && failedServers.isNotEmpty()) {
         stringResource(MR.strings.anime_problem_hint_servers_failed, failedServers.joinToString(separator = ", "))
@@ -66,4 +76,9 @@ internal fun VideoProblemActionButton(action: VideoProblemAction, onClick: () ->
             icon = MaterialSymbols.Rounded.Settings,
         )
     }
+}
+
+@Composable
+internal fun MissingSourceFixButton(action: ProblemAction) {
+    Button(label = action.label, onClick = action.onClick, icon = action.icon)
 }

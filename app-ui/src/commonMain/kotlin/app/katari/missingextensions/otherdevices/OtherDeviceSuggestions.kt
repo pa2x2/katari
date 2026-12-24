@@ -2,7 +2,6 @@ package app.katari.missingextensions.otherdevices
 
 import app.katari.core.metro.AppCoroutineScope
 import app.katari.missingextensions.model.MissingExtensions
-import app.katari.missingextensions.model.cantInstall
 import app.katari.missingextensions.suggestion.MissingExtensionSuggestion
 import app.katari.sync.client.extension.OtherDeviceExtensions
 import dev.zacsweers.metro.AppScope
@@ -11,6 +10,7 @@ import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.source.service.GlobalSourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.kind.ExtensionCompatibility
+import eu.kanade.tachiyomi.extension.missing.cantInstall
 import eu.kanade.tachiyomi.extension.model.Extension
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow

@@ -24,8 +24,8 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.entryTypePresentation
-import eu.kanade.presentation.filter.FromHiddenSourcesText
 import eu.kanade.presentation.filter.HiddenByFiltersLine
+import eu.kanade.presentation.filter.MoreHiddenBySourcesLine
 import eu.kanade.presentation.filter.filterStateLabel
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.category.model.Category
@@ -119,6 +119,7 @@ internal fun LazyListScope.updatesFeedFooterItem(
     hiddenByFilters: Int,
     fromHiddenSources: Int,
     onClearFilters: () -> Unit,
+    onShowSources: () -> Unit,
 ) {
     item(key = "updates-footer") {
         Column(
@@ -135,7 +136,7 @@ internal fun LazyListScope.updatesFeedFooterItem(
                 )
             }
             if (fromHiddenSources > 0) {
-                FromHiddenSourcesText(fromHiddenSources)
+                MoreHiddenBySourcesLine(fromHiddenSources, onShowSources)
             }
             Text(
                 text = stringResource(MR.strings.updates_window),

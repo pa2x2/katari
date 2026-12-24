@@ -32,6 +32,7 @@ import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.state.EntryBookmarkFeature
 import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translation.EntryTranslationLanguagesFeature
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.entry.translation.ui.newchapters.NewChapterTranslationSetup
 import app.katari.entry.translation.ui.setup.EntryTranslateSetupController
@@ -77,6 +78,7 @@ object MangaReaderBindings {
         downloadManager: DownloadManager,
         downloadProvider: DownloadProvider,
         sourceManager: SourceManager,
+        missingSources: ViewedMissingSources,
         webViewFeature: EntryWebViewFeature,
         errorMessages: SourceErrorMessages,
         pageStore: MangaPageStore,
@@ -88,6 +90,7 @@ object MangaReaderBindings {
         downloadManager = downloadManager,
         downloadProvider = downloadProvider,
         sourceManager = sourceManager,
+        missingSources = missingSources,
         webViewFeature = webViewFeature,
         errorMessages = errorMessages,
         pageStore = pageStore,

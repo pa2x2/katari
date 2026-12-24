@@ -53,7 +53,6 @@
     <string name="exclude">Përjashtoni: %s</string>
     <string name="multi_lang">Shumë</string>
     <string name="action_update">Përditëso</string>
-    <string name="ext_obsolete">I vjetëruar</string>
     <string name="channel_progress">Përparim</string>
     <string name="information_empty_library">Biblioteka juaj është bosh</string>
     <string name="getting_started_guide">Udhëzues për fillimin</string>
@@ -186,7 +185,6 @@
     <string name="ext_installing">duke instaluar</string>
     <string name="ext_untrusted">E pabesueshme</string>
     <string name="ext_app_info">Informacioni i aplikacionit</string>
-    <string name="untrusted_extension">Shtesë pabesueshme</string>
     <string name="extension_api_error">Marrja e listës së shtesave dështoi</string>
     <string name="ext_install_service_notif">Po instalon shtesën…</string>
     <string name="ext_installer_pref">Instalues</string>
@@ -223,7 +221,6 @@
     <string name="ext_downloading">Po shkarkohet</string>
     <string name="action_uninstall">Çinstaloni</string>
     <string name="ext_installer_legacy">Trashëgimia</string>
-    <string name="untrusted_extension_message">Kjo shtesë u nënshkrua me një certifikatë të pabesueshme dhe nuk u aktivizua. \n \n Një shtesë me qëllim të keq mund të lexojë çdo kredencial identifikimi të ruajtur në Katari ose të ekzekutojë kod arbitrar. \n \n Duke i besuar kësaj certifikate ju i pranoni këto rreziqe.</string>
     <string name="pref_read_with_volume_keys">Çelsat e volumit</string>
     <string name="ext_installer_shizuku_stopped">Shizuku nuk po kandidon</string>
     <string name="ext_installer_shizuku_unavailable_dialog">Instaloni dhe filloni Shizuku për të përdorur Shizuku si instalues shtesë.</string>

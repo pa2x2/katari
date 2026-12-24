@@ -51,7 +51,6 @@
     <string name="ext_installer_shizuku_stopped">Shizuku ez dago martxan</string>
     <string name="restore_completed">Berreskuratu egin da</string>
     <string name="cookies_cleared">Cookieak garbitu dira</string>
-    <string name="untrusted_extension">Fidagarria ez den luzapena</string>
     <string name="disabled">Desgaitua</string>
     <string name="label_backup">Babeskopia egin eta leheneratu</string>
     <string name="label_migration">Migratu</string>
@@ -126,7 +125,6 @@
     <string name="transition_no_next">Ez dago hurrengo kapitulurik</string>
     <string name="transition_no_previous">Ez dago aurreko kapitulurik</string>
     <string name="action_copy">Kopiatu</string>
-    <string name="ext_obsolete">Zaharkitua</string>
     <string name="action_uninstall">Desinstalatu</string>
     <string name="pref_show_page_number">Erakutsi orrialdearen zenbakia</string>
     <string name="in_library">Liburutegian</string>
@@ -149,7 +147,6 @@
     <string name="rotation_force_portrait">Bertikal blokeatua</string>
     <string name="file_picker_error">Ez da aurkitu fitxategiak hautatzeko aplikaziorik</string>
     <string name="all">Denak</string>
-    <string name="untrusted_extension_message">Luzapen maltzurrek gordetako edozein saio kredentzialak irakur ditzake edota kode arbitrarioa exekutatu.\n\nLuzapen honetaz fidatzen bazara, arrisku horiek onartzen dituzu.</string>
     <string name="ext_untrusted">Fidatu gabekoa</string>
     <string name="background_color">Atzeko planoaren kolorea</string>
     <string name="action_update">Eguneratu</string>

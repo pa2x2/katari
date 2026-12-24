@@ -3,11 +3,11 @@ package tachiyomi.domain.updates.model
 /**
  * The updates of the feed's window, before the user's feed filters.
  *
- * @param fromHiddenSources updates left out because their source is hidden, counted so the feed can say so.
+ * @param fromHiddenSources the entry of each update left out because its source is turned off, so the feed can say so.
  */
 data class UpdatesFeed(
     val rows: List<UpdatesFeedRow>,
-    val fromHiddenSources: Int,
+    val fromHiddenSources: List<Long>,
 )
 
 /**

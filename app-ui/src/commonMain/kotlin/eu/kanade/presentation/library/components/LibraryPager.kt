@@ -15,7 +15,7 @@ import app.katari.presentation.kit.layout.coverGridCells
 import app.katari.presentation.kit.layout.coverListCells
 import app.katari.presentation.kit.pager.HorizontalPager
 import eu.kanade.core.preference.PreferenceMutableState
-import eu.kanade.presentation.filter.HiddenItemsLine
+import eu.kanade.presentation.filter.HiddenBySourcesLine
 import eu.kanade.presentation.library.filter.HiddenTitleActions
 import eu.kanade.presentation.library.filter.libraryFilterSummary
 import eu.kanade.tachiyomi.ui.library.LibraryFiltering
@@ -175,10 +175,9 @@ private fun hiddenBySourcesLine(
     val count = filtering.hiddenBySources
     if (count == 0) return null
     return {
-        HiddenItemsLine(
+        HiddenBySourcesLine(
             text = pluralStringResource(MR.plurals.titles_hidden_by_sources, count, count),
-            actionLabel = stringResource(MR.strings.action_show_sources),
-            onAction = hiddenTitleActions.onShowSources,
+            onShowSources = hiddenTitleActions.onShowSources,
         )
     }
 }

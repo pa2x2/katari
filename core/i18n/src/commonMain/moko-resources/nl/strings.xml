@@ -166,8 +166,6 @@
     <string name="ext_trust">Vertrouwen</string>
     <string name="ext_untrusted">Niet vertrouwd</string>
     <string name="action_uninstall">Verwijderen</string>
-    <string name="untrusted_extension">Niet vertrouwde extensie</string>
-    <string name="untrusted_extension_message">Kwaadaardige extensies kunnen alle opgeslagen inloggegevens uitlezen of arbitraire code uitvoeren. \n \nDoor deze extensie te vertrouwen accepteer je deze risico\'s.</string>
     <string name="pager_viewer">Gepagineerd</string>
     <string name="double_tap_anim_speed_0">Geen animatie</string>
     <string name="double_tap_anim_speed_normal">Normaal</string>
@@ -197,7 +195,6 @@
     <string name="action_back">Terugkeren</string>
     <string name="action_webview_forward">Vooruit</string>
     <string name="action_refresh">Vernieuwen</string>
-    <string name="ext_obsolete">Verweesd</string>
     <string name="pref_date_format">Datumformaat</string>
     <string name="paused">Gepauzeerd</string>
     <string name="label_more">Meer</string>
@@ -491,7 +488,6 @@
     <string name="action_apply">Toepassen</string>
     <string name="pref_onboarding_guide">Onboardinggids</string>
     <string name="action_copy_link">Link kopiëren</string>
-    <string name="ext_revoke_trust">Vertrouwde onbekende extensies intrekken</string>
     <string name="pref_flash_style_black">Zwart</string>
     <string name="action_sort_random">Willekeurig</string>
     <string name="onboarding_storage_action_select">Selecteer een map</string>

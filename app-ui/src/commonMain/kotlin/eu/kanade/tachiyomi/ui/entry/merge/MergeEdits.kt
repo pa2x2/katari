@@ -6,6 +6,7 @@ import app.katari.entry.interactions.merge.EntryMergeEditorEntryOrigin
 import app.katari.entry.interactions.merge.EntryMergeEditorProjection
 import app.katari.entry.interactions.merge.EntryMergeExecutionResult
 import app.katari.entry.interactions.merge.EntryMergeFeature
+import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
 import app.katari.entry.interactions.merge.EntryMergeWorkflowIntent
 import dev.zacsweers.metro.Inject
@@ -23,6 +24,7 @@ import tachiyomi.i18n.platform.stringResource
 class MergeEdits(
     private val context: PlatformContext,
     private val entryMergeFeature: EntryMergeFeature,
+    private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val sourceManager: SourceManager,
     private val getEntryWithChapters: GetEntryWithChapters,
 ) {
@@ -46,6 +48,7 @@ class MergeEdits(
             titles = titles.toImmutableList(),
             mainId = main.entry.id,
             mainLocked = editor.targetLocked,
+            ownerId = editor.entries.first { it.reference == editor.owner }.entry.id,
             lock = editor.toMergeEditorLock(::sourceName),
             keptName = main.entry.displayName.takeIf { exists },
             keptChapterFlags = main.entry.chapterFlags.takeIf { exists },
@@ -96,6 +99,7 @@ class MergeEdits(
                 } else {
                     sourceName
                 },
+                titleOverride = entryMergeNavigationFeature.ownTitle(entry),
             ),
             inMerge = origin == EntryMergeEditorEntryOrigin.EXISTING_MEMBER,
             removable = removable,

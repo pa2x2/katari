@@ -24,7 +24,10 @@ data class MergeMember(
     val id: Long,
     val reference: EntryMergeEditorEntryReference,
     val entry: Entry,
+    /** Its own name, rather than the merged entry's. */
+    val title: String,
     val subtitle: String,
+    val isSourceMissing: Boolean,
     val removable: Boolean,
     val locked: Boolean,
 )

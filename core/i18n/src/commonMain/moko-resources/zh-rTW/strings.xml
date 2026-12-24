@@ -186,8 +186,6 @@
     <string name="name">名稱</string>
     <string name="ext_trust">信任</string>
     <string name="ext_untrusted">未信任</string>
-    <string name="untrusted_extension">未受信任的擴充套件</string>
-    <string name="untrusted_extension_message">惡意的擴充套件可能會讀取任何已儲存的登入認證或執行任意的程式碼\n\n若選擇信任該擴充套件，即表示你願意承擔上述風險</string>
     <string name="latest">最新</string>
     <string name="transition_current">這一章：</string>
     <string name="transition_previous">上一章：</string>
@@ -197,7 +195,6 @@
     <string name="action_back">上一頁</string>
     <string name="action_webview_forward">下一頁</string>
     <string name="action_refresh">重新整理</string>
-    <string name="ext_obsolete">無來源</string>
     <string name="theme_light">淺色</string>
     <string name="theme_system">系統</string>
     <string name="theme_dark">深色</string>
@@ -511,7 +508,6 @@
     <string name="onboarding_storage_help_action">儲存空間指南</string>
     <string name="onboarding_storage_help_info">從舊版升級而不確定該如何選擇嗎？請參閱儲存空間指南以取得更多資訊</string>
     <string name="theme_nord">北風</string>
-    <string name="ext_revoke_trust">復原對不明擴充套件的信任</string>
     <string name="manga_interval_expected_update_soon">即將</string>
     <string name="pref_webtoon_disable_zoom_out">停用縮小</string>
     <string name="pref_display_profile">自訂顯示設定檔</string>

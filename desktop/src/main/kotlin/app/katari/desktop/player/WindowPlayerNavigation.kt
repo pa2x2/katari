@@ -4,7 +4,7 @@ import app.katari.entry.interactions.player.AnimePlayerNavigation
 import app.katari.entry.interactions.settings.AnimePlayerPreferences
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
-import eu.kanade.tachiyomi.ui.home.HomeScreen
+import eu.kanade.tachiyomi.ui.main.destination.openBrowse
 import eu.kanade.tachiyomi.ui.main.destination.showRelatedEntry
 import eu.kanade.tachiyomi.ui.main.destination.showViewedEntry
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
@@ -37,8 +37,7 @@ internal class WindowPlayerNavigation(
     }
 
     override fun openExtensions() {
-        navigator.popUntilRoot()
-        HomeScreen.openTab(HomeScreen.Tab.Browse(BrowseTab.Page.Extensions))
+        navigator.openBrowse(BrowseTab.Page.Extensions)
     }
 
     override fun openEntry(entryId: Long) {

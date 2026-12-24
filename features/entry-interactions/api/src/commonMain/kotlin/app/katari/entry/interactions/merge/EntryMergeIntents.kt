@@ -41,6 +41,8 @@ data class EntryMergeCommitIntent(
     val libraryRemovalEntries: Set<EntryMergeEditorEntryReference> = emptySet(),
     /** Titles of [EntryMergeEditorProjection.takenEntries] to take from the merges holding them into this one. */
     val claimedEntryIds: Set<Long> = emptySet(),
+    /** The title a merge made anew takes its name, notes and settings from; an existing merge keeps its own. */
+    val owner: EntryMergeEditorEntryReference = target,
 ) : EntryMergeWorkflowIntent
 
 /** Dissolves the authoritative group containing [subject] without reconstructing it in the caller. */

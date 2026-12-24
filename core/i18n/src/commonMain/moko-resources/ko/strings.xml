@@ -94,8 +94,6 @@
     <string name="ext_content_warning_nsfw_description">이 확장 앱의 소스는 주로 18세 이상 컨텐츠로 구성되어 있습니다.</string>
     <string name="information_webview_crashed">WebView가 정지되어 페이지가 닫혔습니다</string>
     <string name="action_uninstall">삭제</string>
-    <string name="untrusted_extension">신뢰할 수 없는 확장 앱</string>
-    <string name="untrusted_extension_message">일부 악의적인 확장 앱은 Katari에 저장된 로그인 정보를 읽거나 임의의 코드를 실행할 수도 있습니다. \n \n이 확장 앱을 신뢰하면 이러한 위험에 노출될 수 있습니다.</string>
     <string name="pref_show_page_number">페이지 번호 표시</string>
     <string name="pref_crop_borders">모서리 자르기</string>
     <string name="pref_custom_brightness">밝기 변경</string>
@@ -374,7 +372,6 @@
     <string name="action_newest">최신 순</string>
     <string name="pref_category_theme">테마</string>
     <string name="theme_midnightdusk">황혼</string>
-    <string name="ext_obsolete">연결된 스토어 없음</string>
     <string name="no_results_found">검색 결과가 없습니다</string>
     <string name="pref_dual_page_invert_summary">넓은 페이지 분할 시 배치가 읽는 방향과 다를 경우</string>
     <string name="action_display_show_tabs">카테고리 탭 보이기</string>
@@ -509,7 +506,6 @@
     <string name="onboarding_storage_help_action">저장공간 가이드</string>
     <string name="pref_storage_location">저장공간 위치</string>
     <string name="onboarding_permission_install_apps">앱 다운로드 권한</string>
-    <string name="ext_revoke_trust">신뢰한 알수없는 확장 앱 신뢰 취소</string>
     <string name="manga_interval_custom_amount">사용자 지정 업데이트 빈도:</string>
     <string name="manga_interval_expected_update_soon">곧 출시</string>
     <string name="onboarding_action_finish">시작하기</string>

@@ -86,8 +86,6 @@
     <string name="ext_malformed_message">此插件缺少加载它所需的信息。</string>
     <string name="ext_load_failed_message">此插件在加载时引发错误，因此其来源均不可用。</string>
     <string name="action_uninstall">卸载</string>
-    <string name="untrusted_extension">插件未受信任</string>
-    <string name="untrusted_extension_message">恶意插件可能会读取所有登录的账号或执行任意代码。 \n \n信任此插件即代表你愿意承担上述风险。</string>
     <string name="pref_show_page_number">显示页码</string>
     <string name="pref_crop_borders">裁剪边缘</string>
     <string name="pref_custom_brightness">自定义亮度</string>
@@ -205,7 +203,6 @@
     <string name="action_back">后退</string>
     <string name="action_webview_forward">前进</string>
     <string name="action_refresh">刷新</string>
-    <string name="ext_obsolete">无归属</string>
     <string name="pref_date_format">日期格式</string>
     <string name="paused">已暂停</string>
     <string name="label_more">更多</string>
@@ -525,7 +522,6 @@
     <string name="onboarding_storage_selected_folder">已选文件夹：%s</string>
     <string name="theme_nord">Nord</string>
     <string name="manga_interval_expected_update_soon">即将更新</string>
-    <string name="ext_revoke_trust">撤销已信任的未知插件</string>
     <string name="pref_webtoon_disable_zoom_out">禁用缩小</string>
     <string name="action_add_anyway">依然添加</string>
     <string name="pref_display_profile">自定义校色文件</string>

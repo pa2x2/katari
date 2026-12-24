@@ -142,8 +142,6 @@
     <string name="action_move_to_top">Ugrás legfelülre</string>
     <string name="action_search_settings">Keresési beállítások</string>
     <string name="action_sort_date_added">Hozzáadás dátuma</string>
-    <string name="untrusted_extension">Nem megbízható bővítmény</string>
-    <string name="ext_obsolete">Elavult</string>
     <string name="ext_updates_pending">Függőben lévő frissítések</string>
     <string name="pref_library_update_refresh_metadata_summary">Új borító és részletek keresése a könyvtár frissítésekor</string>
     <string name="pref_library_update_refresh_metadata">Metaadatokat frissítse automatikusan</string>
@@ -204,7 +202,6 @@
     <string name="updating_library">Könyvtár frissítése</string>
     <string name="no_chapters_error">Nem található fejezet</string>
     <string name="licensed">Licenszelt</string>
-    <string name="untrusted_extension_message">Egy rosszindulatú bővítmény hozzáférhet a tárolt bejelentkezési adatokhoz, vagy tetszőleges kódot futtathat. \n \nHa megbízik ebben a bővítményben, elfogadja ezeket a kockázatokat.</string>
     <string name="ext_trust">Bizalom</string>
     <string name="exclude">Tiltott: %s</string>
     <string name="include">Kedvelt: %s</string>
@@ -500,7 +497,6 @@
     <string name="onboarding_permission_notifications_description">Értesüljön a könyvtári frissítésekről és egyéb információkról.</string>
     <string name="onboarding_permission_ignore_battery_opts">Háttérben lévő akkumulátor-használat</string>
     <string name="onboarding_permission_action_grant">Engedélyezés</string>
-    <string name="ext_revoke_trust">Megbízható ismeretlen kiterjesztések visszavonása</string>
     <string name="no_location_set">Nincs tárolási hely beállítva</string>
     <string name="action_create">Létrehoz</string>
     <string name="not_applicable">N/A</string>

@@ -1,4 +1,4 @@
-package eu.kanade.presentation.library
+package eu.kanade.presentation.filter
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -16,15 +16,33 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
-/** A library that only looks empty: all of its [count] titles are from sources that are turned off. */
+/** "6 more hidden, their sources are off · Show sources": ends a list that leaves out what turned-off sources hide. */
 @Composable
-internal fun HiddenLibraryScreen(
+fun MoreHiddenBySourcesLine(count: Int, onShowSources: () -> Unit, modifier: Modifier = Modifier) {
+    HiddenBySourcesLine(pluralStringResource(MR.plurals.more_hidden_by_sources, count, count), onShowSources, modifier)
+}
+
+/** [text] says what a list leaves out because its sources are off; pressing it opens the list that turns them on. */
+@Composable
+fun HiddenBySourcesLine(text: String, onShowSources: () -> Unit, modifier: Modifier = Modifier) {
+    HiddenItemsLine(
+        text = text,
+        actionLabel = stringResource(MR.strings.action_show_sources),
+        onAction = onShowSources,
+        modifier = modifier,
+    )
+}
+
+/** A list that only looks empty, as [message] says: all [count] things in it are from sources that are turned off. */
+@Composable
+fun HiddenBySourcesScreen(
     count: Int,
     onShowSources: () -> Unit,
     modifier: Modifier = Modifier,
+    message: String = pluralStringResource(MR.plurals.are_hidden, count, count),
 ) {
     EmptyScreen(
-        message = pluralStringResource(MR.plurals.titles_are_hidden, count, count),
+        message = message,
         modifier = modifier,
     ) {
         Text(
@@ -39,7 +57,7 @@ internal fun HiddenLibraryScreen(
 
 /** Opens the list in which hidden titles' sources are turned on again. */
 @Composable
-internal fun ShowSourcesButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ShowSourcesButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Button(
         label = stringResource(MR.strings.action_show_sources),
         onClick = onClick,

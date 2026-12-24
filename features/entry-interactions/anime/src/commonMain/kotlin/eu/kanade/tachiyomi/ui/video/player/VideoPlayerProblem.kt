@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.video.player
 import app.katari.core.platform.network.ConnectionProblem
 import app.katari.core.platform.network.ownConnectionProblem
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import app.katari.video.engine.spi.player.VideoPlayerError
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
@@ -16,6 +17,8 @@ internal data class VideoPlayerProblem(
     val details: String? = null,
     /** The sign-in page of a source that answers only once the person signs in, which the screens offer instead. */
     val signIn: EntrySignInPage? = null,
+    /** The episode's source under [Cause.SourceMissing], which the screens offer to bring back. */
+    val missingSource: ViewedMissingSource? = null,
 ) {
     /**
      * [offersWebView] is false where the source's page can't help: no connection, no extension to ask, or a torrent the

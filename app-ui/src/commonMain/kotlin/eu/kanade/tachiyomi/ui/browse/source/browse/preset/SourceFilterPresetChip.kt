@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDropDown
 import app.katari.icons.materialsymbols.rounded.Bookmark
@@ -17,6 +19,7 @@ import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.icons.materialsymbols.rounded.Save
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.chip.AssistChip
+import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -24,21 +27,32 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Names the preset the draft came from and opens the preset menu: apply, edit, or delete a preset, update the
- * current one, or save the draft as a new one. Saving is offered only while the draft can be saved.
+ * Names the preset the draft came from, and says when the draft has changed since, and opens the preset menu: apply,
+ * edit, or delete a preset, update the changed one, or save the draft as a new one. Saving is offered only while the
+ * draft can be saved.
  */
 @Composable
 internal fun SourceFilterPresetChip(actions: SourceFilterPresetActions, canSave: Boolean) {
     var expanded by remember { mutableStateOf(false) }
+    val changedNote = stringResource(MR.strings.filter_preset_changed).takeIf { actions.currentPresetChanged }
     Box {
         AssistChip(
-            label = actions.currentPresetName ?: stringResource(MR.strings.filter_no_preset),
             onClick = { expanded = true },
             icon = MaterialSymbols.Rounded.Bookmark,
             trailingIcon = MaterialSymbols.Rounded.ArrowDropDown,
             enabled = actions.hasMenu,
             onClickLabel = stringResource(MR.strings.browse_filter_presets),
-        )
+        ) {
+            Row {
+                Text(
+                    text = actions.currentPresetName ?: stringResource(MR.strings.filter_no_preset),
+                    modifier = Modifier.weight(1f, fill = false),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                changedNote?.let { Text(text = " · $it", maxLines = 1) }
+            }
+        }
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
@@ -49,10 +63,11 @@ internal fun SourceFilterPresetChip(actions: SourceFilterPresetActions, canSave:
                 action()
             }
             actions.presets.forEach { preset ->
+                val isCurrent = preset.id == actions.currentPresetId
                 DropdownMenuItem(
-                    label = preset.displayName(),
+                    label = listOfNotNull(preset.displayName(), changedNote.takeIf { isCurrent }).joinToString(" · "),
                     onClick = { closeThen { actions.onApply(preset.id) } },
-                    icon = if (preset.id == actions.currentPresetId) {
+                    icon = if (isCurrent && !actions.currentPresetChanged) {
                         MaterialSymbols.Rounded.Check
                     } else {
                         MaterialSymbols.Rounded.Bookmark

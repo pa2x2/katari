@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.browse.catalog
 
 import eu.kanade.domain.source.model.FeedListingMode
 import eu.kanade.domain.source.model.FilterStateNode
+import eu.kanade.domain.source.model.SourceFeedPreset
 import eu.kanade.domain.source.model.restoreSnapshot
 import eu.kanade.domain.source.model.snapshot
 import eu.kanade.tachiyomi.source.entry.EntryFilterList
@@ -65,6 +66,24 @@ internal fun CatalogViewModel.State.toSavedPresetState(defaultFilters: EntryFilt
         listingMode = listingMode,
         query = query,
         filters = filterSnapshot,
+    )
+}
+
+/** Whether the draft no longer is what choosing [preset], which it came from, makes of the source's filters. */
+internal fun CatalogViewModel.State.isDraftChangedFrom(preset: SourceFeedPreset): Boolean {
+    val presetFilters = defaultFilters.detachedCopy()
+    val _ = presetFilters.restoreSnapshot(preset.filters)
+    val chosen = copy(filters = presetFilters, draftMode = preset.listingMode, draftQuery = preset.query)
+    return toSavedPresetState(defaultFilters) != chosen.toSavedPresetState(defaultFilters)
+}
+
+/** The draft without [preset], which it came from, and the query that brought. One searched for since stays. */
+internal fun CatalogViewModel.State.withoutPreset(preset: SourceFeedPreset): CatalogViewModel.State {
+    val ownQuery = draftSearchQuery?.trim()?.takeIf { it.isNotEmpty() && it != preset.query }
+    return copy(
+        draftPresetId = null,
+        draftMode = if (ownQuery == null) FeedListingMode.Popular else FeedListingMode.Search,
+        draftQuery = ownQuery,
     )
 }
 

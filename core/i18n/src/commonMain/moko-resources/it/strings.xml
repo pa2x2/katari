@@ -161,8 +161,6 @@
     <string name="ext_trust">Attendibile</string>
     <string name="ext_untrusted">Non attendibile</string>
     <string name="action_uninstall">Disinstalla</string>
-    <string name="untrusted_extension">Estensione non attendibile</string>
-    <string name="untrusted_extension_message">Le estensioni dannose possono leggere le credenziali di accesso memorizzate o eseguire codice arbitrario. \n \nFidandoti di questa estensione, accetti questi rischi.</string>
     <string name="pager_viewer">Per pagina</string>
     <string name="double_tap_anim_speed_0">Senza animazione</string>
     <string name="double_tap_anim_speed_normal">Normale</string>
@@ -197,7 +195,6 @@
     <string name="action_back">Indietro</string>
     <string name="action_webview_forward">Avanti</string>
     <string name="action_refresh">Aggiorna</string>
-    <string name="ext_obsolete">Orfana</string>
     <string name="pref_date_format">Formato data</string>
     <string name="paused">In pausa</string>
     <string name="label_more">Altro</string>
@@ -517,7 +514,6 @@
     <string name="manga_interval_custom_amount">Frequenza di aggiornamento personalizzata:</string>
     <string name="onboarding_storage_help_info">Sti aggiornando da una vecchia versione e non sai cosa selezionare? Consulta la guida all\'archiviazione per info.</string>
     <string name="theme_nord">Nord</string>
-    <string name="ext_revoke_trust">Revoca le estensioni sconosciute affidabili</string>
     <string name="action_add_anyway">Aggiungere comunque</string>
     <string name="pref_display_profile">Profilo di visualizzazione personalizzato</string>
     <string name="pref_webtoon_disable_zoom_out">Disattiva zoom indietro</string>

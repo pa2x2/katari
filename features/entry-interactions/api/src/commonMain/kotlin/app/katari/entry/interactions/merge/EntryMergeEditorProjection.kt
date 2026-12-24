@@ -11,6 +11,8 @@ data class EntryMergeEditorProjection(
     val entries: List<EntryMergeEditorEntry>,
     val target: EntryMergeEditorEntryReference,
     val targetLocked: Boolean,
+    /** The title the merged entry's name, notes and settings came from: its first main title, whichever is now. */
+    val owner: EntryMergeEditorEntryReference = target,
     /** Titles the merged entry's source lists that belong to another merge, so this one doesn't hold them. */
     val takenEntries: List<EntryMergeTakenEntry> = emptyList(),
 )

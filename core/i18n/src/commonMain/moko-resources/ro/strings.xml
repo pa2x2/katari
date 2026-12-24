@@ -78,8 +78,6 @@
     <string name="ext_trust">Ai încredere</string>
     <string name="ext_untrusted">Nesigură</string>
     <string name="action_uninstall">Dezinstalează</string>
-    <string name="untrusted_extension">Extensie nesigură</string>
-    <string name="untrusted_extension_message">Extensiile rău intenționate pot citi orice credențiale de autentificare stocate sau pot executa cod arbitrar. \n \nAcordând încredere acestei extensii, acceptați aceste riscuri.</string>
     <string name="pref_show_page_number">Arată numărul paginii</string>
     <string name="pref_crop_borders">Taie marginile</string>
     <string name="pref_custom_brightness">Luminozitate personalizată</string>
@@ -197,7 +195,6 @@
     <string name="action_back">Înapoi</string>
     <string name="action_webview_forward">Înainte</string>
     <string name="action_refresh">Actualizați</string>
-    <string name="ext_obsolete">Învechit</string>
     <string name="pref_date_format">Formatul datei</string>
     <string name="paused">Întrerupt</string>
     <string name="label_more">Mai multe</string>
@@ -511,7 +508,6 @@
     <string name="onboarding_storage_selected_folder">Folder-ul selectat: %s</string>
     <string name="onboarding_permission_notifications">Permisiune de notificare</string>
     <string name="onboarding_permission_notifications_description">Primiți notificări pentru actualizările bibliotecii și altele.</string>
-    <string name="ext_revoke_trust">Revocați încrederea extensiilor necunoscute</string>
     <string name="label_upcoming">Viitoare</string>
     <string name="theme_nord">Nord</string>
     <string name="pref_display_profile">Profil de afișare personalizat</string>

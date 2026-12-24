@@ -1,7 +1,6 @@
 package eu.kanade.presentation.history
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -43,7 +42,8 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.profiles.ui.switcher.ActiveProfileButton
 import eu.kanade.presentation.components.relativeDateText
-import eu.kanade.presentation.filter.FromHiddenSourcesText
+import eu.kanade.presentation.filter.HiddenBySourcesScreen
+import eu.kanade.presentation.filter.MoreHiddenBySourcesLine
 import eu.kanade.presentation.history.components.HistoryListItem
 import eu.kanade.presentation.more.stats.components.rememberStatisticsDurationFormatter
 import eu.kanade.presentation.util.rememberTimeFormatter
@@ -65,6 +65,7 @@ fun HistoryScreen(
     onClickResume: (HistoryUiItem) -> Unit,
     onClickDelete: (HistoryUiItem) -> Unit,
     onDialogChange: (HistoryViewModel.Dialog?) -> Unit,
+    onShowSources: () -> Unit,
     syncAction: AppBar.Action?,
     /** The other device an item was last read on, null when it was this one. */
     otherReadingDevice: suspend (HistoryItem) -> String?,
@@ -99,35 +100,26 @@ fun HistoryScreen(
             if (it == null) {
                 LoadingScreen(Modifier.padding(contentPadding))
             } else if (it.isEmpty()) {
-                if (!state.searchQuery.isNullOrEmpty()) {
-                    FramedContent(Modifier.padding(contentPadding)) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            NoResults()
-                            if (state.fromHiddenSources > 0) FromHiddenSourcesText(state.fromHiddenSources)
-                        }
-                    }
-                } else {
-                    EmptyScreen(
+                when {
+                    state.fromHiddenSources > 0 -> HiddenBySourcesScreen(
+                        count = state.fromHiddenSources,
+                        onShowSources = onShowSources,
+                        modifier = Modifier.padding(contentPadding),
+                    )
+                    !state.searchQuery.isNullOrEmpty() ->
+                        FramedContent(Modifier.padding(contentPadding)) { NoResults() }
+                    else -> EmptyScreen(
                         stringRes = MR.strings.information_no_recent_history,
                         reason = EmptyReason.NothingRecent,
                         modifier = Modifier.padding(contentPadding),
-                    ) {
-                        if (state.fromHiddenSources > 0) {
-                            FromHiddenSourcesText(
-                                count = state.fromHiddenSources,
-                                modifier = Modifier.padding(top = KatariTheme.spacing.s),
-                            )
-                        }
-                    }
+                    )
                 }
             } else {
                 HistoryScreenContent(
                     history = it,
                     showsAll = state.searchQuery.isNullOrEmpty(),
                     fromHiddenSources = state.fromHiddenSources,
+                    onShowSources = onShowSources,
                     dayDurations = dayDurations,
                     contentPadding = contentPadding,
                     onClickDay = onClickDay,
@@ -148,6 +140,7 @@ private fun HistoryScreenContent(
     /** The list is all of history, not a search's matches, so its end is where reading here began. */
     showsAll: Boolean,
     fromHiddenSources: Int,
+    onShowSources: () -> Unit,
     dayDurations: Map<LocalDate, Long>,
     contentPadding: PaddingValues,
     onClickDay: (LocalDate) -> Unit,
@@ -214,8 +207,9 @@ private fun HistoryScreenContent(
             }
             if (fromHiddenSources > 0) {
                 item(key = "history-from-hidden-sources") {
-                    FromHiddenSourcesText(
+                    MoreHiddenBySourcesLine(
                         count = fromHiddenSources,
+                        onShowSources = onShowSources,
                         modifier = itemMotion()
                             .padding(horizontal = KatariTheme.spacing.contentInset, vertical = KatariTheme.spacing.s),
                     )
@@ -265,6 +259,7 @@ internal fun HistoryScreenPreviews(
             onClickResume = {},
             onClickDelete = {},
             onDialogChange = {},
+            onShowSources = {},
             syncAction = null,
             otherReadingDevice = { null },
         )

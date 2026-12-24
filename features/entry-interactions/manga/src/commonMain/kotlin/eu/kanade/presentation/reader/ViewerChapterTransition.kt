@@ -7,7 +7,9 @@ import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.reader.settings.ChapterTransitionMode
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildTransition
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.entry.viewer.chrome.ui.transition.ReaderEntryChildTransitionLoadState
+import eu.kanade.tachiyomi.ui.reader.loader.ReaderLoadException
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.model.joinedScanlators
@@ -47,6 +49,13 @@ internal fun ViewerChapterTransition(
         }
     }
     val destinationState = transition.to?.stateFlow?.collectAsState()?.value
+    val destination = transition.to
+    val missingSource = ((destinationState as? ReaderChapter.State.Error)?.error as? ReaderLoadException)?.missingSource
+    val fix = if (missingSource != null && destination != null) {
+        missingSourceFix(missingSource, onFixed = { onRetry(destination) })
+    } else {
+        null
+    }
     val loadState = when (destinationState) {
         ReaderChapter.State.Loading -> ReaderEntryChildTransitionLoadState.Loading(
             stringResource(MR.strings.transition_pages_loading),
@@ -54,8 +63,9 @@ internal fun ViewerChapterTransition(
         is ReaderChapter.State.Error -> {
             val signIn = destinationState.signIn
             ReaderEntryChildTransitionLoadState.Failed(
-                message = destinationState.error.message.orEmpty(),
+                message = fix?.message ?: destinationState.error.message.orEmpty(),
                 onSignIn = signIn?.let { page -> onSignIn?.let { open -> { open(page) } } },
+                fix = fix?.action,
             )
         }
         ReaderChapter.State.Wait,
@@ -63,8 +73,7 @@ internal fun ViewerChapterTransition(
         null,
         -> ReaderEntryChildTransitionLoadState.Idle
     }
-    val destination = transition.to
-    val onRetryAction = if (destinationState is ReaderChapter.State.Error && destination != null) {
+    val onRetryAction = if (destinationState is ReaderChapter.State.Error && destination != null && fix == null) {
         { onRetry(destination) }
     } else {
         null

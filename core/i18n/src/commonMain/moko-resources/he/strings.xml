@@ -53,7 +53,6 @@
     <string name="unknown_error">שגיאה לא ידועה</string>
     <string name="password">סיסמה</string>
     <string name="username">שם משתמש</string>
-    <string name="untrusted_extension_message">תוספים זדוניים יכולים לקרוא פרטי התחברות שמורים או להריץ קוד שרירותי.\n\nמתן אמון בתוסף זה פירושו קבלת סיכונים אלה.</string>
     <string name="action_uninstall">הסר התקנה</string>
     <string name="ext_untrusted">לא מאומת</string>
     <string name="ext_installed">הותקן</string>
@@ -180,7 +179,6 @@
     <string name="pref_crop_borders">חתוך גבולות</string>
     <string name="pref_show_page_number">הצג מספר עמוד</string>
     <string name="pref_cutout_short">הצג תוכן באזור החתוך</string>
-    <string name="untrusted_extension">תוסף לא מאומת</string>
     <string name="action_add">הוספה</string>
     <string name="action_edit">עריכה</string>
     <string name="action_update_library">עדכון הספרייה</string>
@@ -259,7 +257,6 @@
     <string name="theme_monet">דינמי</string>
     <string name="action_show_manga">הצגת הפריט</string>
     <string name="action_move_to_top_all_for_series">העבר סדרה לראש</string>
-    <string name="ext_obsolete">מיושן</string>
     <string name="ext_update_all">עדכן הכל</string>
     <string name="ext_trust">האמן</string>
     <string name="ext_install_service_notif">מתקין הרחבה…</string>

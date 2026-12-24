@@ -14,6 +14,8 @@ data class ExtensionDetailsSourceUiModel(
     /** Whether another source of the extension has the same name. */
     val sharesName: Boolean,
     val enabled: Boolean,
+    /** How many library titles it hides by being off. */
+    val hiddenTitles: Int,
     /** Whether it has a catalogue to open. */
     val hasCatalogue: Boolean,
     val hasSettings: Boolean,

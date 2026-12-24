@@ -28,7 +28,7 @@ class GetUpdates(
             hiddenSourceIds.subscribe(profileId),
         ) { rows, hiddenSources ->
             val (fromHiddenSources, visible) = rows.partition { it.update.sourceId in hiddenSources }
-            UpdatesFeed(rows = visible, fromHiddenSources = fromHiddenSources.size)
+            UpdatesFeed(rows = visible, fromHiddenSources = fromHiddenSources.map { it.update.entryId })
         }
     }
 

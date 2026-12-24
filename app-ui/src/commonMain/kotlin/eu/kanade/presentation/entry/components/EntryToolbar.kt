@@ -156,7 +156,7 @@ fun EntryToolbar(
                     if (onClickEditCategory != null) {
                         add(
                             AppBar.OverflowAction(
-                                title = stringResource(MR.strings.action_edit_categories),
+                                title = stringResource(MR.strings.action_move_category),
                                 onClick = onClickEditCategory,
                                 icon = MaterialSymbols.AutoMirroredRounded.Label,
                                 group = 1,

@@ -1104,7 +1104,7 @@ internal class ReaderViewModel(
         val entryChapter = readerChapter.chapter.toDomainChapter()?.toEntryChapter() ?: return
         val visibleEntry = manga?.let { getEntry.await(it.id) } ?: return
         if (completed) {
-            readerChapter.chapter.read = true
+            readerChapter.markRead()
             chapterToDownload = null
         }
         val pageCount = readerChapter.pages?.size ?: return

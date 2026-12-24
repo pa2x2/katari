@@ -173,6 +173,7 @@ internal class SyncingTestDevice(
             changeRule,
             fileRule,
             deviceChoices,
+            directory,
             lazyOf(setOf(DownloadRequestRetry(downloadRequestInbox))),
         ),
         steps,

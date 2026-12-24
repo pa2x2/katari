@@ -7,6 +7,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.extension.ExtensionManagement
 import eu.kanade.tachiyomi.extension.kind.ExtensionCompatibility
+import eu.kanade.tachiyomi.extension.missing.cantInstall
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.source.visualName
 import kotlinx.coroutines.CoroutineScope

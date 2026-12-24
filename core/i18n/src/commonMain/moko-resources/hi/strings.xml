@@ -166,8 +166,6 @@
     <string name="ext_trust">भरोसा</string>
     <string name="ext_untrusted">अविश्वस्त</string>
     <string name="action_uninstall">स्थापना रद्द करें</string>
-    <string name="untrusted_extension">अविश्वस्त एक्सटेंशन</string>
-    <string name="untrusted_extension_message">यह एक्सटेंशन एक अविश्वस्त प्रमाणपत्र के साथ हस्ताक्षरित हुआ था और सक्रिय नहीं हुआ था। \n \nदुर्भावनापूर्ण विस्तार, किसी भी लॉगिन क्रेडेंशियल्स को ताचियोमी में संग्रहीत या मनमाना कोड निष्पादित कर सकता है \n \nइस प्रमाणपत्र पर विश्वास करके आप इन जोखिमों को स्वीकार करते हैं।</string>
     <string name="double_tap_anim_speed_0">कोई एनीमेशन नहीं</string>
     <string name="double_tap_anim_speed_normal">साधारण</string>
     <string name="double_tap_anim_speed_fast">तेज</string>
@@ -197,7 +195,6 @@
     <string name="action_back">पिछली तरफ</string>
     <string name="action_webview_forward">आगे की ओर</string>
     <string name="action_refresh">रीफ़्रेश करें</string>
-    <string name="ext_obsolete">अनाथ</string>
     <string name="pref_date_format">दिनांक स्वरूप</string>
     <string name="paused">रोका हुआ</string>
     <string name="label_more">अन्य</string>
@@ -499,7 +496,6 @@
     <string name="pref_security">सुरक्षा</string>
     <string name="pref_telemetry">एनालिटिक्स और क्रैश लॉग्स</string>
     <string name="telemetry_summary">क्रैश लॉग्स और एनालिटिक्स भेजने से हम समस्याएँ पहचानकर ठीक कर पाएँगे, प्रदर्शन सुधार पाएँगे, और भविष्य के अपडेट आपकी ज़रूरतों के अनुसार बना पाएँगे</string>
-    <string name="ext_revoke_trust">विश्वसनीय अज्ञात एक्सटेंशन्स रद्द करें</string>
     <string name="pref_page_rotate_invert">घुमाए गए चौड़े पृष्ठों की ओरिएंटेशन उलटें</string>
     <string name="pref_flash_duration">फ्लैश की अवधि</string>
     <string name="pref_flash_duration_summary">%1$s मिलीसेक</string>
