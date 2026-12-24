@@ -3712,6 +3712,8 @@
     <string name="filter_status_defaults">Source defaults</string>
     <string name="filter_status_not_applied">not applied</string>
     <string name="filter_no_preset">No preset</string>
+    <!-- After the name of the preset the filters came from, once they differ from it: "My preset · changed" -->
+    <string name="filter_preset_changed">changed</string>
     <string name="browse_search_kept_filter_changes">Search used your applied filters. Unapplied filter changes were kept.</string>
     <string name="filter_feed_repair">This preset needs repair before the feed can load new results. Saved items remain available.</string>
     <string name="filter_query">Search: %1$s</string>

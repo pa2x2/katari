@@ -394,10 +394,10 @@ data class CatalogScreen(
         CategoryEditReturnEffect(viewModel.categoryEditReturn)
         val onDismissRequest = viewModel::dismissDialog
         val draftPreset = viewModel.draftPreset()
-        val draftCustomPreset = viewModel.draftCustomPreset()
         when (val dialog = state.dialog) {
             is CatalogViewModel.Dialog.Filter -> {
                 val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retryFilterLoad)
+                val presetChanged = viewModel.isDraftPresetChanged()
                 SourceFilterDialog(
                     onDismissRequest = {
                         filterFocusPath = null
@@ -412,15 +412,16 @@ data class CatalogScreen(
                         presets = viewModel.feedPresets(),
                         currentPresetId = draftPreset?.id,
                         currentPresetName = draftPreset?.displayName(),
+                        currentPresetChanged = presetChanged,
                         onApply = viewModel::applyPreset,
                         onEdit = viewModel::showEditPresetDialog,
                         onDelete = { presetPendingDeletion = it },
                         canDelete = viewModel::canDeletePreset,
                         onSaveAsNew = { viewModel.showSavePresetDialog() },
-                        onUpdateCurrent = draftCustomPreset?.let { viewModel::showUpdateCurrentPresetDialog },
+                        onUpdateCurrent = if (presetChanged) viewModel::showUpdateCurrentPresetDialog else null,
                     ),
                     focusPath = filterFocusPath,
-                    onReset = viewModel::resetFilters,
+                    onReset = { viewModel.resetFilters(leavesPreset = true) },
                     onResetGroup = viewModel::resetFilterGroup,
                     pendingFilterEdits = state.pendingFilterEdits,
                     draftQuery = state.draftSearchQuery,

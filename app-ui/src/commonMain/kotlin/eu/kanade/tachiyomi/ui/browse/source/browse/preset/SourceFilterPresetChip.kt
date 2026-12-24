@@ -24,15 +24,18 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * Names the preset the draft came from and opens the preset menu: apply, edit, or delete a preset, update the
- * current one, or save the draft as a new one. Saving is offered only while the draft can be saved.
+ * Names the preset the draft came from, and says when the draft has changed since, and opens the preset menu: apply,
+ * edit, or delete a preset, update the changed one, or save the draft as a new one. Saving is offered only while the
+ * draft can be saved.
  */
 @Composable
 internal fun SourceFilterPresetChip(actions: SourceFilterPresetActions, canSave: Boolean) {
     var expanded by remember { mutableStateOf(false) }
+    val changedNote = stringResource(MR.strings.filter_preset_changed).takeIf { actions.currentPresetChanged }
     Box {
         AssistChip(
-            label = actions.currentPresetName ?: stringResource(MR.strings.filter_no_preset),
+            label = actions.currentPresetName?.let { listOfNotNull(it, changedNote).joinToString(" · ") }
+                ?: stringResource(MR.strings.filter_no_preset),
             onClick = { expanded = true },
             icon = MaterialSymbols.Rounded.Bookmark,
             trailingIcon = MaterialSymbols.Rounded.ArrowDropDown,
@@ -49,10 +52,11 @@ internal fun SourceFilterPresetChip(actions: SourceFilterPresetActions, canSave:
                 action()
             }
             actions.presets.forEach { preset ->
+                val isCurrent = preset.id == actions.currentPresetId
                 DropdownMenuItem(
-                    label = preset.displayName(),
+                    label = listOfNotNull(preset.displayName(), changedNote.takeIf { isCurrent }).joinToString(" · "),
                     onClick = { closeThen { actions.onApply(preset.id) } },
-                    icon = if (preset.id == actions.currentPresetId) {
+                    icon = if (isCurrent && !actions.currentPresetChanged) {
                         MaterialSymbols.Rounded.Check
                     } else {
                         MaterialSymbols.Rounded.Bookmark
