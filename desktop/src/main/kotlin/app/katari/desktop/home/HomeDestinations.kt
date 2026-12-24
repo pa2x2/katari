@@ -111,6 +111,8 @@ class HomeDestinations(
         is HomeDestination.StatisticsRecap -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.Entry -> DestinationProfile.Of(destination.profileId)
         is HomeDestination.Chapter -> DestinationProfile.Of(destination.profileId)
+        is HomeDestination.ChapterWorkQueue ->
+            destination.profileId?.let(DestinationProfile::Of) ?: DestinationProfile.Any
         is HomeDestination.SourceMigrationReview -> migrationSessions.get(destination.sessionId)
             ?.takeIf { it.opensReview }
             ?.let { DestinationProfile.Of(it.profileId) }

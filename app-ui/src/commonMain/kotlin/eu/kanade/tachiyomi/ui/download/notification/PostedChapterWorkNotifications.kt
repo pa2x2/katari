@@ -36,7 +36,7 @@ import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
 
 /**
- * Background chapter work's notifications, which open the download queue: the progress, with Pause and Cancel all for
+ * Background chapter work's notifications, which open their kind's queue: the progress, with Pause and Cancel all for
  * the kind it shows, naming the chapter being worked on or what the queue waits for; one for each paused kind, with
  * Resume and Cancel all; and each kind's failed chapters together. Chapters stay out where their profile hides
  * notification content, and failures that belong to one of several profiles name it.
@@ -71,7 +71,7 @@ class PostedChapterWorkNotifications(
             AppNotification(
                 kind = AppNotificationKind.DOWNLOAD_PROCESSING,
                 title = context.stringResource(presentation.pausedTitle),
-                onClick = NotificationResponse.Open(HomeDestination.Queues),
+                onClick = openQueue(kind),
                 actions = listOf(
                     NotificationAction(
                         context.stringResource(MR.strings.action_resume),
@@ -94,8 +94,7 @@ class PostedChapterWorkNotifications(
         val presentation = presentation(kind)
         val single = failures.singleOrNull()
         val named = failures.filterNot { profileManager.hidesNotificationContent(it.profileId) }
-        val profile = failures.map { it.profileId }.distinct().singleOrNull()
-            ?.let { profileManager.notificationLabel(it) }
+        val profileId = failures.map { it.profileId }.distinct().singleOrNull()
         // Those that need settling with the user first would fail again
         val retry = NotificationResponse.Apply(NotificationCommand.RetryChapterWork(kind.id))
             .takeIf { failures.any { it.failure.help == ChapterWorkFailureHelp.Retry } }
@@ -114,8 +113,8 @@ class PostedChapterWorkNotifications(
                     },
                     count = failures.size,
                 ),
-                subtitle = profile,
-                onClick = NotificationResponse.Open(HomeDestination.Queues),
+                subtitle = profileId?.let { profileManager.notificationLabel(it) },
+                onClick = openQueue(kind, profileId),
                 actions = listOfNotNull(
                     retry?.let {
                         val label = if (single != null) MR.strings.action_retry else MR.strings.action_retry_all
@@ -161,7 +160,7 @@ class PostedChapterWorkNotifications(
             else -> NotificationProgress(chapter.progress.done, chapter.progress.total)
         },
         urgency = NotificationUrgency.Low,
-        onClick = NotificationResponse.Open(HomeDestination.Queues),
+        onClick = openQueue(presentation.feature.kind),
         actions = listOf(
             NotificationAction(
                 context.stringResource(MR.strings.action_pause),
@@ -170,6 +169,9 @@ class PostedChapterWorkNotifications(
             cancelAll(presentation.feature.kind),
         ),
     )
+
+    private fun openQueue(kind: EntryChapterWorkKind, profileId: Long? = null) =
+        NotificationResponse.Open(HomeDestination.ChapterWorkQueue(kind.id, profileId))
 
     private fun cancelAll(kind: EntryChapterWorkKind) = NotificationAction(
         context.stringResource(MR.strings.action_cancel_all),
