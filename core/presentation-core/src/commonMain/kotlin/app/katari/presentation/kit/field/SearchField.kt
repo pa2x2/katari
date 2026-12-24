@@ -45,7 +45,7 @@ fun SearchField(
     onSearch: (() -> Unit)? = null,
     searchShortcut: Boolean = false,
 ) {
-    val state = rememberQueryTextFieldState(query, onQueryChange)
+    val state = rememberSyncedTextFieldState(query, onQueryChange)
     val focusRequester = remember { FocusRequester() }
     KeyboardShortcutHandler(ScreenShortcuts.Search, enabled = searchShortcut) { focusRequester.requestFocus() }
     SearchFieldBox(

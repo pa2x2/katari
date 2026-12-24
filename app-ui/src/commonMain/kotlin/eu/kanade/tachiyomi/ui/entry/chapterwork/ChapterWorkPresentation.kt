@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.entry.ui.downloads.DownloadResultWording
+import dev.icerock.moko.resources.PluralsResource
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
 import eu.kanade.presentation.more.settings.Preference
@@ -44,6 +45,9 @@ interface ChapterWorkPresentation {
 
     /** Why a chapter failed when the failure names no reason of its own. */
     val failedReason: StringResource
+
+    /** Says how many chapters of this kind failed, formatted with the count. */
+    val failedCount: PluralsResource
 
     fun actionLabel(action: ChapterWorkAction): StringResource
 

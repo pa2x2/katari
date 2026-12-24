@@ -220,6 +220,9 @@ internal class Media3VideoPlayer(
         // ExoPlayer's picture is placed by transforming its output's view.
     }
 
+    // The app draws every subtitle ExoPlayer shows, and raises them itself.
+    override fun raiseSubtitles(share: Double) = Unit
+
     // ExoPlayer has no frame stepping, which its capabilities say.
     override fun stepFrame(forward: Boolean) = Unit
 

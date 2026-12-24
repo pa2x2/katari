@@ -43,6 +43,7 @@ class NotificationCommandRunner(
             is NotificationCommand.PauseChapterWork -> chapterWork(command.kind)?.pause()
             is NotificationCommand.ResumeChapterWork -> chapterWork(command.kind)?.resume()
             is NotificationCommand.CancelChapterWork -> chapterWork(command.kind)?.cancelAll()
+            is NotificationCommand.RetryChapterWork -> chapterWork(command.kind)?.retryFailed()
         }
     }
 

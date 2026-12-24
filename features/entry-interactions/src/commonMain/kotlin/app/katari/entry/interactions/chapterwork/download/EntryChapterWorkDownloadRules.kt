@@ -69,7 +69,9 @@ internal class EntryChapterWorkDownloadRules(
     }
 
     private suspend fun enqueue(feature: DefaultEntryChapterWorkFeature, entry: Entry, chapters: List<EntryChapter>) {
-        val queued = repository.getAll().filter { it.kind == feature.kind.id }.mapTo(HashSet()) { it.chapterId }
+        val queued = repository.getByChapters(chapters.map { it.id })
+            .filter { it.kind == feature.kind.id }
+            .mapTo(HashSet()) { it.chapterId }
         feature.enqueueWithCurrentSettings(entry, chapters.filter { it.id !in queued })
     }
 

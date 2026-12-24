@@ -10,6 +10,15 @@ interface EntryChapterWorkQueueRepository {
 
     fun subscribeAll(): Flow<List<QueuedChapterWork>>
 
+    /** What is queued for [chapterIds], whichever profile they belong to. */
+    suspend fun getByChapters(chapterIds: Collection<Long>): List<QueuedChapterWork>
+
+    /** The chapters of every profile that wait for their download: downloads go on while another profile is open. */
+    fun subscribeWaitingForDownload(): Flow<List<QueuedChapterWork>>
+
+    /** The failed chapters of every profile. */
+    fun subscribeFailed(): Flow<List<QueuedChapterWork>>
+
     /**
      * Queues [chapterIds] of [entryId] for [kind] in [state], after the rest of the queue or, when [first], before it.
      * Chapters already queued for [kind] are queued again with the new setup and [failure].

@@ -5,6 +5,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
+import app.katari.profiles.core.ProfileManager
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -30,12 +31,13 @@ class MoreViewModel(
     incognitoPreferences: IncognitoPreferences,
     libraryPreferences: LibraryPreferences,
     unopenedYearRecap: StatisticsUnopenedYearRecap,
+    profileManager: ProfileManager,
 ) : ViewModel() {
 
     var downloadedOnly by libraryPreferences.downloadedOnly.asState(viewModelScope)
     var incognitoMode by incognitoPreferences.incognitoMode.asState(viewModelScope)
 
-    val queuesState: StateFlow<QueuesState> = queuesState(downloadRuntime, chapterWork)
+    val queuesState: StateFlow<QueuesState> = queuesState(downloadRuntime, chapterWork, profileManager)
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),

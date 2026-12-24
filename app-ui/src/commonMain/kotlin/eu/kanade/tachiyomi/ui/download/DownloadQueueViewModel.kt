@@ -3,16 +3,19 @@ package eu.kanade.tachiyomi.ui.download
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.entry.interactions.download.EntryDownloadHold
 import app.katari.entry.interactions.download.EntryDownloadQueueGroup
 import app.katari.entry.interactions.download.EntryDownloadQueueItem
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeState
-import app.katari.entry.interactions.download.EntryDownloadWait
+import app.katari.profiles.core.Profile
 import app.katari.profiles.core.ProfileManager
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
+import eu.kanade.tachiyomi.ui.queues.QueueMainAction
+import eu.kanade.tachiyomi.ui.queues.QueuesState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -45,26 +48,30 @@ class DownloadQueueViewModel(
             _,
             profiles,
         ->
-        val (locked, open) = runtime.queue.flatMap(EntryDownloadQueueGroup::items)
-            .partition { profileManager.isLockedAway(it.profileId) }
+        val items = runtime.queue.flatMap(EntryDownloadQueueGroup::items)
+        val groups = runtime.queue
+            .map { group -> group.copy(items = group.items.filter { it.profileId == profileManager.activeProfileId }) }
+            .filter { it.items.isNotEmpty() }
         DownloadQueueState(
-            groups = if (locked.isEmpty()) {
-                runtime.queue
-            } else {
-                val shown = open.toSet()
-                runtime.queue.map { group -> group.copy(items = group.items.filter { it in shown }) }
-                    .filter { it.items.isNotEmpty() }
+            groups = groups,
+            others = profiles.filter { it.id != profileManager.activeProfileId }.mapNotNull { profile ->
+                items.filter { it.profileId == profile.id }
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { theirs ->
+                        val failed = theirs.count { it.isFailed }
+                        OtherProfileDownloads(
+                            profile = profile,
+                            isLocked = profileManager.isLockedAway(profile.id),
+                            queue = QueuesState(pending = theirs.size - failed, failed = failed),
+                        )
+                    }
             },
-            locked = profiles.mapNotNull { profile ->
-                locked.count { it.profileId == profile.id }
-                    .takeIf { it > 0 }
-                    ?.let { LockedProfileDownloads(profile.id, profile.name, it) }
-            },
-            waitingFor = runtime.waitingFor,
+            hold = runtime.hold,
+            // The profiles share one queue, which pauses as a whole
             mainAction = when {
-                (open + locked).any { !it.isFailed } ->
-                    if (runtime.isRequested) DownloadQueueMainAction.Pause else DownloadQueueMainAction.Resume
-                open.isNotEmpty() -> DownloadQueueMainAction.RetryAll
+                items.any { !it.isFailed } ->
+                    if (runtime.isRequested) QueueMainAction.Pause else QueueMainAction.Resume
+                groups.isNotEmpty() -> QueueMainAction.RetryAll
                 else -> null
             },
         )
@@ -76,10 +83,10 @@ class DownloadQueueViewModel(
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5.seconds), DownloadQueueState())
 
-    fun run(action: DownloadQueueMainAction) = when (action) {
-        DownloadQueueMainAction.Pause -> downloadRuntime.pause()
-        DownloadQueueMainAction.Resume -> downloadRuntime.start()
-        DownloadQueueMainAction.RetryAll -> retryFailed()
+    fun run(action: QueueMainAction) = when (action) {
+        QueueMainAction.Pause -> downloadRuntime.pause()
+        QueueMainAction.Resume -> downloadRuntime.start()
+        QueueMainAction.RetryAll -> retryFailed()
     }
 
     fun allowAnyNetwork() {
@@ -148,28 +155,30 @@ class DownloadQueueViewModel(
 }
 
 /**
- * The download queue as the open profile may see it.
+ * The download queue as the open profile sees it.
  *
- * @property groups the downloads it may see, by source.
- * @property locked what other profiles have queued that are locked.
+ * @property groups its own downloads, by source.
+ * @property others how much other profiles have in the queue.
+ * @property hold what keeps downloads waiting, though maybe not all of them.
+ * @property mainAction null while the open profile can do nothing about what is left.
  */
 @Immutable
 data class DownloadQueueState(
     val groups: List<EntryDownloadQueueGroup> = emptyList(),
-    val locked: List<LockedProfileDownloads> = emptyList(),
-    val waitingFor: EntryDownloadWait? = null,
-    val mainAction: DownloadQueueMainAction? = null,
+    val others: List<OtherProfileDownloads> = emptyList(),
+    val hold: EntryDownloadHold? = null,
+    val mainAction: QueueMainAction? = null,
 ) {
+    val isEmpty: Boolean
+        get() = groups.isEmpty() && others.isEmpty()
+
     val count: Int
-        get() = groups.sumOf { it.items.size } + locked.sumOf { it.count }
+        get() = groups.sumOf { it.items.size }
 
     val failed: List<EntryDownloadQueueItem>
         get() = groups.flatMap { it.items }.filter { it.isFailed }
 }
 
-/** How many downloads a locked profile has in the queue, which is all another profile sees of them. */
+/** How much another profile has in the queue, which is all the open one sees of it. */
 @Immutable
-data class LockedProfileDownloads(val profileId: Long, val name: String, val count: Int)
-
-/** What the queue's button does; there is none while the open profile can do nothing about what is left. */
-enum class DownloadQueueMainAction { Pause, Resume, RetryAll }
+data class OtherProfileDownloads(val profile: Profile, val isLocked: Boolean, val queue: QueuesState)

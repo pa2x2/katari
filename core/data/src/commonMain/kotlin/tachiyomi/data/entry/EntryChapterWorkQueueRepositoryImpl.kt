@@ -32,6 +32,19 @@ class EntryChapterWorkQueueRepositoryImpl(
         }
     }
 
+    override suspend fun getByChapters(chapterIds: Collection<Long>): List<QueuedChapterWork> {
+        if (chapterIds.isEmpty()) return emptyList()
+        return handler.awaitList { entry_chapter_work_queueQueries.getByChapters(chapterIds, ::mapItem) }
+    }
+
+    override fun subscribeWaitingForDownload(): Flow<List<QueuedChapterWork>> {
+        return handler.subscribeToList { entry_chapter_work_queueQueries.getWaitingForDownload(::mapItem) }
+    }
+
+    override fun subscribeFailed(): Flow<List<QueuedChapterWork>> {
+        return handler.subscribeToList { entry_chapter_work_queueQueries.getFailed(::mapItem) }
+    }
+
     override suspend fun enqueue(
         kind: String,
         entryId: Long,
@@ -95,10 +108,12 @@ class EntryChapterWorkQueueRepositoryImpl(
         failure: String?,
         setup: String?,
         queuedAt: Long,
+        profileId: Long,
     ) = QueuedChapterWork(
         kind = kind,
         chapterId = chapterId,
         entryId = entryId,
+        profileId = profileId,
         position = position,
         state = when (state) {
             WAITING_FOR_DOWNLOAD -> QueuedChapterWork.State.WaitingForDownload

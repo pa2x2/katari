@@ -247,9 +247,8 @@ internal class TranslatorViewModel(
         viewModelScope.launch {
             controller.state.collect { session ->
                 mutableState.update { it.copy(session = session) }
-                session.displayedSessionResult()?.let {
-                    speechController.stopIfOwnerChanged(it.speechTargets())
-                }
+                // Nothing left to read aloud leaves no button to stop it with either
+                speechController.stopIfOwnerChanged(session.displayedSessionResult()?.speechTargets().orEmpty())
             }
         }
     }

@@ -75,6 +75,19 @@ data class EntryDownloadRuntimeState(
     val isPaused: Boolean = false,
     /** Whether the queue goes as soon as it can, also while it waits; false while the user has it stopped. */
     val isRequested: Boolean = true,
-    /** What the queued downloads wait for; null while they may go, and while the user has them stopped. */
-    val waitingFor: EntryDownloadWait? = null,
-)
+    /** What keeps queued downloads waiting; null while all of them may go, and while the user has them stopped. */
+    val hold: EntryDownloadHold? = null,
+) {
+    /** What the whole queue waits for; null while any of it may go, and while the user has it stopped. */
+    val waitingFor: EntryDownloadWait?
+        get() = hold?.takeIf { it.holdsAll }?.waitingFor
+}
+
+/** Keeps every queued download waiting for [waitingFor] but the [exempt] ones, such as those let over any network. */
+data class EntryDownloadHold(
+    val waitingFor: EntryDownloadWait,
+    val exempt: Set<EntryDownloadIdentity> = emptySet(),
+) {
+    val holdsAll: Boolean
+        get() = exempt.isEmpty()
+}

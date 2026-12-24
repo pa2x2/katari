@@ -40,6 +40,8 @@ class NotificationReceiver : BroadcastReceiver() {
                 answer(intent, intent.getStringExtra(EXTRA_KIND)?.let(NotificationCommand::ResumeChapterWork))
             ACTION_CANCEL_CHAPTER_WORK ->
                 answer(intent, intent.getStringExtra(EXTRA_KIND)?.let(NotificationCommand::CancelChapterWork))
+            ACTION_RETRY_CHAPTER_WORK ->
+                answer(intent, intent.getStringExtra(EXTRA_KIND)?.let(NotificationCommand::RetryChapterWork))
         }
     }
 
@@ -103,6 +105,7 @@ class NotificationReceiver : BroadcastReceiver() {
         private const val ACTION_PAUSE_CHAPTER_WORK = "$ID.$NAME.PAUSE_CHAPTER_WORK"
         private const val ACTION_RESUME_CHAPTER_WORK = "$ID.$NAME.RESUME_CHAPTER_WORK"
         private const val ACTION_CANCEL_CHAPTER_WORK = "$ID.$NAME.CANCEL_CHAPTER_WORK"
+        private const val ACTION_RETRY_CHAPTER_WORK = "$ID.$NAME.RETRY_CHAPTER_WORK"
 
         private const val EXTRA_ENTRY_ID = "$ID.$NAME.EXTRA_ENTRY_ID"
         private const val EXTRA_CHILD_IDS = "$ID.$NAME.EXTRA_CHILD_IDS"
@@ -132,6 +135,8 @@ class NotificationReceiver : BroadcastReceiver() {
                     intent.setAction(ACTION_RESUME_CHAPTER_WORK).putExtra(EXTRA_KIND, command.kind)
                 is NotificationCommand.CancelChapterWork ->
                     intent.setAction(ACTION_CANCEL_CHAPTER_WORK).putExtra(EXTRA_KIND, command.kind)
+                is NotificationCommand.RetryChapterWork ->
+                    intent.setAction(ACTION_RETRY_CHAPTER_WORK).putExtra(EXTRA_KIND, command.kind)
             }
         }
 

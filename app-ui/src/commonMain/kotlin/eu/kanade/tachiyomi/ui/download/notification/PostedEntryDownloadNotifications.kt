@@ -35,13 +35,10 @@ import tachiyomi.i18n.action_pause
 import tachiyomi.i18n.action_resume
 import tachiyomi.i18n.action_retry_all
 import tachiyomi.i18n.action_show_manga
-import tachiyomi.i18n.and_more
 import tachiyomi.i18n.download_notifier_download_paused
 import tachiyomi.i18n.download_notifier_downloader_title
 import tachiyomi.i18n.download_notifier_unknown_error
 import tachiyomi.i18n.downloads_failed
-import tachiyomi.i18n.list_pair
-import tachiyomi.i18n.name_value
 import tachiyomi.i18n.paused
 import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
@@ -192,7 +189,10 @@ class PostedEntryDownloadNotifications(
                     else -> listOfNotNull(single.title, single.child).joinToString(": ")
                 },
                 body = when {
-                    single == null -> failureLines(named, count = failures.size)
+                    single == null -> context.failureLines(
+                        named.map { FailureLine(it.title, it.child, failureMessages.message(context, it.failure)) },
+                        count = failures.size,
+                    )
                     named.isEmpty() -> context.stringResource(MR.strings.download_notifier_unknown_error)
                     else -> failureMessages.message(context, single.failure)
                 },
@@ -211,21 +211,6 @@ class PostedEntryDownloadNotifications(
             ),
         )
     }
-
-    /** The first of the failures that may be [named], and how many of all [count] they leave out; null for none. */
-    private fun failureLines(named: List<EntryDownloadFailureNotification>, count: Int): String? {
-        if (named.isEmpty()) return null
-        val lines = named.take(MAX_FAILURE_LINES).map { failure ->
-            val what = failure.child
-                ?.let { context.stringResource(MR.strings.list_pair, failure.title, it) }
-                ?: failure.title
-            context.stringResource(MR.strings.name_value, what, failureMessages.message(context, failure.failure))
-        }
-        val left = count - lines.size
-        return (lines + listOfNotNull(left.takeIf { it > 0 }?.let(::andMore))).joinToString("\n")
-    }
-
-    private fun andMore(count: Int) = context.pluralStringResource(MR.plurals.and_more, count, count)
 
     override fun withdrawFailures() {
         notifications.withdraw(FAILURES)
@@ -283,11 +268,11 @@ class PostedEntryDownloadNotifications(
 
     private fun downloader() = context.stringResource(MR.strings.download_notifier_downloader_title)
 
-    // The open profile may not cancel what a locked one has queued
+    // Another profile's downloads are its own to cancel
     private fun cancelAll(queue: Set<Long>) = NotificationAction(
         context.stringResource(MR.strings.action_cancel_all),
         NotificationResponse.Apply(NotificationCommand.CancelDownloads),
-    ).takeUnless { queue.all(profileManager::isLockedAway) }
+    ).takeIf { profileManager.activeProfileId in queue }
 
     private fun showEntry(destination: EntryDownloadEntryIdentity) = NotificationAction(
         context.stringResource(MR.strings.action_show_manga),
@@ -299,7 +284,6 @@ class PostedEntryDownloadNotifications(
         private val PAUSED = NotificationKey("download-paused")
         private val FAILURES = NotificationKey("download-failures")
         private val WARNING = NotificationKey("download-warning")
-        private const val MAX_FAILURE_LINES = 4
         private val PROGRESS_INTERVAL = 500.milliseconds
     }
 }

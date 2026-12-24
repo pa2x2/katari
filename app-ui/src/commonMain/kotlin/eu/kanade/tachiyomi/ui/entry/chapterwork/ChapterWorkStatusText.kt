@@ -1,11 +1,14 @@
 package eu.kanade.tachiyomi.ui.entry.chapterwork
 
 import androidx.compose.runtime.Composable
+import app.katari.core.platform.PlatformContext
+import app.katari.core.platform.currentPlatformContext
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.translation.api.engine.TranslationEngineProblem
 import app.katari.translation.ui.presentation.engine.message
 import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.stringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** How a chapter's status for this kind of work reads in a list, naming why it failed. */
@@ -28,14 +31,24 @@ fun ChapterWorkPresentation.statusText(status: EntryChapterWorkStatus): String =
 
 /** Why a chapter's work failed, on its own. */
 @Composable
-fun ChapterWorkPresentation.failureText(failure: EntryChapterWorkFailure): String = when (failure) {
-    EntryChapterWorkFailure.DownloadFailed -> stringResource(MR.strings.chapter_work_failure_download_failed)
-    EntryChapterWorkFailure.DownloadMissing -> stringResource(MR.strings.chapter_work_failure_download_missing)
-    EntryChapterWorkFailure.SetupRequired -> stringResource(MR.strings.chapter_work_failure_setup_required)
-    is EntryChapterWorkFailure.TranslationEngineFailed -> when (failure.failure.problem) {
-        TranslationEngineProblem.ApiKeyRefused -> stringResource(MR.strings.chapter_work_failure_key_refused)
-        TranslationEngineProblem.ApiKeyMissing -> stringResource(MR.strings.chapter_work_failure_key_missing)
-        else -> failure.failure.message()
+fun ChapterWorkPresentation.failureText(failure: EntryChapterWorkFailure): String =
+    failureText(currentPlatformContext(), failure)
+
+/** As above, for text put together outside a composition. */
+fun ChapterWorkPresentation.failureText(context: PlatformContext, failure: EntryChapterWorkFailure): String =
+    when (failure) {
+        EntryChapterWorkFailure.DownloadFailed ->
+            context.stringResource(MR.strings.chapter_work_failure_download_failed)
+        EntryChapterWorkFailure.DownloadMissing ->
+            context.stringResource(MR.strings.chapter_work_failure_download_missing)
+        EntryChapterWorkFailure.SetupRequired ->
+            context.stringResource(MR.strings.chapter_work_failure_setup_required)
+        is EntryChapterWorkFailure.TranslationEngineFailed -> when (failure.failure.problem) {
+            TranslationEngineProblem.ApiKeyRefused ->
+                context.stringResource(MR.strings.chapter_work_failure_key_refused)
+            TranslationEngineProblem.ApiKeyMissing ->
+                context.stringResource(MR.strings.chapter_work_failure_key_missing)
+            else -> failure.failure.message(context)
+        }
+        is EntryChapterWorkFailure.Error -> failure.message ?: context.stringResource(failedReason)
     }
-    is EntryChapterWorkFailure.Error -> failure.message ?: stringResource(failedReason)
-}

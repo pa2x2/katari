@@ -4,18 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -34,6 +29,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.field.SecureTextField
 import app.katari.presentation.kit.field.TextField
+import app.katari.presentation.kit.field.rememberSyncedTextFieldState
 import app.katari.presentation.kit.theme.KatariPreviewTheme
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.translation.api.engine.TranslationEngineProblem
@@ -255,28 +251,6 @@ private fun ServerSetupScreen(
             )
         }
     }
-}
-
-/** Bridges a hoisted [String] value with a state-based text field, preserving external updates. */
-@Composable
-private fun rememberSyncedTextFieldState(
-    text: String,
-    onTextChange: (String) -> Unit,
-): TextFieldState {
-    val state = rememberTextFieldState(text)
-    val currentText by rememberUpdatedState(text)
-    val currentOnTextChange by rememberUpdatedState(onTextChange)
-    LaunchedEffect(text) {
-        if (state.text.toString() != text) {
-            state.edit { replace(0, length, text) }
-        }
-    }
-    LaunchedEffect(state) {
-        snapshotFlow { state.text.toString() }.collect {
-            if (it != currentText) currentOnTextChange(it)
-        }
-    }
-    return state
 }
 
 @Preview(name = "Server setup states", showBackground = true)
