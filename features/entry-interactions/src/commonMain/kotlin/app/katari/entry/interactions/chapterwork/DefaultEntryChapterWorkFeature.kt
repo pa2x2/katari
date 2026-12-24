@@ -96,8 +96,8 @@ internal class DefaultEntryChapterWorkFeature(
     }
 
     /**
-     * Queues [chapters] to be worked on with [setup]. Chapters not downloaded yet wait for their download, which must
-     * already be queued; when [startNow] is set they go ahead of the rest of the queue.
+     * Queues [chapters] to be worked on with [setup]. Chapters not downloaded yet wait for their download, which the
+     * caller queues; when [startNow] is set they go ahead of the rest of the queue.
      */
     suspend fun enqueue(entry: Entry, chapters: List<EntryChapter>, setup: String, startNow: Boolean) {
         if (!isApplicable(entry.type) || chapters.isEmpty()) return
@@ -118,7 +118,6 @@ internal class DefaultEntryChapterWorkFeature(
                     queuedAt = clock(),
                 )
             }
-        if (downloaded.isNotEmpty()) work.start()
     }
 
     override suspend fun enqueueWithCurrentSettings(entry: Entry, chapters: List<EntryChapter>) {
@@ -150,10 +149,9 @@ internal class DefaultEntryChapterWorkFeature(
         val failed = repository.getAll().filter {
             it.kind == kind.id && it.chapterId in chapterIds && it.state == QueuedChapterWork.State.Failed
         }
-        var ready = false
         val setups = mutableMapOf<Pair<Long, String?>, EntryChapterWorkSetup>()
         failed.forEach { item ->
-            val entry = entries.getEntryById(item.entryId)
+            val entry = entries.getEntryById(item.entryId, item.profileId)
             val chapter = chapters.getChapterById(item.chapterId)
             if (entry == null || chapter == null) {
                 repository.delete(kind.id, listOf(item.chapterId))
@@ -189,9 +187,7 @@ internal class DefaultEntryChapterWorkFeature(
             }
             // A chapter whose download failed or went away is downloaded again before it is worked on.
             if (!downloaded) download.download(entry, listOf(chapter))
-            ready = ready || downloaded
         }
-        if (ready) work.start()
     }
 
     override suspend fun undoneDownloads(entry: Entry): List<EntryChapter> {

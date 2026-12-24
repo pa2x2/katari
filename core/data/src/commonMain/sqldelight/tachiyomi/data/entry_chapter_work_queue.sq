@@ -17,11 +17,23 @@ CREATE INDEX entry_chapter_work_queue_entry_index ON entry_chapter_work_queue(en
 CREATE INDEX entry_chapter_work_queue_chapter_index ON entry_chapter_work_queue(chapter_id);
 
 getByProfile:
-SELECT ECW.*
+SELECT ECW.*, ENT.profile_id
 FROM entry_chapter_work_queue ECW
 JOIN entries ENT ON ENT._id = ECW.entry_id
 WHERE ENT.profile_id = :profileId
 ORDER BY ECW.position, ECW.kind, ECW.chapter_id;
+
+getByChapters:
+SELECT ECW.*, ENT.profile_id
+FROM entry_chapter_work_queue ECW
+JOIN entries ENT ON ENT._id = ECW.entry_id
+WHERE ECW.chapter_id IN :chapterIds;
+
+getWaitingForDownload:
+SELECT ECW.*, ENT.profile_id
+FROM entry_chapter_work_queue ECW
+JOIN entries ENT ON ENT._id = ECW.entry_id
+WHERE ECW.state = 'waiting_for_download';
 
 getPositionRange:
 SELECT min(ECW.position) AS first, max(ECW.position) AS last

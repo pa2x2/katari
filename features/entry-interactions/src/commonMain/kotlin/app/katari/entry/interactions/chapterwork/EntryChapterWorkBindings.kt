@@ -115,7 +115,7 @@ object EntryChapterWorkBindings {
         download = interactions.download,
         entries = entries,
         chapters = chapters,
-        onReady = work::start,
+        startWork = work::start,
     )
 
     @Provides
