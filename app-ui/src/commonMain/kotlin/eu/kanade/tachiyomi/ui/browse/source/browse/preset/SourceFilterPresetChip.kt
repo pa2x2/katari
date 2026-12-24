@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDropDown
 import app.katari.icons.materialsymbols.rounded.Bookmark
@@ -17,6 +19,7 @@ import app.katari.icons.materialsymbols.rounded.Edit
 import app.katari.icons.materialsymbols.rounded.Save
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.chip.AssistChip
+import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
@@ -34,14 +37,22 @@ internal fun SourceFilterPresetChip(actions: SourceFilterPresetActions, canSave:
     val changedNote = stringResource(MR.strings.filter_preset_changed).takeIf { actions.currentPresetChanged }
     Box {
         AssistChip(
-            label = actions.currentPresetName?.let { listOfNotNull(it, changedNote).joinToString(" · ") }
-                ?: stringResource(MR.strings.filter_no_preset),
             onClick = { expanded = true },
             icon = MaterialSymbols.Rounded.Bookmark,
             trailingIcon = MaterialSymbols.Rounded.ArrowDropDown,
             enabled = actions.hasMenu,
             onClickLabel = stringResource(MR.strings.browse_filter_presets),
-        )
+        ) {
+            Row {
+                Text(
+                    text = actions.currentPresetName ?: stringResource(MR.strings.filter_no_preset),
+                    modifier = Modifier.weight(1f, fill = false),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                changedNote?.let { Text(text = " · $it", maxLines = 1) }
+            }
+        }
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
