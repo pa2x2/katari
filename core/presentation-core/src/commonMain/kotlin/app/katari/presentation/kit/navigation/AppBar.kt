@@ -46,8 +46,10 @@ import app.katari.icons.materialsymbols.automirroredrounded.ArrowBack
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.content.isTextLarge
 import app.katari.presentation.kit.layout.LocalScreenFrameMargin
 import app.katari.presentation.kit.list.rememberRowSettingMark
+import app.katari.presentation.kit.surface.LocalPillsGiveWay
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.surface.colors
@@ -60,8 +62,9 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * A screen's top bar. While [actionModeCounter] is above zero the bar switches to action mode: it shows the count,
- * a cancel button and [actionModeActions] on a raised container. [title] names the screen to its window.
+ * A screen's top bar. While [actionModeCounter] is above zero the bar switches to action mode: it says how
+ * many are selected and shows a cancel button and [actionModeActions] on a raised container. [title] names the screen
+ * to its window.
  */
 @Composable
 fun AppBar(
@@ -80,7 +83,7 @@ fun AppBar(
         modifier = modifier,
         titleContent = {
             if (isActionMode) {
-                AppBarTitle(actionModeCounter.toString())
+                AppBarTitle(stringResource(MR.strings.selected_count, actionModeCounter))
             } else {
                 AppBarTitle(title, subtitle = subtitle)
             }
@@ -262,7 +265,9 @@ fun AppBarTitle(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                mark.titleSuffix?.invoke()
+                mark.titleSuffix?.let { suffix ->
+                    CompositionLocalProvider(LocalPillsGiveWay provides isTextLarge, content = suffix)
+                }
             }
         }
         subtitle?.let {

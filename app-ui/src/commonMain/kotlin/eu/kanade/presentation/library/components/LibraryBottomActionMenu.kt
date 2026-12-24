@@ -21,7 +21,6 @@ import app.katari.icons.materialsymbols.rounded.Update
 import app.katari.icons.materialsymbols.roundedfilled.Favorite
 import app.katari.icons.materialsymbols.roundedfilled.Keep
 import app.katari.presentation.kit.navigation.SelectionActionBar
-import app.katari.presentation.kit.navigation.SelectionActionLabels
 import app.katari.presentation.kit.selection.ItemAction
 import app.katari.presentation.kit.selection.SelectionActions
 import dev.icerock.moko.resources.StringResource
@@ -44,7 +43,7 @@ fun LibraryBottomActionMenu(
         enter = expandVertically(animationSpec = tween(delayMillis = 300)),
         exit = shrinkVertically(animationSpec = tween()),
     ) {
-        SelectionActionBar(actions = actions, modifier = modifier, labels = SelectionActionLabels.Shown)
+        SelectionActionBar(actions = actions, modifier = modifier)
     }
 }
 

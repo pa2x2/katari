@@ -6,7 +6,7 @@
     <string name="on">On</string>
     <string name="off">Off</string>
     <string name="selected">Selected</string>
-    <string name="library_selected_count">%1$d selected</string>
+    <string name="selected_count">%1$d selected</string>
     <string name="action_back">Back</string>
     <string name="action_next">Next</string>
     <string name="action_continue">Continue</string>
@@ -2524,7 +2524,7 @@
     <string name="anime_intro_times_media_search_placeholder">Search series and films</string>
     <string name="anime_intro_times_media_search_failed">Couldn\'t reach Wikidata or TVmaze</string>
     <string name="anime_intro_times_series_none_summary">Don\'t look up times for this title</string>
-    <string name="anime_intro_times_kind_series">Series</string>
+    <string name="kind_series">Series</string>
     <string name="anime_intro_times_kind_film">Film</string>
     <string name="season">Season</string>
     <string name="anime_intro_times_episode">Episode</string>

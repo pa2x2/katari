@@ -63,7 +63,6 @@ import app.katari.presentation.kit.navigation.ScreenAction
 import app.katari.presentation.kit.navigation.SearchAppBar
 import app.katari.presentation.kit.navigation.SearchToolbar
 import app.katari.presentation.kit.navigation.SelectionActionBar
-import app.katari.presentation.kit.navigation.SelectionActionLabels
 import app.katari.presentation.kit.navigation.Sidebar
 import app.katari.presentation.kit.navigation.SidebarFootButton
 import app.katari.presentation.kit.navigation.SidebarItem
@@ -166,7 +165,7 @@ internal val NavigationStories = listOf(
     specimens(
         "docks",
         "Docks and toolbars",
-        "FloatingDock", "FloatingDockItem", "FloatingToolbar", "SelectionActionBar", "SelectionAction",
+        "FloatingDock", "FloatingDockItem", "FloatingToolbar", "SelectionActionBar",
         "BottomActionBar", "Sidebar", "SidebarItem", "SidebarSubItem", "SidebarSectionLabel", "SidebarFootButton",
     ) {
         Specimen("FloatingDock at the bottom", bleeds = true) { SampleDock(DockPlacement.Bottom) }
@@ -179,9 +178,6 @@ internal val NavigationStories = listOf(
             }
         }
         Specimen("SelectionActionBar", bleeds = true) { SelectionActionBar(SampleSelection) }
-        Specimen("SelectionActionBar with labels", bleeds = true) {
-            SelectionActionBar(SampleSelection, labels = SelectionActionLabels.Shown)
-        }
         Specimen("BottomActionBar", bleeds = true) {
             BottomActionBar(
                 "Unsaved changes",
@@ -221,7 +217,7 @@ internal val NavigationStories = listOf(
             ) { padding ->
                 CoverGrid(coverGridCells(CoverSize.Medium), contentPadding = padding, fastScroll = true) {
                     items(SAMPLE_COVERS) { index ->
-                        CoverCell({}, selected = index == 1) {
+                        CoverCell("Title ${index + 1}", {}, selected = index == 1) {
                             Column {
                                 Box {
                                     SampleCover(index)

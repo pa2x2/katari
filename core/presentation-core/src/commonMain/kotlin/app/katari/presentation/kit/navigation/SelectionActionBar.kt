@@ -1,18 +1,11 @@
 package app.katari.presentation.kit.navigation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
@@ -27,19 +20,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,15 +39,14 @@ import androidx.compose.ui.unit.dp
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.MoreVert
 import app.katari.presentation.kit.content.Icon
-import app.katari.presentation.kit.content.SMALLEST_WHOLE_WORDS
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.drawingStyle
 import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
 import app.katari.presentation.kit.menu.DropdownMenuItem
-import app.katari.presentation.kit.menu.OverflowMenu
 import app.katari.presentation.kit.pointer.clickCursor
+import app.katari.presentation.kit.selection.ItemActionMenuItem
 import app.katari.presentation.kit.selection.SelectionActions
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -66,36 +54,15 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.window.WindowWidth
 import app.katari.presentation.kit.window.currentWindowLayout
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
-import kotlin.time.Duration.Companion.seconds
-
-/**
- * The bar of actions on a selection. In a narrow window it is raised from the bottom edge above the navigation bar and
- * shares its width between the actions; from a medium one it floats as a pill centred over the content, only as wide
- * as its actions, so they don't spread across the screen. With [overEndPane] the pill sits over the end one of two panes,
- * whose rows it acts on. Fill it with [SelectionAction]s; show and hide it with the selection.
- */
-@Composable
-fun SelectionActionBar(
-    modifier: Modifier = Modifier,
-    overEndPane: Boolean = false,
-    content: @Composable RowScope.() -> Unit,
-) {
-    SelectionActionBarFrame(modifier, overEndPane) {
-        Row { content() }
-    }
-}
 
 /** The bar around its row of actions, which is given the width the bar has for them. */
 @Composable
 private fun SelectionActionBarFrame(
     modifier: Modifier,
     overEndPane: Boolean,
-    actions: @Composable (room: Dp) -> Unit,
+    actions: @Composable (room: Dp, floating: Boolean) -> Unit,
 ) {
     if (currentWindowLayout().width == WindowWidth.Compact) {
         Surface(
@@ -108,7 +75,7 @@ private fun SelectionActionBarFrame(
                     .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                     .padding(horizontal = KatariTheme.spacing.s, vertical = KatariTheme.spacing.m),
             ) {
-                actions(maxWidth)
+                actions(maxWidth, false)
             }
         }
     } else {
@@ -132,7 +99,7 @@ private fun SelectionActionBarFrame(
                 BoxWithConstraints(
                     modifier = Modifier.padding(horizontal = KatariTheme.spacing.m, vertical = KatariTheme.spacing.s),
                 ) {
-                    CompositionLocalProvider(LocalFloatingSelectionBar provides true) { actions(maxWidth) }
+                    actions(maxWidth, true)
                 }
             }
         }
@@ -149,205 +116,134 @@ private val OverEndPane = Alignment { size, space, layoutDirection ->
     )
 }
 
-/** How a [SelectionActionBar] captions its actions. */
-enum class SelectionActionLabels {
-    /** Every action is captioned, and More opens the rest. Captions too long for the bar's width show [OnLongPress]. */
-    Shown,
-
-    /** Icons only, with More as an overflow button; a long press reveals an action's caption for a moment. */
-    OnLongPress,
-}
-
 /**
- * A [SelectionActionBar] of [actions]: each of [SelectionActions.actions] as a [SelectionAction], one that has choices
- * opening a menu of them, and [SelectionActions.overflow] behind More.
+ * The bar of actions on a selection. In a narrow window it is raised from the bottom edge above the navigation bar and
+ * shares its width between the actions; from a medium one it floats as a pill centred over the content, only as wide
+ * as its actions, so they don't spread across the screen. With [overEndPane] the pill sits over the end one of two panes,
+ * whose rows it acts on. Show and hide it with the selection.
+ *
+ * Each of [SelectionActions.actions] is a button under its name, one that has choices opening a menu of them, and
+ * [SelectionActions.overflow] is behind More. Names stay whole: where the bar has no room for all of them, as at large
+ * text sizes, the last buttons go behind More too.
  */
 @Composable
 fun SelectionActionBar(
     actions: SelectionActions,
     modifier: Modifier = Modifier,
     overEndPane: Boolean = false,
-    labels: SelectionActionLabels = SelectionActionLabels.OnLongPress,
 ) {
-    val haptic = LocalHapticFeedback.current
-    val scope = rememberCoroutineScope()
-    var revealed by remember { mutableStateOf<Int?>(null) }
-    var hideLabel by remember { mutableStateOf<Job?>(null) }
-    val revealLabel = { index: Int ->
-        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-        revealed = index
-        hideLabel?.cancel()
-        hideLabel = scope.launch {
-            delay(REVEALED_LABEL_DURATION)
-            if (revealed == index) revealed = null
-        }
-    }
-    SelectionActionBarFrame(modifier, overEndPane) { room ->
-        val captions = if (labels == SelectionActionLabels.Shown && !captionsFit(actions, room)) {
-            SelectionActionLabels.OnLongPress
-        } else {
-            labels
-        }
+    SelectionActionBarFrame(modifier, overEndPane) { room, floating ->
+        val overflow = actions.overflow.filter { it.isNotEmpty() }
+        val fitting = fittingButtons(actions.actions.map { it.label }, hasMore = overflow.isNotEmpty(), room = room)
+        val behindMore = (listOf(actions.actions.drop(fitting.count)) + overflow).filter { it.isNotEmpty() }
         Row {
-            actions.actions.forEachIndexed { index, action ->
-                var choicesShown by remember { mutableStateOf(false) }
-                val toggleChoices = { choicesShown = !choicesShown }
-                val onLongClick: () -> Unit = if (captions == SelectionActionLabels.OnLongPress) {
-                    { revealLabel(index) }
-                } else {
-                    // Held down, a captioned action does nothing rather than acting as a tap on release
-                    {}
-                }
-                SelectionAction(
-                    title = action.label,
+            // A floating bar is only as wide as its buttons
+            val share = if (floating) {
+                Modifier.width(minOf(room / fitting.places, maxOf(FloatingButtonWidth, fitting.nameWidth)))
+            } else {
+                Modifier.weight(1f)
+            }
+            actions.actions.take(fitting.count).forEach { action ->
+                SelectionButton(
+                    label = action.label,
                     icon = action.icon,
-                    onClick = if (action.choices.isEmpty()) action.onClick else toggleChoices,
-                    showLabel = captions == SelectionActionLabels.Shown,
-                    revealLabel = revealed == index,
-                    onLongClick = onLongClick,
+                    modifier = share,
+                    onClick = action.onClick,
                     menu = if (action.choices.isEmpty()) {
                         null
                     } else {
-                        {
-                            DropdownMenu(expanded = choicesShown, onDismissRequest = { choicesShown = false }) {
-                                action.choices.forEach { choice ->
-                                    DropdownMenuItem(label = choice.label, onClick = choice.onClick, icon = choice.icon)
-                                }
-                            }
+                        { action.choices.forEach { DropdownMenuItem(it.label, it.onClick, icon = it.icon) } }
+                    },
+                )
+            }
+            if (behindMore.isNotEmpty()) {
+                SelectionButton(
+                    label = stringResource(MR.strings.label_more),
+                    icon = MaterialSymbols.Rounded.MoreVert,
+                    modifier = share,
+                    menu = {
+                        behindMore.forEachIndexed { index, group ->
+                            if (index > 0) DropdownMenuDivider()
+                            group.forEach { ItemActionMenuItem(it) }
                         }
                     },
                 )
             }
-            val overflow = actions.overflow.filter { it.isNotEmpty() }
-            if (overflow.isNotEmpty()) {
-                val overflowItems: @Composable ColumnScope.() -> Unit = {
-                    overflow.forEachIndexed { index, group ->
-                        if (index > 0) DropdownMenuDivider()
-                        group.forEach { DropdownMenuItem(label = it.label, onClick = it.onClick, icon = it.icon) }
-                    }
-                }
-                when (captions) {
-                    SelectionActionLabels.Shown -> {
-                        var overflowShown by remember { mutableStateOf(false) }
-                        SelectionAction(
-                            title = stringResource(MR.strings.label_more),
-                            icon = MaterialSymbols.Rounded.MoreVert,
-                            onClick = { overflowShown = true },
-                            showLabel = true,
-                            onLongClick = {},
-                            menu = {
-                                DropdownMenu(
-                                    expanded = overflowShown,
-                                    onDismissRequest = { overflowShown = false },
-                                    content = overflowItems,
-                                )
-                            },
-                        )
-                    }
-                    SelectionActionLabels.OnLongPress -> OverflowMenu { overflowItems() }
-                }
-            }
         }
     }
 }
 
-/** Whether every caption of [actions] keeps its words whole in its action's share of the bar. */
+/** The first [count] of a bar's buttons, which with More take [places] places, each at least [nameWidth] wide. */
+private class FittingButtons(val count: Int, val places: Int, val nameWidth: Dp)
+
+/** As many of the buttons named [labels] as fit in [room] with every name whole on at most two lines, but at least one. */
 @Composable
-private fun captionsFit(actions: SelectionActions, room: Dp): Boolean {
+private fun fittingButtons(labels: List<String>, hasMore: Boolean, room: Dp): FittingButtons {
     val more = stringResource(MR.strings.label_more)
-    val captions = actions.actions.map { it.label } + listOf(more).filter { actions.overflow.any { it.isNotEmpty() } }
-    val widest = if (LocalFloatingSelectionBar.current) FloatingActionWidth else Dp.Infinity
-    val share = minOf(room / captions.size.coerceAtLeast(1), widest) - KatariTheme.spacing.xxs * 2
     val measurer = rememberTextMeasurer()
-    val style = TextRole.Badge.drawingStyle.let { it.copy(fontSize = it.fontSize * SMALLEST_WHOLE_WORDS) }
-    val longestWord = remember(captions, style, measurer) {
-        captions.flatMap { it.split(' ') }.maxOfOrNull { measurer.measure(it, style).size.width } ?: 0
+    val style = TextRole.Badge.drawingStyle
+    val density = LocalDensity.current
+    val margin = KatariTheme.spacing.xxs * 2
+    return remember(labels, more, hasMore, room, measurer, style, density) {
+        fun widthOf(label: String): Dp {
+            val words = label.split(' ')
+            fun lineWidth(line: List<String>) = measurer.measure(line.joinToString(" "), style, maxLines = 1).size.width
+            val width = (1..words.size).minOf { maxOf(lineWidth(words.take(it)), lineWidth(words.drop(it))) }
+            return with(density) { width.toDp() } + margin
+        }
+        val widths = labels.map(::widthOf)
+        val moreWidth = widthOf(more)
+        fun fitting(count: Int): FittingButtons {
+            val showsMore = hasMore || count < labels.size
+            val shown = widths.take(count) + listOf(moreWidth).filter { showsMore }
+            return FittingButtons(count, places = shown.size.coerceAtLeast(1), nameWidth = shown.maxOrNull() ?: margin)
+        }
+        (labels.size downTo 2).map(::fitting).firstOrNull { it.nameWidth <= room / it.places }
+            ?: fitting(labels.size.coerceAtMost(1))
     }
-    return with(LocalDensity.current) { longestWord.toDp() } <= share
 }
 
-/**
- * One action of a [SelectionActionBar]; the bar shares its width between them. With [showLabel] the action is
- * captioned; otherwise only [revealLabel] shows the caption, widening the action, such as briefly after a long press
- * tells what an icon does. [menu] holds a dropdown anchored to the action.
- */
+/** A button of the bar: [icon] over its name. Given a [menu], pressing it opens that instead of calling [onClick]. */
 @Composable
-fun RowScope.SelectionAction(
-    title: String,
+private fun SelectionButton(
+    label: String,
     icon: ImageVector,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    showLabel: Boolean = false,
-    revealLabel: Boolean = false,
-    onLongClick: (() -> Unit)? = null,
-    menu: (@Composable () -> Unit)? = null,
+    modifier: Modifier,
+    onClick: () -> Unit = {},
+    menu: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
-    val weight by animateFloatAsState(
-        targetValue = if (revealLabel) REVEALED_WEIGHT else 1f,
-        label = "weight",
-    )
-    // A floating bar is only as wide as its actions, so each takes a fixed width; less where the bar hasn't room for all
-    val share = if (LocalFloatingSelectionBar.current) {
-        Modifier.weight(weight, fill = false).width(FloatingActionWidth * weight)
-    } else {
-        Modifier.weight(weight)
-    }
+    var menuShown by remember { mutableStateOf(false) }
     Box(
         modifier = modifier
-            .then(
-                if (showLabel) {
-                    Modifier.heightIn(min = KatariTheme.sizes.touchTarget)
-                } else {
-                    Modifier.size(KatariTheme.sizes.touchTarget)
-                },
-            )
-            .then(share)
+            .heightIn(min = KatariTheme.sizes.touchTarget)
             .clickCursor()
             .combinedClickable(
                 interactionSource = null,
                 indication = ripple(bounded = false),
-                onLongClick = onLongClick,
-                onClick = onClick,
+                role = Role.Button,
+                // Held down, a button does nothing rather than acting as a tap on release
+                onLongClick = {},
+                onClick = if (menu == null) onClick else ({ menuShown = true }),
             ),
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xs),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(imageVector = icon, contentDescription = title)
-            if (showLabel) {
-                Text(
-                    text = title,
-                    modifier = Modifier.padding(
-                        top = KatariTheme.spacing.xs,
-                        start = KatariTheme.spacing.xxs,
-                        end = KatariTheme.spacing.xxs,
-                    ),
-                    role = TextRole.Badge,
-                    textAlign = TextAlign.Center,
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 2,
-                    wholeWords = true,
-                )
-            } else {
-                AnimatedVisibility(
-                    visible = revealLabel,
-                    enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
-                    exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut(),
-                ) {
-                    Text(text = title, role = TextRole.Badge, overflow = TextOverflow.Visible, maxLines = 1)
-                }
-            }
+            Icon(imageVector = icon, contentDescription = null)
+            Text(
+                text = label,
+                modifier = Modifier.padding(horizontal = KatariTheme.spacing.xxs),
+                role = TextRole.Badge,
+                textAlign = TextAlign.Center,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 2,
+                wholeWords = true,
+            )
         }
-        menu?.invoke()
+        if (menu != null) DropdownMenu(menuShown, onDismissRequest = { menuShown = false }, content = menu)
     }
 }
 
-private const val REVEALED_WEIGHT = 2f
-
-private val REVEALED_LABEL_DURATION = 1.seconds
-
-private val FloatingActionWidth = 88.dp
-
-private val LocalFloatingSelectionBar = staticCompositionLocalOf { false }
+private val FloatingButtonWidth = 88.dp
