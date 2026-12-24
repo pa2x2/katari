@@ -6,7 +6,9 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -92,6 +94,8 @@ internal fun BookDocumentEndlessViewer(
     )
     val currentObserveViewportExtent by rememberUpdatedState(observeViewportExtent)
     val currentItems by rememberUpdatedState(items)
+    val keyboard = WindowInsets.ime
+    val density = LocalDensity.current
     val currentLoadedSections by rememberUpdatedState(loadedSections)
     val currentNavigationRequest by rememberUpdatedState(navigationRequest)
     val currentOnLocation by rememberUpdatedState(onLocation)
@@ -235,7 +239,11 @@ internal fun BookDocumentEndlessViewer(
                 items.indexOfPosition(section.key, request.position),
                 viewportGeometry,
             )
-            if (request.centerLine) listState.scrollBy(-listState.layoutInfo.viewportSize.height / 2f)
+            if (request.centerLine) {
+                // In what a search's on-screen keyboard leaves of the viewport
+                val room = listState.layoutInfo.viewportSize.height - keyboard.getBottom(density)
+                listState.scrollBy(-room / 2f)
+            }
         }
         // Publish the settled viewport before acknowledging the request, so seek controls can
         // replace their optimistic value with measured progress without exposing the old position.
@@ -388,7 +396,7 @@ internal fun BookDocumentEndlessViewer(
     }
 
     val scope = rememberMotionScope()
-    val lineHeight = with(LocalDensity.current) {
+    val lineHeight = with(density) {
         (BOOK_DOCUMENT_BASE_TEXT_SIZE_SP * LocalBookDocumentTypography.current.textScale).sp.toPx() * BODY_LINE_SPACING
     }
     val currentAnimatesMoves by rememberUpdatedState(animatesMoves)

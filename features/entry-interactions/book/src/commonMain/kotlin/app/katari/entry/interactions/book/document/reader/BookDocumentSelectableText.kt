@@ -37,6 +37,7 @@ import app.katari.entry.interactions.book.document.reader.position.LocalBookDocu
 import app.katari.entry.interactions.book.document.reader.readings.hasReadingMarks
 import app.katari.entry.interactions.book.document.reader.readings.readingMarks
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentContentStart
+import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentMatchClearance
 import app.katari.entry.interactions.book.document.reader.search.LocalBookDocumentSearchMarks
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentAuthoredStyling
 import app.katari.entry.interactions.book.document.reader.theme.LocalBookDocumentReaderPalette
@@ -150,6 +151,13 @@ internal fun BookDocumentSelectableText(
             searchMarks.within(sectionKey, searchStart, visibleText.length)
         }
     }
+    val matchClearance = LocalBookDocumentMatchClearance.current
+    val shownMatchStart = searchStart?.let {
+        searchMarks?.currentStartWithin(sectionKey, it, visibleText.length)
+    }
+    DisposableEffect(matchClearance, token, shownMatchStart != null) {
+        onDispose { matchClearance?.onMatchGone(token) }
+    }
     val fontSize = bookDocumentFontSize(block, textScale, baseFontSizeSp)
     val upright = LocalBookDocumentUprightGlyphs.current
     val textStyle = bookDocumentTextStyle(
@@ -251,6 +259,16 @@ internal fun BookDocumentSelectableText(
                                     ?.takeIf { selection?.hasSelection != true }
                                 url?.let { linkMenu = it to textOrigin + position } != null
                             }
+                    } else {
+                        Modifier
+                    },
+                )
+                .then(
+                    if (matchClearance != null && shownMatchStart != null) {
+                        Modifier.onGloballyPositioned { text ->
+                            val character = textLayout?.getBoundingBox(presentation.start(shownMatchStart))
+                            if (character != null) matchClearance.onMatchPlaced(token, text, character)
+                        }
                     } else {
                         Modifier
                     },
