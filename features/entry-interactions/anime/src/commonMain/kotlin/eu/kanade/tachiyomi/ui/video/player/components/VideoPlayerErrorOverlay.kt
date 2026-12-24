@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.video.player.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.katari.entry.interactions.viewer.missingsource.missingSourceFix
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Public
@@ -31,14 +32,16 @@ internal fun VideoPlayerErrorOverlay(
     onAction: (VideoProblemAction) -> Unit = {},
 ) {
     val signIn = problem.signInAction()
+    val fix = problem.missingSource?.let { missingSourceFix(it, onFixed = onRetry) }
     VideoPlayerProblemFrame(
-        title = problemTitle(problem),
+        title = problemTitle(problem, fix),
         explanation = problemExplanation(
             problem.cause,
             sourceChoice?.choice,
             failedServers,
             action,
             signsIn = signIn != null,
+            fix = fix,
         ),
         onBack = onBack,
         modifier = modifier,
@@ -46,7 +49,8 @@ internal fun VideoPlayerErrorOverlay(
         details = problem.details,
     ) {
         sourceChoice?.let { SourceChoiceButton(it) }
-        action?.let { VideoProblemActionButton(it) { onAction(it) } }
+        fix?.action?.let { MissingSourceFixButton(it) }
+            ?: action?.let { VideoProblemActionButton(it) { onAction(it) } }
         signIn?.let {
             Button(
                 label = stringResource(MR.strings.action_sign_in),
@@ -62,11 +66,14 @@ internal fun VideoPlayerErrorOverlay(
                 icon = MaterialSymbols.Rounded.Public,
             )
         }
-        // Retrying can't help until the person signs in
-        Button(
-            label = stringResource(MR.strings.action_retry),
-            onClick = onRetry,
-            style = if (signIn != null) ButtonStyle.Tonal else ButtonStyle.Filled,
-        )
+        // The episode opens by itself once its missing source is back
+        if (fix == null) {
+            Button(
+                label = stringResource(MR.strings.action_retry),
+                onClick = onRetry,
+                // Retrying can't help until the person signs in
+                style = if (signIn != null) ButtonStyle.Tonal else ButtonStyle.Filled,
+            )
+        }
     }
 }

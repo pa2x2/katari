@@ -119,6 +119,7 @@ internal abstract class BookReaderSessionFixture {
             downloadCache = emptyDownloadCache(),
             mediaSession = mockk(relaxed = true),
             sourceErrors = mockk(relaxed = true),
+            missingSources = mockk(),
             context = mockk(relaxed = true),
         )
 

@@ -1,6 +1,5 @@
 package app.katari.missingextensions.suggestion
 
-import app.katari.missingextensions.model.CantInstall
 import app.katari.missingextensions.model.MissingExtension
 import app.katari.missingextensions.model.MissingExtensions
 import app.katari.sync.client.connection.SyncConnection
@@ -9,6 +8,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.domain.source.service.GlobalSourcePreferences
+import eu.kanade.tachiyomi.extension.missing.CantInstall
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged

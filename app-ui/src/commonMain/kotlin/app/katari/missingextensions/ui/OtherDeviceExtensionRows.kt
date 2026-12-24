@@ -1,6 +1,7 @@
 package app.katari.missingextensions.ui
 
 import androidx.compose.runtime.Composable
+import app.katari.entry.ui.extension.installStepText
 import app.katari.presentation.kit.list.CheckRow
 import eu.kanade.presentation.browse.components.ExtensionItemIcon
 import eu.kanade.tachiyomi.extension.model.InstallStep

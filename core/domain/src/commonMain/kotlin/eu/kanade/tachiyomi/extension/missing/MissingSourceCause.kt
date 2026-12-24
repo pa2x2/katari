@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.ui.entry.missingsource
+package eu.kanade.tachiyomi.extension.missing
 
 import eu.kanade.tachiyomi.extension.model.Extension
 

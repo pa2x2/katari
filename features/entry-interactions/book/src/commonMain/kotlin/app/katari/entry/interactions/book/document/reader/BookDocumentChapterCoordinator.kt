@@ -147,6 +147,7 @@ internal class BookDocumentChapterCoordinator(
                         BookDocumentChapterLoadState.Failed(
                             result.failure.message,
                             result.sourceChapter?.signIn(webViewFeature),
+                            result.missingSource,
                         ),
                         selected = chapterSelectionRequests.remove(chapter.id),
                     )

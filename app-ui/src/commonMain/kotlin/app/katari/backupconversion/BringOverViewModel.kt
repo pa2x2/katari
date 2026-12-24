@@ -7,7 +7,6 @@ import app.katari.backupconversion.issue.BackupIssue
 import app.katari.backupconversion.issue.BackupIssues
 import app.katari.backupconversion.issue.FileFacts
 import app.katari.backupconversion.issue.ReportedResult
-import app.katari.missingextensions.model.CantInstall
 import app.katari.missingextensions.restore.BackupMissingExtensions
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.Assisted
@@ -27,6 +26,7 @@ import eu.kanade.tachiyomi.data.backup.conversion.NotAppBackupException
 import eu.kanade.tachiyomi.data.backup.conversion.newer.NewerAppBackupException
 import eu.kanade.tachiyomi.data.backup.create.BackupFileNames
 import eu.kanade.tachiyomi.data.backup.storage.BackupReadProgress
+import eu.kanade.tachiyomi.extension.missing.CantInstall
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow

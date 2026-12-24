@@ -1386,6 +1386,9 @@
     <string name="missing_source_untrusted_title">%1$s isn\'t trusted</string>
     <string name="missing_source_untrusted">This title\'s extension is installed, but Katari doesn\'t run it until you trust it.</string>
     <string name="missing_source_not_loaded_title">%1$s couldn\'t load</string>
+    <string name="missing_source_chapter_untrusted">%1$s, the extension of %2$s, isn\'t trusted, so Katari doesn\'t run it.</string>
+    <string name="missing_source_chapter_not_loaded">%1$s, the extension of %2$s, couldn\'t load.</string>
+    <string name="missing_source_chapter_not_installed">The extension of %1$s isn\'t installed.</string>
     <string name="action_trust_extension">Trust extension</string>
     <string name="action_install_extension">Install extension</string>
     <string name="missing_extensions_title">Install extensions</string>

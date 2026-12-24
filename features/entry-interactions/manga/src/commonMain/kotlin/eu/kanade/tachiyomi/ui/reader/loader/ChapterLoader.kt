@@ -8,6 +8,7 @@ import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
 import app.katari.entry.interactions.source.EntryWebViewFeature
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.tachiyomi.source.entry.EntryImageSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -37,6 +38,7 @@ internal class ChapterLoader(
     private val downloadProvider: DownloadProvider,
     private val manga: Entry,
     private val sourceManager: SourceManager,
+    private val missingSources: ViewedMissingSources,
     private val webViewFeature: EntryWebViewFeature,
     private val errorMessages: SourceErrorMessages,
     private val pageStore: MangaPageStore,
@@ -118,7 +120,7 @@ internal class ChapterLoader(
     /**
      * Returns the page loader to use for this [chapter].
      */
-    private fun getPageLoader(chapter: ReaderChapter, onStep: (ReaderStartupStep) -> Unit): PageLoader {
+    private suspend fun getPageLoader(chapter: ReaderChapter, onStep: (ReaderStartupStep) -> Unit): PageLoader {
         val dbChapter = chapter.chapter
         val chapterManga = chapter.manga ?: manga
         val chapterUnifiedSource = sourceManager.getOrStub(chapterManga.source)
@@ -169,10 +171,15 @@ internal class ChapterLoader(
                 onRequestPageList = { onStep(ReaderStartupStep.AskingSource(chapterUnifiedSource.name)) },
                 describeError = { errorMessages.message(context, it, chapterManga.source) },
             )
-            chapterUnifiedSource is UnifiedStubSource -> throw ReaderLoadException(
-                message = context.stringResource(MR.strings.source_not_installed, chapterUnifiedSource.toString()),
-                canRetry = false,
-            )
+            chapterUnifiedSource is UnifiedStubSource -> {
+                val missing = missingSources.of(chapterManga)
+                throw ReaderLoadException(
+                    message = missing?.message(context)
+                        ?: context.stringResource(MR.strings.source_not_installed, chapterUnifiedSource.name),
+                    canRetry = true,
+                    missingSource = missing,
+                )
+            }
             else -> throw ReaderLoadException(
                 message = context.stringResource(MR.strings.loader_not_implemented_error),
                 canRetry = false,

@@ -21,9 +21,9 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.ui.di.LocalAppUiGraph
 import eu.kanade.presentation.browse.components.description
+import eu.kanade.tachiyomi.extension.missing.MissingSourceCause
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
-import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceCause
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.connectionProblemMessage
 import tachiyomi.presentation.core.i18n.stringResource

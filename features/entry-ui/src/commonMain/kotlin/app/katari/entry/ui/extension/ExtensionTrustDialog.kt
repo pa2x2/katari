@@ -1,4 +1,4 @@
-package eu.kanade.presentation.browse.components
+package app.katari.entry.ui.extension
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,7 +15,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /** Asks before [extension], which nobody trusted yet, may run; either answer closes it through [onDismissRequest]. */
 @Composable
-internal fun ExtensionTrustDialog(
+fun ExtensionTrustDialog(
     extension: Extension.NotLoaded,
     onTrust: () -> Unit,
     onDismissRequest: () -> Unit,

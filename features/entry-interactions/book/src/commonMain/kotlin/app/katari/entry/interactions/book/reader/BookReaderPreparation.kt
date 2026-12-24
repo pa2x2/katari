@@ -8,6 +8,7 @@ import app.katari.entry.interactions.book.state.BookProgressIdentity
 import app.katari.entry.interactions.book.state.progressIdentity
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.EntryWebViewFeature
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
 import tachiyomi.domain.entry.model.Entry
@@ -53,6 +54,7 @@ internal sealed interface BookReaderPrepareResult {
         val failure: BookFailure,
         val canRetry: Boolean,
         val sourceChapter: SourceChapter? = null,
+        val missingSource: ViewedMissingSource? = null,
     ) : BookReaderPrepareResult
 }
 
@@ -79,5 +81,6 @@ internal sealed interface BookReaderOpenResult {
         val canRetry: Boolean,
         /** Set like [BookReaderPrepareResult.Failure.sourceChapter]. */
         val sourceChapter: SourceChapter? = null,
+        val missingSource: ViewedMissingSource? = null,
     ) : BookReaderOpenResult
 }

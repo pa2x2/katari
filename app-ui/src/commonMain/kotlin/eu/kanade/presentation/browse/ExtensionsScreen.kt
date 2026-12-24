@@ -11,6 +11,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
+import app.katari.entry.ui.extension.ExtensionTrustDialog
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.missingextensions.ui.MissingExtensionsNotice
@@ -42,7 +43,6 @@ import eu.kanade.presentation.browse.components.ExtensionItem
 import eu.kanade.presentation.browse.components.ExtensionMenuItems
 import eu.kanade.presentation.browse.components.ExtensionNotLoadedDialog
 import eu.kanade.presentation.browse.components.ExtensionTorrentListingDialog
-import eu.kanade.presentation.browse.components.ExtensionTrustDialog
 import eu.kanade.presentation.browse.components.ExtensionUnsupportedSdkListingDialog
 import eu.kanade.presentation.browse.components.FilterSummaryPill
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen

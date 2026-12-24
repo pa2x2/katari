@@ -27,6 +27,7 @@ import app.katari.entry.interactions.book.state.hasPartialBookProgress
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.runtime.usage.waitingOnSource
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.source.entry.ArtworkSource
 import eu.kanade.tachiyomi.source.entry.EntryMedia
@@ -59,6 +60,7 @@ internal class BookReaderSessionFactory(
     private val downloadCache: BookDownloadCache,
     private val mediaSession: EntryMediaSessionProcessor,
     private val sourceErrors: SourceErrorMessages,
+    private val missingSources: ViewedMissingSources,
     private val context: PlatformContext,
     private val textRules: () -> List<BookTextRule> = { emptyList() },
     private val now: () -> Long = System::currentTimeMillis,
@@ -73,6 +75,7 @@ internal class BookReaderSessionFactory(
                 failure = prepared.failure,
                 canRetry = prepared.canRetry,
                 sourceChapter = prepared.sourceChapter,
+                missingSource = prepared.missingSource,
             )
             is BookReaderPrepareResult.Success -> openPrepared(prepared.request, processorId, onProgress)
         }
@@ -127,11 +130,16 @@ internal class BookReaderSessionFactory(
             return prepareFailure(BookFailureReason.CONTENT_UNAVAILABLE, "The book item is not downloaded.")
         }
         val source = sourceManager.get(owner.source)
-            ?: return prepareFailure(
-                BookFailureReason.CONTENT_UNAVAILABLE,
-                "The book source is not available.",
-                canRetry = true,
-            )
+            ?: return missingSources.of(owner).let { missing ->
+                BookReaderPrepareResult.Failure(
+                    BookFailure(
+                        BookFailureReason.CONTENT_UNAVAILABLE,
+                        missing?.message(context) ?: "The book source is not available.",
+                    ),
+                    canRetry = true,
+                    missingSource = missing,
+                )
+            }
         onProgress(BookOpeningProgress.Requesting)
         val media = try {
             // Sources read responses on the thread they resume on, and the reader prepares from the main thread.

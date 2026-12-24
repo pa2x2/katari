@@ -8,6 +8,7 @@ import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPres
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryChapter
@@ -49,7 +50,11 @@ internal sealed interface BookDocumentChapterLoadState {
     data object Loading : BookDocumentChapterLoadState
 
     /** [signIn] is the sign-in page of a source that answers only once the person signs in. */
-    data class Failed(val message: String, val signIn: EntrySignInPage? = null) : BookDocumentChapterLoadState
+    data class Failed(
+        val message: String,
+        val signIn: EntrySignInPage? = null,
+        val missingSource: ViewedMissingSource? = null,
+    ) : BookDocumentChapterLoadState
 }
 
 internal data class BookDocumentChapterSelectionLoad(

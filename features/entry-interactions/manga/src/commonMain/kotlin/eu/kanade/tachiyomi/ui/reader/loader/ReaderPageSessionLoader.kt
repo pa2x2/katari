@@ -7,6 +7,7 @@ import app.katari.entry.interactions.manga.download.DownloadProvider
 import app.katari.entry.interactions.manga.page.MangaPageStore
 import app.katari.entry.interactions.manga.page.acquisition.MangaPageAcquisitionCoordinator
 import app.katari.entry.interactions.source.EntryWebViewFeature
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
 import eu.kanade.tachiyomi.ui.reader.model.toReaderChapter
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +21,7 @@ internal class ReaderPageSessionLoader(
     private val downloadManager: DownloadManager,
     private val downloadProvider: DownloadProvider,
     private val sourceManager: SourceManager,
+    private val missingSources: ViewedMissingSources,
     private val webViewFeature: EntryWebViewFeature,
     private val errorMessages: SourceErrorMessages,
     private val pageStore: MangaPageStore,
@@ -33,6 +35,7 @@ internal class ReaderPageSessionLoader(
         downloadProvider = downloadProvider,
         manga = manga,
         sourceManager = sourceManager,
+        missingSources = missingSources,
         webViewFeature = webViewFeature,
         errorMessages = errorMessages,
         pageStore = pageStore,

@@ -40,6 +40,7 @@ import app.katari.entry.interactions.reader.settings.BookTextRule
 import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
 import app.katari.entry.interactions.source.EntrySignInPage
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import app.katari.presentation.kit.feedback.SnackbarDuration
 import app.katari.presentation.kit.feedback.SnackbarHostState
 import app.katari.tts.ui.playback.ShortFormSpeechFailure
@@ -532,6 +533,7 @@ internal class BookDocumentReaderController(
                 canRetry = result.canRetry,
                 reason = result.failure.reason,
                 sourceChapter = result.sourceChapter,
+                missingSource = result.missingSource,
             )
             is BookReaderOpenResult.Success -> {
                 report?.let { retainedSessions.attachInitial(result.session, it) }
@@ -680,9 +682,10 @@ internal class BookDocumentReaderController(
         canRetry: Boolean = false,
         reason: BookFailureReason = BookFailureReason.CONTENT_UNAVAILABLE,
         sourceChapter: SourceChapter? = null,
+        missingSource: ViewedMissingSource? = null,
     ) {
         systemBars = null
-        surfaceState = BookDocumentReaderSurfaceState.Error(reason, message, canRetry, sourceChapter)
+        surfaceState = BookDocumentReaderSurfaceState.Error(reason, message, canRetry, sourceChapter, missingSource)
     }
 }
 
@@ -694,6 +697,7 @@ internal sealed interface BookDocumentReaderSurfaceState {
         val message: String,
         val canRetry: Boolean,
         val sourceChapter: SourceChapter?,
+        val missingSource: ViewedMissingSource?,
     ) : BookDocumentReaderSurfaceState
 }
 

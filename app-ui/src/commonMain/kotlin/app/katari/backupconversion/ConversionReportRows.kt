@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import app.katari.backupconversion.BringOverViewModel.StoreCheck
-import app.katari.missingextensions.model.CantInstall
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.feedback.EmptyReason
@@ -21,6 +20,7 @@ import eu.kanade.tachiyomi.data.backup.conversion.ConversionReport.Kind
 import eu.kanade.tachiyomi.data.backup.conversion.newer.BACKUP_PLACE
 import eu.kanade.tachiyomi.data.backup.conversion.newer.ENTRY_PLACE
 import eu.kanade.tachiyomi.data.backup.conversion.newer.FILE_PART
+import eu.kanade.tachiyomi.extension.missing.CantInstall
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource

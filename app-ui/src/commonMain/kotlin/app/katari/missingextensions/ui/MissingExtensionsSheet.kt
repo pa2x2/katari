@@ -12,9 +12,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.katari.core.platform.currentPlatformContext
+import app.katari.entry.ui.extension.ExtensionTrustDialog
+import app.katari.entry.ui.extension.installStepText
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Extension
-import app.katari.missingextensions.model.CantInstall
 import app.katari.missingextensions.model.MissingExtension
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonSize
@@ -34,7 +35,7 @@ import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.ui.di.LocalAppUiGraph
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.browse.components.ExtensionItemIcon
-import eu.kanade.presentation.browse.components.ExtensionTrustDialog
+import eu.kanade.tachiyomi.extension.missing.CantInstall
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.pluralStringResource

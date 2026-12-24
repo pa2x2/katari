@@ -42,6 +42,7 @@ import app.katari.entry.interactions.source.EntrySourceSettingsResolution
 import app.katari.entry.interactions.source.EntryWebViewFeature
 import app.katari.entry.interactions.viewer.EntryChildDirection
 import app.katari.entry.interactions.viewer.EntryChildWindow
+import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSources
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitles
 import app.katari.subtitlesearch.api.SubtitleSearch
 import app.katari.video.engine.spi.loading.resolvedRequest
@@ -154,6 +155,7 @@ internal class VideoPlayerViewModel(
     private val entryProgressRepository: EntryProgressRepository,
     private val mediaSession: AnimeMediaSessionProcessor,
     private val webViewFeature: EntryWebViewFeature,
+    private val missingSources: ViewedMissingSources,
     internal val childUnlocking: EntryChildUnlocking,
     private val sourceSettingsFeature: EntrySourceSettingsFeature,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
@@ -1471,9 +1473,13 @@ internal class VideoPlayerViewModel(
     /** [reason]'s problem, with the sign-in page the source asked for when it answers only once the person signs in. */
     private suspend fun problemOf(reason: ResolveVideoStream.Reason, episodeId: Long): VideoPlayerProblem {
         val problem = reason.toProblem()
-        val cause = (reason as? ResolveVideoStream.Reason.StreamFetchFailed)?.cause ?: return problem
         val (_, owner) = episodeWithOwner(episodeId) ?: return problem
-        return problem.copy(signIn = webViewFeature.resolveSignIn(owner.source, cause))
+        return when (reason) {
+            ResolveVideoStream.Reason.SourceNotFound -> problem.copy(missingSource = missingSources.of(owner))
+            is ResolveVideoStream.Reason.StreamFetchFailed ->
+                problem.copy(signIn = webViewFeature.resolveSignIn(owner.source, reason.cause))
+            else -> problem
+        }
     }
 
     private suspend fun episodeWithOwner(episodeId: Long): Pair<EntryChapter, Entry>? {

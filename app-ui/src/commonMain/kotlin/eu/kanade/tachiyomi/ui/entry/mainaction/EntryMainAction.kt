@@ -1,8 +1,8 @@
 package eu.kanade.tachiyomi.ui.entry.mainaction
 
+import eu.kanade.tachiyomi.extension.missing.MissingSourceCause
 import eu.kanade.tachiyomi.ui.entry.EntryViewModel
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
-import eu.kanade.tachiyomi.ui.entry.missingsource.MissingSourceCause
 import tachiyomi.domain.entry.model.isLockedAt
 
 /** What the floating main button of an entry's page does: opens its content, or fixes what keeps it from opening. */
