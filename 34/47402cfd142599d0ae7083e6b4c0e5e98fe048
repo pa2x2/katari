@@ -1,0 +1,27 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/settings/screen/general/AppLanguageScreen.kt
+  s_8ff56f97160559::t_c0749d62faa056 17,78-83
+gradle/build-logic/src/main/kotlin/app/katari/gradle/tasks/LocaleResourceTags.kt
+  s_8ff56f97160559::t_58e796978a2e03 4,24-40
+  s_8ff56f97160559::t_c5169c0a8184ad 41
+gradle/build-logic/src/main/kotlin/app/katari/gradle/tasks/GenerateAppLocaleTagsTask.kt
+  s_8ff56f97160559::t_4edf638b297f76 15-18,44-45
+  s_8ff56f97160559::t_f2793dd159aa3f 46
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8ff56f97160559::t_e1cc108baa6b0e 2176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3447402cfd142599d0ae7083e6b4c0e5e98fe048",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
