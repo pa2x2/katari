@@ -58,6 +58,7 @@ import eu.kanade.presentation.entry.toRequest
 import eu.kanade.presentation.entry.updates.EntryUpdatesPopover
 import eu.kanade.presentation.entry.updates.entryUpdatesLabel
 import eu.kanade.presentation.entry.updates.rememberDaysUntilRelease
+import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.util.AssistContentScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
@@ -673,6 +674,7 @@ class EntryScreen(
         EntryMissingSourceSheet(
             model = missingSource,
             sourceName = successState.sourceName,
+            onAddStore = { navigator.push(ExtensionStoresScreen()) },
             onMigrate = onMigrate,
         )
 

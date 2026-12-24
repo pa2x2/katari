@@ -9,11 +9,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.presentation.browse.components.ExtensionTrustDialog
 import eu.kanade.presentation.entry.components.MissingSourceSheet
 
-/** Shows [model]'s sheet for the source [sourceName]; [onMigrate] moves the entry to another source. */
+/** Shows [model]'s sheet for the source [sourceName]; [onAddStore] opens the extension stores, [onMigrate]
+ * moves the entry to another source. */
 @Composable
 fun EntryMissingSourceSheet(
     model: MissingSourceViewModel,
     sourceName: String,
+    onAddStore: () -> Unit,
     onMigrate: (() -> Unit)?,
 ) {
     val shown by model.sheetShown.collectAsStateWithLifecycle()
@@ -31,6 +33,7 @@ fun EntryMissingSourceSheet(
         installStep = installStep,
         onInstall = model::install,
         onTrust = { trusting = true },
+        onAddStore = onAddStore,
         onMigrate = onMigrate,
         onDismissRequest = model::dismissSheet,
     )

@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.SwapHoriz
 import app.katari.icons.materialsymbols.rounded.VerifiedUser
@@ -40,6 +41,7 @@ internal fun MissingSourceSheet(
     installStep: InstallStep,
     onInstall: (Extension.Available) -> Unit,
     onTrust: () -> Unit,
+    onAddStore: () -> Unit,
     onMigrate: (() -> Unit)?,
     onDismissRequest: () -> Unit,
 ) {
@@ -87,6 +89,21 @@ internal fun MissingSourceSheet(
                                 onClick = { onInstall(it) },
                             )
                         }
+                    },
+                    if (cause is MissingSourceCause.NotInstalled && listing == null) {
+                        {
+                            SettingsRow(
+                                title = stringResource(MR.strings.missing_source_add_store),
+                                icon = MaterialSymbols.Rounded.Add,
+                                opensPage = true,
+                                onClick = {
+                                    onDismissRequest()
+                                    onAddStore()
+                                },
+                            )
+                        }
+                    } else {
+                        null
                     },
                     onMigrate?.let {
                         {

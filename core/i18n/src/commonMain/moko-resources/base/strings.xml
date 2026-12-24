@@ -1378,7 +1378,8 @@
     <string name="ext_reinstall">Reinstall</string>
     <string name="name_not_installed">%1$s isn\'t installed</string>
     <string name="missing_source_listed">This entry\'s source comes from an extension that isn\'t installed.</string>
-    <string name="missing_source_unlisted">This entry\'s extension isn\'t installed, and none of your extension stores lists it. Add a store that does, or migrate the entry.</string>
+    <string name="missing_source_unlisted">None of your extension stores has this title\'s extension.</string>
+    <string name="missing_source_add_store">Add a store</string>
     <string name="missing_source_install">Install %1$s</string>
     <string name="missing_source_install_from">From %1$s · %2$s</string>
     <string name="missing_source_migrate">Migrate to another source</string>
@@ -3390,6 +3391,8 @@
     <string name="notes_placeholder">Enjoyed the part where…</string>
 
     <string name="migrationConfigScreen.title">Sources to search</string>
+    <string name="migrationConfigScreen.noSource">No source to search</string>
+    <string name="migrationConfigScreen.noSourceNote">Install an extension that has titles of this kind.</string>
     <string name="migrationConfigScreen.chooseNote">Choose at least one source to search.</string>
     <string name="migrationConfigScreen.optionsTitle">Migration options</string>
     <string name="migrationConfigScreen.selectedHeader">Selected</string>
