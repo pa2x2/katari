@@ -810,8 +810,16 @@ class CatalogViewModel(
                         ),
                     )
                 }
-                setDialog(null)
+                dismissPresetDialog()
             }
+        }
+    }
+
+    /** Leaves the open [Dialog.SavePreset] for the filter sheet it was opened from, or for the screen. */
+    fun dismissPresetDialog() {
+        state.update {
+            val dialog = it.dialog as? Dialog.SavePreset ?: return@update it
+            it.copy(dialog = if (dialog.mode == Dialog.SavePreset.Mode.CreateFromSearch) null else Dialog.Filter)
         }
     }
 

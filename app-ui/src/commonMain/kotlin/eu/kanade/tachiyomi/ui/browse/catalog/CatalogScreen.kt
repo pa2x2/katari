@@ -468,7 +468,7 @@ data class CatalogScreen(
                     duplicateName = { name ->
                         viewModel.hasPresetName(name, excludingPresetId = dialog.presetId)
                     },
-                    onDismissRequest = onDismissRequest,
+                    onDismissRequest = viewModel::dismissPresetDialog,
                     onConfirm = viewModel::savePreset,
                 )
             }
