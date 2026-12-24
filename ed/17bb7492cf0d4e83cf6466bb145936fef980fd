@@ -1,0 +1,71 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/DownloadIndicator.kt
+  s_e1284d41abab78::t_a7535db8858749 41,595
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/FloatingActionButton.kt
+  s_e1284d41abab78::t_c3097cc3974069 17,58,82
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/IconButton.kt
+  s_e1284d41abab78::t_7c24705cae7a7f 22,84,202,211
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/button/InlineIconButton.kt
+  s_e1284d41abab78::t_bc70e17904aa40 12,39
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/chip/Chips.kt
+  s_e1284d41abab78::t_bbbf12c393366c 42-43,89,171,199,211,321
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/ChoiceTile.kt
+  s_e1284d41abab78::t_f16acbefc04f93 14,36
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/ConnectedToggles.kt
+  s_e1284d41abab78::t_ba20b037922472 24,133
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/Slider.kt
+  s_e1284d41abab78::t_2f4b5a368b186c 19,41,76,108
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/control/Toggles.kt
+  s_e1284d41abab78::t_04bec015c343b1 8,28,49,69,88
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/feedback/SnackbarHost.kt
+  s_e1284d41abab78::t_1cf5ae84108812 22,67,79-82
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/field/PickerCell.kt
+  s_e1284d41abab78::t_f7c00597a22a5a 15,60
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/focus/FocusFrame.kt
+  s_e1284d41abab78::t_910ad8d4e25433 44
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/focus/FramedRipple.kt
+  s_e1284d41abab78::t_89630ede1bdcea 1-64
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ColorChoiceRow.kt
+  s_e1284d41abab78::t_aa756414952cb4 21,102
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/NumberChoiceRow.kt
+  s_e1284d41abab78::t_bfc943a7c98303 37,176
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/PositionChoiceRow.kt
+  s_e1284d41abab78::t_830f315c3c6ec1 25,104
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/list/ThemeChoiceRow.kt
+  s_e1284d41abab78::t_168eaa1c9b69b3 34,153
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/material/IconButton.kt
+  s_e1284d41abab78::t_2739bd4078664d 21,52
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/material/Surface.kt
+  s_e1284d41abab78::t_2ef92a129e5b25 31,78
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/menu/DropdownMenu.kt
+  s_e1284d41abab78::t_df91313e22da42 37,176
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/menu/MenuPill.kt
+  s_e1284d41abab78::t_e3a39529d25480 16,44
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/AppBarAvatarButton.kt
+  s_e1284d41abab78::t_757902c1e892e3 9,23
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/FloatingDockItem.kt
+  s_e1284d41abab78::t_46ee5f55c65aed 40,100
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/SelectionActionBar.kt
+  s_e1284d41abab78::t_2e6a760f10d2ba 43,222
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/navigation/Sidebar.kt
+  s_e1284d41abab78::t_288c2ba4994bfa 46,228
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/pointer/Pressable.kt
+  s_e1284d41abab78::t_64707c7bc2c680 14,45
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/surface/SelectableCard.kt
+  s_e1284d41abab78::t_98df03bc41bac5 17,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ed17bb7492cf0d4e83cf6466bb145936fef980fd",
+  "prompts": {},
+  "sessions": {
+    "s_e1284d41abab78": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5cee4649-1347-4929-ad1a-625afb40f4fb",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
