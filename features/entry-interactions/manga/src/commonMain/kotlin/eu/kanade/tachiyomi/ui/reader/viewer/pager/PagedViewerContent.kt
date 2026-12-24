@@ -179,7 +179,7 @@ internal fun PagedViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
         }
         ReaderTapZonesOverlay(
             zones = tapZones,
-            page = (currentSlot as? ReaderViewerItem.Page)?.page,
+            page = { (currentSlot as? ReaderViewerItem.Page)?.page },
             mode = tapMode,
             vertical = vertical,
             rightToLeft = direction == PagerDirection.RightToLeft,

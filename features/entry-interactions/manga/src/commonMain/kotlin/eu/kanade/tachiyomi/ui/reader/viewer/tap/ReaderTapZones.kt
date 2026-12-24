@@ -95,7 +95,7 @@ internal fun Modifier.hidesTapZones(zones: ReaderTapZones): Modifier = pointerIn
 @Composable
 internal fun ReaderTapZonesOverlay(
     zones: ReaderTapZones,
-    page: ReaderPage?,
+    page: () -> ReaderPage?,
     mode: Int,
     vertical: Boolean,
     rightToLeft: Boolean,
@@ -106,7 +106,8 @@ internal fun ReaderTapZonesOverlay(
     val tapZones = remember(mode, vertical, rightToLeft, inversion) {
         readerTapZones(mode, vertical, inversion).map { it.copy(role = it.role.turning(rightToLeft)) }
     }
-    val visible = zones.due && !held && page != null && zones.isDrawn(page)
+    // Asked for only while the zones are due, or every page a strip scrolls past would compose them again
+    val visible = zones.due && !held && page()?.let(zones::isDrawn) == true
     LaunchedEffect(zones, visible) { if (visible) zones.onShown() }
     TapZoneOverlay(tapZones, visible, modifier)
 }
