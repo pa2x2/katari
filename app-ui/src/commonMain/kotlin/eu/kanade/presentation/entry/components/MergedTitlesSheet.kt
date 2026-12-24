@@ -84,7 +84,7 @@ private fun MergedTitleRow(
         ) {
             // Whole, as titles of one merge often differ only at the end, such as a season's number
             Text(
-                text = entry.displayTitle,
+                text = title.member.title,
                 modifier = Modifier.weight(1f, fill = false),
                 role = TextRole.ItemTitle,
             )

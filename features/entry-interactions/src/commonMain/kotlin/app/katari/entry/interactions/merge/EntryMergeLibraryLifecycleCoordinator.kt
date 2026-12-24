@@ -29,14 +29,16 @@ internal class EntryMergeLibraryLifecycleCoordinator(
                     } else {
                         val remaining = membership.orderedEntryIds.filterNot(removedIds::contains)
                         val replacement = remaining.takeIf { it.size >= 2 }.orEmpty()
+                        val mainId = membership.targetEntryId.takeIf(replacement::contains)
+                            ?: replacement.firstOrNull()
                         profile.applyTransition(
                             EntryMergeHostTransition.ChangeExistingGroup(
                                 operationId = newEntryMergeSessionId(),
                                 profileId = profileId,
                                 expected = membership,
-                                replacementTargetEntryId = replacement.firstOrNull(),
+                                replacementTargetEntryId = mainId,
                                 replacementOrderedEntryIds = replacement,
-                                visibleEntryId = replacement.firstOrNull(),
+                                visibleEntryId = mainId,
                                 libraryRemovalEntryIds = emptySet(),
                                 consequenceRequests = emptyList(),
                             ),

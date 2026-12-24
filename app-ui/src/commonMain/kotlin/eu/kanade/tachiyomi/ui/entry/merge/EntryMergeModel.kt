@@ -5,6 +5,7 @@ import app.katari.entry.interactions.merge.EntryMergeCommitIntent
 import app.katari.entry.interactions.merge.EntryMergeDissolveIntent
 import app.katari.entry.interactions.merge.EntryMergeEditorProjection
 import app.katari.entry.interactions.merge.EntryMergeFeature
+import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.merge.EntryMergePreparationResult
 import app.katari.entry.interactions.merge.EntryMergePrepareIntent
 import app.katari.entry.interactions.merge.EntryMergeSubject
@@ -46,6 +47,7 @@ class EntryMergeModel(
     @Assisted private val snackbarHostState: SnackbarHostState,
     @Assisted private val mergeWith: MergeWithFlow,
     private val entryMergeFeature: EntryMergeFeature,
+    private val entryMergeNavigationFeature: EntryMergeNavigationFeature,
     private val mergeEdits: MergeEdits,
     private val sourceManager: SourceManager,
 ) {
@@ -198,13 +200,17 @@ class EntryMergeModel(
     }
 
     /** The Root's id and [editor]'s titles in the order the merge sheets list them on [entry]'s screen. */
-    private fun sheetMembers(entry: Entry, editor: EntryMergeEditorProjection): Pair<Long, List<MergeMember>>? {
+    private suspend fun sheetMembers(
+        entry: Entry,
+        editor: EntryMergeEditorProjection,
+    ): Pair<Long, List<MergeMember>>? {
         val target = editor.entries.firstOrNull { it.reference == editor.target } ?: return null
         val mergeMembers = editor.entries.map { editorEntry ->
             MergeMember(
                 id = editorEntry.entry.id,
                 reference = editorEntry.reference,
                 entry = editorEntry.entry,
+                title = entryMergeNavigationFeature.ownTitle(editorEntry.entry),
                 subtitle = editorEntry.mergeMemberSubtitle(context, sourceName(editorEntry.entry.source)),
                 removable = editorEntry.removable,
                 locked = editorEntry.locked,

@@ -71,6 +71,8 @@ sealed interface EntryMergeHostTransition {
         val expectedGroups: List<EntryMergeMembershipSnapshot>,
         val targetEntryId: Long,
         val orderedEntryIds: List<Long>,
+        /** [EntryMergeMembershipSnapshot.swappedEntryId], as it was when the backup was made. */
+        val swappedEntryId: Long?,
     ) : EntryMergeHostTransition
 }
 

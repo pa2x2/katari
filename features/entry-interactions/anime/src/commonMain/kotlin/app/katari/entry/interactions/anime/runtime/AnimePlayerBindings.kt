@@ -22,6 +22,7 @@ import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.media.EntryMediaSessionProcessor
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
 import app.katari.entry.interactions.media.session.EntryMediaSessionEventSink
+import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
 import app.katari.entry.interactions.player.AddedSubtitleFiles
 import app.katari.entry.interactions.runtime.EntryTypeKey
 import app.katari.entry.interactions.runtime.usage.ReadingSessionReports
@@ -127,6 +128,7 @@ object AnimePlayerBindings {
         playbackPreferencesRepository: PlaybackPreferencesRepository,
         entryChapterRepository: EntryChapterRepository,
         getEntryWithChapters: GetEntryWithChapters,
+        entryMergeNavigationFeature: EntryMergeNavigationFeature,
         entryRepository: EntryRepository,
         sourceNames: SourceInfoNames,
         mergedMemberExpansionRepository: MergedMemberExpansionRepository,
@@ -163,6 +165,7 @@ object AnimePlayerBindings {
             playbackPreferencesRepository = playbackPreferencesRepository,
             entryChapterRepository = entryChapterRepository,
             getEntryWithChapters = getEntryWithChapters,
+            entryMergeNavigationFeature = entryMergeNavigationFeature,
             entryRepository = entryRepository,
             sourceNames = sourceNames,
             mergedMemberExpansionRepository = mergedMemberExpansionRepository,

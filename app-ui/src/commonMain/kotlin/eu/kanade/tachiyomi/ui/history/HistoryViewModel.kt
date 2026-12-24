@@ -171,7 +171,7 @@ class HistoryViewModel(
                     historyItem = historyItem,
                     visibleEntryId = visibleEntryId,
                     visibleTitle = visibleTitle,
-                    memberTitle = ownerEntry?.displayTitle?.takeIf {
+                    memberTitle = ownerEntry?.let { entryMergeNavigationFeature.ownTitle(it) }?.takeIf {
                         visibleEntryId != historyItem.entryId && it != visibleTitle
                     },
                     visibleCoverData = visibleCoverData,

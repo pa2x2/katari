@@ -165,7 +165,7 @@ class EntryMembers(
             isSourceMissing = sources.any(SourceDisplayInfo::isMissing),
             contentRating = shown.mapNotNull(Entry::contentRating).maxOrNull(),
             memberIds = memberIds,
-            memberTitleById = members.associate { it.id to it.displayTitle },
+            memberTitleById = members.associate { it.id to entryMergeNavigationFeature.ownTitle(it) },
             memberSourceNameById = if (sources.size > 1) sourceNameByMemberId else emptyMap(),
             mergeTargetId = mergeTargetId,
             mergeGroupMemberIds = mergeGroupMemberIds,

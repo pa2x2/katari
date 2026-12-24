@@ -394,7 +394,7 @@ class UpdatesViewModel(
                         update = update,
                         visibleEntryId = visibleEntryId,
                         visibleEntryTitle = visibleEntryTitle,
-                        memberTitle = ownerEntry?.displayTitle?.takeIf {
+                        memberTitle = ownerEntry?.let { entryMergeNavigationFeature.ownTitle(it) }?.takeIf {
                             visibleEntryId != update.entryId && it != visibleEntryTitle
                         },
                         visibleCoverData = entry?.asEntryCover() ?: updateWithRelations.coverData,
