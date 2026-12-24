@@ -1,0 +1,73 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergedTitlesSheet.kt
+  s_809f19bc011419::t_b23038d20c2e2e 87
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/members/EntryMembers.kt
+  s_809f19bc011419::t_e2571e5df87710 168
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeModel.kt
+  s_809f19bc011419::t_92cefebf1a8bd1 8,50,203-206,213
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/EntryMergeSheet.kt
+  s_809f19bc011419::t_fb9e10e68668ff 27-28
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/entry/merge/MergeEdits.kt
+  s_809f19bc011419::t_6235242cddb134 9,27,101
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/history/HistoryViewModel.kt
+  s_809f19bc011419::t_2e12b64e99b844 174
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/updates/UpdatesViewModel.kt
+  s_809f19bc011419::t_f6024c092e0fd2 397
+core/data/src/commonMain/sqldelight/app/katari/sync/data/sync_local_rows.sq
+  s_809f19bc011419::t_f66a320e38d6d8 263
+core/data/src/commonMain/sqldelight/tachiyomi/data/merged_entries.sq
+  s_809f19bc011419::t_0cd7f247ae3a4d 7-10,20,38,62,78-84
+core/data/src/commonMain/sqldelight/tachiyomi/migrations/135.sqm
+  s_809f19bc011419::t_992362fe89a330 1-4
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeBackupFeature.kt
+  s_809f19bc011419::t_c0cd49a3d4d6e7 28-32,45-46
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeNavigationFeature.kt
+  s_809f19bc011419::t_f93919659dafdc 4,14-19
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/merge/host/EntryMergeHostTransition.kt
+  s_809f19bc011419::t_c88acfd7ecde94 74-75
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/merge/host/EntryMergeMembershipSnapshot.kt
+  s_809f19bc011419::t_4bc4fa40011dee 8-13
+features/entry-interactions/host/src/commonMain/kotlin/app/katari/entry/interactions/host/AppEntryMergeHost.kt
+  s_809f19bc011419::t_ed2dacd107ff45 127,137,259-263,430-431,433,475-479,512-522,567,662-670,761-763,767,773-796,799-803,805,808-809,814,816-824,827-828
+features/entry-interactions/host/src/commonMain/kotlin/app/katari/entry/interactions/host/MergedEntryOwnData.kt
+  s_809f19bc011419::t_b9f321f3e0ef8b 5,8,11-19,21-60,62-84,88-97,100,103
+features/entry-interactions/host/src/commonTest/kotlin/app/katari/entry/interactions/host/AppEntryMergeMembershipRowsTest.kt
+  s_809f19bc011419::t_69a5dd46cb8610 12
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeBackupCoordinator.kt
+  s_809f19bc011419::t_f93dc9d1e44215 34-35,37-44,103
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeLibraryLifecycleCoordinator.kt
+  s_809f19bc011419::t_67f50676259703 32-33,39,41
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/merge/EntryMergeNavigationCoordinator.kt
+  s_809f19bc011419::t_c926b066306110 6,21-32
+features/entry-interactions/src/commonMain/kotlin/app/katari/entry/interactions/merge/backup/EntryMergeBackupRestoreParticipation.kt
+  s_809f19bc011419::t_aec0ce1b5d96cd 39,62,92
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/merge/MergeMemberKind.kt
+  s_809f19bc011419::t_f42f529c271cd1 39,56,69,80
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/merge/MergeMemberPayload.kt
+  s_809f19bc011419::t_46df143ba0486b 17-22
+features/sync/client/src/commonMain/kotlin/app/katari/sync/client/kind/merge/MergeRows.kt
+  s_809f19bc011419::t_6ee7f500a355c7 26-28,33,55,73-81,91-93
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/runtime/AnimePlayerBindings.kt
+  s_809f19bc011419::t_d40c43eb404700 25,131,168
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/VideoPlayerViewModel.kt
+  s_809f19bc011419::t_612ad0b2524857 32,147,1316-1318,1625,1627-1628
+features/entry-interactions/host/src/commonTest/kotlin/app/katari/entry/interactions/host/MergedEntryOwnDataTest.kt
+  s_809f19bc011419::t_59a9a9dab7caae 8,19-37,40-41,43-46,48-53,57-64,96-97,109-119
+features/sync/client/src/desktopTest/kotlin/app/katari/sync/client/kind/merge/MergeMemberTest.kt
+  s_809f19bc011419::t_c61f144323dcd0 123-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f4fd75bd29e1c49f87c3ae7829991d6faf3a2dcf",
+  "prompts": {},
+  "sessions": {
+    "s_809f19bc011419": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7734f44e-d07d-4008-ad74-9db6d6128fd2",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
