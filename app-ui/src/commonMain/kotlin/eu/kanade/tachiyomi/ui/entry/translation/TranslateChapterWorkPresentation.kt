@@ -65,6 +65,8 @@ class TranslateChapterWorkPresentation(
 
     override val failedReason = MR.strings.chapter_translation_failed
 
+    override val failedCount = MR.plurals.translations_failed
+
     override val resultWording = DownloadResultWording.Translations
 
     override fun actionLabel(action: ChapterWorkAction): StringResource = when (action) {

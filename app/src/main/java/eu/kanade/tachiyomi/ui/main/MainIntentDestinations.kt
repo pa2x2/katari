@@ -42,6 +42,8 @@ internal fun homeDestinationOf(intent: Intent, profileId: Long): HomeDestination
     Constants.SHORTCUT_SOURCES -> HomeDestination.Sources
     Constants.SHORTCUT_EXTENSIONS -> HomeDestination.Extensions
     Constants.SHORTCUT_DOWNLOADS -> HomeDestination.Queues
+    ACTION_OPEN_CHAPTER_WORK_QUEUE ->
+        intent.getStringExtra(EXTRA_CHAPTER_WORK_KIND)?.let { HomeDestination.ChapterWorkQueue(it, profileId) }
     Intent.ACTION_APPLICATION_PREFERENCES -> HomeDestination.Settings
     AboutNavigation.ACTION_OPEN_ABOUT -> HomeDestination.About
     LibraryUpdateReportNavigation.ACTION_OPEN_REPORT -> HomeDestination.LibraryUpdateReport(profileId)
@@ -107,6 +109,9 @@ internal fun homeDestinationIntent(context: Context, destination: HomeDestinatio
             .putExtra(EXTRA_CHAPTER, destination.chapterId)
             .inProfile(destination.profileId)
         HomeDestination.Queues -> intent.setAction(Constants.SHORTCUT_DOWNLOADS)
+        is HomeDestination.ChapterWorkQueue -> intent.setAction(ACTION_OPEN_CHAPTER_WORK_QUEUE)
+            .putExtra(EXTRA_CHAPTER_WORK_KIND, destination.kindId)
+            .let { intent -> destination.profileId?.let(intent::inProfile) ?: intent }
         is HomeDestination.StatisticsRecap -> intent.setAction(StatisticsRecapNavigation.ACTION_OPEN_RECAP)
             .putExtra(StatisticsRecapNavigation.EXTRA_PERIOD, destination.period)
             .inProfile(destination.profileId)
@@ -149,5 +154,7 @@ private fun Intent.inProfile(profileId: Long): Intent = putExtra(Constants.PROFI
 private const val ACTION_OPEN_CHAPTER = "eu.kanade.tachiyomi.OPEN_CHAPTER"
 private const val EXTRA_OWNER_ENTRY = "owner_entry"
 private const val EXTRA_CHAPTER = "chapter"
+private const val ACTION_OPEN_CHAPTER_WORK_QUEUE = "eu.kanade.tachiyomi.OPEN_CHAPTER_WORK_QUEUE"
+private const val EXTRA_CHAPTER_WORK_KIND = "chapter_work_kind"
 
 internal const val GOOGLE_SEARCH_ACTION = "com.google.android.gms.actions.SEARCH_ACTION"

@@ -43,7 +43,6 @@ sealed interface TranslationSessionState {
     data class Ready(
         override val input: TranslationSessionInput,
         val preparation: TranslationPreparation.Ready,
-        val previousResult: TranslationSessionResult? = null,
     ) : Active
 
     data class Translating(
@@ -55,7 +54,6 @@ sealed interface TranslationSessionState {
     data class PreparationRequired(
         override val input: TranslationSessionInput,
         val preparation: TranslationPreparation,
-        val previousResult: TranslationSessionResult? = null,
     ) : Active {
         init {
             require(preparation !is TranslationPreparation.Ready)
@@ -70,14 +68,12 @@ sealed interface TranslationSessionState {
     data class ProviderSurfaceOpened(
         override val input: TranslationSessionInput,
         val presentation: TranslationProviderPresentation,
-        val previousResult: TranslationSessionResult? = null,
     ) : Active
 
     data class Failed(
         override val input: TranslationSessionInput,
         val failure: TranslationSessionFailure,
         val presentation: TranslationProviderPresentation? = null,
-        val previousResult: TranslationSessionResult? = null,
     ) : Active
 }
 
@@ -95,16 +91,20 @@ sealed interface TranslationSessionFailure {
     data object UnexpectedExecutionFailure : TranslationSessionFailure
 }
 
+/**
+ * The translation shown now: the last one stays while a new one is on its way, so the page doesn't flicker as the text
+ * changes, and goes once that ends in anything but a translation, as it isn't the changed text's.
+ */
 fun TranslationSessionState.displayedSessionResult(): TranslationSessionResult? {
     return when (this) {
         is TranslationSessionState.Success -> TranslationSessionResult(input, result)
         is TranslationSessionState.Settling -> previousResult
         is TranslationSessionState.Preparing -> previousResult
         is TranslationSessionState.Translating -> previousResult
-        is TranslationSessionState.Ready -> previousResult
-        is TranslationSessionState.PreparationRequired -> previousResult
-        is TranslationSessionState.ProviderSurfaceOpened -> previousResult
-        is TranslationSessionState.Failed -> previousResult
+        is TranslationSessionState.Ready,
+        is TranslationSessionState.PreparationRequired,
+        is TranslationSessionState.ProviderSurfaceOpened,
+        is TranslationSessionState.Failed,
         TranslationSessionState.Hidden,
         -> null
     }
@@ -116,8 +116,6 @@ fun TranslationSessionState.isTranslationInProgress(): Boolean =
     this is TranslationSessionState.Settling ||
         this is TranslationSessionState.Preparing ||
         this is TranslationSessionState.Translating
-
-internal fun TranslationSessionState.resultForRefresh(): TranslationSessionResult? = displayedSessionResult()
 
 internal fun TranslationSessionState.withInput(
     input: TranslationSessionInput,

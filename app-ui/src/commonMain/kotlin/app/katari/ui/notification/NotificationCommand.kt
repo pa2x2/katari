@@ -29,7 +29,7 @@ sealed interface NotificationCommand {
     @Serializable
     data object RetryDownloads : NotificationCommand
 
-    /** Cancels the queue, but for the downloads of other profiles that are locked. */
+    /** Cancels the open profile's downloads. */
     @Serializable
     data object CancelDownloads : NotificationCommand
 
@@ -42,4 +42,8 @@ sealed interface NotificationCommand {
 
     @Serializable
     data class CancelChapterWork(val kind: String) : NotificationCommand
+
+    /** Tries every failed chapter of the kind again, but for those that lack their download. */
+    @Serializable
+    data class RetryChapterWork(val kind: String) : NotificationCommand
 }

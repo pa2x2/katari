@@ -1,16 +1,14 @@
 package app.katari.entry.interactions.download
 
 import app.katari.core.platform.PlatformContext
+import app.katari.entry.interactions.failure.tellFailures
 import app.katari.entry.interactions.merge.EntryMergeDownloadOwnershipProjection
 import app.katari.entry.interactions.merge.EntryMergeSubject
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
-import kotlin.time.Duration.Companion.seconds
 
 /** Turns the download queue's state and warnings into what [presenter] shows, from [start] on. */
 internal class EntryDownloadNotificationManager(
@@ -23,9 +21,6 @@ internal class EntryDownloadNotificationManager(
     private val messageResolver: (EntryDownloadMessage) -> String = { it.resolve(context) },
 ) {
     private var started = false
-
-    // The failures the last notification told of, so that only new ones bring it back
-    private var told: Map<EntryDownloadIdentity, EntryDownloadFailure> = emptyMap()
 
     fun start() {
         if (started) return
@@ -48,13 +43,12 @@ internal class EntryDownloadNotificationManager(
         scope.launch {
             downloads.state
                 .map { state -> state.items.filter { it.state == EntryDownloadState.ERROR } }
-                .distinctUntilChanged()
-                .conflate()
-                .collect { failed ->
-                    renderFailures(failed)
-                    // A source that is down fails its chapters one right after the other
-                    delay(FAILURES_INTERVAL)
-                }
+                .tellFailures(
+                    key = { it.identity to it.failure() },
+                    tellsFirst = true,
+                    show = ::showFailures,
+                    withdraw = presenter::withdrawFailures,
+                )
         }
     }
 
@@ -93,26 +87,20 @@ internal class EntryDownloadNotificationManager(
         )
     }
 
-    // What failed because the storage location went away is about to wait for it instead
-    private suspend fun renderFailures(failed: List<EntryDownloadQueueItem>) {
-        val failures = failed.associate { it.identity to it.failure() }
-        val hasNew = failures.any { (identity, failure) -> told[identity] != failure }
-        when {
-            hasNew && conditions.isStorageUnusable() -> return
-            hasNew -> presenter.showFailures(
-                failed.map { item ->
-                    EntryDownloadFailureNotification(
-                        destination = item.destination(),
-                        title = item.title,
-                        child = item.subtitle?.takeIf(String::isNotBlank),
-                        failure = item.failure(),
-                    )
-                },
-            )
-            // Some are retried or removed, so it counts too many; bringing it back with fewer would alert again
-            failures.size < told.size -> presenter.withdrawFailures()
-        }
-        told = failures
+    private suspend fun showFailures(failed: List<EntryDownloadQueueItem>): Boolean {
+        // What failed because the storage location went away is about to wait for it instead
+        if (conditions.isStorageUnusable()) return false
+        presenter.showFailures(
+            failed.map { item ->
+                EntryDownloadFailureNotification(
+                    destination = item.destination(),
+                    title = item.title,
+                    child = item.subtitle?.takeIf(String::isNotBlank),
+                    failure = item.failure(),
+                )
+            },
+        )
+        return true
     }
 
     // One that stopped because another failed has no reason of its own
@@ -126,10 +114,6 @@ internal class EntryDownloadNotificationManager(
             entryType = entryType,
             entryId = owner.visibleEntryId,
         )
-    }
-
-    private companion object {
-        val FAILURES_INTERVAL = 1.seconds
     }
 }
 

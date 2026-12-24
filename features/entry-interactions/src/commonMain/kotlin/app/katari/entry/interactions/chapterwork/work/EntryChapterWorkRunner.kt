@@ -66,7 +66,7 @@ internal class EntryChapterWorkRunner(
             val item = next(runnable.value) ?: return@coroutineScope
             val kind = item.workKind
             val handler = handlers.getValue(kind)
-            val entry = entries.getEntryById(item.entryId)
+            val entry = entries.getEntryById(item.entryId, item.profileId)
             val chapter = chapters.getChapterById(item.chapterId)
             if (entry == null || chapter == null) {
                 repository.delete(item.kind, listOf(item.chapterId))

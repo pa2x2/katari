@@ -121,7 +121,7 @@ class TranslationSessionController(
         val operationGeneration = nextGeneration()
         activeJob?.cancel()
         activeJob = scope.launch {
-            executeReady(operationGeneration, ready.input, ready.preparation, ready.previousResult)
+            executeReady(operationGeneration, ready.input, ready.preparation)
         }
     }
 
@@ -159,7 +159,7 @@ class TranslationSessionController(
         input: TranslationSessionInput,
         delayMillis: Long,
     ) {
-        var previousResult = mutableState.value.resultForRefresh()
+        var previousResult = mutableState.value.displayedSessionResult()
         val operationGeneration = nextGeneration()
         activeJob?.cancel()
         preparationTimeoutJob?.cancel()
@@ -186,7 +186,6 @@ class TranslationSessionController(
                         mutableState.value = TranslationSessionState.Failed(
                             input = latestInput,
                             failure = TranslationSessionFailure.UnexpectedPreparationFailure,
-                            previousResult = previousResult,
                         )
                     }
                     return@launch
@@ -218,7 +217,7 @@ class TranslationSessionController(
     ) {
         when (preparation) {
             is TranslationPreparation.Ready -> {
-                mutableState.value = TranslationSessionState.Ready(input, preparation, previousResult)
+                mutableState.value = TranslationSessionState.Ready(input, preparation)
                 if (
                     autoExecuteImmediate &&
                     executionMode == TranslationSessionExecutionMode.FollowProviderPolicy &&
@@ -228,7 +227,7 @@ class TranslationSessionController(
                 }
             }
             else -> {
-                mutableState.value = TranslationSessionState.PreparationRequired(input, preparation, previousResult)
+                mutableState.value = TranslationSessionState.PreparationRequired(input, preparation)
             }
         }
     }
@@ -253,7 +252,6 @@ class TranslationSessionController(
                 input = latestInput,
                 failure = TranslationSessionFailure.ExecutionTimedOut,
                 presentation = ready.presentation,
-                previousResult = previousResult,
             )
             activeJob?.cancel()
         }
@@ -269,7 +267,6 @@ class TranslationSessionController(
                     input = latestInput,
                     failure = TranslationSessionFailure.UnexpectedExecutionFailure,
                     presentation = ready.presentation,
-                    previousResult = previousResult,
                 )
             }
             return
@@ -292,17 +289,15 @@ class TranslationSessionController(
                     input = latestInput,
                     preparation = execution.preparation,
                     autoExecuteImmediate = false,
-                    previousResult = previousResult,
                 )
                 if (execution.preparation is TranslationPreparation.SetupInProgress) {
-                    pollSetupProgress(operationGeneration, latestInput, previousResult)
+                    pollSetupProgress(operationGeneration, latestInput)
                 }
             }
             is TranslationExecution.ProviderSurfaceOpened -> {
                 mutableState.value = TranslationSessionState.ProviderSurfaceOpened(
                     input = latestInput,
                     presentation = execution.presentation,
-                    previousResult = previousResult,
                 )
             }
             is TranslationExecution.Failed -> {
@@ -310,7 +305,6 @@ class TranslationSessionController(
                     input = latestInput,
                     failure = TranslationSessionFailure.ExecutionFailure(execution),
                     presentation = ready.presentation,
-                    previousResult = previousResult,
                 )
             }
         }
@@ -319,7 +313,6 @@ class TranslationSessionController(
     private suspend fun pollSetupProgress(
         operationGeneration: Long,
         input: TranslationSessionInput,
-        previousResult: TranslationSessionResult?,
     ) {
         var lastInput = input
         while (isCurrent(operationGeneration)) {
@@ -333,7 +326,6 @@ class TranslationSessionController(
                     mutableState.value = TranslationSessionState.Failed(
                         input = latestInput,
                         failure = TranslationSessionFailure.UnexpectedPreparationFailure,
-                        previousResult = previousResult,
                     )
                 }
                 return
@@ -345,7 +337,6 @@ class TranslationSessionController(
                 lastInput,
                 preparation,
                 autoExecuteImmediate = true,
-                previousResult = previousResult,
             )
             if (preparation !is TranslationPreparation.SetupInProgress) return
         }
@@ -358,12 +349,10 @@ class TranslationSessionController(
         val timeoutJob = scope.launch {
             delay(preparationTimeoutMillis)
             val latestInput = latestInput(operationGeneration, input) ?: return@launch
-            val previousResult = mutableState.value.resultForRefresh()
             nextGeneration()
             mutableState.value = TranslationSessionState.Failed(
                 input = latestInput,
                 failure = TranslationSessionFailure.PreparationTimedOut,
-                previousResult = previousResult,
             )
             activeJob?.cancel()
         }

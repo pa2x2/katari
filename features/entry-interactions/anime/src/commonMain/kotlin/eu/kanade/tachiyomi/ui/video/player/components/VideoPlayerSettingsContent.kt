@@ -19,6 +19,7 @@ import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.chip.FilterChip
 import app.katari.presentation.kit.list.ChipsRow
 import app.katari.presentation.kit.list.RowGroup
+import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.sheet.ViewerSettingsPages
@@ -298,6 +299,8 @@ internal fun ColumnScope.VideoPlayerSettingsContent(
                     onSelect = onSelectQuality,
                 )
                 markerSkip?.invoke()
+                // The rows in between have no card and bring their own space
+                if (playback.qualityHeights.isEmpty() && markerSkip == null) RowGroupGap()
                 RowGroup {
                     if (markerSkip != null && introTimes != null) {
                         row {
