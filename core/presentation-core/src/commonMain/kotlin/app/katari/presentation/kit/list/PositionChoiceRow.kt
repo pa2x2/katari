@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -23,6 +22,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.theme.KatariTheme
@@ -101,7 +101,7 @@ private fun PositionPlace(label: String, selected: Boolean, onClick: () -> Unit)
                 color = if (selected) colors.primary else colors.outlineVariant,
                 shape = shape,
             )
-            .indication(interactionSource, ripple(focusRingShape = shape)),
+            .indication(interactionSource, framedRipple(focusRingShape = shape)),
         contentAlignment = Alignment.Center,
     ) {
         // A short bar standing for a line of text at that place

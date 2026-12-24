@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.state.ToggleableState
 import app.katari.presentation.kit.focus.controlPlace
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.theme.KatariTheme
 
 /**
@@ -24,6 +25,7 @@ fun Switch(
         onCheckedChange = onCheckedChange,
         modifier = modifier.controlPlace(enabled && onCheckedChange != null),
         enabled = enabled,
+        interactionSource = rememberControlInteractions(),
         colors = SwitchDefaults.colors(
             disabledCheckedTrackColor = colors.disabledSelectedContainer,
             disabledCheckedThumbColor = colors.onPrimary,
@@ -44,6 +46,7 @@ fun Checkbox(
         onCheckedChange = onCheckedChange,
         modifier = modifier.controlPlace(enabled && onCheckedChange != null),
         enabled = enabled,
+        interactionSource = rememberControlInteractions(),
     )
 }
 
@@ -63,6 +66,7 @@ fun TriStateCheckbox(
         onClick,
         modifier.controlPlace(enabled && onClick != null),
         enabled,
+        interactionSource = rememberControlInteractions(),
     )
 }
 
@@ -81,5 +85,6 @@ fun RadioButton(
         onClick,
         modifier.controlPlace(enabled && onClick != null),
         enabled,
+        interactionSource = rememberControlInteractions(),
     )
 }

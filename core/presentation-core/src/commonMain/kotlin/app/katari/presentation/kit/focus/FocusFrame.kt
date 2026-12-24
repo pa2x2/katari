@@ -8,7 +8,6 @@ import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.material3.RippleDefaults
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -42,7 +41,7 @@ internal fun FocusFrame(content: @Composable () -> Unit) {
     val shown = focusFramesShown()
     val colors = KatariTheme.colors
     CompositionLocalProvider(
-        LocalIndication provides ripple(focusRingShape = KatariTheme.shapes.small),
+        LocalIndication provides framedRipple(focusRingShape = KatariTheme.shapes.small),
         LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration,
         // Hidden by its colour, as a frame turned on along with the key that moves focus misses that first move
         LocalRippleConfiguration provides RippleConfiguration(

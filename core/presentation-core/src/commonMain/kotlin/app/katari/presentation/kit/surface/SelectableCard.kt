@@ -8,13 +8,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.DimmedContent
 import app.katari.presentation.kit.theme.KatariTheme
@@ -36,7 +36,7 @@ fun SelectableCard(
     val colors = KatariTheme.colors
     val sizes = KatariTheme.sizes
     val shape = KatariTheme.shapes.large
-    val highlight = ripple(focusRingShape = shape)
+    val highlight = framedRipple(focusRingShape = shape)
     androidx.compose.material3.Surface(
         modifier = modifier
             .fillMaxWidth()

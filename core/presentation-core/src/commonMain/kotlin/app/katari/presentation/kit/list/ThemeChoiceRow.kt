@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +31,7 @@ import app.katari.icons.materialsymbols.roundedfilled.CheckCircle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
 import app.katari.presentation.kit.pointer.clickTarget
@@ -150,7 +150,7 @@ private fun ThemePreview(
             .selectable(
                 selected = selected,
                 interactionSource = null,
-                indication = ripple(focusRingShape = RoundedCornerShape(PreviewInnerCorner)),
+                indication = framedRipple(focusRingShape = RoundedCornerShape(PreviewInnerCorner)),
                 role = Role.RadioButton,
                 onClick = onClick,
             ),

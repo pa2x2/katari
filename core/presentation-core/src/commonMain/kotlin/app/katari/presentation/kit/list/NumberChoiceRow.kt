@@ -15,7 +15,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,6 +34,7 @@ import app.katari.icons.materialsymbols.automirroredrounded.KeyboardArrowRight
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.field.TextField
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.theme.ContentTone
@@ -173,7 +173,7 @@ private fun NumberCell(number: Int, selected: Boolean, onClick: () -> Unit, modi
                 color = if (selected) colors.primary else colors.outlineVariant,
                 shape = shape,
             )
-            .indication(interactionSource, ripple(focusRingShape = shape)),
+            .indication(interactionSource, framedRipple(focusRingShape = shape)),
         contentAlignment = Alignment.Center,
     ) {
         Text(

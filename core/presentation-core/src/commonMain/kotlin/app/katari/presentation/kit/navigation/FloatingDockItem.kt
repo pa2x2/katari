@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -38,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.theme.KatariSizes
@@ -97,7 +97,7 @@ fun DockScope.FloatingDockItem(
                 .matchParentSize()
                 .clip(KatariTheme.shapes.full)
                 .background(container)
-                .indication(interactionSource, ripple(focusRingShape = KatariTheme.shapes.full)),
+                .indication(interactionSource, framedRipple(focusRingShape = KatariTheme.shapes.full)),
         )
         val namedIcon = @Composable {
             Box {

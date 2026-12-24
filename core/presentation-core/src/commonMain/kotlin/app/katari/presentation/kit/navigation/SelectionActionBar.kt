@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +40,7 @@ import app.katari.icons.materialsymbols.rounded.MoreVert
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.drawingStyle
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.layout.BoxWithConstraints
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
@@ -219,7 +219,7 @@ private fun SelectionButton(
             .clickTarget()
             .combinedClickable(
                 interactionSource = null,
-                indication = ripple(bounded = false, focusRingShape = KatariTheme.shapes.small),
+                indication = framedRipple(bounded = false, focusRingShape = KatariTheme.shapes.small),
                 role = Role.Button,
                 // Held down, a button does nothing rather than acting as a tap on release
                 onLongClick = {},
