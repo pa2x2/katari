@@ -1,0 +1,19 @@
+features/entry-interactions/anime/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/video/player/components/VideoPlayerChapters.kt
+  s_8ff56f97160559::t_7dc016e5e3e69e 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fd5bb5988ba0e753fa66979df498d4b766134da3",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
