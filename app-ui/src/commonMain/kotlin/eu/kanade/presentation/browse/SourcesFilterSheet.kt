@@ -23,6 +23,7 @@ import eu.kanade.domain.source.interactor.nameMatches
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.browse.components.BrowseFilterSheet
 import eu.kanade.presentation.browse.components.ContentTypeFilterSection
+import eu.kanade.presentation.browse.components.rememberChosenAtOpen
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.browse.source.SourcesFilterState
 import eu.kanade.tachiyomi.util.system.LocaleHelper
@@ -42,9 +43,17 @@ fun SourcesFilterSheet(
 ) {
     val context = currentPlatformContext()
     var query by rememberSaveable { mutableStateOf("") }
+    val loaded = state.items.isNotEmpty()
+    val languagesOnAtOpen = rememberChosenAtOpen(state.enabledLanguages, loaded)
+    val sourcesOffAtOpen = rememberChosenAtOpen(state.disabledSources, loaded)
+    val orderedItems = remember(state.items, languagesOnAtOpen, sourcesOffAtOpen) {
+        state.items.entries
+            .sortedBy { (language, _) -> language !in languagesOnAtOpen }
+            .map { (language, sources) -> language to sources.sortedBy { "${it.id}" in sourcesOffAtOpen } }
+    }
     // A language the query names keeps all its sources; any other keeps the sources whose names match
-    val shownItems = remember(state.items, query, context) {
-        state.items.mapNotNull { (language, sources) ->
+    val shownItems = remember(orderedItems, query, context) {
+        orderedItems.mapNotNull { (language, sources) ->
             val shown = if (LocaleHelper.sourceLanguageMatches(language, query, context)) {
                 sources
             } else {

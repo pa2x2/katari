@@ -72,6 +72,9 @@ class ExtensionDetailsViewModel(
         fun create(pkgName: String): ExtensionDetailsViewModel
     }
 
+    /** The sources turned off when the page opened: they are listed last, and a switch pressed since moves no row. */
+    private var offAtOpen: Set<Long>? = null
+
     val state: StateFlow<ExtensionDetailsState> = extensions.loaded
         .map { extensions -> extensions.firstOrNull { extension -> extension.pkgName == pkgName } }
         .distinctUntilChanged()
@@ -101,10 +104,12 @@ class ExtensionDetailsViewModel(
     ): Flow<ImmutableList<ExtensionDetailsSourceUiModel>> {
         return getExtensionSources.subscribe(extension)
             .map { sources ->
+                val listedLast = offAtOpen
+                    ?: sources.filterNot { it.enabled }.mapTo(mutableSetOf()) { it.source.id }.also { offAtOpen = it }
                 sources
                     .sortedWith(
                         compareBy(
-                            { !it.enabled },
+                            { it.source.id in listedLast },
                             { item ->
                                 item.source.name.takeIf { item.labelAsName }
                                     ?: LocaleHelper.getSourceDisplayName(
