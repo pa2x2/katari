@@ -18,6 +18,7 @@ import app.katari.presentation.kit.list.TrailingControlsLayout
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.pointer.pressable
+import app.katari.presentation.kit.progress.LinearProgressIndicator
 import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -28,7 +29,8 @@ import app.katari.presentation.kit.theme.KatariTheme
  *
  * Its end holds the [actionLabel] action, such as cancelling the update, and, when [onClick] opens the work's details,
  * the arrow that says so. They keep their place whatever the [lines] say: the lines wrap beside them, and only a window
- * too narrow for a word beside them moves them under the lines. [progress] (0..1) adds a bar under the lines.
+ * too narrow for a word beside them moves them under the lines. [progress] (0..1) adds a bar under the lines, which
+ * waves unless the amount isn't work [underWay], such as how far a title is read.
  * [mascot] leads the lines with Pon making that face, for a state worth one, such as an update that is checking.
  */
 @Composable
@@ -36,6 +38,7 @@ fun StatusLine(
     onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     progress: (() -> Float)? = null,
+    underWay: Boolean = true,
     actionLabel: String? = null,
     onAction: () -> Unit = {},
     mascot: PonFace? = null,
@@ -70,10 +73,12 @@ fun StatusLine(
         trailingGap = spacing.s,
         below = {
             if (progress != null) {
-                WavyProgressIndicator(
-                    modifier = Modifier.fillMaxWidth().padding(top = spacing.s),
-                    progress = progress,
-                )
+                val bar = Modifier.fillMaxWidth().padding(top = spacing.s)
+                if (underWay) {
+                    WavyProgressIndicator(modifier = bar, progress = progress)
+                } else {
+                    LinearProgressIndicator(modifier = bar, progress = progress)
+                }
             }
         },
         modifier = modifier
