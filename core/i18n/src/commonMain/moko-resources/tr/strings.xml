@@ -420,8 +420,6 @@
     <string name="pref_app_language">Uygulama dili</string>
     <string name="description_placeholder">Açıklama yok</string>
     <string name="theme_lavender">Lavanta</string>
-    <string name="delete_category">Kategoriyi sil</string>
-    <string name="delete_category_confirmation">\"%s\" kategorisini silmek istiyor musunuz?</string>
     <string name="internal_error">İç Hata: Daha çok bilgi için çökme günlüklerine bakın</string>
     <string name="pref_user_agent_string">Varsayılan kullanıcı aracısı</string>
     <string name="pref_reset_user_agent_string">Varsayılan kullanıcı aracısını sıfırla</string>
@@ -585,7 +583,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Şimdi kopyala</string>
     <string name="migrationListScreen.exitDialogTitle">Taşımayı durdur?</string>
     <string name="action_stop">Durdur</string>
-    <string name="pref_display_images_description">Manga açıklamalarında bulunan görselleri göster</string>
     <string name="pref_disallow_non_ascii_filenames">ASCII olmayan dosya isimlerine izin verme</string>
     <string name="pref_download_concurrent_pages">Tek seferde indirilen sayfa sayısı</string>
     <string name="pref_download_concurrent_pages_summary">Her kaynak için aynı anda indirilen sayfa sayısı</string>

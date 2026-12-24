@@ -415,8 +415,6 @@
     <string name="source_empty_screen">Nenhuma fonte encontrada</string>
     <string name="pref_reset_viewer_flags">Repor as definições do leitor por série</string>
     <string name="multi_lang">Multi</string>
-    <string name="delete_category_confirmation">Deseja eliminar a categoria \"%s\"?</string>
-    <string name="delete_category">Eliminar categoria</string>
     <string name="internal_error">InternalError: Verifique registos de falhas para mais informações</string>
     <string name="are_you_sure">Tem a certeza?</string>
     <string name="updates_last_update_info">Última atualização da biblioteca: %s</string>
@@ -549,7 +547,6 @@
     <string name="action_webview_close_tab">Fechar guia</string>
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="theme_monochrome">Monocromático</string>
-    <string name="pref_display_images_description">Renderizar imagens em descrições de mangá</string>
     <string name="pref_behavior">Comportamento</string>
     <string name="pref_disallow_non_ascii_filenames">Não permitir nomes de ficheiros não ASCII</string>
     <string name="pref_flash_duration">Duração do flash</string>

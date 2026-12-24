@@ -431,8 +431,6 @@
     <string name="custom_cover">Portada personalitzada</string>
     <string name="not_installed">No instal·lat</string>
     <string name="pref_app_language">Llengua de l’aplicació</string>
-    <string name="delete_category_confirmation">Voleu eliminar la categoria «%s»?</string>
-    <string name="delete_category">Elimina la categoria</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="description_placeholder">Sense descripció</string>
     <string name="internal_error">Error intern: Reviseu els registres de fallades per a més informació</string>
@@ -570,7 +568,6 @@
     <string name="action_edit_notes">Edita les notes</string>
     <string name="action_webview_close_tab">Tanca la pestanya</string>
     <string name="theme_catppuccin">Gatputxino</string>
-    <string name="pref_display_images_description">Renderitza les imatges a les descripcions dels mangues</string>
     <string name="pref_behavior">Comportament</string>
     <string name="pref_disallow_non_ascii_filenames">No permetis noms de fitxer que no siguin ASCII</string>
     <string name="storage_failed_to_create_download_directory">No s’ha pogut crear el directori de baixada</string>

@@ -395,7 +395,6 @@
     <string name="update_72hour">На всеки 3 дена</string>
     <string name="action_show_manga">Покажи манга</string>
     <string name="action_display_cover_only_grid">Решетка само с корици</string>
-    <string name="delete_category_confirmation">Искате ли да изтриете категорията \"%s\"?</string>
     <string name="internal_error">InternalError: Провери записите за крашове за повече информация</string>
     <string name="error_saving_picture">Грешка при запазването на изображението</string>
     <string name="update_already_running">Обновява се</string>
@@ -426,7 +425,6 @@
     <string name="action_move_to_top_all_for_series">Премести поредицата най-горе</string>
     <string name="theme_lavender">Лавандула</string>
     <string name="pref_app_language">Език на приложението</string>
-    <string name="delete_category">Изтрий категория</string>
     <string name="webview_data_deleted">Данните на WebView изчистени</string>
     <string name="pref_reset_viewer_flags_error">Настройките на четеца не можаха да бъдат нулирани</string>
     <string name="on_hiatus">Прекъсната за неопределен период</string>
@@ -539,7 +537,6 @@
     <string name="theme_catppuccin">Catppuccin</string>
     <string name="theme_tokyonight">Токийска нощ</string>
     <string name="pref_relative_format">Относителни времеви отпечатъци</string>
-    <string name="pref_display_images_description">Изобразяване на изображения в описанията на манга</string>
     <string name="pref_security">Сигурност</string>
     <string name="pref_telemetry">Анализи и записи от сривове</string>
     <string name="telemetry_summary">Изпращането на записи от сривове и данни за анализ ще ни позволи да откриваме и отстраняваме проблеми, да подобряваме производителността и да правим бъдещите актуализации по-съобразени с вашите нужди.</string>

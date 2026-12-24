@@ -14,7 +14,7 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The page after choosing to start from a backup: picking the file opens the restore's options, and the restore runs in
+ * The page after choosing to start from a backup: picking one opens the restore's options, and the restore runs in
  * the background while the guide goes on.
  */
 internal class RestoreStep : OnboardingStep {

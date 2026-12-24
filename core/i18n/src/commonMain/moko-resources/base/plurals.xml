@@ -72,6 +72,18 @@
         <item quantity="one">Delete the downloads of %d title?</item>
         <item quantity="other">Delete the downloads of %d titles?</item>
     </plurals>
+    <plurals name="delete_category_titles_stay">
+        <item quantity="one">Its %d title stays in your library.</item>
+        <item quantity="other">Its %d titles stay in your library.</item>
+    </plurals>
+    <plurals name="delete_category_titles_move_to_default">
+        <item quantity="one">Its %d title stays in your library and moves to Default.</item>
+        <item quantity="other">Its %d titles stay in your library and move to Default.</item>
+    </plurals>
+    <plurals name="delete_category_some_move_to_default">
+        <item quantity="one">%d of them moves to Default.</item>
+        <item quantity="other">%d of them move to Default.</item>
+    </plurals>
     <plurals name="titles_stay_in_library">
         <item quantity="one">The title stays in your library.</item>
         <item quantity="other">The titles stay in your library.</item>
@@ -245,8 +257,8 @@
         <item quantity="other">%d never</item>
     </plurals>
     <plurals name="next_unread_chapters">
-        <item quantity="one">Next unseen item</item>
-        <item quantity="other">Next %d unseen items</item>
+        <item quantity="one">Next unread item</item>
+        <item quantity="other">Next %d unread items</item>
     </plurals>
 
     <plurals name="restore_completed_message">
@@ -334,15 +346,7 @@
         <item quantity="other">%d chapters marked as unread</item>
     </plurals>
 
-    <plurals name="marked_chapters_seen">
-        <item quantity="one">%d chapter marked as seen</item>
-        <item quantity="other">%d chapters marked as seen</item>
-    </plurals>
 
-    <plurals name="marked_chapters_unseen">
-        <item quantity="one">%d chapter marked as unseen</item>
-        <item quantity="other">%d chapters marked as unseen</item>
-    </plurals>
 
     <plurals name="marked_episodes_watched">
         <item quantity="one">%d episode marked as watched</item>
@@ -354,14 +358,14 @@
         <item quantity="other">%d episodes marked as unwatched</item>
     </plurals>
 
-    <plurals name="marked_items_seen">
-        <item quantity="one">%d item marked as seen</item>
-        <item quantity="other">%d items marked as seen</item>
+    <plurals name="marked_items_read">
+        <item quantity="one">%d item marked as read</item>
+        <item quantity="other">%d items marked as read</item>
     </plurals>
 
-    <plurals name="marked_items_unseen">
-        <item quantity="one">%d item marked as unseen</item>
-        <item quantity="other">%d items marked as unseen</item>
+    <plurals name="marked_items_unread">
+        <item quantity="one">%d item marked as unread</item>
+        <item quantity="other">%d items marked as unread</item>
     </plurals>
 
     <plurals name="marked_titles_read">
@@ -384,15 +388,7 @@
         <item quantity="other">%d titles marked as unwatched</item>
     </plurals>
 
-    <plurals name="marked_titles_seen">
-        <item quantity="one">%d title marked as seen</item>
-        <item quantity="other">%d titles marked as seen</item>
-    </plurals>
 
-    <plurals name="marked_titles_unseen">
-        <item quantity="one">%d title marked as unseen</item>
-        <item quantity="other">%d titles marked as unseen</item>
-    </plurals>
 
     <plurals name="manga_num_chapters">
         <item quantity="one">%1$s chapter</item>

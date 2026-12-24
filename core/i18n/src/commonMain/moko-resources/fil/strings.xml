@@ -437,9 +437,7 @@
     <string name="pref_app_language">Wika ng app</string>
     <string name="theme_lavender">Lila</string>
     <string name="description_placeholder">Walang paglalarawan</string>
-    <string name="delete_category">Burahin ang kategorya</string>
     <string name="internal_error">InternalError: Tingnan ang mga crash log para sa karagdagang impormasyon</string>
-    <string name="delete_category_confirmation">Gusto mo bang burahin ang kategoryang \"%s\"?</string>
     <string name="pref_reset_user_agent_string">I-reset ang default na string ng user agent</string>
     <string name="pref_user_agent_string">Default na string ng user agent</string>
     <string name="appwidget_updates_description">Tingnan ang mga kamakailang nai-update na entry sa iyong aklatan</string>
@@ -603,7 +601,6 @@
     <string name="migrationListScreen.unknownLatestChapter">Di-alam</string>
     <string name="migrationListScreenTitleWithProgress">Lumipat (%1$d/%2$d)</string>
     <string name="action_stop">Ihinto</string>
-    <string name="pref_display_images_description">I-render ang mga imahe sa mga paglalarawan ng manga</string>
     <string name="pref_disallow_non_ascii_filenames">Di-payagan ang mga non-ASCII na filename</string>
     <string name="pref_download_concurrent_sources">Kasabay na pag-download ng source</string>
     <string name="pref_download_concurrent_pages">Kasabay na pag-download ng pahina</string>

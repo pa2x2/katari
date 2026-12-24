@@ -405,8 +405,6 @@
     <string name="disabled_nav">असक्षम</string>
     <string name="action_sort_unread_count">नपढिएको संख्या</string>
     <string name="action_close">बन्द गर्नुहोस्</string>
-    <string name="delete_category_confirmation">के तपाई \"%s\" वर्ग हटाउन चाहनु हुन्छ?</string>
-    <string name="delete_category">वर्ग हटाउनुहोस्</string>
     <string name="action_search_hint">खोज्नुहोस्…</string>
     <string name="pref_reader_summary">पढ्ने मोड, प्रदर्शन, नेभिगेसन</string>
     <string name="pref_browse_summary">स्रोतहरू, एक्सटेन्शनहरू, ग्लोबल खोज</string>
@@ -559,7 +557,6 @@
     <string name="clear_database_text">तपाईं डाटाबेसबाट इन्ट्रीहरू हटाउन लाग्दै हुनुहुन्छ</string>
     <string name="storage_failed_to_create_download_directory">डाउनलोड directory सिर्जना गर्न असफल भयो</string>
     <string name="theme_catppuccin">क्याटपुचिन</string>
-    <string name="pref_display_images_description">mangaको विवरणहरूमा तस्वीर देखाउनुहोस</string>
     <string name="migrationConfigScreen.selectedHeader">चयन गरिएको</string>
     <string name="migrationConfigScreen.availableHeader">उपलब्ध</string>
     <string name="migrationConfigScreen.selectNoneLabel">कुनै पनि चयन नगर्नुहोस्</string>

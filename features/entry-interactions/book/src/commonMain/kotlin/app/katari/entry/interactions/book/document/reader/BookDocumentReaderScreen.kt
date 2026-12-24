@@ -618,6 +618,7 @@ internal fun BookDocumentReaderScreen(
             if (bookSearchVisible) {
                 BookDocumentBookSearchSheet(
                     query = search.query.orEmpty(),
+                    oneChapter = state.hasOneChapter,
                     bookSearch = bookSearch,
                     onResultClick = { result ->
                         bookSearchVisible = false

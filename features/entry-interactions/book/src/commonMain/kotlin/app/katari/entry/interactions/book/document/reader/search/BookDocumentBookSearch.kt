@@ -25,7 +25,7 @@ internal data class BookDocumentBookSearchResult(
     fun locates(found: BookDocumentSearchMatch): Boolean = found.resourceId == resourceId && found.match == match
 }
 
-/** [results] lists the first of the chapter's [matchCount] matches. */
+/** [results] lists the first of the chapter's [matchCount] matches, or all of them in a book of one chapter. */
 internal data class BookDocumentChapterSearchResults(
     val chapter: EntryChapter,
     val matchCount: Int,
@@ -65,9 +65,10 @@ internal class BookDocumentBookSearch(
         open: Map<Long, PreparedBookDocumentPublication>,
     ): Flow<BookDocumentBookSearchProgress> = flow {
         val found = mutableListOf<BookDocumentChapterSearchResults>()
+        val resultsPerChapter = if (chapters.size == 1) Int.MAX_VALUE else RESULTS_PER_CHAPTER
         emit(BookDocumentBookSearchProgress(0, chapters.size, emptyList()))
         chapters.forEachIndexed { index, chapter ->
-            searchChapter(chapter, query, open[chapter.id])?.let(found::add)
+            searchChapter(chapter, query, open[chapter.id], resultsPerChapter)?.let(found::add)
             emit(BookDocumentBookSearchProgress(index + 1, chapters.size, found.toList()))
         }
     }.flowOn(Dispatchers.IO)
@@ -76,8 +77,9 @@ internal class BookDocumentBookSearch(
         chapter: EntryChapter,
         query: String,
         open: PreparedBookDocumentPublication?,
+        maxResults: Int,
     ): BookDocumentChapterSearchResults? {
-        open?.let { return it.search(chapter, query) }
+        open?.let { return it.search(chapter, query, maxResults) }
         val session = try {
             openDownloaded(chapter)
         } catch (error: CancellationException) {
@@ -86,19 +88,22 @@ internal class BookDocumentBookSearch(
             logcat(LogPriority.WARN, error) { "Failed to open a downloaded BOOK chapter for search" }
             null
         } ?: return null
-        return session.use { (it.preparedPublication as? PreparedBookDocumentPublication)?.search(chapter, query) }
+        return session.use {
+            (it.preparedPublication as? PreparedBookDocumentPublication)?.search(chapter, query, maxResults)
+        }
     }
 
     private fun PreparedBookDocumentPublication.search(
         chapter: EntryChapter,
         query: String,
+        maxResults: Int,
     ): BookDocumentChapterSearchResults? {
         var matchCount = 0
         val results = buildList {
             documents.forEach { document ->
                 val matches = bookDocumentTextMatches(document.content.text, query)
                 matchCount += matches.size
-                matches.take((RESULTS_PER_CHAPTER - size).coerceAtLeast(0)).forEach { match ->
+                matches.take((maxResults - size).coerceAtLeast(0)).forEach { match ->
                     add(document.result(chapter, match))
                 }
             }

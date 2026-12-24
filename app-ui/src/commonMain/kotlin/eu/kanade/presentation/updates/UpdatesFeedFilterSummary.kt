@@ -34,7 +34,7 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * "Unseen · Manga · not Dropped": every filter in use, named the way the filter sheet names it.
+ * "Unread · Manga · not Dropped": every filter in use, named the way the filter sheet names it.
  *
  * @param sources source names by id.
  */
@@ -48,7 +48,7 @@ fun updatesFeedFilterSummary(
     val parts = buildList {
         listOf(
             filter.downloaded to stringResource(MR.strings.label_downloaded),
-            filter.unseen to stringResource(MR.strings.action_filter_unseen),
+            filter.unseen to stringResource(MR.strings.action_filter_unread),
             filter.started to stringResource(MR.strings.label_started),
             filter.bookmarked to stringResource(MR.strings.action_filter_bookmarked),
         ).forEach { (state, label) -> filterStateLabel(state, label)?.let(::add) }

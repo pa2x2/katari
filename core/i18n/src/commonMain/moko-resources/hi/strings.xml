@@ -413,9 +413,7 @@
     <string name="empty_backup_error">बैकअप करने के लिए कोई पुस्तकालय प्रविष्टि नहीं</string>
     <string name="theme_lavender">लैवेंडर</string>
     <string name="pref_app_language">ऐप की भाषा</string>
-    <string name="delete_category">श्रेणी हटाएँ</string>
     <string name="description_placeholder">कोई विवरण नहीं</string>
-    <string name="delete_category_confirmation">क्या आप %s कैटेगरी को हटाना चाहते हैं ?</string>
     <string name="pref_reset_viewer_flags">प्रति श्रृंखला रीडर सेटिंग्स को रीसेट करें</string>
     <string name="pref_reset_viewer_flags_error">पाठक सेटिंग रीसेट नहीं की जा सकी</string>
     <string name="not_installed">इनस्टॉल नहीं हुआ है</string>
@@ -499,7 +497,6 @@
     <string name="theme_nord">नॉर्ड</string>
     <string name="pref_relative_format">सापेक्ष समय-चिह्न</string>
     <string name="pref_relative_format_summary">\"%2$s\" के बजाय \"%1$s\"</string>
-    <string name="pref_display_images_description">मंगा विवरण में चित्र दिखाएँ</string>
     <string name="pref_security">सुरक्षा</string>
     <string name="pref_telemetry">एनालिटिक्स और क्रैश लॉग्स</string>
     <string name="telemetry_summary">क्रैश लॉग्स और एनालिटिक्स भेजने से हम समस्याएँ पहचानकर ठीक कर पाएँगे, प्रदर्शन सुधार पाएँगे, और भविष्य के अपडेट आपकी ज़रूरतों के अनुसार बना पाएँगे</string>

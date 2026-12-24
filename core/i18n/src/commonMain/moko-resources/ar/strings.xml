@@ -418,11 +418,9 @@
     <string name="custom_cover">غلاف مخصص</string>
     <string name="not_installed">غير مثبت</string>
     <string name="pref_app_language">لغة تطبيق</string>
-    <string name="delete_category_confirmation">هل تُريد محو هذه الفئة \"%s\"؟</string>
     <string name="internal_error">خطأ داخلي: تحقق من سجل الأعطال لمزيداً من المعلومات</string>
     <string name="pref_reset_user_agent_string">اعادة ضبط وتر وكيل ألمستخدم الإفتراضي</string>
     <string name="pref_user_agent_string">وتر وكيل المستخدم الافتراضي</string>
-    <string name="delete_category">مسح الفئة</string>
     <string name="description_placeholder">لا وصف</string>
     <string name="theme_lavender">أُرجواني</string>
     <string name="appwidget_unavailable_locked">لا تتاح الأداة حال تمكين قفل التطبيق</string>
@@ -556,7 +554,6 @@
     <string name="non_library_settings">جميع الإدخالات المقروئة</string>
     <string name="possible_duplicates_title">التكرارات المحتملة</string>
     <string name="theme_catppuccin">كاتبوتشين</string>
-    <string name="pref_display_images_description">عرض الصور في وصف المجلات</string>
     <string name="export">يصدّر</string>
     <string name="library_exported">تم تصدير المكتبة</string>
     <string name="clear_database_text">أنت على وشك إزالة الإدخالات من قاعدة البيانات</string>

@@ -434,8 +434,6 @@
     <string name="theme_lavender">Лаванда</string>
     <string name="description_placeholder">Без описания</string>
     <string name="internal_error">InternalError: Проверьте журнал сбоев для дополнительной информации</string>
-    <string name="delete_category_confirmation">Хотите ли вы удалить категорию \"%s\"?</string>
-    <string name="delete_category">Удалить категорию</string>
     <string name="pref_user_agent_string">User agent по умолчанию</string>
     <string name="pref_reset_user_agent_string">Сбросить user agent по умолчанию</string>
     <string name="appwidget_unavailable_locked">Виджет недоступен при включённой блокировке биометрией</string>
@@ -610,7 +608,6 @@
     <string name="migrationListScreen.copyNowActionLabel">Копировать сейчас</string>
     <string name="migrationListScreen.searchManuallyActionLabel">Искать вручную</string>
     <string name="migrationListScreen.migrateNowActionLabel">Перенести сейчас</string>
-    <string name="pref_display_images_description">Отрисововать изображения в описаниях серий</string>
     <string name="pref_disallow_non_ascii_filenames">Не позволять наименования файлов в виде non-ASCII</string>
     <string name="pref_download_concurrent_sources">Параллельные загрузки с источников</string>
     <string name="action_webview_close_tab">Закрыть вкладку</string>

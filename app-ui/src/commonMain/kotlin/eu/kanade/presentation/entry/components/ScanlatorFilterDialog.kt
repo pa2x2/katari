@@ -64,7 +64,9 @@ fun ScanlatorFilterDialog(
         val isExcluded = scanlator in mutableExcludedScanlators
         TriStateRow(
             title = scanlator,
-            subtitle = stringResource(MR.strings.scanlator_not_credited).takeIf { scanlator !in availableScanlators },
+            subtitle = stringResource(presentation.scanlatorNotCreditedLabel).takeIf {
+                scanlator !in availableScanlators
+            },
             state = if (isExcluded) TriState.ENABLED_NOT else TriState.DISABLED,
             onStateChange = {
                 if (isExcluded) {

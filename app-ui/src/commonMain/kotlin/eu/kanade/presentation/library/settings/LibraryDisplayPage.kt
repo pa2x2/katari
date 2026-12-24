@@ -46,7 +46,7 @@ internal fun LibraryDisplayPage(
     RowGroupHeader(stringResource(MR.strings.overlay_header))
     RowGroup {
         row { PreferenceToggleRow(stringResource(MR.strings.action_display_download_badge), preferences.downloadBadge) }
-        row { PreferenceToggleRow(stringResource(MR.strings.action_display_unseen_badge), preferences.unreadBadge) }
+        row { PreferenceToggleRow(stringResource(MR.strings.action_display_unread_badge), preferences.unreadBadge) }
         row { PreferenceToggleRow(stringResource(MR.strings.local_source), preferences.localBadge) }
         row {
             PreferenceToggleRow(stringResource(MR.strings.language), preferences.languageBadge)

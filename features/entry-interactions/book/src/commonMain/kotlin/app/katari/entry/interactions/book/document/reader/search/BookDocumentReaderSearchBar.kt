@@ -18,11 +18,13 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The reader's top panel while searching: the query with a "1 of 2" counter, the previous and next match, and once
- * something is typed, Search all chapters in a pill beneath.
+ * something is typed, Search all chapters in a pill beneath. In a book of [oneChapter] the query covers the whole book
+ * already, so the pill offers the list of its matches.
  */
 @Composable
 internal fun BookDocumentReaderSearchBar(
     search: BookDocumentChapterSearch,
+    oneChapter: Boolean,
     onStep: (forward: Boolean) -> Unit,
     onSearchAllChapters: () -> Unit,
     onClose: () -> Unit,
@@ -36,7 +38,13 @@ internal fun BookDocumentReaderSearchBar(
             if (query.isNotBlank()) {
                 OverlayPill {
                     Button(
-                        label = stringResource(MR.strings.book_reader_search_all_chapters),
+                        label = stringResource(
+                            if (oneChapter) {
+                                MR.strings.book_reader_search_show_all
+                            } else {
+                                MR.strings.book_reader_search_all_chapters
+                            },
+                        ),
                         onClick = onSearchAllChapters,
                         style = ButtonStyle.Text,
                         icon = MaterialSymbols.Rounded.Search,

@@ -13,7 +13,7 @@ internal class SeedRestore : DesktopScene {
     override fun run(scene: SceneContext) {
         Desktop.click(Selector.textStartsWith("I have a backup"))
         nextGuideStep(awaiting = "Restore backup")
-        Desktop.click(Selector.text("Choose a backup file"))
+        Desktop.click(Selector.text("Choose a backup"))
         // Restore offers the backups its destinations keep beside a file; none is set up yet.
         Desktop.click(Selector.text("Choose a file…"))
         FileDialog.choose(scene.argument("seed"))

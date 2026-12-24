@@ -6,7 +6,6 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
-import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.TextRole
@@ -18,8 +17,8 @@ import tachiyomi.domain.source.model.Source
 
 /**
  * How a feed is named wherever it is shown. [title] is the user's name for the feed or its preset name, and
- * [subtitle] says where it comes from, with the source language so per-language copies of a source can be told apart.
- * [line] names it on one line where there's no room for both, such as in the sidebar: the user's name, or the preset
+ * [subtitle] says where it comes from, with the language of a source in one, so per-language copies of a source can be
+ * told apart. [line] names it on one line where there's no room for both, such as in the sidebar: the user's name, or the preset
  * with its source.
  */
 @Immutable
@@ -54,14 +53,13 @@ internal fun feedLabel(
 
 @Composable
 internal fun rememberFeedLabel(feed: SourceFeed, source: Source, preset: SourceFeedPreset): FeedLabel {
-    val context = currentPlatformContext()
     val presetName = preset.displayName()
     return remember(feed.title, presetName, source.name, source.lang) {
         feedLabel(
             customTitle = feed.title,
             presetName = presetName,
             sourceName = source.name,
-            languageName = LocaleHelper.getSourceDisplayName(source.lang, context),
+            languageName = LocaleHelper.getSourceLanguageName(source.lang)?.name.orEmpty(),
         )
     }
 }

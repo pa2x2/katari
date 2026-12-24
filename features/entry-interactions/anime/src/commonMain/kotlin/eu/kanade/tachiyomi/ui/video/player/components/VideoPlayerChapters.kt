@@ -53,7 +53,7 @@ internal fun VideoPlayerChapterLabel(
         horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.xxs),
     ) {
         Text(
-            text = "· ${name.text()}",
+            text = name.text(),
             modifier = Modifier.weight(1f, fill = false),
             role = TextRole.Body,
             tone = ContentTone.OnMedia,

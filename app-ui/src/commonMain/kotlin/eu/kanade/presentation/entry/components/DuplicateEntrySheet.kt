@@ -39,7 +39,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.presentation.entry.entryTypePresentation
 import eu.kanade.tachiyomi.source.entry.EntryType
-import eu.kanade.tachiyomi.source.sourceNotInstalledName
+import eu.kanade.tachiyomi.source.visualName
 import tachiyomi.domain.entry.model.DuplicateEntryCandidate
 import tachiyomi.domain.entry.model.DuplicateMatchReason
 import tachiyomi.domain.entry.model.Entry
@@ -157,7 +157,7 @@ private fun ColumnScope.DuplicateEntryLines(
         spans = listOfNotNull(
             if (sourceInfo.isMissing) {
                 TonedSpan(
-                    stringResource(MR.strings.source_not_installed, sourceInfo.sourceNotInstalledName()),
+                    stringResource(MR.strings.source_not_installed, sourceInfo.visualName()),
                     ContentTone.Error,
                 )
             } else {

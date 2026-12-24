@@ -38,6 +38,7 @@ import tachiyomi.domain.entry.repository.EntryRepository
 import tachiyomi.domain.library.model.EntryRuleMode
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.library.service.LibraryUpdateQueue
+import tachiyomi.domain.library.update.model.EntryUpdateOutcome
 import tachiyomi.domain.library.update.model.LibraryUpdateRunSummary
 import tachiyomi.domain.library.update.model.LibraryUpdateStart
 import tachiyomi.domain.library.update.model.LibraryUpdateState
@@ -87,7 +88,7 @@ class LibraryUpdateReportViewModel(
             }
         val pausedEntryIds = rulesRepository.subscribeEntryModes()
             .map { modes -> modes.filterValues { it == EntryRuleMode.NEVER }.keys }
-        // Rechecks started from the report fold into it without starting a run of their own.
+        // Checks started from the report fold into it without starting a run of their own.
         val update = libraryUpdateQueue.activeProfileState(activeProfileProvider)
         val otherDevice = combine(newerOtherDeviceUpdate.subscribe(), reportRepository.subscribeLatestSummary()) {
                 update,
@@ -117,7 +118,11 @@ class LibraryUpdateReportViewModel(
 
     // Actions that can't work for an entry are left out of the report instead of doing nothing when tapped.
     private suspend fun resolve(report: LibraryUpdateReport): State.Ready {
-        val failures = report.failingRepeatedly + report.failingSources.flatMap { it.items }
+        val separate = report.checkedSeparately
+        val failingRepeatedly = report.failingRepeatedly +
+            separate?.items.orEmpty().filter { it.status.isFailingRepeatedly }
+        val failures = failingRepeatedly +
+            (report.failingSources + separate?.failingSources.orEmpty()).flatMap { it.items }
         val sourceNames = report.allItems().map { it.entry.source }.distinct()
             .map(sourceManager::getDisplayInfo)
             .filter { it.hasKnownName }
@@ -129,7 +134,7 @@ class LibraryUpdateReportViewModel(
                 },
             ),
             sourceNames = sourceNames,
-            webViews = report.failingRepeatedly.mapNotNull { item ->
+            webViews = failingRepeatedly.mapNotNull { item ->
                 (webViewFeature.resolveEntry(item.entry) as? EntryWebViewResolution.Available)
                     ?.let { item.entry.id to it }
             }
@@ -141,7 +146,11 @@ class LibraryUpdateReportViewModel(
                     ?.let { item.entry.id to it }
             }
                 .toMap(),
-            newChapters = newChaptersOf(report.newChapters),
+            newChapters = newChaptersOf(
+                report.newChapters + separate?.items.orEmpty().filter {
+                    it.status.outcome == EntryUpdateOutcome.NEW_CHAPTERS
+                },
+            ),
             sourcePauses = emptyMap(),
             pausedEntryIds = emptySet(),
             update = null,
@@ -165,7 +174,10 @@ class LibraryUpdateReportViewModel(
     private fun LibraryUpdateReport.allItems(): List<LibraryUpdateReport.Item> =
         sharedFailure?.items.orEmpty() + failingSources.flatMap { it.items } + failingRepeatedly + failed +
             newChapters + noChanges + skipped.values.flatten() + notChecked.values.flatten() +
-            pausedSources.flatMap { it.items }
+            pausedSources.flatMap { it.items } + checkedSeparately?.allItems().orEmpty()
+
+    private fun LibraryUpdateReport.CheckedSeparately.allItems(): List<LibraryUpdateReport.Item> =
+        sharedFailure?.items.orEmpty() + failingSources.flatMap { it.items } + items + noChanges
 
     suspend fun openChapter(context: PlatformContext, entry: Entry, chapter: EntryChapter): EntryOpenResult {
         return entryOpenFeature.open(context, entry, chapter)
@@ -228,7 +240,7 @@ class LibraryUpdateReportViewModel(
             /** By source id, the pauses in effect now. */
             val sourcePauses: Map<Long, SourceUpdatePause>,
             val pausedEntryIds: Set<Long>,
-            /** This profile's update while it runs or waits its turn, such as a recheck folding into the report. */
+            /** This profile's update while it runs or waits its turn, such as a check folding into the report. */
             val update: LibraryUpdateState?,
             override val otherDevice: OtherDeviceReport?,
         ) : State

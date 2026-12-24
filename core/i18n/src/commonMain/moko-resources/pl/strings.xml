@@ -422,8 +422,6 @@
     <string name="rotation_reverse_portrait">Do góry nogami</string>
     <string name="pref_user_agent_string">Domyślny user agent string</string>
     <string name="pref_reset_user_agent_string">Zresetuj domyślny user agent string</string>
-    <string name="delete_category_confirmation">Czy chcesz usunąć kategorię \"%s\"?</string>
-    <string name="delete_category">Usuń kategorię</string>
     <string name="internal_error">InternalError: sprawdź log błędów po więcej informacji</string>
     <string name="update_already_running">Aktualizacja już trwa</string>
     <string name="theme_tidalwave">Tsunami</string>
@@ -548,7 +546,6 @@
     <string name="action_edit_notes">Edytuj notatki</string>
     <string name="action_webview_close_tab">Zamknij kartę</string>
     <string name="theme_monochrome">Monochromatyczny</string>
-    <string name="pref_display_images_description">Wyświetlaj obrazy w opisach mang</string>
     <string name="storage_failed_to_create_download_directory">Nie udało się utworzyć folderu pobierania</string>
     <string name="storage_failed_to_create_directory">Nie udało się utworzyć folderu: %s</string>
     <string name="export">Eksportuj</string>

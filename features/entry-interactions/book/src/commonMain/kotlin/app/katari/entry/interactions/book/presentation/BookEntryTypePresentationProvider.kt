@@ -2,6 +2,7 @@ package app.katari.entry.interactions.book.presentation
 
 import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentation
 import app.katari.entry.interactions.presentation.EntryMarkedVocabulary
+import app.katari.entry.interactions.presentation.EntryMergeVocabulary
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
 import app.katari.entry.interactions.presentation.EntryReleaseEstimateVocabulary
@@ -17,18 +18,18 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
     override val presentation = EntryTypePresentation(
         displayNameLabel = MR.strings.entry_type_book,
         badgeIcon = MaterialSymbols.AutoMirroredRounded.MenuBook,
-        markAsConsumedLabel = MR.strings.action_mark_as_seen,
-        markAsUnconsumedLabel = MR.strings.action_mark_as_unseen,
-        markPreviousAsConsumedLabel = MR.strings.action_mark_previous_as_seen,
+        markAsConsumedLabel = MR.strings.action_mark_as_read,
+        markAsUnconsumedLabel = MR.strings.action_mark_as_unread,
+        markPreviousAsConsumedLabel = MR.strings.action_mark_previous_as_read,
         markedConsumed = EntryMarkedVocabulary(
-            childrenPlural = MR.plurals.marked_chapters_seen,
-            titlesPlural = MR.plurals.marked_titles_seen,
+            childrenPlural = MR.plurals.marked_chapters_read,
+            titlesPlural = MR.plurals.marked_titles_read,
         ),
         markedUnconsumed = EntryMarkedVocabulary(
-            childrenPlural = MR.plurals.marked_chapters_unseen,
-            titlesPlural = MR.plurals.marked_titles_unseen,
+            childrenPlural = MR.plurals.marked_chapters_unread,
+            titlesPlural = MR.plurals.marked_titles_unread,
         ),
-        unconsumedIndicatorLabel = MR.strings.action_filter_unseen,
+        unconsumedIndicatorLabel = MR.strings.unread,
         bookmarkChildLabel = MR.strings.action_bookmark,
         removeBookmarkChildLabel = MR.strings.action_remove_bookmark,
         filterUnconsumedLabel = MR.strings.action_filter_unread,
@@ -46,6 +47,15 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         childNumberDisplayLabel = MR.strings.display_mode_chapter,
         childNumberShortLabel = MR.strings.display_mode_chapter_short,
         currentVersionLabel = MR.strings.merge_version_reading,
+        merge = EntryMergeVocabulary(
+            versionsSummary = MR.strings.merge_kind_versions_summary,
+            partsExplanation = MR.strings.merge_editor_summary,
+            versionsExplanation = MR.strings.merge_editor_summary_versions,
+            mainKeepsLabel = MR.strings.merge_editor_main_keeps,
+            firstTitleLabel = MR.strings.merge_editor_read_first,
+            listTitle = MR.strings.merge_editor_preview,
+        ),
+        goToCurrentChildLabel = MR.strings.action_go_to_current_chapter,
         childNameSettingTitle = MR.strings.name_chapters_by,
         childNumberSettingLabel = MR.strings.show_chapter_number,
         deleteChildrenConfirmationLabel = MR.strings.confirm_delete_chapters,
@@ -57,6 +67,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         scanlatorLabel = MR.strings.scanlator_translator,
         excludeScanlatorsLabel = MR.strings.exclude_translators,
         noScanlatorsFoundLabel = MR.strings.no_translators_found,
+        scanlatorNotCreditedLabel = MR.strings.scanlator_not_credited,
         noNextChildLabel = MR.strings.no_next_chapter,
         viewerUnavailableLabel = MR.strings.viewer_unavailable_reading,
         settingsTitle = MR.strings.chapter_settings,
@@ -67,7 +78,7 @@ internal object BookEntryTypePresentationProvider : EntryTypePresentationProvide
         downloadAmountPlural = MR.plurals.download_amount,
         alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_chapters,
         deletedDownloadsPlural = MR.plurals.downloaded_chapters_are_deleted,
-        downloadUnconsumedLabel = MR.strings.download_unseen,
+        downloadUnconsumedLabel = MR.strings.download_unread,
         newChildrenHeaderLabel = MR.strings.entry_new_chapters_header,
         downloadNewChildrenLabel = MR.strings.download_new_chapters,
         downloadNumberSortLabel = MR.strings.action_order_by_chapter_number,

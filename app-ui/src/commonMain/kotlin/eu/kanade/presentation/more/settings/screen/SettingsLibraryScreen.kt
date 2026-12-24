@@ -133,7 +133,7 @@ class SettingsLibraryScreen : SearchableSettings() {
                         LibraryPreferences.ChapterSwipeAction.ToggleBookmark to
                             stringResource(MR.strings.action_bookmark),
                         LibraryPreferences.ChapterSwipeAction.ToggleRead to
-                            stringResource(MR.strings.action_mark_as_seen),
+                            stringResource(MR.strings.action_mark_as_read),
                         LibraryPreferences.ChapterSwipeAction.Download to
                             stringResource(MR.strings.action_download),
                     ),
@@ -147,7 +147,7 @@ class SettingsLibraryScreen : SearchableSettings() {
                         LibraryPreferences.ChapterSwipeAction.ToggleBookmark to
                             stringResource(MR.strings.action_bookmark),
                         LibraryPreferences.ChapterSwipeAction.ToggleRead to
-                            stringResource(MR.strings.action_mark_as_seen),
+                            stringResource(MR.strings.action_mark_as_read),
                         LibraryPreferences.ChapterSwipeAction.Download to
                             stringResource(MR.strings.action_download),
                     ),
@@ -213,7 +213,7 @@ class SettingsLibraryScreen : SearchableSettings() {
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.unreadBadge,
-                title = stringResource(MR.strings.action_display_unseen_badge),
+                title = stringResource(MR.strings.action_display_unread_badge),
             ),
             Preference.PreferenceItem.SwitchPreference(
                 preference = libraryPreferences.localBadge,

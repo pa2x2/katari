@@ -46,12 +46,10 @@ internal fun NewChaptersRow(
         ReportRow(
             entry = entry,
             title = entry.title,
-            subtitle = item.withRecheck(
-                single?.let(entry::nameOf) ?: pluralStringResource(
-                    MR.plurals.library_updates_new_chapters,
-                    item.status.newChapters,
-                    item.status.newChapters,
-                ),
+            subtitle = single?.let(entry::nameOf) ?: pluralStringResource(
+                entry.type.entryTypePresentation().updateNotification.childGeneric,
+                item.status.newChapters,
+                item.status.newChapters,
             ),
             sourceName = sourceName,
             onClick = { if (single != null) onOpenChapter(entry, single) else onClickEntry(entry) },
@@ -70,12 +68,10 @@ internal fun NewChaptersRow(
                 TonedText(
                     spans = listOfNotNull(
                         TonedSpan(
-                            item.withRecheck(
-                                pluralStringResource(
-                                    entry.type.entryTypePresentation().childCountPlural,
-                                    chapters.size,
-                                    chapters.size.toString(),
-                                ),
+                            pluralStringResource(
+                                entry.type.entryTypePresentation().childCountPlural,
+                                chapters.size,
+                                chapters.size.toString(),
                             ),
                         ),
                         sourceName?.let { TonedSpan(it) },

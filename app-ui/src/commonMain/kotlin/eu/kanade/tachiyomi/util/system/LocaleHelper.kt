@@ -61,14 +61,12 @@ object LocaleHelper {
         getSourceLanguageName(lang)?.matches(query)
             ?: getSourceDisplayName(lang, context).contains(query.trim(), ignoreCase = true)
 
-    fun getShortDisplayName(lang: String?, uppercase: Boolean = false): String {
-        return when (lang) {
-            null -> ""
-            "es-419" -> "es-la"
-            "zh-CN" -> "zh-hans"
-            "zh-TW" -> "zh-hant"
-            else -> lang
-        }
-            .let { if (uppercase) it.uppercase(Locale.ENGLISH) else it }
+    /** The code of the language [lang] stands for, such as "EN", or its display name when it is no language. */
+    fun getShortDisplayName(lang: String, context: PlatformContext): String = when {
+        statedLanguage(lang) == null -> getSourceDisplayName(lang, context)
+        lang == "es-419" -> "ES-LA"
+        lang == "zh-CN" -> "ZH-HANS"
+        lang == "zh-TW" -> "ZH-HANT"
+        else -> lang.uppercase(Locale.ENGLISH)
     }
 }

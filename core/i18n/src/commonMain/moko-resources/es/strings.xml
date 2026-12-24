@@ -420,8 +420,6 @@
     <string name="pref_app_language">Idioma de la aplicación</string>
     <string name="theme_lavender">Lavanda</string>
     <string name="description_placeholder">Sin descripción</string>
-    <string name="delete_category">Borrar categoría</string>
-    <string name="delete_category_confirmation">¿Quieres borrar la categoría «%s»?</string>
     <string name="internal_error">InternalError: Mira el registro de depuración para más información</string>
     <string name="pref_user_agent_string">Identificarse como otro navegador web («user agent»)</string>
     <string name="pref_reset_user_agent_string">Volver a la identificación de navegador («user agent») original</string>
@@ -585,7 +583,6 @@
     <string name="migrationListScreen.noMatchFoundText">No se encontraron títulos alternativos</string>
     <string name="migrationListScreenTitleWithProgress">Migrando (%1$d/%2$d)</string>
     <string name="migrationListScreen.migrateNowActionLabel">Migrar ahora</string>
-    <string name="pref_display_images_description">Ver imágenes en las descripciones de manga</string>
     <string name="pref_disallow_non_ascii_filenames">Prohibir los nombres de archivo que no sean ASCII</string>
     <string name="pref_download_concurrent_sources">Descarga simultánea desde fuentes</string>
     <string name="pref_download_concurrent_pages">Descarga simultánea de páginas</string>

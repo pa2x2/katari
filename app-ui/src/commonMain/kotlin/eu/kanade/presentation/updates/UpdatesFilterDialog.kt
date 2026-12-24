@@ -106,7 +106,7 @@ fun unifiedUpdatesFilterOptions(): List<UpdatesFilterOption> {
             preference = UpdatesPreferences::filterDownloaded,
         ),
         UpdatesFilterOption(
-            label = MR.strings.action_filter_unseen,
+            label = MR.strings.action_filter_unread,
             preference = UpdatesPreferences::filterUnread,
         ),
         UpdatesFilterOption(

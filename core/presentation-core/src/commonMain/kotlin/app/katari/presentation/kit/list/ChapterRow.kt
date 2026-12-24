@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -126,7 +127,7 @@ fun ChapterRow(
     previewAspectRatio: Float? = null,
     previewSlotAspectRatio: Float? = null,
     onPreviewClick: (() -> Unit)? = null,
-    unreadLabel: String = stringResource(MR.strings.action_filter_unseen),
+    unreadLabel: String = stringResource(MR.strings.action_filter_unread),
     selected: Boolean = false,
     depth: Int = 0,
     onLongClick: (() -> Unit)? = null,
@@ -284,7 +285,7 @@ fun ChapterRow(
 fun ChapterMarks(
     unread: Boolean,
     bookmark: Boolean,
-    unreadLabel: String = stringResource(MR.strings.action_filter_unseen),
+    unreadLabel: String = stringResource(MR.strings.action_filter_unread),
     role: TextRole = TextRole.Body,
 ) {
     if (unread) {
@@ -392,14 +393,16 @@ data class ChapterLock(
 }
 
 /**
- * Background work done or under way on a chapter, such as its translation, as [ChapterWorkMarks] shows it. [failure] is
- * what pressing the mark of failed work opens.
+ * Background work done or under way on a chapter, such as its translation, as [ChapterWorkMarks] shows it. [progress] is
+ * how far work under way has come, such as "7/24", which [description] says too. [failure] is what pressing the mark of
+ * failed work opens.
  */
 @Immutable
 data class ChapterWorkMark(
     val icon: ImageVector,
     val state: ChapterWorkMarkState,
     val description: String,
+    val progress: String? = null,
     val failure: ChapterWorkFailureMenu? = null,
 )
 
@@ -419,7 +422,7 @@ enum class ChapterWorkMarkState {
 
 /**
  * A small icon for each kind of work done or under way on a chapter, such as its translation, toned by its state: lit
- * when done or working and grey while it waits. Failed work shows a red warning sign instead, which opens a menu with
+ * when done or working, with how far it has come beside it while it works, and grey while it waits. Failed work shows a red warning sign instead, which opens a menu with
  * the reason and what to do about it, as a failed download's icon does. Place them after the text they follow, such as a
  * chapter's details; [role] is that text's role, which they match in height. Each reads its [ChapterWorkMark.description]
  * to screen readers.
@@ -436,6 +439,16 @@ fun ChapterWorkMarks(
             WorkMarkIcon(mark, size)
         } else {
             FailedWorkMark(mark, failure, size)
+        }
+        mark.progress?.let {
+            Text(
+                text = it,
+                // The icon's description says it already
+                modifier = Modifier.clearAndSetSemantics {},
+                role = role,
+                tone = ContentTone.Primary,
+                maxLines = 1,
+            )
         }
     }
 }
