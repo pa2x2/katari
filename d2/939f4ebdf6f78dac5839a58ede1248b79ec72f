@@ -1,0 +1,23 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/more/onboarding/RestoreStep.kt
+  s_8ff56f97160559::t_5ec31efac1fe63 17
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8ff56f97160559::t_28428d7f78aaba 814-815
+tools/showcase/desktop-capture/src/main/kotlin/app/katari/showcase/desktop/SeedRestore.kt
+  s_8ff56f97160559::t_e820f9325f4f7b 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d2939f4ebdf6f78dac5839a58ede1248b79ec72f",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
