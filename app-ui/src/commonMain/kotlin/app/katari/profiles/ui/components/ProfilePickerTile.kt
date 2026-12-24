@@ -1,11 +1,8 @@
 package app.katari.profiles.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -20,7 +17,6 @@ import app.katari.icons.materialsymbols.rounded.Lock
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.surface.AvatarTile
-import app.katari.presentation.kit.surface.AvatarTileSize
 import app.katari.presentation.kit.surface.OverlayPill
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -58,46 +54,41 @@ internal fun ProfilePickerTile(
         }
     }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s),
-        modifier = Modifier.width(AvatarTileSize),
+    AvatarTile(
+        seed = profile.colorSeed,
+        selected = isActive && ringsActive,
+        onClick = onClick,
+        caption = {
+            Text(
+                text = profile.name,
+                // The tile says it, with whether the profile is active or locked
+                modifier = Modifier.clearAndSetSemantics {},
+                role = TextRole.Body,
+                tone = if (isActive) ContentTone.Inherit else ContentTone.Secondary,
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+            )
+        },
+        modifier = modifier.semantics(mergeDescendants = true) {
+            selected = isActive
+            contentDescription = semanticsLabel
+        },
     ) {
-        AvatarTile(
-            seed = profile.colorSeed,
-            selected = isActive && ringsActive,
-            onClick = onClick,
-            modifier = modifier.semantics(mergeDescendants = true) {
-                selected = isActive
-                contentDescription = semanticsLabel
-            },
-        ) {
-            ProfileFace(modifier = Modifier.fillMaxSize().padding(KatariTheme.spacing.l))
-            if (isLocked) {
-                OverlayPill(
+        ProfileFace(modifier = Modifier.fillMaxSize().padding(KatariTheme.spacing.l))
+        if (isLocked) {
+            OverlayPill(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(KatariTheme.spacing.s),
+            ) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Lock,
+                    contentDescription = null,
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(KatariTheme.spacing.s),
-                ) {
-                    Icon(
-                        imageVector = MaterialSymbols.Rounded.Lock,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(KatariTheme.spacing.xs)
-                            .size(KatariTheme.sizes.iconSmall),
-                    )
-                }
+                        .padding(KatariTheme.spacing.xs)
+                        .size(KatariTheme.sizes.iconSmall),
+                )
             }
         }
-
-        Text(
-            text = profile.name,
-            // The avatar says it, with whether the profile is active or locked
-            modifier = Modifier.clearAndSetSemantics {},
-            role = TextRole.Body,
-            tone = if (isActive) ContentTone.Inherit else ContentTone.Secondary,
-            maxLines = 1,
-            textAlign = TextAlign.Center,
-        )
     }
 }
