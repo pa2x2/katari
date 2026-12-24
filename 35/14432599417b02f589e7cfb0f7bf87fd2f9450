@@ -1,0 +1,29 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/entry/components/MergeEditorSheet.kt
+  s_8ff56f97160559::t_63f1a972a6e557 421
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8ff56f97160559::t_aaec72622a9e6d 302
+features/entry-interactions/anime/src/commonMain/kotlin/app/katari/entry/interactions/anime/presentation/AnimeEntryTypePresentationProvider.kt
+  s_8ff56f97160559::t_b3f2c1c3f8121b 55
+features/entry-interactions/api/src/commonMain/kotlin/app/katari/entry/interactions/presentation/EntryTypePresentationFeature.kt
+  s_8ff56f97160559::t_eb2212d18774a6 103-104,224
+features/entry-interactions/book/src/commonMain/kotlin/app/katari/entry/interactions/book/presentation/BookEntryTypePresentationProvider.kt
+  s_8ff56f97160559::t_93800c8abe4f1d 55
+features/entry-interactions/manga/src/commonMain/kotlin/app/katari/entry/interactions/manga/presentation/MangaEntryTypePresentationProvider.kt
+  s_8ff56f97160559::t_b8c1883601bf33 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3514432599417b02f589e7cfb0f7bf87fd2f9450",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
