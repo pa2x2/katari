@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.field.FieldMenu
 import app.katari.presentation.kit.field.fieldTextStyle
+import app.katari.presentation.kit.focus.controlPlace
 import app.katari.presentation.kit.menu.DropdownMenuItem
 
 /**
@@ -40,6 +41,7 @@ fun SelectRow(
     ) {
         OutlinedTextField(
             modifier = Modifier
+                .controlPlace(enabled)
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable, enabled)
                 .fillMaxWidth()
                 .padding(horizontal = LocalRowInset.current, vertical = LocalRowDensity.current.verticalPadding),
