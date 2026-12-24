@@ -47,7 +47,10 @@ internal fun downloadQueueDownloadsTab(viewModel: DownloadQueueViewModel): TabCo
                 AppBar.Action(
                     title = stringResource(MR.strings.action_sort),
                     icon = MaterialSymbols.AutoMirroredRounded.Sort,
-                    onClick = { sortExpanded = true },
+                    onClick = { sortExpanded = !sortExpanded },
+                    menu = {
+                        SortMenu(viewModel, expanded = sortExpanded, onDismissRequest = { sortExpanded = false })
+                    },
                 ),
             ) + queueActions(queue, viewModel)
         },
@@ -61,9 +64,6 @@ internal fun downloadQueueDownloadsTab(viewModel: DownloadQueueViewModel): TabCo
                     )
                 } else {
                     DownloadQueueList(queue, viewModel, contentPadding)
-                }
-                Box(modifier = Modifier.align(Alignment.TopEnd)) {
-                    SortMenu(viewModel, expanded = sortExpanded, onDismissRequest = { sortExpanded = false })
                 }
                 queue.mainAction?.let { action ->
                     MainButton(
