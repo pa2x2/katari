@@ -1499,7 +1499,7 @@
     <string name="ext_installer_shizuku_unavailable_dialog">Install and start Shizuku to use Shizuku as extension installer.</string>
     <string name="ext_revoke_trust">Revoke trusted unknown extensions</string>
     <string name="ext_revoke_trust_confirm_title">Revoke trusted extensions?</string>
-    <string name="ext_revoke_trust_confirm_text">Extensions you trusted by hand stop working until you trust them again.</string>
+    <string name="ext_revoke_trust_confirm_text">Extensions you trusted by hand, and those whose store you deleted, stop working until you trust them again.</string>
     <string name="ext_revoke_trust_confirm">Revoke</string>
     <string name="ext_revoke_trust_done">Trust revoked</string>
     <string name="downloading_with_progress">Downloading… (%d%%)</string>
