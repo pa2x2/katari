@@ -1,0 +1,27 @@
+core/i18n/src/commonMain/moko-resources/base/plurals.xml
+  s_8ff56f97160559::t_10a3e237bacd91 75-86
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/category/components/CategoryDialogs.kt
+  s_8ff56f97160559::t_00ef848f78b51e 23,127,133-134,137-148
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/category/CategoryViewModel.kt
+  s_8ff56f97160559::t_28eaee82347787 28,45,99-111,140-142
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/category/CategoryScreen.kt
+  s_8ff56f97160559::t_83417f400555c3 47,80-81
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8ff56f97160559::t_56ce4bb7f8e4d9 2211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d95a669f591a3a0934f802391d87665c15575dac",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
