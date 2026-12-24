@@ -34,7 +34,7 @@ class EntryMergeOwnDataHostTest {
     }
 
     @Test
-    fun `the first main title leaving takes its data, and the others go on with a copy that replaces none of theirs`() =
+    fun `the first main title leaving takes its name and notes, and the others go on with its settings`() =
         runTest {
             withDatabase { database ->
                 val three = listOf(CARROT, ALICE, TIME)
@@ -43,14 +43,7 @@ class EntryMergeOwnDataHostTest {
                 val left = EntryMergeMembershipSnapshot(1, TIME, listOf(ALICE, TIME))
                 database.handOverMergedEntryOwnData(merged, left) shouldBe null
                 database.ownData(CARROT) shouldBe SERIES
-                database.ownData(TIME) shouldBe SERIES
-
-                // Alice has a name of her own, which the copy leaves
-                database.handOverMergedEntryOwnData(
-                    left.copy(orderedEntryIds = three),
-                    EntryMergeMembershipSnapshot(1, ALICE, listOf(CARROT, ALICE)),
-                ) shouldBe null
-                database.ownData(ALICE) shouldBe SERIES.copy(displayName = ALICES_OWN.displayName)
+                database.ownData(TIME) shouldBe SERIES.copy(displayName = null, notes = "")
             }
         }
 

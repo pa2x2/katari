@@ -52,17 +52,24 @@ data class MergeEdit(
     val main: MergeEditTitle
         get() = titles.first { it.id == mainId }
 
-    /** The name the merged entry shows: its own, else its main title's. */
+    /** The name the merged entry shows: its own, else its main title's. An owner that leaves takes it along. */
     val name: String
-        get() = keptName ?: if (exists) main.entry.entry.title else main.entry.entry.displayTitle
+        get() = when {
+            !exists -> main.entry.entry.displayTitle
+            ownerLeaves -> main.entry.title
+            else -> keptName ?: main.entry.entry.title
+        }
 
     /** Whether the merge exists already, rather than being made by this edit. */
     val exists: Boolean
         get() = titles.any { it.inMerge }
 
-    /** The main title is another than the one the merge had. */
-    val mainChanged: Boolean
-        get() = exists && mainId != openedMainId
+    private val ownerLeaves: Boolean
+        get() = titles.any { it.id == ownerId && it.leaving != null }
+
+    /** The merge goes on as it was under another main title. */
+    val keepsUnderNewMain: Boolean
+        get() = exists && mainId != openedMainId && !ownerLeaves
 
     /** Something changed since the sheet opened, so closing it would lose that. */
     val edited: Boolean

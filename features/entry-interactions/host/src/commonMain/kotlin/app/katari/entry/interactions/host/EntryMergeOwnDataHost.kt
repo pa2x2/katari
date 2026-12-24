@@ -13,8 +13,8 @@ import tachiyomi.domain.entry.model.Entry
  *
  * A merged entry keeps its name, notes, chapter list settings, pin and automatic work on its main title. They belong to
  * the title that was the main one first, its owner: another main title swaps its own for them, and gets its own back
- * when it stops being the main one. An owner that leaves takes them along, and the titles that go on without it get a
- * copy, except where their main title has a name or notes of its own.
+ * when it stops being the main one. An owner that leaves takes them along. The titles that go on without it are set up as
+ * before, but under the name and notes of their own main title.
  *
  * [replacements] are entries a migration put in the place of others, which hold their data already.
  */
@@ -36,7 +36,7 @@ internal suspend fun Database.handOverMergedEntryOwnData(
         swapOwnData(profileId, owner, mainId)
         return owner
     }
-    copyOwnData(profileId, fromId = owner, toId = mainId)
+    copySettings(profileId, fromId = owner, toId = mainId)
     return null
 }
 
@@ -48,17 +48,10 @@ private suspend fun Database.swapOwnData(profileId: Long, firstId: Long, secondI
     setOwnData(profileId, secondId, first)
 }
 
-private suspend fun Database.copyOwnData(profileId: Long, fromId: Long, toId: Long) {
+private suspend fun Database.copySettings(profileId: Long, fromId: Long, toId: Long) {
     val from = ownData(profileId, fromId) ?: return
     val to = ownData(profileId, toId) ?: return
-    setOwnData(
-        profileId,
-        toId,
-        from.copy(
-            displayName = to.displayName ?: from.displayName,
-            notes = to.notes.ifBlank { from.notes },
-        ),
-    )
+    setOwnData(profileId, toId, from.copy(displayName = to.displayName, notes = to.notes))
 }
 
 /** What a merged entry keeps on its main title. */
