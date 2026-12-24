@@ -19,7 +19,7 @@ import app.katari.presentation.kit.layout.FramedContent
 import app.katari.presentation.kit.refresh.PullRefresh
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.core.preference.PreferenceMutableState
-import eu.kanade.presentation.library.filter.LibraryFilterResets
+import eu.kanade.presentation.library.filter.HiddenTitleActions
 import eu.kanade.presentation.library.search.LibrarySearchResults
 import eu.kanade.presentation.library.search.LibrarySearchTips
 import eu.kanade.presentation.library.update.rememberAwaitingUpdateState
@@ -39,7 +39,7 @@ internal fun SharedLibraryContent(
     contentPadding: PaddingValues,
     currentPage: Int,
     filtering: LibraryFiltering,
-    filterResets: LibraryFilterResets,
+    hiddenTitleActions: HiddenTitleActions,
     showPageTabs: Boolean,
     showItemCounts: Boolean,
     onChangeCurrentPage: (Int) -> Unit,
@@ -123,7 +123,7 @@ internal fun SharedLibraryContent(
                     LibraryPageEmptyScreen(
                         page = null,
                         filtering = filtering,
-                        filterResets = filterResets,
+                        hiddenTitleActions = hiddenTitleActions,
                         contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                     )
                     return@PullRefresh
@@ -214,7 +214,7 @@ internal fun LibraryContent(
     contentPadding: PaddingValues,
     currentPage: Int,
     filtering: LibraryFiltering,
-    filterResets: LibraryFilterResets,
+    hiddenTitleActions: HiddenTitleActions,
     showPageTabs: Boolean,
     showItemCounts: Boolean,
     onChangeCurrentPage: (Int) -> Unit,
@@ -270,7 +270,7 @@ internal fun LibraryContent(
             onClickContinueReading = onContinueReadingClicked,
             isContinueReadingAvailable = isContinueReadingAvailable,
             filtering = filtering,
-            filterResets = filterResets,
+            hiddenTitleActions = hiddenTitleActions,
             onGlobalSearchClicked = onGlobalSearchClicked,
             scrollToTopTarget = scrollToTopTarget,
         )
@@ -284,7 +284,7 @@ internal fun LibraryContent(
             contentPadding = contentPadding,
             currentPage = currentPage,
             filtering = filtering,
-            filterResets = filterResets,
+            hiddenTitleActions = hiddenTitleActions,
             showPageTabs = showPageTabs,
             showItemCounts = showItemCounts,
             onChangeCurrentPage = onChangeCurrentPage,
@@ -298,7 +298,7 @@ internal fun LibraryContent(
                 state = pagerState,
                 contentPadding = PaddingValues(bottom = contentPadding.calculateBottomPadding()),
                 filtering = filtering,
-                filterResets = filterResets,
+                hiddenTitleActions = hiddenTitleActions,
                 selection = selection,
                 getPageForIndex = { page -> pages[page] },
                 getDisplayMode = getDisplayMode,

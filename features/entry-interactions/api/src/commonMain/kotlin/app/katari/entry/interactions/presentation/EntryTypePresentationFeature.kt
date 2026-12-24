@@ -52,7 +52,6 @@ data class EntryTypePresentation(
     val goToCurrentChildLabel: StringResource,
     val childNameSettingTitle: StringResource,
     val childNumberSettingLabel: StringResource,
-    val deleteChildrenConfirmationLabel: StringResource,
     val noChildrenFoundLabel: StringResource,
     /** Says the filters it names hide every child. */
     val noChildrenMatchLabel: StringResource,
@@ -81,6 +80,10 @@ data class EntryTypePresentation(
     val alsoDeleteDownloadsPlural: PluralsResource,
     /** Says how many downloaded children are about to be deleted. */
     val deletedDownloadsPlural: PluralsResource,
+    /** Says that deleting the downloads of children leaves these where they are listed. */
+    val childrenStayInListPlural: PluralsResource,
+    /** Says how many downloaded children stay for another profile, which it names. */
+    val downloadsStayForProfilePlural: PluralsResource,
     val downloadUnconsumedLabel: StringResource,
     /** Heads an entry's choices about what happens when it gets new children, such as whether they download. */
     val newChildrenHeaderLabel: StringResource,
@@ -229,7 +232,6 @@ val genericEntryTypePresentation = EntryTypePresentation(
     goToCurrentChildLabel = MR.strings.action_go_to_current_item,
     childNameSettingTitle = MR.strings.name_items_by,
     childNumberSettingLabel = MR.strings.show_item_number,
-    deleteChildrenConfirmationLabel = MR.strings.confirm_delete_items,
     noChildrenFoundLabel = MR.strings.no_items_error,
     noChildrenMatchLabel = MR.strings.items_no_match,
     otherChildrenLabel = MR.strings.chapter_group_other_items,
@@ -249,6 +251,8 @@ val genericEntryTypePresentation = EntryTypePresentation(
     downloadAmountPlural = MR.plurals.download_amount_items,
     alsoDeleteDownloadsPlural = MR.plurals.also_delete_downloaded_items,
     deletedDownloadsPlural = MR.plurals.downloaded_items_are_deleted,
+    childrenStayInListPlural = MR.plurals.items_stay_in_list,
+    downloadsStayForProfilePlural = MR.plurals.downloaded_items_stay_for_profile,
     downloadUnconsumedLabel = MR.strings.download_unread,
     newChildrenHeaderLabel = MR.strings.entry_new_items_header,
     downloadNewChildrenLabel = MR.strings.pref_download_new,

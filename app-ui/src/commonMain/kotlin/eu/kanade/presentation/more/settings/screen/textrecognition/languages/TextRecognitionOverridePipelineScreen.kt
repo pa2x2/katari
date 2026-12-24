@@ -124,6 +124,7 @@ class TextRecognitionOverridePipelineScreen(
             approval?.let { pending ->
                 ModelArtifactDownloadApprovalDialog(
                     artifacts = pending.models,
+                    purpose = MR.strings.models_read_text,
                     onApprove = { approvals ->
                         approval = null
                         model.controller.download(approvals)

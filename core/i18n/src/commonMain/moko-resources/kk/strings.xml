@@ -424,7 +424,6 @@
     <string name="custom_cover">Жеке мұқаба</string>
     <string name="getting_started_guide">Қолдана бастау нұсқаулығы</string>
     <string name="sort_by_source">Дереккөз бойынша</string>
-    <string name="confirm_delete_chapters">Таңдалған тараулардың жойылуын қалайсыз ба?</string>
     <string name="migration_help_guide">Дереккөздерді тасымалдау нұсқаулары</string>
     <string name="download_notifier_download_paused">Жүктеулер тоқтатылды</string>
     <string name="appwidget_unavailable_locked">Биометриялық бұғаттау қосылып тұрғанда виджет қолжетімді емес</string>

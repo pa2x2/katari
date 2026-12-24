@@ -118,20 +118,23 @@ class HistoryViewModel(
                             .resubscribeOnFailure(this@HistoryViewModel) {
                                 _events.send(Event.InternalError)
                             }
-                            .flatMapLatest { history ->
-                                val stated = history.filter { it.chapterLanguage != null }
+                            .flatMapLatest { feed ->
+                                val stated = feed.rows.filter { it.chapterLanguage != null }
                                 languages.subscribeEntryIdsShowingSeveral(stated.map { it.entryId })
-                                    .map { inSeveralLanguages -> history.toHistoryUiModels(inSeveralLanguages) }
+                                    .map { inSeveralLanguages ->
+                                        feed.rows.toHistoryUiModels(inSeveralLanguages) to feed.fromHiddenSources
+                                    }
                             }
                             .flowOn(Dispatchers.IO)
                     }
             }.collect { event ->
                 when (event) {
                     is ProfileScopedStateEvent.Reset -> {
-                        mutableState.update { it.copy(list = null, dialog = null) }
+                        mutableState.update { it.copy(list = null, fromHiddenSources = 0, dialog = null) }
                     }
                     is ProfileScopedStateEvent.Value -> {
-                        mutableState.update { it.copy(list = event.value) }
+                        val (list, fromHiddenSources) = event.value
+                        mutableState.update { it.copy(list = list, fromHiddenSources = fromHiddenSources) }
                     }
                 }
             }
@@ -279,6 +282,8 @@ class HistoryViewModel(
     data class State(
         val searchQuery: String? = null,
         val list: List<HistoryUiModel>? = null,
+        /** Records [list] leaves out because their source is turned off. */
+        val fromHiddenSources: Int = 0,
         val dialog: Dialog? = null,
     )
 

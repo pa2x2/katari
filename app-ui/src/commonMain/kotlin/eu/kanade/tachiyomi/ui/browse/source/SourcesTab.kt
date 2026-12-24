@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,15 +29,15 @@ import eu.kanade.tachiyomi.ui.browse.catalog.CatalogScreen
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
+import tachiyomi.i18n.platform.pluralStringResource
 import tachiyomi.i18n.platform.stringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
-fun Screen.sourcesTab(): TabContent {
+fun Screen.sourcesTab(showFilters: Boolean, onShowFiltersChange: (Boolean) -> Unit): TabContent {
     val navigator = LocalNavigator.currentOrThrow
     val viewModel = metroViewModel<SourcesViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var showFilters by rememberSaveable { mutableStateOf(false) }
     // Kept here: echoed back through the view model's flow, the text would arrive late and overwrite newer typing
     var searchQuery by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(searchQuery) { viewModel.search(searchQuery) }
@@ -48,13 +49,14 @@ fun Screen.sourcesTab(): TabContent {
                 title = stringResource(MR.strings.action_filter),
                 icon = MaterialSymbols.Rounded.FilterList,
                 badge = ButtonBadge.Count(1).takeIf { state.contentTypeFilter.isActive },
-                onClick = { showFilters = true },
+                onClick = { onShowFiltersChange(true) },
             ),
         ),
         content = { contentPadding, snackbarHostState ->
             val messages = rememberScreenMessages()
             val hasSeveralProfiles by viewModel.hasSeveralProfiles.collectAsStateWithLifecycle()
             val context = currentPlatformContext()
+            val scope = rememberCoroutineScope()
             SourcesScreen(
                 state = state.listState,
                 hasSeveralProfiles = hasSeveralProfiles,
@@ -68,21 +70,28 @@ fun Screen.sourcesTab(): TabContent {
                 onClickPin = viewModel::togglePin,
                 onClickDisable = { source ->
                     viewModel.turnOff(source)
-                    messages.show(
-                        context.stringResource(MR.strings.source_turned_off_named, source.name),
-                        action = MessageAction(context.stringResource(MR.strings.action_undo)) {
-                            viewModel.turnOn(source)
-                        },
-                    )
+                    scope.launch {
+                        val hiddenTitles = viewModel.countTitlesHiddenBy(source)
+                        messages.show(
+                            listOfNotNull(
+                                context.stringResource(MR.strings.source_turned_off_named, source.name),
+                                context.pluralStringResource(MR.plurals.titles_hidden, hiddenTitles, hiddenTitles)
+                                    .takeIf { hiddenTitles > 0 },
+                            ).joinToString(" · "),
+                            action = MessageAction(context.stringResource(MR.strings.action_undo)) {
+                                viewModel.turnOn(source)
+                            },
+                        )
+                    }
                 },
                 onTurnOn = viewModel::turnOn,
-                onOpenFilter = { showFilters = true },
+                onOpenFilter = { onShowFiltersChange(true) },
             )
 
             if (showFilters) {
                 SourcesFilterSheet(
                     state = state.filter,
-                    onDismissRequest = { showFilters = false },
+                    onDismissRequest = { onShowFiltersChange(false) },
                     onClickLanguage = viewModel::toggleLanguage,
                     onClickSource = viewModel::toggleSource,
                     onShowAllContentTypes = viewModel::showAllContentTypes,

@@ -33,6 +33,7 @@ internal fun MissingModelsMessage(enhancement: ReaderPageEnhancement, messages: 
     approving?.let { models ->
         ModelArtifactDownloadApprovalDialog(
             artifacts = models.toDownload,
+            purpose = MR.strings.models_enhance_pictures,
             onApprove = {
                 approving = null
                 enhancement.download(it)

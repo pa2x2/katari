@@ -347,7 +347,6 @@
     <string name="error_saving_cover">आवरण सेभ गर्दा त्रुटि भयो</string>
     <string name="action_display_cover_only_grid">आवरण मात्र ग्रिड</string>
     <string name="error_sharing_cover">आवरण साझा गर्दा त्रुटि भयो</string>
-    <string name="confirm_delete_chapters">के तपाईँले चयन गर्नुभएको अध्यायहरू हटाउन चाहनुहुन्छ?</string>
     <string name="chapter_settings">अध्याय सेटिंग्स</string>
     <string name="action_set_as_default">पूर्वनिर्धारित रूपमा सेट गर्नुहोस्</string>
     <string name="confirm_set_image_as_cover">यो छवि आवरण को रूपमा राख्न चाहनुहुन्छ?</string>

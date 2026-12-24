@@ -201,7 +201,6 @@
     <string name="title">Naslov</string>
     <string name="paused">Zaustavljeno</string>
     <string name="completed">Završeno</string>
-    <string name="confirm_delete_chapters">Stvarno želiš izbrisati odabrana poglavlja?</string>
     <string name="download_unread">Nepročitano</string>
     <string name="sort_by_source">Po izvoru</string>
     <string name="show_chapter_number">Broj poglavlja</string>

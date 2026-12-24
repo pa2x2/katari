@@ -563,7 +563,10 @@
     <string name="model_artifacts_summary">Storage used by on-device models</string>
     <string name="model_artifacts_empty">No models are downloaded</string>
     <string name="model_artifacts_approval_title">Download models?</string>
-    <string name="model_artifacts_approval_message">These models run on this device. Nothing is sent anywhere after they are downloaded.</string>
+    <!-- What models do, and what leaves the device then; asked before they are downloaded -->
+    <string name="models_read_text_for_translation">These models read the text on this device. An online translator then gets that text.</string>
+    <string name="models_read_text">These models read text on this device. Your pages aren\'t sent anywhere.</string>
+    <string name="models_enhance_pictures">These models enhance pictures on this device. Your pages aren\'t sent anywhere.</string>
     <string name="model_artifacts_approval_total">Total download: %s</string>
     <string name="model_artifacts_approval_license">License: %s</string>
     <string name="model_artifacts_approval_source">Source: %s</string>
@@ -2893,6 +2896,14 @@
     <!-- missing confirm menu after Compose rewrite #7901 -->
     <string name="remove_title_from_library">Remove “%1$s” from your library?</string>
     <string name="delete_downloads">Delete downloads</string>
+    <string name="action_delete_download">Delete download</string>
+    <string name="delete_download_of">Delete the download of “%1$s”?</string>
+    <string name="delete_translation_of">Delete the translation of “%1$s”?</string>
+    <string name="translation_is_deleted_too">Its translation is deleted too.</string>
+    <string name="delete_enhanced_pages_of">Delete the enhanced pages of “%1$s”?</string>
+    <string name="enhanced_pages_of_one_are_deleted_too">Its enhanced pages are deleted too.</string>
+    <string name="shared_downloads_stay">Downloads another profile also has stay.</string>
+    <string name="deletion_reaches_any_profile">The same goes for any other profile with these titles.</string>
     <string name="delete_downloads_of_title">Delete the downloads of “%1$s”?</string>
     <string name="remove_from_library">Remove from library</string>
     <string name="unknown_title">Unknown title</string>
@@ -2909,6 +2920,7 @@
     <string name="open_failed_named">Couldn\'t open %1$s</string>
     <string name="source_not_installed">Source not installed: %1$s</string>
     <string name="source_missing">Source not installed</string>
+    <string name="action_show_sources">Show sources</string>
     <string name="source_turned_off">Source turned off</string>
     <string name="source_language_turned_off">Language turned off</string>
     <string name="source_turned_off_named">%1$s turned off</string>
@@ -2989,9 +3001,6 @@
     <string name="cover_saved">Cover saved</string>
     <string name="error_saving_cover">Error saving cover</string>
     <string name="error_sharing_cover">Error sharing cover</string>
-    <string name="confirm_delete_chapters">Are you sure you want to delete the selected chapters?</string>
-    <string name="confirm_delete_episodes">Are you sure you want to delete the selected episodes?</string>
-    <string name="confirm_delete_items">Are you sure you want to delete the selected items?</string>
     <string name="chapter_settings">Chapter settings</string>
     <string name="episode_settings">Episode settings</string>
     <string name="item_settings">Item settings</string>

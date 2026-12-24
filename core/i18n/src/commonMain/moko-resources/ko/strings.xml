@@ -152,7 +152,6 @@
     <string name="show_chapter_number">회차 번호</string>
     <string name="sort_by_source">소스 기준</string>
     <string name="download_unread">읽지 않은 회차</string>
-    <string name="confirm_delete_chapters">선택된 회차를 삭제하시겠습니까?</string>
     <string name="title">제목</string>
     <string name="snack_add_to_library">서재에 추가합니까?</string>
     <string name="picture_saved">사진 저장됨</string>

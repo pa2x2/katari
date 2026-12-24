@@ -8,12 +8,13 @@ import eu.kanade.tachiyomi.ui.library.LibraryFiltering
 import tachiyomi.domain.library.model.LibraryItem
 import tachiyomi.i18n.*
 
-/** The two ways to bring back what the library's filters hide. */
-internal class LibraryFilterResets(
+/** The ways to bring back titles the library hides: resetting its filters, or turning their sources on again. */
+internal class HiddenTitleActions(
     val onClearFilters: () -> Unit,
     val onTurnOffDownloadedOnly: () -> Unit,
+    val onShowSources: () -> Unit,
 ) {
-    /** The one that brings back [hidden], named [clearLabel] when it is clearing the filters. */
+    /** The one that brings back [hidden] by filters, named [clearLabel] when it is clearing the filters. */
     fun resetFor(
         filtering: LibraryFiltering,
         hidden: List<LibraryItem>,

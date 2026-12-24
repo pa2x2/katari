@@ -129,7 +129,6 @@
     <string name="information_no_recent">Pas de mises à jour récentes</string>
     <string name="information_empty_library">Votre bibliothèque est vide</string>
     <string name="download_notifier_downloader_title">Téléchargement</string>
-    <string name="confirm_delete_chapters">Supprimer les chapitres sélectionnés ?</string>
     <string name="sort_by_source">Par source</string>
     <string name="updating_category">Mise à jour de la catégorie</string>
     <string name="action_undo">Annuler</string>

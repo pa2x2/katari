@@ -135,7 +135,6 @@
     <string name="show_chapter_number">अध्याय संख्या</string>
     <string name="sort_by_source">स्रोत से</string>
     <string name="download_unread">अपठित</string>
-    <string name="confirm_delete_chapters">क्या आप वाकई चयनित अध्यायों को हटाना चाहते हैं?</string>
     <string name="completed">समाप्त</string>
     <string name="title">शीर्षक</string>
     <string name="error_category_exists">इस नाम के साथ एक श्रेणी पहले से मौजूद है!</string>

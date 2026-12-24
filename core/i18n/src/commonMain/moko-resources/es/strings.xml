@@ -94,7 +94,6 @@
     <string name="show_chapter_number">Número de capítulo</string>
     <string name="sort_by_source">Por fuente</string>
     <string name="download_unread">Sin leer</string>
-    <string name="confirm_delete_chapters">¿Seguro que quieres eliminar los capítulos seleccionados?</string>
     <string name="completed">Completados</string>
     <string name="title">Título</string>
     <string name="chapters">Capítulos</string>

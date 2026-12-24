@@ -169,7 +169,6 @@
     <string name="show_title">Nimike</string>
     <string name="show_chapter_number">Luvun numero</string>
     <string name="sort_by_source">Lähteen mukaan</string>
-    <string name="confirm_delete_chapters">Oletko varma että haluat poistaa valitut luvut?</string>
     <string name="completed">Päättynyt</string>
     <string name="title">Nimike</string>
     <string name="error_category_exists">Tämän niminen kategoria on jo olemassa!</string>

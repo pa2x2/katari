@@ -34,6 +34,7 @@ internal fun LibraryCompactGrid(
     displaySettings: LibraryDisplaySettings,
     scrollToTopTarget: LibraryScrollToTopTarget?,
     order: LibraryPageOrder?,
+    end: (@Composable () -> Unit)?,
 ) {
     val gridState = rememberLazyGridState()
     val (pinnedItems, regularItems) = items.partition(LibraryItem::isPinned)
@@ -51,6 +52,7 @@ internal fun LibraryCompactGrid(
         columns = columns,
         sizing = sizing,
         contentPadding = contentPadding,
+        end = end,
     ) {
         libraryPinnedGridItems(
             items = pinnedItems,

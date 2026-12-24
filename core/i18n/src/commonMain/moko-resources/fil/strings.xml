@@ -234,7 +234,6 @@
     <string name="title">Pamagat</string>
     <string name="paused">Naka-pause</string>
     <string name="completed">Kumpleto</string>
-    <string name="confirm_delete_chapters">Sigurado ka bang gusto mong burahin ang mga napiling kabanata?</string>
     <string name="download_unread">Babasahin</string>
     <string name="sort_by_source">Base sa source</string>
     <string name="show_title">Pangalan ng source</string>

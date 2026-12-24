@@ -4,9 +4,7 @@ import app.cash.sqldelight.async.coroutines.awaitAsOneOrNull
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flatMapLatest
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.ActiveProfileProvider
@@ -20,7 +18,6 @@ import tachiyomi.domain.history.model.activity.HistoryActivityUpdate
 import tachiyomi.domain.history.model.activity.HistoryCompletionUpdate
 import tachiyomi.domain.history.repository.HistoryRepository
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @Inject
 @SingleIn(AppScope::class)
 class HistoryRepositoryImpl(
@@ -29,12 +26,6 @@ class HistoryRepositoryImpl(
     private val activityRecorder: HistoryActivityRecorder = HistoryActivityRecorder(handler),
     private val completionRecorder: HistoryCompletionRecorder = HistoryCompletionRecorder(handler),
 ) : HistoryRepository {
-
-    override fun getHistory(query: String): Flow<List<HistoryWithRelations>> {
-        return profileProvider.activeProfileIdFlow.flatMapLatest { profileId ->
-            getHistory(query, profileId)
-        }
-    }
 
     override fun getHistory(query: String, profileId: Long): Flow<List<HistoryWithRelations>> {
         return handler.subscribeToList {

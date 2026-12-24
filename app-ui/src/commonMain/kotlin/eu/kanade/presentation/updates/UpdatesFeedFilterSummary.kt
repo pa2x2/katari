@@ -24,6 +24,7 @@ import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import eu.kanade.presentation.entry.entryTypePresentation
+import eu.kanade.presentation.filter.FromHiddenSourcesText
 import eu.kanade.presentation.filter.HiddenByFiltersLine
 import eu.kanade.presentation.filter.filterStateLabel
 import tachiyomi.core.common.preference.TriState
@@ -134,15 +135,7 @@ internal fun LazyListScope.updatesFeedFooterItem(
                 )
             }
             if (fromHiddenSources > 0) {
-                Text(
-                    text = pluralStringResource(
-                        MR.plurals.updates_from_hidden_sources,
-                        fromHiddenSources,
-                        fromHiddenSources,
-                    ),
-                    modifier = Modifier.padding(vertical = KatariTheme.spacing.xs),
-                    role = TextRole.Supporting,
-                )
+                FromHiddenSourcesText(fromHiddenSources)
             }
             Text(
                 text = stringResource(MR.strings.updates_window),

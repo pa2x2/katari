@@ -110,7 +110,6 @@
     <string name="show_chapter_number">Hoofdstuknummer</string>
     <string name="sort_by_source">Op bron</string>
     <string name="download_unread">Ongelezen</string>
-    <string name="confirm_delete_chapters">Weet je zeker dat je de geselecteerde hoofdstukken wilt verwijderen?</string>
     <string name="completed">Voltooid</string>
     <string name="title">Titel</string>
     <string name="error_category_exists">Er bestaat al een categorie met deze naam!</string>

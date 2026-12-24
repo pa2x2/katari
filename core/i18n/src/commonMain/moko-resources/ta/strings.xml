@@ -462,7 +462,6 @@
     <string name="cover_saved">கவர் சேமிக்கப்பட்டது</string>
     <string name="error_saving_cover">கவர் சேமிக்கும் பிழை</string>
     <string name="error_sharing_cover">பிழை பகிர்வு கவர்</string>
-    <string name="confirm_delete_chapters">தேர்ந்தெடுக்கப்பட்ட அத்தியாயங்களை நீக்க விரும்புகிறீர்களா?</string>
     <string name="chapter_settings">அத்தியாயம் அமைப்புகள்</string>
     <string name="confirm_set_chapter_settings">இந்த அமைப்புகளை இயல்புநிலையாக சேமிக்க விரும்புகிறீர்களா?</string>
     <string name="also_set_chapter_settings_for_library">எனது நூலகத்தில் உள்ள அனைத்து உள்ளீடுகளுக்கும் பொருந்தும்</string>

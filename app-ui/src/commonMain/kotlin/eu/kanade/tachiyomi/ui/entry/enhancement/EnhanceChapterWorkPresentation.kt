@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
 import app.katari.entry.interactions.enhance.EntryEnhanceFeature
 import app.katari.entry.interactions.enhance.EntryEnhancePreferences
+import app.katari.entry.ui.downloads.DownloadResultWording
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.AutoAwesome
 import app.katari.platform.presentation.platformPresentation
@@ -58,6 +59,8 @@ class EnhanceChapterWorkPresentation(
     override val workingStatus = MR.strings.chapter_enhancement_enhancing
 
     override val failedReason = MR.strings.chapter_enhancement_failed
+
+    override val resultWording = DownloadResultWording.EnhancedPages
 
     override fun actionLabel(action: ChapterWorkAction): StringResource = when (action) {
         ChapterWorkAction.START -> MR.strings.action_enhance

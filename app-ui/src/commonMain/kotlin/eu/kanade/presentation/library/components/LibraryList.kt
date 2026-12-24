@@ -1,7 +1,9 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -29,6 +31,7 @@ internal fun LibraryList(
     displaySettings: LibraryDisplaySettings,
     scrollToTopTarget: LibraryScrollToTopTarget?,
     order: LibraryPageOrder?,
+    end: (@Composable () -> Unit)?,
 ) {
     val listState = rememberLazyListState()
     val (pinnedItems, regularItems) = items.partition(LibraryItem::isPinned)
@@ -76,6 +79,11 @@ internal fun LibraryList(
                     isContinueReadingAvailable = isContinueReadingAvailable,
                     displaySettings = displaySettings,
                 )
+            }
+        }
+        if (end != null) {
+            item(key = LIBRARY_END_KEY, contentType = LIBRARY_END_KEY) {
+                Box(itemMotion().padding(horizontal = KatariTheme.spacing.contentInset)) { end() }
             }
         }
     }
