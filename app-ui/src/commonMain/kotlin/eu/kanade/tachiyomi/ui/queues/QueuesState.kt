@@ -1,11 +1,13 @@
 package eu.kanade.tachiyomi.ui.queues
 
 import androidx.compose.runtime.Composable
+import app.katari.entry.interactions.chapterwork.EntryChapterWorkFailure
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkStatus
 import app.katari.entry.interactions.download.EntryDownloadQueueGroup
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.download.EntryDownloadWait
+import app.katari.profiles.core.ProfileManager
 import eu.kanade.tachiyomi.ui.download.isFailed
 import eu.kanade.tachiyomi.ui.download.label
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
@@ -21,7 +23,7 @@ import tachiyomi.presentation.core.i18n.stringResource
  * Where the queues stand together, as the rows that open them tell: More's Queues row and the sidebar's.
  *
  * @property pending how much is left to do.
- * @property failed how many downloads failed; they are not pending.
+ * @property failed how much failed; it is not pending.
  * @property hold why nothing goes on; null while something does, or nothing is pending.
  */
 data class QueuesState(val pending: Int = 0, val failed: Int = 0, val hold: Hold? = null) {
@@ -38,15 +40,17 @@ data class QueuesState(val pending: Int = 0, val failed: Int = 0, val hold: Hold
 }
 
 /**
- * The download queue and each kind of chapter work together. Failed chapter work is not pending. Chapter work that
- * only waits for its downloads doesn't run by itself, so the download queue decides whether it is paused.
+ * The open profile's downloads and each kind of chapter work together. Chapter work that only waits for its downloads
+ * doesn't run by itself, so the download queue decides whether it is paused.
  */
 fun queuesState(
     downloads: EntryDownloadRuntimeFeature,
     chapterWork: Set<ChapterWorkPresentation>,
+    profiles: ProfileManager,
 ): Flow<QueuesState> {
-    val downloadQueue = downloads.state.map { runtime ->
+    val downloadQueue = combine(downloads.state, profiles.activeProfile) { runtime, _ ->
         val items = runtime.queue.flatMap(EntryDownloadQueueGroup::items)
+            .filter { it.profileId == profiles.activeProfileId }
         val failed = items.count { it.isFailed }
         val waitingFor = runtime.waitingFor
         QueuesState(
@@ -59,7 +63,12 @@ fun queuesState(
             },
         )
     }
-    val stands = listOf(downloadQueue) + chapterWork.map { it.feature.stand() }
+    val failedDownloads = downloads.state.map { runtime ->
+        runtime.queue.flatMap(EntryDownloadQueueGroup::items)
+            .filter { it.isFailed }
+            .mapTo(HashSet()) { it.childId }
+    }.distinctUntilChanged()
+    val stands = listOf(downloadQueue) + chapterWork.map { it.feature.stand(failedDownloads) }
     return combine(stands) { queues ->
         val pending = queues.sumOf { it.pending }
         QueuesState(
@@ -74,15 +83,22 @@ fun queuesState(
     }.distinctUntilChanged()
 }
 
-private fun EntryChapterWorkFeature.stand(): Flow<QueuesState> = combine(queue, paused) { items, paused ->
-    val runs = !paused && items.any {
-        it.status is EntryChapterWorkStatus.Queued || it.status is EntryChapterWorkStatus.Working
+private fun EntryChapterWorkFeature.stand(failedDownloads: Flow<Set<Long>>): Flow<QueuesState> =
+    combine(queue, paused, failedDownloads) { items, paused, failedDownloads ->
+        val runs = !paused && items.any {
+            it.status is EntryChapterWorkStatus.Queued || it.status is EntryChapterWorkStatus.Working
+        }
+        QueuesState(
+            pending = items.count { it.status !is EntryChapterWorkStatus.Failed },
+            // A chapter that failed only because its download did counts once, as the download
+            failed = items.count { item ->
+                val failure = (item.status as? EntryChapterWorkStatus.Failed)?.failure
+                failure != null &&
+                    !(failure == EntryChapterWorkFailure.DownloadFailed && item.chapterId in failedDownloads)
+            },
+            hold = QueuesState.Hold.Paused.takeUnless { runs },
+        )
     }
-    QueuesState(
-        pending = items.count { it.status !is EntryChapterWorkStatus.Failed },
-        hold = QueuesState.Hold.Paused.takeUnless { runs },
-    )
-}
 
 /** Why nothing goes on, how much is left and how much failed, such as "Waiting for Wi-Fi • 4 remaining • 2 failed". */
 @Composable

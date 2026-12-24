@@ -283,11 +283,11 @@ class PostedEntryDownloadNotifications(
 
     private fun downloader() = context.stringResource(MR.strings.download_notifier_downloader_title)
 
-    // The open profile may not cancel what a locked one has queued
+    // Another profile's downloads are its own to cancel
     private fun cancelAll(queue: Set<Long>) = NotificationAction(
         context.stringResource(MR.strings.action_cancel_all),
         NotificationResponse.Apply(NotificationCommand.CancelDownloads),
-    ).takeUnless { queue.all(profileManager::isLockedAway) }
+    ).takeIf { profileManager.activeProfileId in queue }
 
     private fun showEntry(destination: EntryDownloadEntryIdentity) = NotificationAction(
         context.stringResource(MR.strings.action_show_manga),

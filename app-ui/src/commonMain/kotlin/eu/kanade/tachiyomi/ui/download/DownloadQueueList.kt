@@ -25,9 +25,12 @@ import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.list.rowGroupItems
+import app.katari.presentation.kit.surface.AvatarSize
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.profiles.ui.components.ProfileAvatar
+import eu.kanade.tachiyomi.ui.queues.summary
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import sh.calvin.reorderable.rememberScroller
@@ -36,9 +39,9 @@ import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
- * The queue as one card per source, with what it waits for above them and how much other, locked profiles have queued
- * below. A download is dragged within its source's card; dragging a source's header folds
- * the cards away so whole sources can be reordered, as the queue is fetched in this order.
+ * The queue as one card per source, with what it waits for above them and how much other profiles have queued below. A
+ * download is dragged within its source's card; dragging a source's header folds the cards away so whole sources can be
+ * reordered, as the queue is fetched in this order.
  */
 @Composable
 internal fun DownloadQueueList(
@@ -171,23 +174,32 @@ internal fun DownloadQueueList(
                 }
             }
         }
-        if (state.locked.isNotEmpty()) lockedProfiles(state.locked)
+        if (state.others.isNotEmpty()) otherProfiles(state.others)
     }
 }
 
-private fun LazyListScope.lockedProfiles(profiles: List<LockedProfileDownloads>) {
-    item(key = "locked", contentType = "header") {
+private fun LazyListScope.otherProfiles(others: List<OtherProfileDownloads>) {
+    item(key = "others", contentType = "header") {
         RowGroupHeader(stringResource(MR.strings.queues_other_profiles), modifier = itemMotion())
     }
-    rowGroupItems(profiles, key = { "locked:${it.profileId}" }, contentType = { "locked" }) { profile ->
-        SettingsRow(
-            title = profile.name,
-            subtitle = listOf(
-                stringResource(MR.strings.profiles_locked),
-                pluralStringResource(MR.plurals.download_count, profile.count, profile.count),
-            ).joinToString(" · "),
-            icon = MaterialSymbols.Rounded.Lock,
-        )
+    rowGroupItems(others, key = { "profile:${it.profile.id}" }, contentType = { "profile" }) { other ->
+        if (other.isLocked) {
+            val count = other.queue.pending + other.queue.failed
+            SettingsRow(
+                title = other.profile.name,
+                subtitle = listOf(
+                    stringResource(MR.strings.profiles_locked),
+                    pluralStringResource(MR.plurals.download_count, count, count),
+                ).joinToString(" · "),
+                icon = MaterialSymbols.Rounded.Lock,
+            )
+        } else {
+            SettingsRow(
+                title = other.profile.name,
+                subtitle = other.queue.summary(),
+                leading = { ProfileAvatar(colorSeed = other.profile.colorSeed, size = AvatarSize.Row) },
+            )
+        }
     }
 }
 

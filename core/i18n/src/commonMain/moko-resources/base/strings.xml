@@ -3203,7 +3203,6 @@
     <string name="download_state_partly_failed">%1$d of %2$d failed</string>
     <string name="download_failed_for_different_reasons">For different reasons. Open the group to see each.</string>
     <string name="action_retry_failed">Retry failed</string>
-    <string name="action_retry_all_failed">Retry all failed</string>
     <string name="action_cancel_failed">Cancel failed</string>
     <string name="action_download_rest">Download the rest</string>
     <string name="download_state_partly_downloaded">%1$d of %2$d downloaded</string>
