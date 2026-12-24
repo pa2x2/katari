@@ -19,6 +19,7 @@ import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.entryCoverScale
 import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.selection.secondaryClickAsLongClick
+import app.katari.presentation.kit.selection.selectionWords
 import app.katari.presentation.kit.surface.SelectionFill
 import app.katari.presentation.kit.theme.KatariTheme
 
@@ -66,6 +67,7 @@ fun CoverRow(
                     if (onClick != null || onLongClick != null) {
                         Modifier
                             .clickCursor()
+                            .selectionWords(selected)
                             .combinedClickable(onLongClick = onLongClick, onClick = { onClick?.invoke() })
                             .secondaryClickAsLongClick(onLongClick)
                     } else {

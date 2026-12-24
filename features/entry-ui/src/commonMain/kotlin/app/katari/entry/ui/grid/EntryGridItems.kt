@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.ui.cover.EntryCover
 import app.katari.presentation.kit.content.CoverBadges
@@ -27,6 +28,7 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.domain.entry.model.EntryCover as EntryCoverModel
 
 /** Share of a compact cell's cover that the shade behind its title covers, from the bottom edge. */
@@ -34,16 +36,17 @@ private const val COVER_TITLE_SCRIM_FRACTION = 0.33f
 
 /**
  * Layout of grid list item with title overlaying the cover, and [subtitle], such as a feed release's chapter, under it.
- * Accepts null [title] for a cover-only view.
+ * Without [showsTitle] it is the cover alone, whose [title] a screen reader still says.
  */
 @Composable
 fun EntryCompactGridItem(
     coverData: EntryCoverModel,
+    title: String,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
-    title: String? = null,
+    showsTitle: Boolean = true,
     subtitle: String? = null,
     coverType: EntryCover = EntryCover.Book,
     coverContentScale: ContentScale = ContentScale.Crop,
@@ -59,6 +62,7 @@ fun EntryCompactGridItem(
     selectionMode: Boolean = false,
 ) {
     CoverCell(
+        title = spokenTitle(title, subtitle),
         onClick = onClick,
         modifier = modifier,
         selected = isSelected,
@@ -84,7 +88,7 @@ fun EntryCompactGridItem(
             badgesEnd = coverBadgeEnd,
             content = {
                 coverOverlay?.invoke(this)
-                if (title != null) {
+                if (showsTitle) {
                     CoverTextOverlay(
                         title = title,
                         subtitle = subtitle,
@@ -181,6 +185,7 @@ fun EntryComfortableGridItem(
     selectionMode: Boolean = false,
 ) {
     CoverCell(
+        title = spokenTitle(title, subtitle),
         onClick = onClick,
         modifier = modifier,
         selected = isSelected,
@@ -263,10 +268,15 @@ private fun EntryGridCover(
     }
 }
 
+/** What a screen reader says for a cell's title and subtitle, whose texts are hidden from it. */
+@Composable
+private fun spokenTitle(title: String, subtitle: String?): String =
+    if (subtitle == null) title else stringResource(MR.strings.list_pair, title, subtitle)
+
 @Composable
 private fun GridItemSubtitle(subtitle: String, modifier: Modifier = Modifier, tone: ContentTone = ContentTone.Inherit) {
     Text(
-        modifier = modifier,
+        modifier = modifier.clearAndSetSemantics {},
         text = subtitle,
         role = TextRole.Supporting,
         tone = tone,
@@ -284,7 +294,7 @@ private fun GridItemTitle(
     maxLines: Int = 2,
 ) {
     Text(
-        modifier = modifier,
+        modifier = modifier.clearAndSetSemantics {},
         text = title,
         role = TextRole.CoverTitle,
         tone = tone,

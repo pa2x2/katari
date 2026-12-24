@@ -46,7 +46,7 @@ fun CalendarDayCell(
         Text(
             text = day,
             role = TextRole.SectionTitle,
-            tone = if (past) ContentTone.Disabled else ContentTone.Inherit,
+            tone = if (past) ContentTone.Secondary else ContentTone.Inherit,
             textAlign = TextAlign.Center,
         )
         // Clear of the digits, which grow with the text size from the middle of the cell

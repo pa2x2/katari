@@ -103,7 +103,8 @@ internal fun RelatedEntryGrid(
             val entry by entryState(initialEntry)
             when (displayMode) {
                 LibraryDisplayMode.CompactGrid, LibraryDisplayMode.CoverOnlyGrid -> EntryCompactGridItem(
-                    title = entry.displayTitle.takeIf { displayMode == LibraryDisplayMode.CompactGrid },
+                    title = entry.displayTitle,
+                    showsTitle = displayMode == LibraryDisplayMode.CompactGrid,
                     coverData = entry.coverData(),
                     coverType = sourceItemOrientation.toGridCoverType(),
                     coverAlpha = entry.coverAlpha(),

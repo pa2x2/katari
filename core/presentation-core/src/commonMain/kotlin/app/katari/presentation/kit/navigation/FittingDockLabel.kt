@@ -3,6 +3,7 @@ package app.katari.presentation.kit.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -35,7 +36,8 @@ internal fun FittingDockLabel(
                 )
             }
         },
-        modifier = modifier,
+        // The item says its label itself, for when none shows
+        modifier = modifier.clearAndSetSemantics {},
     ) { labels, constraints ->
         val start = startGap.roundToPx()
         val top = topGap.roundToPx()

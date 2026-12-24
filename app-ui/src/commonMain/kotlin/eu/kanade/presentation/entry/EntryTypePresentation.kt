@@ -42,7 +42,7 @@ fun EntryType.InlineEntryTypeIndicator(
     EntryTypeIcon(
         contentDescription = contentDescription,
         modifier = modifier.size(KatariTheme.sizes.iconSmall),
-        tone = ContentTone.Disabled,
+        tone = ContentTone.Secondary,
     )
 }
 

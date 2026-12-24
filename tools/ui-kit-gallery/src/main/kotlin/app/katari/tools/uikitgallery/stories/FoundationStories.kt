@@ -144,7 +144,7 @@ internal val FoundationStories = listOf(
         Specimen("With an icon, an icon alone, grouped, a dot") {
             SideBySide {
                 Badge("12", icon = MaterialSymbols.Rounded.Download)
-                Badge(MaterialSymbols.Rounded.Folder)
+                Badge(MaterialSymbols.Rounded.Folder, "Local source")
                 BadgeGroup {
                     Badge("4", tone = BadgeTone.Tertiary)
                     Badge("128", tone = BadgeTone.Primary)

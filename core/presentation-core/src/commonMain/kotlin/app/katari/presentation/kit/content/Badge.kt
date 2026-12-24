@@ -21,8 +21,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
@@ -63,7 +66,8 @@ enum class BadgeTone {
 
 /**
  * A short label or count on a small fill, such as a language on a list row or a cover's unread count, led by an
- * optional [icon].
+ * optional [icon]. [contentDescription] is what a screen reader says for one whose text needs its picture or its place
+ * to be understood, such as "6 unread" for a cover's count.
  */
 @Composable
 fun Badge(
@@ -71,17 +75,20 @@ fun Badge(
     modifier: Modifier = Modifier,
     tone: BadgeTone = BadgeTone.Secondary,
     icon: ImageVector? = null,
+    contentDescription: String? = null,
 ) {
-    BadgeContent(text = text, icon = icon, modifier = modifier, tone = tone)
+    BadgeContent(text = text, icon = icon, contentDescription = contentDescription, modifier = modifier, tone = tone)
 }
 
+/** A [Badge] that is only a picture, such as a cover's entry type; a screen reader says its [contentDescription]. */
 @Composable
 fun Badge(
     icon: ImageVector,
+    contentDescription: String,
     modifier: Modifier = Modifier,
     tone: BadgeTone = BadgeTone.Secondary,
 ) {
-    BadgeContent(text = "", icon = icon, modifier = modifier, tone = tone)
+    BadgeContent(text = "", icon = icon, contentDescription = contentDescription, modifier = modifier, tone = tone)
 }
 
 /**
@@ -168,6 +175,7 @@ private val BadgeOverlap = 8.dp
 private fun BadgeContent(
     text: String,
     icon: ImageVector?,
+    contentDescription: String?,
     modifier: Modifier,
     tone: BadgeTone,
 ) {
@@ -201,6 +209,14 @@ private fun BadgeContent(
         text = annotatedText,
         inlineContent = inlineContent,
         modifier = modifier
+            .clearAndSetSemantics {
+                // The icon is a character of the text, which would be read out as an unknown one
+                if (contentDescription == null) {
+                    this.text = AnnotatedString(text)
+                } else {
+                    this.contentDescription = contentDescription
+                }
+            }
             .background(color, KatariTheme.shapes.full)
             .padding(horizontal = 6.dp, vertical = BADGE_PADDING_VERTICAL),
         color = contentColor,

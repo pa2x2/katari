@@ -14,12 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.icons.materialsymbols.MaterialSymbols
+import app.katari.icons.materialsymbols.automirroredrounded.MenuBook
 import app.katari.icons.materialsymbols.rounded.Close
 import app.katari.icons.materialsymbols.rounded.Download
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.content.CoverBacking
+import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.LibraryMetrics
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.content.coverFrame
@@ -28,6 +30,7 @@ import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.ChapterCopies
 import app.katari.presentation.kit.list.ChapterLock
+import app.katari.presentation.kit.list.ChapterMarks
 import app.katari.presentation.kit.list.ChapterPreview
 import app.katari.presentation.kit.list.ChapterRow
 import app.katari.presentation.kit.list.ChapterWorkFailureMenu
@@ -35,11 +38,13 @@ import app.katari.presentation.kit.list.ChapterWorkMark
 import app.katari.presentation.kit.list.ChapterWorkMarkState
 import app.katari.presentation.kit.list.CoverRow
 import app.katari.presentation.kit.list.CoverRowSlot
+import app.katari.presentation.kit.list.DetailLine
 import app.katari.presentation.kit.list.RowGroup
 import app.katari.presentation.kit.list.coverChoiceItems
 import app.katari.presentation.kit.sheet.Sheet
 import app.katari.presentation.kit.sheet.SheetHeader
 import app.katari.presentation.kit.surface.CoverCell
+import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.tools.uikitgallery.story.Specimen
@@ -174,14 +179,15 @@ internal val EntryStories = listOf(
             }
         }
     },
-    specimens("cover-rows", "Cover rows", "CoverRow", "coverChoiceItems") {
-        Specimen("Book, wide and still slots; a row continuing the one above; selected", bleeds = true) {
+    specimens("cover-rows", "Cover rows", "CoverRow", "DetailLine", "coverChoiceItems") {
+        Specimen("Book, wide and still slots; a row continuing the one above; selected; read", bleeds = true) {
             RowGroup {
                 row { SampleCoverRow(1) }
                 row { SampleCoverRow(1, covered = false) }
                 row { SampleCoverRow(2, slot = CoverRowSlot.Wide) }
                 row { SampleCoverRow(3, slot = CoverRowSlot.Still) }
                 row { SampleCoverRow(4, selected = true) }
+                row { SampleCoverRow(5, tone = ContentTone.Done) }
             }
         }
     },
@@ -210,15 +216,14 @@ internal val EntryStories = listOf(
         }
         Specimen("Plain, selected; a cover still loading, one that has none") {
             Row(horizontalArrangement = Arrangement.spacedBy(KatariTheme.spacing.s)) {
-                CoverCell({}, Modifier.weight(1f)) { SampleCell(1, "Frieren") }
-                CoverCell({
-                }, Modifier.weight(1f), selected = true) {
+                CoverCell("Frieren", {}, Modifier.weight(1f)) { SampleCell(1, "Frieren") }
+                CoverCell("A long title", {}, Modifier.weight(1f), selected = true) {
                     SampleCell(2, "A title long enough to need two lines or more")
                 }
-                CoverCell({}, Modifier.weight(1f)) {
+                CoverCell("No cover yet", {}, Modifier.weight(1f)) {
                     Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).coverFrame(backing = CoverBacking.Placeholder))
                 }
-                CoverCell({}, Modifier.weight(1f)) {
+                CoverCell("No cover yet", {}, Modifier.weight(1f)) {
                     Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f).coverFrame(backing = CoverBacking.Empty))
                 }
             }
@@ -246,6 +251,7 @@ private fun SampleCoverRow(
     covered: Boolean = true,
     slot: CoverRowSlot = CoverRowSlot.Book,
     selected: Boolean = false,
+    tone: ContentTone = ContentTone.Inherit,
 ) {
     CoverRow(
         cover = if (covered) ({ if (slot == CoverRowSlot.Still) SampleArt(seed) else SampleCover(seed) }) else null,
@@ -258,10 +264,14 @@ private fun SampleCoverRow(
             Text(
                 "The Apothecary Diaries",
                 role = TextRole.ItemTitle,
+                tone = tone,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Text("Chapter 71 – Honey", role = TextRole.Supporting)
+        DetailLine("Vol. 9 · Chapter 71 – Honey, and what the blue roses hid", tone = tone, leading = {
+            Icon(MaterialSymbols.AutoMirroredRounded.MenuBook, null, Modifier.size(KatariTheme.sizes.iconSmall))
+            ChapterMarks(unread = tone != ContentTone.Done, bookmark = false)
+        }, trailing = { Text("• 40%", role = TextRole.Supporting) })
     }
 }

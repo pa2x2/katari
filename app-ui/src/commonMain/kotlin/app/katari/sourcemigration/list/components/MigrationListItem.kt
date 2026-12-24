@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import app.katari.entry.ui.cover.EntryCover
 import app.katari.entry.ui.cover.coverErrorPainter
@@ -35,9 +36,11 @@ import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.sourcemigration.list.models.MigratingEntry
 import app.katari.sourcemigration.list.models.MigrationMergeContext
+import eu.kanade.presentation.entry.entryTypePresentation
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.formatChapterNumber
 import tachiyomi.i18n.*
+import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** One side of a migration row: an entry's cover with its title and chapter count, then its source and progress. */
@@ -52,6 +55,7 @@ fun MigrationListItem(
     onClick: () -> Unit,
 ) {
     CoverCell(
+        title = entry.title,
         onClick = onClick,
         modifier = modifier
             .widthIn(max = BrowseMetrics.migrationCoverMaxWidth * entryCoverScale())
@@ -79,14 +83,22 @@ fun MigrationListItem(
                     text = entry.title,
                     modifier = Modifier
                         .padding(KatariTheme.spacing.s)
-                        .align(Alignment.BottomStart),
+                        .align(Alignment.BottomStart)
+                        .clearAndSetSemantics {},
                     role = TextRole.CoverTitle,
                     tone = ContentTone.OnMedia,
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 2,
                 )
                 BadgeGroup(modifier = Modifier.padding(KatariTheme.spacing.s)) {
-                    Badge(text = "$chapterCount")
+                    Badge(
+                        text = "$chapterCount",
+                        contentDescription = pluralStringResource(
+                            entry.type.entryTypePresentation().childCountPlural,
+                            chapterCount,
+                            chapterCount.toString(),
+                        ),
+                    )
                 }
             }
 

@@ -32,7 +32,7 @@ enum class EntryCover(val ratio: Float) {
     operator fun invoke(
         data: Any?,
         modifier: Modifier = Modifier,
-        contentDescription: String = "",
+        contentDescription: String? = null,
         frame: CoverFrame = CoverFrame.Cover,
         contentScale: ContentScale = ContentScale.Crop,
         raised: Boolean = false,
