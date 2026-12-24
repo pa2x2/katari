@@ -1,0 +1,19 @@
+core/presentation-core/src/commonMain/kotlin/app/katari/presentation/kit/focus/FocusArea.kt
+  s_e1284d41abab78::t_f898e34af70c07 116-119,122-127,131-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5f0db3bf893d7e8cea0be43b7e834dc30e11a862",
+  "prompts": {},
+  "sessions": {
+    "s_e1284d41abab78": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5cee4649-1347-4929-ad1a-625afb40f4fb",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
