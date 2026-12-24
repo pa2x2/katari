@@ -1,0 +1,39 @@
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/LibraryUpdateReportContent.kt
+  s_8ff56f97160559::t_aa1b2d214cf2dd 23,28-29,36,38,80-85,105,125,141,246
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/CheckedSeparatelySection.kt
+  s_8ff56f97160559::t_0b7485a3bf1509 1-117
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/FailedRows.kt
+  s_8ff56f97160559::t_4aaaeca9aaae91 1-80
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/NewChaptersRow.kt
+  s_8ff56f97160559::t_abd1980c1aa163 49-52,71-74
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/PausedSourceGroup.kt
+  s_8ff56f97160559::t_b28c5b067833a3 15,120
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/ReportFoldedSections.kt
+  s_8ff56f97160559::t_778d6c748718bf 105,107,114,128
+app-ui/src/commonMain/kotlin/eu/kanade/presentation/library/update/report/components/ReportSectionHeader.kt
+  s_8ff56f97160559::t_6d753796be5477 6-8,14,38-48
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/library/update/report/LibraryUpdateReportViewModel.kt
+  s_8ff56f97160559::t_606d8f127a1193 41,91,121-125,137,149-153,177-180,243
+core/i18n/src/commonMain/moko-resources/base/strings.xml
+  s_8ff56f97160559::t_a0528e7ba916f1 1253-1254
+features/library-update/src/commonMain/kotlin/app/katari/library/update/report/LibraryUpdateReport.kt
+  s_8ff56f97160559::t_e39d27308dc436 12-13,37,39-40,45-59,77,91,93-98,100-101,105-106,116-131,135-152,176-180
+features/library-update/src/commonTest/kotlin/app/katari/library/update/report/LibraryUpdateReportTest.kt
+  s_8ff56f97160559::t_acb91661189093 26,30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3bfddc2cc11e9377842a3b93c7d037ee6cac3bfe",
+  "prompts": {},
+  "sessions": {
+    "s_8ff56f97160559": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c49fc037-6e97-4afc-8a08-37de034f5ff8",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
