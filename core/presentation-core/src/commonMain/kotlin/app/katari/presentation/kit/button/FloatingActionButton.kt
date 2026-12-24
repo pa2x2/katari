@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.progress.LoadingIndicator
 import app.katari.presentation.kit.surface.Surface
@@ -54,6 +55,7 @@ fun FloatingActionButton(
             .animateFloatingActionButton(visible = visible, alignment = Alignment.BottomEnd)
             .semantics { contentDescription = label },
         expanded = expanded,
+        interactionSource = rememberControlInteractions(),
         containerColor = KatariTheme.colors.secondaryContainer,
         contentColor = KatariTheme.colors.onSecondaryContainer,
     )
@@ -77,6 +79,7 @@ fun SmallFloatingActionButton(
             visible = visible,
             alignment = Alignment.BottomEnd,
         ),
+        interactionSource = rememberControlInteractions(),
         containerColor = KatariTheme.colors.secondaryContainer,
         contentColor = KatariTheme.colors.onSecondaryContainer,
     ) {

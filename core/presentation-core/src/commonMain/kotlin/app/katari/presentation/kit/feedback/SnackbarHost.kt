@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Close
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
@@ -63,6 +64,7 @@ private fun KitSnackbar(snackbarData: SnackbarData, closeLabel: String) {
             {
                 TextButton(
                     onClick = snackbarData::performAction,
+                    interactionSource = rememberControlInteractions(),
                     colors = ButtonDefaults.textButtonColors(contentColor = SnackbarDefaults.actionColor),
                 ) {
                     Text(text = actionLabel)
@@ -74,7 +76,10 @@ private fun KitSnackbar(snackbarData: SnackbarData, closeLabel: String) {
             snackbarData.visuals.duration == SnackbarDuration.Indefinite.material
         ) {
             {
-                IconButton(onClick = snackbarData::dismiss) {
+                IconButton(
+                    onClick = snackbarData::dismiss,
+                    interactionSource = rememberControlInteractions(),
+                ) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Close,
                         contentDescription = closeLabel,

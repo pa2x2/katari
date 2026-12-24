@@ -34,6 +34,7 @@ import app.katari.presentation.kit.automation.exposeTestTags
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.control.Checkbox
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
@@ -172,6 +173,7 @@ private fun MenuItem(
             ?.let { { OnSelectionFill(selected, it) } },
         trailingIcon = trailing?.let { { OnSelectionFill(selected, it) } },
         enabled = enabled,
+        interactionSource = rememberControlInteractions(),
     )
 }
 

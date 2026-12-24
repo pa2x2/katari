@@ -180,6 +180,7 @@ private fun SingleTitleStatus(
         progress != null -> StatusLine(
             onClick = null,
             progress = progress.fraction.takeIf { drawsProgress }?.let { { it } },
+            underWay = false,
             actionLabel = stringResource(MR.strings.action_start_over),
             onAction = onStartOver,
         ) {

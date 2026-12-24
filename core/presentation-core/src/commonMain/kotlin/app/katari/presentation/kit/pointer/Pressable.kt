@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import app.katari.presentation.kit.focus.focusFrameAround
+import app.katari.presentation.kit.focus.framedRipple
 
 /**
  * Makes something a feature arranges itself react to a press, such as a day of the reading calendar or the name of the
@@ -41,7 +42,7 @@ fun Modifier.pressable(
             indication = when {
                 !ripple -> focusFrameAround()
                 edgeToEdge -> ripple(enableFocusIndication = false)
-                shape != null -> ripple(focusRingShape = shape)
+                shape != null -> framedRipple(focusRingShape = shape)
                 else -> LocalIndication.current
             },
             enabled = enabled,

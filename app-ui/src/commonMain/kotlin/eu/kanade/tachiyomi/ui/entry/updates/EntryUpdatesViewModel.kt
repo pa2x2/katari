@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.entry.updates
 
 import androidx.compose.runtime.Immutable
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.katari.domain.upcoming.expectedRelease
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkKind
@@ -24,12 +23,11 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.tachiyomi.source.visualName
+import eu.kanade.tachiyomi.ui.base.viewmodel.GatedStateViewModel
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.NewChapterWorkSetups
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -83,7 +81,7 @@ class EntryUpdatesViewModel(
     sourceManager: SourceManager,
     private val newChaptersFeature: EntryNewChaptersFeature,
     private val chapterWorkPresentations: Set<ChapterWorkPresentation>,
-) : ViewModel() {
+) : GatedStateViewModel<EntryUpdatesViewModel.State>(State()) {
 
     @AssistedFactory
     @ManualViewModelAssistedFactoryKey
@@ -91,9 +89,6 @@ class EntryUpdatesViewModel(
     interface Factory : ManualViewModelAssistedFactory {
         fun create(entryId: Long, memberIds: List<Long>): EntryUpdatesViewModel
     }
-
-    val state: StateFlow<EntryUpdatesViewModel.State>
-        field = MutableStateFlow<EntryUpdatesViewModel.State>(State())
 
     private val sourcePauses = LibrarySourcePauses(libraryPreferences)
 
@@ -104,8 +99,8 @@ class EntryUpdatesViewModel(
         // Null outside the library
         val libraryItem = getLibraryEntries.subscribe(memberIds)
             .map { it.firstOrNull() }
-            .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
-        viewModelScope.launch {
+            .shareIn(gatedScope, SharingStarted.Lazily, replay = 1)
+        gatedScope.launch {
             combine(
                 rulesRepository.subscribeEntryMode(entryId),
                 reportRepository.subscribeStatus(entryId),
@@ -125,7 +120,7 @@ class EntryUpdatesViewModel(
                 )
             }
                 .collectLatest { newState ->
-                    state.update {
+                    mutableState.update {
                         newState.copy(
                             newChapters = it.newChapters,
                             downloadSetNote = it.downloadSetNote,
@@ -135,16 +130,16 @@ class EntryUpdatesViewModel(
                     }
                 }
         }
-        viewModelScope.launch {
+        gatedScope.launch {
             libraryItem
                 .flatMapLatest { item ->
                     if (item == null) return@flatMapLatest flowOf(null)
                     fetchInterval.expectedReleases(item.memberEntries)
                         .map { releases -> item.expectedRelease(startOfToday(), releases) }
                 }
-                .collectLatest { release -> state.update { it.copy(expectedRelease = release) } }
+                .collectLatest { release -> mutableState.update { it.copy(expectedRelease = release) } }
         }
-        viewModelScope.launch {
+        gatedScope.launch {
             val settingsReader = LibraryUpdateSettings.Reader(libraryPreferences, rulesRepository)
             val nextCheckFinder = NextAutomaticCheck.Finder(
                 LibraryUpdatePlanner(eligibility),
@@ -164,13 +159,13 @@ class EntryUpdatesViewModel(
                 reportRepository.subscribeStatus(entryId),
             ) { item, runAt, _, _, _ -> item to runAt?.let(Instant::fromEpochMilliseconds) }
                 .mapLatest { (item, runAt) -> item?.let { nextCheckFinder.find(it, runAt) } }
-                .collectLatest { nextCheck -> state.update { it.copy(nextCheck = nextCheck) } }
+                .collectLatest { nextCheck -> mutableState.update { it.copy(nextCheck = nextCheck) } }
         }
-        viewModelScope.launch {
+        gatedScope.launch {
             entryRepository.getEntryByIdAsFlow(entryId)
                 .flatMapLatest { entry -> newChaptersFeature.observe(entry).map { entry to it } }
                 .collectLatest { (entry, newChapters) ->
-                    state.update { it.copy(newChapters = newChapters) }
+                    mutableState.update { it.copy(newChapters = newChapters) }
                     newChapters?.work?.forEach { newChapterSetups.watch(it.kind, listOf(entry), it.mode) }
                 }
         }
@@ -192,7 +187,7 @@ class EntryUpdatesViewModel(
             val note = (action as? EntryNewChapterAction.Work)?.takeIf { downloadSet }?.let { work ->
                 chapterWorkPresentations.firstOrNull { it.feature.kind == work.kind }?.downloadSetForNewChapters
             }
-            state.update { current ->
+            mutableState.update { current ->
                 current.copy(
                     downloadSetNote = when {
                         note != null -> note

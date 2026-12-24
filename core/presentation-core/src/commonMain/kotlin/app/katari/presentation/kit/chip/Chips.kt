@@ -13,7 +13,6 @@ import androidx.compose.material3.InputChip
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +39,8 @@ import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.ProvideTextRole
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.focus.controlPlace
+import app.katari.presentation.kit.focus.framedRipple
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.pointer.touchMargin
 import app.katari.presentation.kit.selection.secondaryClickAsLongClick
@@ -85,6 +86,7 @@ fun FilterChip(
         },
         modifier = modifier.controlPlace(enabled),
         enabled = enabled,
+        interactionSource = rememberControlInteractions(),
         leadingIcon = icon?.let { { Icon(it, null, Modifier.size(FilterChipDefaults.IconSize)) } },
     )
 }
@@ -166,6 +168,7 @@ fun AssistChip(
             modifier
         }.controlPlace(enabled),
         enabled = enabled,
+        interactionSource = rememberControlInteractions(),
         leadingIcon = icon?.let { { Icon(it, null, Modifier.size(KatariTheme.sizes.iconSmall)) } },
         trailingIcon = trailingIcon?.let { { Icon(it, null, Modifier.size(KatariTheme.sizes.iconSmall)) } },
     )
@@ -193,6 +196,7 @@ fun InputChip(
         label = { ChipLabel(label, struckThrough = excluded) },
         modifier = modifier.controlPlace(enabled),
         enabled = enabled,
+        interactionSource = rememberControlInteractions(),
         leadingIcon = icon?.let { { Icon(it, null, Modifier.size(KatariTheme.sizes.iconSmall)) } },
         trailingIcon = onRemove?.let {
             {
@@ -204,7 +208,7 @@ fun InputChip(
                         .clickTarget(enabled)
                         .clickable(
                             interactionSource = null,
-                            indication = ripple(bounded = false, radius = InputChipDefaults.Height / 2),
+                            indication = framedRipple(bounded = false, radius = InputChipDefaults.Height / 2),
                             enabled = enabled,
                             role = Role.Button,
                             onClick = it,
@@ -314,6 +318,7 @@ fun SuggestionChip(
         label = { ChipLabel(label) },
         modifier = modifier.controlPlace(enabled),
         enabled = enabled,
+        interactionSource = rememberControlInteractions(),
         icon = icon?.let { { Icon(it, null, Modifier.size(KatariTheme.sizes.iconSmall)) } },
     )
 }

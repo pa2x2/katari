@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.layout.HorizontalScrollbarFrame
 import app.katari.presentation.kit.layout.animateScrollToItemInMiddle
@@ -129,6 +130,7 @@ internal fun ConnectedToggle(
         onCheckedChange = onCheckedChange,
         modifier = modifier.clickTarget(enabled, selectedPlace(checked)),
         enabled = enabled,
+        interactionSource = rememberControlInteractions(),
         shapes = if (stacked) stackedShapes(index, count) else connectedShapes(index, count),
         colors = connectedToggleColors(),
         contentPadding = if (label != null) {

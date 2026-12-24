@@ -16,6 +16,7 @@ import androidx.compose.ui.text.AnnotatedString
 import app.katari.presentation.kit.focus.controlPlace
 import app.katari.presentation.kit.focus.framesRow
 import app.katari.presentation.kit.focus.onlySidewaysKeys
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.theme.KatariTheme
 import kotlin.math.roundToInt
 
@@ -37,7 +38,7 @@ fun Slider(
     @IntRange(from = 0) steps: Int = with(valueRange) { ((last - first) - 1).coerceAtLeast(0) },
     onValueChangeFinished: (() -> Unit)? = null,
     onMedia: Boolean = false,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    interactionSource: MutableInteractionSource = rememberControlInteractions(),
 ) {
     val trackRange = with(valueRange) { first.toFloat()..last.toFloat() }
     val state = remember(steps, trackRange) {
@@ -72,7 +73,7 @@ fun Slider(
     @IntRange(from = 0) steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null,
     onMedia: Boolean = false,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    interactionSource: MutableInteractionSource = rememberControlInteractions(),
 ) {
     val state = remember(steps, valueRange) { SliderState(value = value, steps = steps, trackRange = valueRange) }
     state.value = value
@@ -104,7 +105,7 @@ fun VerticalSlider(
     @IntRange(from = 0) steps: Int = 0,
     onValueChangeFinished: (() -> Unit)? = null,
     onMedia: Boolean = false,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
+    interactionSource: MutableInteractionSource = rememberControlInteractions(),
 ) {
     val state = remember(steps, valueRange) { SliderState(value = value, steps = steps, trackRange = valueRange) }
     state.value = value

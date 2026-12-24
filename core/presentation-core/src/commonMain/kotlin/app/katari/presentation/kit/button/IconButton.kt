@@ -19,6 +19,7 @@ import app.katari.presentation.kit.content.SpinningIcon
 import app.katari.presentation.kit.content.TwinklingIcon
 import app.katari.presentation.kit.content.progressReading
 import app.katari.presentation.kit.feedback.HoverTooltip
+import app.katari.presentation.kit.focus.rememberControlInteractions
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.selection.secondaryClick
 import app.katari.presentation.kit.shortcut.KeyboardShortcut
@@ -80,7 +81,7 @@ fun IconButton(
 ) {
     require(!repeatWhileHeld || onLongClick == null) { "A button that repeats while held has no long press" }
     require(!twinkle || spin == null) { "An icon either turns or twinkles" }
-    val pressSource = remember { MutableInteractionSource() }
+    val pressSource = rememberControlInteractions()
     val sizedModifier = when (size) {
         IconButtonSize.Standard -> modifier
         IconButtonSize.Large -> modifier.size(KatariTheme.sizes.touchTargetLarge)
@@ -198,6 +199,7 @@ fun IconToggleButton(
                 shapes = IconButtonDefaults.toggleableShapes(),
                 modifier = pointerModifier,
                 enabled = enabled,
+                interactionSource = rememberControlInteractions(),
                 content = content,
             )
         } else {
@@ -206,6 +208,7 @@ fun IconToggleButton(
                 onCheckedChange = onCheckedChange,
                 modifier = pointerModifier,
                 enabled = enabled,
+                interactionSource = rememberControlInteractions(),
                 colors = IconButtonDefaults.iconToggleButtonColors(),
                 content = content,
             )

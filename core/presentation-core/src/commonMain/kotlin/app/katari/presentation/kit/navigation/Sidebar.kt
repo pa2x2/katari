@@ -26,7 +26,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -44,6 +43,7 @@ import app.katari.icons.materialsymbols.rounded.KeyboardArrowUp
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.focus.OneTabStop
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.focus.selectedPlace
 import app.katari.presentation.kit.pointer.LocalWindowHasMouse
 import app.katari.presentation.kit.pointer.clickTarget
@@ -225,7 +225,7 @@ private fun SidebarScope.SidebarRow(
             .selectable(
                 selected = selected,
                 interactionSource = null,
-                indication = ripple(focusRingShape = shape),
+                indication = framedRipple(focusRingShape = shape),
                 onClick = {
                     endSelection()
                     onClick()

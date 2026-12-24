@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.WavyProgressIndicatorDefaults
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -39,6 +38,7 @@ import app.katari.icons.materialsymbols.rounded.Error
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.feedback.HoverTooltip
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.material.IconButtonTokens
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuDivider
@@ -592,7 +592,7 @@ private fun Modifier.commonClickable(
     onClick = onClick,
     role = Role.Button,
     interactionSource = null,
-    indication = ripple(
+    indication = framedRipple(
         bounded = false,
         radius = IconButtonTokens.StateLayerSize / 2,
     ),

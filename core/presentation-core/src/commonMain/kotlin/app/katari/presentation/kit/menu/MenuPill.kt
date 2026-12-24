@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -14,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.ArrowDropDown
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.pointer.clickTarget
 import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -41,7 +41,7 @@ fun MenuPill(
             .clickTarget()
             .combinedClickable(
                 interactionSource = null,
-                indication = ripple(focusRingShape = shape),
+                indication = framedRipple(focusRingShape = shape),
                 onLongClickLabel = onLongClickLabel,
                 onLongClick = onLongClick,
                 onClick = onClick,

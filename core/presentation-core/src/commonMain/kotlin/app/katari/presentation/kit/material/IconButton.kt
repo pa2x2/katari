@@ -11,7 +11,6 @@ import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -19,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
+import app.katari.presentation.kit.focus.framedRipple
 
 /**
  * Icon button with additional onLongClick functionality, for every style: [colors] and [border] make it standard,
@@ -49,7 +49,7 @@ internal fun IconButton(
             .then(bordered)
             .combinedClickable(
                 interactionSource = interactionSource,
-                indication = ripple(focusRingShape = shape),
+                indication = framedRipple(focusRingShape = shape),
                 enabled = enabled,
                 role = Role.Button,
                 onLongClickLabel = onLongClickLabel,

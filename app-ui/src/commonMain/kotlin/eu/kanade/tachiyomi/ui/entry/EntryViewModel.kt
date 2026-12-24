@@ -451,7 +451,9 @@ class EntryViewModel(
                 }
                 .distinctUntilChanged()
                 .flatMapLatest { request ->
-                    combine(request.memberIds.map(entryProgressRepository::getByEntryIdAsFlow)) { request }
+                    combine(request.memberIds.map(entryProgressRepository::getByEntryIdAsFlow)) { it.toList() }
+                        .distinctUntilChanged()
+                        .map { request }
                 }
                 .map { request ->
                     when (val result = entryContinueFeature.nextTarget(request.entry)) {
@@ -462,7 +464,10 @@ class EntryViewModel(
                     }
                 }
                 .collectLatest { chapterId ->
-                    updateSuccessState { it.copy(continueTargetChapterId = chapterId).rebuildChapterPresentation() }
+                    updateSuccessState {
+                        if (it.continueTargetChapterId == chapterId) return@updateSuccessState it
+                        it.copy(continueTargetChapterId = chapterId).rebuildChapterPresentation()
+                    }
                 }
         }
     }

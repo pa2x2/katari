@@ -217,7 +217,7 @@ internal fun StripViewer.Content(modifier: Modifier = Modifier, tapZonesHeld: Bo
         }
         ReaderTapZonesOverlay(
             zones = tapZones,
-            page = middlePage,
+            page = { middlePage },
             mode = tapMode,
             vertical = true,
             rightToLeft = false,

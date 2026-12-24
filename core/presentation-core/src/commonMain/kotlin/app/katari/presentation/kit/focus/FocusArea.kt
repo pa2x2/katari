@@ -113,15 +113,25 @@ fun OneTabStop(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     FocusArea(modifier = modifier, oneStop = true, content = content)
 }
 
-/** Scrolls what is focused into view clear of the bars that cover [top] and [bottom] of the scrolled content. */
+/**
+ * Scrolls what is focused into view clear of the bars that cover [top] and [bottom] of the scrolled content. It stays
+ * the same object as those change: a new one composes everything in the content again, on every frame a bar slides.
+ */
 @Composable
 internal fun rememberClearOfBars(top: Dp, bottom: Dp): BringIntoViewSpec {
-    val density = LocalDensity.current
-    return remember(density, top, bottom) { with(density) { ClearOfBars(top.toPx(), bottom.toPx()) } }
+    val spec = remember { ClearOfBars() }
+    with(LocalDensity.current) {
+        spec.top = top.toPx()
+        spec.bottom = bottom.toPx()
+    }
+    return spec
 }
 
 /** Scrolls what is focused into view as Compose does by itself, but clear of the bars over the scrolled content. */
-private class ClearOfBars(private val top: Float, private val bottom: Float) : BringIntoViewSpec {
+private class ClearOfBars : BringIntoViewSpec {
+    var top = 0f
+    var bottom = 0f
+
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
         super.calculateScrollDistance(offset - top, size, containerSize - top - bottom)
 }

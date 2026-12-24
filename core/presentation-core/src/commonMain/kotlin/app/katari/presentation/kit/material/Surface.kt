@@ -12,7 +12,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.NonRestartableComposable
@@ -29,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.focus.FocusPlaceKind
+import app.katari.presentation.kit.focus.framedRipple
 import app.katari.presentation.kit.pointer.clickTarget
 import kotlin.math.ln
 
@@ -75,7 +75,7 @@ internal fun Surface(
                 .clickTarget(enabled, focusPlace)
                 .combinedClickable(
                     interactionSource = interactionSource,
-                    indication = ripple(focusRingShape = shape),
+                    indication = framedRipple(focusRingShape = shape),
                     enabled = enabled,
                     role = Role.Button,
                     onClickLabel = onClickLabel,
