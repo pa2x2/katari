@@ -135,7 +135,6 @@
     <string name="show_chapter_number">رقم الفصل</string>
     <string name="sort_by_source">حسب المصدر</string>
     <string name="download_unread">غير مقروء</string>
-    <string name="confirm_delete_chapters">هل أنت متأكد من أنك تريد حذف الفصول المحددة؟</string>
     <string name="completed">تمَّت</string>
     <string name="title">العنوان</string>
     <string name="error_category_exists">توجد بالفعل فئة بهذا الاسم!</string>

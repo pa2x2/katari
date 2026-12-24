@@ -472,7 +472,6 @@
     <string name="cover_saved">Вокладка захавана</string>
     <string name="error_saving_cover">Памылка пры захаванні вокладкі</string>
     <string name="error_sharing_cover">Памылка адпраўлення вокладкі</string>
-    <string name="confirm_delete_chapters">Дакладна выдаліць выбраныя раздзелы?</string>
     <string name="chapter_settings">Налады раздзела</string>
     <string name="confirm_set_chapter_settings">Дакладна захаваць гэтыя налады як прадвызначаныя?</string>
     <string name="also_set_chapter_settings_for_library">Таксама ўжыць для ўсёй маёй бібліятэкі</string>

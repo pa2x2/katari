@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkFeature
 import app.katari.entry.interactions.chapterwork.EntryChapterWorkWaiting
+import app.katari.entry.ui.downloads.DownloadResultWording
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
 import eu.kanade.presentation.more.settings.Preference
@@ -45,6 +46,9 @@ interface ChapterWorkPresentation {
     val failedReason: StringResource
 
     fun actionLabel(action: ChapterWorkAction): StringResource
+
+    /** How deleting this kind's results is asked about, alone or with their downloads. */
+    val resultWording: DownloadResultWording
 
     fun waitingLabel(waiting: EntryChapterWorkWaiting): StringResource
 

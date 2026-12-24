@@ -153,7 +153,6 @@
     <string name="show_chapter_number">章の数</string>
     <string name="sort_by_source">ソースに基づいた順</string>
     <string name="download_unread">未読</string>
-    <string name="confirm_delete_chapters">選択した章を削除してもよろしいですか？</string>
     <string name="completed">完結済み</string>
     <string name="title">タイトル</string>
     <string name="error_category_exists">この名前が既に存在しています！</string>

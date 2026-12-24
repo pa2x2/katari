@@ -88,6 +88,62 @@
         <item quantity="one">Any other profile with this title loses the download too.</item>
         <item quantity="other">Any other profile with this title loses them too.</item>
     </plurals>
+    <plurals name="chapters_stay_in_list">
+        <item quantity="one">The chapter stays in the list.</item>
+        <item quantity="other">The chapters stay in the list.</item>
+    </plurals>
+    <plurals name="episodes_stay_in_list">
+        <item quantity="one">The episode stays in the list.</item>
+        <item quantity="other">The episodes stay in the list.</item>
+    </plurals>
+    <plurals name="items_stay_in_list">
+        <item quantity="one">The item stays in the list.</item>
+        <item quantity="other">The items stay in the list.</item>
+    </plurals>
+    <plurals name="delete_downloads_question">
+        <item quantity="one">Delete %d download?</item>
+        <item quantity="other">Delete %d downloads?</item>
+    </plurals>
+    <plurals name="delete_translations_question">
+        <item quantity="one">Delete %d translation?</item>
+        <item quantity="other">Delete %d translations?</item>
+    </plurals>
+    <plurals name="deleting_translations_keeps_downloads">
+        <item quantity="one">The download stays. Translating again takes time, and an online translator may charge for it.</item>
+        <item quantity="other">The downloads stay. Translating again takes time, and an online translator may charge for it.</item>
+    </plurals>
+    <plurals name="translations_are_deleted_too">
+        <item quantity="one">%d translation is deleted too.</item>
+        <item quantity="other">%d translations are deleted too.</item>
+    </plurals>
+    <plurals name="translations_shared_with_profile">
+        <item quantity="one">%1$s has this title too and loses the translation as well.</item>
+        <item quantity="other">%1$s has this title too and loses them as well.</item>
+    </plurals>
+    <plurals name="translations_shared_with_any_profile">
+        <item quantity="one">Any other profile with this title loses the translation too.</item>
+        <item quantity="other">Any other profile with this title loses them too.</item>
+    </plurals>
+    <plurals name="delete_enhanced_pages_question">
+        <item quantity="one">Delete the enhanced pages of %d chapter?</item>
+        <item quantity="other">Delete the enhanced pages of %d chapters?</item>
+    </plurals>
+    <plurals name="deleting_enhanced_pages_keeps_downloads">
+        <item quantity="one">The download stays. Enhancing its pages again takes time.</item>
+        <item quantity="other">The downloads stay. Enhancing their pages again takes time.</item>
+    </plurals>
+    <plurals name="enhanced_pages_are_deleted_too">
+        <item quantity="one">Enhanced pages of %d chapter are deleted too.</item>
+        <item quantity="other">Enhanced pages of %d chapters are deleted too.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_profile">
+        <item quantity="one">%1$s has this title too and loses them as well.</item>
+        <item quantity="other">%1$s has this title too and loses them as well.</item>
+    </plurals>
+    <plurals name="enhanced_pages_shared_with_any_profile">
+        <item quantity="one">Any other profile with this title loses them too.</item>
+        <item quantity="other">Any other profile with this title loses them too.</item>
+    </plurals>
     <plurals name="delete_downloads_of_titles">
         <item quantity="one">Delete the downloads of %d title?</item>
         <item quantity="other">Delete the downloads of %d titles?</item>

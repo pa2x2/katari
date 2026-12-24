@@ -41,6 +41,7 @@ class ChapterWork(
     @Composable
     fun Overlays() {
         kinds.forEach { it.queueing.Overlay() }
+        host.deletion.Overlay()
     }
 
     private fun statusesOf(
@@ -80,11 +81,10 @@ class ChapterWork(
                                     host.scope.launch { feature.retry(group.map { it.id }) }
                             }
                         }
-                ChapterWorkAction.DELETE_RESULTS -> host.scope.launch {
-                    items.groupBy { it.entry }.forEach { (entry, group) ->
-                        feature.deleteResults(entry, group.map { it.chapter })
-                    }
-                }
+                ChapterWorkAction.DELETE_RESULTS -> host.deletion.askResults(
+                    items.filter { statuses[it.id] == EntryChapterWorkStatus.Done },
+                    presentation,
+                )
             }
         }
     }

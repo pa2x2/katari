@@ -12,6 +12,7 @@ import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
+import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
 import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.DownloadProvider
@@ -117,6 +118,7 @@ object MangaReaderBindings {
         mediaSession: MangaMediaSessionProcessor,
         @AppCoroutineScope appScope: CoroutineScope,
         downloadManager: DownloadManager,
+        downloadMaintenance: EntryDownloadMaintenanceFeature,
         downloadCache: DownloadCache,
         pageSessionLoader: ReaderPageSessionLoader,
         chapterTranslationStore: MangaChapterTranslationStore,
@@ -166,6 +168,7 @@ object MangaReaderBindings {
             mediaSession = mediaSession,
             appScope = appScope,
             downloadManager = downloadManager,
+            downloadMaintenance = downloadMaintenance,
             downloadCache = downloadCache,
             pageSessionLoader = pageSessionLoader,
             chapterTranslationStore = chapterTranslationStore,

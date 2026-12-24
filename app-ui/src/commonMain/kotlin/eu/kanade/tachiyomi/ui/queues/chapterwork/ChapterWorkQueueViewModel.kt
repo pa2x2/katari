@@ -19,6 +19,7 @@ import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.deletion.ChapterDeletion
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -38,6 +39,7 @@ import tachiyomi.domain.entry.repository.EntryRepository
 class ChapterWorkQueueViewModel(
     context: PlatformContext,
     presentations: Set<ChapterWorkPresentation>,
+    deletionFactory: ChapterDeletion.Factory,
     private val entries: EntryRepository,
     private val chapters: EntryChapterRepository,
     private val downloads: EntryDownloadRuntimeFeature,
@@ -50,6 +52,7 @@ class ChapterWorkQueueViewModel(
             scope = viewModelScope,
             context = context,
             snackbarHostState = snackbarHostState,
+            deletion = deletionFactory.create(viewModelScope),
             download = { items ->
                 viewModelScope.launch {
                     items.groupBy { it.entry }.forEach { (entry, group) ->

@@ -166,6 +166,7 @@ data class UpdatesBottomBarConfig(
     val markAsUnreadLabel: StringResource = MR.strings.action_mark_as_unread,
     val onDownloadClicked: (() -> Unit)? = null,
     val onDeleteClicked: (() -> Unit)? = null,
+    val deletesSeveral: Boolean = false,
     val downloadElsewhere: DownloadElsewhereRequest? = null,
     val onDownloadElsewhereOpened: () -> Unit = {},
 )
@@ -252,6 +253,7 @@ private fun updatesSelectionActions(config: UpdatesBottomBarConfig): SelectionAc
     markAsUnreadLabel = config.markAsUnreadLabel,
     onDownloadClicked = config.onDownloadClicked,
     onDeleteClicked = config.onDeleteClicked,
+    deletesSeveral = config.deletesSeveral,
     downloadElsewhere = config.downloadElsewhere,
     onDownloadElsewhereOpened = config.onDownloadElsewhereOpened,
 )

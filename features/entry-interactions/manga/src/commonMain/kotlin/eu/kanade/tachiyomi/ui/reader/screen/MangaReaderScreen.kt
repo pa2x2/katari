@@ -37,6 +37,8 @@ import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.rememberChildUnlocking
 import app.katari.entry.interactions.source.rememberEntrySignIn
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
+import app.katari.entry.ui.downloads.DeleteDownloadResultsDialog
+import app.katari.entry.ui.downloads.DownloadResultWording
 import app.katari.entry.viewer.chrome.ui.bars.viewerSubtitle
 import app.katari.entry.viewer.chrome.ui.handoff.ProgressOfferNote
 import app.katari.entry.viewer.chrome.ui.position.ReaderPageIndicator
@@ -215,6 +217,15 @@ private fun Screen(controller: MangaReaderController, host: MangaReaderScreenHos
                 ReaderPageActionsDialog(onDismissRequest, viewModel::setAsCover, onCopy, onShare, onSave)
             }
         }
+        is ReaderViewModel.Dialog.DeleteTranslation -> DeleteDownloadResultsDialog(
+            wording = DownloadResultWording.Translations,
+            name = dialog.name,
+            count = 1,
+            titles = 1,
+            sharing = dialog.sharing,
+            onDismissRequest = onDismissRequest,
+            onConfirm = { viewModel.deleteStoredTranslation(dialog.chapter) },
+        )
         null -> Unit
     }
 }

@@ -110,7 +110,6 @@
     <string name="show_chapter_number">Numero del capitolo</string>
     <string name="sort_by_source">Per fonte</string>
     <string name="download_unread">Non letti</string>
-    <string name="confirm_delete_chapters">Sei sicuro di voler eliminare i capitoli selezionati?</string>
     <string name="completed">Completato</string>
     <string name="title">Titolo</string>
     <string name="chapters">Capitoli</string>

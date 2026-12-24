@@ -1,6 +1,7 @@
 package eu.kanade.presentation.entry.chapterwork
 
 import app.katari.entry.interactions.download.EntryDownloadState
+import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 
@@ -13,3 +14,6 @@ data class ChapterWorkItem(
     val id: Long
         get() = chapter.id
 }
+
+fun List<EntryChapterList.Item>.toWorkItems(): List<ChapterWorkItem> =
+    map { ChapterWorkItem(it.entry, it.chapter, it.downloadState) }

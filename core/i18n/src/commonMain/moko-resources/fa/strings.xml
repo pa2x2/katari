@@ -27,7 +27,6 @@
     <string name="title">عنوان</string>
     <string name="paused">متوقف شده(Paused)</string>
     <string name="completed">تکمیل شده(Completed)</string>
-    <string name="confirm_delete_chapters">آیا مطمئنید که می خواهید قسمت های انتخاب شده را حذف کنید؟</string>
     <string name="download_unread">خوانده نشده</string>
     <string name="pref_cutout_short">نمایش محتوا در منطقه برش خورده</string>
     <string name="sort_by_source">بر اساس عنوان منبع</string>

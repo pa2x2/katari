@@ -22,6 +22,7 @@ import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
 import eu.kanade.presentation.entry.DownloadAction
+import eu.kanade.presentation.entry.chapterwork.toWorkItems
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.entry.components.EntryDownloadChoices
 import eu.kanade.presentation.entry.components.toChoices
@@ -29,9 +30,11 @@ import eu.kanade.tachiyomi.ui.download.DownloadFailureMessages
 import eu.kanade.tachiyomi.ui.entry.EntryStateAccess
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterList
 import eu.kanade.tachiyomi.ui.entry.chapters.EntryChapterSelection
+import eu.kanade.tachiyomi.ui.entry.deletion.ChapterDeletion
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryModel
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
 import eu.kanade.tachiyomi.ui.entry.olderchapters.EntryOlderChapters
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -41,12 +44,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.update
-import logcat.LogPriority
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.core.common.util.lang.launchNonCancellable
 import tachiyomi.core.common.util.lang.resubscribeOnFailure
-import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
 import tachiyomi.domain.entry.repository.EntryRepository
@@ -55,7 +56,6 @@ import tachiyomi.domain.entry.service.MergeKind
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.i18n.*
 import tachiyomi.i18n.platform.stringResource
-import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * The downloads of an entry screen's chapters: their states and progress on the list, queueing them, through the
@@ -70,6 +70,7 @@ class EntryChapterDownloads(
     @Assisted private val members: EntryMembers,
     @Assisted private val selection: EntryChapterSelection,
     @Assisted private val library: EntryLibraryModel,
+    @Assisted private val deletion: ChapterDeletion,
     private val downloadRuntime: EntryDownloadRuntimeFeature,
     private val entryDownloadActionFeature: EntryDownloadActionFeature,
     private val entryDownloadOptionsFeature: EntryDownloadOptionsFeature,
@@ -88,6 +89,7 @@ class EntryChapterDownloads(
             members: EntryMembers,
             selection: EntryChapterSelection,
             library: EntryLibraryModel,
+            deletion: ChapterDeletion,
         ): EntryChapterDownloads
     }
 
@@ -255,7 +257,7 @@ class EntryChapterDownloads(
                 cancel(chapterId)
             }
             ChapterDownloadAction.DELETE -> {
-                delete(items.map { it.chapter })
+                deletion.deleteDownloads(items.toWorkItems())
             }
         }
     }
@@ -295,20 +297,6 @@ class EntryChapterDownloads(
         if (result !is EntryBulkDownloadResolutionResult.Candidates) return emptyList()
         val itemsByChapterId = candidateItems.associateBy { it.chapter.id }
         return result.chapters.mapNotNull { itemsByChapterId[it.id] }
-    }
-
-    fun delete(chapters: List<EntryChapter>) {
-        scope.launchNonCancellable {
-            try {
-                chapters.groupBy { it.entryId }
-                    .forEach { (memberEntryId, memberChapters) ->
-                        val entry = entryRepository.getEntryById(memberEntryId) ?: return@forEach
-                        val _ = entryDownloadActionFeature.delete(entry, memberChapters)
-                    }
-            } catch (e: Throwable) {
-                logcat(LogPriority.ERROR, e)
-            }
-        }
     }
 
     private fun queue(

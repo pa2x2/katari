@@ -162,7 +162,6 @@
     <string name="show_chapter_number">章节编号</string>
     <string name="sort_by_source">按图源</string>
     <string name="download_unread">未读</string>
-    <string name="confirm_delete_chapters">确定要删除所选章节吗？</string>
     <string name="completed">已完结</string>
     <string name="title">标题</string>
     <string name="error_category_exists">已存在同名分类！</string>

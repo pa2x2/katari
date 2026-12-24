@@ -33,7 +33,6 @@
     <string name="title">כותרת</string>
     <string name="paused">מושהה</string>
     <string name="completed">הושלם</string>
-    <string name="confirm_delete_chapters">האם ברצונך למחוק את הפרקים שנבחרו?</string>
     <string name="download_unread">לא נקרא</string>
     <string name="sort_by_source">לפי מקור</string>
     <string name="show_chapter_number">מספר פרק</string>

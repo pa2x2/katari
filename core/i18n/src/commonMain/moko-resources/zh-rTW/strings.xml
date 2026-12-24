@@ -174,7 +174,6 @@
     <string name="information_empty_library">尚未收藏任何作品</string>
     <string name="custom_filter">濾鏡</string>
     <string name="notification_cover_update_failed">封面更新失敗</string>
-    <string name="confirm_delete_chapters">確定要刪除所選的章節嗎？</string>
     <string name="error_category_exists">已有名稱相同的類別！</string>
     <string name="chapter_progress">第 %1$d 頁</string>
     <string name="no_next_chapter">找不到下一章</string>

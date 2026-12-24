@@ -57,7 +57,6 @@
     <string name="display_mode_chapter">Rozdział %1$s</string>
     <string name="error">Błąd</string>
     <string name="download_unread">Pobierz nieprzeczytane</string>
-    <string name="confirm_delete_chapters">Czy na pewno chcesz usunąć wybrane rozdziały?</string>
     <string name="completed">Ukończone</string>
     <string name="title">Tytuł</string>
     <string name="error_category_exists">Kategoria o takiej nazwie już istnieje!</string>

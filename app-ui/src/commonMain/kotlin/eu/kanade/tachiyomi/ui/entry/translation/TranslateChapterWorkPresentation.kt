@@ -7,6 +7,7 @@ import app.katari.entry.interactions.translate.EntryTranslateFeature
 import app.katari.entry.interactions.translate.EntryTranslatePreferences
 import app.katari.entry.translation.ui.newchapters.NewChapterTranslationSetup
 import app.katari.entry.translation.ui.setup.EntryTranslateSetupController
+import app.katari.entry.ui.downloads.DownloadResultWording
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.rounded.Translate
 import app.katari.platform.presentation.platformPresentation
@@ -63,6 +64,8 @@ class TranslateChapterWorkPresentation(
     override val workingStatus = MR.strings.chapter_translation_translating
 
     override val failedReason = MR.strings.chapter_translation_failed
+
+    override val resultWording = DownloadResultWording.Translations
 
     override fun actionLabel(action: ChapterWorkAction): StringResource = when (action) {
         ChapterWorkAction.START -> MR.strings.action_translate

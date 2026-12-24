@@ -32,6 +32,7 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import eu.kanade.presentation.entry.EntryMergeListActions
+import eu.kanade.presentation.entry.chapterwork.toWorkItems
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.tachiyomi.source.entry.ChapterAccess
 import eu.kanade.tachiyomi.source.entry.ChapterKind
@@ -51,6 +52,7 @@ import eu.kanade.tachiyomi.ui.entry.chapters.buildChapterPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
+import eu.kanade.tachiyomi.ui.entry.deletion.ChapterDeletion
 import eu.kanade.tachiyomi.ui.entry.downloads.EntryChapterDownloads
 import eu.kanade.tachiyomi.ui.entry.library.EntryLibraryModel
 import eu.kanade.tachiyomi.ui.entry.members.EntryMembers
@@ -63,6 +65,8 @@ import eu.kanade.tachiyomi.ui.entry.preview.EntryPreviewModel
 import eu.kanade.tachiyomi.ui.entry.refresh.EntryRefreshFailure
 import eu.kanade.tachiyomi.ui.entry.refresh.EntrySourceRefresh
 import eu.kanade.tachiyomi.util.lang.toStoredDisplayName
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.toPersistentList
@@ -115,8 +119,6 @@ import tachiyomi.domain.library.update.repository.LibraryUpdateReportRepository
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.i18n.*
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
 
 @AssistedInject
 class EntryViewModel(
@@ -152,6 +154,7 @@ class EntryViewModel(
     downloadsFactory: EntryChapterDownloads.Factory,
     private val olderChapters: EntryOlderChapters,
     chapterWorkPresentations: Set<ChapterWorkPresentation>,
+    deletionFactory: ChapterDeletion.Factory,
 ) : GatedStateViewModel<EntryViewModel.State>(State.Loading) {
 
     @AssistedFactory
@@ -163,12 +166,15 @@ class EntryViewModel(
 
     val snackbarHostState = SnackbarHostState()
 
+    private val deletion = deletionFactory.create(viewModelScope)
+
     /** Background work on the listed chapters; chapters to work on that are not downloaded yet are downloaded. */
     val chapterWork = ChapterWork(
         host = ChapterWorkHost(
             scope = viewModelScope,
             context = context,
             snackbarHostState = snackbarHostState,
+            deletion = deletion,
             download = { chapters ->
                 val ids = chapters.mapTo(HashSet()) { it.id }
                 downloads.start(successState?.chapters.orEmpty().filter { it.id in ids }, startNow = false)
@@ -245,6 +251,7 @@ class EntryViewModel(
         members = members,
         selection = selection,
         library = library,
+        deletion = deletion,
     )
 
     private val memberExpansion = mergedMemberExpansionRepository.expansionSession(
@@ -833,8 +840,6 @@ class EntryViewModel(
     }
 
     sealed interface Dialog {
-        data class DeleteChapters(val chapters: List<EntryChapter>) : Dialog
-
         data class EditDisplayName(val entry: Entry, val initialValue: String) : Dialog
         data object OtherNames : Dialog
         data object SettingsSheet : Dialog
@@ -845,8 +850,8 @@ class EntryViewModel(
         updateSuccessState { it.copy(dialog = null) }
     }
 
-    fun showDeleteChapterDialog(chapters: List<EntryChapter>) {
-        updateSuccessState { it.copy(dialog = Dialog.DeleteChapters(chapters)) }
+    fun askDeleteDownloads(chapters: List<EntryChapterList.Item>) {
+        deletion.askDownloads(chapters.toWorkItems(), onConfirm = { selection.setAll(false) })
     }
 
     fun showSettingsDialog() {

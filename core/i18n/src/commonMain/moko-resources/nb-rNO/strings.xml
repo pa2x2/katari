@@ -154,7 +154,6 @@
     <string name="show_chapter_number">Kapittelnummer</string>
     <string name="sort_by_source">Etter kilde</string>
     <string name="download_unread">Ulest</string>
-    <string name="confirm_delete_chapters">Er du sikker på at du vil slette de valgte kapitlene?</string>
     <string name="completed">Fullført</string>
     <string name="title">Tittel</string>
     <string name="error_category_exists">En kategori ved dette navnet finnes allerede!</string>

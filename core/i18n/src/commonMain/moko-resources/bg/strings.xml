@@ -113,7 +113,6 @@
     <string name="show_chapter_number">Номер на главата</string>
     <string name="sort_by_source">По източник</string>
     <string name="download_unread">Непрочетени</string>
-    <string name="confirm_delete_chapters">Сигурни ли сте, че искате да изтриете избраните глави?</string>
     <string name="completed">Завършена</string>
     <string name="title">Заглавие</string>
     <string name="chapters">Глави</string>

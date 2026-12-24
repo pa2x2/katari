@@ -2896,6 +2896,12 @@
     <!-- missing confirm menu after Compose rewrite #7901 -->
     <string name="remove_title_from_library">Remove “%1$s” from your library?</string>
     <string name="delete_downloads">Delete downloads</string>
+    <string name="action_delete_download">Delete download</string>
+    <string name="delete_download_of">Delete the download of “%1$s”?</string>
+    <string name="delete_translation_of">Delete the translation of “%1$s”?</string>
+    <string name="translation_is_deleted_too">Its translation is deleted too.</string>
+    <string name="delete_enhanced_pages_of">Delete the enhanced pages of “%1$s”?</string>
+    <string name="enhanced_pages_of_one_are_deleted_too">Its enhanced pages are deleted too.</string>
     <string name="shared_downloads_stay">Downloads another profile also has stay.</string>
     <string name="deletion_reaches_any_profile">Any other profile with these titles loses them too.</string>
     <string name="delete_downloads_of_title">Delete the downloads of “%1$s”?</string>
@@ -2994,9 +3000,6 @@
     <string name="cover_saved">Cover saved</string>
     <string name="error_saving_cover">Error saving cover</string>
     <string name="error_sharing_cover">Error sharing cover</string>
-    <string name="confirm_delete_chapters">Are you sure you want to delete the selected chapters?</string>
-    <string name="confirm_delete_episodes">Are you sure you want to delete the selected episodes?</string>
-    <string name="confirm_delete_items">Are you sure you want to delete the selected items?</string>
     <string name="chapter_settings">Chapter settings</string>
     <string name="episode_settings">Episode settings</string>
     <string name="item_settings">Item settings</string>

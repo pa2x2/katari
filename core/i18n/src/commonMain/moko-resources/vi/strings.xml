@@ -113,7 +113,6 @@
     <string name="show_chapter_number">Số chương</string>
     <string name="sort_by_source">Theo nguồn truyện</string>
     <string name="download_unread">Chưa đọc</string>
-    <string name="confirm_delete_chapters">Bạn có chắc muốn xóa các chương đã chọn?</string>
     <string name="completed">Đã hoàn thành</string>
     <string name="title">Tiêu đề</string>
     <string name="chapters">Các chương</string>

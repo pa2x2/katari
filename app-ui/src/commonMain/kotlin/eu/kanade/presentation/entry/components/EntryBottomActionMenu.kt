@@ -68,6 +68,7 @@ fun chapterSelectionActions(
     onMarkPreviousAsReadClicked: (() -> Unit)? = null,
     onDownloadClicked: (() -> Unit)? = null,
     onDeleteClicked: (() -> Unit)? = null,
+    deletesSeveral: Boolean = false,
     workActions: List<ItemAction> = emptyList(),
     workOverflow: List<ItemAction> = emptyList(),
     downloadElsewhere: DownloadElsewhereRequest? = null,
@@ -94,7 +95,7 @@ fun chapterSelectionActions(
         },
     ) + workActions + listOfNotNull(
         onDeleteClicked?.let {
-            ItemAction(stringResource(MR.strings.action_delete), MaterialSymbols.Rounded.Delete, it)
+            ItemAction(stringResource(deleteDownloadsLabel(deletesSeveral)), MaterialSymbols.Rounded.Delete, it)
         },
     )
     val elsewhere = LocalDownloadElsewhere.current

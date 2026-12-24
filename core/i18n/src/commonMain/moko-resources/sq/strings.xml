@@ -402,7 +402,6 @@
     <string name="manga_cover">Kopertina</string>
     <string name="cover_saved">Kopertina u ruajt</string>
     <string name="error_sharing_cover">Gabim në ndarjen e kopertinës</string>
-    <string name="confirm_delete_chapters">Jeni i sigurt që dëshironi të fshini kapitujt e zgjedhur?</string>
     <string name="also_set_chapter_settings_for_library">Aplikoni gjithashtu për të gjitha elementet në bibliotekën time</string>
     <string name="action_set_as_default">Vendose si parësore</string>
     <string name="no_chapters_error">Nuk u gjet asnjë kapitull</string>

@@ -154,7 +154,6 @@
     <string name="show_chapter_number">Αριθμός κεφαλαίου</string>
     <string name="sort_by_source">Με βάση την πηγή</string>
     <string name="download_unread">Αδιάβαστα</string>
-    <string name="confirm_delete_chapters">Είστε βέβαιοι ότι θέλετε να διαγράψετε τα επιλεγμένα κεφάλαια;</string>
     <string name="completed">Ολοκληρωμένο</string>
     <string name="title">Τίτλος</string>
     <string name="error_category_exists">Μια κατηγορία με αυτό το όνομα υπάρχει ήδη!</string>
