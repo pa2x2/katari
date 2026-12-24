@@ -1,0 +1,19 @@
+features/entry-interactions/host/src/commonTest/kotlin/app/katari/entry/interactions/host/EntryMergeOwnDataHostTest.kt
+  s_809f19bc011419::t_17c8c900821467 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6f74fd68383c8437e8b69c46002cfb390d746bc3",
+  "prompts": {},
+  "sessions": {
+    "s_809f19bc011419": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7734f44e-d07d-4008-ad74-9db6d6128fd2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
