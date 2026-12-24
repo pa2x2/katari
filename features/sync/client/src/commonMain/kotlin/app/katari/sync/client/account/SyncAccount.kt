@@ -382,6 +382,7 @@ class SyncAccount(
             runs.request()
             AccountCall.Refused(e.reason)
         } catch (_: SyncFailure) {
+            devices.forgetConnected()
             AccountCall.Unreachable
         }
     }
