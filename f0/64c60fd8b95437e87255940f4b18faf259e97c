@@ -1,0 +1,21 @@
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogScreen.kt
+  s_809f19bc011419::t_dced4a5aa48f8c 471
+app-ui/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/browse/catalog/CatalogViewModel.kt
+  s_809f19bc011419::t_414170c63cfc24 813,818-825
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f064c60fd8b95437e87255940f4b18faf259e97c",
+  "prompts": {},
+  "sessions": {
+    "s_809f19bc011419": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7734f44e-d07d-4008-ad74-9db6d6128fd2",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
