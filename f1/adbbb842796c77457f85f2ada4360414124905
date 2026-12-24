@@ -1,0 +1,23 @@
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/pager/PagedViewerContent.kt
+  s_e1284d41abab78::t_60513374c2ffda 182
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/strip/StripViewerContent.kt
+  s_e1284d41abab78::t_43611a97ecc275 220
+features/entry-interactions/manga/src/commonMain/kotlin/eu/kanade/tachiyomi/ui/reader/viewer/tap/ReaderTapZones.kt
+  s_e1284d41abab78::t_4188fed9ed0038 98,109-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f1adbbb842796c77457f85f2ada4360414124905",
+  "prompts": {},
+  "sessions": {
+    "s_e1284d41abab78": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5cee4649-1347-4929-ad1a-625afb40f4fb",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
