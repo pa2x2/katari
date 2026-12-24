@@ -198,6 +198,7 @@ private fun PlaygroundOutcome(
     approving?.let { models ->
         ModelArtifactDownloadApprovalDialog(
             artifacts = models,
+            purpose = MR.strings.models_read_text,
             onApprove = { approvals ->
                 approving = null
                 onApproveModels(approvals)

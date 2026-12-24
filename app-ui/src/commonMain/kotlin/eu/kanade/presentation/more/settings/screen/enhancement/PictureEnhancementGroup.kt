@@ -98,6 +98,7 @@ fun pictureEnhancementGroup(
     if (retrying && failed != null) {
         ModelArtifactDownloadApprovalDialog(
             artifacts = failed.toDownload,
+            purpose = MR.strings.models_enhance_pictures,
             onApprove = { approvals ->
                 retrying = false
                 approvals.forEach(store::download)

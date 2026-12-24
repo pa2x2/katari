@@ -563,7 +563,10 @@
     <string name="model_artifacts_summary">Storage used by on-device models</string>
     <string name="model_artifacts_empty">No models are downloaded</string>
     <string name="model_artifacts_approval_title">Download models?</string>
-    <string name="model_artifacts_approval_message">These models run on this device. Nothing is sent anywhere after they are downloaded.</string>
+    <!-- What models do, and what leaves the device then; asked before they are downloaded -->
+    <string name="models_read_text_for_translation">These models read the text on this device. An online translator then gets that text.</string>
+    <string name="models_read_text">These models read text on this device. Your pages aren\'t sent anywhere.</string>
+    <string name="models_enhance_pictures">These models enhance pictures on this device. Your pages aren\'t sent anywhere.</string>
     <string name="model_artifacts_approval_total">Total download: %s</string>
     <string name="model_artifacts_approval_license">License: %s</string>
     <string name="model_artifacts_approval_source">Source: %s</string>

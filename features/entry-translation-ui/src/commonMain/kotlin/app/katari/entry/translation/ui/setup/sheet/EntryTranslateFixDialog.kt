@@ -17,6 +17,7 @@ import tachiyomi.domain.entry.model.Entry
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.chapter_translation_page_language
 import tachiyomi.i18n.chapter_translation_target_required
+import tachiyomi.i18n.models_read_text_for_translation
 import tachiyomi.presentation.core.i18n.stringResource
 
 /** [fix] as it was started for [requirement] of the chapters of [entries]. */
@@ -49,6 +50,7 @@ internal fun EntryTranslateFixDialog(
         EntryTranslateFix.ChooseEngine -> EntryTranslateEnginePicker(controller, onDone)
         is EntryTranslateFix.DownloadRecognitionModels -> ModelArtifactDownloadApprovalDialog(
             artifacts = fix.models,
+            purpose = MR.strings.models_read_text_for_translation,
             onApprove = {
                 controller.downloadRecognitionModels(pending.requirement, it)
                 onDone()
