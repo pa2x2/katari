@@ -23,6 +23,7 @@ import app.katari.presentation.kit.list.ReorderableRowGroupItem
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
@@ -92,7 +93,7 @@ internal fun DownloadQueueList(
                 DownloadQueueNotice(
                     waitingFor = waitingFor,
                     onAllowAnyNetwork = viewModel::allowAnyNetwork,
-                    modifier = Modifier.animateItem(),
+                    modifier = itemMotion(),
                 )
             }
         }
@@ -105,7 +106,7 @@ internal fun DownloadQueueList(
                 ) {
                     RowGroupHeader(
                         text = group.sourceName,
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                         actions = {
                             Text(
                                 text = group.items.size.toString(),
@@ -176,7 +177,7 @@ internal fun DownloadQueueList(
 
 private fun LazyListScope.lockedProfiles(profiles: List<LockedProfileDownloads>) {
     item(key = "locked", contentType = "header") {
-        RowGroupHeader(stringResource(MR.strings.queues_other_profiles), modifier = Modifier.animateItem())
+        RowGroupHeader(stringResource(MR.strings.queues_other_profiles), modifier = itemMotion())
     }
     rowGroupItems(profiles, key = { "locked:${it.profileId}" }, contentType = { "locked" }) { profile ->
         SettingsRow(

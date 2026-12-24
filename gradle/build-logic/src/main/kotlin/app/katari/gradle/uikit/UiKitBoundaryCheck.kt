@@ -10,8 +10,8 @@ import java.io.File
 /*
  * presentation-core is the UI kit. Most of what separates it from the apps' screens is enforced by the compiler: its
  * Material components, colours and shapes aren't visible outside it. This check covers what the compiler can't:
- * platform calls and typed-in values that belong to the kit, and that every kit component can be found by its doc
- * comment and seen in the gallery. What a rendered result looks like is for review, not for a rule.
+ * platform calls and typed-in values that belong to the kit, animations left to Compose's own springs, and that every
+ * kit component can be found by its doc comment and seen in the gallery. What a rendered result looks like is for review, not for a rule.
  */
 
 internal data class UiKitFinding(val relativePath: String, val lineNumber: Int?, val reason: String)
@@ -65,12 +65,16 @@ internal fun checkUiKit(parser: KotlinParser, sources: List<SourceText>): List<U
         // neither package can't use one; skipping it saves parsing most of the repository
         .filter { it.relativePath.isOutsideTheKit() && WINDOW_AND_COMPOSE.any(it.content::contains) }
         .map(parser::parse)
-        .flatMap { checkKitOnlyNames(it) + checkLiterals(it) }
+        .flatMap { checkKitOnlyNames(it) + checkLiterals(it) + checkMotion(it) }
     val kit = sources.filter { it.relativePath.isKitSource() }.map(parser::parse)
     val stories = sources.filter { it.relativePath.startsWith(UI_KIT_STORIES) }.map(parser::parse)
     val components = kit.kitComponents()
-    return screens + checkUiKitDocComments(components) + checkUiKitStories(stories, kit, components)
+    return screens + kit.filterNot { it.relativePath.endsWith(ITEM_MOTION) }.flatMap(::checkMotion) +
+        checkUiKitDocComments(components) + checkUiKitStories(stories, kit, components)
 }
+
+// The one place Compose's own animateItem is called
+private const val ITEM_MOTION = "/kit/list/ItemMotion.kt"
 
 private val WINDOW_AND_COMPOSE = listOf("androidx.compose.", "androidx.window.")
 

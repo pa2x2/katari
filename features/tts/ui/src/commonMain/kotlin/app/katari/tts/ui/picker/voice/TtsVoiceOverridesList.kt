@@ -19,6 +19,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
@@ -45,7 +46,7 @@ fun TtsVoiceOverridesList(
     ) {
         itemsIndexed(sortedOverrides, key = { _, override -> override.key.value }) { index, (language, selectedVoice) ->
             val voice = voices.singleOrNull { it.id == selectedVoice }
-            RowGroupItem(position = RowGroupPosition.of(index, rowCount), modifier = Modifier.animateItem()) {
+            RowGroupItem(position = RowGroupPosition.of(index, rowCount), modifier = itemMotion()) {
                 SettingsRow(
                     title = language.displayName(),
                     trailing = {
@@ -69,7 +70,7 @@ fun TtsVoiceOverridesList(
             }
         }
         item(key = "add") {
-            RowGroupItem(position = RowGroupPosition.of(rowCount - 1, rowCount), modifier = Modifier.animateItem()) {
+            RowGroupItem(position = RowGroupPosition.of(rowCount - 1, rowCount), modifier = itemMotion()) {
                 SettingsRow(
                     title = stringResource(MR.strings.tts_settings_add_language),
                     icon = MaterialSymbols.Rounded.Add,

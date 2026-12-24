@@ -157,7 +157,13 @@ internal fun CoverSizePill(sizing: CoverSizing, modifier: Modifier = Modifier) {
         delay(PILL_SHOWN_MILLIS)
         visible = false
     }
-    AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut(), modifier = modifier) {
+    val motion = KatariTheme.motion
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(motion.fade()),
+        exit = fadeOut(motion.fade()),
+        modifier = modifier,
+    ) {
         OverlayPill(style = OverlayStyle.Raised) {
             Text(
                 text = pluralStringResource(

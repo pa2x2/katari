@@ -16,6 +16,7 @@ import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.sourcemigration.review.components.SourceMigrationDiscoveryMapping
 import app.katari.sourcemigration.review.components.SourceMigrationDiscoveryMergedGroup
 import app.katari.sourcemigration.review.components.SourceMigrationDiscoveryProgress
@@ -122,7 +123,7 @@ internal fun SourceMigrationReviewContent(
             key = { _, group -> group.id },
         ) { index, group ->
             val position = positions[index]
-            Column(Modifier.animateItem()) {
+            Column(itemMotion()) {
                 if (index > 0 && position != RowGroupPosition.Middle && position != RowGroupPosition.Last) {
                     RowGroupGap()
                 }

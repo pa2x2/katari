@@ -12,6 +12,7 @@ import androidx.compose.ui.layout.ContentScale
 import app.katari.entry.ui.cover.toLibraryGridCoverType
 import app.katari.entry.ui.grid.EntryComfortableGridItem
 import app.katari.presentation.kit.layout.CoverSizing
+import app.katari.presentation.kit.list.itemMotion
 import eu.kanade.tachiyomi.source.entry.EntryItemOrientation
 import eu.kanade.tachiyomi.ui.library.LibraryPageOrder
 import tachiyomi.domain.entry.model.asEntryCover
@@ -84,9 +85,9 @@ internal fun LibraryComfortableGrid(
             LibraryComfortableGridEntry(
                 libraryItem = libraryItem,
                 modifier = if (displaySettings.pinnedDisplayStyle == LibraryPinnedDisplayStyle.TonalGroup) {
-                    Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null)
+                    itemMotion(fades = false)
                 } else {
-                    Modifier.animateItem(placementSpec = null)
+                    itemMotion(moves = false)
                 },
                 selection = selection,
                 clicks = clicks,

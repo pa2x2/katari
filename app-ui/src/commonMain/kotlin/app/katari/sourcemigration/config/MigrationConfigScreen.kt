@@ -30,6 +30,7 @@ import app.katari.presentation.kit.list.RowGroupGap
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupNote
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.AppBarTitle
@@ -216,7 +217,7 @@ class MigrationConfigScreen private constructor(
                                     MR.strings.migrationConfigScreen_availableHeader
                                 },
                             ),
-                            modifier = Modifier.animateItem(),
+                            modifier = itemMotion(),
                         )
                     }
                     itemsIndexed(

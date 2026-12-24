@@ -48,7 +48,7 @@ fun SharedEntryPreviewSection(
             .padding(horizontal = KatariTheme.spacing.contentInset)
             .padding(bottom = KatariTheme.spacing.m)
             .fillMaxWidth()
-            .animateContentSize(animationSpec = spring()),
+            .animateContentSize(KatariTheme.motion.move()),
         verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m),
     ) {
         Row(

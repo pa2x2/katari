@@ -25,6 +25,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupHeader
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonCut
 import app.katari.presentation.kit.mascot.PonPose
@@ -161,7 +162,7 @@ private fun HistoryScreenContent(
                         RowGroupHeader(
                             text = relativeDateText(item.date),
                             modifier = Modifier
-                                .animateItem()
+                                .then(itemMotion())
                                 .pressable(onClick = { onClickDay(item.date) }.takeIf { duration != null }),
                             trailing = duration?.let {
                                 { Text(formatDuration(it), role = TextRole.Body, tone = ContentTone.Secondary) }
@@ -170,7 +171,7 @@ private fun HistoryScreenContent(
                     }
                     is HistoryUiModel.Item -> RowGroupItem(
                         position = positions[index] ?: RowGroupPosition.Alone,
-                        modifier = Modifier.animateItem(),
+                        modifier = itemMotion(),
                     ) {
                         val historyItem = item.item.historyItem
                         val readOn by produceState<String?>(null, historyItem.history.chapterId, historyItem.readAt) {
@@ -195,7 +196,7 @@ private fun HistoryScreenContent(
                 item(key = "history-start") {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.fillMaxWidth().padding(top = KatariTheme.spacing.l).animateItem(),
+                        modifier = Modifier.fillMaxWidth().padding(top = KatariTheme.spacing.l).then(itemMotion()),
                     ) {
                         Pon(PonPose.Read, PonCut.SmallBust)
                     }

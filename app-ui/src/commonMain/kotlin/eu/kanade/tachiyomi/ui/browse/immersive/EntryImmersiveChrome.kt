@@ -61,11 +61,12 @@ internal fun ImmersiveOverlay(
         modifier = Modifier.fillMaxSize(),
         panel = { ImmersiveSidePanel(view = view, entry = entry) },
     ) { panelRoom ->
+        val motion = KatariTheme.motion
         Box(Modifier.fillMaxSize()) {
             AnimatedVisibility(
                 visible = visible,
-                enter = fadeIn() + slideInVertically { -it / 5 },
-                exit = fadeOut() + slideOutVertically { -it / 5 },
+                enter = fadeIn(motion.fade()) + slideInVertically(motion.move()) { -it / 5 },
+                exit = fadeOut(motion.fade()) + slideOutVertically(motion.move()) { -it / 5 },
                 modifier = Modifier.align(Alignment.TopCenter),
             ) {
                 MediaScrim(edge = MediaScrimEdge.Top, modifier = Modifier.fillMaxWidth()) {
@@ -98,8 +99,8 @@ internal fun ImmersiveOverlay(
             if (panelRoom == null) {
                 AnimatedVisibility(
                     visible = visible,
-                    enter = fadeIn() + slideInVertically { it / 5 },
-                    exit = fadeOut() + slideOutVertically { it / 5 },
+                    enter = fadeIn(motion.fade()) + slideInVertically(motion.move()) { it / 5 },
+                    exit = fadeOut(motion.fade()) + slideOutVertically(motion.move()) { it / 5 },
                     modifier = Modifier.align(Alignment.BottomCenter),
                 ) {
                     MediaScrim(
@@ -119,8 +120,8 @@ internal fun ImmersiveOverlay(
             if (titleSteps != null) {
                 AnimatedVisibility(
                     visible = visible,
-                    enter = fadeIn(),
-                    exit = fadeOut(),
+                    enter = fadeIn(motion.fade()),
+                    exit = fadeOut(motion.fade()),
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
                         .padding(end = (panelRoom ?: KatariTheme.sizes.none) + KatariTheme.spacing.m),

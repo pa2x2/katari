@@ -1,6 +1,10 @@
 package app.katari.presentation.kit.chip
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandIn
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -26,7 +30,13 @@ import app.katari.presentation.kit.theme.TextRole
 @Composable
 fun FloatingNote(text: String, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     val snackbarShowing = LocalSnackbarShowing.current
-    AnimatedVisibility(visible = !snackbarShowing(), modifier = modifier) {
+    val motion = KatariTheme.motion
+    AnimatedVisibility(
+        visible = !snackbarShowing(),
+        modifier = modifier,
+        enter = fadeIn(motion.fade()) + expandIn(motion.move()),
+        exit = shrinkOut(motion.move()) + fadeOut(motion.fade()),
+    ) {
         NoteSurface(text, icon)
     }
 }
