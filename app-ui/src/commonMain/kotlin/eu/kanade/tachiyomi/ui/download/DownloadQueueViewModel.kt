@@ -3,11 +3,11 @@ package eu.kanade.tachiyomi.ui.download
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.katari.entry.interactions.download.EntryDownloadHold
 import app.katari.entry.interactions.download.EntryDownloadQueueGroup
 import app.katari.entry.interactions.download.EntryDownloadQueueItem
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeState
-import app.katari.entry.interactions.download.EntryDownloadWait
 import app.katari.profiles.core.ProfileManager
 import app.katari.ui.di.AppUiScope
 import dev.zacsweers.metro.ContributesIntoMap
@@ -60,7 +60,7 @@ class DownloadQueueViewModel(
                     .takeIf { it > 0 }
                     ?.let { LockedProfileDownloads(profile.id, profile.name, it) }
             },
-            waitingFor = runtime.waitingFor,
+            hold = runtime.hold,
             mainAction = when {
                 (open + locked).any { !it.isFailed } ->
                     if (runtime.isRequested) DownloadQueueMainAction.Pause else DownloadQueueMainAction.Resume
@@ -152,12 +152,13 @@ class DownloadQueueViewModel(
  *
  * @property groups the downloads it may see, by source.
  * @property locked what other profiles have queued that are locked.
+ * @property hold what keeps downloads waiting, though maybe not all of them.
  */
 @Immutable
 data class DownloadQueueState(
     val groups: List<EntryDownloadQueueGroup> = emptyList(),
     val locked: List<LockedProfileDownloads> = emptyList(),
-    val waitingFor: EntryDownloadWait? = null,
+    val hold: EntryDownloadHold? = null,
     val mainAction: DownloadQueueMainAction? = null,
 ) {
     val count: Int

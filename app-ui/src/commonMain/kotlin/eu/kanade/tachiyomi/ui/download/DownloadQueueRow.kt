@@ -37,7 +37,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * One queued download: the series, then its chapter and state, with a bar while it transfers. One not started yet says
- * [held] while the queue waits for something. [handleModifier] makes
+ * [held], what it waits for besides its turn. [handleModifier] makes
  * the leading handle drag the row within its source group, which [position] moves it in without dragging.
  */
 @Composable

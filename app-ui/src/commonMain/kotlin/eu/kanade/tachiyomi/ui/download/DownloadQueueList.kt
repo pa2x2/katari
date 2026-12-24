@@ -47,7 +47,7 @@ internal fun DownloadQueueList(
     contentPadding: PaddingValues,
 ) {
     val queue = state.groups
-    val held = state.waitingFor?.let { stringResource(it.label) }
+    val held = state.hold?.let { stringResource(it.waitingFor.label) }
     // What the current drag may swap with: the key of the dragged download's source, or SOURCES_DRAG.
     var dragScope by remember { mutableStateOf<String?>(null) }
     // The release animation starts from the finger, so the last dragged row stays held while it settles too
@@ -88,10 +88,10 @@ internal fun DownloadQueueList(
             bottom = KatariTheme.sizes.touchTarget + KatariTheme.spacing.xxl,
         ),
     ) {
-        state.waitingFor?.let { waitingFor ->
+        state.hold?.takeIf { it.holdsAll }?.let { hold ->
             item(key = "notice", contentType = "notice") {
                 DownloadQueueNotice(
-                    waitingFor = waitingFor,
+                    waitingFor = hold.waitingFor,
                     onAllowAnyNetwork = viewModel::allowAnyNetwork,
                     modifier = itemMotion(),
                 )
@@ -146,7 +146,7 @@ internal fun DownloadQueueList(
                     ) {
                         DownloadQueueRow(
                             item = download,
-                            held = held,
+                            held = held.takeUnless { state.hold?.exempt?.contains(download.identity) == true },
                             isFirstInGroup = index == 0,
                             isLastInGroup = index == group.items.lastIndex,
                             handleModifier = Modifier.draggableHandle(

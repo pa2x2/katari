@@ -39,15 +39,15 @@ internal class DefaultEntryDownloadRuntimeFeature(
         interaction.isInitializing,
         interaction.isRunning,
         interaction.isPaused,
-        combine(conditions.requested, conditions.waitingFor, ::Pair),
-    ) { queue, isInitializing, isRunning, isPaused, (isRequested, waitingFor) ->
+        combine(conditions.requested, conditions.hold, ::Pair),
+    ) { queue, isInitializing, isRunning, isPaused, (isRequested, hold) ->
         EntryDownloadRuntimeState(
             queue = queue.filter { it.entryType in applicableTypes },
             isInitializing = isInitializing && applicableTypes.isNotEmpty(),
             isRunning = isRunning && applicableTypes.isNotEmpty(),
             isPaused = isPaused && applicableTypes.isNotEmpty(),
             isRequested = isRequested,
-            waitingFor = waitingFor,
+            hold = hold,
         )
     }.shareIn(
         scope,
