@@ -2918,13 +2918,13 @@
     <string name="pref_duplicate_detection_title_exclusions_summary">Text in brackets, and patterns you add</string>
     <string name="pref_duplicate_detection_title_exclusions_screen_summary">Left out of both titles before they are compared</string>
     <string name="pref_duplicate_detection_title_exclusions_empty">No patterns yet</string>
-    <string name="pref_duplicate_detection_title_exclusions_help">Use one pattern per rule. `*` matches any text. Examples: `[*]`, `(*)`, `(Official*)`. Rules are applied in order on both titles.</string>
+    <string name="pref_duplicate_detection_title_exclusions_help">Use one pattern per rule. * matches any text. Examples: [*] (*) (Official*). Rules are applied in order on both titles.</string>
     <string name="pref_duplicate_detection_title_exclusions_add">Add pattern</string>
     <string name="pref_duplicate_detection_title_exclusions_edit">Edit pattern</string>
     <string name="pref_duplicate_detection_title_exclusions_delete">Delete pattern</string>
     <string name="pref_duplicate_detection_title_exclusions_delete_confirmation">Remove the pattern "%1$s"?</string>
     <string name="pref_duplicate_detection_title_exclusions_pattern">Pattern</string>
-    <string name="pref_duplicate_detection_title_exclusions_pattern_help">`*` matches any text. Matching is case-insensitive.</string>
+    <string name="pref_duplicate_detection_title_exclusions_pattern_help">* matches any text. Matching is case-insensitive.</string>
     <string name="pref_duplicate_detection_title_exclusions_error_blank">Pattern is required</string>
     <string name="pref_duplicate_detection_title_exclusions_error_exists">This pattern already exists</string>
     <string name="pref_duplicate_detection_title_exclusions_error_catch_all">This pattern would erase the whole title. Use a narrower pattern.</string>
