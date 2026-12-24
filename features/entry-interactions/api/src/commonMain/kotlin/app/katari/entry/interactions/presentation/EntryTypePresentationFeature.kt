@@ -46,6 +46,9 @@ data class EntryTypePresentation(
     val childNumberShortLabel: StringResource,
     /** Marks the title of a versions merge being read or watched, whose copies the list shows first. */
     val currentVersionLabel: StringResource,
+    val merge: EntryMergeVocabulary,
+    /** Scrolls the child list to the child that reading or watching goes on with. */
+    val goToCurrentChildLabel: StringResource,
     val childNameSettingTitle: StringResource,
     val childNumberSettingLabel: StringResource,
     val deleteChildrenConfirmationLabel: StringResource,
@@ -62,6 +65,8 @@ data class EntryTypePresentation(
     val scanlatorLabel: StringResource,
     val excludeScanlatorsLabel: StringResource,
     val noScanlatorsFoundLabel: StringResource,
+    /** Marks a hidden scanlator that made none of the entry's children any more. */
+    val scanlatorNotCreditedLabel: StringResource,
     val noNextChildLabel: StringResource,
     /** Says a child didn't open because this platform doesn't have the type's reader or player yet. */
     val viewerUnavailableLabel: StringResource,
@@ -86,6 +91,17 @@ data class EntryTypePresentation(
     val historySubtitle: EntryHistorySubtitlePresentation,
     val partialProgress: EntryPartialProgressPresentation,
     val updateNotification: EntryUpdateNotificationVocabulary,
+)
+
+/** Says how a merged entry puts its titles' children together. */
+data class EntryMergeVocabulary(
+    val versionsSummary: StringResource,
+    val partsExplanation: StringResource,
+    val versionsExplanation: StringResource,
+    /** Says what the merged entry keeps when another title becomes its main one. */
+    val mainKeepsLabel: StringResource,
+    /** Heads the preview of the merged child list. */
+    val listTitle: StringResource,
 )
 
 /** Says when an entry's next child is expected. */
@@ -198,6 +214,14 @@ val genericEntryTypePresentation = EntryTypePresentation(
     childNumberDisplayLabel = MR.strings.display_mode_item,
     childNumberShortLabel = MR.strings.display_mode_item_short,
     currentVersionLabel = MR.strings.merge_version_reading,
+    merge = EntryMergeVocabulary(
+        versionsSummary = MR.strings.merge_kind_versions_summary_items,
+        partsExplanation = MR.strings.merge_editor_summary_items,
+        versionsExplanation = MR.strings.merge_editor_summary_versions_items,
+        mainKeepsLabel = MR.strings.merge_editor_main_keeps_items,
+        listTitle = MR.strings.merge_editor_preview_items,
+    ),
+    goToCurrentChildLabel = MR.strings.action_go_to_current_item,
     childNameSettingTitle = MR.strings.name_items_by,
     childNumberSettingLabel = MR.strings.show_item_number,
     deleteChildrenConfirmationLabel = MR.strings.confirm_delete_items,
@@ -209,6 +233,7 @@ val genericEntryTypePresentation = EntryTypePresentation(
     scanlatorLabel = MR.strings.scanlator,
     excludeScanlatorsLabel = MR.strings.exclude_scanlators,
     noScanlatorsFoundLabel = MR.strings.no_scanlators_found,
+    scanlatorNotCreditedLabel = MR.strings.scanlator_not_credited_items,
     noNextChildLabel = MR.strings.no_next_item,
     viewerUnavailableLabel = MR.strings.viewer_unavailable_items,
     settingsTitle = MR.strings.item_settings,

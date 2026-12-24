@@ -2,6 +2,7 @@ package app.katari.entry.interactions.anime.presentation
 
 import app.katari.entry.interactions.presentation.EntryHistorySubtitlePresentation
 import app.katari.entry.interactions.presentation.EntryMarkedVocabulary
+import app.katari.entry.interactions.presentation.EntryMergeVocabulary
 import app.katari.entry.interactions.presentation.EntryNotificationChildNumberPolicy
 import app.katari.entry.interactions.presentation.EntryPartialProgressPresentation
 import app.katari.entry.interactions.presentation.EntryReleaseEstimateVocabulary
@@ -46,6 +47,14 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         childNumberDisplayLabel = MR.strings.display_mode_episode,
         childNumberShortLabel = MR.strings.display_mode_episode_short,
         currentVersionLabel = MR.strings.merge_version_watching,
+        merge = EntryMergeVocabulary(
+            versionsSummary = MR.strings.merge_kind_versions_summary_episodes,
+            partsExplanation = MR.strings.merge_editor_summary_episodes,
+            versionsExplanation = MR.strings.merge_editor_summary_versions_episodes,
+            mainKeepsLabel = MR.strings.merge_editor_main_keeps_episodes,
+            listTitle = MR.strings.merge_editor_preview_episodes,
+        ),
+        goToCurrentChildLabel = MR.strings.action_go_to_current_episode,
         childNameSettingTitle = MR.strings.name_episodes_by,
         childNumberSettingLabel = MR.strings.show_episode_number,
         deleteChildrenConfirmationLabel = MR.strings.confirm_delete_episodes,
@@ -57,6 +66,7 @@ internal object AnimeEntryTypePresentationProvider : EntryTypePresentationProvid
         scanlatorLabel = MR.strings.scanlator_release_group,
         excludeScanlatorsLabel = MR.strings.exclude_release_groups,
         noScanlatorsFoundLabel = MR.strings.no_release_groups_found,
+        scanlatorNotCreditedLabel = MR.strings.scanlator_not_credited_episodes,
         noNextChildLabel = MR.strings.no_next_episode,
         viewerUnavailableLabel = MR.strings.viewer_unavailable_watching,
         settingsTitle = MR.strings.episode_settings,

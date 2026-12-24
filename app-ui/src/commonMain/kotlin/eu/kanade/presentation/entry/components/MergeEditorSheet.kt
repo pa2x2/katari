@@ -104,6 +104,7 @@ fun MergeEditorSheet(
     onOpenHolder: ((Long) -> Unit)? = null,
 ) {
     var askingToDiscard by rememberSaveable { mutableStateOf(false) }
+    val vocabulary = edit.main.entry.entry.type.entryTypePresentation().merge
     val listState = rememberLazyListState()
     val reorderableState = rememberReorderableLazyListState(listState, PaddingValues()) { from, to ->
         val fromIndex = edit.titles.indexOfFirst { it.id == from.key }
@@ -127,8 +128,8 @@ fun MergeEditorSheet(
             RowGroupNote(
                 stringResource(
                     when (edit.kind) {
-                        MergeKind.PARTS -> MR.strings.merge_editor_summary
-                        MergeKind.VERSIONS -> MR.strings.merge_editor_summary_versions
+                        MergeKind.PARTS -> vocabulary.partsExplanation
+                        MergeKind.VERSIONS -> vocabulary.versionsExplanation
                     },
                 ),
             )
@@ -255,7 +256,9 @@ private fun RowListScope.mergedEntryCard(edit: MergeEdit, onEditChange: (MergeEd
         }
     }
     if (edit.mainChanged) {
-        item(key = "main-keeps") { InfoRow(text = stringResource(MR.strings.merge_editor_main_keeps)) }
+        item(key = "main-keeps") {
+            InfoRow(text = stringResource(edit.main.entry.entry.type.entryTypePresentation().merge.mainKeepsLabel))
+        }
     }
 }
 
@@ -267,7 +270,9 @@ private fun RowListScope.chapterListPreview(edit: MergeEdit) {
     if (edit.kind == MergeKind.VERSIONS) return
     val staying = edit.titles.filter { it.leaving == null }
     if (staying.none { it.previewChapters.isNotEmpty() }) return
-    item(key = "preview-header") { RowGroupHeader(stringResource(MR.strings.merge_editor_preview)) }
+    item(key = "preview-header") {
+        RowGroupHeader(stringResource(edit.main.entry.entry.type.entryTypePresentation().merge.listTitle))
+    }
     staying.forEachIndexed { index, mergeTitle ->
         item(key = "preview-${mergeTitle.id}") {
             RowGroupItem(position = RowGroupPosition.of(index, staying.size)) {
