@@ -37,7 +37,6 @@ import app.katari.presentation.kit.control.Checkbox
 import app.katari.presentation.kit.layout.ApartFromScreen
 import app.katari.presentation.kit.pointer.clickCursor
 import app.katari.presentation.kit.shortcut.KeyboardShortcutLayer
-import app.katari.presentation.kit.surface.HorizontalDivider
 import app.katari.presentation.kit.surface.OnContainerFill
 import app.katari.presentation.kit.surface.OnSelectionFill
 import app.katari.presentation.kit.surface.SurfaceContainer
@@ -53,8 +52,8 @@ import androidx.compose.material3.DropdownMenuItem as MaterialDropdownMenuItem
  * A menu of items, such as [DropdownMenuItem]s, opened from a button. Every app menu has the same width, so menus
  * opened from neighbouring buttons line up, until an item needs more, as large text or a shortcut's keys do. [wide]
  * gives that room at once to menus whose items carry their own actions, such as saved presets that can each be edited
- * and deleted. Picking an item closes the menu, so callers only act on the pick; check and radio items keep it open to
- * set several.
+ * and deleted. A [DropdownMenuDivider] splits the items into groups, each on a panel of its own. Picking an item closes
+ * the menu, so callers only act on the pick; check and radio items keep it open to set several.
  */
 @Composable
 fun DropdownMenu(
@@ -75,7 +74,7 @@ fun DropdownMenu(
             .exposeTestTags()
             .testTag(DROPDOWN_MENU_TEST_TAG),
         offset = offset,
-        shape = KatariTheme.shapes.medium,
+        shape = MenuShape,
         containerColor = KatariTheme.colors.surfaceContainerHigh,
         // A clipped popup is positioned within the window's visible frame, which excludes the system bars, while its
         // anchor is measured from the edge-to-edge window's top. Material then thinks a menu opened from the dock has
@@ -258,12 +257,6 @@ fun DropdownMenuProblem(text: String, modifier: Modifier = Modifier, title: Stri
             )
         }
     }
-}
-
-/** The break between groups of related items in one menu, such as a list of feeds and the actions that manage them. */
-@Composable
-fun DropdownMenuDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(modifier.padding(horizontal = KatariTheme.spacing.l, vertical = KatariTheme.spacing.xs))
 }
 
 /**
