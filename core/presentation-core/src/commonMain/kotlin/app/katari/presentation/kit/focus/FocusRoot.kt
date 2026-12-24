@@ -75,7 +75,11 @@ internal fun FocusRootScope(
         }
         LaunchedEffect(root) { root.takeKeyboard() }
     }
-    Box(modifier = root.modifier, propagateMinConstraints = true) {
+    val seesPresses = overlay || !LocalPressesPassThrough.current
+    Box(
+        modifier = if (seesPresses) root.modifier.then(root.pressObserver) else root.modifier,
+        propagateMinConstraints = true,
+    ) {
         CompositionLocalProvider(LocalFocusRoot provides root, LocalInFocusArea provides false) {
             FocusFrame { content(root) }
         }
@@ -147,15 +151,17 @@ internal class FocusRoot(
         }
         .onKeyEvent(::onKeyLeft)
         .onPlaced { coordinates = it }
-        .pointerInput(this) {
-            awaitPointerEventScope {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    if (event.type == PointerEventType.Press) onPress(event.changes.first().position)
-                }
+        .focusGroup()
+
+    /** Follows the presses anywhere in the window or overlay, whatever they are for. */
+    val pressObserver: Modifier = Modifier.pointerInput(this) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.type == PointerEventType.Press) onPress(event.changes.first().position)
             }
         }
-        .focusGroup()
+    }
 
     /** The first key into the window lands on what its page is for rather than on the control nearest a corner. */
     private fun onEnter(direction: FocusDirection) {
@@ -390,6 +396,12 @@ private val KeyDirections = setOf(
     FocusDirection.Left,
     FocusDirection.Right,
 )
+
+/**
+ * Whether the window lies over another view that takes the presses its own controls don't, as the manga reader's bars
+ * lie over its pages on Android. A window that follows every press would keep them all from that view.
+ */
+val LocalPressesPassThrough = staticCompositionLocalOf { false }
 
 /** Null outside the app's window, such as in a preview. */
 internal val LocalFocusRoot = staticCompositionLocalOf<FocusRoot?> { null }

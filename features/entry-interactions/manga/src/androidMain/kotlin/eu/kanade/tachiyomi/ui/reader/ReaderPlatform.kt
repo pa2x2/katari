@@ -31,10 +31,11 @@ fun dismissNewChaptersNotification(context: Context, entryNotificationId: Int) {
     NotificationManagerCompat.from(context).cancel(entryNotificationId)
 }
 
+/** Hosts the reader's bars and panels, which lie over the view its pages are in. */
 fun ComposeView.setReaderComposeContent(
     content: @Composable () -> Unit,
 ) {
-    setEntryInteractionContent(content)
+    setEntryInteractionContent(overContentView = true, content = content)
 }
 
 fun Context.isNightMode(): Boolean {
