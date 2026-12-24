@@ -2173,6 +2173,7 @@
     <string name="action_edit_interface_size">Edit interface size</string>
     <string name="restart_app_title">Restart now?</string>
     <string name="restart_app_language">The new language applies when the app starts again.</string>
+    <string name="app_language_translated_share">At most %1$d%% of Katari is translated so far. The rest stays in English.</string>
     <string name="action_restart">Restart</string>
     <string name="action_later">Later</string>
     <string name="pref_verbose_logging">Verbose logging</string>

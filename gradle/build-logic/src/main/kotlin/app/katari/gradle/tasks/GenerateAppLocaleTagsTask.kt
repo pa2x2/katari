@@ -12,7 +12,10 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
-/** Writes `AppLocaleTags`, the languages the app can be shown in, for its language list on every platform. */
+/**
+ * Writes `AppLocaleTags`, the languages the app can be shown in, and `AppTranslatedPercent`, how far their
+ * translations have come, for its language list on every platform.
+ */
 @CacheableTask
 abstract class GenerateAppLocaleTagsTask : DefaultTask() {
 
@@ -37,6 +40,9 @@ abstract class GenerateAppLocaleTagsTask : DefaultTask() {
             |val AppLocaleTags: List<String> = listOf(
             $tags
             |)
+            |
+            |/** How much of the app the language with the most translations covers. No other covers more. */
+            |const val AppTranslatedPercent: Int = ${mostTranslatedPercent(localeFiles)}
             |
         """.trimMargin()
         val directory = outputDir.get().asFile
