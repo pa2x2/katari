@@ -1,5 +1,6 @@
 package app.katari.presentation.kit.focus
 
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
@@ -14,7 +15,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.InputMode
@@ -57,15 +61,25 @@ class ViewerBarsFocus internal constructor(
     /** Tab brought the bars up, and the frame goes to them once they are there. */
     internal var arriving by mutableStateOf(false)
 
+    /** The keyboard brought the bars up or went to them, and it goes back to them or puts them away. */
+    internal var taken by mutableStateOf(false)
+
+    internal val requester = FocusRequester()
+
     /** Whether Tab goes from the content to the bars or an offer, rather than on from a control framed in the content. */
-    internal val takeTab: Boolean get() = !visible && root?.current?.hasFocus != true
+    internal val takeTab: Boolean get() = root?.current?.hasFocus != true
 
     internal fun goToOfferOrBars() {
         if (root?.focusOffer() != true) arriving = true
     }
 
+    private val byKeyboard: Boolean get() = !released && inputModes.inputMode == InputMode.Keyboard
+
     /** Whether the frame is on one of the bars' controls, so they stay. */
-    val held: Boolean get() = hasFocus && !released && inputModes.inputMode == InputMode.Keyboard
+    val held: Boolean get() = hasFocus && byKeyboard
+
+    /** Whether Escape puts the bars away before it does anything else. */
+    internal val takeEscape: Boolean get() = visible && taken && byKeyboard
 
     /**
      * Lets the bars go, though something in them is focused, until Tab next moves the frame: the person took up the
@@ -93,11 +107,16 @@ fun rememberViewerBarsFocus(
     val show by rememberUpdatedState(onShow)
     SideEffect { bars.visible = visible }
     LaunchedEffect(bars.held) {
-        if (bars.held && !bars.visible) show()
+        if (!bars.held) return@LaunchedEffect
+        bars.taken = true
+        if (!bars.visible) show()
     }
     LaunchedEffect(visible) {
+        // A reader's settings put them away for a look at the page, and the frame goes back to them after
+        if (visible || root?.isCovered == true) return@LaunchedEffect
         // Put away by other means than Escape, such as the menu key, they'd keep the keys while they slide out
-        if (!visible && bars.held) root?.leave()
+        if (bars.held) root?.leave()
+        bars.taken = false
     }
     LaunchedEffect(bars) {
         var framed = false
@@ -109,7 +128,7 @@ fun rememberViewerBarsFocus(
                     // An overlay gives focus back a frame after it closed
                     repeat(2) { withFrameNanos {} }
                     // The framed control went, such as a slider as a chapter of a single page comes up
-                    if (bars.visible && !bars.released && root?.hasLostControl == true) bars.arriving = true
+                    if (bars.taken && !bars.released && root?.hasLostControl == true) bars.arriving = true
                 }
             }
         }
@@ -126,7 +145,7 @@ fun rememberViewerBarsFocus(
     }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = visible && bars.held,
+        isBackEnabled = bars.takeEscape,
         onBackCompleted = {
             onHide()
             root?.leave()
@@ -153,18 +172,32 @@ fun ViewerBarsTabStop(bars: ViewerBarsFocus, enabled: Boolean = true) {
 }
 
 /**
- * For content that has the keys itself while its [bars] are hidden, such as a book's page: Tab goes from it to an offer
- * over the page ([firstKeyTakesOffer]) or else brings the bars up, rather than first through the page's text and links.
- * Those are where Tab goes while the bars are up.
+ * For content that has the keys itself, such as a book's page: Tab goes from it to an offer over the page
+ * ([firstKeyTakesOffer]) or else to the [bars], and round in those rather than on into the page's text and links, where
+ * no frame shows and the page would scroll along.
  */
-fun Modifier.tabLeadsToBars(bars: ViewerBarsFocus): Modifier = onKeyEvent { event ->
-    val leads = event.toKeyPress() == TabPress && bars.takeTab
-    if (leads && event.type == KeyEventType.KeyDown) bars.goToOfferOrBars()
-    leads
-}
+fun Modifier.tabLeadsToBars(bars: ViewerBarsFocus): Modifier = this
+    .onKeyEvent { event ->
+        val leads = event.toKeyPress() == TabPress && bars.takeTab
+        if (leads && event.type == KeyEventType.KeyDown) bars.goToOfferOrBars()
+        leads
+    }
+    .focusProperties {
+        onEnter = {
+            if (requestedFocusDirection == FocusDirection.Next || requestedFocusDirection == FocusDirection.Previous) {
+                val round = bars.visible && bars.requester.requestEndFocus(requestedFocusDirection)
+                if (!round) {
+                    bars.goToOfferOrBars()
+                    cancelFocusChange()
+                }
+            }
+        }
+    }
+    .focusGroup()
 
 /** Marks what [bars] are made of: while the frame is on a control in it, they show and stay ([ViewerBarsFocus.held]). */
 fun Modifier.viewerBars(bars: ViewerBarsFocus): Modifier = this
+    .focusRequester(bars.requester)
     .onFocusChanged {
         bars.hasFocus = it.hasFocus
         bars.released = false
@@ -173,6 +206,7 @@ fun Modifier.viewerBars(bars: ViewerBarsFocus): Modifier = this
         if (event.type == KeyEventType.KeyDown && event.key == Key.Tab) bars.released = false
         false
     }
+    .focusGroup()
 
 /** For the list of shortcuts only: Tab and Enter reach the focused control by themselves. */
 @Composable

@@ -11,6 +11,7 @@ import app.katari.entry.interactions.child.resolve
 import app.katari.icons.materialsymbols.MaterialSymbols
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.content.Icon
+import app.katari.presentation.kit.focus.firstKeyLandsHere
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.list.ChapterRow
@@ -72,7 +73,7 @@ fun <T> EntryReaderNavigationSheet(
                             onItemClick(row.item)
                             onDismissRequest()
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = (if (selected) Modifier.firstKeyLandsHere() else Modifier).fillMaxWidth(),
                         progress = row.progressLabel?.resolve(currentPlatformContext()),
                         scanlator = row.scanlator,
                         language = row.language,

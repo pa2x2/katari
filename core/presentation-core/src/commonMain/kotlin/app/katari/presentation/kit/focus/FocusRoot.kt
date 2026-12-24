@@ -62,7 +62,8 @@ internal fun FocusRootScope(
     val inputModes = LocalInputModeManager.current
     val scope = rememberCoroutineScope()
     val ownArrows = LocalKeyboardShortcuts.current == null
-    val root = remember(focusManager, inputModes) { FocusRoot(focusManager, inputModes, scope, closed, ownArrows) }
+    val root =
+        remember(focusManager, inputModes) { FocusRoot(focusManager, inputModes, scope, overlay, closed, ownArrows) }
     if (overlay) {
         val under = LocalFocusRoot.current
         val opener = remember { under?.current?.takeIf { inputModes.inputMode == InputMode.Keyboard } }
@@ -108,6 +109,7 @@ internal class FocusRoot(
     private val focusManager: FocusManager,
     private val inputModes: InputModeManager,
     private val scope: CoroutineScope,
+    overlay: Boolean,
     private val closed: Boolean,
     private val ownArrows: Boolean,
 ) {
@@ -143,6 +145,12 @@ internal class FocusRoot(
     // Android would put focus on the window's first control as it is taken off
     private var leaving = false
 
+    // Until an overlay has found where the keyboard goes in it. Android would put it on the first control in view
+    private var opening = overlay
+
+    /** Goes back as Android's Back does; null where Escape does by itself. Returns false with nothing to go back to. */
+    var goBack: (() -> Boolean)? = null
+
     // What an overlay drawn in this window was opened from, which gets focus back as that goes. Android would put it on
     // the window's first control before then.
     private var awaitsReturn: FocusPlaceNode? = null
@@ -156,7 +164,9 @@ internal class FocusRoot(
         .onFocusChanged(::onFocusChanged)
         .focusProperties {
             onEnter = {
-                if (leaving || lostWithItsPage || (justLeft && awaitsReturn != null)) {
+                val byItself = requestedFocusDirection in KeyDirections &&
+                    (leaving || opening || lostWithItsPage || (justLeft && awaitsReturn != null))
+                if (byItself) {
                     cancelFocusChange()
                 } else {
                     onEnter(requestedFocusDirection)
@@ -230,13 +240,17 @@ internal class FocusRoot(
     private fun onKeyLeft(event: KeyEvent): Boolean {
         if (event.type != KeyEventType.KeyDown) return false
         val press = event.toKeyPress()
+        val back = goBack
         return when {
+            // Compose on Android would only move focus out, from a button to the row it is in
+            press == EscapePress && back != null -> {
+                val _ = back()
+                true
+            }
             closed && press.key == Key.Tab -> {
                 onKeyboardUsed()
-                val back = press.shift
-                focusManager.moveFocus(if (back) FocusDirection.Previous else FocusDirection.Next) ||
-                    // Round to the other end. Up is what enters a group at its last control
-                    requester.requestFocus(if (back) FocusDirection.Up else FocusDirection.Enter)
+                val direction = if (press.shift) FocusDirection.Previous else FocusDirection.Next
+                focusManager.moveFocus(direction) || requester.requestEndFocus(direction)
             }
             press.focusMove() is FocusMove.Page -> onKey(press)
             // The platform would look for a neighbour itself where there is none
@@ -327,8 +341,11 @@ internal class FocusRoot(
 
     private fun focusShown(kind: FocusPlaceKind): Boolean {
         onKeyboardUsed()
-        return places.lastOrNull { it.kind == kind && !it.bounds().isEmpty }?.requestFocus() ?: false
+        return lastShown(kind)?.requestFocus() ?: false
     }
+
+    private fun lastShown(kind: FocusPlaceKind): FocusPlaceNode? =
+        places.lastOrNull { it.kind == kind && !it.bounds().isEmpty }
 
     /** Puts focus on the topmost control of a page that has no list, rather than on the sidebar beside it. */
     fun focusFirstOnPage(): Boolean = places
@@ -369,10 +386,23 @@ internal class FocusRoot(
 
     /** Moves the keyboard into an overlay that opened while it was in use, unless a field there took focus already. */
     suspend fun takeKeyboard() {
-        if (inputModes.inputMode != InputMode.Keyboard) return
+        if (inputModes.inputMode != InputMode.Keyboard) {
+            opening = false
+            return
+        }
         // Focus only goes to a control that has been placed
         withFrameNanos {}
         withFrameNanos {}
+        var frames = 0
+        // What a sheet is for, such as the chapter being read in a list of them, may be the last of it to slide in
+        while (
+            places.any { it.kind == FocusPlaceKind.Main } &&
+            lastShown(FocusPlaceKind.Main) == null &&
+            frames++ < MOST_FRAMES_TO_OPEN
+        ) {
+            withFrameNanos {}
+        }
+        opening = false
         if (!hasFocus && !focusStart()) requester.requestFocus()
     }
 
@@ -457,8 +487,16 @@ internal fun KeyPress.focusMove(): FocusMove? {
     }
 }
 
+/** Puts focus on the first control of a group, or for [FocusDirection.Previous] on its last, to go round in it. */
+internal fun FocusRequester.requestEndFocus(direction: FocusDirection): Boolean =
+    // Up is what enters a group at its last control
+    requestFocus(if (direction == FocusDirection.Previous) FocusDirection.Up else FocusDirection.Enter)
+
+internal val EscapePress = KeyPress(Key.Escape)
+
 private const val MOST_TEXTS_PASSED = 4
 private const val MOST_FRAMES_TO_TITLES = 30
+private const val MOST_FRAMES_TO_OPEN = 30
 
 private val KeyDirections = setOf(
     FocusDirection.Next,
