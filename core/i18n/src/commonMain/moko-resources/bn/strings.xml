@@ -135,7 +135,6 @@
     <string name="show_chapter_number">অধ্যায় নাম্বার</string>
     <string name="sort_by_source">উৎস অনুযায়ী</string>
     <string name="download_unread">অপঠিত</string>
-    <string name="confirm_delete_chapters">আপনি কি নিশ্চিত যে আপনি নির্বাচিত অধ্যায়গুলো মুছে ফেলতে চান?</string>
     <string name="completed">সম্পন্ন</string>
     <string name="title">শিরোনাম</string>
     <string name="error_category_exists">এই নামের একটি বিভাগ ইতিমধ্যে বিদ্যমান!</string>

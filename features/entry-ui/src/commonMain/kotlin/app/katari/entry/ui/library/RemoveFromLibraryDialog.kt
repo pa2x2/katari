@@ -45,6 +45,7 @@ data class RemovedTitle(val entry: Entry, val sourceName: String)
  *
  * @param alsoDeleteLabel offers to delete the downloads and says how many there are; null where there are none.
  * @param removeDownloads whether that is picked to begin with.
+ * @param stayingDownloads says which downloads stay in any case; null where none do.
  */
 @Composable
 fun RemoveFromLibraryDialog(
@@ -52,13 +53,14 @@ fun RemoveFromLibraryDialog(
     mergedEntries: List<RemovedMergedEntry>,
     alsoDeleteLabel: String?,
     removeDownloads: Boolean,
+    stayingDownloads: String?,
     onDismissRequest: () -> Unit,
     onConfirm: (removeDownloads: Boolean) -> Unit,
 ) {
     var deletes by rememberSaveable { mutableStateOf(removeDownloads) }
     val title = names.singleOrNull()?.let { stringResource(MR.strings.remove_title_from_library, it) }
         ?: pluralStringResource(MR.plurals.remove_titles_from_library, names.size, names.size)
-    val hasContent = mergedEntries.isNotEmpty() || alsoDeleteLabel != null
+    val hasContent = mergedEntries.isNotEmpty() || alsoDeleteLabel != null || stayingDownloads != null
     Dialog(
         onDismissRequest = onDismissRequest,
         title = title,
@@ -95,6 +97,9 @@ fun RemoveFromLibraryDialog(
                             item { RowGroupGap() }
                         } else if (mergedEntries.isNotEmpty()) {
                             item { LeavingSentence(takenAlongSentences(mergedEntries)) }
+                        }
+                        if (stayingDownloads != null) {
+                            item { LeavingSentence(stayingDownloads) }
                         }
                         if (alsoDeleteLabel != null) {
                             item {

@@ -45,7 +45,7 @@ internal fun MangaReaderTextFeatures(
         onRetryTranslation = viewModel.textSession::resume,
         onToggleOverlay = viewModel::toggleTextTranslationOverlay,
         onToggleOriginal = viewModel.textSession::toggleOriginal,
-        onDeleteStoredTranslation = viewModel::deleteStoredTranslation,
+        onDeleteStoredTranslation = viewModel::askDeleteStoredTranslation,
         openLink = openLink,
         clipboard = clipboard,
         onClose = { textInteraction.setActive(false) },

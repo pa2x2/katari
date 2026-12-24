@@ -28,7 +28,6 @@ import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.components.ChapterDownloadAction
 import eu.kanade.presentation.library.update.rememberLibraryUpdateStarter
 import eu.kanade.presentation.updates.UpdatesBottomBarConfig
-import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
 import eu.kanade.presentation.updates.UpdatesFilterDialog
 import eu.kanade.presentation.updates.UpdatesFilterSummaryBar
 import eu.kanade.presentation.updates.UpdatesFilteredEmptyScreen
@@ -142,13 +141,14 @@ data object UpdatesTab : Tab {
                         }
                     },
                     onDeleteClicked = {
-                        viewModel.showConfirmDeleteChapters(state.selected)
+                        viewModel.askDeleteDownloads(state.selected)
                     }.takeIf {
                         viewModel.canUseDownloadActions(selected) && selected.any {
                             it.update is UpdateItem.EntryUpdate &&
                                 it.downloadStateProvider() == EntryDownloadState.DOWNLOADED
                         }
                     },
+                    deletesSeveral = selected.size > 1,
                     downloadElsewhere = updatesDownloadElsewhere(selected),
                     onDownloadElsewhereOpened = { viewModel.toggleAllSelection(false) },
                 ),
@@ -244,13 +244,6 @@ data object UpdatesTab : Tab {
 
         val onDismissDialog = { viewModel.setDialog(null) }
         when (val dialog = state.dialog) {
-            is UpdatesViewModel.Dialog.DeleteConfirmation -> {
-                UpdatesDeleteConfirmationDialog(
-                    entryTypes = dialog.toDelete.map { it.update.entryType },
-                    onDismissRequest = onDismissDialog,
-                    onConfirm = { viewModel.deleteChapters(dialog.toDelete) },
-                )
-            }
             is UpdatesViewModel.Dialog.FilterSheet -> {
                 UpdatesFilterDialog(
                     onDismissRequest = onDismissDialog,

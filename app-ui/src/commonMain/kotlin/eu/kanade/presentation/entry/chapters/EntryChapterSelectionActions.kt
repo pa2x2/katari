@@ -37,7 +37,7 @@ internal fun entryChapterSelectionActions(
     onMarkPreviousAsReadClicked: ((EntryChapter) -> Unit)?,
     onDownloadChapter: ((List<EntryChapterList.Item>, ChapterDownloadAction) -> Unit)?,
     chapterWork: EntryChapterWorkUi,
-    onMultiDeleteClicked: (List<EntryChapter>) -> Unit,
+    onMultiDeleteClicked: (List<EntryChapterList.Item>) -> Unit,
     onClearSelection: () -> Unit,
 ): SelectionActions {
     val presentationFeature = LocalAppUiGraph.current.entryTypePresentationFeature
@@ -75,10 +75,11 @@ internal fun entryChapterSelectionActions(
             onDownloadChapter != null && selected.fastAny { it.downloadState != EntryDownloadState.DOWNLOADED }
         },
         onDeleteClicked = {
-            onMultiDeleteClicked(selected.fastMap { it.chapter })
+            onMultiDeleteClicked(selected.toList())
         }.takeIf {
             selected.fastAny { it.downloadState == EntryDownloadState.DOWNLOADED }
         },
+        deletesSeveral = selected.size > 1,
         workActions = chapterWork.kinds.mapNotNull { kind ->
             ItemAction(
                 label = stringResource(kind.presentation.actionLabel(ChapterWorkAction.START)),

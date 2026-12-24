@@ -53,6 +53,7 @@ import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWork
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkHost
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkPresentation
 import eu.kanade.tachiyomi.ui.entry.chapterwork.ChapterWorkStatuses
+import eu.kanade.tachiyomi.ui.entry.deletion.ChapterDeletion
 import eu.kanade.tachiyomi.ui.entry.marking.EntryChapters
 import eu.kanade.tachiyomi.ui.entry.marking.EntryMarker
 import eu.kanade.tachiyomi.ui.library.update.activeProfileState
@@ -147,9 +148,12 @@ class UpdatesViewModel(
     newerOtherDeviceUpdate: NewerOtherDeviceUpdate,
     sourceRepository: SourceRepository,
     chapterWorkPresentations: Set<ChapterWorkPresentation>,
+    deletionFactory: ChapterDeletion.Factory,
 ) : GatedStateViewModel<UpdatesViewModel.State>(State()) {
 
     val snackbarHostState = SnackbarHostState()
+
+    private val deletion = deletionFactory.create(viewModelScope)
 
     /** Background work on listed chapters; chapters to work on that are not downloaded yet are downloaded. */
     val chapterWork = ChapterWork(
@@ -157,6 +161,7 @@ class UpdatesViewModel(
             scope = viewModelScope,
             context = context,
             snackbarHostState = snackbarHostState,
+            deletion = deletion,
             download = { chapters ->
                 viewModelScope.launch {
                     chapters.groupBy { it.entry }.forEach { (entry, group) ->
@@ -292,6 +297,7 @@ class UpdatesViewModel(
                     is ProfileScopedStateEvent.Reset -> {
                         selectedKeys.clear()
                         selectionState.reset()
+                        deletion.dismiss()
                         mutableState.update {
                             it.copy(
                                 isLoading = true,
@@ -504,7 +510,7 @@ class UpdatesViewModel(
                     chapterItems.forEach { cancelDownload(it.update as UpdateItem.EntryUpdate) }
                 }
                 ChapterDownloadAction.DELETE -> {
-                    deleteChapters(chapterItems)
+                    deletion.deleteDownloads(chapterItems.toWorkItems())
                 }
             }
             toggleAllSelection(false)
@@ -524,15 +530,9 @@ class UpdatesViewModel(
     }
 
     fun runChapterWork(item: UpdatesItem, kind: ChapterWork.Kind, action: ChapterWorkAction) {
-        val update = item.update as? UpdateItem.EntryUpdate ?: return
         viewModelScope.launch {
-            val entry = getEntry.await(update.update.entryId) ?: return@launch
-            val chapter = entryChapterRepository.getChapterById(update.update.chapterId) ?: return@launch
-            kind.run(
-                listOf(ChapterWorkItem(entry, chapter, item.downloadStateProvider())),
-                action,
-                workStatuses.value.of(kind.presentation.feature.kind),
-            )
+            val items = listOf(item).toWorkItems()
+            if (items.isNotEmpty()) kind.run(items, action, workStatuses.value.of(kind.presentation.feature.kind))
         }
     }
 
@@ -610,31 +610,19 @@ class UpdatesViewModel(
         }
     }
 
-    /**
-     * Delete selected chapters
-     *
-     * @param updatesItem list of chapters
-     */
-    fun deleteChapters(updatesItem: List<UpdatesItem>) {
-        viewModelScope.launchNonCancellable {
-            val chapterUpdates = updatesItem.mapNotNull { it.update as? UpdateItem.EntryUpdate }
-            chapterUpdates
-                .groupBy { it.update.entryId }
-                .entries
-                .forEach { (entryId, updates) ->
-                    val entry = getEntry.await(entryId) ?: return@forEach
-                    val chapters = updates.mapNotNull { entryChapterRepository.getChapterById(it.update.chapterId) }
-                    val _ = entryDownloadActionFeature.delete(
-                        entry = entry,
-                        chapters = chapters,
-                    )
-                }
+    fun askDeleteDownloads(items: List<UpdatesItem>) {
+        viewModelScope.launch {
+            deletion.askDownloads(items.toWorkItems(), onConfirm = { toggleAllSelection(false) })
         }
-        toggleAllSelection(false)
     }
 
-    fun showConfirmDeleteChapters(updatesItem: List<UpdatesItem>) {
-        setDialog(Dialog.DeleteConfirmation(updatesItem))
+    private suspend fun List<UpdatesItem>.toWorkItems(): List<ChapterWorkItem> = mapNotNull { item ->
+        val update = item.update as? UpdateItem.EntryUpdate ?: return@mapNotNull null
+        ChapterWorkItem(
+            entry = getEntry.await(update.update.entryId) ?: return@mapNotNull null,
+            chapter = entryChapterRepository.getChapterById(update.update.chapterId) ?: return@mapNotNull null,
+            downloadState = item.downloadStateProvider(),
+        )
     }
 
     fun toggleSelection(
@@ -774,7 +762,6 @@ class UpdatesViewModel(
     }
 
     sealed interface Dialog {
-        data class DeleteConfirmation(val toDelete: List<UpdatesItem>) : Dialog
         data object FilterSheet : Dialog
     }
 

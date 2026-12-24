@@ -29,15 +29,38 @@ fun HiddenByFiltersLine(
     onReset: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    HiddenItemsLine(
+        text = pluralStringResource(MR.plurals.hidden_by_filters, count, count),
+        actionLabel = resetLabel,
+        onAction = onReset,
+        modifier = modifier,
+    )
+}
+
+/** Says in [text] what a list leaves out, and does what brings it back when pressed: "2 titles hidden · Show". */
+@Composable
+fun HiddenItemsLine(
+    text: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Text(
-        text = listOf(
-            pluralStringResource(MR.plurals.hidden_by_filters, count, count),
-            resetLabel,
-        ).joinToString(" · "),
+        text = listOf(text, actionLabel).joinToString(" · "),
         modifier = modifier
-            .pressable(onClick = onReset, edgeToEdge = true)
+            .pressable(onClick = onAction, edgeToEdge = true)
             .padding(vertical = KatariTheme.spacing.xs),
         role = TextRole.Supporting,
         tone = ContentTone.Primary,
+    )
+}
+
+/** "2 from hidden sources": what a list of titles leaves out because its source is turned off. */
+@Composable
+fun FromHiddenSourcesText(count: Int, modifier: Modifier = Modifier) {
+    Text(
+        text = pluralStringResource(MR.plurals.from_hidden_sources, count, count),
+        modifier = modifier.padding(vertical = KatariTheme.spacing.xs),
+        role = TextRole.Supporting,
     )
 }

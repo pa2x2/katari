@@ -264,7 +264,8 @@ class LibraryViewModel(
                     getLibraryItemsFlow(profileId),
                     observeLibraryFilterPreferences(scopedLibraryPreferences),
                     newChapterModes.subscribeLibraryByProfile(profileId).map { it.keys }.distinctUntilChanged(),
-                ) { searchQuery, categories, favorites, itemPreferences, ownNewChapterChoices ->
+                ) { searchQuery, categories, library, itemPreferences, ownNewChapterChoices ->
+                    val (turnedOff, favorites) = library.partition(LibraryItem::isHidden)
                     val showSystemCategory = favorites.any { it.categories.contains(0L) }
                     val categoryNamesById = categories.associate { it.id to it.name }
                     val searchMatcher = searchQuery?.let { query ->
@@ -295,6 +296,7 @@ class LibraryViewModel(
                             } else {
                                 favorites.filter { it.key !in shown && matching(it) }
                             },
+                            hiddenBySources = turnedOff.count(matching),
                         ),
                     )
                 }.distinctUntilChanged()
@@ -515,7 +517,7 @@ class LibraryViewModel(
 
     private fun getLibraryItemsFlow(profileId: Long): Flow<List<LibraryItem>> {
         val enrichedItems = combine(
-            getLibraryEntries.subscribe(profileId),
+            getLibraryEntries.subscribeWithHidden(profileId),
             downloadRuntime.changes.pausedWhileUnsubscribed(),
         ) { items, _ -> items }
             .reuseEnrichmentForPinUpdates { items -> items.enrichEntryItems() }
@@ -841,10 +843,12 @@ class LibraryViewModel(
     fun openDeleteDownloadsDialog() {
         val downloaded = mutableState.value.selectedLibraryItems.filter { it.downloadCount > 0 }
         viewModelScope.launchIO {
+            val entries = getActionEntries(selectedActionEntryIds(downloaded))
             val deletion = LibraryDownloadsDeletion(
-                entries = getActionEntries(selectedActionEntryIds(downloaded)),
+                entries = entries,
                 names = downloaded.map(LibraryItem::title),
                 count = downloaded.sumOf(LibraryItem::downloadCount),
+                sharing = downloadMaintenance.sharing(entries),
             )
             mutableState.update { it.copy(dialog = Dialog.DeleteDownloads(deletion)) }
         }

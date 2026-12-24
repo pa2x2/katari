@@ -154,7 +154,6 @@
     <string name="show_chapter_number">Kapitelnummer</string>
     <string name="sort_by_source">Efter källa</string>
     <string name="download_unread">Olästa</string>
-    <string name="confirm_delete_chapters">Är du säker på att du vill radera valda kapitel?</string>
     <string name="completed">Färdig</string>
     <string name="title">Titel</string>
     <string name="error_category_exists">En kategori med detta namn finns redan!</string>

@@ -7,6 +7,7 @@ import app.katari.entry.interactions.download.configuration.backup.DefaultEntryD
 import app.katari.entry.interactions.download.configuration.backup.EntryDownloadConfigurationBackupFeature
 import app.katari.entry.interactions.download.configuration.backup.EntryDownloadConfigurationBackupParticipant
 import app.katari.entry.interactions.download.host.EntryDownloadSourceAccessResolver
+import app.katari.entry.interactions.download.host.EntryOtherProfiles
 import app.katari.entry.interactions.download.host.SourceManagerEntryDownloadSourceAccessResolver
 import app.katari.entry.interactions.download.maintenance.SharedEntryDownloads
 import app.katari.entry.interactions.download.maintenance.merge.EntryDownloadMergeParticipant
@@ -195,12 +196,14 @@ object EntryDownloadBindings {
         runtime: EntryDownloadRuntimeFeature,
         ownership: EntryMergeDownloadOwnershipProjection,
         shared: SharedEntryDownloads,
+        otherProfiles: EntryOtherProfiles,
     ): EntryDownloadMaintenanceFeature = DefaultEntryDownloadMaintenanceFeature(
         types = downloadProcessors.keys,
         interaction = interactions.download,
         runtime = runtime,
         ownership = ownership,
         shared = shared,
+        otherProfiles = otherProfiles,
     )
 
     @Provides

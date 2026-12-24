@@ -8,11 +8,12 @@ import tachiyomi.core.common.preference.TriState
 import tachiyomi.domain.library.model.LibraryItem
 
 /**
- * The filters over the library and what they hide.
+ * What keeps titles out of the library: the filters over it, and sources that are turned off.
  *
  * @param downloadedOnly the app-wide switch, which stands in for the Downloaded filter and which the library's own
  * filters can't turn off.
  * @param hidden the entries the filters leave out, of those the search matches.
+ * @param hiddenBySources how many entries of those the search matches are left out as their sources are turned off.
  */
 @Immutable
 data class LibraryFiltering(
@@ -24,6 +25,7 @@ data class LibraryFiltering(
         outsideReleasePeriod = EntryLibraryFilterControlAvailability(emptySet(), emptySet()),
     ),
     val hidden: List<LibraryItem> = emptyList(),
+    val hiddenBySources: Int = 0,
 ) {
     val isActive: Boolean
         get() = filters.isNotEmpty()

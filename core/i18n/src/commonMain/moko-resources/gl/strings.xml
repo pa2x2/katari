@@ -233,7 +233,6 @@
     <string name="latest">Máis recente</string>
     <string name="add_to_library">Engadir á biblioteca</string>
     <string name="custom_cover">Portada personalizada</string>
-    <string name="confirm_delete_chapters">Estás seguro de querer eliminar os capítulos seleccionados?</string>
     <string name="chapter_settings">Axustes de capítulo</string>
     <string name="paused">Pausado</string>
     <string name="manga_cover">Portada</string>

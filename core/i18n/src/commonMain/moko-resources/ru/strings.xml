@@ -50,7 +50,6 @@
     <string name="color_filter_g_value">Зелёный</string>
     <string name="color_filter_b_value">Синий</string>
     <string name="completed">Завершено</string>
-    <string name="confirm_delete_chapters">Вы уверены, что хотите удалить выбранные главы?</string>
     <string name="confirm_set_image_as_cover">Использовать это изображение как обложку?</string>
     <string name="cookies_cleared">Cookies очищены</string>
     <string name="cover_updated">Обложка обновлена</string>

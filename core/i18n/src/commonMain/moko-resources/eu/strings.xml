@@ -121,7 +121,6 @@
     <string name="off">Itzali</string>
     <string name="navigation">Nabigazioa</string>
     <string name="color_filter_b_value">U</string>
-    <string name="confirm_delete_chapters">Ziur hautatutako kapituluak ezabatu nahi dituzula?</string>
     <string name="transition_next">Hurrengoa:</string>
     <string name="transition_finished">Bukatua:</string>
     <string name="transition_no_next">Ez dago hurrengo kapitulurik</string>

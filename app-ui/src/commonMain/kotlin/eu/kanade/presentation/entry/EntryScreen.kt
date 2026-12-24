@@ -142,7 +142,7 @@ fun EntryScreen(
     onMultiBookmarkClicked: ((List<EntryChapter>, bookmarked: Boolean) -> Unit)?,
     onMultiMarkAsReadClicked: ((List<EntryChapter>, markAsRead: Boolean) -> Unit)?,
     onMarkPreviousAsReadClicked: ((EntryChapter) -> Unit)?,
-    onMultiDeleteClicked: (List<EntryChapter>) -> Unit,
+    onMultiDeleteClicked: (List<EntryChapterList.Item>) -> Unit,
 
     // For chapter swipe
     onChapterSwipe: (EntryChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,

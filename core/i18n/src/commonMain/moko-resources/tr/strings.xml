@@ -154,7 +154,6 @@
     <string name="show_chapter_number">Bölüm numarası</string>
     <string name="sort_by_source">Kaynağa göre</string>
     <string name="download_unread">Okunmamış</string>
-    <string name="confirm_delete_chapters">Seçilen bölümleri silmek istediğinize emin misiniz?</string>
     <string name="completed">Tamamlandı</string>
     <string name="title">Başlık</string>
     <string name="error_category_exists">Bu adda bir kategori zaten var!</string>

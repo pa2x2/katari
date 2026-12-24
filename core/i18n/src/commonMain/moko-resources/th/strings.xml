@@ -155,7 +155,6 @@
     <string name="show_chapter_number">หมายเลขตอน</string>
     <string name="sort_by_source">ตามแหล่งที่มา</string>
     <string name="download_unread">ที่ยังไม่ได้อ่าน</string>
-    <string name="confirm_delete_chapters">แน่ใจหรือไม่ว่าต้องการลบตอนที่เลือก?</string>
     <string name="completed">จบแล้ว</string>
     <string name="action_open_in_web_view">เปิดใน WebView</string>
     <string name="pref_skip_read_chapters">ข้ามตอนที่ทำเครื่องหมายว่าอ่านแล้ว</string>

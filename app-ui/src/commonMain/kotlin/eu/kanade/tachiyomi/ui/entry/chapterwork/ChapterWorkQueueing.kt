@@ -10,6 +10,7 @@ import app.katari.translation.api.engine.TranslationEngineId
 import dev.icerock.moko.resources.PluralsResource
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
+import eu.kanade.tachiyomi.ui.entry.deletion.ChapterDeletion
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import tachiyomi.i18n.*
@@ -32,12 +33,14 @@ interface ChapterWorkQueueing {
 /**
  * What a screen lends the chapter work it offers.
  *
+ * @param deletion asks before the results of work are deleted.
  * @param download queues the downloads of chapters that are worked on once downloaded.
  */
 class ChapterWorkHost(
     val scope: CoroutineScope,
     val context: PlatformContext,
     val snackbarHostState: SnackbarHostState,
+    val deletion: ChapterDeletion,
     private val download: (List<ChapterWorkItem>) -> Unit,
 ) {
     /** Downloads those of [items] that aren't downloaded, now that [feature] queued them, and offers to undo it. */

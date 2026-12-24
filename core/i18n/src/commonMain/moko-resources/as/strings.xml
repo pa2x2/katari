@@ -441,7 +441,6 @@
     <string name="cover_saved">কভাৰ সাঁচি থোৱা হৈছে</string>
     <string name="error_saving_cover">কভাৰ সাঁচোঁতে ত্ৰুটি</string>
     <string name="error_sharing_cover">কভাৰ শ্বেয়াৰ কৰোঁতে ত্ৰুটি</string>
-    <string name="confirm_delete_chapters">আপুনি নিৰ্বাচিত অধ্যায়বোৰ মচিব বিচাৰে নেকি?</string>
     <string name="chapter_settings">অধ্যায় ছেটিংছ</string>
     <string name="confirm_set_chapter_settings">আপুনি এই ছেটিংছবোৰ ডিফল্ট হিচাপে সাঁচিব বিচাৰে নেকি?</string>
     <string name="also_set_chapter_settings_for_library">মোৰ পুথিভঁৰালৰ সকলো প্ৰৱিষ্টিতো প্ৰয়োগ কৰক</string>

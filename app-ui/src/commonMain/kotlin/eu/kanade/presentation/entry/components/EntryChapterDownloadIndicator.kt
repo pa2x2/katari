@@ -16,6 +16,7 @@ import app.katari.presentation.kit.sheet.rememberPopoverAnchor
 import app.katari.sync.ui.download.DownloadElsewhereRequest
 import app.katari.sync.ui.download.LocalDownloadElsewhere
 import app.katari.sync.ui.download.label
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.entry.chapterwork.ChapterRowWork
 import eu.kanade.presentation.entry.chapterwork.chapterWorkActions
 import tachiyomi.i18n.*
@@ -96,7 +97,7 @@ fun EntryChapterDownloadIndicator(
         },
         startNowText = stringResource(MR.strings.action_start_downloading_now),
         cancelText = stringResource(MR.strings.action_cancel),
-        deleteText = stringResource(MR.strings.action_delete),
+        deleteText = stringResource(deleteDownloadsLabel(several = downloadedShareProvider() != null)),
         deleteDownloadedText = stringResource(MR.strings.delete_downloaded),
         onClick = {
             onClick(
@@ -111,6 +112,9 @@ fun EntryChapterDownloadIndicator(
         },
     )
 }
+
+internal fun deleteDownloadsLabel(several: Boolean): StringResource =
+    if (several) MR.strings.delete_downloads else MR.strings.action_delete_download
 
 @Composable
 private fun downloadFailureTexts(isGroup: Boolean) = DownloadFailureTexts(

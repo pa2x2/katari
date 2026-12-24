@@ -13,6 +13,7 @@ import app.katari.enhancement.api.EnhancementCatalog
 import app.katari.enhancement.api.ImageEnhancementFeature
 import app.katari.enhancement.api.user.UserUpscalers
 import app.katari.entry.interactions.child.EntryChildListFeature
+import app.katari.entry.interactions.download.EntryDownloadMaintenanceFeature
 import app.katari.entry.interactions.manga.download.DownloadCache
 import app.katari.entry.interactions.manga.download.DownloadManager
 import app.katari.entry.interactions.manga.download.model.MangaDownload
@@ -153,6 +154,7 @@ import tachiyomi.core.common.util.lang.resubscribeOnFailure
 import tachiyomi.core.common.util.lang.withIOContext
 import tachiyomi.core.common.util.lang.withUIContext
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.download.model.DownloadSharing
 import tachiyomi.domain.entry.interactor.GetEntry
 import tachiyomi.domain.entry.interactor.GetEntryWithChapters
 import tachiyomi.domain.entry.model.ChapterGroupId
@@ -211,6 +213,7 @@ internal class ReaderViewModel(
     private val mediaSession: MangaMediaSessionProcessor,
     private val appScope: CoroutineScope,
     val downloadManager: DownloadManager,
+    private val downloadMaintenance: EntryDownloadMaintenanceFeature,
     private val downloadCache: DownloadCache,
     private val pageSessionLoader: ReaderPageSessionLoader,
     private val chapterTranslationStore: MangaChapterTranslationStore,
@@ -1430,9 +1433,22 @@ internal class ReaderViewModel(
         viewModelScope.launchIO { readerSettings.pageTextTranslationOverlay.updateEntry(enabled) }
     }
 
-    /** Deletes the stored translation of the chapter on screen, keeping its download, and processes its pages live. */
-    fun deleteStoredTranslation() {
+    /** Asks before the stored translation of the chapter on screen is deleted. */
+    fun askDeleteStoredTranslation() {
         val chapter = getCurrentChapter() ?: return
+        val entry = chapter.manga ?: manga ?: return
+        viewModelScope.launchIO {
+            val dialog = Dialog.DeleteTranslation(
+                chapter = chapter,
+                name = singleTitle.title.value?.displayTitle ?: chapter.chapter.name,
+                sharing = downloadMaintenance.sharing(listOf(entry)),
+            )
+            mutableState.update { it.copy(dialog = dialog) }
+        }
+    }
+
+    /** Deletes the stored translation of [chapter], keeping its download, and processes its pages live. */
+    fun deleteStoredTranslation(chapter: ReaderChapter) {
         viewModelScope.launchIO {
             storedTranslations.delete(chapter, chapterTranslationStore::delete)
             withUIContext { textSession.reloadStoredPages() }
@@ -1681,6 +1697,13 @@ internal class ReaderViewModel(
         /** [page]'s actions, as a menu at [menuAt], a point of the window, or as a sheet when it is null. */
         data class PageActions(val page: ReaderPage, val menuAt: Offset? = null) : Dialog
         data class ChapterNavigation(val presentation: EntryReaderNavigationPresentation? = null) : Dialog
+
+        /** Asks before the stored translation of [chapter], shown as [name], is deleted. */
+        data class DeleteTranslation(
+            val chapter: ReaderChapter,
+            val name: String,
+            val sharing: DownloadSharing,
+        ) : Dialog
     }
 
     sealed interface Event {

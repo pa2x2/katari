@@ -60,6 +60,7 @@ fun ViewedSingleTitleRequests(
             mergedEntries = emptyList(),
             alsoDeleteLabel = single.alsoDeleteLabel(asked),
             removeDownloads = asked.removal.removeDownloads,
+            stayingDownloads = single.stayingDownloads(asked),
             onDismissRequest = single::dismissQuestion,
             onConfirm = { removeDownloads -> single.remove(asked, removeDownloads) },
         )

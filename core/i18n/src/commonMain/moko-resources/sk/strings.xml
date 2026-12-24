@@ -167,7 +167,6 @@
     <string name="show_chapter_number">Číslo kapitoly</string>
     <string name="sort_by_source">Podľa zdroja</string>
     <string name="download_unread">Neprečítané</string>
-    <string name="confirm_delete_chapters">Naozaj chcete odstrániť vybrané kapitoly?</string>
     <string name="completed">Dokončený</string>
     <string name="title">Názov</string>
     <string name="error_category_exists">Kategória s týmto názvom už existuje!</string>

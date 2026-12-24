@@ -162,7 +162,6 @@
     <string name="show_chapter_number">Número de capítol</string>
     <string name="sort_by_source">Per font</string>
     <string name="download_unread">Els no llegits</string>
-    <string name="confirm_delete_chapters">Esteu segur que voleu suprimir els capítols seleccionats?</string>
     <string name="completed">Completats</string>
     <string name="title">Títol</string>
     <string name="error_category_exists">Ja hi ha una categoria amb aquest nom!</string>

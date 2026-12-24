@@ -44,10 +44,9 @@ import eu.kanade.presentation.entry.EntryChapterSettingsDialog
 import eu.kanade.presentation.entry.EntryDownloadElsewhere
 import eu.kanade.presentation.entry.EntryScreen
 import eu.kanade.presentation.entry.activity.EntryActivitySheet
-import eu.kanade.presentation.entry.chapterwork.ChapterWorkItem
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkKindUi
 import eu.kanade.presentation.entry.chapterwork.EntryChapterWorkUi
-import eu.kanade.presentation.entry.components.DeleteChaptersDialog
+import eu.kanade.presentation.entry.chapterwork.toWorkItems
 import eu.kanade.presentation.entry.components.EditDisplayNameDialog
 import eu.kanade.presentation.entry.components.EntryChapterFilterResets
 import eu.kanade.presentation.entry.components.EntryDownloadSettingsDialog
@@ -218,8 +217,7 @@ class EntryScreen(
                 kinds.map { kind ->
                     val statuses = workStatuses.of(kind.presentation.feature.kind)
                     ChapterWorkKindUi(kind.presentation, statuses) { items, action ->
-                        val chapters = items.map { ChapterWorkItem(it.entry, it.chapter, it.downloadState) }
-                        kind.run(chapters, action, statuses)
+                        kind.run(items.toWorkItems(), action, statuses)
                     }
                 },
             )
@@ -512,7 +510,7 @@ class EntryScreen(
             onMultiBookmarkClicked = viewModel.marks::bookmark.takeIf { bookmarksSupported },
             onMultiMarkAsReadClicked = viewModel.marks::markRead.takeIf { consumptionApplicable },
             onMarkPreviousAsReadClicked = viewModel.marks::markPreviousRead.takeIf { consumptionApplicable },
-            onMultiDeleteClicked = viewModel::showDeleteChapterDialog,
+            onMultiDeleteClicked = viewModel::askDeleteDownloads,
             onChapterSwipe = viewModel::chapterSwipe,
             onMemberHeaderClicked = viewModel::toggleMemberExpanded,
             onOpenTitleClicked = { titleId -> navigator.push(EntryScreen(titleId, bypassMerge = true)) },
@@ -597,16 +595,6 @@ class EntryScreen(
         val onDismissRequest = { viewModel.dismissDialog() }
         when (val dialog = successState.dialog) {
             null -> {}
-            is EntryViewModel.Dialog.DeleteChapters -> {
-                DeleteChaptersDialog(
-                    entryType = successState.entry.type,
-                    onDismissRequest = onDismissRequest,
-                    onConfirm = {
-                        viewModel.selection.setAll(false)
-                        viewModel.downloads.delete(dialog.chapters)
-                    },
-                )
-            }
             is EntryViewModel.Dialog.EditDisplayName -> {
                 EditDisplayNameDialog(
                     initialValue = dialog.initialValue,
