@@ -11,6 +11,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.navigation.BottomActionBar
 import app.katari.presentation.kit.navigation.ScreenAction
+import app.katari.presentation.kit.theme.KatariTheme
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -23,10 +24,11 @@ fun SettingsDraftSaveBar(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val motion = KatariTheme.motion
     AnimatedVisibility(
         visible = visible,
-        enter = slideInVertically { it } + fadeIn(),
-        exit = slideOutVertically { it } + fadeOut(),
+        enter = slideInVertically(motion.move()) { it } + fadeIn(motion.fade()),
+        exit = slideOutVertically(motion.move()) { it } + fadeOut(motion.fade()),
         modifier = modifier,
     ) {
         BottomActionBar(

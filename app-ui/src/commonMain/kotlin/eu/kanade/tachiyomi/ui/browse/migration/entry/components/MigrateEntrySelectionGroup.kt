@@ -1,6 +1,10 @@
 package eu.kanade.tachiyomi.ui.browse.migration.entry.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -116,7 +120,12 @@ fun MigrateEntrySelectionGroup(
             },
         )
 
-        AnimatedVisibility(visible = expanded) {
+        val motion = KatariTheme.motion
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(motion.move()) + fadeIn(motion.fade()),
+            exit = shrinkVertically(motion.move()) + fadeOut(motion.fade()),
+        ) {
             Column {
                 children.forEachIndexed { index, member ->
                     MigrationEntryTreeChild(

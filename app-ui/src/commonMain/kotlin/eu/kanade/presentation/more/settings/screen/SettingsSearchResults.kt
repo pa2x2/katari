@@ -21,6 +21,7 @@ import app.katari.presentation.kit.feedback.NoResults
 import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.SettingsRow
 import app.katari.presentation.kit.list.rowGroupItems
+import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.currentWindowLayout
 import app.katari.sync.ui.choice.WhatSyncsScreen
 import app.katari.ui.di.AppUiGraph
@@ -65,7 +66,10 @@ internal fun SettingsSearchResults(
 
     // A new set of results updates the shown list in place: two lists faded across each other would share
     // listState, and lazy lists sharing a state re-measure each other without end.
-    updateTransition(targetState = result, label = "results").Crossfade(contentKey = { it?.isEmpty() }) {
+    updateTransition(targetState = result, label = "results").Crossfade(
+        animationSpec = KatariTheme.motion.fade(),
+        contentKey = { it?.isEmpty() },
+    ) {
         when {
             it == null -> {}
             it.isEmpty() -> NoResults(modifier = Modifier.padding(contentPadding))

@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.katari.presentation.kit.content.Text
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.surface.GroupCard
 import app.katari.presentation.kit.surface.StatusPill
 import app.katari.presentation.kit.surface.StatusTone
@@ -69,9 +69,10 @@ internal fun SourceMigrationDiscoveryProgress(
                     )
                 }
             }
-            LinearProgressIndicator(
+            WavyProgressIndicator(
                 progress = { fraction(completed, total) },
                 modifier = Modifier.fillMaxWidth(),
+                running = !paused,
                 onContainer = true,
             )
             Text(
@@ -95,7 +96,7 @@ internal fun SourceMigrationExecutionProgress(completed: Int, total: Int) {
             text = stringResource(MR.strings.sourceMigrationReview_migrationProgress, completed, total),
             role = TextRole.SectionTitle,
         )
-        LinearProgressIndicator(
+        WavyProgressIndicator(
             progress = { fraction(completed, total) },
             modifier = Modifier.fillMaxWidth(),
         )

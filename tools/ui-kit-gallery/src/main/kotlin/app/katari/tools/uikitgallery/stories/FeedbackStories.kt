@@ -82,10 +82,11 @@ internal val FeedbackStories = listOf(
                 GroupCard { LinearProgressIndicator(Modifier.fillMaxWidth().padding(KatariTheme.spacing.m), { 0.4f }) }
             }
         }
-        Specimen("WavyProgressIndicator") {
+        Specimen("WavyProgressIndicator: running, paused, without an amount") {
             Column(verticalArrangement = Arrangement.spacedBy(KatariTheme.spacing.m)) {
-                WavyProgressIndicator({ 0.4f }, Modifier.fillMaxWidth())
-                WavyProgressIndicator({ 0.4f }, circular = true)
+                WavyProgressIndicator(progress = { 0.4f })
+                WavyProgressIndicator(progress = { 0.4f }, running = false)
+                WavyProgressIndicator()
             }
         }
         Specimen("SegmentedRing: 0, 3 and 8 of 8, with failures, many") {

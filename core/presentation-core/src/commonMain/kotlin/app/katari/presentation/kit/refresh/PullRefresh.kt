@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import app.katari.presentation.kit.mascot.Pon
 import app.katari.presentation.kit.mascot.PonFace
 import app.katari.presentation.kit.progress.CircularProgressIndicator
+import app.katari.presentation.kit.theme.KatariTheme
 
 /**
  * A screen's pull to refresh. The pull brings down Pon's head on a disc: surprised while pulled, looking hard in a
@@ -81,7 +82,7 @@ fun PullRefresh(
             state = state,
             containerColor = MaterialTheme.colorScheme.surfaceVariant,
         ) {
-            Crossfade(targetState = refreshing) { refreshing ->
+            Crossfade(targetState = refreshing, animationSpec = KatariTheme.motion.fade()) { refreshing ->
                 Pon(if (refreshing) PonFace.LookingHard else PonFace.Surprised, PON_WIDTH)
             }
             if (refreshing) CircularProgressIndicator(Modifier.fillMaxSize())

@@ -77,10 +77,11 @@ fun ViewerFullScreen(
     }
     Box(modifier = Modifier.fillMaxSize()) {
         content()
+        val motion = KatariTheme.motion
         AnimatedVisibility(
             visible = hintVisible,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(motion.fade()),
+            exit = fadeOut(motion.fade()),
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
             FullScreenHint()

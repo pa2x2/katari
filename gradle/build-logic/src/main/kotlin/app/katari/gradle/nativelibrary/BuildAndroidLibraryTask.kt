@@ -1,4 +1,4 @@
-package app.katari.gradle.ncnn
+package app.katari.gradle.nativelibrary
 
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
@@ -6,7 +6,7 @@ import org.gradle.api.tasks.Input
 import java.io.File
 
 @CacheableTask
-abstract class BuildAndroidNcnnLibraryTask : BuildNcnnLibraryTask() {
+abstract class BuildAndroidLibraryTask : BuildNativeLibraryTask() {
 
     @get:Input
     abstract val abi: Property<String>

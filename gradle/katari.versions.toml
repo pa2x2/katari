@@ -6,7 +6,7 @@ android-sdk-compile = "37.2"
 android-sdk-target = "37"
 android-ndk = "30.0.16248370"
 # The SDK's CMake package, which carries Ninja. Used in
-# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnBuildTools.kt].
+# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/NativeBuildTools.kt].
 android-cmake = "4.4.5"
 java = "17"
 # The JetBrains Runtime with JCEF (the jbr_jcef archives of https://github.com/JetBrains/JetBrainsRuntime/releases) that
@@ -38,11 +38,27 @@ appimage-runtime = "20251108"
 appimage-runtime-sha256 = "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
 # ncnn (https://github.com/Tencent/ncnn/releases), compiled into features/models/engine from its full-source zip, with
 # GitHub's SHA-256 digest of that file. Used in
-# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnBuildTools.kt].
+# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnLibraries.kt].
 ncnn = "20261020"
 ncnn-sha256 = "699d9acc67489eee0993a551ca1ebc247bbf0f4e33babe1dec810e6a9a52b988"
+# libarchive and the libraries built into it, compiled into core/archive for the desktop app, with the SHA-256 sums of
+# their release archives. .github/renovate/pin-checksums.sh checks a moved version against what its project publishes,
+# then writes its sum and its entry in the licences screen. Used in
+# [/gradle/build-logic/src/main/kotlin/app/katari/gradle/libarchive/LibarchiveLibrary.kt].
+libarchive = "3.8.12"
+libarchive-sha256 = "eee4c0cd98fd69ca77fa1d8aaca8fc5ecbb93551f3f577ab4fa81cee86faa950"
+zlib = "1.4"
+zlib-sha256 = "4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c"
+bzip2 = "1.0.8"
+bzip2-sha256 = "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+xz = "5.8.5"
+xz-sha256 = "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
+zstd = "1.6.0"
+zstd-sha256 = "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8"
+lz4 = "1.11.1"
+lz4-sha256 = "683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7"
 # zig (https://ziglang.org/download/) compiles native code for x86_64 Linux, with the SHA-256 sum of its x86_64 Linux
-# archive. Used in [/gradle/build-logic/src/main/kotlin/app/katari/gradle/ncnn/NcnnBuildTools.kt].
+# archive. Used in [/gradle/build-logic/src/main/kotlin/app/katari/gradle/nativelibrary/NativeBuildTools.kt].
 zig = "0.17.1"
 zig-linux-x64-sha256 = "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a"
 # The oldest glibc native code for the desktop app may need. The JetBrains Runtime the AppImage ships needs 2.28, so a

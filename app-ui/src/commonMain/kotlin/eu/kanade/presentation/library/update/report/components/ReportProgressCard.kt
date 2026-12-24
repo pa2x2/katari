@@ -13,7 +13,7 @@ import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.data.library.label
 import tachiyomi.domain.library.update.model.LibraryUpdateState
@@ -48,7 +48,7 @@ internal fun ReportProgressCard(update: LibraryUpdateState, onStop: () -> Unit) 
                     trailing = stop,
                     below = {
                         if (progress.total > 0) {
-                            LinearProgressIndicator(
+                            WavyProgressIndicator(
                                 modifier = Modifier.fillMaxWidth().padding(top = KatariTheme.spacing.s),
                                 progress = { progress.completed.toFloat() / progress.total },
                             )

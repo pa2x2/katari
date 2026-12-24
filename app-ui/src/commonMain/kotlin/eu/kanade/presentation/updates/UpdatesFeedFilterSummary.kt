@@ -18,6 +18,7 @@ import app.katari.presentation.kit.content.Text
 import app.katari.presentation.kit.feedback.EmptyReason
 import app.katari.presentation.kit.feedback.EmptyScreen
 import app.katari.presentation.kit.feedback.EmptyScreenAction
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
@@ -121,7 +122,7 @@ internal fun LazyListScope.updatesFeedFooterItem(
     item(key = "updates-footer") {
         Column(
             modifier = Modifier
-                .animateItem(fadeInSpec = null, fadeOutSpec = null)
+                .then(itemMotion(fades = false))
                 .fillMaxWidth()
                 .padding(horizontal = KatariTheme.spacing.contentInset, vertical = KatariTheme.spacing.s),
         ) {

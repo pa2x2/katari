@@ -19,6 +19,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
 import app.katari.presentation.kit.list.SettingsRow
+import app.katari.presentation.kit.list.itemMotion
 import eu.kanade.presentation.browse.components.ExtensionStoreIcon
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
@@ -42,7 +43,7 @@ fun ExtensionStoresContent(
         itemsIndexed(repos, key = { _, store -> store.indexUrl }) { index, store ->
             RowGroupItem(
                 position = RowGroupPosition.of(index, repos.size),
-                modifier = Modifier.animateItem(),
+                modifier = itemMotion(),
             ) {
                 ExtensionStoreRow(
                     store = store,

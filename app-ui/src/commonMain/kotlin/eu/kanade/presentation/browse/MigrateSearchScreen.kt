@@ -12,6 +12,7 @@ import app.katari.entry.interactions.catalogue.EntryCatalogueSourceInfo
 import app.katari.presentation.kit.layout.CardFlow
 import app.katari.presentation.kit.layout.ScreenFrame
 import app.katari.presentation.kit.layout.plus
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.navigation.Scaffold
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.browse.components.GlobalSearchCardRow
@@ -161,7 +162,7 @@ internal fun MigrateSearchContent(
                     ),
                     sourceId = source.id,
                     onClick = { onClickSource(source) },
-                    modifier = Modifier.animateItem(),
+                    modifier = itemMotion(),
                 ) {
                     when (result) {
                         SearchItemResult.Loading -> {

@@ -29,6 +29,7 @@ import app.katari.presentation.kit.layout.RowList
 import app.katari.presentation.kit.layout.plus
 import app.katari.presentation.kit.list.RowGroupItem
 import app.katari.presentation.kit.list.RowGroupPosition
+import app.katari.presentation.kit.list.itemMotion
 import app.katari.presentation.kit.navigation.AppBar
 import app.katari.presentation.kit.navigation.AppBarActions
 import app.katari.presentation.kit.navigation.AppBarTitle
@@ -223,7 +224,7 @@ private fun MigrateEntriesContent(
         ) { index, group ->
             RowGroupItem(
                 position = RowGroupPosition.of(index, state.visibleGroups.size),
-                modifier = Modifier.animateItem(),
+                modifier = itemMotion(),
             ) {
                 MigrateEntrySelectionGroup(
                     group = group,

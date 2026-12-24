@@ -146,6 +146,15 @@ object KatariTheme {
         @ReadOnlyComposable
         get() = KatariShapes.current()
 
+    /** How things move and fade here, for every animation that isn't timed on purpose. */
+    val motion: KatariMotion
+        @Composable
+        get() {
+            val scheme = MaterialTheme.motionScheme
+            val reduced = reducedMotion
+            return remember(scheme, reduced) { KatariMotion(scheme, reduced) }
+        }
+
     /**
      * Whether what moves on its own should jump or hold still instead: the system asks for less motion, or the content
      * shows on an e-ink screen ([EInkScreen]).

@@ -72,6 +72,29 @@ class UiKitBoundaryCheckTest {
     }
 
     @Test
+    fun `an animation left to Compose's own spring is found, one that names its motion is not`() {
+        val findings = check(
+            SCREEN,
+            """
+            import androidx.compose.animation.*
+            import androidx.compose.animation.core.animateFloatAsState
+            val a = fadeIn()
+            val b = slideInVertically { it }
+            val c = expandVertically(expandFrom = Alignment.Top)
+            val d by animateFloatAsState(if (on) 1f else 0f, label = "d")
+            val e = AnimatedVisibility(visible = on, enter = fadeIn(motion.fade())) { }
+            val f = Modifier.animateItem()
+            val g = fadeIn(motion.fade()) + slideInVertically(motion.move()) { it }
+            val h = expandVertically(expandFrom = Alignment.Top, animationSpec = tween(200))
+            val i by animateFloatAsState(if (on) 1f else 0f, motion.fade(), label = "i")
+            val j = AnimatedVisibility(on, Modifier, g, k) { }
+            """,
+        )
+
+        assertEquals(listOf(3, 4, 5, 6, 7, 8), findings)
+    }
+
+    @Test
     fun `a feature's metrics file holds sizes, and a rendering engine also presses and pages by itself`() {
         val code = """
             import androidx.compose.foundation.clickable

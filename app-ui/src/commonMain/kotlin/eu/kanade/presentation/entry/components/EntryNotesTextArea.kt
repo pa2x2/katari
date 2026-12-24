@@ -168,6 +168,7 @@ private fun EntryNotesTextAreaButton(
         contentDescription = icon.name,
         checked = isSelected,
         onCheckedChange = { onClick() },
+        filled = true,
     )
 }
 

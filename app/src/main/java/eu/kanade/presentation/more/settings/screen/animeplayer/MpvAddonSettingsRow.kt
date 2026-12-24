@@ -22,7 +22,7 @@ import app.katari.presentation.kit.button.ButtonSize
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.button.IconButton
 import app.katari.presentation.kit.list.SettingsRow
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.video.engine.mpv.addon.MpvAddon
 import app.katari.video.engine.mpv.addon.MpvAddonPackage
@@ -86,7 +86,7 @@ internal fun MpvAddonSettingsRow(
         },
         below = (install.status as? MpvAddonInstallStatus.Downloading)?.let { downloading ->
             {
-                LinearProgressIndicator(
+                WavyProgressIndicator(
                     progress = downloading.progress?.let { progress -> { progress } },
                     modifier = Modifier
                         .fillMaxWidth()

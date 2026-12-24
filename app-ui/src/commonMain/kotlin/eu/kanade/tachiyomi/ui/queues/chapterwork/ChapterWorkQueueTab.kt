@@ -35,7 +35,7 @@ import app.katari.presentation.kit.list.rowGroupItems
 import app.katari.presentation.kit.menu.DropdownMenu
 import app.katari.presentation.kit.menu.DropdownMenuItem
 import app.katari.presentation.kit.navigation.AppBar
-import app.katari.presentation.kit.progress.LinearProgressIndicator
+import app.katari.presentation.kit.progress.WavyProgressIndicator
 import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.entry.chapterwork.ChapterWorkAction
@@ -162,7 +162,7 @@ private fun QueueRow(
             )
             if (status is EntryChapterWorkStatus.Working) {
                 val progress = status.progress
-                LinearProgressIndicator(
+                WavyProgressIndicator(
                     modifier = Modifier.padding(top = KatariTheme.spacing.s),
                     progress = if (progress.total > 0) {
                         { progress.done.toFloat() / progress.total }

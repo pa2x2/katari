@@ -1,6 +1,10 @@
 package eu.kanade.presentation.library.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,6 +15,7 @@ import androidx.compose.ui.Modifier
 import app.katari.core.platform.currentPlatformContext
 import app.katari.presentation.kit.feedback.StatusStrip
 import app.katari.presentation.kit.feedback.StatusStripTone
+import app.katari.presentation.kit.theme.KatariTheme
 import eu.kanade.tachiyomi.data.library.label
 import tachiyomi.domain.library.update.model.LibraryUpdateState
 import tachiyomi.i18n.*
@@ -30,7 +35,12 @@ internal fun LibraryUpdateStrip(
     LaunchedEffect(state) {
         if (state != null) lastState = state
     }
-    AnimatedVisibility(visible = state != null) {
+    val motion = KatariTheme.motion
+    AnimatedVisibility(
+        visible = state != null,
+        enter = fadeIn(motion.fade()) + expandVertically(motion.move()),
+        exit = shrinkVertically(motion.move()) + fadeOut(motion.fade()),
+    ) {
         (state ?: lastState)?.let {
             LibraryUpdateStripContent(state = it, onCancel = onCancel)
         }
