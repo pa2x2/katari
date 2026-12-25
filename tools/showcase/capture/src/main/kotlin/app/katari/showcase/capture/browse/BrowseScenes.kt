@@ -14,6 +14,7 @@ import app.katari.showcase.capture.ShowcaseDevice.scrollTo
 import app.katari.showcase.capture.ShowcaseDevice.scrollToTop
 import app.katari.showcase.capture.ShowcaseDevice.settle
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.cover
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openTab
 import org.junit.Test
@@ -33,8 +34,8 @@ class BrowseScenes {
         pressKeyboardAction()
         tap(By.text("All"))
         // Sources move to the top as their results arrive, so the list settles once the slowest ones are in.
-        find(By.text("Sintel"))
-        scrollTo(By.textStartsWith("The War of the Worlds"))
+        find(cover("Sintel"))
+        scrollTo(By.descStartsWith("The War of the Worlds"))
         settle()
         // The results' top, then one held drag past the film to the comics in both languages and the books under them;
         // where a swipe stopped differs from run to run.

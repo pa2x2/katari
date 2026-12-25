@@ -10,6 +10,7 @@ import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.find
 import app.katari.showcase.capture.ShowcaseDevice.scrollTo
 import app.katari.showcase.capture.ShowcaseDevice.tap
+import app.katari.showcase.capture.cover
 import app.katari.showcase.capture.openEntry
 import app.katari.showcase.capture.openProfile
 import app.katari.showcase.capture.openTab
@@ -53,7 +54,7 @@ class EntryScenes {
         openTab(HomeTab.Browse)
         tap(By.text("Sources"))
         tap(By.text("Blender Studio"))
-        tap(By.text("Caminandes"))
+        tap(cover("Caminandes"))
         // A series that isn't in the library opens at what it is about.
         tap(By.text("Episodes"))
         find(By.text("Llama Drama"))

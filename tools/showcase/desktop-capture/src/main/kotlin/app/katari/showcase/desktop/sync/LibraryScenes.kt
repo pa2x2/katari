@@ -11,7 +11,7 @@ internal class LibraryScenes : DesktopScene {
     override fun run(scene: SceneContext) {
         chooseProfile("Personal")
         // The library's last title, by the order it lists them in.
-        Desktop.find(Selector.text("羅生門"))
+        Desktop.find(Selector.cover("羅生門"))
         // Covers fade in as they load from the content server.
         scene.awaitStill()
         scene.capture("sync-desktop")

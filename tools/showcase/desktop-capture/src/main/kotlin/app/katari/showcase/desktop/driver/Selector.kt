@@ -27,6 +27,12 @@ internal class Selector(private val description: String, private val predicate: 
             description in it.contentDescriptions
         }
 
+        /**
+         * The cover of [title] in a grid of covers, which names it only as a screen reader says it, never as text. Its
+         * description holds the title and what its badges say as parts of their own.
+         */
+        fun cover(title: String) = description(title)
+
         fun tag(tag: String) = Selector("tag $tag") { it.testTag == tag }
 
         /** A button by its accessible name, which for a Compose button joins what it shows, such as "Personal, Active". */
