@@ -661,9 +661,9 @@ private suspend fun search(url: String): SearchResponse {
     </Members>
     <p>
       Locked and scheduled chapters show with a lock, aren't counted as unread and aren't downloaded, and the readers and the player
-      skip them. Selecting one opens its page in <strong>WebView</strong>, and Katari refreshes the title when the user comes back. That
-      needs <code>getChapterUrl</code>, so a source that doesn't extend <code>EntryImageHttpSource</code> adds
-      <a href="/developers/capabilities/#list"><code>ChapterWebViewSource</code></a>. Once a refresh finds the chapter open, it arrives
+      skip them. Selecting one shows what the source says about it, with <strong>Open in WebView</strong> for its page, and Katari
+      refreshes the title when the user comes back from there. That needs <code>getChapterUrl</code>, so a source that doesn't extend
+      <code>EntryImageHttpSource</code> adds <a href="/developers/capabilities/#list"><code>ChapterWebViewSource</code></a>. Once a refresh finds the chapter open, it arrives
       as a new one.
     </p>
   </Task>
