@@ -1,0 +1,25 @@
+website/src/pages/developers/capabilities.astro
+  s_ac93e87f20d953::t_1fec81c8a7c59a 43-55,241-260
+  s_ac93e87f20d953::t_701dc07c279d62 261-262
+website/src/pages/docs/troubleshooting.astro
+  s_ac93e87f20d953::t_d39b173367a926 58-63
+  s_ac93e87f20d953::t_0bd2699977e1c2 57
+website/src/pages/developers/requests.astro
+  s_ac93e87f20d953::t_8b81a1d68b4b6f 155-158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "70ed2333f5adcc63b24118e12d640fac871fcad9",
+  "prompts": {},
+  "sessions": {
+    "s_ac93e87f20d953": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d8499680-cb5f-497d-ad24-b91fc8270d4f",
+        "model": "unknown"
+      },
+      "human_author": "Kiryl Kvit <kiryl.kvit@gmail.com>"
+    }
+  }
+}
