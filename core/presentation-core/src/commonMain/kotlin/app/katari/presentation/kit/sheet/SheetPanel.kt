@@ -38,6 +38,7 @@ import app.katari.presentation.kit.surface.Surface
 import app.katari.presentation.kit.surface.SurfaceContainer
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.window.FoldHalf
+import app.katari.presentation.kit.window.currentWindowLayout
 import kotlinx.coroutines.launch
 
 /**
@@ -98,7 +99,10 @@ internal fun SheetPanelLayout(
                 .inHalf(half)
                 .windowInsetsPadding(insets)
                 .padding(start = if (half == null) dockStart else 0.dp)
-                .padding(horizontal = PanelSideMargin, vertical = PanelEndMargin),
+                .padding(
+                    horizontal = PanelSideMargin,
+                    vertical = if (currentWindowLayout().isShort) KatariTheme.spacing.s else PanelEndMargin,
+                ),
             contentAlignment = Alignment.Center,
         ) {
             val panelWidth = frame.panelWidth(room = minOf(widest, maxWidth))
@@ -133,7 +137,8 @@ internal fun SheetPanelLayout(
     }
 }
 
-// Room kept around a panel, so the screen it opened over shows on every side
+// Room kept around a panel, so the screen it opened over shows on every side. A short window, such as a phone's held
+// sideways, keeps less above and below: typing there leaves a panel barely more height than a field needs.
 private val PanelSideMargin = 48.dp
 private val PanelEndMargin = 32.dp
 

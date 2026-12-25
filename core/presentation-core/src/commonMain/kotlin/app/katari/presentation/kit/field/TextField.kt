@@ -28,7 +28,7 @@ import app.katari.presentation.kit.shortcut.typingFocus
  * The app's text field: outlined, with an optional [label], [placeholder] and [supportingText] that turns into the
  * error message when [isError]. In a dialog it spans the dialog. A single-line field's Done key, Enter on a keyboard,
  * runs the dialog's confirm action, or on a screen with main actions the main one, while it is enabled, unless the
- * caller sets its own keyboard action.
+ * caller sets its own: `keyboardActions`, or for a field with a [TextFieldState] `onDone`, such as a sheet's button.
  */
 @Composable
 fun TextField(
@@ -134,10 +134,11 @@ fun TextField(
     singleLine: Boolean = true,
     enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onDone: (() -> Unit)? = null,
     inputTransformation: InputTransformation? = null,
     outputTransformation: OutputTransformation? = null,
 ) {
-    val behaviour = fieldBehaviour(singleLine, keyboardOptions, KeyboardActions.Default)
+    val behaviour = fieldBehaviour(singleLine, keyboardOptions, KeyboardActions.Default, onDone)
     OutlinedTextField(
         state = state,
         modifier = modifier.then(behaviour.modifier).typingFocus(),
@@ -158,7 +159,7 @@ fun TextField(
 
 /**
  * A password or secret field that hides what is typed. [revealed] shows it instead, typically toggled by an icon
- * button in [trailingIcon].
+ * button in [trailingIcon]. Its Done key works as [TextField]'s.
  */
 @Composable
 fun SecureTextField(
@@ -171,8 +172,9 @@ fun SecureTextField(
     revealed: Boolean = false,
     trailingIcon: (@Composable () -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onDone: (() -> Unit)? = null,
 ) {
-    val behaviour = fieldBehaviour(singleLine = true, keyboardOptions, KeyboardActions.Default)
+    val behaviour = fieldBehaviour(singleLine = true, keyboardOptions, KeyboardActions.Default, onDone)
     OutlinedSecureTextField(
         state = state,
         modifier = modifier.then(behaviour.modifier).typingFocus(),
@@ -203,15 +205,17 @@ private fun fieldBehaviour(
     singleLine: Boolean,
     keyboardOptions: KeyboardOptions,
     keyboardActions: KeyboardActions,
+    onDone: (() -> Unit)? = null,
 ): FieldBehaviour {
     val inDialog = LocalInDialog.current
-    val modifier = if (inDialog) Modifier.fillMaxWidth() else Modifier
-    val submit: (() -> Unit)? = if (inDialog) {
+    val modifier = (if (inDialog) Modifier.fillMaxWidth() else Modifier).wholeAboveKeyboard()
+    val submit: (() -> Unit)? = onDone ?: if (inDialog) {
         LocalDialogConfirm.current?.let { confirm -> { if (confirm.enabled) confirm.onClick() } }
     } else {
         LocalScreenMainAction.current?.let { action -> { if (action.enabled && !action.loading) action.onClick() } }
     }
-    val ownAction = keyboardActions != KeyboardActions.Default || keyboardOptions.imeAction != ImeAction.Unspecified
+    val ownAction = onDone == null &&
+        (keyboardActions != KeyboardActions.Default || keyboardOptions.imeAction != ImeAction.Unspecified)
     return if (submit == null || !singleLine || ownAction) {
         FieldBehaviour(modifier, keyboardOptions, keyboardActions, submit = null)
     } else {
