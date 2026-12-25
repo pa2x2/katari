@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Configurator
 import androidx.test.uiautomator.SearchCondition
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
@@ -546,11 +547,24 @@ internal object ShowcaseDevice {
     /**
      * Waits for [selector] to show, looking as often as the screen can be read rather than at UiAutomator's usual
      * second, for a still taken the moment something changes, such as one count of a countdown.
+     *
+     * UiAutomator answers from the nodes it read before until the device reports a change, which it doesn't for every
+     * count, so each look first forgets them. It also waits before each look until nothing has changed for half a
+     * second, which would leave only the rest of a count that lasts a second to take the still in, so that is off.
      */
     fun awaitPromptly(selector: BySelector, timeoutMs: Long = TIMEOUT_MS) {
         val deadline = SystemClock.uptimeMillis() + timeoutMs
-        while (!device.hasObject(selector)) {
-            if (SystemClock.uptimeMillis() > deadline) fail("Nothing on screen matches $selector")
+        val configurator = Configurator.getInstance()
+        val idleTimeout = configurator.waitForIdleTimeout
+        configurator.waitForIdleTimeout = 0
+        try {
+            while (!device.hasObject(selector)) {
+                if (SystemClock.uptimeMillis() > deadline) fail("Nothing on screen matches $selector")
+                SystemClock.sleep(PROMPT_LOOK_INTERVAL_MS)
+                instrumentation.uiAutomation.clearCache()
+            }
+        } finally {
+            configurator.waitForIdleTimeout = idleTimeout
         }
     }
 
@@ -661,6 +675,7 @@ internal object ShowcaseDevice {
     private const val STEADY_TIMEOUT_MS = 2_000L
     private const val TOGGLE_WAIT_MS = 2_000L
     private const val RECORDER_START_MS = 1_000L
+    private const val PROMPT_LOOK_INTERVAL_MS = 50L
     private const val STILL_ATTEMPTS = 20
     private const val STILL_INTERVAL_MS = 500L
     private const val HANDLE_POLL_MS = 200L
