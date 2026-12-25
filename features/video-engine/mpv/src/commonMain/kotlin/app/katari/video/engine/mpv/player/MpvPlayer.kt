@@ -120,6 +120,10 @@ internal class MpvPlayer(
     private var fileChapters = emptyList<FileChapter>()
     private var sentPause: Boolean? = null
     private var externalSubtitles = emptyList<MpvExternalSubtitle>()
+
+    /** The URLs of subtitles taken off the stream, whose tracks go as mpv lists them: one may still be loading. */
+    private var removedSubtitleUrls = emptySet<String>()
+
     private var externalAudio = emptyList<MpvExternalAudio>()
     private var streamFailure: () -> StreamFailure? = { null }
     private var variantSets: () -> List<HlsVariantSet> = { emptyList() }
@@ -164,7 +168,8 @@ internal class MpvPlayer(
     private val errorLog = MpvErrorLog()
     private val appLog = MpvAppLog(role)
 
-    /** Confined to the mpv thread. */
+    /** Made and used on the mpv thread; [release] closes it from the UI thread. */
+    @Volatile
     private var proxy: StreamProxy? = null
 
     private val holds = if (role is VideoPlayerRole.Watched) platform.holdPlayback(HoldsListener()) else NoPlaybackHolds
@@ -303,6 +308,9 @@ internal class MpvPlayer(
         listeners.clear()
         scope.cancel()
         holds.release()
+        // The mpv thread may be waiting for mpv to open an external track from a host that doesn't answer, and mpv
+        // would play on until it is through. Without the proxy, everything mpv waits for fails at once.
+        proxy?.close()
         session.close {
             proxy?.close()
             proxy = null
@@ -532,8 +540,8 @@ internal class MpvPlayer(
     }
 
     /**
-     * Lets the [load] play once its external audio is in. Its subtitles are added only then: mpv runs one command at a
-     * time, and the unpause would otherwise wait for them to download too.
+     * Lets the [load] play once its external audio is in. Its subtitles are added only then, so their downloads don't
+     * hold up the audio's.
      */
     private fun externalAudioAdded(load: Int) {
         if (load != loadCount || !prepared) return
@@ -551,15 +559,24 @@ internal class MpvPlayer(
     private fun replaceExternalSubtitles(opened: List<MpvExternalSubtitle>) {
         val before = externalSubtitles
         externalSubtitles = opened
+        removedSubtitleUrls = removedSubtitleUrls + before.map { it.url } - opened.map { it.url }.toSet()
         if (!prepared || !loaded || addingExternalAudio) return
-        val removed = before.filterNot(opened::contains)
+        dropRemovedSubtitles()
         val added = opened.filterNot(before::contains)
+        session.post { client -> added.forEach(client::addSubtitle) }
+    }
+
+    /** Called whenever mpv lists its tracks too, for a subtitle that was removed while it loaded. */
+    private fun dropRemovedSubtitles() {
+        val gone = mpvTracks.filter { it.kind == MpvTrackKind.Subtitle }
+            .mapNotNull(MpvTrack::externalFilename)
+            .filter(removedSubtitleUrls::contains)
+        if (gone.isEmpty()) return
         session.post { client ->
-            // Read from mpv, not from the tracks it last reported: one added just before may not be reported yet.
-            removed.forEach { gone ->
-                client.externalSubtitleTrackId(gone.url)?.let { client.command("sub-remove", it.toString()) }
+            // Found by its URL again: mpv gives a removed track's id to the next one it adds.
+            gone.forEach { url ->
+                client.externalSubtitleTrackId(url)?.let { client.command("sub-remove", it.toString()) }
             }
-            added.forEach(client::addSubtitle)
         }
     }
 
@@ -618,6 +635,7 @@ internal class MpvPlayer(
 
     private fun onTracks(list: List<MpvTrack>) {
         mpvTracks = list
+        dropRemovedSubtitles()
         tracks = videoTracks()
         applyTrackChoices()
         val drawn = list.firstOrNull { it.kind == MpvTrackKind.Subtitle && it.selected }?.isDrawnByMpv == true
@@ -889,6 +907,10 @@ internal class MpvPlayer(
     }
 }
 
+/**
+ * Has mpv load [external] while it goes on taking commands; its track is listed once it has. A command otherwise waits
+ * until the file is open, and pausing or closing the player would wait behind every subtitle of a slow host.
+ */
 private fun MpvClient.addSubtitle(external: MpvExternalSubtitle) {
-    command("sub-add", external.url, "auto", external.subtitle.label, external.subtitle.language.orEmpty())
+    command("async", "sub-add", external.url, "auto", external.subtitle.label, external.subtitle.language.orEmpty())
 }
