@@ -23,7 +23,7 @@ internal fun openComicEpisode() {
         val below = find(By.text(JAPANESE_EPISODE)).visibleBounds.top - device.displayHeight / 2
         if (below > 0) dragUp(below.toFloat() / device.displayHeight)
         // The chip shows once the merge's editions have loaded, after the episodes.
-        tap(By.text(COPIES).hasAncestor(By.clickable(true).hasChild(By.text(JAPANESE_EPISODE))))
+        tap(By.desc(COPIES).hasAncestor(By.clickable(true).hasChild(By.text(JAPANESE_EPISODE))))
         scrollTo(By.text(ENGLISH_EPISODE))
     }
     tap(By.text(ENGLISH_EPISODE))
@@ -39,4 +39,4 @@ private val EPISODE_6_IN_EITHER = Pattern.compile(
 )
 
 // The chip counts every copy of the episode, one for each edition.
-private const val COPIES = "2"
+private const val COPIES = "2 versions"

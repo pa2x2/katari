@@ -358,9 +358,10 @@ internal fun VideoPlayerWatchScreen(
             currentPlayer.setPlayWhenReady(false)
             currentPlayer.seekTo(positionMs)
             // A paused player is ready once it shows the frame. The controls wait for that, as their coming up is how
-            // the showcase knows its still is ready: Play alone shows from the pause on, loaded or not.
+            // the showcase knows its still is ready: Play alone shows from the pause on, loaded or not. It is then at the
+            // frame's own time, which is up to a frame away from the one asked for.
             currentPlayer.state.first {
-                it.positionMs == positionMs && it.playback == VideoPlayerState.Playback.Ready
+                abs(it.positionMs - positionMs) <= LONGEST_FRAME_MS && it.playback == VideoPlayerState.Playback.Ready
             }
             if (!visit.controlsLocked) {
                 ui.controlsVisible = true
@@ -742,3 +743,6 @@ internal fun VideoPlayerWatchScreen(
         )
     }
 }
+
+/** How long one frame may last: a film shows 24 a second, some video 20. */
+private const val LONGEST_FRAME_MS = 50L

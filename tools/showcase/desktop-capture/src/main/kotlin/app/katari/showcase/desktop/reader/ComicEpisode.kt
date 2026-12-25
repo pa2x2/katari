@@ -15,7 +15,7 @@ internal fun openComicEpisode() {
         val row = Desktop.find(JAPANESE_EPISODE).parent?.bounds ?: error("The Japanese episode 6 has no row")
         Desktop.click(
             Selector("copies chip of the Japanese episode 6") {
-                COPIES in it.texts && row.contains(it.bounds)
+                COPIES in it.contentDescriptions && row.contains(it.bounds)
             },
         )
     }
@@ -30,4 +30,4 @@ private val EPISODE_6_IN_EITHER = Selector("episode 6 in either edition") {
 }
 
 // The chip counts every copy of the episode, one for each edition.
-private const val COPIES = "2"
+private const val COPIES = "2 versions"

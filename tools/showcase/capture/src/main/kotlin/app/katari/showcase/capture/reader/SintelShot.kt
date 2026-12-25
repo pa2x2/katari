@@ -25,7 +25,8 @@ internal fun onSintelShot(block: () -> Unit) {
     openEntry("Sintel")
     // The episode row's other text changes with how much of it was watched.
     tap(By.textStartsWith("9/27/10"))
-    find(By.pkg(appId).clazz("android.view.SurfaceView"))
+    // The picture, which a screen reader names after what plays.
+    find(By.desc("Sintel · Episode 1"))
     device.setOrientationLandscape()
     try {
         settle()

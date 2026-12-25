@@ -28,6 +28,7 @@ import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /**
  * The code to enter on Google's page (D007): copied as it appears, with Google's page a press away and the time the
@@ -40,7 +41,10 @@ internal fun SignInCodeDialog(code: SignInCode, onDismissRequest: () -> Unit) {
     val codeLabel = stringResource(MR.strings.google_drive_code_title)
     val copy = { clipboard.copy(codeLabel, code.userCode) }
     LaunchedEffect(code) { copy() }
-    val now = rememberCurrentTime(every = 1.seconds).toEpochMilliseconds()
+    val now = rememberCurrentTime(
+        every = 1.seconds,
+        since = Instant.fromEpochMilliseconds(code.expiresAt),
+    ).toEpochMilliseconds()
     val page = code.pageUrl.substringAfter("://").removePrefix("www.")
 
     Dialog(

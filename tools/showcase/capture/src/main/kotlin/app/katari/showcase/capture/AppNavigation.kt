@@ -51,10 +51,13 @@ internal fun openTab(tab: HomeTab) {
 private val ANY_HOME_TAB: Pattern = Pattern.compile("home_tab_.+")
 private const val HOME_DOCK_OVERFLOW = "home_tab_overflow"
 
+/** The cover of [title] in a grid or row of covers, which names it only as a screen reader says it, never as text. */
+internal fun cover(title: String): BySelector = By.desc(title)
+
 /** Opens [title] from the library of the profile in use. */
 internal fun openEntry(title: String) {
     openTab(HomeTab.Library)
-    tap(By.text(title))
+    tap(cover(title))
     settle()
 }
 

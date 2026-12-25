@@ -1,12 +1,13 @@
 /**
  * Decides which fresh captures replace the published ones, so a run that changed nothing visible publishes nothing.
  *
- * A still counts as changed when its changed pixels cluster into a patch larger than rendering noise leaves. A pixel is
- * changed only when nothing within a pixel of its place in the other still comes close to it, so a page or a layout
- * that moved or stretched by up to a pixel, which no one looking at the still can see, changes nothing. A clip can't be
- * compared that way, since its frames land at slightly different moments each run, so it follows the stills of the
- * same feature: the recap clip is replaced when a recap still changed. It is also replaced when its format changed, which only a
- * change to how clips are recorded or encoded moves. Credits change when their text does.
+ * A still counts as changed when its changed pixels cluster into a patch larger than rendering noise leaves, or when a
+ * large part of it took a slightly different colour. A pixel is changed only when nothing within a pixel of its place
+ * in the other still comes close to it, so a page or a layout that moved or stretched by up to a pixel, which no one
+ * looking at the still can see, changes nothing. A clip can't be compared that way, since its frames land at slightly
+ * different moments each run, so it follows the stills of the same feature: the recap clip is replaced when a recap
+ * still changed. It is also replaced when its format changed, which only a change to how clips are recorded or encoded
+ * moves. Credits change when their text does.
  *
  * With --apply, changed and new files are copied over the published folder, and files no capture produces any more are
  * deleted from it.
@@ -17,14 +18,19 @@ import { parseArgs } from "node:util";
 import sharp from "sharp";
 import { run } from "./run-command.ts";
 
-/** A channel may differ by this much from antialiasing and gradient dithering without the pixel counting as changed. */
-const CHANNEL_TOLERANCE = 24;
 /**
- * The fewest touching changed pixels that make a still a different picture. Glyphs rasterised at another fraction of a
+ * What makes a still a different picture: [cluster] or more touching pixels with a channel more than [tolerance] off.
+ *
+ * Antialiasing and gradient dithering move a channel by up to 24. Past that, glyphs rasterised at another fraction of a
  * pixel and artwork resampled to a size a pixel apart leave clusters of up to about 15 pixels, while a changed digit
- * leaves one of 30 and more, in the phone's and the desktop's text alike.
+ * leaves one of 30 and more, in the phone's and the desktop's text alike. A surface that took a slightly different
+ * colour stays under 24 all over, so a fainter difference counts too once it fills a patch far larger than the few
+ * hundred pixels a video's decoding leaves.
  */
-const CHANGED_CLUSTER = 20;
+const DIFFERENCES = [
+  { tolerance: 24, cluster: 20 },
+  { tolerance: 6, cluster: 5_000 },
+];
 /** The files a capture run publishes: stills, clips, and credits. */
 const PUBLISHED = /\.(png|mp4|json)$/;
 /** Each clip and the prefix of the stills it follows. */
@@ -70,23 +76,28 @@ console.log(JSON.stringify({ changed, retired }, null, 2));
 async function differs(before: string, after: string): Promise<boolean> {
   const [a, b] = await Promise.all([pixels(before), pixels(after)]);
   if (a.width !== b.width || a.height !== b.height) return true;
+  return DIFFERENCES.some(({ tolerance, cluster }) => hasCluster(changedPixels(a, b, tolerance), a.width, cluster));
+}
+
+/** Marks each pixel that differs between two stills of one size by more than [tolerance]. */
+function changedPixels(a: Pixels, b: Pixels, tolerance: number): Uint8Array {
   const changed = new Uint8Array(a.width * a.height);
   // The outermost pixels are left out: a still shifted by a pixel shows a row or column there that the other one has
   // outside its frame.
   for (let y = 1; y < a.height - 1; y++) {
     for (let x = 1; x < a.width - 1; x++) {
-      if (!matchesNear(a, b, x, y) || !matchesNear(b, a, x, y)) changed[y * a.width + x] = 1;
+      if (!matchesNear(a, b, x, y, tolerance) || !matchesNear(b, a, x, y, tolerance)) changed[y * a.width + x] = 1;
     }
   }
-  return hasCluster(changed, a.width, CHANGED_CLUSTER);
+  return changed;
 }
 
 /**
- * Whether each channel of [from]'s pixel at ([x], [y]) lies within [CHANNEL_TOLERANCE] of the range the pixels around
+ * Whether each channel of [from]'s pixel at ([x], [y]) lies within [tolerance] of the range the pixels around
  * the same place in [to] span. A shift or stretch by less than a pixel blends neighbouring pixels, which keeps every
  * value between theirs.
  */
-function matchesNear(from: Pixels, to: Pixels, x: number, y: number): boolean {
+function matchesNear(from: Pixels, to: Pixels, x: number, y: number, tolerance: number): boolean {
   for (let channel = 0; channel < 3; channel++) {
     const value = from.data[(y * from.width + x) * 4 + channel]!;
     let low = 255;
@@ -98,7 +109,7 @@ function matchesNear(from: Pixels, to: Pixels, x: number, y: number): boolean {
         if (near > high) high = near;
       }
     }
-    if (value < low - CHANNEL_TOLERANCE || value > high + CHANNEL_TOLERANCE) return false;
+    if (value < low - tolerance || value > high + tolerance) return false;
   }
   return true;
 }
