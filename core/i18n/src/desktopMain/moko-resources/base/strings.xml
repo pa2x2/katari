@@ -98,4 +98,5 @@
     <string name="google_drive_qr_note">Or scan this on a phone to open %1$s there, then type the code.</string>
     <string name="subtitle_account_password_note">Your password is kept in your desktop\'s keyring, so Katari can sign in again each day.</string>
     <string name="subtitle_account_needs_keyring">Signing in needs a keyring, and none is running. Start one, such as GNOME Keyring or KWallet, to sign in.</string>
+    <string name="source_web_view_unavailable">This source needs a web view, and Katari can\'t open one for it.</string>
 </resources>

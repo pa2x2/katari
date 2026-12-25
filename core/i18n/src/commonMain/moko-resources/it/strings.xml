@@ -434,7 +434,6 @@
     <string name="updates_last_update_info">Ultimo aggiornamento libreria: %s</string>
     <string name="popular">Popolare</string>
     <string name="action_search_hint">Ricerca…</string>
-    <string name="pref_browse_summary">Fonti, estensioni, ricerca globale</string>
     <string name="pref_reader_summary">Modalità di lettura, aspetto, navigazione</string>
     <string name="pref_backup_summary">Backup manuali e automatici, spazio di archiviazione</string>
     <string name="crash_screen_title">Ops!</string>

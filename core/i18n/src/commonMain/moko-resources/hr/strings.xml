@@ -418,7 +418,6 @@
     <string name="pref_backup_summary">Ručne i automatske sigurnosne kopije, količina spremišta</string>
     <string name="label_stats">Statistike</string>
     <string name="label_downloaded">Preuzeto</string>
-    <string name="pref_browse_summary">Izvori, ekstenzije, globalno pretraživanje</string>
     <string name="pref_reader_summary">Modus čitanja, prikaz, navigacija</string>
     <string name="action_open_random_manga">Otvori nasumični unos</string>
     <string name="pref_reset_user_agent_string">Obnovi standardni izraz korisničkog agenta</string>

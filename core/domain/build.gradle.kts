@@ -12,8 +12,10 @@ kotlin {
     android {
         namespace = "tachiyomi.domain"
 
-        // TODO(antsy): Remove when https://youtrack.jetbrains.com/issue/KT-83319 is resolved
-        withHostTest { }
+        // Backup options hold their labels, which load from i18n's Android resources.
+        withHostTest {
+            isIncludeAndroidResources = true
+        }
     }
     desktop()
 

@@ -403,7 +403,6 @@
     <string name="exception_http">HTTP %d, בדוק באתר ב-WebView</string>
     <string name="exception_offline">אין חיבור אינטרנט</string>
     <string name="action_update_category">עדכון הקטגוריה</string>
-    <string name="pref_browse_summary">מקורות, הרחבות, חיפוש כללי</string>
     <string name="pref_reader_summary">מצב קריאה, תצוגה, ניווט</string>
     <string name="action_copy_to_clipboard">העתקה</string>
     <string name="chapter_settings_updated">הגדרות פרק דיפולטי עודכנו</string>

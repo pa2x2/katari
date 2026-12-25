@@ -431,7 +431,6 @@
     <string name="action_search_hint">Chirca…</string>
     <string name="crash_screen_restart_application">Torra a allùghere s\'aplicatzione</string>
     <string name="pref_reader_summary">Modalidade de leghidura, aspetu, navigatzione</string>
-    <string name="pref_browse_summary">Fontes, estensiones, chirca globale</string>
     <string name="pref_backup_summary">Còpias de seguresa manuales e globales</string>
     <string name="crash_screen_title">Oops!</string>
     <string name="invalid_location">Positzione non vàlida: %s</string>

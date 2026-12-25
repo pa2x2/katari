@@ -401,7 +401,6 @@
     <string name="pref_relative_format">Relativaj tempindikoj</string>
     <string name="scanlator">Skantradukisto</string>
     <string name="action_show_manga">Montri elementon</string>
-    <string name="pref_browse_summary">Fontoj, etendaĵoj, ĉiea serĉo</string>
     <string name="label_upcoming">Baldaŭa</string>
     <string name="onboarding_permission_install_apps_description">Por instali etendaĵojn de fontoj.</string>
     <string name="pref_onboarding_guide">Komencanta gvidilo</string>

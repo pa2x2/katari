@@ -440,7 +440,6 @@
     <string name="updates_last_update_info_just_now">Agora mesmo</string>
     <string name="crash_screen_restart_application">Reinicie o aplicativo</string>
     <string name="crash_screen_title">Ops!</string>
-    <string name="pref_browse_summary">Fontes, extensões, pesquisa global</string>
     <string name="pref_backup_summary">Backups manuais e automáticos</string>
     <string name="hour_short">%dh</string>
     <string name="pref_skip_dupe_chapters">Pular capítulos duplicados</string>

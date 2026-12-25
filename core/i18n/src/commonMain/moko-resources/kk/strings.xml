@@ -369,7 +369,6 @@
     <string name="notification_cover_update_failed">Мұқаба жаңартылмады</string>
     <string name="channel_complete">Аяқталды</string>
     <string name="pref_reader_summary">Оқу түрі, көрсету, навигация</string>
-    <string name="pref_browse_summary">Дереккөздер, кеңейтулер, ауқымды іздеу</string>
     <string name="manga_info_collapse">Азырақ</string>
     <string name="description_placeholder">Сипаттамасыз</string>
     <string name="manga_cover">Мұқаба</string>

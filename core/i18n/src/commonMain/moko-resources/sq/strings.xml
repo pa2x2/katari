@@ -110,7 +110,6 @@
     <string name="pref_category_appearance">Paraqitja</string>
     <string name="pref_category_reader">Lexues</string>
     <string name="downloads">Shkarkimet</string>
-    <string name="pref_browse_summary">Burimet, zgjerimet, kërkimi global</string>
     <string name="pref_backup_summary">Rezervime manuale &amp; automatike</string>
     <string name="pref_category_advanced">E avancuar</string>
     <string name="pref_reader_summary">Modaliteti i leximit, ekrani, navigimi</string>

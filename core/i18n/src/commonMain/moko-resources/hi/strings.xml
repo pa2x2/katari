@@ -436,7 +436,6 @@
     <string name="action_open_random_manga">कोई भी प्रविष्टि खोलें</string>
     <string name="pref_skip_dupe_chapters">डुप्लिकेट अध्याय छोड़ें</string>
     <string name="action_not_now">अभी नहीं</string>
-    <string name="pref_browse_summary">स्रोत, विस्तार, वैश्विक खोज</string>
     <string name="invalid_location">अवैध स्थान: %s</string>
     <string name="action_update_category">श्रेणी अपडेट करें</string>
     <string name="pref_hide_in_library_items">पुस्तकालय में पहले से ही रही आइटम को छिपाएँ</string>

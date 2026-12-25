@@ -195,7 +195,6 @@
     <string name="action_move_to_top_all_for_series">Mover a serie ao primeiro posto</string>
     <string name="action_start_downloading_now">Comezar a descarga agora</string>
     <string name="pref_app_theme">Tema da aplicación</string>
-    <string name="pref_browse_summary">Fontes, extensións, procura global</string>
     <string name="theme_tidalwave">Maremoto</string>
     <string name="today">Hoxe</string>
     <string name="ext_install_service_notif">Instalando a extensión…</string>

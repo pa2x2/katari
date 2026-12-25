@@ -396,7 +396,6 @@
     <string name="action_search_hint">جستجو…</string>
     <string name="action_open_random_manga">باز کردن ورودی تصادفی</string>
     <string name="internal_error">خطای داخلی: برای اطلاعات بیشتر گزارش خطا را بررسی کنید</string>
-    <string name="pref_browse_summary">منابع، برنامه های افزودنی، جستجوی سراسری</string>
     <string name="pref_backup_summary">پشتیبان گیری دستی و خودکار</string>
     <string name="label_stats">آمار</string>
     <string name="label_started">من شروع کردم</string>

@@ -30,7 +30,6 @@ class BackupCreateJobInputTest {
                 appSettings = false,
                 extensionStores = true,
                 sourceSettings = false,
-                privateSettings = true,
                 profileIds = setOf(2L, 5L),
             ),
         )
