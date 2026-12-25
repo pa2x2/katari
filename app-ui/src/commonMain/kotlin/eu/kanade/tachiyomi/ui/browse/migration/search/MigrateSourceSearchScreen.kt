@@ -5,7 +5,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Modifier
 import app.katari.coverlayout.SourceCoverLayoutSettings
 import app.katari.coverlayout.collectSourceLayout
 import app.katari.coverlayout.rememberCoverLayoutAction
@@ -35,6 +34,7 @@ import eu.kanade.tachiyomi.ui.browse.catalog.CatalogViewModel
 import eu.kanade.tachiyomi.ui.browse.catalog.FilterUiState
 import eu.kanade.tachiyomi.ui.browse.catalog.collectAsLazyPagingItems
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
+import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterLoadError
 import eu.kanade.tachiyomi.ui.entry.EntryScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import kotlinx.coroutines.launch
@@ -171,14 +171,16 @@ data class MigrateSourceSearchScreen(
         val onDismissRequest = viewModel::dismissDialog
         when (val dialog = state.dialog) {
             is CatalogViewModel.Dialog.Filter -> {
-                val errors = rememberSourceErrorPresentation(sourceId, onSignedIn = viewModel::retryFilterLoad)
+                val errors = rememberSourceErrorPresentation(sourceId, onFixed = viewModel::retryFilterLoad)
                 SourceFilterDialog(
                     onDismissRequest = onDismissRequest,
                     filters = state.filters,
                     defaultFilters = state.defaultFilters,
                     filterRevision = state.filterRevision,
                     isLoading = state.filterState is FilterUiState.Loading,
-                    errorMessage = (state.filterState as? FilterUiState.Error)?.let { errors.message(it.throwable) },
+                    error = (state.filterState as? FilterUiState.Error)?.throwable?.let {
+                        SourceFilterLoadError(errors.message(it), errors.fixAction(it))
+                    },
                     onReset = viewModel::resetFilters,
                     onResetGroup = viewModel::resetFilterGroup,
                     pendingFilterEdits = state.pendingFilterEdits,

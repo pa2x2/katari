@@ -95,10 +95,6 @@ sealed interface HomeDestination {
     @Serializable
     data object About : HomeDestination
 
-    /** A source's own settings, in whichever profile the home shows. */
-    @Serializable
-    data class SourceSettings(val sourceId: Long) : HomeDestination
-
     /** The translation settings, in whichever profile the home shows. */
     @Serializable
     data object TranslationSettings : HomeDestination

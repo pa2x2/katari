@@ -6,12 +6,12 @@ import app.katari.entry.interactions.book.publication.BookLocator
 import app.katari.entry.interactions.book.publication.BookNavigationItem
 import app.katari.entry.interactions.reader.navigation.EntryReaderNavigationPresentation
 import app.katari.entry.interactions.source.EntryChildWebViewResolution
-import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.EntryChildWindow
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.source.service.SourceFix
 
 internal data class BookDocumentReaderState(
     val entryTitle: String,
@@ -49,10 +49,10 @@ internal data class BookDocumentReaderState(
 internal sealed interface BookDocumentChapterLoadState {
     data object Loading : BookDocumentChapterLoadState
 
-    /** [signIn] is the sign-in page of a source that answers only once the person signs in. */
+    /** [fix] is what the chapter's source needs of the person before it gives the chapter. */
     data class Failed(
         val message: String,
-        val signIn: EntrySignInPage? = null,
+        val fix: SourceFix? = null,
         val missingSource: ViewedMissingSource? = null,
     ) : BookDocumentChapterLoadState
 }

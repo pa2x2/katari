@@ -7,6 +7,7 @@ import app.katari.entry.interactions.runtime.EntryPreviewProcessor
 import eu.kanade.tachiyomi.source.entry.EntryPreviewSource
 import eu.kanade.tachiyomi.source.entry.EntryType
 import eu.kanade.tachiyomi.source.entry.UnifiedSource
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -94,15 +95,21 @@ internal class DefaultEntryPreviewFeature(
         if (contextUnavailable != null) {
             return EntryPreviewLoadResult.ContextuallyUnavailable(contextUnavailable)
         }
-        return EntryPreviewLoadResult.Loaded(
-            interaction.loadPreview(
-                context = request.context,
-                entry = entry,
-                chapter = child?.child,
-                source = source,
-                pageCount = config.pageCount,
-            ),
-        )
+        return try {
+            EntryPreviewLoadResult.Loaded(
+                interaction.loadPreview(
+                    context = request.context,
+                    entry = entry,
+                    chapter = child?.child,
+                    source = source,
+                    pageCount = config.pageCount,
+                ),
+            )
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            EntryPreviewLoadResult.Failed(source.id, error)
+        }
     }
 
     override suspend fun loadPage(handle: EntryPreviewHandle, pageIndex: Int) {

@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.ui.setting
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import app.katari.entry.viewer.settings.navigation.ViewerSettingsNavigation
@@ -15,6 +17,7 @@ import eu.kanade.presentation.util.DefaultNavigatorScreenTransition
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.base.delegate.registerSecureScreen
 import eu.kanade.tachiyomi.ui.base.migration.rememberAppMigrating
+import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesScreen
 import eu.kanade.tachiyomi.util.view.setComposeContent
 
 class SettingsActivity : BaseActivity(), NamedScreen {
@@ -49,6 +52,7 @@ class SettingsActivity : BaseActivity(), NamedScreen {
                     viewerSettingsHighlight = intent.getStringExtra(ViewerSettingsNavigation.EXTRA_HIGHLIGHT),
                 )
             ViewerSettingsNavigation.ACTION_OPEN_BOOK_TEXT_RULES -> SettingsScreen(BookTextRulesScreen())
+            ACTION_OPEN_SOURCE_SETTINGS -> SourcePreferencesScreen(intent.getLongExtra(EXTRA_SOURCE_ID, 0))
             else -> {
                 finish()
                 return
@@ -66,5 +70,15 @@ class SettingsActivity : BaseActivity(), NamedScreen {
                 DefaultNavigatorScreenTransition(navigator)
             }
         }
+    }
+
+    companion object {
+        private const val ACTION_OPEN_SOURCE_SETTINGS = "app.katari.settings.action.OPEN_SOURCE_SETTINGS"
+        private const val EXTRA_SOURCE_ID = "app.katari.settings.extra.SOURCE_ID"
+
+        fun sourceSettingsIntent(context: Context, sourceId: Long): Intent =
+            Intent(context, SettingsActivity::class.java)
+                .setAction(ACTION_OPEN_SOURCE_SETTINGS)
+                .putExtra(EXTRA_SOURCE_ID, sourceId)
     }
 }

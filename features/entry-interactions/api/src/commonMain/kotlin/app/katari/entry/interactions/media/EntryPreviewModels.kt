@@ -123,6 +123,9 @@ sealed interface EntryPreviewLoadResult {
     data class Disabled(val config: EntryPreviewConfig) : EntryPreviewLoadResult
     data class ContextuallyUnavailable(val reason: EntryPreviewUnavailableReason) : EntryPreviewLoadResult
     data class Inapplicable(val type: EntryType) : EntryPreviewLoadResult
+
+    /** [sourceId] is the source that was asked, which in a merged entry can be another than the entry's own. */
+    data class Failed(val sourceId: Long, val cause: Throwable) : EntryPreviewLoadResult
 }
 
 sealed interface EntryPreviewOpenTargetResult {

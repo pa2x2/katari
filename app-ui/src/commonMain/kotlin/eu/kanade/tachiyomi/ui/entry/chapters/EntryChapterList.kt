@@ -6,6 +6,7 @@ import tachiyomi.domain.entry.model.ChapterGroupId
 import tachiyomi.domain.entry.model.ChapterGroupTitle
 import tachiyomi.domain.entry.model.Entry
 import tachiyomi.domain.entry.model.EntryChapter
+import tachiyomi.domain.source.service.SourceFix
 
 @Immutable
 sealed class EntryChapterList {
@@ -95,4 +96,9 @@ data class EntryMergeVersion(
 )
 
 @Immutable
-data class EntryMergeVersionFailure(val error: String?, val at: Long)
+data class EntryMergeVersionFailure(
+    val error: String?,
+    val at: Long,
+    /** What its source needs of the person first; null too when it failed elsewhere than on the entry's page. */
+    val fix: SourceFix? = null,
+)

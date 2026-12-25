@@ -30,7 +30,6 @@ import app.katari.entry.interactions.source.entryChildWebViewActions
 import app.katari.entry.interactions.source.openEntry
 import app.katari.entry.interactions.source.openExtensions
 import app.katari.entry.interactions.source.openRelatedEntry
-import app.katari.entry.interactions.source.openSourceSettings
 import app.katari.entry.viewer.settings.navigation.openViewerSettings
 import app.katari.telemetry.NamedScreen
 import dev.zacsweers.metrox.viewmodel.ViewModelGraph
@@ -200,7 +199,6 @@ class VideoPlayerActivity : AppCompatActivity(), NamedScreen {
                 when (action) {
                     VideoProblemAction.OpenExtensions -> openExtensions()
                     is VideoProblemAction.OpenEntry -> openEntry(action.entryId)
-                    is VideoProblemAction.OpenSourceSettings -> openSourceSettings(action.sourceId)
                 }
             },
             onOpenWebView = ::launchEpisodeWebViewAction,

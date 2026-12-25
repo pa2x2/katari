@@ -40,6 +40,19 @@ screen.addPreference(
 )
 `;
 
+const requiredSetting = `
+private fun apiKey(): String {
+    val key = getSourcePreferences().getString("api_key", null)
+    if (key.isNullOrBlank()) {
+        throw SourceSettingsRequiredException(
+            message = "Add your API key to watch from Example Shows",
+            preferenceKeys = listOf("api_key"),
+        )
+    }
+    return key
+}
+`;
+
 const links = `
 override fun getUriType(uri: String): EntryUriType {
     val url = uri.toHttpUrlOrNull() ?: return EntryUriType.Unknown
@@ -223,6 +236,28 @@ override fun saveSiteStorage(storage: SiteStorage) {
         If people sign in on the site itself, <a href="/developers/requests/#sign-in">send them there</a> instead, and the source never sees
         their password.
       </p>
+    </Topic>
+
+    <Topic id="required-settings" title="Ask for a setting that isn't filled in">
+      <p>
+        If a call can't go on without a setting, throw <code>SourceSettingsRequiredException</code>. Any of the source's calls may throw it,
+        and so may an interceptor. This function returns the user's key, or asks for it:
+      </p>
+      <Snippet file="ExampleShows.kt" lang="kotlin" code={requiredSetting} />
+      <p>
+        Katari shows your message with a <strong>Source settings</strong> button. The button opens the settings you named, right where the
+        call failed. Once the user saves them, Katari tries again.
+      </p>
+      <Members>
+        <Member id="required-message" signature="message: String" required>
+          What is missing, in words for the user. Write the same message for the same problem, since the error list of a library update
+          groups titles by it.
+        </Member>
+        <Member id="required-keys" signature="preferenceKeys: List<String> = emptyList()">
+          The <code>key</code> of each setting to fill in. Without any, the button opens all of the source's settings.
+        </Member>
+      </Members>
+      <p>Throw it too when the site refuses what the user entered, such as an expired key.</p>
     </Topic>
 
     <Topic id="setting-keys" title="Keep the keys">

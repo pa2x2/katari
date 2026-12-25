@@ -1,6 +1,7 @@
 package app.katari.desktop.di
 
 import app.katari.core.metro.AppCoroutineScope
+import app.katari.desktop.source.WindowSourcePreferencesDestination
 import app.katari.desktop.storage.DesktopDirectories
 import app.katari.entry.interactions.source.EntrySourceSettingsFeature
 import app.katari.extension.runtime.jvm.application.ExtensionApplication
@@ -17,6 +18,7 @@ import dev.zacsweers.metro.Binds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferenceHosts
+import eu.kanade.tachiyomi.ui.browse.source.preferences.SourcePreferencesDestination
 import kotlinx.coroutines.CoroutineScope
 import tachiyomi.domain.source.identity.SourceIdentityRepository
 
@@ -28,6 +30,9 @@ import tachiyomi.domain.source.identity.SourceIdentityRepository
 interface SourcePreferenceBindings {
     @Binds
     val DesktopSourcePreferenceFileStore.sourcePreferenceFileStore: SourcePreferenceFileStore
+
+    @Binds
+    val WindowSourcePreferencesDestination.sourcePreferencesDestination: SourcePreferencesDestination
 
     companion object {
         @Provides

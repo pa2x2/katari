@@ -26,7 +26,6 @@ import app.katari.entry.interactions.child.EntryChildListFeature
 import app.katari.entry.interactions.download.EntryDownloadRuntimeFeature
 import app.katari.entry.interactions.download.EntryDownloadState
 import app.katari.entry.interactions.media.handoff.EntryProgressOffers
-import app.katari.entry.interactions.media.session.EntryMediaSessionActivity
 import app.katari.entry.interactions.media.session.EntryMediaSessionActivitySession
 import app.katari.entry.interactions.media.session.EntryMediaSessionEvent
 import app.katari.entry.interactions.merge.EntryMergeNavigationFeature
@@ -82,7 +81,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.currentCoroutineContext
@@ -133,6 +131,8 @@ import tachiyomi.domain.entry.service.MergedReading
 import tachiyomi.domain.entry.service.expansionSession
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.source.identity.LOCAL_SOURCE_ID
+import tachiyomi.domain.source.service.SourceErrorMessages
+import tachiyomi.domain.source.service.SourceFix
 import tachiyomi.domain.source.service.SourceInfoNames
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -155,6 +155,7 @@ internal class VideoPlayerViewModel(
     private val entryProgressRepository: EntryProgressRepository,
     private val mediaSession: AnimeMediaSessionProcessor,
     private val webViewFeature: EntryWebViewFeature,
+    private val sourceErrors: SourceErrorMessages,
     private val missingSources: ViewedMissingSources,
     internal val childUnlocking: EntryChildUnlocking,
     private val sourceSettingsFeature: EntrySourceSettingsFeature,
@@ -1024,10 +1025,6 @@ internal class VideoPlayerViewModel(
         -> visibleEntryId
             .takeIf { runCatching { entryRepository.getEntryById(it) }.getOrNull() != null }
             ?.let(VideoProblemAction::OpenEntry)
-        ResolveVideoStream.Reason.TorrentOnly -> runCatching { entryRepository.getEntryById(ownerEntryId) }.getOrNull()
-            ?.source
-            ?.takeIf { sourceSettingsFeature.resolve(it) is EntrySourceSettingsResolution.Available }
-            ?.let(VideoProblemAction::OpenSourceSettings)
         else -> null
     }
 
@@ -1418,8 +1415,8 @@ internal class VideoPlayerViewModel(
         mutableState.value = current.copy(episodeChange = null)
     }
 
-    /** Opens again what failed until the person signed in to its source. */
-    fun retryAfterSignIn() {
+    /** Opens again what failed until the person gave its source what it needed. */
+    fun retryAfterFix() {
         when (val current = mutableState.value) {
             is State.Error -> retry()
             is State.Ready -> when {
@@ -1470,14 +1467,20 @@ internal class VideoPlayerViewModel(
         return webViewFeature.resolveChild(owner, chapter) as? EntryChildWebViewResolution.Available
     }
 
-    /** [reason]'s problem, with the sign-in page the source asked for when it answers only once the person signs in. */
+    /** [reason]'s problem, with what the source needs of the person before it answers. */
     private suspend fun problemOf(reason: ResolveVideoStream.Reason, episodeId: Long): VideoPlayerProblem {
         val problem = reason.toProblem()
         val (_, owner) = episodeWithOwner(episodeId) ?: return problem
         return when (reason) {
             ResolveVideoStream.Reason.SourceNotFound -> problem.copy(missingSource = missingSources.of(owner))
             is ResolveVideoStream.Reason.StreamFetchFailed ->
-                problem.copy(signIn = webViewFeature.resolveSignIn(owner.source, reason.cause))
+                problem.copy(fix = sourceErrors.fix(reason.cause, owner.source))
+            // Its settings may offer a stream in place of a torrent
+            ResolveVideoStream.Reason.TorrentOnly -> problem.copy(
+                fix = SourceFix.Settings(owner.source).takeIf {
+                    sourceSettingsFeature.resolve(it.sourceId) is EntrySourceSettingsResolution.Available
+                },
+            )
             else -> problem
         }
     }

@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.browse.source.browse
 
+import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.list.RowGroupPosition
 import eu.kanade.domain.source.model.FilterRestoreIssue
 import eu.kanade.tachiyomi.source.entry.EntryFilter
@@ -10,11 +11,14 @@ import eu.kanade.tachiyomi.ui.browse.source.browse.filter.change.FilterChanges
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.group.isSearchable
 import eu.kanade.tachiyomi.ui.browse.source.browse.filter.isOrdering
 
+/** Why a source's filters didn't load, and what leads to what the source needs of the person first. */
+class SourceFilterLoadError(val message: String, val fix: ProblemAction?)
+
 /** One row of the root filter sheet list, planned before composition so the sheet can locate filters by index. */
 internal sealed interface SourceFilterRow {
     data object Loading : SourceFilterRow
 
-    data class LoadError(val message: String) : SourceFilterRow
+    data class LoadError(val error: SourceFilterLoadError) : SourceFilterRow
 
     data class RepairIntro(val showSave: Boolean, val saveEnabled: Boolean) : SourceFilterRow
 
@@ -45,7 +49,7 @@ internal sealed interface SourceFilterRow {
 internal fun sourceFilterRows(
     filters: EntryFilterList,
     isLoading: Boolean,
-    errorMessage: String?,
+    error: SourceFilterLoadError?,
     validation: List<EntryFilterValidationIssue>,
     repairIssues: List<FilterRestoreIssue>,
     repairNeedsSave: Boolean,
@@ -56,7 +60,7 @@ internal fun sourceFilterRows(
 ): List<SourceFilterRow> = buildList {
     when {
         isLoading -> add(SourceFilterRow.Loading)
-        errorMessage != null -> add(SourceFilterRow.LoadError(errorMessage))
+        error != null -> add(SourceFilterRow.LoadError(error))
         else -> {
             if (repairIssues.isNotEmpty() || repairNeedsSave) {
                 add(

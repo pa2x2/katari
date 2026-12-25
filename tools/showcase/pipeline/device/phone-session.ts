@@ -3,9 +3,9 @@
  * a run kept), the scenes run on it as instrumentation, and what they leave pulled into the run's folder.
  *
  * Setup installs the apps, restores the seed backup (seed/generate.ts) into the benchmark build at the showcase moment
- * and, for the translation scenes, readies on-page translation, and for the enhancement scenes, upscaling. Those two run
- * at the real time, because the text recognition and upscaling models download over HTTPS. Then the scenes run at the
- * showcase moment.
+ * and, for the translation scenes, readies on-page translation, and for the enhancement scenes, upscaling, with the
+ * models both run handed to the app from the download cache (model-downloads.ts). Then the scenes run at the showcase
+ * moment.
  */
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,11 +21,12 @@ import { encodeForWeb } from "../web-clip.ts";
 import { attachedSerials, Device } from "./adb.ts";
 import { editDatabase } from "./app-database.ts";
 import { COMPARE_PICTURE_NAME, writeComparePicture } from "./compare-picture.ts";
-import { atRealTime, pinShowcaseClock, useRealClock } from "./device-clock.ts";
+import { pinShowcaseClock, useRealClock } from "./device-clock.ts";
 import { awaitIdle } from "./device-idle.ts";
 import { bootShowcaseEmulator, SHOWCASE_SERIAL, shutDown } from "./emulator.ts";
 import { writeExtensionStore } from "./extension-store.ts";
-import { CAPTURE_DIRECTORY, FAILURE_DIRECTORY, READY_SIGNAL, runInstrumentation } from "./instrumentation.ts";
+import { CAPTURE_DIRECTORY, FAILURE_DIRECTORY, runInstrumentation, runWithAlongside } from "./instrumentation.ts";
+import { holdModelDownloads, provideModels } from "./model-downloads.ts";
 import { installMpvAddon } from "./mpv-addon.ts";
 import { installOfflineTranslator, startOfflineTranslator } from "./offline-translator.ts";
 import { writePreferences } from "./shared-preferences.ts";
@@ -41,7 +42,6 @@ const SEED_NAME = "showcase.tachibk";
 const PERSONAL_PROFILE_ID = profiles.findIndex((profile) => profile.name === "Personal") + 1;
 /** What the sync shots and the docs call the phone; the app names the device after the system's device name. */
 const DEVICE_NAME = "Phone";
-const READY_POLL_MS = 500;
 
 export interface PhoneOptions {
   appApk: string;
@@ -67,7 +67,7 @@ export interface PhoneScenes {
   translates: boolean;
   /**
    * Whether a scene upscales, which setup then installs the mpv add-on for, puts the picture to compare among the
-   * device's pictures, and downloads the upscaling models for.
+   * device's pictures, and has the upscaling models installed for.
    */
   enhances: boolean;
   /** The phone scenes that find the Personal profile's year recap opened; see scenes.ts. */
@@ -135,33 +135,13 @@ export class PhoneSession {
     this.ran.push(scene);
   }
 
-  /**
-   * Runs [scene], and [alongside] beside it once the scene signals that it is ready for it, handing it the scene's end,
-   * then waits for both. A scene that ends without signalling fails, having never had what it waited for.
-   */
+  /** Runs [scene], and [alongside] beside it: see [runWithAlongside]. */
   async runAlongside(
     scene: string,
     args: Record<string, string>,
     alongside: (ended: Promise<void>) => Promise<void>,
   ): Promise<void> {
-    this.device.shell(`rm -f ${READY_SIGNAL}`);
-    let ended = false;
-    const running = this.run(scene, args).finally(() => {
-      ended = true;
-    });
-    while (!ended && !this.device.shell(`ls ${READY_SIGNAL} 2>/dev/null || true`).includes(READY_SIGNAL)) {
-      await sleep(READY_POLL_MS);
-    }
-    if (ended) {
-      await running;
-      throw new Error(`${scene} ended without signalling that it was ready for the scene alongside it`);
-    }
-    // Both end before either's failure is reported, so neither is left running into the next scene; when both fail,
-    // the scene alongside may be why this one did.
-    const outcomes = await Promise.allSettled([running, alongside(running.then(() => {}, () => {}))]);
-    const failures = outcomes.flatMap((outcome) => (outcome.status === "rejected" ? [outcome.reason] : []));
-    if (failures.length === 1) throw failures[0];
-    if (failures.length > 1) throw new AggregateError(failures, `${scene} and the scene alongside it failed`);
+    await runWithAlongside(this.device, scene, () => this.run(scene, args), alongside);
   }
 
   /** What the phone's clock reads now: the showcase moment the running scene started at, and the time since. */
@@ -239,15 +219,11 @@ export class PhoneSession {
       // The app is left on More, whose mascot never stops moving, which alone would keep the device from ever settling.
       device.forceStop(APP_ID);
       await timed("waiting for the device to settle", () => awaitIdle(device));
-      await timed("readying on-page translation", () =>
-        atRealTime(device, () => runInstrumentation(device, APP_ID, "translation.TranslationSetup")),
-      );
+      await timed("readying on-page translation", () => this.setUpModels("translation.TranslationSetup"));
     }
     if (this.scenes.enhances) {
       await this.pushComparePicture();
-      await timed("readying upscaling", () =>
-        atRealTime(device, () => runInstrumentation(device, APP_ID, "enhancement.EnhancementSetup")),
-      );
+      await timed("readying upscaling", () => this.setUpModels("enhancement.EnhancementSetup"));
     }
     writePreferences(device, APP_ID, APP_PREFERENCES, {
       // Translation setup reads in incognito, which shows a banner over every screen.
@@ -269,6 +245,17 @@ export class PhoneSession {
     });
 
     await freezeStatusBar(device);
+  }
+
+  /** Runs [setup], a scene that asks the app to download models and signals once the app waits to. */
+  private async setUpModels(setup: string): Promise<void> {
+    holdModelDownloads(this.device);
+    await runWithAlongside(
+      this.device,
+      setup,
+      () => runInstrumentation(this.device, APP_ID, setup),
+      () => provideModels(this.device, APP_ID),
+    );
   }
 
   private async pushComparePicture(): Promise<void> {

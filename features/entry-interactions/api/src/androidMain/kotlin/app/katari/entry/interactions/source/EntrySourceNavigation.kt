@@ -13,8 +13,6 @@ private const val MAIN_ACTIVITY_CLASS_NAME = "eu.kanade.tachiyomi.ui.main.MainAc
 object EntrySourceNavigation {
     const val ACTION_OPEN_ENTRY = "app.katari.entry.interactions.action.OPEN_ENTRY"
     const val ACTION_OPEN_RELATED_ENTRY = "app.katari.entry.interactions.action.OPEN_RELATED_ENTRY"
-    const val ACTION_OPEN_SOURCE_SETTINGS = "app.katari.entry.interactions.action.OPEN_SOURCE_SETTINGS"
-    const val EXTRA_SOURCE_ID = "app.katari.entry.interactions.extra.SOURCE_ID"
 }
 
 fun Context.openExtensions() {
@@ -28,13 +26,6 @@ fun Context.openEntry(entryId: Long) {
 fun Context.openRelatedEntry(entryId: Long) {
     startActivity(
         mainActivityIntent(EntrySourceNavigation.ACTION_OPEN_RELATED_ENTRY).putExtra(Constants.ENTRY_EXTRA, entryId),
-    )
-}
-
-fun Context.openSourceSettings(sourceId: Long) {
-    startActivity(
-        mainActivityIntent(EntrySourceNavigation.ACTION_OPEN_SOURCE_SETTINGS)
-            .putExtra(EntrySourceNavigation.EXTRA_SOURCE_ID, sourceId),
     )
 }
 

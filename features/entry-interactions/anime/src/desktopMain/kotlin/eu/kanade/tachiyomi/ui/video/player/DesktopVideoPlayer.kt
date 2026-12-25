@@ -53,7 +53,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flowOf
 import tachiyomi.domain.entry.model.numberLabel
 import tachiyomi.i18n.*
-import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The desktop's [AnimePlayer]. It plays in mpv, the desktop's one engine, takes the mouse on its picture and the
@@ -196,7 +195,6 @@ internal class DesktopVideoPlayer(
                     when (action) {
                         VideoProblemAction.OpenExtensions -> latestNavigation.openExtensions()
                         is VideoProblemAction.OpenEntry -> latestNavigation.openEntry(action.entryId)
-                        is VideoProblemAction.OpenSourceSettings -> latestNavigation.openSourceSettings(action.sourceId)
                     }
                 },
                 onOpenWebView = { action, resolution, title ->

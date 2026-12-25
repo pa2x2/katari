@@ -11,6 +11,7 @@ import app.katari.icons.materialsymbols.rounded.Info
 import app.katari.icons.materialsymbols.rounded.OpenInBrowser
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.RestartAlt
+import app.katari.icons.materialsymbols.rounded.Settings
 import app.katari.icons.materialsymbols.rounded.VerifiedUser
 import app.katari.icons.materialsymbols.roundedfilled.PlayArrow
 import app.katari.presentation.kit.button.FloatingActionButton
@@ -39,6 +40,7 @@ fun EntryMainActionButton(
         label = when (shown) {
             EntryMainAction.Start, EntryMainAction.Resume, EntryMainAction.Again -> openLabel(shown)
             EntryMainAction.SignIn -> stringResource(MR.strings.action_sign_in)
+            EntryMainAction.SourceSettings -> stringResource(MR.strings.source_settings)
             EntryMainAction.Retry -> stringResource(MR.strings.action_retry)
             EntryMainAction.InstallExtension -> stringResource(MR.strings.action_install_extension)
             EntryMainAction.TrustExtension -> stringResource(MR.strings.action_trust_extension)
@@ -59,6 +61,7 @@ private val EntryMainAction.icon: ImageVector
         EntryMainAction.Start, EntryMainAction.Resume -> MaterialSymbols.RoundedFilled.PlayArrow
         EntryMainAction.Again -> MaterialSymbols.Rounded.RestartAlt
         EntryMainAction.SignIn -> MaterialSymbols.Rounded.AccountCircle
+        EntryMainAction.SourceSettings -> MaterialSymbols.Rounded.Settings
         EntryMainAction.Retry -> MaterialSymbols.Rounded.Refresh
         EntryMainAction.InstallExtension -> MaterialSymbols.Rounded.Download
         EntryMainAction.TrustExtension -> MaterialSymbols.Rounded.VerifiedUser

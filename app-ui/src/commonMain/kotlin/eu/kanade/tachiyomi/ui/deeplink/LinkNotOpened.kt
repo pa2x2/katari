@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.ui.deeplink
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.katari.icons.materialsymbols.MaterialSymbols
-import app.katari.icons.materialsymbols.rounded.AccountCircle
 import app.katari.icons.materialsymbols.rounded.Refresh
 import app.katari.icons.materialsymbols.rounded.TravelExplore
 import app.katari.presentation.kit.feedback.ProblemAction
@@ -22,18 +21,11 @@ internal fun LinkNotOpened(
     onSearch: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val errors = rememberSourceErrorPresentation(source.id, onSignedIn = onRetry)
-    val signIn = cause?.let(errors.signIn)
+    val errors = rememberSourceErrorPresentation(source.id, onFixed = onRetry)
     ProblemContent(
         message = cause?.let(errors::message) ?: stringResource(MR.strings.no_results_found),
         actions = listOfNotNull(
-            signIn?.let {
-                ProblemAction(
-                    label = stringResource(MR.strings.action_sign_in),
-                    icon = MaterialSymbols.Rounded.AccountCircle,
-                    onClick = it,
-                )
-            },
+            cause?.let(errors::fixAction),
             ProblemAction(
                 label = stringResource(MR.strings.action_retry),
                 icon = MaterialSymbols.Rounded.Refresh,

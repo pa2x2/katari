@@ -13,6 +13,8 @@ class EntryMergeListActions(
     val onSelectTitle: (Long) -> Unit,
     /** Refreshes a title whose last refresh failed. */
     val onRetryTitle: (Long) -> Unit,
+    /** Opens what a failed title's source needs of the person before it answers. */
+    val onFixTitle: (Long) -> Unit,
     /** Opens a failed title's page in WebView; null where the app has none. */
     val onOpenTitleWebView: ((Long) -> Unit)?,
 )

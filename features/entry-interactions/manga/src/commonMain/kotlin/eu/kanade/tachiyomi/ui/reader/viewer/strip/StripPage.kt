@@ -155,7 +155,12 @@ internal fun StripPage(
                     .height(with(density) { placeholderHeight.toDp() }),
                 contentAlignment = Alignment.Center,
             ) {
-                PageProblem(page = page, error = content.error, onOpenInWebView = viewer.pageWebView(page))
+                PageProblem(
+                    page = page,
+                    error = content.error,
+                    sourceFixer = viewer.sourceFixer,
+                    onOpenInWebView = viewer.pageWebView(page),
+                )
             }
         }
     }

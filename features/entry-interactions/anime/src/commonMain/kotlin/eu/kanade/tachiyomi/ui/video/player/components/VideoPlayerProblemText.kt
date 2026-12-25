@@ -14,46 +14,53 @@ import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerProblem
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoProblemAction
 import eu.kanade.tachiyomi.ui.video.player.recovery.VideoSourceChoice
+import tachiyomi.domain.source.service.SourceFix
 import tachiyomi.i18n.*
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
  * The heading of [problem]'s screens: "Sign in to <source>" where the source asks for that, what a missing source's
- * [fix] says, else its cause's title.
+ * fix says ([missing]), else its cause's title.
  */
 @Composable
-internal fun problemTitle(problem: VideoPlayerProblem, fix: MissingSourceFix? = null): String =
-    problem.signIn?.let { stringResource(MR.strings.sign_in_to, it.sourceName) }
-        ?: fix?.title
+internal fun problemTitle(problem: VideoPlayerProblem, missing: MissingSourceFix? = null): String =
+    (problem.fix as? SourceFix.SignIn)?.let { stringResource(MR.strings.sign_in_to, it.sourceName) }
+        ?: missing?.title
         ?: stringResource(problem.cause.title)
 
 /**
- * What [cause]'s screen says under its title, naming only buttons the screen has: how to use [choice] when another
- * stream may play, listing the [failedServers] when another server is the choice; else what [action] fixes; else the
- * cause's own explanation. A source that answers only once the person signs in ([signsIn]) says that instead, and a
- * missing one what its [fix] says.
+ * What [problem]'s screen says under its title, naming only buttons the screen has: what the source needs of the person
+ * first, in its own words where it wrote some; how to use [choice] when another stream may play, listing the
+ * [failedServers] when another server is the choice; else what [action] or the source's settings fix; else the cause's
+ * own explanation. A missing source says what its fix does ([missing]).
  */
 @Composable
 internal fun problemExplanation(
-    cause: VideoPlayerProblem.Cause,
+    problem: VideoPlayerProblem,
     choice: VideoSourceChoice?,
     failedServers: List<String> = emptyList(),
     action: VideoProblemAction? = null,
-    signsIn: Boolean = false,
-    fix: MissingSourceFix? = null,
-): String = when {
-    fix != null -> fix.message
-    signsIn -> stringResource(MR.strings.anime_problem_sign_in_explanation)
-    choice != null && cause.switchHelps -> if (choice == VideoSourceChoice.Server && failedServers.isNotEmpty()) {
-        stringResource(MR.strings.anime_problem_hint_servers_failed, failedServers.joinToString(separator = ", "))
-    } else {
-        sourceChoiceHint(choice)
+    missing: MissingSourceFix? = null,
+): String {
+    val fix = problem.fix
+    val inSourceWords = (fix as? SourceFix.Settings)?.message
+    return when {
+        missing != null -> missing.message
+        fix is SourceFix.SignIn -> stringResource(MR.strings.anime_problem_sign_in_explanation)
+        inSourceWords != null -> inSourceWords
+        choice != null && problem.cause.switchHelps ->
+            if (choice == VideoSourceChoice.Server && failedServers.isNotEmpty()) {
+                stringResource(
+                    MR.strings.anime_problem_hint_servers_failed,
+                    failedServers.joinToString(separator = ", "),
+                )
+            } else {
+                sourceChoiceHint(choice)
+            }
+        action is VideoProblemAction.OpenEntry -> stringResource(MR.strings.anime_problem_not_found_episode_list)
+        fix is SourceFix.Settings -> stringResource(MR.strings.anime_problem_torrent_only_source_settings)
+        else -> stringResource(problem.cause.explanation)
     }
-    action is VideoProblemAction.OpenEntry -> stringResource(MR.strings.anime_problem_not_found_episode_list)
-    action is VideoProblemAction.OpenSourceSettings -> stringResource(
-        MR.strings.anime_problem_torrent_only_source_settings,
-    )
-    else -> stringResource(cause.explanation)
 }
 
 @Composable
@@ -71,17 +78,11 @@ internal fun VideoProblemActionButton(action: VideoProblemAction, onClick: () ->
             style = ButtonStyle.Tonal,
             icon = MaterialSymbols.AutoMirroredRounded.ViewList,
         )
-        is VideoProblemAction.OpenSourceSettings -> Button(
-            label = stringResource(MR.strings.source_settings),
-            onClick = onClick,
-            style = ButtonStyle.Tonal,
-            icon = MaterialSymbols.Rounded.Settings,
-        )
     }
 }
 
 @Composable
-internal fun MissingSourceFixButton(action: ProblemAction) {
+internal fun SourceFixButton(action: ProblemAction) {
     Button(
         label = action.label,
         onClick = action.onClick,

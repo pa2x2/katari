@@ -31,7 +31,8 @@ internal object ShowcaseDevice {
     const val CAPTURE_DIRECTORY = "/data/local/tmp/showcase"
     const val FAILURE_DIRECTORY = "/data/local/tmp/showcase-failures"
 
-    // The pipeline watches for it while a scene with another alongside it runs (tools/showcase/pipeline/scenes.ts).
+    // The pipeline watches for it while a scene with work alongside it runs
+    // (tools/showcase/pipeline/device/instrumentation.ts).
     private const val READY_SIGNAL = "/data/local/tmp/showcase-ready"
 
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
@@ -67,6 +68,26 @@ internal object ShowcaseDevice {
 
     fun find(selector: BySelector, timeoutMs: Long = TIMEOUT_MS): UiObject2 =
         device.wait(Until.findObject(selector), timeoutMs) ?: fail("Nothing on screen matches $selector")
+
+    /**
+     * Does [work], which finds what it works on, again whenever that was redrawn before [work] was done with it, as
+     * controls that follow playback and screens still sliding in are. A busy device goes on redrawing them for seconds.
+     */
+    fun <T> whileRedrawn(work: () -> T): T {
+        // Counted from the first redraw, since [work] may first wait long for what it looks for.
+        var deadline = Long.MAX_VALUE
+        while (true) {
+            try {
+                return work()
+            } catch (_: StaleObjectException) {
+                deadline = minOf(deadline, SystemClock.uptimeMillis() + TIMEOUT_MS)
+                if (SystemClock.uptimeMillis() > deadline) fail("The screen never stopped being redrawn")
+                settle(extraMs = 0)
+            }
+        }
+    }
+
+    fun boundsOf(selector: BySelector): Rect = whileRedrawn { find(selector).visibleBounds }
 
     /**
      * Scrolls the screen down until [selector] is on screen, by dragging through the middle of the screen as a reader
@@ -113,7 +134,8 @@ internal object ShowcaseDevice {
         fail("Scrolling never reached the top")
     }
 
-    private fun textBounds(): List<Rect> = device.findObjects(By.text(ANY_TEXT)).map { it.visibleBounds }
+    private fun textBounds(): List<Rect> =
+        whileRedrawn { device.findObjects(By.text(ANY_TEXT)).map { it.visibleBounds } }
 
     /**
      * The scrollable matching [selector], with its gestures kept out of the bands along the top and bottom edges where
@@ -124,10 +146,10 @@ internal object ShowcaseDevice {
      * vertical gesture inside a row is too short for the list around it to take reliably, and CI saw such a fling open
      * the result under it, so the match is widened to the outermost scrollable holding it.
      *
-     * A screen that has just opened still fills in what it loads, replacing the nodes it had, and a match found then
-     * goes stale before its parents are read, so the list is looked for once the screen is idle.
+     * A screen that has just opened still fills in what it loads, replacing the nodes it had, so the list is looked for
+     * once the screen is idle.
      */
-    fun list(selector: BySelector = By.scrollable(true)): UiObject2 {
+    fun list(selector: BySelector = By.scrollable(true)): UiObject2 = whileRedrawn {
         device.waitForIdle()
         val match = find(selector)
         val list = generateSequence(match.parent) { it.parent }.lastOrNull { it.isScrollable } ?: match
@@ -140,7 +162,7 @@ internal object ShowcaseDevice {
         val bottom = maxOf(vertical, bounds.bottom - safeBottom)
         if (bounds.height() - top - bottom < MIN_GESTURE_HEIGHT_PX) fail("$selector has no room for a gesture")
         list.setGestureMargins(horizontal, top, horizontal, bottom)
-        return list
+        list
     }
 
     /**
@@ -195,15 +217,8 @@ internal object ShowcaseDevice {
         touch(MotionEvent.ACTION_UP, downTime, endX.toFloat(), endY.toFloat())
     }
 
-    fun tap(selector: BySelector, timeoutMs: Long = TIMEOUT_MS) {
-        try {
-            tap(findOrUncover(selector, timeoutMs))
-        } catch (_: StaleObjectException) {
-            // Redrawn between finding and tapping it, as controls that follow playback and screens still sliding in
-            // are.
-            tap(findOrUncover(selector, timeoutMs))
-        }
-    }
+    fun tap(selector: BySelector, timeoutMs: Long = TIMEOUT_MS) =
+        whileRedrawn { tap(findOrUncover(selector, timeoutMs)) }
 
     /**
      * Finds [selector], or failing that scrolls the screen up from under the home dock and looks again. Compose leaves
@@ -238,18 +253,7 @@ internal object ShowcaseDevice {
      * and again while the keyboard it brought up rises and shrinks the screen, which on a busy emulator goes on for over
      * a second after the field is found.
      */
-    fun enterText(selector: BySelector, text: String) {
-        val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
-        while (true) {
-            try {
-                find(selector).text = text
-                return
-            } catch (stale: StaleObjectException) {
-                if (SystemClock.uptimeMillis() > deadline) throw stale
-                settle(extraMs = 0)
-            }
-        }
-    }
+    fun enterText(selector: BySelector, text: String) = whileRedrawn { find(selector).text = text }
 
     /**
      * Presses the action key the keyboard shows for the field being typed in, such as Search, as a person's tap on it
@@ -264,13 +268,7 @@ internal object ShowcaseDevice {
     }
 
     /** Taps the last view matching [selector], such as a dialog's button named like the one that opened the dialog. */
-    fun tapLast(selector: BySelector) {
-        try {
-            tap(lastOf(selector))
-        } catch (_: StaleObjectException) {
-            tap(lastOf(selector))
-        }
-    }
+    fun tapLast(selector: BySelector) = whileRedrawn { tap(lastOf(selector)) }
 
     private fun lastOf(selector: BySelector): UiObject2 {
         find(selector)
@@ -568,7 +566,7 @@ internal object ShowcaseDevice {
         }
     }
 
-    /** Tells the pipeline the scene is ready for the desktop scene that runs alongside it. */
+    /** Tells the pipeline the scene is ready for what runs alongside it. */
     fun signalReady() = writeDeviceFile(READY_SIGNAL, "")
 
     /**

@@ -3,9 +3,7 @@ package app.katari.presentation.kit.control
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -46,6 +43,7 @@ import app.katari.icons.materialsymbols.rounded.Add
 import app.katari.icons.materialsymbols.rounded.Remove
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.field.KeepInViewAsKeyboardOpens
 import app.katari.presentation.kit.field.clearFocusOnSoftKeyboardHide
 import app.katari.presentation.kit.field.showSoftKeyboard
 import app.katari.presentation.kit.list.LocalRowDensity
@@ -58,7 +56,6 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.TextRole
 import app.katari.presentation.kit.theme.style
-import kotlinx.coroutines.flow.collectLatest
 
 /** What a [Stepper] adjusts, which its buttons show. */
 enum class StepperKind {
@@ -211,11 +208,7 @@ private fun StepperValue(
                 }
                 // The field is one line tall, and a scrolling sheet or panel keeps only the focused field clear of the
                 // keyboard as it opens, which would leave the rest of the row under it
-                val ime = WindowInsets.ime
-                val density = LocalDensity.current
-                LaunchedEffect(Unit) {
-                    snapshotFlow { ime.getBottom(density) }.collectLatest { keepRowInView() }
-                }
+                KeepInViewAsKeyboardOpens(keepRowInView)
                 val parsedValue = input.parse(state.text.toString())
                 val isValid = parsedValue != null && parsedValue in valueRange
                 val finishEditing = {

@@ -1,5 +1,17 @@
 # Desktop Changelog
 
+## [1.12.1] - 2026-12-25
+
+### Added
+
+- **App:** A source that lacks a setting, such as an API key, offers *Source settings* to fill it in on the spot.
+
+### Fixed
+
+- **Viewer settings:** Buttons moved with *Arrange tools* no longer jump back to their old places after *Done*.
+- **Browse:** A web page an extension opens in a dialog resizes with the window.
+- **App:** The tray icon and its menu no longer ignore clicks after Katari starts at login.
+
 ## [1.12.0] - 2026-12-25
 
 ### Highlights
@@ -1102,7 +1114,8 @@
 - Cloudflare checks and extension logins open in a built-in web view.
 - The AppImage checks for new desktop releases and updates itself.
 
-[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.12.0...HEAD
+[Unreleased]: https://github.com/pa2x2/katari/compare/desktop-v1.12.1...HEAD
+[1.12.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.12.1
 [1.12.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.12.0
 [1.11.1]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.11.1
 [1.11.0]: https://github.com/pa2x2/katari/releases/tag/desktop-v1.11.0

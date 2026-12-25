@@ -258,7 +258,7 @@ private fun PagedViewer.Slot(item: ReaderViewerItem, onPagePlaced: (ReaderPage, 
                         displayMode = settings.bindings.chapterTransition.state.collectAsState().value.effectiveValue,
                         placement = ChapterTransitionPlacement.PAGER,
                         onRetry = ::requestTransitionChapterLoad,
-                        onSignIn = signIn,
+                        sourceFixer = sourceFixer,
                         onOpenLockedChapter = openLockedChapter,
                     )
                 }

@@ -17,6 +17,7 @@ import app.katari.presentation.kit.button.Button
 import app.katari.presentation.kit.button.ButtonStyle
 import app.katari.presentation.kit.content.Icon
 import app.katari.presentation.kit.content.Text
+import app.katari.presentation.kit.feedback.ProblemAction
 import app.katari.presentation.kit.focus.firstKeyTakesOffer
 import app.katari.presentation.kit.surface.Card
 import app.katari.presentation.kit.theme.ContentTone
@@ -39,10 +40,10 @@ internal fun VideoPlayerEpisodeChangeError(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     sourceChoice: SourceChoiceAction? = null,
-    /** Opens the sign-in page of a source that answers only once the person signs in, in the web view's place. */
-    onSignIn: (() -> Unit)? = null,
+    /** Leads to what the source needs of the person first, in the web view's place. */
+    fix: ProblemAction? = null,
     /** Brings back a missing source, after which the episode opens by itself. */
-    fix: MissingSourceFix? = null,
+    missing: MissingSourceFix? = null,
 ) {
     val spacing = KatariTheme.spacing
     Card(modifier = modifier.widthIn(max = KatariTheme.sizes.readableWidth)) {
@@ -68,27 +69,21 @@ internal fun VideoPlayerEpisodeChangeError(
         ) {
             Button(label = stringResource(MR.strings.action_close), onClick = onDismiss, style = ButtonStyle.Text)
             sourceChoice?.let { SourceChoiceButton(it, style = ButtonStyle.Text) }
-            onSignIn?.let {
-                Button(
-                    label = stringResource(MR.strings.action_sign_in),
-                    onClick = it,
-                    modifier = Modifier.firstKeyTakesOffer(),
-                )
-            } ?: onOpenWebView?.let {
+            fix?.let { SourceFixButton(it) } ?: onOpenWebView?.let {
                 Button(
                     label = stringResource(MR.strings.action_open_in_web_view),
                     onClick = it,
                     style = ButtonStyle.Text,
                 )
             }
-            if (fix != null) {
-                fix.action?.let { MissingSourceFixButton(it) }
+            if (missing != null) {
+                missing.action?.let { SourceFixButton(it) }
             } else {
                 Button(
                     label = stringResource(MR.strings.action_retry),
                     onClick = onRetry,
-                    modifier = if (onSignIn != null) Modifier else Modifier.firstKeyTakesOffer(),
-                    style = if (onSignIn != null) ButtonStyle.Text else ButtonStyle.Filled,
+                    modifier = if (fix != null) Modifier else Modifier.firstKeyTakesOffer(),
+                    style = if (fix != null) ButtonStyle.Text else ButtonStyle.Filled,
                 )
             }
         }

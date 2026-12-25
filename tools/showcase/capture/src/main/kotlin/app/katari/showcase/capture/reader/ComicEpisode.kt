@@ -1,6 +1,7 @@
 package app.katari.showcase.capture.reader
 
 import androidx.test.uiautomator.By
+import app.katari.showcase.capture.ShowcaseDevice.boundsOf
 import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.dragUp
 import app.katari.showcase.capture.ShowcaseDevice.find
@@ -20,7 +21,7 @@ internal fun openComicEpisode() {
     if (!device.hasObject(By.text(ENGLISH_EPISODE))) {
         // The Resume button floats over the bottom of the list, and Android leaves out of the tree what it covers, so
         // the episode's row is brought up to the middle of the screen first.
-        val below = find(By.text(JAPANESE_EPISODE)).visibleBounds.top - device.displayHeight / 2
+        val below = boundsOf(By.text(JAPANESE_EPISODE)).top - device.displayHeight / 2
         if (below > 0) dragUp(below.toFloat() / device.displayHeight)
         // The chip shows once the merge's editions have loaded, after the episodes.
         tap(By.desc(COPIES).hasAncestor(By.clickable(true).hasChild(By.text(JAPANESE_EPISODE))))

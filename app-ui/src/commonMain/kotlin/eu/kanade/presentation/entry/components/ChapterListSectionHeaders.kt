@@ -68,7 +68,7 @@ internal fun MergedMemberHeader(
             onLongClick = { actions.onSelectTitle(memberId) },
             error = failure != null,
             actions = {
-                if (failure != null) TitleFailureActions(memberId, title, actions)
+                if (failure != null) TitleFailureActions(memberId, title, failure, actions)
                 IconButton(
                     icon = MaterialSymbols.AutoMirroredRounded.OpenInNew,
                     contentDescription = stringResource(MR.strings.action_open_named, title),

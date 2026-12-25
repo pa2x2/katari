@@ -1,8 +1,8 @@
 package app.katari.entry.viewer.chrome.ui.tools
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -31,8 +31,9 @@ class ViewerToolsState<T : Enum<T>> internal constructor(
     private val catalogue: ViewerToolCatalogue<T>,
     /** Where the viewer keeps its layout, which every change while arranging goes to. */
     internal val setting: Preference<ViewerToolLayout<T>>,
+    saved: State<ViewerToolLayout<T>>,
 ) {
-    internal var saved by mutableStateOf(setting.get())
+    private val saved by saved
 
     /** The layout as arranged so far, which [saved] follows a moment behind; null outside arranging. */
     private var arranged by mutableStateOf<ViewerToolLayout<T>?>(null)
@@ -197,8 +198,6 @@ fun <T : Enum<T>> rememberViewerToolsState(
     catalogue: ViewerToolCatalogue<T>,
     setting: Preference<ViewerToolLayout<T>>,
 ): ViewerToolsState<T> {
-    val saved by setting.collectAsState()
-    val state = remember(catalogue, setting) { ViewerToolsState(catalogue, setting) }
-    SideEffect { state.saved = saved }
-    return state
+    val saved = setting.collectAsState()
+    return remember(catalogue, setting, saved) { ViewerToolsState(catalogue, setting, saved) }
 }

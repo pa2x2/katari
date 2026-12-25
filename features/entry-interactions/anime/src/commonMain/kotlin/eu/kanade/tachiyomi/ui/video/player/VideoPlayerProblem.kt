@@ -2,10 +2,10 @@ package eu.kanade.tachiyomi.ui.video.player
 
 import app.katari.core.platform.network.ConnectionProblem
 import app.katari.core.platform.network.ownConnectionProblem
-import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.viewer.missingsource.ViewedMissingSource
 import app.katari.video.engine.spi.player.VideoPlayerError
 import dev.icerock.moko.resources.StringResource
+import tachiyomi.domain.source.service.SourceFix
 import tachiyomi.i18n.*
 
 /**
@@ -15,8 +15,8 @@ import tachiyomi.i18n.*
 internal data class VideoPlayerProblem(
     val cause: Cause,
     val details: String? = null,
-    /** The sign-in page of a source that answers only once the person signs in, which the screens offer instead. */
-    val signIn: EntrySignInPage? = null,
+    /** What the source needs of the person first, such as signing in, which the screens offer ahead of a retry. */
+    val fix: SourceFix? = null,
     /** The episode's source under [Cause.SourceMissing], which the screens offer to bring back. */
     val missingSource: ViewedMissingSource? = null,
 ) {

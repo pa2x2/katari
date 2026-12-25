@@ -678,8 +678,7 @@ internal class ReaderViewModel(
                     throw e
                 }
                 logcat(LogPriority.ERROR, e) { "Failed to open the initial reader chapter" }
-                val signIn = manga?.let { webViewFeature.resolveSignIn(it.source, e) }
-                mutableState.update { it.copy(startupState = e.toReaderStartupFailure(signIn)) }
+                mutableState.update { it.copy(startupState = e.toReaderStartupFailure()) }
             }
         }
     }

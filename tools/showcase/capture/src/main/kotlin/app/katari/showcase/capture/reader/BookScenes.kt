@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import app.katari.showcase.capture.ShowcaseDevice.awaitStill
+import app.katari.showcase.capture.ShowcaseDevice.boundsOf
 import app.katari.showcase.capture.ShowcaseDevice.capture
 import app.katari.showcase.capture.ShowcaseDevice.device
 import app.katari.showcase.capture.ShowcaseDevice.find
@@ -51,7 +52,7 @@ class BookScenes {
         awaitStill()
         // The reader lays out each paragraph as a text of its own, and this one runs over two lines: the press lands in
         // its first word, past the indent, and the drag ends past the last word of its second line.
-        val paragraph = find(By.textStartsWith(SELECTED_PARAGRAPH)).visibleBounds
+        val paragraph = boundsOf(By.textStartsWith(SELECTED_PARAGRAPH))
         pressAndDrag(
             startX = paragraph.left + paragraph.width() / 10,
             startY = paragraph.top + paragraph.height() / 4,
