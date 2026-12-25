@@ -27,6 +27,9 @@ import app.katari.presentation.kit.window.LocalWindowFullScreen
  * scrolling that follows a touchpad's fingers ([ScrollsPrecisely]) and the density of the session's scale and the
  * interface size.
  *
+ * [connections] tie the window to the rest of the app. They run from the moment the window opens, hidden in the tray too:
+ * [uiRoot] holds its content back until the window has a size, which a window that was never shown doesn't.
+ *
  * It reads from [graph] only what draws the window. The crash screen runs beside other processes of the app, so nothing
  * here may build what loads extensions, resumes work or writes the app's files; that belongs in [KatariWindow].
  */
@@ -39,6 +42,7 @@ internal fun ApplicationScope.AppWindowFrame(
     onQuit: () -> Unit,
     uiRoot: @Composable (content: @Composable () -> Unit) -> Unit,
     visible: Boolean = true,
+    connections: @Composable (WindowPlatformContext) -> Unit = {},
     content: @Composable (WindowPlatformContext) -> Unit,
 ) {
     val opening = remember(state) { OpeningBounds(state) }
@@ -58,6 +62,7 @@ internal fun ApplicationScope.AppWindowFrame(
         RestoresFloatingBounds(window, state, graph.windowPreferences)
         LeavesFullScreenToMaximized(window, state)
         ScrollsPrecisely(window, graph.displayBackend)
+        connections(platformContext)
         CompositionLocalProvider(
             LocalPlatformContext provides platformContext,
             LocalWindowFullScreen provides fullScreen,
