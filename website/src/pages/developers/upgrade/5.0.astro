@@ -16,7 +16,7 @@ const build = `
 
   dependencies {
 -     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-4.1.0")
-+     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.0.0")
++     compileOnly("com.github.pa2x2.katari:entry-source-api:sdk-5.0.1")
   }
 `;
 
@@ -47,7 +47,8 @@ const destructuring = `
 >
   <Task id="build" title="Build against 5.0">
     <p>
-      Move the SDK to <code>sdk-5.0.0</code> and start the release count over at <code>5.0.0</code>, as
+      Move the SDK to <code>sdk-5.0.1</code>, since release builds against <code>sdk-5.0.0</code> fail on Android Gradle Plugin 9, and
+      start the release count over at <code>5.0.0</code>, as
       <a href="/developers/project/#versions">Version numbers</a> describes.
     </p>
     <Snippet file="build.gradle.kts" lang="kotlin" code={build} diff />

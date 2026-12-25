@@ -194,6 +194,7 @@ class ExampleNovels : EntryHttpSource(), ChapterListPartsSource {
         val document = fetch("$baseUrl\${entry.url}/chapters?page=$page")
         val pages = document.select(".pagination a.page").size
         return ChapterListPart(
+            // As in Chapters, but with url = getUrlWithoutDomain(…): only EntryImageHttpSource has setUrlWithoutDomain
             chapters = chapters(document),
             rest = if (page < pages) {
                 ChapterListRest.More(token = "\${page + 1}", loaded = page, total = pages)
@@ -676,13 +677,15 @@ private suspend fun search(url: String): SearchResponse {
     <Snippet lang="kotlin" code={groups} />
     <ul>
       <li>
-        Katari shows each group as a section headed by its <code>title</code>, sorts and reads chapters group by group in the order of
-        <code>chapterGroups</code>, and counts duplicate and missing chapter numbers within each group, so numbering may start over in
+        When a title has more than one group, Katari shows each as a section headed by its <code>title</code>. It sorts and reads chapters
+        group by group in the order of <code>chapterGroups</code>, and counts duplicate and missing chapter numbers within each group, so
+        numbering may start over in
         every volume.
       </li>
       <li>
         The <code>key</code> ties chapters to their group and keeps the user's open and closed sections; keep it when the title changes.
-        A chapter without a group, or with a key the refresh doesn't list, goes under <strong>Other chapters</strong>.
+        A chapter without a group, or with a key the refresh doesn't list, goes under <strong>Other chapters</strong>, or
+        <strong>Other episodes</strong> for a show.
       </li>
       <li>A group with no chapters yet, such as an announced volume, shows as empty.</li>
       <li>Katari reads <code>chapterGroups</code> only when <code>fetchChapters</code> asked for chapters.</li>
@@ -826,7 +829,8 @@ private suspend fun search(url: String): SearchResponse {
         it, the connection fails with <code>LocalNetworkAccessDeniedException</code>, an <code>IOException</code> the user sees.
       </li>
     </ul>
-    <p>Requests are built and sent with these, from <code>eu.kanade.tachiyomi.network</code>:</p>
+    <p>Requests are built and sent with these, from <code>eu.kanade.tachiyomi.network</code>, with <code>rateLimit</code> and
+      <code>rateLimitHost</code> in its <code>interceptor</code> package:</p>
     <Members>
       <Member signature="fun GET(url: String, headers: Headers = DEFAULT_HEADERS, cache: CacheControl = DEFAULT_CACHE_CONTROL): Request">
         Another overload takes the <code>url</code> as an <code>HttpUrl</code>. <code>headers</code> is empty unless given, and
@@ -839,12 +843,12 @@ private suspend fun search(url: String): SearchResponse {
       </Member>
       <Member signature="suspend fun Call.await(): Response">Sends the request and returns the response, whatever its status.</Member>
       <Member signature="suspend fun Call.awaitSuccess(): Response">
-        The same, but closes a response whose status isn't 2xx and throws <code>HttpException</code>, whose message, such as
-        <code>HTTP error 404</code>, the user sees.
+        The same, but closes a response whose status isn't 2xx and throws <code>HttpException</code>, which the user sees as
+        <strong>HTTP 404, check website in WebView</strong>.
       </Member>
       <Member signature="suspend fun OkHttpClient.get(url: String, headers: Headers = DEFAULT_HEADERS, cache: CacheControl = DEFAULT_CACHE_CONTROL): Response">
-        Short for <code>newCall(GET(url, headers, cache)).awaitSuccess()</code>. It also takes an <code>HttpUrl</code>, and
-        <code>post</code> does the same for <code>POST</code>.
+        Short for <code>newCall(GET(url, headers, cache)).awaitSuccess()</code>. It also takes an <code>HttpUrl</code>.
+        <code>post</code> does the same for <code>POST</code>, with the address only as a <code>String</code>.
       </Member>
       <Member signature="fun OkHttpClient.Builder.rateLimit(permits: Int, period: Duration = 1.seconds)">
         At most <code>permits</code> requests per <code>period</code>, a <code>kotlin.time.Duration</code>. <code>rateLimit(2)</code>
@@ -855,8 +859,8 @@ private suspend fun search(url: String): SearchResponse {
       </Member>
     </Members>
     <p>
-      Library updates and downloads ask for many titles at once, so set a rate limit even if browsing feels fine without one. Network
-      failures reach the user as the <code>IOException</code> OkHttp throws.
+      Library updates and downloads ask for many titles at once, so set a rate limit even if browsing feels fine without one. Katari
+      explains network failures in its own words, so let the <code>IOException</code> OkHttp throws through.
     </p>
     <p>For a site with an API, decode its JSON with the instance Katari provides:</p>
     <Snippet lang="kotlin" code={json} />

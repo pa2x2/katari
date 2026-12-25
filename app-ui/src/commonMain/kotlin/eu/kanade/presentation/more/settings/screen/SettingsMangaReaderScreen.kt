@@ -289,16 +289,12 @@ class SettingsMangaReaderScreen : AppEntryViewerSettingsScreenProjection() {
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = imageScaleTypePref,
-                    entries = MangaReaderSettings.ImageScaleType
-                        .mapIndexed { index, it -> index + 1 to stringResource(it) }
-                        .toMap(),
+                    entries = MangaReaderSettings.ImageScaleType.mapValues { stringResource(it.value) },
                     title = stringResource(MR.strings.pref_image_scale_type),
                 ),
                 Preference.PreferenceItem.ListPreference(
                     preference = settings.profilePreference(settingBinder, settings.pager.zoomStart),
-                    entries = MangaReaderSettings.ZoomStart
-                        .mapIndexed { index, it -> index + 1 to stringResource(it) }
-                        .toMap(),
+                    entries = MangaReaderSettings.ZoomStart.mapValues { stringResource(it.value) },
                     title = stringResource(MR.strings.pref_zoom_start),
                 ),
                 Preference.PreferenceItem.SwitchPreference(

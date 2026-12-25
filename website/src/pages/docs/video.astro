@@ -19,7 +19,7 @@ import { leavesSite } from "../../site/links.ts";
       <li>While an episode plays, tap the settings button at the top.</li>
       <li>Under <strong>Player</strong>, pick <strong>Auto</strong>, <strong>Built-in</strong> or <strong>mpv</strong>.</li>
     </ol>
-    <p>The choice applies to the whole title. On Auto, the same row says which player is in use and why.</p>
+    <p>The choice applies to the whole title. When Auto has moved to another player, the same row says which one and why.</p>
   </Task>
 
   <Task id="mpv-addon" title="The mpv add-on" platform="Android">
@@ -75,7 +75,7 @@ import { leavesSite } from "../../site/links.ts";
     <p>
       <strong>Playback speed</strong> in the player's settings steps any speed from 0.25x to 4x by 0.05x, with the usual speeds below it;
       select its value to type one. A speed picked there lasts until you close the player. Holding the video plays it at twice the speed
-      you chose.
+      you chose, up to 4x.
       <Path>Settings › Players › Anime player › Default speed</Path> sets the speed every episode starts at.
     </p>
     <p>
@@ -104,8 +104,8 @@ import { leavesSite } from "../../site/links.ts";
       <Path>⋮ › Reset settings for this series</Path> keeps them and resets things like the speed, the subtitle track and the picture.
     </p>
     <p>
-      If a server fails while an episode loads, the player tells you and tries the next one. It never leaves a server you picked
-      yourself; tap <strong>Try another server</strong> instead.
+      If a server fails while an episode loads, the player tells you and tries up to two others. It stays on a server you have just picked
+      yourself; tap <strong>Try another server</strong> then.
     </p>
     <WideShots
       shots={[
@@ -172,11 +172,11 @@ import { leavesSite } from "../../site/links.ts";
 
   <Task id="resume" title="Go on where you stopped">
     <p>
-      <strong>Resume</strong> on a title's page opens the episode you watched last, or the next unwatched one if you finished it.
+      <strong>Resume</strong> on a title's page opens the episode you watched last, or the first unwatched one if you finished it.
     </p>
     <p>
       An episode counts as watched once you're 90% through. If you stop it after that but before its end, it still goes on from there next
-      time, and so does an episode you are watching again. The player then offers <strong>Start over</strong>.
+      time, until you start another episode, and so does an episode you are watching again. The player then offers <strong>Start over</strong>.
     </p>
   </Task>
 
@@ -197,7 +197,8 @@ import { leavesSite } from "../../site/links.ts";
       Downloading episodes opens a sheet where you choose the quality, with the approximate size of each where the site tells it, and the
       dub, server, subtitles and audio when the source offers a choice. Subtitles start on the track the player would show; pick <strong>None</strong> to leave them out.
     </p>
-    <p>Downloads resume after an interruption, keep their skip marks, and play in either player.</p>
+    <p>After an interruption, a video that comes in parts goes on from the ones it has, and one that is a single file starts over.
+      Downloads keep their skip marks and play in either player.</p>
     <Callout label="Can't be downloaded">
       <p>Live streams, copy-protected videos and episodes offered only as torrents.</p>
     </Callout>

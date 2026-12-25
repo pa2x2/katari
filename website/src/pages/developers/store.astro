@@ -101,7 +101,7 @@ const index = `
         </tr>
         <tr>
           <td><code>iconUrl</code></td>
-          <td>Optional. Full address of the store's icon, a square PNG shown beside its name in <strong>Extension stores</strong>. Without one, Katari shows the name's first letter.</td>
+          <td>Optional. Full address of the store's icon, a square PNG shown beside its name in <strong>Extension stores</strong>. Without one, Katari shows a label icon.</td>
         </tr>
         <tr>
           <td><code>extensionList.extensions</code></td>
@@ -121,8 +121,9 @@ const index = `
           <td><code>extensionLib</code></td>
           <td>
             The SDK the extension is built with, the first two parts of its <code>versionName</code>, such as
-            <code>"{sdk.family}"</code>. Katari hides extensions built with an SDK it doesn't load, and a value that isn't numbers, such
-            as <code>"3.x"</code>, fails the whole store's list.
+            <code>"{sdk.family}"</code>. Katari lists an extension built with an SDK it doesn't load as
+            <strong>Unsupported SDK</strong> and doesn't install it. A value that isn't numbers, such as <code>"3.x"</code>, fails the
+            whole store's list.
           </td>
         </tr>
         <tr>
@@ -142,7 +143,8 @@ const index = `
           <td><code>supportedEntryTypes</code></td>
           <td>
             Optional, on each source: <code>MANGA</code>, <code>ANIME</code> or <code>BOOK</code>, for the type badges and the
-            <strong>Content types</strong> filter. Leave it out and the source shows only when that filter includes unspecified sources.
+            <strong>Content types</strong> filter. Leave it out and the source is hidden once the user picks types in that filter without
+            <strong>Not specified</strong>.
           </td>
         </tr>
       </tbody>

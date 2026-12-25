@@ -33,7 +33,8 @@ volumes:
     <ul>
       <li>Docker on an x86_64 or arm64 machine that stays on.</li>
       <li>
-        Room for every account's covers, fonts, added subtitles and the backups devices keep there, which take most of the space, and their libraries and
+        Room for every account's covers, fonts, added subtitles and upscaling models, and the backups devices keep there, which take most
+        of the space, and their libraries and
         history, which take little.
       </li>
       <li>
@@ -85,8 +86,8 @@ volumes:
       <li>
         <strong>Invite</strong> someone, with a note of who it's for if you like: the page shows the server address, an invite code and
         a QR code, and <strong>Copy link</strong> copies a link to send that opens Katari with the invite filled in. The person opens the
-        link, scans the QR code under <Path>Settings › Sync › Scan a code</Path>, or types the address and code under
-        <strong>Enter a code</strong>, and chooses their own username and password. An invite works once, for 1 day. Until it's used,
+        link, scans the QR code under <Path>Settings › Sync › Scan a code</Path> on Android, or types the address and code under
+        <strong>Enter a code</strong> on Linux, and chooses their own username and password. An invite works once, for 1 day. Until it's used,
         it's listed under <strong>Invites</strong> on <strong>Accounts</strong>, where <strong>Cancel</strong> stops its code working.
       </li>
       <li>
@@ -101,7 +102,8 @@ volumes:
       </li>
       <li>
         <strong>Reset password</strong> makes a reset code for someone who forgot theirs, shown with a QR code. They scan it under
-        <Path>Settings › Sync › Scan a code</Path>, type it under <strong>Enter a code</strong>, or enter it on the web page's sign-in under
+        <Path>Settings › Sync › Scan a code</Path> on Android, type it under <strong>Enter a code</strong> on Linux, or enter it on the
+        web page's sign-in under
         <strong>Forgot your password?</strong>, and choose a new password. Their old password works until then; a code works once, for 1 day.
       </li>
     </ul>
@@ -117,7 +119,8 @@ volumes:
       ]}
     />
     <p>
-      Everyone can sign in to the web page to see their devices and how much their library, covers, fonts and subtitles take, change their password,
+      Everyone can sign in to the web page to see their devices and how much their library, covers, fonts, subtitles, upscaling models and
+      backups take, change their password,
       remove a device, or delete their synced data or their whole account under <strong>My account</strong>. Its <strong>Backups</strong>
       lists the backups each device keeps on the server, to download or delete, and <strong>Upload a backup</strong> adds a backup file
       that every device then lists under <strong>Restore backup</strong>. An admin sees the same
@@ -151,7 +154,7 @@ volumes:
       <li>passes the <code>Host</code> header on unchanged, since invites show the address the browser used;</li>
       <li>appends to <code>X-Forwarded-For</code> and sets <code>X-Forwarded-Proto</code>;</li>
       <li>allows WebSocket upgrades, which bring changes to devices as they happen;</li>
-      <li>accepts request bodies up to 64 MB, the largest cover or font a device uploads.</li>
+      <li>accepts request bodies up to 512 MB, the largest backup a device uploads.</li>
     </ul>
     <p>nginx does none of these by default. In the <code>server</code> block that holds your certificate:</p>
     <Snippet
@@ -165,7 +168,7 @@ volumes:
     proxy_set_header Host $http_host;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
-    client_max_body_size 64m;
+    client_max_body_size 512m;
 }`}
     />
     <p>
@@ -196,7 +199,7 @@ volumes:
         </tr>
         <tr>
           <td><code>KATARI_SYNC_MAX_FILE_BYTES</code></td> <td data-label="Default">64 MiB</td>
-          <td data-label="What it sets">The largest cover or font a device can upload, in bytes.</td>
+          <td data-label="What it sets">The largest cover, font, subtitle or upscaling model a device can upload, in bytes.</td>
         </tr>
         <tr>
           <td><code>KATARI_SYNC_MAX_BACKUP_BYTES</code></td> <td data-label="Default">512 MiB</td>
@@ -289,15 +292,16 @@ ${SYNC_SERVER_RUN}`}
     </p>
     <p>
       A new version can change the database so that older versions can't open it, and its release notes say so. Before it does, the
-      server saves a copy of the database as it was in <code>/data/backups</code>, named after the version that wrote it, and keeps the
-      last three. To go back, put the copy in place and start that version, such as
+      server saves a copy of the database as it was in <code>/data/backups</code>, named after the version that wrote it, or
+      <code>schema-</code> and a number when that was older than 1.2.0, and keeps the last three. To go back, put the copy in place and
+      start that version, such as
       <code>{SYNC_SERVER_IMAGE.replace(":latest", ":1.1.2")}</code>:
     </p>
     <Snippet
       lang="shell"
       code={`docker stop katari-sync
 docker run --rm --user 1000:1000 -v katari-sync:/data alpine \\
-  cp /data/backups/katari-sync-1.1.2-20261201T120000Z.db /data/katari-sync.db`}
+  cp /data/backups/katari-sync-schema-6-20261201T120000Z.db /data/katari-sync.db`}
     />
     <p>Devices that synced after the upgrade send the server what the copy is missing, as after a restore.</p>
   </Task>

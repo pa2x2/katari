@@ -124,8 +124,8 @@ VideoStream(
       </Member>
     </Members>
     <p>
-      The player shows the message of an exception <code>getMedia</code> throws. Katari gives up on <code>getMedia</code> after 15
-      seconds.
+      The player shows the message of an exception <code>getMedia</code> throws. When it plays an episode, Katari gives up on
+      <code>getMedia</code> after 15 seconds.
     </p>
   </Task>
 
@@ -202,7 +202,8 @@ VideoStream(
       </li>
       <li>
         Katari plays the stream the user chose for the title, or the one your <code>streamKey</code> names, or the one closest to the
-        preferred quality. If it fails to load, Katari tries the next.
+        preferred quality. If its link can't be found or its format can't be told, Katari tries the next, up to three in all, unless the
+        user picked that stream. When a stream then fails to play, the player goes on to the next server instead.
       </li>
       <li>
         Give each stream a <code>key</code> that stays the same from one episode to the next, so the user's choice carries over.
@@ -236,7 +237,7 @@ VideoStream(
         it should keep. Katari keeps the stream's <code>key</code> itself. The new stream can add subtitles, audio tracks or markers that
         only the resolved stream has.
       </li>
-      <li>Throw when the stream can't be played, and Katari moves on to the next.</li>
+      <li>Throw when the stream can't be played, and Katari moves on to the next, unless the user picked this one.</li>
     </ul>
   </Task>
 
@@ -262,7 +263,7 @@ VideoStream(
     </Members>
     <p>
       Katari remembers the user's choice by the track's label and language, so keep those the same across episodes. Until the user
-      chooses, the track marked <code>isDefault</code> shows.
+      chooses, the track marked <code>isDefault</code> shows, or the first when none is marked.
     </p>
   </Task>
 
@@ -305,32 +306,36 @@ VideoStream(
       </thead>
       <tbody>
         <tr><td><code>INTRO</code>, <code>RECAP</code></td> <td>Offers to skip it, or skips it.</td></tr>
-        <tr><td><code>MIXED_INTRO</code></td> <td>An intro that is also part of the story. Offers to skip it, but never skips it automatically.</td></tr>
+        <tr>
+          <td><code>MIXED_INTRO</code>, <code>MIXED_OUTRO</code></td>
+          <td>An intro or end credits that are also part of the story. Offers to skip them, but never skips them automatically.</td>
+        </tr>
         <tr>
           <td><code>OUTRO</code>, <code>PREVIEW</code></td>
           <td>End credits and a preview of the next episode. When they run to the end, the button goes to the next episode.</td>
         </tr>
-        <tr><td><code>CHAPTER</code></td> <td>A named section, shown on the seek bar only.</td></tr>
+        <tr><td><code>CHAPTER</code></td> <td>A named section, shown on the seek bar and in the player's list of chapters. Never offered for skipping.</td></tr>
       </tbody>
     </table>
   </Task>
 
   <Task id="mpv" title="mpv">
     <p>
-      Users who install the <a href="/docs/video/#mpv-addon">mpv add-on</a> can play video in mpv. Options a stream needs
-      from mpv go in <code>mpvOptions</code>, without the leading dashes:
+      On Linux, every video plays in mpv. On Android, users who install the <a href="/docs/video/#mpv-addon">mpv add-on</a> can play video in
+      it too. Options a stream needs from mpv go in <code>mpvOptions</code>, without the leading dashes:
     </p>
     <Snippet lang="kotlin" code={mpv} />
     <p>
-      A stream with <code>mpvOptions</code> plays in mpv when the add-on is installed and the user leaves the player on Auto. Your options
-      override Katari's, and the built-in player ignores them.
+      Your options override Katari's. On Android, a stream with <code>mpvOptions</code> plays in mpv when the add-on is installed and the
+      player is on Auto or mpv, and Android's built-in player ignores them.
     </p>
   </Task>
 
   <Task id="downloads" title="Downloads">
     <p>
-      A download takes a single file when the episode has one, and HLS or DASH otherwise, at one resolution. It keeps one audio track,
-      the subtitles the player would show, and the markers. Live and DRM-protected streams can't be downloaded.
+      A download takes the stream nearest the quality the user chose, and a single file before HLS or DASH at the same resolution. It
+      keeps the audio and subtitles inside the stream, one of the separate audio tracks, the separate subtitles the player would show,
+      and the markers. Live and DRM-protected streams can't be downloaded, nor can one whose separate audio track is DASH.
     </p>
   </Task>
 </GuidePage>

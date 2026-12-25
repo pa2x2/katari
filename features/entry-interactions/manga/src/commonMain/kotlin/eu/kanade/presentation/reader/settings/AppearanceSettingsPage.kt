@@ -70,18 +70,17 @@ internal fun ColumnScope.AppearanceSettingsPage(
 private fun ColumnScope.PagedPageAppearance(screenModel: ReaderSettingsScreenModel) {
     val settings = screenModel.settings
     val scope = rememberCoroutineScope()
-    // Both are kept counting from 1
     ViewerSettingChipsRow(
         title = stringResource(MR.strings.pref_image_scale_type),
         binding = settings.imageScaleType,
-        values = (1..MangaReaderSettings.ImageScaleType.size).toList(),
-        label = { stringResource(MangaReaderSettings.ImageScaleType[it - 1]) },
+        values = MangaReaderSettings.ImageScaleType.keys.toList(),
+        label = { stringResource(MangaReaderSettings.ImageScaleType.getValue(it)) },
     )
     ViewerSettingChipsRow(
         title = stringResource(MR.strings.pref_zoom_start),
         binding = settings.zoomStart,
-        values = (1..MangaReaderSettings.ZoomStart.size).toList(),
-        label = { stringResource(MangaReaderSettings.ZoomStart[it - 1]) },
+        values = MangaReaderSettings.ZoomStart.keys.toList(),
+        label = { stringResource(MangaReaderSettings.ZoomStart.getValue(it)) },
     )
 
     val dualPageSplitPaged by settings.dualPageSplitPaged.state.collectAsState()

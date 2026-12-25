@@ -51,8 +51,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       for 14 days after it arrives.
     </p>
     <p>
-      Each profile syncs as itself, so a family's profiles stay apart on every device. In a profile's menu under
-      <Path>Settings › Profiles</Path>, <strong>Sync this profile</strong> turns it on or off for this device. Turning it off removes the
+      Each profile syncs as itself, so a family's profiles stay apart on every device. The default profile always syncs. In the menu
+      of any other, under <Path>Settings › Profiles</Path>, <strong>Sync this profile</strong> turns it on or off for this device. Turning
+      it off removes the
       profile from this device with its downloads and the settings kept only here; it stays in your account, and syncing it here again
       brings back what syncs, but not those. A profile made on another
       device comes here on its own, unless <strong>Ask before a new profile comes here</strong> is on. Titles whose extension isn't
@@ -77,8 +78,8 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       <li>Sign in with the username and password the server's admin gave you.</li>
     </ol>
     <p>
-      With an invite instead, select <strong>Scan a code</strong> and scan its QR code, or <strong>Enter a code</strong> and type the
-      server address and invite code, then choose your own username and password. The phone's own camera app opens the QR code in
+      With an invite instead, select <strong>Scan a code</strong> on Android and scan its QR code, or <strong>Enter a code</strong> on Linux
+      and type the server address and invite code. Then choose your own username and password. The phone's own camera app opens the QR code in
       Katari too.
     </p>
     <p>
@@ -98,8 +99,10 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     <p>
       When this device and the account both have data, <strong>Before the first sync</strong> shows how they come together: libraries, read
       state, history and progress are merged. This device's data counts as older than any change in the account, so it fills in what the
-      account lacks, and where the two differ, the account's change wins, a removal included. Each of this device's profiles either pairs with one of the account's
-      or is added as new; where only the name matches, choose <strong>Same as</strong> that profile or <strong>Add as new</strong>. For each
+      account lacks, and where the two differ, the account's change wins, a removal included. Each of this device's profiles
+      pairs with one of the account's or is added as new. Where only the name matches, choose <strong>Same as</strong> that profile or
+      <strong>Add as new</strong>. One the account doesn't have can also stay here without syncing, with <strong>Only on this
+      device</strong>, unless it is the default profile. For each
       paired profile, choose whether the account's settings or this device's settings are kept. Settings tied to the device, such as screen,
       storage and network ones, are never replaced.
     </p>
@@ -123,8 +126,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
     <ol>
       <li>On a device that already syncs, open <Path>Settings › Sync › Link a device</Path>. It shows a code that works for two minutes.</li>
       <li>
-        On the new device, open <Path>Settings › Sync</Path> and select <strong>Scan a code</strong>. Without a camera, select
-        <strong>Enter a code</strong> and type the server address and code instead.
+        On the new device, open <Path>Settings › Sync</Path>. On Android, select <strong>Scan a code</strong>, or
+        <strong>Enter the code instead</strong> there to type it. On Linux, select <strong>Enter a code</strong> and type the server address
+        and code.
       </li>
       <li>Confirm <strong>Join</strong>.</li>
     </ol>
@@ -133,7 +137,10 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       With no device that syncs at hand, such as when your only one broke, sign in to your account's web page on the server and select
       <strong>Show a code</strong> under <strong>Connect a device</strong>.
     </p>
-    <p>On a new install, pick <strong>I use Katari on another device</strong> in setup: it goes straight to linking.</p>
+    <p>
+      On a new install, pick <strong>I use Katari on another device</strong> in setup. It skips the
+      appearance step and, after storage and permissions, asks you to link this device.
+    </p>
   </Task>
 
   <Task
@@ -202,8 +209,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
 
   <Task id="questions" title="Needs your answer">
     <p>
-      Most changes on two devices merge on their own. A few can't, so Katari keeps both and asks: the entry shows a banner, a notification
-      says <strong>Open Sync to choose</strong>, and the Sync page offers <strong>Review and answer</strong>.
+      Most changes on two devices merge on their own. A few can't, so Katari keeps both and asks: the title's page shows a banner, a
+      notification says a question needs your answer when Katari isn't in front, and the Sync page offers
+      <strong>Review and answer</strong>.
     </p>
     <ul>
       <li>
@@ -241,7 +249,9 @@ import { plannedCapture } from "../../media/planned-captures.ts";
   <Task id="status" title="What the status means">
     <p>
       Sync's status icon sits in the app bar of Library, Updates, History and Statistics, or at the foot of the sidebar in a wide window,
-      and opens the Sync page. Press and hold it to sync at once. When sync stops until you act, a message on the screen you're on says why. On the Sync page,
+      and opens the Sync page. Press and hold it to sync at once. When sync stops because you have to sign in again, or because the
+      server was reset, your account disabled or this device removed, a message says so, or a notification when Katari isn't in front. On
+      the Sync page,
       <strong>Live</strong> after the account means changes from other devices arrive as they happen.
     </p>
     <table>
@@ -296,7 +306,7 @@ import { plannedCapture } from "../../media/planned-captures.ts";
           </td>
         </tr>
         <tr>
-          <td><strong>Sync failed on this device</strong></td>
+          <td><strong>Sync failed</strong></td>
           <td>
             Something on the device stopped the sync, not the connection. <strong>Sync now</strong> tries again; if it keeps failing, update
             Katari, and report it with the crash logs from <Path>Settings › Advanced</Path>.
@@ -328,12 +338,13 @@ import { plannedCapture } from "../../media/planned-captures.ts";
           <td><strong>Your sync server was reset</strong></td>
           <td>
             The server has no accounts now. Once whoever runs it has set it up again, <strong>Sign in again</strong> with the account they make
-            for you, or take an invite from them with <strong>Scan a code</strong> or <strong>Enter a code</strong>. This device fills the server
+            for you, or take an invite from them with <strong>Scan a code</strong> on Android or <strong>Enter a code</strong> on Linux.
+            This device fills the server
             in.
           </td>
         </tr>
         <tr>
-          <td><strong>Your account was disabled</strong></td>
+          <td>Your account on the server <strong>was disabled</strong></td>
           <td>
             The server's admin disabled the account. The device keeps everything, and syncing resumes by itself once the account is enabled
             again.

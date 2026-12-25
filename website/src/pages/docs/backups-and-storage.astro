@@ -41,10 +41,6 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         Tick what to keep: library entries, chapters, history, categories, all read entries, app settings, extension stores and
         source settings.
       </li>
-      <li>
-        <strong>Include sensitive settings (e.g., login tokens)</strong> adds logins and other private settings. Keep a backup with
-        them somewhere only you can reach.
-      </li>
     </ol>
     <p>
       With more than one profile, the screen also lists them, all ticked. Untick the ones to leave out. Locked ones ask to be unlocked
@@ -89,8 +85,11 @@ import { plannedCapture } from "../../media/planned-captures.ts";
       Each app names its backups after itself, so they can share one folder: <code>katari_2026-10-13_09-30.tachibk</code> from Katari,
       <code>katari.foss_…</code> from Katari FOSS and <code>katari.desktop_…</code> from Katari for Linux.
     </p>
-    <Callout label="No logins">
-      <p>Automatic backups never include sensitive settings. After restoring one, log in to your sources again.</p>
+    <Callout label="Logins">
+      <p>
+        A backup with source settings holds the logins extensions keep in those settings, so keep it somewhere only you can reach.
+        It leaves out sign-ins you made on a site in WebView.
+      </p>
     </Callout>
   </Task>
 
@@ -135,11 +134,11 @@ import { plannedCapture } from "../../media/planned-captures.ts";
         <tr><td><strong>Downloads</strong></td> <td>Keep the storage folder, or download again</td></tr>
         <tr>
           <td><strong>Extensions and their trust</strong></td>
-          <td>Install them again. Ones that didn't come from a restored extension store need trusting again</td>
+          <td>Install them again; LNReader plugins from a restored store install by themselves. Ones that didn't come from a restored extension store need trusting again</td>
         </tr>
         <tr><td><strong>Translation servers and API keys</strong></td> <td>Enter them again</td></tr>
         <tr><td><strong>Text recognition models</strong></td> <td>Katari offers to download them again when a page needs them</td></tr>
-        <tr><td><strong>Sensitive settings</strong>, unless ticked</td> <td>Log in to sources again</td></tr>
+        <tr><td><strong>Sign-ins on a site in WebView</strong></td> <td>Sign in on the site again</td></tr>
       </tbody>
     </table>
   </Task>
