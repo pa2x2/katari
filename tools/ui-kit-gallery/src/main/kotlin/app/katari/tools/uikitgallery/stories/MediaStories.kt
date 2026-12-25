@@ -89,6 +89,7 @@ import app.katari.presentation.kit.theme.ContentTone
 import app.katari.presentation.kit.theme.KatariTheme
 import app.katari.presentation.kit.theme.ReadingPalette
 import app.katari.presentation.kit.theme.TextRole
+import app.katari.presentation.kit.theme.VideoViewerTheme
 import app.katari.tools.uikitgallery.story.Specimen
 import app.katari.tools.uikitgallery.story.specimens
 import app.katari.tools.uikitgallery.story.window
@@ -137,23 +138,13 @@ internal val MediaStories = listOf(
         "player-controls",
         "Player controls",
         "MediaTimeline", "MediaMarksLine", "MediaVolumeControl", "MediaToolbar", "MediaToolbarButton",
-        "ViewerPanel", "VideoFrameSample",
+        "ViewerPanel", "VideoViewerTheme", "VideoFrameSample",
     ) {
-        ViewerPanelBackdrop.entries.forEach { backdrop ->
-            Specimen("ViewerPanel over $backdrop, top and bottom", bleeds = true) {
-                Box(Modifier.fillMaxWidth().height(KatariTheme.sizes.artworkLarge * 5)) {
-                    SampleArt(1)
-                    Box(Modifier.align(Alignment.TopCenter)) {
-                        ViewerPanel(ViewerPanelEdge.Top, backdrop) {
-                            AppBar("Frieren", subtitle = "Episode 4 – The Land Where Souls Rest", navigateUp = {
-                            }, actions = { AppBarActions(SamplePanelActions) })
-                        }
-                    }
-                    Box(Modifier.align(Alignment.BottomCenter)) {
-                        ViewerPanel(ViewerPanelEdge.Bottom, backdrop) { SamplePlayerControls() }
-                    }
-                }
-            }
+        Specimen("ViewerPanel over Pages, top and bottom", bleeds = true) {
+            SampleViewerPanels(ViewerPanelBackdrop.Pages)
+        }
+        Specimen("ViewerPanel over Video, top and bottom, in the VideoViewerTheme", bleeds = true) {
+            VideoViewerTheme { SampleViewerPanels(ViewerPanelBackdrop.Video) }
         }
         Specimen("Controls straight over video") { OverMedia { Column { SamplePlayerControls() } } }
         Specimen("MediaTimeline: compact, waiting, disabled") {
@@ -362,6 +353,26 @@ private fun PlaybackTime(time: String) {
 @Composable
 private fun SamplePage() {
     Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(KatariTheme.spacing.l)) { SampleArt(2) }
+}
+
+@Composable
+private fun SampleViewerPanels(backdrop: ViewerPanelBackdrop) {
+    Box(Modifier.fillMaxWidth().height(KatariTheme.sizes.artworkLarge * 5)) {
+        SampleArt(1)
+        Box(Modifier.align(Alignment.TopCenter)) {
+            ViewerPanel(ViewerPanelEdge.Top, backdrop) {
+                AppBar(
+                    "Frieren",
+                    subtitle = "Episode 4 – The Land Where Souls Rest",
+                    navigateUp = {},
+                    actions = { AppBarActions(SamplePanelActions) },
+                )
+            }
+        }
+        Box(Modifier.align(Alignment.BottomCenter)) {
+            ViewerPanel(ViewerPanelEdge.Bottom, backdrop) { SamplePlayerControls() }
+        }
+    }
 }
 
 @Composable

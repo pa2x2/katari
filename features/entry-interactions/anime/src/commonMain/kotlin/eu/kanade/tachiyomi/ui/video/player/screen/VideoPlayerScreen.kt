@@ -10,6 +10,7 @@ import app.katari.entry.interactions.source.EntryChildWebViewAction
 import app.katari.entry.interactions.source.EntrySignInPage
 import app.katari.entry.interactions.source.rememberEntrySignIn
 import app.katari.entry.interactions.viewer.single.ViewedSingleTitleRequests
+import app.katari.presentation.kit.theme.VideoViewerTheme
 import eu.kanade.tachiyomi.ui.video.player.VideoPlayerViewModel
 import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerClipboard
 import eu.kanade.tachiyomi.ui.video.player.components.LocalVideoPlayerSignIn
@@ -39,31 +40,33 @@ internal fun VideoPlayerScreen(
         }.takeIf { EntryChildWebViewAction.OPEN_IN_WEB_VIEW in host.webViewActions },
         onSignedIn = viewModel::retryAfterSignIn,
     )
-    CompositionLocalProvider(
-        LocalVideoPlayerClipboard provides host.clipboard,
-        LocalVideoPlayerSignIn provides signIn,
-    ) {
-        ProvideReadingSessionReport(viewModel.sessionReport) {
-            when (val current = state) {
-                is VideoPlayerViewModel.State.Loading -> VideoPlayerStartupLoading(
-                    current = current,
-                    viewModel = viewModel,
-                    host = host,
-                )
-                is VideoPlayerViewModel.State.Ready -> {
-                    VideoPlayerWatchScreen(
+    VideoViewerTheme {
+        CompositionLocalProvider(
+            LocalVideoPlayerClipboard provides host.clipboard,
+            LocalVideoPlayerSignIn provides signIn,
+        ) {
+            ProvideReadingSessionReport(viewModel.sessionReport) {
+                when (val current = state) {
+                    is VideoPlayerViewModel.State.Loading -> VideoPlayerStartupLoading(
+                        current = current,
+                        viewModel = viewModel,
+                        host = host,
+                    )
+                    is VideoPlayerViewModel.State.Ready -> {
+                        VideoPlayerWatchScreen(
+                            current = current,
+                            viewModel = viewModel,
+                            host = host,
+                        )
+                    }
+                    is VideoPlayerViewModel.State.Error -> VideoPlayerStartupProblem(
                         current = current,
                         viewModel = viewModel,
                         host = host,
                     )
                 }
-                is VideoPlayerViewModel.State.Error -> VideoPlayerStartupProblem(
-                    current = current,
-                    viewModel = viewModel,
-                    host = host,
-                )
+                ViewedSingleTitleRequests(viewModel.singleTitle, host.onOpenEntry, host.onOpenRelated)
             }
-            ViewedSingleTitleRequests(viewModel.singleTitle, host.onOpenEntry, host.onOpenRelated)
         }
     }
 }
